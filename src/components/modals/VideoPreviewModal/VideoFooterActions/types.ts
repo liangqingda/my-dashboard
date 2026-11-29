@@ -12,6 +12,8 @@ import type { VideoPreviewItem } from '../types';
 export type FooterSettingsBinding = {
   arrowMode: VideoPreviewSettings['arrowMode'];
   captureDir: string;
+  /** 截图后是否把这一张收进程序坞 */
+  captureToDock: boolean;
   /** 这扇窗是程序坞恢复出来的：设置里不出现方向键去向，速查里也不列 `[` / `]` */
   dockWindow?: boolean;
   previewScale: number;
@@ -19,6 +21,7 @@ export type FooterSettingsBinding = {
   spaceMode: VideoPreviewSettings['spaceMode'];
   onArrowModeChange: VideoSettingsPopoverProps['onArrowModeChange'];
   onCaptureDirChange: VideoSettingsPopoverProps['onCaptureDirChange'];
+  onCaptureToDockChange: VideoSettingsPopoverProps['onCaptureToDockChange'];
   onPickDir: VideoSettingsPopoverProps['onPickDir'];
   onPreviewScaleChange: VideoSettingsPopoverProps['onPreviewScaleChange'];
   onSeekStepChange: VideoSettingsPopoverProps['onSeekStepChange'];

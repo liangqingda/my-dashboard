@@ -11,6 +11,8 @@ export type VideoSettingsPopoverProps = {
   arrowMode: VideoArrowMode;
   /** 截图目录；空串表示默认（桌面） */
   captureDir: string;
+  /** 截图后是否把这一张收进程序坞（默认开） */
+  captureToDock: boolean;
   /**
    * 这扇窗是程序坞恢复出来的：← / → 播放中或全屏时快进 / 后退、暂停时切坞窗口，
    * 设置里不出现「方向键」这一项；键位速查里也不列 `[` / `]`（坞窗里方括号不生效），
@@ -21,6 +23,8 @@ export type VideoSettingsPopoverProps = {
   onArrowModeChange: (mode: VideoArrowMode) => void;
   /** 改截图目录；空串表示恢复默认 */
   onCaptureDirChange: (dir: string) => void;
+  /** 改「截图后加入程序坞」 */
+  onCaptureToDockChange: (enabled: boolean) => void;
   /** 改悬停预览帧图大小（%） */
   onPreviewScaleChange: (percent: number) => void;
   /** 弹层开合 */

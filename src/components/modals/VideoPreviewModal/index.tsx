@@ -23,6 +23,7 @@ import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types
 import { cx } from '@/utils/cx';
 
 import { useAnchorPlayer } from './hooks/useAnchorPlayer';
+import { useCaptureDock } from './hooks/useCaptureDock';
 import { useDeletePause } from './hooks/useDeletePause';
 import { useParkedMediaLoad } from './hooks/useParkedMediaLoad';
 import { useFrameCapture } from './hooks/useFrameCapture';
@@ -82,6 +83,7 @@ const VideoPreviewModal = ({
   const {
     setArrowMode,
     setCaptureDir,
+    setCaptureToDock,
     setPreviewScale,
     setSeekStep,
     setSpaceMode,
@@ -151,7 +153,19 @@ const VideoPreviewModal = ({
     }
   };
 
-  const { capture, capturing, handleHoverFrameGrabberReady } = useFrameCapture(videoRef, onCapture);
+  /**
+   * 截图后收进程序坞：设置里可以关掉，默认开；程序坞拒收（已满）时只给提示、
+   * 不影响这张图已经写到磁盘。
+   */
+  const captureToDock = useCaptureDock({
+    enabled: settings.captureToDock,
+    storageScope,
+  });
+  const { capture, capturing, handleHoverFrameGrabberReady } = useFrameCapture(
+    videoRef,
+    onCapture,
+    captureToDock,
+  );
 
   /** 任一业务弹层开着：点画面只收弹层，不切播放 */
   const overlayOpen = settingsOpen || episodeOpen;
@@ -290,10 +304,12 @@ const VideoPreviewModal = ({
       popoverZIndex={popoverZIndex}
       settings={{
         arrowMode: settings.arrowMode,
-        dockWindow,
         captureDir: settings.captureDir,
+        captureToDock: settings.captureToDock,
+        dockWindow,
         onArrowModeChange: setArrowMode,
         onCaptureDirChange: setCaptureDir,
+        onCaptureToDockChange: setCaptureToDock,
         onPickDir,
         onPreviewScaleChange: setPreviewScale,
         onSeekStepChange: setSeekStep,

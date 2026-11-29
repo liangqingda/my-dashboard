@@ -22,6 +22,13 @@ export type VideoPreviewItem = PreviewItem & {
 export type VideoPreviewCaptureReceipt = {
   /** 成功提示的正文 */
   message: string;
+  /** 落盘文件名：程序坞条目标题用它 */
+  name?: string;
+  /**
+   * 落盘绝对路径：设置里允许「截图后加入程序坞」时，这一条按路径收进坞
+   * （坞条目只存路径，名称与取图地址由路径推导）。落盘接口没给路径时不收。
+   */
+  path?: string;
 };
 
 /** 就绪的那一支是谁：`own` 是自己那条（锚点），`other` 是翻到的别的视频 */

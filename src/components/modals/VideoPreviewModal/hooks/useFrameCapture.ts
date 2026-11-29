@@ -36,6 +36,8 @@ export type UseFrameCaptureResult = {
  * @param video 视频元素引用：没有悬停帧时读它当前显示的那一帧
  * @param onCapture 把 data URL 与目标目录交给页面落盘，并返回成功提示文案；
  *   不传时截图直接不做事（程序坞恢复出来的窗口没有页面落盘能力）
+ * @param onCaptured 落盘成功后把同一份 data URL 与回执交出去（截图后收进程序坞用）；
+ *   在提示之外单独走一趟，失败或被拒都不影响这张图已经写进磁盘
  */
 export const useFrameCapture = (
   video: RefObject<HTMLVideoElement | null>,
@@ -43,6 +45,10 @@ export const useFrameCapture = (
     dataUrl: string,
     captureDir: string,
   ) => Promise<VideoPreviewCaptureReceipt>,
+  onCaptured?: (
+    dataUrl: string,
+    receipt: VideoPreviewCaptureReceipt,
+  ) => void,
 ): UseFrameCaptureResult => {
   const [capturing, setCapturing] = useState(false);
   /** 悬停帧快照入口：播放器在浮层显示某帧时填上，收起时清空 */
@@ -114,6 +120,8 @@ export const useFrameCapture = (
 
         const receipt = await onCapture(dataUrl, captureDir);
 
+        onCaptured?.(dataUrl, receipt);
+
         notifications.show({
           autoClose: 4000,
           color: 'teal',
@@ -131,7 +139,7 @@ export const useFrameCapture = (
         setCapturing(false);
       }
     },
-    [onCapture, video],
+    [onCapture, onCaptured, video],
   );
 
   return { capture, capturing, handleHoverFrameGrabberReady };

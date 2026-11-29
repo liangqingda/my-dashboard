@@ -229,12 +229,15 @@ const normalizePicked = (raw: unknown): PickedDir | null => {
 export const normalizePickedResponse = (payload: unknown): PickedDir | null =>
   isObject(payload) ? normalizePicked(payload.picked) : null;
 
-/** 归一化 `{ capture }` 截图响应体：只认带文件名的回执，其余返回 null */
-export const normalizeCaptureResponse = (payload: unknown): string | null => {
+/** 归一化 `{ capture }` 截图回执：文件名必填；落盘路径缺失时调用方不收进程序坞 */
+export const normalizeCaptureResponse = (
+  payload: unknown,
+): { name: string; path: string } | null => {
   const capture = isObject(payload) ? payload.capture : null;
+  const name = isObject(capture) ? asString(capture.name) : '';
 
-  return isObject(capture) && typeof capture.name === 'string' && capture.name
-    ? capture.name
+  return name.length > 0
+    ? { name, path: isObject(capture) ? asString(capture.path) : '' }
     : null;
 };
 

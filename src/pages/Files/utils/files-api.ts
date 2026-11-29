@@ -257,21 +257,25 @@ export const imageContentUrl = (pathValue: string): string =>
 /**
  * 把一帧 PNG 截图写进目标目录（空串 = 用户桌面）；返回实际文件名（同秒重名后端会追加序号）。
  */
+/**
+ * 把一帧 PNG 截图写进 `dir`（缺省桌面），返回文件名与落盘绝对路径。
+ * 绝对路径用于把这张截图直接收进程序坞：坞条目只存路径，名称与取图地址由路径推导。
+ */
 export const captureVideoFrame = async (
   dataUrl: string,
   dir: string,
-): Promise<string> => {
+): Promise<{ name: string; path: string }> => {
   const payload = await postJson(
     CAPTURE_ENDPOINT,
     dir.length > 0 ? { dataUrl, dir } : { dataUrl },
   );
-  const name = normalizeCaptureResponse(payload);
+  const capture = normalizeCaptureResponse(payload);
 
-  if (name === null) {
+  if (capture === null) {
     throw new Error('截图回执格式不符合预期');
   }
 
-  return name;
+  return capture;
 };
 
 /** 保存一张图片的裁剪结果（`replace` 覆盖源文件 / `copy` 另存到「- 裁剪」目录），返回落盘位置与文件名 */

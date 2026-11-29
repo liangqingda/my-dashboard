@@ -21,6 +21,7 @@ export const SETTINGS_CAPABILITY = 'video-preview';
 export const SETTINGS_FIELD = {
   arrowMode: 'arrowMode',
   captureDir: 'captureDir',
+  captureToDock: 'captureToDock',
   previewScale: 'previewScale',
   seekStep: 'seekStep',
   spaceMode: 'spaceMode',
@@ -100,6 +101,15 @@ export const SEEK_STEP_CODEC: StoredFieldCodec<number> = {
  */
 export const EXPORT_DIR_CODEC: StoredFieldCodec<string> = {
   decode: (value) => (typeof value === 'string' ? value : ''),
+  encode: (value) => value,
+};
+
+/**
+ * 「截图后加入程序坞」的编解码：**缺省即开**——第一次截图就应该看到这张进坞的反馈，
+ * 只有用户显式关掉才为 false（`FLAG_FIELD_CODEC` 的缺省是关，不适用于这一项）。
+ */
+export const CAPTURE_TO_DOCK_CODEC: StoredFieldCodec<boolean> = {
+  decode: (value) => value !== false,
   encode: (value) => value,
 };
 

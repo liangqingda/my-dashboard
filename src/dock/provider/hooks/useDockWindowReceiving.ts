@@ -7,6 +7,8 @@
 
 import { useRef, useState } from 'react';
 
+import { prefersReducedMotion } from '@/utils/motion-geometry';
+
 import { flyWindowToDock } from '../../utils/dock-fly';
 import type { DockEntry } from '../../types';
 
@@ -31,6 +33,19 @@ export const useDockWindowReceiving = () => {
     }
 
     markReceiving(entry.id);
+
+    /*
+     * 减少动态时不飞，但「收进新条目自动展开」这条仍要发生：
+     * 留两帧给 `DockBar` 的接收 effect 看到虚位，再清掉标记让图标就位。
+     */
+    if (prefersReducedMotion()) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => clearReceiving(entry.id));
+      });
+
+      return;
+    }
+
     void flyWindowToDock(sourceEl, entry.id).finally(() => {
       clearReceiving(entry.id);
     });

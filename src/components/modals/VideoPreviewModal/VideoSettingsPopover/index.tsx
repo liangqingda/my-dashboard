@@ -1,8 +1,9 @@
 /**
  * 视频设置面板：一个图标按钮 + 就近弹出的一档设置。
  *
- * 设置项按主题分组（播放 / 导出 / 快捷键，每组一块浅底色），与文件页设置面板同一套分组外观。
- * 可改的是 ← / → 与空格键的去向、快进后退的步长、悬停预览帧图的大小、截图存到哪；其余键位固定，
+ * 设置项按主题分组（播放 / 截图 / 快捷键，每组一块浅底色），与文件页设置面板同一套分组外观。
+ * 可改的是 ← / → 与空格键的去向、快进后退的步长、悬停预览帧图的大小、截图存到哪、
+ * 截图后是否自动收进程序坞；其余键位固定，
  * 这里整份列出来当作速查表（空格一行随设置变、方向键一行随窗种类变），双列排、一屏看完。
  *
  * 程序坞恢复窗里「方向键」不在设置里出现：那扇窗的 ← / → 播放中或全屏时是快进 / 后退，
@@ -20,6 +21,7 @@ import {
   NumberInput,
   SegmentedControl,
   Slider,
+  Switch,
   Text,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
@@ -80,9 +82,11 @@ type PickingTarget = 'capture';
 const VideoSettingsPopover = ({
   arrowMode,
   captureDir,
+  captureToDock,
   dockWindow = false,
   onArrowModeChange,
   onCaptureDirChange,
+  onCaptureToDockChange,
   onChangeOpened,
   onPickDir,
   onPreviewScaleChange,
@@ -300,6 +304,17 @@ const VideoSettingsPopover = ({
         <FreePanelGroup title="截图">
           <FreePanelField label="存放位置" wide>
             {renderPathRow('capture', captureDir || '桌面（默认）')}
+          </FreePanelField>
+
+          <FreePanelField label="加入程序坞">
+            <Switch
+              checked={captureToDock}
+              label="截图后自动收进程序坞"
+              onChange={(event) =>
+                onCaptureToDockChange(event.currentTarget.checked)
+              }
+              size="xs"
+            />
           </FreePanelField>
         </FreePanelGroup>
 

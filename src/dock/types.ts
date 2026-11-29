@@ -195,8 +195,12 @@ export type DockContextValue = {
    * 调用方据此不关窗并给提示。
    */
   minimize: (descriptor: DockDescriptor, sourceEl: HTMLElement | null) => boolean;
-  /** 不经弹窗，直接把一条快照收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */
-  collect: (draft: DockEntryDraft, sourceEl?: HTMLElement | null) => void;
+  /**
+   * 不经弹窗，直接把一条快照收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画。
+   * 返回是否真的收进去了：坞已满（整坞 16 条 / 该类别格位满）时返回 false，
+   * 调用方据此不跑飞入动画（提示由 collect 自己发）。
+   */
+  collect: (draft: DockEntryDraft, sourceEl?: HTMLElement | null) => boolean;
   /**
    * 页面里要开的这一条程序坞里正收着：不再新开一扇，直接把坞窗接回来（同 id 的快照先换成
    * 页面这一份）。返回 `true` 表示这次开窗由程序坞接管，调用方不要再开自己的弹窗；

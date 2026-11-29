@@ -1,6 +1,6 @@
 /**
  * 视频预览的界面偏好：方向键去向、快进 / 后退步长、空格键去向、截图存放目录、
- * 进度条悬停预览帧图的大小。
+ * 截图后是否收进程序坞、进度条悬停预览帧图的大小。
  *
  * 各项同属一个 localStorage 命名空间（`<页面标识>:video-preview`），各写各的字段：
  * 改步长不会把已选的截图目录冲掉。页面标识由调用方给（`storageScope`），
@@ -23,6 +23,7 @@ import { scopedStorageKey } from '@/utils/page-storage';
 
 import {
   ARROW_MODE_CODEC,
+  CAPTURE_TO_DOCK_CODEC,
   EXPORT_DIR_CODEC,
   MAX_PREVIEW_SCALE,
   MAX_SEEK_STEP,
@@ -43,6 +44,8 @@ export type VideoPreviewSettings = {
   arrowMode: VideoArrowMode;
   /** 截图存放目录；空串表示默认（用户桌面） */
   captureDir: string;
+  /** 截图落盘后是否把这一张收进程序坞（默认开） */
+  captureToDock: boolean;
   /** 进度条悬停预览帧图的大小（占视频画面宽度的百分比，30–90） */
   previewScale: number;
   /** 快进 / 后退步长（秒） */
@@ -61,6 +64,8 @@ export type UseVideoSettingsResult = {
   setArrowMode: (next: VideoArrowMode) => void;
   /** 改截图目录；传空串表示恢复默认（桌面） */
   setCaptureDir: (next: string) => void;
+  /** 改「截图后加入程序坞」 */
+  setCaptureToDock: (next: boolean) => void;
   /** 改预览帧大小（%）；越界值夹回合法区间 */
   setPreviewScale: (next: number) => void;
   /** 改步长；越界值夹回合法区间 */
@@ -92,6 +97,11 @@ const readVideoSettings = (storageKey: string): VideoPreviewSettings => ({
     storageKey,
     SETTINGS_FIELD.captureDir,
     EXPORT_DIR_CODEC,
+  ),
+  captureToDock: readStoredField(
+    storageKey,
+    SETTINGS_FIELD.captureToDock,
+    CAPTURE_TO_DOCK_CODEC,
   ),
   previewScale: readStoredField(
     storageKey,
@@ -164,6 +174,20 @@ export const useVideoSettings = (
         next,
       );
       setSettings((prev) => ({ ...prev, captureDir: next }));
+      broadcastSettingsChange(storageKey);
+    },
+    [storageKey],
+  );
+
+  const setCaptureToDock = useCallback(
+    (next: boolean) => {
+      writeStoredField(
+        storageKey,
+        SETTINGS_FIELD.captureToDock,
+        CAPTURE_TO_DOCK_CODEC,
+        next,
+      );
+      setSettings((prev) => ({ ...prev, captureToDock: next }));
       broadcastSettingsChange(storageKey);
     },
     [storageKey],
@@ -246,6 +270,7 @@ export const useVideoSettings = (
   return {
     setArrowMode,
     setCaptureDir,
+    setCaptureToDock,
     setPreviewScale,
     setSeekStep,
     setSpaceMode,

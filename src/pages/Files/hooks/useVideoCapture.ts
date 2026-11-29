@@ -22,16 +22,20 @@ export type UseVideoCaptureParams = {
  * @returns 截当前帧并写盘、选目录两个动作；取消选目录返回 null
  */
 export const useVideoCapture = ({ defaultDir }: UseVideoCaptureParams) => {
-  /** 中间件写盘后回文件名：提示里带上目标目录与文件名，用户能直接去找 */
+  /** 中间件写盘后回文件名与绝对路径：提示带上目标目录与文件名，路径留给程序坞收这一条 */
   const captureFrame = useCallback(
     async (
       dataUrl: string,
       captureDir: string,
     ): Promise<VideoPreviewCaptureReceipt> => {
-      const name = await captureVideoFrame(dataUrl, captureDir);
+      const saved = await captureVideoFrame(dataUrl, captureDir);
       const target = captureDir.length > 0 ? captureDir : '桌面';
 
-      return { message: `已保存到${target}：${name}` };
+      return {
+        message: `已保存到${target}：${saved.name}`,
+        name: saved.name,
+        path: saved.path,
+      };
     },
     [],
   );
