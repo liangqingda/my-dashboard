@@ -92,4 +92,10 @@ export type VideoPreviewModalProps = {
    * 收起动画才能继续找得到框体（「是否已收录」另按当前这一段算）；页面弹窗不传。
    */
   dockId?: string;
+  /**
+   * 关窗后是否保留播放器实例（程序坞「收坞不卸载」用）：
+   * 收起期间 `<video>` 留在 DOM 里并暂停，再点图标接着播，不再重新读盘；
+   * 页面弹窗不传——关掉就该卸载。
+   */
+  keepMounted?: boolean;
 };

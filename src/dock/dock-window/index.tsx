@@ -7,6 +7,7 @@
  *
  * 同一扇窗在同一个宿主里经历 `opening` 与 `closing`：收起时先改阶段、复用组件实例，
  * 动画结束才卸载。X / Esc 与空格一样收坞，只有「移除」走 `dismiss` 淡出。
+ * 「收坞不卸载」的窗（见 `windows/registry`）收完停在 `parked`：框体藏起来、实例留着。
  */
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
@@ -25,8 +26,12 @@ import {
 import type { DockSlideDirection } from '../utils/dock-motion';
 import { fadeDockOverlay, findDockOverlay } from '../utils/dock-overlay';
 import type { DockEntry, DockWindowProps } from '../types';
+import { keepsInstanceWhenParked } from '../windows/registry';
 
-import { DockWindowMotionContext } from './motion-context';
+import {
+  DockWindowMotionContext,
+  DockWindowParkedContext,
+} from './motion-context';
 
 /** 已加载好的窗口渲染器 + 它的编排状态 */
 export type DockWindowSlot = {
@@ -41,8 +46,8 @@ export type DockWindowSlot = {
   animate: 'genie' | 'slide' | 'none';
   /** 换窗方向：`next` 旧窗向左、新窗从右进，`prev` 反过来 */
   direction?: DockSlideDirection;
-  /** 当前阶段；`closing` 时动画结束才卸载 */
-  phase: 'opening' | 'closing';
+  /** 当前阶段；`closing` 时动画结束才卸载，`parked` 表示收进程序坞但实例留着 */
+  phase: 'opening' | 'closing' | 'parked';
   /** 重装次数：点回自己那颗图标时 +1，让窗口体按条目快照重新挂一次（窗本身不动） */
   revision?: number;
   /** 收起结束后是否把条目从程序坞删掉（关闭为 true，最小化为 false） */
@@ -54,13 +59,20 @@ export type DockWindowSlot = {
 type DockWindowHostProps = {
   /** 收起动画结束 */
   onExited: () => void;
+  /** 收起动画结束、但这一类窗要保留实例（收进程序坞待会儿再点开） */
+  onParked: () => void;
   /** 用户关闭当前窗口：由 Provider 决定「先淡出再删条目」 */
   onRequestClose: () => void;
   /** 要渲染的那扇窗 */
   slot: DockWindowSlot;
 };
 
-const DockWindowHost = ({ onExited, onRequestClose, slot }: DockWindowHostProps) => {
+const DockWindowHost = ({
+  onExited,
+  onParked,
+  onRequestClose,
+  slot,
+}: DockWindowHostProps) => {
   const {
     Component,
     animate,
@@ -69,15 +81,26 @@ const DockWindowHost = ({ onExited, onRequestClose, slot }: DockWindowHostProps)
     entry,
     exit = 'minimize',
     phase,
+    removeOnExit,
     revision = 0,
   } = slot;
   const onExitedRef = useRef(onExited);
+  const onParkedRef = useRef(onParked);
 
   useEffect(() => {
     onExitedRef.current = onExited;
   }, [onExited]);
 
+  useEffect(() => {
+    onParkedRef.current = onParked;
+  }, [onParked]);
+
   useLayoutEffect(() => {
+    // 收进程序坞但保留实例：框体已经隐去，宿主不再摆任何几何
+    if (phase === 'parked') {
+      return undefined;
+    }
+
     // 从图标长大（genie）交给 `FreeModal` 自己播：这里不动框体、也不等正文
     if (phase === 'opening' && animate === 'genie') {
       return undefined;
@@ -86,6 +109,9 @@ const DockWindowHost = ({ onExited, onRequestClose, slot }: DockWindowHostProps)
     const controller = new AbortController();
     const isCancelled = () => controller.signal.aborted;
     const entryId = entry.id;
+    /* 收进程序坞（不是移除）且这一类窗要保活：动画结束后停在原地，等再次点开 */
+    const parkAfterClosing =
+      !removeOnExit && keepsInstanceWhenParked(entry.kind);
 
     /*
      * 换窗滑动：新框体先摆到屏外、遮罩直接到位，动画起来之前不露出终态。
@@ -152,6 +178,12 @@ const DockWindowHost = ({ onExited, onRequestClose, slot }: DockWindowHostProps)
       }
 
       if (!isCancelled()) {
+        if (parkAfterClosing) {
+          onParkedRef.current();
+
+          return;
+        }
+
         onExitedRef.current();
       }
     };
@@ -161,16 +193,28 @@ const DockWindowHost = ({ onExited, onRequestClose, slot }: DockWindowHostProps)
     return () => {
       controller.abort();
     };
-  }, [animate, contentEntry.id, direction, entry.id, exit, phase, revision]);
+  }, [
+    animate,
+    contentEntry.id,
+    direction,
+    entry.id,
+    entry.kind,
+    exit,
+    phase,
+    removeOnExit,
+    revision,
+  ]);
 
   // `revision` 变一次就重挂一次窗口体：点回自己那颗图标时把内容装回条目快照
   return (
     <DockWindowMotionContext.Provider value={animate === 'genie' ? 'self' : 'host'}>
-      <Component
-        entry={entry}
-        key={`${entry.id}#${revision}`}
-        onRequestClose={onRequestClose}
-      />
+      <DockWindowParkedContext.Provider value={phase === 'parked'}>
+        <Component
+          entry={entry}
+          key={`${entry.id}#${revision}`}
+          onRequestClose={onRequestClose}
+        />
+      </DockWindowParkedContext.Provider>
     </DockWindowMotionContext.Provider>
   );
 };

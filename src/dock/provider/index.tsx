@@ -63,6 +63,8 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     collect,
     finishClosing,
     minimize,
+    parkWindow,
+    parkedSlot,
     receivingIds,
     remove,
     reportWindowEntry,
@@ -98,6 +100,18 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
       ? windowOwnerId
       : null;
 
+  /*
+   * 宿主只认一个槽：开着的窗优先，收进坞里但保留实例的窗次之。
+   * 停着的那条被移出程序坞后没有图标可点，就当场卸载（这里按条目直接判，不靠 effect 改状态）；
+   * 停泊不算「开着」——`activeEntryId` / `hoverEntryId` 仍按 `windowSlot` 判，图标不亮。
+   */
+  const hostSlot =
+    windowSlot ??
+    (parkedSlot !== null &&
+    entries.some((entry) => entry.id === parkedSlot.entry.id)
+      ? parkedSlot
+      : null);
+
   const contextValue: DockContextValue = {
     activeEntryId,
     collect,
@@ -122,11 +136,12 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     <DockContext.Provider value={contextValue}>
       {children}
       <DockBar />
-      {windowSlot === null ? null : (
+      {hostSlot === null ? null : (
         <DockWindowHost
           onExited={finishClosing}
+          onParked={parkWindow}
           onRequestClose={requestCloseWindow}
-          slot={windowSlot}
+          slot={hostSlot}
         />
       )}
     </DockContext.Provider>

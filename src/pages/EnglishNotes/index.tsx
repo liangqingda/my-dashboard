@@ -20,6 +20,7 @@ import NotesFilter from './NotesFilter';
 import NotesTable from './NotesTable';
 import NotePreviewModal from './NotePreviewModal';
 import { buildCategoryPlan } from './utils/category';
+import { clearNoteCache } from './utils/note-cache';
 import {
   groupNotesByCategory,
   sortNoteRows,
@@ -63,6 +64,13 @@ const English = () => {
    * 记在 localStorage 里，切过的形态都留着，来回切只切显隐（见 `useNotesViewMode`）。
    */
   const { isBoardView, mounted, toggle: toggleView, view } = useNotesViewMode();
+
+  /**
+   * 正文缓存只在「停在这一页」期间有效：切到别的页面就丢掉，回来重新读一次，
+   * 免得与仓库里已经改过的内容对不上（刷新页面本来就跟进程一起清空）。
+   */
+  useEffect(() => () => clearNoteCache(), []);
+
   /** 预览窗是否只是收进了程序坞：保留 active 正文，恢复时同一套操作还能用 */
   const [previewMinimized, setPreviewMinimized] = useState(false);
   /** 表格视图的排序状态：默认按更新时间倒序 */

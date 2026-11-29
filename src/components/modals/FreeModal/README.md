@@ -117,6 +117,10 @@
   是在挂载后的 effect 里，本组件的布局阶段还查不到它——开窗动画会整段被跳过、框体以终态直接露出。
   `hooks/useModalMotion.ts` 的 `watchForContent` 因此盯住 DOM，等框体出现（回调在绘制前跑完）
   再把它接进同一趟动画，观感与页面里打开完全一致。
+- **复用实例再打开**：收坞不卸载的窗（见 `docs/dock.md`）会带着上一趟收窗的 WAAPI 终态回来——
+  框体的 `transform` / `opacity`、遮罩的 `opacity: 0` 都是 `fill: both` 停在原地。`animateEnter`
+  起手先取消这些动画并清掉内联值，再播开窗；`prefers-reduced-motion` 直接放行的路径也因此不会
+  停在半透明的收窗终态上。
 - **根节点标记**：`data-motion-surface` 一直挂着，查找时挑「还挂着内容框」的根节点；它的 id 只认
   「窗自己」（`surfaceId` → 程序坞窗口自己的条目 → 实例 id），**不跟 `dock.id`（当前内容那条）走**，
   否则翻篇一换内容就重播一遍开窗动画。`data-dock-surface` 仍只在开着时挂（程序坞那边按它认框体）。
@@ -134,6 +138,7 @@
 | prop | 说明 |
 | --- | --- |
 | `opened` / `onClose` | 开合。已收录（程序坞里有当前内容的条目）的弹窗 **横线最小化 / Esc / 遮罩 / 空格先收起**（条目保留，`onMinimize` 给了就交给它，否则 `onClose`）；行尾 `IconX`「关闭并从程序坞移除」才删。未收录的弹窗 X / Esc / 遮罩走 `onClose`。两条关闭动画都缩回打开点，只有横线最小化飞向图标 |
+| `keepMounted` | 关掉时把内容留在 DOM、不卸载（只给程序坞「收坞不卸载」的窗用，见 `docs/dock.md`）。隐藏走 `display-none` 那一档而不是 React `Activity`：`Activity` 会停掉子树 effect，「收起时暂停视频」这条就跑了；键盘、焦点、锁滚动仍按 `opened` 停用 |
 | `beforeMinimize` | 收起前先做的动作（可异步）：全屏 / 网页全屏先退出，完成后再量落点；程序坞恢复窗因此总能回到普通尺寸 |
 | `title` | header 标题（`ReactNode`），通常是文件名 / 条目名 |
 | `nav` | `FreeModalNav`：`index`（从 1 起）、`total`、`onPrevious` / `onNext`（到头传 `null` 置灰）、`previousLabel` / `nextLabel`、`shortcutHint`（只进 tooltip）、`disabled`（整组禁用，如编辑中） |

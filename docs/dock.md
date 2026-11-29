@@ -129,7 +129,7 @@ X 在所有弹窗里固定在最右，未收录窗的 X 只走普通关闭。Man
 
 ## 一次只开一扇
 
-Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `closing`）与 `removeOnExit`：
+Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `closing` / `parked`）与 `removeOnExit`：
 
 - **点正在显示那条的图标**：当前窗缩回程序坞（`removeOnExit: false`），条目保留；再次点击再展开。
   窗自身的根节点固定（`surfaceId` 就是打开它的图标那条，开合动画按它认框体），翻篇后窗与条目都不换；
@@ -148,6 +148,25 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 - **移除**：header 的 `IconX`「关闭并从程序坞移除」或程序坞编辑模式点条目，才真的删。移除当前展开的那扇时
   `removeOnExit: true`，按弹窗默认淡出走完再删；移除未展开条目直接删，不跑动画。
 - 收起动画进行中忽略其它程序坞点击，避免两套状态同时抢窗口。
+- 收起结束不一定卸载：登记过的种类会停在 `parked`（见下一节）。
+
+## 收进程序坞但不卸载
+
+收起不等于卸载：`DockWindowHost` 在收起动画结束后，把槽位从 `closing` 挪到 `parked`——框体只是藏起来
+（`DockWindowParkedContext` 为真），组件实例还挂在宿主里。
+
+- **哪些种类**：只看 `windows/registry` 的 `PARK_ON_MINIMIZE_KINDS`（目前只有 `video-preview`）。
+  判据是「实例里有没有值得留下的东西」：视频的 `<video>` 带着已缓冲字节、播放位置与解码器，
+  重开等于重新取一段、解元数据、重新 seek；列表类窗口重建只是重挂 DOM，不值得占内存。
+- **停着不算「开着」**：`windowSlot` 置空，只留 `parkedSlot`（Provider 拿 `windowSlot ?? parkedSlot`
+  渲染宿主，停着那条已被移出坞时不渲染）。图标因此不激活、`hoverEntryId` 为空、`⌘M` 不认它（modalStack 在 `opened` 转假时已注销）。
+- **再点那颗图标**：`restore` 先认停泊槽，命中就把同一份槽接回 `opening`（`useDockWindowParking`
+  的 `resume`），组件 key 与条目不变，实例不重建；`FreeModal` 因 `opened` 转真从点击处长大，
+  `animateEnter` 会先擦掉上一趟收窗留在框体与遮罩上的 `fill: both` 残留。
+- **什么时候释放**：换窗（`activateEntry`）、条目被移出程序坞（`remove` 与 Provider 按条目判）、
+  组件真卸载。X「关闭并从程序坞移除」走 `removeOnExit`，本来就不停泊。
+- **停着的窗要自己停住画面**：`VideoWindow` 把 `opened` 传成假、`keepMounted` 交给 `FreeModal`，
+  视频在 `opened` 翻假时 `pause()`——收进程序坞不能继续出声。
 
 ## 动画
 

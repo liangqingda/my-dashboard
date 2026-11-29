@@ -19,6 +19,11 @@ import {
   deleteEnglishNoteWithNotice,
   saveEnglishNoteWithCommitNotice,
 } from '../utils/note-actions';
+import {
+  dropNoteCache,
+  readNoteCache,
+  writeNoteCache,
+} from '../utils/note-cache';
 import { fetchEnglishNote } from '../utils/notes-api';
 
 /** 取数失败时的兜底文案 */
@@ -71,6 +76,7 @@ export const useActiveNote = ({
         return false;
       }
 
+      writeNoteCache(body);
       setContent(body.content);
 
       if (body.summary) {
@@ -95,6 +101,47 @@ export const useActiveNote = ({
       openSeq.current += 1;
 
       const seq = openSeq.current;
+      const cached = readNoteCache(name);
+
+      /*
+       * 命中缓存：正文与摘要直接上屏，不再铺骨架（这一篇刚在这一页里读过，重开不该再等一次往返）。
+       * 后台仍照常重取一次——仓库随时在改，缓存只负责「不等骨架」，不负责「永远最新」；
+       * 重取失败不打断阅读，已显示的就是这一篇的正文，刷新按钮 / 下次打开会再取。
+       */
+      if (cached !== undefined) {
+        setActive(cached.summary ?? summary);
+        setContent(cached.content);
+        setLoading(false);
+
+        void fetchEnglishNote(name)
+          .then((body) => {
+            if (!body || seq !== openSeq.current) {
+              return;
+            }
+
+            writeNoteCache(body);
+
+            startTransition(() => {
+              setContent(body.content);
+
+              if (body.summary) {
+                setActive(body.summary);
+              }
+            });
+
+            if (
+              body.summary &&
+              (summary === null || !isSameSummary(summary, body.summary))
+            ) {
+              onSummary(body.summary);
+            }
+          })
+          .catch(() => {
+            // 后台重取失败：缓存正文照常可读，不让「又没读到」把刚打开的窗关掉。
+          });
+
+        return;
+      }
 
       setActive(summary);
       setContent(null);
@@ -110,6 +157,8 @@ export const useActiveNote = ({
         if (!body) {
           throw new Error('这篇笔记读不到了（可能刚被删掉）');
         }
+
+        writeNoteCache(body);
 
         /*
          * 正文转成弹窗内容是一次不小的同步渲染（最长的那篇 30 KB），
@@ -212,6 +261,8 @@ export const useActiveNote = ({
       const { name } = active;
       const deleted = await deleteEnglishNoteWithNotice(name, mode);
 
+      // 缓存的正文不再可信：删掉 md 时这一篇已不存在，只删记录时正文也要按文件重读
+      dropNoteCache(name);
       close();
 
       // 只删记录时笔记文件原样还在：列表里这一篇不能跟着消失

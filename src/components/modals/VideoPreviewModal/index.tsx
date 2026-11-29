@@ -6,7 +6,7 @@
  */
 
 import type { CSSProperties } from 'react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import PreviewCounter from '@/components/feedback/PreviewCounter';
 import FreeVideo from '@/components/file-preview/FreeVideo';
@@ -40,6 +40,7 @@ const VideoPreviewModal = ({
   dockOrigin = 'page',
   externalApp,
   items,
+  keepMounted = false,
   onCapture,
   onClose,
   onOpenExternal,
@@ -65,6 +66,17 @@ const VideoPreviewModal = ({
   /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕 */
   const { active: fullscreen, exit, toggle: toggleBrowserFullscreen } =
     useBrowserFullscreen({ autoEnter: opened && defaultFullscreen });
+
+  /*
+   * 收坞保活的窗只是把框体藏起来，`<video>` 还活着：`opened` 一翻假就当场停住，
+   * 不然收进程序坞的视频会继续出声；停在这一刻的位置由 `timeupdate` 已经记下。
+   */
+  useEffect(() => {
+    if (!opened) {
+      videoRef.current?.pause();
+    }
+  }, [opened]);
+
   const {
     setArrowMode,
     setCaptureDir,
@@ -238,6 +250,7 @@ const VideoPreviewModal = ({
         suspended: settingsOpen || blocked,
       }}
       innerClassName={viewportFullscreen ? styles.innerFullscreen : undefined}
+      keepMounted={keepMounted}
       media={{
         onToggleMute: toggleMute,
         onTogglePlay: settings.spaceMode === 'play' ? togglePlay : undefined,

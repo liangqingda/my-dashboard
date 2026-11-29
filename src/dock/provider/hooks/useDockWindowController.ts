@@ -18,14 +18,12 @@ import { flyWindowToDock } from '../../utils/dock-fly';
 import { findDockSurface, slideWindowOut } from '../../utils/dock-motion';
 import { notifyDockFull } from '../../utils/dock-notice';
 import { slideDirectionOf } from '../../utils/dock-slide';
-import {
-  dockOwnerEntry,
-  dockStepIndex,
-} from '../../utils/dock-window-target';
-import { restoreDockWindow } from '../restore-dock-window';
+import { dockOwnerEntry } from '../../utils/dock-window-target';
 
 import { useDockWindowDisposal } from './useDockWindowDisposal';
 import { useDockWindowOwner } from './useDockWindowOwner';
+import { useDockWindowParking } from './useDockWindowParking';
+import { useDockWindowRestore } from './useDockWindowRestore';
 
 type Params = {
   entries: readonly DockEntry[];
@@ -46,8 +44,8 @@ export const useDockWindowController = ({
   const [receivingIds, setReceivingIds] = useState<readonly string[]>([]);
   const windowRef = useRef<DockWindowSlot | null>(windowSlot);
   const windowEntryIdRef = useRef<string | null>(windowEntryId);
-  const restoreSeq = useRef(0);
   const receivingRef = useRef(new Set<string>());
+
   const {
     adoptOwner,
     ownerId: windowOwnerId,
@@ -125,6 +123,34 @@ export const useDockWindowController = ({
   };
 
   /*
+   * 收坞不卸载：停泊槽的状态与「收起 / 接回」两个动作都在这个小 hook 里，
+   * 这里只把窗控制器自己的写入交给它，保证两边同源。
+   */
+  const {
+    parkedRef,
+    parkedSlot,
+    park: parkClosing,
+    release: releaseParked,
+    resume: unpark,
+  } = useDockWindowParking({
+    clearReceiving,
+    openSlot: setWindow,
+    writeEntry: writeWindowEntry,
+    writeOwner: writeWindowOwner,
+  });
+
+  /** 收起动画结束、这一类窗要保活：把正在收起的槽交给停泊逻辑 */
+  const parkWindow = () => {
+    const closing = windowRef.current;
+
+    if (closing === null || closing.phase !== 'closing') {
+      return;
+    }
+
+    parkClosing(closing);
+  };
+
+  /*
    * 瓦片直接收起：满员时整件事不发生——不写条目、不摆虚位、不飞入，
    * 只给一句「已满」，坞里已有的条目不因为这次点击被顶掉。
    */
@@ -167,6 +193,8 @@ export const useDockWindowController = ({
     entry: DockEntry,
     Component: DockWindowSlot['Component'],
   ) => {
+    // 换一扇窗：停着的旧实例让位（新窗按自己的快照重挂），别让它一直占着媒体资源
+    releaseParked();
     writeWindowEntry(entry.id);
     writeWindowOwner(entry.id);
 
@@ -233,42 +261,18 @@ export const useDockWindowController = ({
     });
   };
 
-  const restore = (id: string) => {
-    restoreSeq.current += 1;
-
-    const seq = restoreSeq.current;
-
-    restoreDockWindow({
-      activateEntry,
-      beginClosing,
-      contentIdRef: windowEntryIdRef,
-      entriesRef,
-      id,
-      currentSeq: () => restoreSeq.current,
-      modalStack,
-      ownerIdRef: windowOwnerIdRef,
-      resetContent,
-      seq,
-      windowRef,
-    });
-  };
-
-  const stepWindow = (delta: -1 | 1): boolean => {
-    const list = entriesRef.current;
-    const index = dockStepIndex(
-      list,
-      windowEntryIdRef.current,
-      windowOwnerIdRef.current,
-    );
-
-    if (index < 0 || list.length < 2) {
-      return false;
-    }
-
-    restore(list[(index + delta + list.length) % list.length].id);
-
-    return true;
-  };
+  const { restore, stepWindow } = useDockWindowRestore({
+    activateEntry,
+    beginClosing,
+    entriesRef,
+    modalStack,
+    parkedRef,
+    resetContent,
+    resume: unpark,
+    windowEntryIdRef,
+    windowOwnerIdRef,
+    windowRef,
+  });
 
   const { minimize, remove, requestCloseWindow } = useDockWindowDisposal({
     beginClosing,
@@ -281,6 +285,15 @@ export const useDockWindowController = ({
     writeEntries,
   });
 
+  /** 从程序坞移除：停着的那条要一起释放实例（没有图标可点，留着只会一直占着一路解码） */
+  const removeFromDock = (id: string) => {
+    if (parkedRef.current?.entry.id === id) {
+      releaseParked();
+    }
+
+    remove(id);
+  };
+
   return {
     activeEntryId:
       windowEntryId !== null && entries.some((entry) => entry.id === windowEntryId)
@@ -290,11 +303,13 @@ export const useDockWindowController = ({
     finishClosing,
     minimize,
     receivingIds,
-    remove,
+    remove: removeFromDock,
     reportWindowEntry,
     requestCloseWindow,
     restore,
     stepWindow,
+    parkWindow,
+    parkedSlot,
     windowEntryId,
     windowOwnerId,
     windowSlot,

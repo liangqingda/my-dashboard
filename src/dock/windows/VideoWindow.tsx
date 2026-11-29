@@ -14,6 +14,7 @@ import VideoPreviewModal from '@/components/modals/VideoPreviewModal';
 
 import DeleteEntryConfirm from '@/pages/Files/DeleteEntryConfirm';
 
+import { useDockWindowParked } from '../dock-window/motion-context';
 import type { DockEntry, DockWindowProps } from '../types';
 import { toDockVideoItems } from '../utils/dock-media';
 
@@ -43,6 +44,8 @@ const VideoWindowBody = ({
   );
   const [activeId, setActiveId] = useState(initialId);
   const [switchTick, setSwitchTick] = useState(0);
+  /* 收进坞里但没卸载：窗只是藏起来，`<video>` 留在原地等下次点开接着放 */
+  const parked = useDockWindowParked();
   const dockActions = usePreviewDockActions();
   const pageActions = dockActions?.video;
   const externalApp = pageActions?.externalApp ?? entry.snapshot.externalApp;
@@ -67,6 +70,7 @@ const VideoWindowBody = ({
         dockOrigin="dock"
         externalApp={externalApp}
         items={fallback.items}
+        keepMounted={parked}
         onCapture={pageActions?.onCapture ?? fallback.onCapture}
         onClose={onRequestClose}
         onOpenExternal={pageActions?.onOpenExternal ?? fallback.onOpenExternal}
@@ -77,7 +81,7 @@ const VideoWindowBody = ({
           setSwitchTick((tick) => tick + 1);
         }}
         onToggleBatch={pageActions?.onToggleBatch ?? fallback.onToggleBatch}
-        opened
+        opened={!parked}
         storageScope={storageScope}
         switchTick={switchTick}
       />

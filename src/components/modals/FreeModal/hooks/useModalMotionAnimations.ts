@@ -110,11 +110,36 @@ export const animateEnter = (
 ): Animation | null => {
   const content = findContent(surfaceId);
 
-  if (content === null || prefersReducedMotion()) {
+  if (content === null) {
     return null;
   }
 
+  /*
+   * 先擦掉上一趟收窗留下的痕迹（收坞不卸载的窗会带着 `fill: both` 的动画与内联值再来一遍）：
+   * 取消动画后还它原样，`prefersReducedMotion` 直接放行时也不会停在半透明的收窗终态上。
+   */
   content.getAnimations().forEach((animation) => animation.cancel());
+  content.style.removeProperty('opacity');
+  content.style.removeProperty('pointer-events');
+  content.style.removeProperty('transform-origin');
+  content.style.removeProperty('will-change');
+
+  /*
+   * 遮罩同理：上一趟收窗的淡出动画（`fill: both` 停在 0）还压着它，
+   * 不取消的话窗重新展开时背景不会回来——收坞不卸载的窗会复用同一个遮罩元素。
+   */
+  const overlay =
+    findRoot(surfaceId)?.querySelector<HTMLElement>(MODAL_OVERLAY_SELECTOR) ??
+    null;
+
+  if (overlay !== null) {
+    overlay.getAnimations().forEach((animation) => animation.cancel());
+    overlay.style.removeProperty('opacity');
+  }
+
+  if (prefersReducedMotion()) {
+    return null;
+  }
 
   return origin === null ? fadeIn(content) : growFromOrigin(content, origin.rect);
 };

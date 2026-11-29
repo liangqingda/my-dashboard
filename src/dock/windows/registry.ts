@@ -16,6 +16,19 @@ type DockWindowModule = {
   default: ComponentType<DockWindowProps>;
 };
 
+/**
+ * 收坞时保留实例（不卸载）的窗口种类：收起后媒体元素还活着，再点图标接着播，
+ * 不再重新读盘与解码（见 `docs/dock.md` 的「收坞不卸载」）。
+ *
+ * 只登记真能受益、且实例代价可控的种类——一个隐藏的 `<video>` 只占一路解码，
+ * 文本类窗本来就不靠重新取数，登记进来只会多留一份 DOM。
+ */
+const PARK_ON_MINIMIZE_KINDS = new Set<DockWindowKind>(['video-preview']);
+
+/** 这一类窗收坞时是否保留实例 */
+export const keepsInstanceWhenParked = (kind: DockWindowKind): boolean =>
+  PARK_ON_MINIMIZE_KINDS.has(kind);
+
 const DOCK_WINDOW_LOADERS: Record<
   DockWindowKind,
   () => Promise<DockWindowModule>

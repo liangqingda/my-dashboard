@@ -70,6 +70,7 @@ const FreeModal = ({
   headerTail,
   height = 'reading',
   innerClassName,
+  keepMounted = false,
   media,
   nav,
   onClose,
@@ -233,6 +234,13 @@ const FreeModal = ({
       closeOnEscape={closeOnEscape && !escapeOverridden}
       {...surfaceProps}
       fullScreen={fullscreen?.active ?? false}
+      /* 收坞保活的窗：关掉时留在 DOM 里，收起期间键盘与焦点陷阱一并停用 */
+      keepMounted={keepMounted}
+      /*
+       * 保活不用 `Activity` 那套（它会把子树里的 effect 一起停掉）：视频要留着「暂停」这条
+       * effect 在收起那一刻跑，所以改成藏着不卸载——`<video>` 与它的 effect 都还在。
+       */
+      keepMountedMode="display-none"
       /* Esc 与空格 / 遮罩同口径：已收录的窗收回程序坞、条目保留；X 才负责连条目一起删 */
       onClose={closeAction}
       opened={opened}

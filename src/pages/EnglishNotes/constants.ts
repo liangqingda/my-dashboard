@@ -57,6 +57,15 @@ export const VIEW_MODE_CODEC = createChoiceCodec<NotesViewMode>(
 );
 
 /**
+ * 笔记正文缓存的范围（见 `utils/note-cache.ts`）：最多留这么多篇、最久认这么久。
+ * 一篇最长 30KB 上下，24 篇够覆盖来回翻几篇；仓库随时会被改，过期就重新取。
+ */
+export const NOTE_CACHE_MAX_ENTRIES = 24;
+
+/** 正文缓存的有效期：最后一次写入之后超过这么久就不再拿它先上屏 */
+export const NOTE_CACHE_MAX_AGE_MS = 10 * 60 * 1000;
+
+/**
  * 笔记编辑器撤销栈的步数上限：小文档按步数兜底，长文档另受总字节上限约束。
  * 一份快照就是一份完整块数组，只按固定步数封顶会让栈随篇幅线性吃内存，
  * 所以再按 `UNDO_BYTES_LIMIT` 按字节裁剪。

@@ -87,6 +87,12 @@ export type FreeModalHeaderOverlay = {
 export type FreeModalProps = {
   /** 是否打开 */
   opened: boolean;
+  /**
+   * `opened` 为假时是否保留框体与内容（只在程序坞「收坞不卸载」里用）：
+   * 内容留在 DOM 里、组件库按隐藏处理，键盘与焦点陷阱随之停用；
+   * 想让媒体接着上次的实例（不重新读盘）时才传，普通弹窗关掉就该卸载。
+   */
+  keepMounted?: boolean;
   /** 关闭（Esc、点遮罩、点关闭按钮都走它） */
   onClose: () => void;
   /** header 标题（文件名 / 条目名）：单行放不下才省略并弹 tip，走 `FreeTruncatedText` */
