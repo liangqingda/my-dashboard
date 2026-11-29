@@ -34,6 +34,19 @@
   vertical-align: middle;
 }
 
+/*
+ * 表头上沿两角与文件页列表外框同一档圆角：表格常常直接贴在内容区顶上，
+ * 方角表头会像把一块矩形硬贴上去；放在外层用 `overflow: hidden` 裁的写法
+ * 只有套了外框的页面才有，其他页面对不齐。只圆最外两格，行下方的角仍是直角。
+ */
+.table th:first-child {
+  border-top-left-radius: var(--mantine-radius-md);
+}
+
+.table th:last-child {
+  border-top-right-radius: var(--mantine-radius-md);
+}
+
 /* 密排：编辑器网格用，字与行都贴着内容，字号由所属编辑器自己定 */
 .compact th {
   padding: 2px 6px;

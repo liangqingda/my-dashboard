@@ -5,7 +5,7 @@
 
 | 项 | 约定 |
 | --- | --- |
-| 外观 | 列间无竖线，单元格只有下边线；表头小字号 + 字段色（`--app-ink-soft`）+ 强下边线（`--app-line-strong`），上方留 10px 内边距——表格常套在带边框的外壳里，表头贴着外框会像被切掉一截 |
+| 外观 | 列间无竖线，单元格只有下边线；表头小字号 + 字段色（`--app-ink-soft`）+ 强下边线（`--app-line-strong`），上方留 10px 内边距——表格常套在带边框的外壳里，表头贴着外框会像被切掉一截；表头上沿两角取 `--mantine-radius-md`，与文件页列表外框同档，不靠业务自己套 `overflow: hidden` 裁 |
 | 吸顶 | 默认开（`stickyHeader`）：表头用 `--app-table-head-bg` 盖住滚上去的行，`z-index: 1`；页面自己没有滚动容器时表头跟页面一起滚 |
 | 网站背景 | 设了背景时表头换成顶栏同一道 22% chrome 浅着色，并在本行 `backdrop-filter` 虚化（`--app-table-head-backdrop`）：不这么换的话表头会继续叠 72% 的画布雾面，比透明数据行多一层、看着像另贴的一条实色 |
 | 行 hover | 默认开，色值 `--app-surface-hover`；不可点的表格由调用方传 `highlightOnHover={false}` 关掉 |
