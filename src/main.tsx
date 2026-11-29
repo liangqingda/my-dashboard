@@ -15,6 +15,7 @@ import { NOTIFICATION_Z_INDEX } from '@/dock/constants';
 import ServicesProvider from '@/services/provider';
 import { ensurePointerOrigin } from '@/utils/pointer-origin';
 import '@/styles/global.scss';
+import '@/styles/notifications.scss';
 
 const theme = createTheme({
   /*

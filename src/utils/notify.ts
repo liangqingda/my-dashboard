@@ -26,7 +26,9 @@ export const notify = (data: NotificationData): string => {
   };
 
   shownId = notifications.show(
-    data.autoClose === false ? data : { ...data, onClick: dismissOnClick },
+    data.autoClose === false
+      ? data
+      : { ...data, 'data-dismiss-on-click': true, onClick: dismissOnClick },
   );
 
   return shownId;
