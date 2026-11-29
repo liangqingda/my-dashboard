@@ -3,7 +3,7 @@
  *
  * 设置项按主题分组（播放 / 截图 / 快捷键，每组一块浅底色），与文件页设置面板同一套分组外观。
  * 可改的是 ← / → 与空格键的去向、快进后退的步长、悬停预览帧图的大小、截图存到哪、
- * 截图后是否自动收进程序坞；其余键位固定，
+ * 截图后是否自动收进程序坞、进坞前毛玻璃卡片的初始大小；其余键位固定，
  * 这里整份列出来当作速查表（空格一行随设置变、方向键一行随窗种类变），双列排、一屏看完。
  *
  * 程序坞恢复窗里「方向键」不在设置里出现：那扇窗的 ← / → 播放中或全屏时是快进 / 后退，
@@ -35,6 +35,7 @@ import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 
 import {
+  CAPTURE_CARD_SCALES,
   MAX_PREVIEW_SCALE,
   MAX_SEEK_STEP,
   MIN_PREVIEW_SCALE,
@@ -66,6 +67,13 @@ const SPACE_MODE_OPTIONS: { label: string; value: VideoSpaceMode }[] = [
   { label: '关闭弹窗', value: 'quit' },
 ];
 
+/** 进坞卡片初始大小的五档（占播放器内容区的比例） */
+const CAPTURE_CARD_SCALE_OPTIONS: { label: string; value: string }[] =
+  CAPTURE_CARD_SCALES.map((scale) => ({
+    label: `${scale}%`,
+    value: String(scale),
+  }));
+
 /** 快捷键速查里「空格」那一行的文案：与分段控件的标签同一套 */
 const SPACE_ACTION_LABEL: Record<VideoSpaceMode, string> = {
   dock: '收进程序坞',
@@ -81,10 +89,12 @@ type PickingTarget = 'capture';
 
 const VideoSettingsPopover = ({
   arrowMode,
+  captureCardScale,
   captureDir,
   captureToDock,
   dockWindow = false,
   onArrowModeChange,
+  onCaptureCardScaleChange,
   onCaptureDirChange,
   onCaptureToDockChange,
   onChangeOpened,
@@ -314,6 +324,24 @@ const VideoSettingsPopover = ({
                 onCaptureToDockChange(event.currentTarget.checked)
               }
               size="xs"
+            />
+          </FreePanelField>
+
+          <FreePanelField label="进坞大小">
+            <SegmentedControl
+              data={CAPTURE_CARD_SCALE_OPTIONS}
+              fullWidth
+              onChange={(value) => {
+                const next = CAPTURE_CARD_SCALES.find(
+                  (scale) => String(scale) === value,
+                );
+
+                if (next !== undefined) {
+                  onCaptureCardScaleChange(next);
+                }
+              }}
+              size="xs"
+              value={String(captureCardScale)}
             />
           </FreePanelField>
         </FreePanelGroup>

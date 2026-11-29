@@ -3,8 +3,9 @@
  * 程序坞新条目摆出的虚位。
  *
  * 截图没有「源头方块」可克隆（画面一直在动），所以起点由这里自己造：玻璃卡片里放
- * 这张截图。卡片亮完把同一块 DOM 交给程序坞的飞入动画（`flyWindowToDock`），落定后
- * 由图标接管，卡片与飞行克隆一起销毁。
+ * 这张截图。卡片大小按调用方给的「播放器内容区」算（默认那一块的 45%，可在设置里
+ * 调五档），中心也落在内容区中心，而不是视口中心。卡片亮完把同一块 DOM 交给程序坞的
+ * 飞入动画（`flyWindowToDock`），落定后由图标接管，卡片与飞行克隆一起销毁。
  *
  * 程序坞拒收（整坞 / 该类别已满）时不飞：卡片原地淡出，提示由 `collect` 自己发。
  * `prefers-reduced-motion` 时不摆卡片，直接收条目。
@@ -26,12 +27,9 @@ const CARD_HOLD_DURATION = 420;
 const CARD_EXIT_DURATION = 140;
 /** 玻璃层留白（px）：这一圈才是「毛玻璃」看得见的部分 */
 const CARD_PADDING = 10;
-/** 卡片可按图片比例铺到的上限 */
-const CARD_MAX_WIDTH = 560;
-const CARD_MAX_HEIGHT = 420;
-/** 视口占比上限：不把背后的画面整块盖住 */
-const CARD_VIEWPORT_WIDTH = 0.52;
-const CARD_VIEWPORT_HEIGHT = 0.46;
+/** 卡片档位的兜底区间（与设置里的五档一致）：脏值不会把卡片摆出画面 */
+const MIN_CARD_SCALE = 0.45;
+const MAX_CARD_SCALE = 0.85;
 /** 解不出图片尺寸时的兜底比例 */
 const FALLBACK_ASPECT = 16 / 9;
 /** 飞行超时的兜底：页面在后台时 WAAPI 会冻结，不能让卡片永远留在 DOM 里 */
@@ -39,6 +37,10 @@ const FLIGHT_TIMEOUT = DOCK_FLY_DURATION + 200;
 
 /** 收进程序坞的入参 */
 type CaptureDockOptions = {
+  /** 当前播放器内容区的矩形：卡片的尺寸与中心都按它算；没有就退回视口 */
+  anchorRect: DOMRect | null;
+  /** 卡片初始大小：播放器内容区的比例（0.45–0.85） */
+  cardScale: number;
   /** 刚截下的那一帧（PNG data URL） */
   dataUrl: string;
   /** 这一条在程序坞里的 id：飞入动画按它找虚位 */
@@ -71,14 +73,29 @@ const aspectOfImage = (dataUrl: string): Promise<number> =>
     probe.src = dataUrl;
   });
 
-/** 卡片内容区的尺寸：按图片比例取视口内的最大矩形 */
-const cardSizeOf = (aspect: number) => {
-  let width = Math.min(CARD_MAX_WIDTH, window.innerWidth * CARD_VIEWPORT_WIDTH);
+/**
+ * 卡片内容区的尺寸与位置：取「播放器内容区」按 `cardScale` 缩出的矩形，
+ * 按图片比例取最大可用块，再在内容区里居中。没有内容区时退回视口。
+ */
+const cardRectOf = (
+  aspect: number,
+  cardScale: number,
+  anchorRect: DOMRect | null,
+) => {
+  const anchor =
+    anchorRect !== null && anchorRect.width > 0 && anchorRect.height > 0
+      ? anchorRect
+      : {
+          height: window.innerHeight,
+          left: 0,
+          top: 0,
+          width: window.innerWidth,
+        };
+  const scale = Math.min(MAX_CARD_SCALE, Math.max(MIN_CARD_SCALE, cardScale));
+  const maxWidth = anchor.width * scale;
+  const maxHeight = anchor.height * scale;
+  let width = maxWidth;
   let height = width / aspect;
-  const maxHeight = Math.min(
-    CARD_MAX_HEIGHT,
-    window.innerHeight * CARD_VIEWPORT_HEIGHT,
-  );
 
   if (height > maxHeight) {
     height = maxHeight;
@@ -87,22 +104,27 @@ const cardSizeOf = (aspect: number) => {
 
   return {
     height: Math.max(1, Math.round(height)),
+    left:
+      anchor.left + (anchor.width - width - CARD_PADDING * 2) / 2,
+    top: anchor.top + (anchor.height - height - CARD_PADDING * 2) / 2,
     width: Math.max(1, Math.round(width)),
   };
 };
 
-/** 造一张居中的玻璃卡片：外层定住视口，卡片本身带模糊与半透明白边 */
-const buildCard = (dataUrl: string, aspect: number) => {
-  const { height, width } = cardSizeOf(aspect);
+/** 造一张居中的玻璃卡片：定在播放器内容区中心，卡片本身带模糊与半透明白边 */
+const buildCard = (
+  dataUrl: string,
+  aspect: number,
+  cardScale: number,
+  anchorRect: DOMRect | null,
+) => {
+  const rect = cardRectOf(aspect, cardScale, anchorRect);
   const layer = document.createElement('div');
   const card = document.createElement('div');
   const image = document.createElement('img');
 
   Object.assign(layer.style, {
-    alignItems: 'center',
-    display: 'flex',
     inset: '0',
-    justifyContent: 'center',
     pointerEvents: 'none',
     position: 'fixed',
     willChange: 'transform, opacity',
@@ -115,9 +137,12 @@ const buildCard = (dataUrl: string, aspect: number) => {
     boxShadow:
       '0 24px 70px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
     boxSizing: 'border-box',
-    height: `${height + CARD_PADDING * 2}px`,
+    height: `${rect.height + CARD_PADDING * 2}px`,
+    left: `${rect.left}px`,
     padding: `${CARD_PADDING}px`,
-    width: `${width + CARD_PADDING * 2}px`,
+    position: 'fixed',
+    top: `${rect.top}px`,
+    width: `${rect.width + CARD_PADDING * 2}px`,
     willChange: 'transform, opacity',
   } satisfies Partial<CSSStyleDeclaration>);
   /* Safari 仍要前缀：少了这一行，玻璃在 Safari 里就是一块白方块 */
@@ -152,6 +177,8 @@ const buildCard = (dataUrl: string, aspect: number) => {
  * @returns 动画走完（或已被跳过）时 resolve；不阻塞截图流程
  */
 export const flyCaptureToDock = async ({
+  anchorRect,
+  cardScale,
   collect,
   dataUrl,
   entryId,
@@ -164,7 +191,7 @@ export const flyCaptureToDock = async ({
   }
 
   const aspect = await aspectOfImage(dataUrl);
-  const { card, layer } = buildCard(dataUrl, aspect);
+  const { card, layer } = buildCard(dataUrl, aspect, cardScale, anchorRect);
 
   try {
     const enter = card.animate(

@@ -3,7 +3,11 @@
  * 值本身由弹窗持有并持久化，面板只负责回传。
  */
 
-import type { VideoArrowMode, VideoSpaceMode } from '../constants';
+import type {
+  CaptureCardScale,
+  VideoArrowMode,
+  VideoSpaceMode,
+} from '../constants';
 
 /** 设置面板的入参 */
 export type VideoSettingsPopoverProps = {
@@ -13,6 +17,8 @@ export type VideoSettingsPopoverProps = {
   captureDir: string;
   /** 截图后是否把这一张收进程序坞（默认开） */
   captureToDock: boolean;
+  /** 进坞前毛玻璃卡片占播放器内容区的比例档位 */
+  captureCardScale: CaptureCardScale;
   /**
    * 这扇窗是程序坞恢复出来的：← / → 播放中或全屏时快进 / 后退、暂停时切坞窗口，
    * 设置里不出现「方向键」这一项；键位速查里也不列 `[` / `]`（坞窗里方括号不生效），
@@ -25,6 +31,8 @@ export type VideoSettingsPopoverProps = {
   onCaptureDirChange: (dir: string) => void;
   /** 改「截图后加入程序坞」 */
   onCaptureToDockChange: (enabled: boolean) => void;
+  /** 改进坞卡片初始大小档位 */
+  onCaptureCardScaleChange: (scale: CaptureCardScale) => void;
   /** 改悬停预览帧图大小（%） */
   onPreviewScaleChange: (percent: number) => void;
   /** 弹层开合 */

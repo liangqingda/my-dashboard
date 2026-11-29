@@ -1,6 +1,6 @@
 /**
  * 视频预览的界面偏好：方向键去向、快进 / 后退步长、空格键去向、截图存放目录、
- * 截图后是否收进程序坞、进度条悬停预览帧图的大小。
+ * 截图后是否收进程序坞、进坞卡片的初始大小、进度条悬停预览帧图的大小。
  *
  * 各项同属一个 localStorage 命名空间（`<页面标识>:video-preview`），各写各的字段：
  * 改步长不会把已选的截图目录冲掉。页面标识由调用方给（`storageScope`），
@@ -23,6 +23,7 @@ import { scopedStorageKey } from '@/utils/page-storage';
 
 import {
   ARROW_MODE_CODEC,
+  CAPTURE_CARD_SCALE_CODEC,
   CAPTURE_TO_DOCK_CODEC,
   EXPORT_DIR_CODEC,
   MAX_PREVIEW_SCALE,
@@ -34,6 +35,7 @@ import {
   SETTINGS_FIELD,
   SEEK_STEP_CODEC,
   SPACE_MODE_CODEC,
+  type CaptureCardScale,
   type VideoArrowMode,
   type VideoSpaceMode,
 } from '../constants';
@@ -46,6 +48,8 @@ export type VideoPreviewSettings = {
   captureDir: string;
   /** 截图落盘后是否把这一张收进程序坞（默认开） */
   captureToDock: boolean;
+  /** 进坞前毛玻璃卡片占播放器内容区的比例档位（默认 45%） */
+  captureCardScale: CaptureCardScale;
   /** 进度条悬停预览帧图的大小（占视频画面宽度的百分比，30–90） */
   previewScale: number;
   /** 快进 / 后退步长（秒） */
@@ -66,6 +70,8 @@ export type UseVideoSettingsResult = {
   setCaptureDir: (next: string) => void;
   /** 改「截图后加入程序坞」 */
   setCaptureToDock: (next: boolean) => void;
+  /** 改进坞卡片的初始大小档位 */
+  setCaptureCardScale: (next: CaptureCardScale) => void;
   /** 改预览帧大小（%）；越界值夹回合法区间 */
   setPreviewScale: (next: number) => void;
   /** 改步长；越界值夹回合法区间 */
@@ -92,6 +98,11 @@ const readVideoSettings = (storageKey: string): VideoPreviewSettings => ({
     storageKey,
     SETTINGS_FIELD.arrowMode,
     ARROW_MODE_CODEC,
+  ),
+  captureCardScale: readStoredField(
+    storageKey,
+    SETTINGS_FIELD.captureCardScale,
+    CAPTURE_CARD_SCALE_CODEC,
   ),
   captureDir: readStoredField(
     storageKey,
@@ -193,6 +204,20 @@ export const useVideoSettings = (
     [storageKey],
   );
 
+  const setCaptureCardScale = useCallback(
+    (next: CaptureCardScale) => {
+      writeStoredField(
+        storageKey,
+        SETTINGS_FIELD.captureCardScale,
+        CAPTURE_CARD_SCALE_CODEC,
+        next,
+      );
+      setSettings((prev) => ({ ...prev, captureCardScale: next }));
+      broadcastSettingsChange(storageKey);
+    },
+    [storageKey],
+  );
+
   const setPreviewScale = useCallback(
     (next: number) => {
       if (!Number.isFinite(next)) {
@@ -269,6 +294,7 @@ export const useVideoSettings = (
 
   return {
     setArrowMode,
+    setCaptureCardScale,
     setCaptureDir,
     setCaptureToDock,
     setPreviewScale,

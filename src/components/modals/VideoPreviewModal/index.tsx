@@ -82,6 +82,7 @@ const VideoPreviewModal = ({
 
   const {
     setArrowMode,
+    setCaptureCardScale,
     setCaptureDir,
     setCaptureToDock,
     setPreviewScale,
@@ -154,11 +155,13 @@ const VideoPreviewModal = ({
   };
 
   /**
-   * 截图后收进程序坞：设置里可以关掉，默认开；程序坞拒收（已满）时只给提示、
-   * 不影响这张图已经写到磁盘。
+   * 截图后收进程序坞：设置里可以关掉，默认开；卡片大小按当前播放器内容区的档位算。
+   * 程序坞拒收（已满）时只给提示、不影响这张图已经写到磁盘。
    */
   const captureToDock = useCaptureDock({
+    cardScale: settings.captureCardScale,
     enabled: settings.captureToDock,
+    stageRef: videoRef,
     storageScope,
   });
   const { capture, capturing, handleHoverFrameGrabberReady } = useFrameCapture(
@@ -304,10 +307,12 @@ const VideoPreviewModal = ({
       popoverZIndex={popoverZIndex}
       settings={{
         arrowMode: settings.arrowMode,
+        captureCardScale: settings.captureCardScale,
         captureDir: settings.captureDir,
         captureToDock: settings.captureToDock,
         dockWindow,
         onArrowModeChange: setArrowMode,
+        onCaptureCardScaleChange: setCaptureCardScale,
         onCaptureDirChange: setCaptureDir,
         onCaptureToDockChange: setCaptureToDock,
         onPickDir,

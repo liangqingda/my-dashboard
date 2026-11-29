@@ -25,7 +25,7 @@ export const notifyDockFull = (): void => {
   notify({
     color: 'orange',
     id: DOCK_FULL_NOTICE_ID,
-    message: `程序坞已满（最多 ${MAX_DOCK_ENTRIES} 条），先从程序坞移除一条再收`,
+    message: `程序坞已满（最多 ${MAX_DOCK_ENTRIES} 条）`,
   });
 };
 
@@ -36,7 +36,7 @@ export const notifyDockKindFull = ({ kind, limit }: DockKindFull): void => {
   notify({
     color: 'orange',
     id: DOCK_KIND_FULL_NOTICE_ID,
-    message: `程序坞里最多留 ${limit} 个${noun}，先移除一个再收`,
+    message: `程序坞里最多留 ${limit} 个${noun}`,
   });
 };
 

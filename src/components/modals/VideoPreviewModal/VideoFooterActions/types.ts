@@ -11,6 +11,7 @@ import type { VideoPreviewItem } from '../types';
 /** 传给设置弹层的取值与改法：弹窗把一整组设置绑好，操作组不再逐字段拆 */
 export type FooterSettingsBinding = {
   arrowMode: VideoPreviewSettings['arrowMode'];
+  captureCardScale: VideoPreviewSettings['captureCardScale'];
   captureDir: string;
   /** 截图后是否把这一张收进程序坞 */
   captureToDock: boolean;
@@ -20,6 +21,7 @@ export type FooterSettingsBinding = {
   seekStep: number;
   spaceMode: VideoPreviewSettings['spaceMode'];
   onArrowModeChange: VideoSettingsPopoverProps['onArrowModeChange'];
+  onCaptureCardScaleChange: VideoSettingsPopoverProps['onCaptureCardScaleChange'];
   onCaptureDirChange: VideoSettingsPopoverProps['onCaptureDirChange'];
   onCaptureToDockChange: VideoSettingsPopoverProps['onCaptureToDockChange'];
   onPickDir: VideoSettingsPopoverProps['onPickDir'];

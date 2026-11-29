@@ -20,6 +20,7 @@ export const SETTINGS_CAPABILITY = 'video-preview';
 /** 设置对象的字段名：改字段等于让已存的偏好失效，别随手改名 */
 export const SETTINGS_FIELD = {
   arrowMode: 'arrowMode',
+  captureCardScale: 'captureCardScale',
   captureDir: 'captureDir',
   captureToDock: 'captureToDock',
   previewScale: 'previewScale',
@@ -110,6 +111,28 @@ export const EXPORT_DIR_CODEC: StoredFieldCodec<string> = {
  */
 export const CAPTURE_TO_DOCK_CODEC: StoredFieldCodec<boolean> = {
   decode: (value) => value !== false,
+  encode: (value) => value,
+};
+
+/**
+ * 截图进坞卡片初始占「播放器内容区」的五档比例（%）：
+ * 45%（默认，不挡住画面主体）、55%、65%、75%、85%（几乎铺满内容区）。
+ */
+export const CAPTURE_CARD_SCALES = [45, 55, 65, 75, 85] as const;
+
+/** 截图进坞卡片的初始大小档位 */
+export type CaptureCardScale = (typeof CAPTURE_CARD_SCALES)[number];
+
+/** 截图进坞卡片默认档位：内容区的 45% */
+export const DEFAULT_CAPTURE_CARD_SCALE: CaptureCardScale = 45;
+
+/** 卡片档位的编解码：不认识的存值回落默认，脏值不会把卡片摆出画面 */
+export const CAPTURE_CARD_SCALE_CODEC: StoredFieldCodec<CaptureCardScale> = {
+  decode: (value) =>
+    typeof value === 'number'
+      ? (CAPTURE_CARD_SCALES.find((option) => option === value) ??
+        DEFAULT_CAPTURE_CARD_SCALE)
+      : DEFAULT_CAPTURE_CARD_SCALE,
   encode: (value) => value,
 };
 
