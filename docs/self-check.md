@@ -18,7 +18,7 @@
 动态 import）；类型检查由同批的 `pnpm typecheck` 负责——`build` 里不再重复跑 `tsc`。
 
 `pnpm lint` = `eslint .` + `check-structure` + `check-scss` + `check-imports` + `check:md`。
-布局 / 引用 / 命名 / 300 行上限 / import 分组 / 禁裸 `eslint-disable` / 禁 `@ts-ignore`、
+布局 / 引用 / 命名 / 行数档位（`*.ts` 300、`*.tsx` 400、`types` 与 `constants` 600，注释不计）/ import 分组 / 禁裸 `eslint-disable` / 禁 `@ts-ignore`、
 **越过 Free 层直连（`Modal` / `Table` / `TextInput` / `ActionIcon`）、公共组件缺 `README.md`、
 样式里自己写 `text-overflow: ellipsis`、业务层自己监听 `keydown`** 都由它拦，失败即不合规，别靠人眼看。
 

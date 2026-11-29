@@ -54,7 +54,7 @@
 
 以上由工具兜底的部分：`pnpm lint` 依次跑 `eslint .`（通用规则全部来自
 `@liangqingda/eslint-config` 的 `react-typed`：import 分组与空行、`@/pages/**` 排最后、
-值导入里的 type 单独成句、命名、单文件 300 行上限等，原 `eslint.config.js` 的项目层
+值导入里的 type 单独成句、命名、单文件行数档位（`*.ts` 300 / `*.tsx` 400 / `types`、`constants` 600，注释不计）等，原 `eslint.config.js` 的项目层
 `import/order` 覆写已删除）、`scripts/check-structure.mjs`（features 废弃 / 页面组织 /
 菜单页布局 / 键位归属（业务层不得监听 `keydown`）/ **越过 Free 层直连（`Modal` / `Table` /
 `TextInput` / `ActionIcon` / `react-markdown`）/ 公共组件缺 `README.md` / 样式里自己写 `text-overflow: ellipsis`** /
