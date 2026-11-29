@@ -15,23 +15,14 @@ import type { MutableRefObject } from 'react';
 import { PARKED_WINDOW_LIMIT, PARKED_WINDOW_TTL_MS } from '../../constants';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry } from '../../types';
+import { findDockSurface, slideWindowOut } from '../../utils/dock-motion';
+import { slideDirectionOf } from '../../utils/dock-slide';
 import { keepsInstanceWhenParked } from '../../windows/registry';
 
 /** 停着的一份窗：槽位本身 + 停进去的时刻（过期只留在程序坞条目里，再打开重新取数） */
 export type ParkedWindow = {
   slot: DockWindowSlot;
   parkedAt: number;
-};
-
-/** 让位时约好的下一次打开：等旧窗收进停泊表、动画走完再落地 */
-type PendingOpen = {
-  slot: DockWindowSlot;
-  /** 停好之后再写「哪条开着」，收起动画期间图标不先亮起来 */
-  before: () => void;
-  /** 这一份是从停泊表里接出去的，停好时顺手摘掉 */
-  dropId?: string;
-  /** 只认它让位的那扇窗：别的窗收起时不能把这次约好的打开兑现 */
-  replaceId: string;
 };
 
 type UseDockWindowParkingParams = {
@@ -55,13 +46,10 @@ type UseDockWindowParkingResult = {
   /** 收起动画结束：把正在收起的槽收进停泊表；满员时挤掉最久没点开的那份 */
   parkClosing: () => boolean;
   /**
-   * 换窗让位：当前这扇可保活的先照常收起（框体缩回图标），收完再打开 `pending`——
-   * 旧窗不跟新窗一起被卸载，来回点两个视频都拿到原实例。
+   * 换窗时把当前这扇可保活的窗直接停进表里：克隆按左右滑出离场，真实实例藏起来不卸载。
+   * 不可保活的种类返回 false，由调用方按普通换窗走。
    */
-  retireForSwitch: (
-    current: DockWindowSlot | null,
-    pending: Omit<PendingOpen, 'replaceId'>,
-  ) => boolean;
+  parkImmediate: (current: DockWindowSlot | null) => boolean;
   /** 点停着的那颗图标：接回原实例（当前若有别的窗，一并让位）；没停过返回 false */
   takeBack: (id: string) => boolean;
   /** 条目被移出程序坞 / 停着那条要腾位置时释放 */
@@ -83,8 +71,6 @@ export const useDockWindowParking = ({
   const [parkedSlots, setParkedSlots] = useState<readonly ParkedWindow[]>([]);
   /** 点图标、过期清理都发生在事件 / 定时器里，读到的最新一份只能走 ref */
   const parkedRef = useRef<readonly ParkedWindow[]>(parkedSlots);
-  /** 约好「这扇收完就打开另一扇」：见 `retireForSwitch` */
-  const pendingRef = useRef<PendingOpen | null>(null);
 
   const commit = useCallback((next: readonly ParkedWindow[]) => {
     parkedRef.current = next;
@@ -123,6 +109,7 @@ export const useDockWindowParking = ({
     commit(list.filter((item) => item.slot.entry.id !== id));
   };
 
+  /** 收起动画走完（Esc / ⌘M / header 收坞按钮）：实例留下，窗框藏起来 */
   const parkClosing = () => {
     const closing = windowRef.current;
 
@@ -135,34 +122,13 @@ export const useDockWindowParking = ({
     }
 
     clearReceiving(closing.contentEntry.id);
-
-    const pending = pendingRef.current;
-
-    pendingRef.current = null;
-
-    const list =
-      pending?.replaceId === closing.entry.id && pending.dropId !== undefined
-        ? parkedRef.current.filter((item) => item.slot.entry.id !== pending.dropId)
-        : parkedRef.current;
-
-    commit(insert(list, makeParked(closing)));
-
-    if (pending === null || pending.replaceId !== closing.entry.id) {
-      openSlot(null);
-
-      return true;
-    }
-
-    pending.before();
-    openSlot(pending.slot);
+    commit(insert(parkedRef.current, makeParked(closing)));
+    openSlot(null);
 
     return true;
   };
 
-  const retireForSwitch = (
-    current: DockWindowSlot | null,
-    pending: Omit<PendingOpen, 'replaceId'>,
-  ) => {
+  const parkImmediate = (current: DockWindowSlot | null) => {
     if (current === null || current.phase === 'closing') {
       return false;
     }
@@ -172,15 +138,7 @@ export const useDockWindowParking = ({
     }
 
     clearReceiving(current.contentEntry.id);
-    pendingRef.current = { ...pending, replaceId: current.entry.id };
-    // 按收起那一路走：框体缩回图标，动画结束由宿主报 `onParked`，`parkClosing` 再兑现
-    openSlot({
-      ...current,
-      animate: 'none',
-      exit: 'minimize',
-      phase: 'closing',
-      removeOnExit: false,
-    });
+    commit(insert(parkedRef.current, makeParked(current)));
 
     return true;
   };
@@ -206,40 +164,52 @@ export const useDockWindowParking = ({
       return false;
     }
 
-    /*
-     * 当前开着另一扇：能保活的让它先停进表里，再把这扇接出去；
-     * 不能保活的（markdown 预览这类）按普通换窗走滑切——这里交回 `false`，
-     * 由 `restore` 继续走快照恢复，动画与旧窗离场都按原路，不硬切。
-     */
     const entry =
       entriesRef.current.find((item) => item.id === id) ?? parked.slot.entry;
+    const direction =
+      current !== null && current.entry.id !== id
+        ? slideDirectionOf(entriesRef.current, current.entry.id, id)
+        : undefined;
     const resumed: DockWindowSlot = {
       ...parked.slot,
-      animate: 'genie',
+      animate: direction === undefined ? 'genie' : 'slide',
       contentEntry: entry,
+      direction,
       entry,
       phase: 'opening',
       removeOnExit: false,
     };
 
-    const before = () => {
-      writeEntry(entry.id);
-      writeOwner(entry.id);
+    const parkCurrent = () => {
+      if (
+        current !== null &&
+        current.phase !== 'closing' &&
+        current.entry.id !== id &&
+        keepsInstanceWhenParked(current.entry.kind)
+      ) {
+        commit(insert(parkedRef.current, makeParked(current)));
+      }
     };
 
-    if (current !== null && current.phase !== 'closing' && current.entry.id !== id) {
-      if (retireForSwitch(current, { dropId: id, slot: resumed, before })) {
-        return true;
+    /*
+     * 当前开着另一扇：可保活的克隆左右滑出、实例停进表里；
+     * 不可保活的（markdown 预览这类）这份停泊实例丢掉，交给 `restore` 走原来的滑切。
+     */
+    if (current !== null && current.entry.id !== id) {
+      if (!keepsInstanceWhenParked(current.entry.kind)) {
+        release(id);
+
+        return false;
       }
 
-      // 当前开着不可保活的窗：这份停泊实例丢掉，交给 `restore` 走原来的滑切
-      release(id);
-
-      return false;
+      slideWindowOut(findDockSurface(current.entry.id), direction ?? 'next');
     }
 
     commit(parkedRef.current.filter((item) => item.slot.entry.id !== id));
-    before();
+    parkCurrent();
+
+    writeEntry(entry.id);
+    writeOwner(entry.id);
     openSlot(resumed);
 
     return true;
@@ -265,5 +235,5 @@ export const useDockWindowParking = ({
     return () => clearTimeout(timer);
   }, [commit, parkedSlots]);
 
-  return { parkClosing, parkedSlots, release, retireForSwitch, takeBack };
+  return { parkClosing, parkedSlots, parkImmediate, release, takeBack };
 };

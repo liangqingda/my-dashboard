@@ -129,8 +129,8 @@ export const useDockWindowController = ({
   const {
     parkedSlots,
     parkClosing: parkWindow,
+    parkImmediate,
     release: releaseParked,
-    retireForSwitch,
     takeBack,
   } = useDockWindowParking({
     clearReceiving,
@@ -201,32 +201,20 @@ export const useDockWindowController = ({
         removeOnExit: false,
       };
 
-      /*
-       * 可保活的旧窗（视频这类）：先缩回自己的图标，收进停泊表之后再打开这一扇——
-       * 旧窗不跟着新窗一起被卸载，来回点两个视频都拿到原实例。
-       */
-      if (
-        retireForSwitch(current, {
-          before: () => {
-            writeWindowEntry(entry.id);
-            writeWindowOwner(entry.id);
-          },
-          slot: openAsGenie,
-        })
-      ) {
-        return;
-      }
-
-      writeWindowEntry(entry.id);
-      writeWindowOwner(entry.id);
-
       const direction = slideDirectionOf(
         entriesRef.current,
         current.entry.id,
         entry.id,
       );
 
+      /*
+       * 可保活的旧窗（视频这类）：克隆照常左右滑出离场，真实实例直接停进停泊表藏起来——
+       * 不跟着新窗一起被卸载，来回点两个视频都拿到原实例；新窗仍按左右滑入。
+       */
+      parkImmediate(current);
       slideWindowOut(findDockSurface(current.entry.id), direction);
+      writeWindowEntry(entry.id);
+      writeWindowOwner(entry.id);
       setWindow({ ...openAsGenie, animate: 'slide', direction });
 
       return;
