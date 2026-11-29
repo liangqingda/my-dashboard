@@ -36,6 +36,8 @@ export type FilesOverlaysProps = {
   /** 预览层：两套预览 hook、删除请求（预览里也能删）与各预览默认是否全屏 */
   preview: {
     blocked: boolean;
+    /** 当前目录的绝对路径：Markdown 预览的同位置列表据此交代「这些是哪里来的文件」 */
+    dir: string;
     defaultFullscreen: { image: boolean; video: boolean };
     image: ReturnType<typeof useImagePreview>;
     /** Markdown 内置预览：当前目录的列表、正在看哪一篇、正文与翻篇 */

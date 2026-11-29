@@ -24,6 +24,7 @@ const ProseFontControl = ({
   opened,
   scale,
   shortcut,
+  zIndex,
 }: ProseFontControlProps) => {
   const { canDecrease, canIncrease, decrease, increase, offset, reset } = scale;
   const valueText = offset === 0 ? '默认' : `${offset > 0 ? '+' : ''}${offset}px`;
@@ -38,6 +39,7 @@ const ProseFontControl = ({
       opened={opened}
       shortcut={shortcut}
       width={DROPDOWN_WIDTH}
+      zIndex={zIndex}
     >
       <Stack gap={10}>
         <Group justify="space-between" wrap="nowrap">

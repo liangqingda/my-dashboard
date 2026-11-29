@@ -16,4 +16,6 @@ export type FilterButtonProps = {
   shortcut?: string;
   /** 弹层宽度；内容里放日历这类宽控件时由调用方放宽 */
   width?: number;
+  /** 弹层层级：按钮在弹窗 header 里、外面还叠着层次更高的窗口时由调用方抬上去 */
+  zIndex?: number;
 };

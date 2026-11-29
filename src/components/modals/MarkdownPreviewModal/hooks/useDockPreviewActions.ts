@@ -10,6 +10,7 @@ import { useProvideMarkdownDockActions } from '../DockActions/hooks/useProvideMa
 import type {
   MarkdownDockActions,
   MarkdownEditorProps,
+  MarkdownPreviewDocuments,
   MarkdownPreviewRemove,
 } from '../types';
 import type { MarkdownPreviewFilter } from '../types/filter';
@@ -29,12 +30,14 @@ type UseDockPreviewActionsParams = {
   onSave?: (markdown: string) => Promise<{ notice?: string }>;
   Editor?: ComponentType<MarkdownEditorProps>;
   filter?: MarkdownPreviewFilter;
+  documents?: MarkdownPreviewDocuments;
   remove?: MarkdownPreviewRemove;
   storageScope: string;
 };
 
 export const useDockPreviewActions = ({
   Editor,
+  documents,
   filter,
   id,
   loading,
@@ -56,6 +59,7 @@ export const useDockPreviewActions = ({
   const actions = useMemo<MarkdownDockActions>(
     () => ({
       Editor,
+      documents,
       filter,
       loading,
       markdown,
@@ -75,6 +79,7 @@ export const useDockPreviewActions = ({
     }),
     [
       Editor,
+      documents,
       filter,
       loading,
       markdown,

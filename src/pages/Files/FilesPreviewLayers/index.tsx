@@ -13,6 +13,7 @@ import type {
   ImagePreviewItem,
 } from '@/components/modals/ImagePreviewModal/types';
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
+import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
 import { useProvidePreviewDockActions } from '@/components/modals/PreviewDockActions/hooks/useProvidePreviewDockActions';
 import type { PreviewDockActions } from '@/components/modals/PreviewDockActions/types';
 import VideoPreviewModal from '@/components/modals/VideoPreviewModal';
@@ -28,6 +29,8 @@ import styles from './index.scss';
 
 /** 预览弹层的入参 */
 export type FilesPreviewLayersProps = {
+  /** 当前目录的绝对路径：Markdown 预览的同位置列表用它交代「这些是哪里来的文件」 */
+  dir: string;
   /** 当前目录的视频条目 */
   videoItems: VideoPreviewItem[];
   /** 正在播的视频；null 表示视频弹窗关着 */
@@ -86,6 +89,7 @@ export type FilesPreviewLayersProps = {
 const FilesPreviewLayers = ({
   blocked,
   defaultFullscreen,
+  dir,
   externalApp,
   imageActiveId,
   imageItems,
@@ -147,6 +151,26 @@ const FilesPreviewLayers = ({
 
   useProvidePreviewDockActions(actions);
 
+  /**
+   * Markdown 预览的同位置列表：就是当前目录里的这些 .md，点一条切过去（与翻篇同一条路）。
+   * 位置说明用页面当前目录，文件页的预览没有相对路径可交代，靠它说明「这些是哪来的」。
+   */
+  const markdownDocuments = useMemo<MarkdownPreviewDocuments | undefined>(
+    () =>
+      markdown.activeId === null
+        ? undefined
+        : {
+            activeId: markdown.activeId,
+            items: markdown.items.map((file) => ({
+              id: file.path,
+              name: file.name,
+            })),
+            location: dir === '' ? undefined : dir,
+            onSelect: markdown.selectMarkdown,
+          },
+    [dir, markdown.activeId, markdown.items, markdown.selectMarkdown],
+  );
+
   return (
   /* 容器只为挂载，`display: contents` 不进布局：预览弹窗都挂在 body 里的 portal 上 */
   <div className={styles.layers}>
@@ -188,6 +212,7 @@ const FilesPreviewLayers = ({
 
     <MarkdownPreviewModal
       dockable={false}
+      documents={markdownDocuments}
       loading={markdown.loading}
       markdown={markdown.markdown}
       onClose={markdown.closeMarkdown}

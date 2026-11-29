@@ -1,6 +1,6 @@
 /**
- * 预览弹窗 header 的第一组操作（阅读类）：复制相对路径 / 筛选正文 / 正文字号 /
- * 文档内交互方式（同文档锚点 + 折叠块）/ 刷新正文。
+ * 预览弹窗 header 的第一组操作（阅读类）：同位置的 Markdown 列表 / 复制相对路径 / 筛选正文 /
+ * 正文字号 / 文档内交互方式（同文档锚点 + 折叠块）/ 刷新正文。
  *
  * 只管排布与出现条件；每个按钮自己带弹层与状态。全屏与删除不在这里——
  * 全屏归弹窗外壳（`FreeModal`），删除排在全屏之后（见弹窗的 `headerTail`）。
@@ -11,7 +11,9 @@ import { IconRefresh } from '@tabler/icons-react';
 import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FilterButton from '@/components/buttons/FilterButton';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 
+import DocumentListMenu from '../DocumentListMenu';
 import InteractionControl from '../InteractionControl';
 import ProseFontControl from '../ProseFontControl';
 
@@ -23,11 +25,18 @@ import styles from './index.scss';
 const ICON_SIZE = 15;
 const ICON_STROKE = 1.9;
 
+/**
+ * 这排按钮都在预览弹窗的 header 里，就近弹层统一抬到 `DOCK_POPOVER_Z_INDEX`：
+ * 程序坞恢复出来的窗口层次比普通弹窗高（1000），弹层走门户、默认那一档会被窗口压住。
+ */
+const POPOVER_Z_INDEX = DOCK_POPOVER_Z_INDEX;
+
 const DocumentActions = ({
   anchorBehavior,
   anchorScope,
   detailsBehavior,
   detailsScope,
+  documents,
   filter,
   fontScale,
   hasAnchorLinks,
@@ -45,6 +54,18 @@ const DocumentActions = ({
   relativePath,
 }: DocumentActionsProps) => (
   <div className={styles.actions}>
+    {/* 同位置的 Markdown 列表：列哪几篇由调用方给，点一条就地换篇 */}
+    {documents && documents.items.length > 0 ? (
+      <DocumentListMenu
+        activeId={documents.activeId}
+        items={documents.items}
+        location={documents.location}
+        onChangeOpened={(next) => onPanelChange(next ? 'list' : null)}
+        onSelect={documents.onSelect}
+        opened={panel === 'list'}
+        zIndex={POPOVER_Z_INDEX}
+      />
+    ) : null}
     {/* 复制相对路径：路径由调用方给，只在预览态出现 */}
     {relativePath ? (
       <CopyIconButton
@@ -62,6 +83,7 @@ const DocumentActions = ({
         onChange={(next) => onPanelChange(next ? 'filter' : null)}
         opened={panel === 'filter'}
         shortcut="S"
+        zIndex={POPOVER_Z_INDEX}
       >
         {filter.render({
           close: () => onPanelChange(null),
@@ -76,6 +98,7 @@ const DocumentActions = ({
         opened={panel === 'font'}
         scale={fontScale}
         shortcut="A"
+        zIndex={POPOVER_Z_INDEX}
       />
     )}
     {/*
@@ -96,6 +119,7 @@ const DocumentActions = ({
         onDetailsBehaviorChange={onDetailsBehaviorChange}
         onDetailsScopeChange={onDetailsScopeChange}
         opened={panel === 'interaction'}
+        zIndex={POPOVER_Z_INDEX}
       />
     ) : null}
     {/* 刷新正文：正文从盘里读时才有效，编辑中刷了只会把草稿盖掉 */}

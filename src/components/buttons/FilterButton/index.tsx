@@ -24,6 +24,7 @@ const FilterButton = ({
   opened,
   shortcut,
   width,
+  zIndex,
 }: FilterButtonProps) => (
   <IconPopoverButton
     active={active}
@@ -33,6 +34,7 @@ const FilterButton = ({
     opened={opened}
     shortcut={shortcut}
     width={width}
+    zIndex={zIndex}
   >
     {children}
   </IconPopoverButton>

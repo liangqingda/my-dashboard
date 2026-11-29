@@ -304,6 +304,7 @@ const Files = () => {
             image: settings.imageFullscreen,
             video: settings.videoFullscreen,
           },
+          dir: currentDir,
           image: imagePreview,
           imageStaged,
           markdown: markdownPreview,

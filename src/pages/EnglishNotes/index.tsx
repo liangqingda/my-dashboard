@@ -193,6 +193,17 @@ const English = () => {
     closeNote();
   }, [closeNote]);
 
+  /**
+   * 预览 header 的同位置列表点选另一篇：与看板点选同一条路，
+   * 只是点击不需要等那个 Promise。单独一个稳定引用，弹窗那边的列表对象才不每次渲染都换新。
+   */
+  const openFromDocuments = useCallback(
+    (name: string) => {
+      void openPreview(name);
+    },
+    [openPreview],
+  );
+
   /** 在「当前视图的可见顺序」里循环切换上一篇 / 下一篇。 */
   const step = (delta: number) => {
     if (activeIndex < 0 || scopeNotes.length === 0) {
@@ -305,9 +316,11 @@ const English = () => {
         body={activeBody}
         filter={previewFilter}
         loading={noteLoading}
+        notes={notes}
         onClose={closePreview}
         onMinimize={() => setPreviewMinimized(true)}
         onNext={scopeNotes.length > 1 ? () => step(1) : null}
+        onOpen={openFromDocuments}
         onPrevious={scopeNotes.length > 1 ? () => step(-1) : null}
         onRefresh={import.meta.env.DEV && activeBody !== null ? refreshActive : null}
         onSave={

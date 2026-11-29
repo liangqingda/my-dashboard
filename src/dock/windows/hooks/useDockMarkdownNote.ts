@@ -5,11 +5,16 @@
  * 页面还在时窗口走登记的 `MarkdownDockActions`，不实例化这份后备状态。
  */
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+
+import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
 
 import { useActiveNote } from '@/pages/EnglishNotes/hooks/useActiveNote';
 import { useEnglishNotes } from '@/pages/EnglishNotes/hooks/useEnglishNotes';
-import { getNoteRelativePath } from '@/pages/EnglishNotes/utils/notes';
+import {
+  getNoteRelativePath,
+  listNoteDocuments,
+} from '@/pages/EnglishNotes/utils/notes';
 
 /** 后备阅读状态的入参 */
 type Params = {
@@ -64,9 +69,32 @@ export const useDockMarkdownNote = ({ title }: Params) => {
     [index, list.notes, open, total],
   );
 
+  /** 换到同位置列表里的另一篇：与翻篇同一条路（按笔记名重取正文） */
+  const openByName = useCallback(
+    (name: string) => {
+      void open(name);
+    },
+    [open],
+  );
+  /**
+   * 同位置的笔记列表：header 那颗列表按钮在坞窗里与页面同一套口径，
+   * 后备路径也按笔记目录自己算一份，页面不在时按钮不会凭空消失。
+   */
+  const documents = useMemo<MarkdownPreviewDocuments | undefined>(
+    () =>
+      total === 0
+        ? undefined
+        : {
+            ...listNoteDocuments(list.notes, activeName),
+            onSelect: openByName,
+          },
+    [activeName, list.notes, openByName, total],
+  );
+
   return {
     active: note.active,
     content: note.content,
+    documents,
     /** 摘要列表读失败的原因：窗里据此区分「笔记没了」和「没读到」 */
     error: list.error,
     /*

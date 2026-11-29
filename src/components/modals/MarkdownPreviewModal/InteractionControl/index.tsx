@@ -123,6 +123,7 @@ const InteractionControl = ({
   onDetailsBehaviorChange,
   onDetailsScopeChange,
   opened,
+  zIndex,
 }: InteractionControlProps) => {
   /**
    * 下拉给回来的是档名文本，先对回枚举里的那一档再上报：
@@ -152,6 +153,7 @@ const InteractionControl = ({
       onChange={onChange}
       opened={opened}
       width={DROPDOWN_WIDTH}
+      zIndex={zIndex}
     >
       <Stack gap={16}>
         {hasAnchorLinks ? (
