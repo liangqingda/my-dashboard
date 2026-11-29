@@ -17,6 +17,7 @@ import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry } from '../../types';
 import { findDockSurface, slideWindowOut } from '../../utils/dock-motion';
 import { slideDirectionOf } from '../../utils/dock-slide';
+import { isDockSurfacePlayable } from '../../utils/dock-surface-media';
 import { keepsInstanceWhenParked } from '../../windows/registry';
 
 /** 停着的一份窗：槽位本身 + 停进去的时刻（过期只留在程序坞条目里，再打开重新取数） */
@@ -89,6 +90,8 @@ export const useDockWindowParking = ({
     slot: {
       ...slot,
       contentEntry: ownerEntryOf(slot),
+      /* 图标上的「点开即播」按收起这一刻的事实算，不依赖事后汇报 */
+      mediaReady: isDockSurfacePlayable(slot.entry.id),
       phase: 'parked',
       removeOnExit: false,
     },

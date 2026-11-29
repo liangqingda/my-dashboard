@@ -1,14 +1,15 @@
 /**
- * 这扇坞窗挂在哪颗图标上：开窗时是打开它的那一条，窗内翻到程序坞里另一条时改挂到那一条，
- * 翻到程序坞外的内容不改挂。收录动作、X 删哪条、图标激活与 `←` / `→` 的格位都按它。
+ * 这扇坞窗挂在哪颗图标上：开窗时是打开它的那一条，之后一直不变。
+ *
+ * 窗里翻到程序坞里另一条内容不改挂——改挂会让那颗图标的点击被认成「同一扇窗装回内容」
+ * （`restoreDockWindow` 的 `ownerId === id` 分支），于是两条条目共用一个窗实例：
+ * 谁也没被停泊，来回点就各自重新挂 `<video>`、重新读一遍。图标激活与 hover 提示看
+ * 窗上报的当前内容（`windowEntryId`），不看这里；收录动作、X 删哪条仍按它。
  */
 
 import { useCallback, useRef, useState } from 'react';
-import type { MutableRefObject } from 'react';
 
-import type { DockEntry } from '../../types';
-
-export const useDockWindowOwner = (entriesRef: MutableRefObject<DockEntry[]>) => {
+export const useDockWindowOwner = () => {
   const [ownerId, setOwnerId] = useState<string | null>(null);
   const ownerRef = useRef<string | null>(ownerId);
 
@@ -17,21 +18,5 @@ export const useDockWindowOwner = (entriesRef: MutableRefObject<DockEntry[]>) =>
     setOwnerId(id);
   }, []);
 
-  /** 窗上报「现在显示哪一条」：那条在程序坞里就改挂到它，翻到程序坞外则保持不动 */
-  const adoptOwner = useCallback(
-    (id: string | null) => {
-      if (
-        id === null ||
-        ownerRef.current === id ||
-        !entriesRef.current.some((entry) => entry.id === id)
-      ) {
-        return;
-      }
-
-      writeOwner(id);
-    },
-    [entriesRef, writeOwner],
-  );
-
-  return { adoptOwner, ownerId, ownerRef, writeOwner };
+  return { ownerId, ownerRef, writeOwner };
 };

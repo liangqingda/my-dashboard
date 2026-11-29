@@ -48,11 +48,10 @@ export const useDockWindowController = ({
   const receivingRef = useRef(new Set<string>());
 
   const {
-    adoptOwner,
     ownerId: windowOwnerId,
     ownerRef: windowOwnerIdRef,
     writeOwner: writeWindowOwner,
-  } = useDockWindowOwner(entriesRef);
+  } = useDockWindowOwner();
 
   const writeWindowEntry = (id: string | null) => {
     windowEntryIdRef.current = id;
@@ -67,9 +66,8 @@ export const useDockWindowController = ({
 
       windowEntryIdRef.current = id;
       setWindowEntryIdState(id);
-      adoptOwner(id);
     },
-    [adoptOwner],
+    [],
   );
 
   const setWindow = (next: DockWindowSlot | null) => {
