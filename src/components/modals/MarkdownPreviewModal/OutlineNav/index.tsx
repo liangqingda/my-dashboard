@@ -70,14 +70,15 @@ const allExpandedKeys = (nodes: MarkdownOutlineNode[]): ReadonlySet<string> => {
   return keys;
 };
 
-/** 骨架目录条目：宽度错落几档，避免一排等长条看着像表格 */
-const SKELETON_ROWS = [
-  { width: 88, id: 'row-a' },
-  { width: 64, id: 'row-b' },
-  { width: 76, id: 'row-c' },
-  { width: 52, id: 'row-d' },
-  { width: 70, id: 'row-e' },
-] as const;
+/** 骨架目录条目：宽度错落几档，按顶层 / 子级两档缩进模拟真实目录层级，避免一排等长条 */
+const SKELETON_ROWS: { width: number; id: string; nested: boolean }[] = [
+  { width: 88, id: 'row-a', nested: false },
+  { width: 64, id: 'row-b', nested: true },
+  { width: 76, id: 'row-c', nested: false },
+  { width: 52, id: 'row-d', nested: true },
+  { width: 70, id: 'row-e', nested: false },
+  { width: 58, id: 'row-f', nested: true },
+];
 
 /**
  * 用户对展开态做过的手动改动：`base` 记录这份表属于哪一棵树（也就是哪一篇文档），
@@ -180,7 +181,13 @@ const OutlineNav = ({
           <ul className={styles.list}>
             {SKELETON_ROWS.map((row) => (
               <li key={row.id}>
-                <Skeleton animate={false} height={12} radius="sm" width={`${row.width}%`} />
+                <Skeleton
+                  animate={false}
+                  className={row.nested ? styles.skeletonNested : styles.skeletonRow}
+                  height={12}
+                  radius="sm"
+                  width={`${row.width}%`}
+                />
               </li>
             ))}
           </ul>

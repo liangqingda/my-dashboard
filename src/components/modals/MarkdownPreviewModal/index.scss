@@ -68,7 +68,7 @@
   min-height: 0;
 }
 
-/* 正文骨架：对齐 `.prose` 的内边距与行距，避免骨架替换成正文时整段错位 */
+/* 正文骨架：对齐 `.prose` 的内边距、行距与块间距，避免骨架替换成正文时整段错位 */
 .proseSkeleton {
   display: flex;
   flex: 1 1 auto;
@@ -78,6 +78,34 @@
   padding: 22px 26px 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/*
+ * 骨架条底色取 chrome 那档（--app-surface-subtle，与代码块、卡片同一份材料）：
+ * 比画布纸沉一档、压得住而不是浮一层；不沿用 Mantine 默认的 gray-3 / dark-4——那档灰偏暖、
+ * 与本项目墨绿令牌不是一套色系。目录列骨架同理，在 OutlineNav 的 scss 里叠同一档。
+ */
+.skeletonText,
+.skeletonBlock,
+.skeletonHeading,
+.skeletonListItem {
+  background: var(--app-surface-subtle);
+}
+
+/* 块级骨架（信息表格这类整块）：比文字条厚一档，间距跟着正文块之间的 margin 走 */
+.skeletonBlock {
+  margin: 4px 0 2px;
+}
+
+/* 小节标题骨架：比正文条粗一档、起点不缩进，模拟 h2 / h3 的块位 */
+.skeletonHeading {
+  margin-top: 6px;
+}
+
+/* 列表项骨架：按正文 ul 的 1.3em 左缩进挪一档，宽度扣掉缩进，模拟带项目符号的条目 */
+.skeletonListItem {
+  margin-left: 1.3em;
+  width: calc(100% - 1.3em);
 }
 
 /* 筛选后一条都不剩：正文区居中给一句说明，不留一块空白 */

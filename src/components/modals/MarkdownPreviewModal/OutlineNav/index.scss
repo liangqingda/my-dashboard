@@ -124,6 +124,21 @@
 }
 
 /*
+ * 目录骨架条：底色取 chrome 那档（--app-surface-subtle），与正文骨架同一份材料；
+ * 不沿用 Mantine 默认的 gray-3 / dark-4，和本项目墨绿令牌不是一套色系。
+ * 子级条目按真实目录缩进一档，模拟顶层标题 + 子链接的层级。
+ */
+.skeletonRow,
+.skeletonNested {
+  background: var(--app-surface-subtle);
+}
+
+.skeletonNested {
+  margin-left: 10px;
+  width: calc(100% - 10px);
+}
+
+/*
  * 窄屏：父级 .workspace 在同一断点改成纵向，目录挪到正文上方的一条横带，
  * 最多占三成高度，剩下的高度留给正文。全屏在这里也要收掉固定宽度，
  * 否则 flex-basis 会变成这一横带的高度。
