@@ -178,7 +178,7 @@ const TableNameCell = ({
         </UnstyledButton>
         {editorTipVisible ? (
           <Tooltip
-            label="点击会通过 VSCode 打开"
+            label="点击通过 VSCode 打开"
             opened
             position="bottom"
             target={nameRef}

@@ -271,7 +271,7 @@
   所以传 `dockable={false}` 把主预览与子区域预览的收起按钮都关掉。
 - **VSCode 打开**：列表摘要里的 `editorOpenable` 由 `files-store.ts` 按扩展名白名单给出
   （源码 / 配置 / 纯文本 / 日志等；Markdown、PDF、Office、压缩包、媒体都不在表内）。这类文件点一下调
-  `POST /api/files/open-editor`，`⌘` + 点击同样走打开；hover 时提示「点击会通过 VSCode 打开」。
+  `POST /api/files/open-editor`，`⌘` + 点击同样走打开；hover 时提示「点击通过 VSCode 打开」。
   `openFileInVSCode` 只认 Visual Studio Code（其次 Insiders），都没装就回 404 提示安装，
   不悄悄换成播放器或系统默认应用。
 - **列表缩略图**：`GET /api/files/thumb?path=` 给网格瓦片出图——图片走 `sips` 缩到长边 512 的 JPEG，

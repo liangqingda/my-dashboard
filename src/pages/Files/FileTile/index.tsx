@@ -35,7 +35,7 @@ import styles from './index.scss';
  * 「收起到程序坞」），同时盖一层暗色遮罩：缩略图与视频帧都偏亮，
  * 不压一层按钮和文字都看不清。遮罩盖住图源、文字与按钮浮在它上面。
  * 视频 / 图片 / Markdown（调用方传了 `onOpen`）整块可点，交给对应的预览弹窗；
- * 文本类文件（传了 `onOpenInEditor`）整块可点，交给 VSCode，hover 时补一句「点击会通过 VSCode 打开」；
+ * 文本类文件（传了 `onOpenInEditor`）整块可点，交给 VSCode，hover 时补一句「点击通过 VSCode 打开」；
  * 其余文件仍只是展示。
  * 体积旁的播放器小图标可单独点（`onOpenExternal`），绕开弹窗直接交给外部应用。
  * 名称最多两行，超出做尾部省略：瓦片宽度会在静止状态下变（设置面板调），尾部省略按当下宽度现量，
@@ -254,7 +254,7 @@ const FileTile = memo(
 
         {opensInEditor && editorTipVisible ? (
           <Tooltip
-            label="点击会通过 VSCode 打开"
+            label="点击通过 VSCode 打开"
             opened
             position="bottom"
             target={tileRef}
