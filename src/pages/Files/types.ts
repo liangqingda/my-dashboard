@@ -61,8 +61,10 @@ export type AppEntry = {
 export type WallpaperEntryInfo = {
   /** 随昼夜 / 日出日落变化 */
   dynamic: boolean;
-  /** 本机有没有全尺寸素材；false 时只有 214×130 的预览图，设墙纸要等系统下载 */
+  /** 本机有没有全尺寸素材；false 时只有 214×130 的预览图，设墙纸要先下高清素材 */
   hasFullImage: boolean;
+  /** 没全尺寸素材时，下载高清素材要多少字节；清单查不到为 null */
+  assetBytes: number | null;
   /** 系统声明的原尺寸宽（不是预览图的像素） */
   width: number;
   /** 系统声明的原尺寸高 */

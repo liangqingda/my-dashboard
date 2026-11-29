@@ -23,6 +23,7 @@ import { promisify } from 'node:util';
 // 显式 `.ts`：单测用 Node 原生类型剥离直接跑这一层，不经过 Vite 的 `.js → .ts` 解析
 import { openImageFile } from './files-images.ts';
 import { resolveWallpaperAsset } from './files-system-wallpapers.ts';
+import { downloadWallpaperImage } from './files-wallpaper-assets.ts';
 
 const execFileAsync = promisify(execFile);
 
@@ -289,8 +290,9 @@ export type WallpaperReceipt = {
  * 把一张本机图片设为桌面墙纸：校验图片 → 原生助手写进所有桌面空间的配置 →
  * 重启 `WallpaperAgent` 让改动真正显示出来。
  * 非 macOS、路径不是图片、编译器缺失、写配置失败都抛带 `code` 的错误。
- * 系统墙纸的描述文件（`.madesktop`）按「有没有全尺寸素材」分流：没下载高清素材的
- * 只有 214×130 预览图，铺上去只会糊成一片，这里直接说明而不是硬设。
+ * 系统墙纸的描述文件（`.madesktop`）按「有没有全尺寸素材」分流：本机只有 214×130 预览图时，
+ * 先按 Apple 的 mobile asset 清单把高清素材下下来（见 `files-wallpaper-assets.ts`），
+ * 下到再设；下不动就把原因说清楚，不拿一张模糊预览去铺桌面。
  */
 export const setDesktopWallpaper = async (
   input: string,
@@ -301,17 +303,26 @@ export const setDesktopWallpaper = async (
 
   const asset = await resolveWallpaperAsset(input);
 
+  let imagePath = asset?.kind === 'source' ? asset.path : input;
+
   if (asset?.kind === 'preview-only') {
-    throw withCode(
-      `「${asset.name}」的高清素材还没下载到本机，现在只有一张 214×130 的预览图。` +
-        '先到「系统设置 → 墙纸」里选中它，等系统把素材下载完，再回来设置。',
-      'EINVAL',
-    );
+    try {
+      imagePath = await downloadWallpaperImage(asset.assetId);
+    } catch (error) {
+      const detail = errorText(error).trim();
+      const exhausted = (error as { code?: string }).code === 'ENOENT';
+
+      throw withCode(
+        `「${asset.name}」的高清素材没能下下来${detail.length > 0 ? `：${detail}` : ''}。` +
+          (exhausted
+            ? '只能先到「系统设置 → 墙纸」里选中它，等系统下载完再回来设置。'
+            : '可以稍后再点一次；也可以先到「系统设置 → 墙纸」里选中它，让系统自己下载。'),
+        exhausted ? 'ENOENT' : 'EIO',
+      );
+    }
   }
 
-  const image = await openImageFile(
-    asset?.kind === 'source' ? asset.path : input,
-  );
+  const image = await openImageFile(imagePath);
 
   warmWallpaperHelper();
 

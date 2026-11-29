@@ -127,6 +127,8 @@ export type WallpaperInfo = {
   dynamic: boolean;
   /** 本机有没有全尺寸素材；false 时盘上只有 214×130 的预览图 */
   hasFullImage: boolean;
+  /** 没全尺寸素材时，替系统下载高清素材要多少字节；清单查不到为 null */
+  assetBytes: number | null;
   /** 系统声明的原尺寸宽（不是预览图的像素） */
   width: number;
   /** 系统声明的原尺寸高 */
@@ -550,6 +552,7 @@ export const listDirectory = async (input: string): Promise<DirListing> => {
               category: 'image',
               cloudPlaceholder: false,
               wallpaper: {
+                assetBytes: wallpaper.assetBytes,
                 dynamic: wallpaper.dynamic,
                 hasFullImage: wallpaper.fullImagePath !== null,
                 width: wallpaper.width,

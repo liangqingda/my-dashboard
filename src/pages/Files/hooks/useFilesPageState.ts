@@ -92,7 +92,7 @@ export const useFilesPageState = () => {
   const imagePreview = useImagePreview(listing, { onSaved: reload });
   const { closeImage, openImage } = imagePreview;
   /** 设为桌面墙纸：列表瓦片的 hover 按钮与预览 header 共用这一套确认流程 */
-  const wallpaper = useWallpaper();
+  const wallpaper = useWallpaper({ onApplied: reload });
   /** 删除条目：整份结果也给浮层层复用（弹窗的字段从它挑） */
   const entryDelete = useEntryDelete({
     // 确认层只认路径；文件夹 / 文件从当前目录清单里解析

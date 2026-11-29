@@ -12,6 +12,8 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
+import { findDownloadedAsset, wallpaperAssetInfo } from './files-wallpaper-assets.ts';
+
 /** 系统墙纸目录：只有在这里才把 `.madesktop` 当墙纸（新系统路径与旧系统路径） */
 const WALLPAPER_DIRS: readonly string[] = [
   '/System/Library/Desktop Pictures',
@@ -38,8 +40,15 @@ export type SystemWallpaper = {
   name: string;
   /** 预览图绝对路径（`*.heic`，仅为预览图，不是全尺寸素材） */
   previewPath: string;
-  /** 与描述文件同名的全尺寸图；高清素材还没下载时为 null */
+  /**
+   * 本机可用的全尺寸图：同目录的同名图，或我们按 mobile asset 清单替系统下的那一份；
+   * 都没下载时为 null。
+   */
   fullImagePath: string | null;
+  /** 清单 ID（`mobileAssetID`）：下载高清素材时按它查地址 */
+  assetId: string;
+  /** 清单里的 zip 体积（字节）；已经全尺寸在本地、或清单查不到时为 null */
+  assetBytes: number | null;
   /** 缩略图 / 预览该读的那一张：有全尺寸图就用全尺寸，否则用预览图 */
   sourcePath: string;
   /** 随昼夜 / 日出日落变化 */
@@ -55,7 +64,7 @@ export type SystemWallpaper = {
 /** 设墙纸时的素材取向：准备好了 / 本机只有预览图 */
 export type WallpaperAsset =
   | { kind: 'source'; path: string }
-  | { kind: 'preview-only'; name: string };
+  | { kind: 'preview-only'; name: string; assetId: string };
 
 /** XML 实体还原：描述文件里的路径可能带 `&amp;` 这类转义 */
 const decodeEntities = (value: string): string =>
@@ -173,9 +182,17 @@ export const readSystemWallpaper = async (
     return null;
   }
 
-  const fullImagePath = await firstExisting(
-    FULL_IMAGE_SUFFIXES.map((suffix) => path.join(dir, `${name}${suffix}`)),
-  );
+  const declaredId = values.get('mobileAssetID');
+  const assetId =
+    typeof declaredId === 'string' && declaredId.length > 0 ? declaredId : name;
+  const fullImagePath =
+    (await firstExisting(
+      FULL_IMAGE_SUFFIXES.map((suffix) => path.join(dir, `${name}${suffix}`)),
+    )) ?? (await findDownloadedAsset(assetId));
+  const assetBytes =
+    fullImagePath === null
+      ? ((await wallpaperAssetInfo(assetId))?.bytes ?? null)
+      : null;
   const sourcePath = fullImagePath ?? previewPath;
 
   let size = 0;
@@ -190,6 +207,8 @@ export const readSystemWallpaper = async (
   const declaredHeight = values.get('height');
 
   return {
+    assetBytes,
+    assetId,
     descriptorPath,
     fullImagePath,
     name,
@@ -238,6 +257,6 @@ export const resolveWallpaperAsset = async (
   }
 
   return wallpaper.fullImagePath === null
-    ? { kind: 'preview-only', name: wallpaper.name }
+    ? { kind: 'preview-only', assetId: wallpaper.assetId, name: wallpaper.name }
     : { kind: 'source', path: wallpaper.fullImagePath };
 };

@@ -8,8 +8,9 @@ import type { WallpaperEntryInfo } from '../types';
 import { asNumber, isObject } from './normalize-primitives';
 
 /**
- * 归一化 `{ dynamic, hasFullImage, width, height }`：
- * 两个布尔值只认 `=== true`，尺寸读不出数就按 0（页面据此不显示那一截）。
+ * 归一化 `{ dynamic, hasFullImage, assetBytes, width, height }`：
+ * 两个布尔值只认 `=== true`，尺寸读不出数就按 0（页面据此不显示那一截），
+ * 素材体积只有正数才算数，其余一律 null（确认层不承诺要下多少）。
  */
 export const normalizeWallpaperInfo = (
   raw: unknown,
@@ -19,6 +20,10 @@ export const normalizeWallpaperInfo = (
   }
 
   return {
+    assetBytes:
+      typeof raw.assetBytes === 'number' && raw.assetBytes > 0
+        ? raw.assetBytes
+        : null,
     dynamic: raw.dynamic === true,
     hasFullImage: raw.hasFullImage === true,
     height: asNumber(raw.height),

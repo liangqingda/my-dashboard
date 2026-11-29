@@ -64,6 +64,7 @@ import { readDirSpace } from './files-space.js';
 import { wallpaperImageSource } from './files-system-wallpapers.js';
 import { ejectVolume } from './files-volume.js';
 import { setDesktopWallpaper, warmWallpaperHelper } from './files-wallpaper.js';
+import { warmWallpaperAssets } from './files-wallpaper-assets.js';
 
 /** 截图请求体上限：一帧 PNG 的 base64 通常几 MB，留出余量但拒绝超大载荷 */
 const CAPTURE_BODY_LIMIT = 40 * 1024 * 1024;
@@ -415,6 +416,8 @@ export const files = (): Plugin => ({
     warmNativePicker();
     /** 换墙纸的原生助手同理：编译一次就缓存，第一次点按钮不卡 */
     warmWallpaperHelper();
+    /** 墙纸素材清单（`plutil` 读 Apple 的 mobile asset xml）也先解析一次 */
+    warmWallpaperAssets();
 
     server.middlewares.use('/api/files', async (req, res) => {
       const pathname = (req.url ?? '').split('?')[0];
