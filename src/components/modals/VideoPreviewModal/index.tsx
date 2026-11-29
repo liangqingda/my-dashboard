@@ -1,10 +1,11 @@
 /**
  * 视频预览弹窗：`FreeModal` + `FreeVideo` 的 B 站式布局，操作全部收进底部控制栏。
  * 键盘：空格按设置（播放 / 暂停、收进程序坞、关闭弹窗），`Enter` 截图，`m` 静音，
- * `[` `]` 翻篇（仅页面窗），`←` `→` 快进 / 后退（页面窗可按设置改为翻篇，程序坞窗固定快进），
+ * `[` `]` 翻篇（仅页面窗），`←` `→` 快进 / 后退（页面窗可按设置改为翻篇，
+ * 程序坞窗只在播放中或全屏时快进、暂停时切坞窗口），
  * `F` 整屏全屏，`Delete` 删除；双击画面切整屏，单击播放 / 暂停要等一个双击窗口。
  * header 与控制栏默认藏着，指针活动才浮出；设置面板含步长、空格去向、预览帧与截图目录
- * （方向键去向只在页面窗出现，程序坞窗的 ← / → 固定快进后退）。
+ * （方向键去向只在页面窗出现，程序坞窗按播放 / 全屏与否自动换去向）。
  */
 
 import type { CSSProperties } from 'react';
@@ -103,6 +104,23 @@ const VideoPreviewModal = ({
   /** 锚点那支自己的续播点与进度：翻到别处时它也不把进度记到别人名下 */
   const anchorResume = useVideoResume(anchorItem === null ? null : anchorItem.id);
 
+  /**
+   * 此刻在不在播：程序坞窗的方向键只在「播放中或全屏」时归媒体，暂停时让回切坞窗口。
+   * 播放态连同「哪一条 / 哪一支」的钥匙一起存——换条、换支自然失效，不必在 effect 里复位。
+   */
+  const [playingReport, setPlayingReport] = useState<null | {
+    key: string;
+    playing: boolean;
+  }>(null);
+  const playingKey = `${activeItemId}:${anchor.visible ? 'own' : 'other'}`;
+  const playing =
+    playingReport !== null &&
+    playingReport.key === playingKey &&
+    playingReport.playing;
+  /** 报播放态：旧支迟到的回报带着旧钥匙，不会按到新支头上 */
+  const reportPlaying = (value: boolean) =>
+    setPlayingReport({ key: playingKey, playing: value });
+
   useParkedMediaLoad({ opened, videoRef });
   /**
    * 续播点只在会话内存里：同一条关窗 / 收进程序坞后再打开，从上次离开的位置继续；
@@ -121,8 +139,9 @@ const VideoPreviewModal = ({
   });
 
   /**
-   * `←` / `→`：按设置的步长快进 / 后退；程序坞窗里固定是这一种（不提供去向选项，
-   * 切坞窗口走 `⌘←` / `⌘→`）。页面窗把方向键交给它之后翻篇只剩方括号。
+   * `←` / `→`：按设置的步长快进 / 后退。程序坞窗只在播放中或全屏时吃媒体，
+   * 暂停且非全屏时让回切坞窗口（`⌘←` / `⌘→` 任何时候都能切）；
+   * 页面窗把方向键交给它之后翻篇只剩方括号。
    */
   const seekBy = (direction: FreeModalSeekDirection) => {
     const element = videoRef.current;
@@ -203,8 +222,15 @@ const VideoPreviewModal = ({
 
   const previousItem = index > 0 ? items[index - 1] : null;
   const nextItem = index < items.length - 1 ? items[index + 1] : null;
-  /** 程序坞窗口不认方括号；那扇窗的 header 箭头走坞条目，提示跟着改口径 */
+  /** 程序坞窗口不认方括号；那扇窗的 header 箭头按坞条目走，提示跟着改口径 */
   const dockWindow = dockOrigin === 'dock';
+  /**
+   * `←` / `→` 归谁：程序坞窗只在播放中或全屏时归媒体，暂停且非全屏时让回切坞窗口；
+   * 页面窗仍按设置。
+   */
+  const seekEnabled = dockWindow
+    ? playing || fullscreen || viewportFullscreen
+    : settings.arrowMode === 'seek';
   /** 方括号键位提示：坞窗里没有这套键，返回空串 */
   const bracketHint = (keys: string) => (dockWindow ? '' : `（${keys}）`);
   /** 方向键快进时翻篇只剩方括号；tooltip 跟着改口径 */
@@ -212,7 +238,7 @@ const VideoPreviewModal = ({
     settings.arrowMode === 'seek' ? '[ · ]' : '[ / ← · ] / →';
   /**
    * 控制栏那两颗箭头按已存的 `arrowMode`：页面窗与实体方向键同一套去向；
-   * 程序坞窗的实体方向键固定快进，这两颗箭头仍按这条（设置里没有这一项可改）。
+   * 程序坞窗的实体方向键按播放 / 全屏与否切换，这两颗箭头仍按这条（设置里没有这一项可改）。
    */
   const stepSeek = settings.arrowMode === 'seek';
   /** 翻篇与选集点选都直接走 `onSelect`：切换序号由 `usePreviewList` 统一加，这里不再包一层 */
@@ -349,8 +375,8 @@ const VideoPreviewModal = ({
       }
       onClose={requestClose}
       onRequestDelete={onRequestDelete ? requestDelete : null}
-      /* 程序坞窗方向键固定快进后退；页面窗只在设置把方向键交给媒体时才是这一支 */
-      onSeek={dockWindow || settings.arrowMode === 'seek' ? seekBy : undefined}
+      /* 程序坞窗在播放中 / 全屏时由媒体吃方向键，暂停时让回切坞窗口；页面窗按设置 */
+      onSeek={seekEnabled ? seekBy : undefined}
       opened={opened}
       overlayTone="dark"
       shortcutsEnabled={!interactionBlocked && !settingsOpen}
@@ -386,6 +412,8 @@ const VideoPreviewModal = ({
                 anchor.visible ? handleHoverFrameGrabberReady : undefined
               }
               onMediaReady={() => onMediaReady?.('own')}
+              /* 露出来的那一支才报播放态：藏着的那支停住时不该把别人的状态改掉 */
+              onPlayingChange={anchor.visible ? reportPlaying : undefined}
               onProgress={anchorResume.reportProgress}
               overlayOpen={overlayOpen}
               poster={anchorItem.poster}
@@ -411,6 +439,7 @@ const VideoPreviewModal = ({
               onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
               onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
               onMediaReady={() => onMediaReady?.('other')}
+              onPlayingChange={reportPlaying}
               onProgress={reportProgress}
               overlayOpen={overlayOpen}
               poster={activeItem.poster}

@@ -132,7 +132,7 @@ const FreeModal = ({
 
   const systemCloseAction = docked ? closeAndRemoveFromDock : closeAction;
   const systemCloseLabel = docked ? '关闭并从程序坞移除' : closeLabel;
-  /** 方向键交给媒体（视频快进 / 后退）时，header 的翻页提示不能再挂 `← / →` */
+  /** 方向键交给媒体（视频播放中 / 全屏的快进后退）时，header 的翻页提示不能再挂 `← / →` */
   const arrowsOwnedByMedia = onSeek !== undefined;
   const { arrowNav: dockArrowNav, headerNav } = useDockNav(
     dock,

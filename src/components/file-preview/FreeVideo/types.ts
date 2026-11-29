@@ -62,6 +62,11 @@ export type FreeVideoProps = {
    * 容器拿它区分「实例还活着」与「实例已经热了」——后者才是「点开即播」。
    */
   onMediaReady?: () => void;
+  /**
+   * 播放态回报：`play` / `pause` 事件各回调一次（含切源、停泊暂停），只报「此刻在不在放」。
+   * 容器拿它区分方向键该归媒体还是归外壳（程序坞窗暂停时把 ← / → 让回切坞窗口）。
+   */
+  onPlayingChange?: (playing: boolean) => void;
   /** 翻篇：给了就画在控制栏里、播放键两侧；不传则控制栏没有这两颗箭头 */
   nav?: FreeVideoNav;
   /**

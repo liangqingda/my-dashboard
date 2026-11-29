@@ -5,8 +5,8 @@
  * 可改的是 ← / → 与空格键的去向、快进后退的步长、悬停预览帧图的大小、截图存到哪；其余键位固定，
  * 这里整份列出来当作速查表（空格一行随设置变、方向键一行随窗种类变），双列排、一屏看完。
  *
- * 程序坞恢复窗里「方向键」不在设置里出现：那扇窗的 ← / → 固定是快进 / 后退，
- * 切程序坞窗口走 `⌘←` / `⌘→`（键位速查照实列这两行）。
+ * 程序坞恢复窗里「方向键」不在设置里出现：那扇窗的 ← / → 播放中或全屏时是快进 / 后退，
+ * 暂停时切程序坞窗口（`⌘←` / `⌘→` 任何时候都能切）；键位速查照实列这几行。
  *
  * 打开期间弹窗会把整组快捷键收掉（见弹窗的 `shortcutsEnabled`），
  * 免得在输入框 / 分段控件里调值时顺手翻篇或快进。
@@ -105,12 +105,13 @@ const VideoSettingsPopover = ({
   };
 
   /**
-   * 程序坞窗口的键位：方向键固定快进 / 后退（不再切坞条目，那套键位是 `⌘←` / `⌘→`），
-   * 方括号的翻篇整组没有，所以这里只列这一份，不混用页面窗的「上一个 / 下一个」。
+   * 程序坞窗口的键位：`←` / `→` 只在播放中或全屏时快进 / 后退，暂停时切坞窗口
+   * （`⌘←` / `⌘→` 任何时候都能切），方括号的翻篇整组没有，所以这里只列这一份。
    */
   const dockRows: readonly ShortcutRow[] = [
     spaceRow,
-    { action: '快进 / 后退', keys: ['←', '→'] },
+    { action: '快进 / 后退（播放中 / 全屏）', keys: ['←', '→'] },
+    { action: '切换程序坞窗口（暂停时）', keys: ['←', '→'] },
     { action: '切换程序坞窗口', keys: ['⌘←', '⌘→'] },
     { action: '截当前画面', keys: ['Enter'] },
     { action: '静音 / 取消静音', keys: ['M'] },
@@ -236,6 +237,25 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
+          {/* 与步长同一行：两档都是短值，并排比各占一行省地方 */}
+          <FreePanelField label="空格键">
+            <SegmentedControl
+              data={SPACE_MODE_OPTIONS}
+              fullWidth
+              onChange={(value) => {
+                const next = SPACE_MODE_OPTIONS.find(
+                  (option) => option.value === value,
+                );
+
+                if (next !== undefined) {
+                  onSpaceModeChange(next.value);
+                }
+              }}
+              size="xs"
+              value={spaceMode}
+            />
+          </FreePanelField>
+
           <FreePanelField label="悬停预览大小" wide>
             <Group gap="sm" wrap="nowrap">
               <Slider
@@ -255,7 +275,7 @@ const VideoSettingsPopover = ({
             </Group>
           </FreePanelField>
 
-          {/* 程序坞窗口的 ← / → 固定快进后退，不提供去向选项；步长仍可调 */}
+          {/* 程序坞窗口的 ← / → 按播放 / 全屏与否自动换去向，不提供去向选项；步长仍可调 */}
           {dockWindow ? null : (
             <FreePanelField label="方向键">
               <SegmentedControl
@@ -275,25 +295,6 @@ const VideoSettingsPopover = ({
               />
             </FreePanelField>
           )}
-
-          {/* 三档文字并排比 148px 的字段基准宽，占满一行才不挤 */}
-          <FreePanelField label="空格键" wide>
-            <SegmentedControl
-              data={SPACE_MODE_OPTIONS}
-              fullWidth
-              onChange={(value) => {
-                const next = SPACE_MODE_OPTIONS.find(
-                  (option) => option.value === value,
-                );
-
-                if (next !== undefined) {
-                  onSpaceModeChange(next.value);
-                }
-              }}
-              size="xs"
-              value={spaceMode}
-            />
-          </FreePanelField>
         </FreePanelGroup>
 
         <FreePanelGroup title="截图">

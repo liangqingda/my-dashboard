@@ -97,6 +97,7 @@
 | `resume` | 可选。`{ time, duration }`：上次离开的秒数与那次片源时长；元数据到位后核对时长一致才跳一次，差距 > 1 秒、落在片头 3 秒内或片尾 5 秒内都不跳 |
 | `onProgress` | 可选。`(seconds, duration) => void`：`timeupdate` 与续播跳转时回调；播放器只报数，不判断值不值得记 |
 | `onMediaReady` | 可选。元数据到位、能播了才回调（`loadedmetadata` / `loadeddata` / `canplay` 各一次，幂等）；只报「能播」，不夹带进度。容器用它区分「实例还在」与「实例已经热了」 |
+| `onPlayingChange` | 可选。`(playing) => void`：`play` / `pause` 事件各回调一次（含切源与 `detached` 停泊时的暂停）；容器拿它决定方向键归媒体还是归外壳 |
 | `nav` | 可选。`{ onPrevious, onNext, previousLabel?, nextLabel? }`，一端到头传 `null` 置灰；label 同时当 aria-label 与 tip；不传则控制栏没有这两颗箭头 |
 | `actions` | 可选。控制栏下层右侧、喇叭之后的业务操作组（选集、截图、设置、全屏这类按钮与弹层）；播放器只负责排在最右，按钮归属全在调用方 |
 | `overlayOpen` | 可选。是否有上层业务弹层（选集、设置这类）开着；开着时点画面只收弹层、不切播放，控制栏也按住不收起（面板是 portal，指针移进去就离开了播放器），默认 `false` |
