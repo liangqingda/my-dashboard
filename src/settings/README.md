@@ -31,7 +31,10 @@
 | `FreeModal` 的 `DockAction` | `dockButton` | 未收录时按档位选「只 collect」或「收进并关闭」；`⌘M` 始终是真收起 |
 | `MarkdownPreviewModal/useDocumentScrollMemory` | `resumeReading` | 只挡「还原来位置」，位置照常记着 |
 | `VideoPreviewModal/useVideoResume` | `resumePlayback` | 关掉时既不读续播点也不写进度（留着旧进度下次又会接上，等于没关）；`useRestartOnOpen` 再把每次打开（含程序坞接回）的画面拉回片头 |
-| `pages/Files` 的「设为网站背景」 | `wallpaper`（写） | 条目图标按钮 → `SiteBackgroundConfirm` → `update({ wallpaper })`，与设置面板里「选择背景」写同一个字段 |
+**浓度只管「半透明底色有多浓」**：三档遮罩、浮层、画布雾面与顶栏着色都乘这个值（0 就是完全透明），
+blur 半径、饱和、压在媒体画面上的深色渐变与字色是固定配方——浓度调遮盖力，不调磨砂粗细；
+程序坞自带一套玻璃，也不在这套配方里。
+
 
 ## 加一项设置
 

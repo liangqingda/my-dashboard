@@ -23,12 +23,22 @@
    *    （见 `BasicLayout` 的 `.wallpaper`）；
    * 2）顶栏 / 侧栏在它上面再加一道很浅的着色 `--app-chrome-veil`。
    * 着色只给 22%：顶栏只有 44px 高，着色一重，薄薄一条就把背景糊成实色。
+   * 两道面都乘 `--app-glass-strength`：系统设置里的毛玻璃浓度要能同时调「底图露多少」，
+   * 只调遮罩不调画布会像两个设置。
    * 虚化只做在背景图那一层，内容面不挂 `backdrop-filter`——给内容区挂会为全屏页的
    * `position: fixed` 换掉包含块。
    * 不设背景时这些都不参与（`BasicLayout` 的 `.glass` 只在有背景时换上去）。
    */
-  --app-bg-veil: rgb(227 232 229 / 72%);
-  --app-chrome-veil: rgb(214 222 217 / 22%);
+  --app-bg-veil: color-mix(
+    in srgb,
+    rgb(227 232 229 / 72%) var(--app-glass-strength),
+    transparent
+  );
+  --app-chrome-veil: color-mix(
+    in srgb,
+    rgb(214 222 217 / 22%) var(--app-glass-strength),
+    transparent
+  );
   /* 顶栏 / 侧栏底色：平时就是 chrome 实色，有背景时换成上面那道浅着色 */
   --app-chrome-bg: var(--app-surface-subtle);
 
@@ -87,7 +97,8 @@
   /*
    * 全局毛玻璃浓度：默认 100%（配方原样），0–100 之间由系统设置面板调，
    * Provider 把当前值写到 `:root` 的同名变量上（见 `@/settings/provider`）。
-   * 媒体那两档深色遮罩不参与（画面要靠深底才看得准）。
+   * 它只乘「半透明底色」的不透明度：三档遮罩、浮层、画布雾面与顶栏着色都跟着变；
+   * blur 半径、饱和与压在画面上的深色渐变 / 字色固定——浓度管遮盖，不管磨砂粗细。
    */
   --app-glass-strength: 100%;
   --app-glass-blur: 24px;
@@ -104,7 +115,11 @@
     rgb(240 243 241 / 28%) var(--app-glass-strength),
     transparent
   );
-  --app-glass-overlay-media: rgb(12 16 15 / 62%);
+  --app-glass-overlay-media: color-mix(
+    in srgb,
+    rgb(12 16 15 / 62%) var(--app-glass-strength),
+    transparent
+  );
   --app-glass-panel: color-mix(
     in srgb,
     color-mix(in srgb, var(--app-surface) 62%, transparent)
@@ -130,6 +145,7 @@
    * 媒体浮层（图片 / 视频预览的浮动 header 与播放器控制栏）压在画面上：两种主题都固定浅字，
    * 不跟主题反转。浅色下玻璃底是浅灰，主题深色图标压上去对比度不足；这一组浅字与一档
    * 加深的渐变收边只给这类「常驻画面之上」的 chrome 用，普通弹窗仍走 ink / chrome 自适应。
+   * 两档渐变固定、不乘浓度：浅字要靠它压住画面，浓度调到 0 也得留着。
    */
   --app-glass-on-ink: rgb(255 255 255 / 92%);
   --app-glass-on-ink-soft: rgb(255 255 255 / 72%);
@@ -199,8 +215,16 @@ html[data-mantine-color-scheme='dark'] {
   --app-surface-subtle: #1e2825;
   --app-surface-hover: #22302c;
   /* 暗色版网站背景的两道面：画布雾面与顶栏 / 侧栏的浅着色，与浅色块同一份口径 */
-  --app-bg-veil: rgb(24 33 31 / 72%);
-  --app-chrome-veil: rgb(30 40 37 / 22%);
+  --app-bg-veil: color-mix(
+    in srgb,
+    rgb(24 33 31 / 72%) var(--app-glass-strength),
+    transparent
+  );
+  --app-chrome-veil: color-mix(
+    in srgb,
+    rgb(30 40 37 / 22%) var(--app-glass-strength),
+    transparent
+  );
 
   --app-ink-strong: #bccac4;
   --app-ink: #e6eee9;
@@ -243,12 +267,16 @@ html[data-mantine-color-scheme='dark'] {
     rgb(9 13 12 / 40%) var(--app-glass-strength),
     transparent
   );
-  --app-glass-overlay-media: rgb(3 5 5 / 68%);
+  --app-glass-overlay-media: color-mix(
+    in srgb,
+    rgb(3 5 5 / 68%) var(--app-glass-strength),
+    transparent
+  );
   --app-glass-float: rgb(255 255 255 / 9%);
   --app-glass-edge: rgb(255 255 255 / 10%);
-  /* 暗色浮层玻璃本身就是深底，渐变沿用 chrome 档即可，不用再叠一层墨色 */
-  --app-glass-fade-media-strong: var(--app-glass-fade-strong);
-  --app-glass-fade-media-weak: var(--app-glass-fade-weak);
+  /* 压在媒体画面上的渐变两种主题固定、不乘浓度：浅字要靠这层深底才压得住画面 */
+  --app-glass-fade-media-strong: rgb(30 40 37 / 72%);
+  --app-glass-fade-media-weak: rgb(30 40 37 / 28%);
   /* 暗色那层墨不用压那么重：本来就深，再加 24% 就成了实心条 */
   --app-glass-blur-panel-hover: 26px;
   --app-glass-scrim-chrome-hover: rgb(0 0 0 / 14%);

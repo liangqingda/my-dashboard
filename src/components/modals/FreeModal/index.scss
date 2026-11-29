@@ -15,7 +15,7 @@
 
 /*
  * 媒体预览：图片 / 视频要靠深底才看得准，浅色玻璃会把画面冲淡，
- * 所以这一档两种主题都用深色，只换透明度。
+ * 所以这一档两种主题都用深色——深色不跟主题反转，透明度仍乘 `--app-glass-strength`。
  */
 .overlay.overlayMedia {
   background: var(--app-glass-overlay-media);
