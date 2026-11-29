@@ -97,20 +97,18 @@ const FreeModal = ({
   const onToggleFullscreen = fullscreen?.onToggle;
 
   /** 收起到程序坞：按钮位置固定在关闭按钮左边，动作与 `⌘M` 登记共用一份 */
-  const { canMinimize, canRemove, minimize: minimizeToDock, refreshEntry, remove: removeFromDock } =
-    useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
+  const { canMinimize, canRemove, minimize: minimizeToDock, refreshEntry, remove: removeFromDock } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
+  /** 整屏 / 网页全屏都算展开：全屏期间方向键归媒体自己的设置，不切程序坞条目 */
+  const fullscreenActive = fullscreen?.reportActive ?? (fullscreen?.active === true);
   /** 「是不是已收录」与背景坞窗态：关闭动作怎么编排由 `useModalClosePlan` 判 */
   const { backgroundDockWindow, docked } = useModalDockState({
     canRemove,
     dock,
-    fullscreenActive: fullscreen?.reportActive ?? (fullscreen?.active === true),
+    fullscreenActive,
     opened,
   });
 
-  /**
-   * 从打开点长出来、关闭时缩回同一点；程序坞窗口交给 Provider，这里只负责页面弹窗。
-   * 全屏时不做几何位移：100vw 从一个小点长出来太夸张，只淡入淡出。
-   */
+  /** 从打开点长出来、关闭缩回同一点；坞窗交 Provider，这里只管页面弹窗；全屏不做几何位移，只淡入淡出 */
   const { isClosing, requestClose, surfaceProps } = useModalSurfaceMotion({
     dock,
     fullscreenActive: fullscreen?.active === true,
@@ -133,7 +131,7 @@ const FreeModal = ({
 
   const systemCloseAction = docked ? closeAndRemoveFromDock : closeAction;
   const systemCloseLabel = docked ? '关闭并从程序坞移除' : closeLabel;
-  const { arrowNav, headerNav } = useDockNav(dock, nav);
+  const { arrowNav: dockArrowNav, headerNav } = useDockNav(dock, nav);
   const effectiveZIndex =
     zIndex ?? (dock?.origin === 'dock' ? DOCK_WINDOW_Z_INDEX : undefined);
   const escapeOverridden = Boolean(onRequestEscape);
@@ -162,7 +160,8 @@ const FreeModal = ({
     copyMessage: copy?.message,
     disabled: shortcutsEnabled === false || backgroundDockWindow,
     enabled: opened,
-    arrowNav,
+    /* 全屏时方向键交给媒体自己的设置（快进 / 内容翻篇），不再切程序坞条目 */
+    arrowNav: fullscreenActive ? undefined : dockArrowNav,
     extraKeys,
     nav,
     onCapture,
