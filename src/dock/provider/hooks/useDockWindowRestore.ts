@@ -2,7 +2,7 @@
  * 程序坞图标的「点一下」：恢复那扇窗、或前后翻篇。
  *
  * 三种情形各走一条路（见 `restore-dock-window` 的文件头）。这里多认一种：
- * 那条窗已经收进坞里但实例还在（`parking`），就直接把实例接回「开着」，
+ * 那条窗已经收进坞里但实例还在（停泊表，`useDockWindowParking`），就直接把实例接回「开着」，
  * 不按快照重开——省掉整段重新取数与视频初始化。
  */
 
@@ -27,10 +27,9 @@ type Params = {
   ) => void;
   entriesRef: MutableRefObject<DockEntry[]>;
   modalStack: UseDockModalStackResult['modalStack'];
-  parkedRef: MutableRefObject<DockWindowSlot | null>;
   resetContent: (entry: DockEntry) => void;
-  /** 把停泊的实例接回「开着」 */
-  resume: (slot: DockWindowSlot, entry: DockEntry) => void;
+  /** 停泊表里有这一条就把实例接回「开着」并返回 true；没有返回 false 交给快照恢复 */
+  resume: (id: string) => boolean;
   windowEntryIdRef: MutableRefObject<string | null>;
   windowOwnerIdRef: MutableRefObject<string | null>;
   windowRef: MutableRefObject<DockWindowSlot | null>;
@@ -41,7 +40,6 @@ export const useDockWindowRestore = ({
   beginClosing,
   entriesRef,
   modalStack,
-  parkedRef,
   resetContent,
   resume,
   windowEntryIdRef,
@@ -54,15 +52,9 @@ export const useDockWindowRestore = ({
   const restore = (id: string) => {
     seqRef.current += 1;
 
-    const parked = parkedRef.current;
-
-    if (parked !== null && parked.entry.id === id) {
-      const entry = entriesRef.current.find((item) => item.id === id);
-
-      if (entry !== undefined) {
-        resume(parked, entry);
-        return;
-      }
+    // 停泊表里还有这条实例：直接接回来，不按快照重开
+    if (resume(id)) {
+      return;
     }
 
     restoreDockWindow({

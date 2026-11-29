@@ -123,32 +123,24 @@ export const useDockWindowController = ({
   };
 
   /*
-   * 收坞不卸载：停泊槽的状态与「收起 / 接回」两个动作都在这个小 hook 里，
-   * 这里只把窗控制器自己的写入交给它，保证两边同源。
+   * 收坞不卸载：停泊表与「收起 / 让位 / 接回」三个动作都在这个小 hook 里，
+   * 这里只把窗控制器自己的读写交给它，保证两边同源。
    */
   const {
-    parkedRef,
-    parkedSlot,
-    park: parkClosing,
+    parkedSlots,
+    parkClosing: parkWindow,
     release: releaseParked,
-    resume: unpark,
+    retireForSwitch,
+    takeBack,
   } = useDockWindowParking({
     clearReceiving,
+    entriesRef,
     openSlot: setWindow,
+    ownerEntryOf,
+    windowRef,
     writeEntry: writeWindowEntry,
     writeOwner: writeWindowOwner,
   });
-
-  /** 收起动画结束、这一类窗要保活：把正在收起的槽交给停泊逻辑 */
-  const parkWindow = () => {
-    const closing = windowRef.current;
-
-    if (closing === null || closing.phase !== 'closing') {
-      return;
-    }
-
-    parkClosing(closing);
-  };
 
   /*
    * 瓦片直接收起：满员时整件事不发生——不写条目、不摆虚位、不飞入，
@@ -193,17 +185,40 @@ export const useDockWindowController = ({
     entry: DockEntry,
     Component: DockWindowSlot['Component'],
   ) => {
-    // 换一扇窗：停着的旧实例让位（新窗按自己的快照重挂），别让它一直占着媒体资源
-    releaseParked();
-    writeWindowEntry(entry.id);
-    writeWindowOwner(entry.id);
-
     const { current } = windowRef;
 
     if (current !== null) {
       if (current.phase === 'closing' || current.entry.id === entry.id) {
         return;
       }
+
+      const openAsGenie: DockWindowSlot = {
+        Component,
+        animate: 'genie',
+        contentEntry: entry,
+        entry,
+        phase: 'opening',
+        removeOnExit: false,
+      };
+
+      /*
+       * 可保活的旧窗（视频这类）：先缩回自己的图标，收进停泊表之后再打开这一扇——
+       * 旧窗不跟着新窗一起被卸载，来回点两个视频都拿到原实例。
+       */
+      if (
+        retireForSwitch(current, {
+          before: () => {
+            writeWindowEntry(entry.id);
+            writeWindowOwner(entry.id);
+          },
+          slot: openAsGenie,
+        })
+      ) {
+        return;
+      }
+
+      writeWindowEntry(entry.id);
+      writeWindowOwner(entry.id);
 
       const direction = slideDirectionOf(
         entriesRef.current,
@@ -212,18 +227,13 @@ export const useDockWindowController = ({
       );
 
       slideWindowOut(findDockSurface(current.entry.id), direction);
-      setWindow({
-        Component,
-        animate: 'slide',
-        contentEntry: entry,
-        direction,
-        entry,
-        phase: 'opening',
-        removeOnExit: false,
-      });
+      setWindow({ ...openAsGenie, animate: 'slide', direction });
+
       return;
     }
 
+    writeWindowEntry(entry.id);
+    writeWindowOwner(entry.id);
     setWindow({
       Component,
       animate: 'genie',
@@ -266,9 +276,8 @@ export const useDockWindowController = ({
     beginClosing,
     entriesRef,
     modalStack,
-    parkedRef,
     resetContent,
-    resume: unpark,
+    resume: takeBack,
     windowEntryIdRef,
     windowOwnerIdRef,
     windowRef,
@@ -287,10 +296,7 @@ export const useDockWindowController = ({
 
   /** 从程序坞移除：停着的那条要一起释放实例（没有图标可点，留着只会一直占着一路解码） */
   const removeFromDock = (id: string) => {
-    if (parkedRef.current?.entry.id === id) {
-      releaseParked();
-    }
-
+    releaseParked(id);
     remove(id);
   };
 
@@ -309,7 +315,7 @@ export const useDockWindowController = ({
     restore,
     stepWindow,
     parkWindow,
-    parkedSlot,
+    parkedSlots,
     windowEntryId,
     windowOwnerId,
     windowSlot,

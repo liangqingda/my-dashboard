@@ -36,6 +36,7 @@ const DockBar = () => {
     fullscreenCount,
     hoverEntryId,
     nativeFullscreen,
+    parkedEntryIds,
     receivingIds,
     remove,
     restore,
@@ -203,9 +204,13 @@ const DockBar = () => {
                  */
                 const hovered = hoverEntryId === entry.id;
                 const receiving = receivingIds.includes(entry.id);
+                /** 停着但实例还在：再点不重新取数，tip 里说清楚，图标上也挂空心点 */
+                const parked = parkedEntryIds.includes(entry.id);
                 const label = hovered
                   ? `恢复到「${entry.title}」`
-                  : `${active ? '收起' : '打开'}「${entry.title}」`;
+                  : `${active ? '收起' : '打开'}「${entry.title}」${
+                      parked && !active ? '（已保留播放缓冲）' : ''
+                    }`;
                 /** 强行 hover 态：按满格 hover 倍率摆住并压过邻格，指针放大不覆盖它 */
                 const hoverStyle = hovered
                   ? ({
@@ -253,6 +258,9 @@ const DockBar = () => {
                       ) : null}
                       {active && !receiving && !editActive ? (
                         <span aria-hidden="true" className={styles.dockDot} />
+                      ) : null}
+                      {parked && !active && !editActive ? (
+                        <span aria-hidden="true" className={styles.dockWarm} />
                       ) : null}
                     </UnstyledButton>
                   </Tooltip>

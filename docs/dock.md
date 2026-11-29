@@ -129,7 +129,8 @@ X 在所有弹窗里固定在最右，未收录窗的 X 只走普通关闭。Man
 
 ## 一次只开一扇
 
-Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `closing` / `parked`）与 `removeOnExit`：
+Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `closing`）与 `removeOnExit`；
+收进程序坞后实例留在停泊表里（`phase: 'parked'`），见下一节：
 
 - **点正在显示那条的图标**：当前窗缩回程序坞（`removeOnExit: false`），条目保留；再次点击再展开。
   窗自身的根节点固定（`surfaceId` 就是打开它的图标那条，开合动画按它认框体），翻篇后窗与条目都不换；
@@ -140,6 +141,7 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 - **程序坞窗口再收起来只回窗挂着的那颗图标**：翻篇换来的内容不写回任何条目，下次点那颗图标仍装出它自己那份。
 - **点另一图标**：不先回坞再出来，直接把 `windowSlot` 换成新窗口，新旧两扇按程序坞顺序
   **左右滑动**（`slide`）；新窗从旧窗边缘内 `56px` 处起步，先压住旧窗再滑到正中，旧的完整滑出。
+  例外是旧窗属于可保活种类（见下一节）：旧窗先缩回自己的图标、收进停泊表，新窗再从图标长出，不滑切。
 - **已收录窗口的关闭动作（横线最小化 / Esc / 遮罩 / 空格）**：统一收回到程序坞，条目保留
   （程序坞窗口就是回窗挂着的那颗图标）。行尾 X 不参与这套回坞动作，它是「关闭并从程序坞移除」，
   程序坞窗口的 X 删的是**窗挂着的那颗图标**（`windowOwnerId`），不是窗里临时翻到的那条。
@@ -158,13 +160,21 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 - **哪些种类**：只看 `windows/registry` 的 `PARK_ON_MINIMIZE_KINDS`（目前只有 `video-preview`）。
   判据是「实例里有没有值得留下的东西」：视频的 `<video>` 带着已缓冲字节、播放位置与解码器，
   重开等于重新取一段、解元数据、重新 seek；列表类窗口重建只是重挂 DOM，不值得占内存。
-- **停着不算「开着」**：`windowSlot` 置空，只留 `parkedSlot`（Provider 拿 `windowSlot ?? parkedSlot`
-  渲染宿主，停着那条已被移出坞时不渲染）。图标因此不激活、`hoverEntryId` 为空、`⌘M` 不认它（modalStack 在 `opened` 转假时已注销）。
-- **再点那颗图标**：`restore` 先认停泊槽，命中就把同一份槽接回 `opening`（`useDockWindowParking`
-  的 `resume`），组件 key 与条目不变，实例不重建；`FreeModal` 因 `opened` 转真从点击处长大，
+- **停泊表按条目各留一份**：`useDockWindowParking` 存 `parkedSlots`（条目 id → 槽位 + 停进去的时刻），
+  最多 `PARKED_WINDOW_LIMIT` 份，超了丢最久没点开的那份。Provider 把停着的与开着的宿主按条目 key 一起渲染
+  （停着的只是藏起来，条目已被移出坞的不渲染），所以「停着 ↔ 开着」只换位置，React 按 key 留住实例。
+- **停着不算「开着」**：`windowSlot` 为空，图标不激活、`hoverEntryId` 为空、`⌘M` 不认它（modalStack 在
+  `opened` 转假时已注销）。
+- **图标上的冷热标记**：`DockContextValue.parkedEntryIds` 列出仍在保活的那几条，程序坞图标挂空心点、
+  tip 写成「打开「X」（已保留播放缓冲）」；被挤掉或过期后标记自己消失，再点就是重新取数。
+- **再点那颗图标**：`restore` 先认停泊表，命中就把同一份槽接回 `opening`（`resume` = `takeBack`），
+  组件 key 与条目不变，实例不重建；`FreeModal` 因 `opened` 转真从点击处长大，
   `animateEnter` 会先擦掉上一趟收窗留在框体与遮罩上的 `fill: both` 残留。
-- **什么时候释放**：换窗（`activateEntry`）、条目被移出程序坞（`remove` 与 Provider 按条目判）、
-  组件真卸载。X「关闭并从程序坞移除」走 `removeOnExit`，本来就不停泊。
+- **两个视频来回点都热**：接回 A 时若当前开着 B（同属可保活种类），B 先照常缩回图标、停进表里再让位
+  （`retireForSwitch` 约好「收完就打开 A」，`parkClosing` 兑现），交替点 A、B 都拿到原实例。当前开着的若是不可保活的窗（markdown 预览这类），则不硬切——这一份停泊实例
+  丢掉，仍走原来的整屏滑动切换。
+- **什么时候释放**：条目被移出程序坞、被第 N+1 份挤掉、停满 `PARKED_WINDOW_TTL_MS` 没被点开、组件真卸载。
+  X「关闭并从程序坞移除」走 `removeOnExit`，本来就不停泊。
 - **停着的窗要自己停住画面**：`VideoWindow` 把 `opened` 传成假、`keepMounted` 交给 `FreeModal`，
   视频在 `opened` 翻假时 `pause()`——收进程序坞不能继续出声。
 

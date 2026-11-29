@@ -55,3 +55,12 @@ export const DOCK_DISMISS_DURATION = 140;
 
 /** 页面弹窗 / 瓦片收进程序坞时，飞行克隆的时长（毫秒） */
 export const DOCK_FLY_DURATION = 520;
+
+/**
+ * 收进程序坞后仍保留实例的窗口上限：每份都带着自己的媒体缓冲（几十 MB 级），
+ * 两份够「两个视频来回看」，再多就按「最久没点开」淘汰。
+ */
+export const PARKED_WINDOW_LIMIT = 2;
+
+/** 停泊的窗多久没再点开就释放实例（毫秒）：超过这条只留条目，再打开按快照重取 */
+export const PARKED_WINDOW_TTL_MS = 10 * 60 * 1000;
