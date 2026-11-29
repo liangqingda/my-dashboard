@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { useMounted } from '@/hooks/useMounted';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import type { AppEntry, AppResidueReport } from '../types';
 import { fetchAppResidues, uninstallApp } from '../utils/files-api';
@@ -91,7 +91,7 @@ export const useAppUninstall = (reload: () => Promise<void>) => {
       reset();
 
       if (appFailed) {
-        notifications.show({
+        notify({
           autoClose: false,
           color: 'red',
           message: firstFailure.message,
@@ -101,7 +101,7 @@ export const useAppUninstall = (reload: () => Promise<void>) => {
         return;
       }
 
-      notifications.show(
+      notify(
         result.failed.length > 0
           ? {
               autoClose: false,
@@ -121,7 +121,7 @@ export const useAppUninstall = (reload: () => Promise<void>) => {
         return;
       }
 
-      notifications.show({
+      notify({
         autoClose: false,
         color: 'red',
         message: getErrorMessage(err, '请稍后重试'),

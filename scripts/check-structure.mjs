@@ -16,6 +16,7 @@
  *      Free 组件里直连，别处直连就是绕层（例外登记在 FREE_LAYER_OWNERS[].allowFiles，且必须同时写进 docs/ui-components.md）
  *  7.2 每个公共组件目录必须有 README.md：契约（锁了什么、props、坑）跟代码走
  *  7.3 单行省略只许出自 FreeTruncatedText：别处写 text-overflow: ellipsis 就是两套口径
+ *  7.4 一次性提示只许走 @/utils/notify：别处直连 notifications.show 就绕开了「自动收起的点整条即关」
  *  8. 入口文档 AGENTS.md 只放硬约束与索引：行数不超上限，docs/ 下的细则与索引一一对应，
  *     索引里的文档路径（含跟代码走的组件 / hook README）必须真实存在；
  *     CLAUDE.md 只能是指向它的软链（两份内容会漂移）
@@ -512,6 +513,31 @@ function checkMarkdownRendererIsOnlyEntry() {
 }
 
 /**
+ * 一次性提示只有 `@/utils/notify` 一个入口：它在 `notifications.show` 之上补了
+ * 「会自动收起的提示，点整条即关」。别处再直连，就回到「只能等计时走完、或去点右上角小叉」的第二套口径。
+ * 只盯 `notifications` 这个对象，不拦 `<Notifications />` 容器本身（挂载归 `main.tsx`）。
+ */
+function checkNotifyIsOnlyEntry() {
+  const owner = path.join(SRC, 'utils', 'notify.ts');
+
+  for (const file of collectFiles(SRC, CODE_EXTS)) {
+    if (file === owner) continue;
+
+    const lines = readFileSync(file, 'utf8').split('\n');
+
+    lines.forEach((line, index) => {
+      const clause = line.match(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+['"]@mantine\/notifications['"]/);
+      if (!clause) return;
+      if (!/\bnotifications\b/.test(clause[1])) return;
+
+      errors.push(
+        `[结构] ${path.relative(ROOT, file)}:${index + 1} 越过 notify 直连 notifications.show：一次性提示一律走 @/utils/notify 的 notify（会自动收起的点整条即关）`,
+      );
+    });
+  }
+}
+
+/**
  * 公共组件的契约（锁了什么、props、边界与坑）跟着代码走，写在组件目录的 README.md 里。
  * 缺 README 的组件等于「只有实现、没有判据」，下一个人只能靠猜改它。
  */
@@ -661,6 +687,7 @@ checkMenuPages();
 checkEntryDocs();
 checkFreeLayerIsOnlyEntry();
 checkMarkdownRendererIsOnlyEntry();
+checkNotifyIsOnlyEntry();
 checkComponentReadmes();
 checkSingleLineEllipsis();
 checkKeyboardListeners();
@@ -672,5 +699,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / react-markdown）、单行省略归属、键位归属与入口文档索引符合约定',
+  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / react-markdown）、提示唯一入口（notify）、单行省略归属、键位归属与入口文档索引符合约定',
 );

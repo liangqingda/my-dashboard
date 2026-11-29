@@ -7,10 +7,10 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { getErrorMessage } from '@/utils/error';
 import { formatClock } from '@/utils/format';
+import { notify } from '@/utils/notify';
 
 import type { NoteEditingParams, NoteEditingState, SaveHintState } from '../types';
 import { NO_EDITOR_MESSAGE, SAVED_HINT_DURATION } from '../constants';
@@ -97,7 +97,7 @@ export function useNoteEditing({
   /** 进入编辑态：有定制编辑器才进入，没有就提示去定制 */
   const startEditing = () => {
     if (!hasEditor) {
-      notifications.show({
+      notify({
         color: 'teal',
         message: NO_EDITOR_MESSAGE,
         title: '这里还没有定制编辑器',

@@ -9,10 +9,10 @@
  */
 
 import { useCallback, useRef, useState, type RefObject } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import type { HoverFrameGrabber } from '@/components/file-preview/FreeVideo/types';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import { CAPTURE_FAILED_TITLE, CAPTURE_NOTICE_TITLE } from '../constants';
 import type { VideoPreviewCaptureReceipt } from '../types';
@@ -79,7 +79,7 @@ export const useFrameCapture = (
           hoverUrl === null &&
           (!element || element.readyState < READY_STATE_WITH_FRAME)
         ) {
-          notifications.show({
+          notify({
             autoClose: false,
             color: 'yellow',
             message: '等视频解出画面后再截图',
@@ -100,7 +100,7 @@ export const useFrameCapture = (
           const context = canvas.getContext('2d');
 
           if (!context) {
-            notifications.show({
+            notify({
               autoClose: false,
               color: 'red',
               message: '当前浏览器不支持画布',
@@ -122,14 +122,14 @@ export const useFrameCapture = (
 
         onCaptured?.(dataUrl, receipt);
 
-        notifications.show({
+        notify({
           autoClose: 4000,
           color: 'teal',
           message: receipt.message,
           title: CAPTURE_NOTICE_TITLE,
         });
       } catch (error) {
-        notifications.show({
+        notify({
           autoClose: false,
           color: 'red',
           message: getErrorMessage(error, '保存截图失败，请稍后重试'),

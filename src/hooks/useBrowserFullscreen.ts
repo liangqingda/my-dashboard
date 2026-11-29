@@ -8,9 +8,9 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 /** 整屏全屏 hook 的返回 */
 export type UseBrowserFullscreenResult = {
@@ -105,7 +105,7 @@ export const useBrowserFullscreen = (
           return;
         }
 
-        notifications.show({
+        notify({
           autoClose: false,
           color: 'red',
           message: getErrorMessage(error, '浏览器拒绝了这次全屏请求'),

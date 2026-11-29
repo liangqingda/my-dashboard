@@ -7,9 +7,9 @@
  */
 
 import { useRef, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import {
   REFRESH_NOTICE_DURATION,
@@ -39,7 +39,7 @@ export const useRefreshPreview = (
     void Promise.resolve()
       .then(() => onRefresh())
       .then(() => {
-        notifications.show({
+        notify({
           autoClose: REFRESH_NOTICE_DURATION,
           color: 'teal',
           id: REFRESH_SUCCESS_NOTICE_ID,
@@ -48,7 +48,7 @@ export const useRefreshPreview = (
         });
       })
       .catch((err: unknown) => {
-        notifications.show({
+        notify({
           color: 'red',
           message: getErrorMessage(err, '请稍后再试'),
           title: '刷新失败',

@@ -4,7 +4,6 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { fetchServices } from '@/services/api';
 import type {
@@ -14,6 +13,7 @@ import type {
 } from '@/services/types';
 import { isSameServiceList } from '@/services/utils';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 type Params = {
   /** 部署结果变化时写入最近操作 */
@@ -69,7 +69,7 @@ export function useServicesRefresh({
 
           const success = service.deployOutcome === 'success';
 
-          notifications.show({
+          notify({
             title: success ? '部署成功' : '部署失败',
             message: `「${service.name}」${success ? '部署完成' : '部署失败，请查看部署日志'}`,
             color: success ? 'teal' : 'red',

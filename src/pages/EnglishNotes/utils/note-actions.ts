@@ -5,7 +5,7 @@
  * 提示文案必须说清哪一步成了、哪一步没成，不能只报一句「已删除」。
  */
 
-import { notifications } from '@mantine/notifications';
+import { notify } from '@/utils/notify';
 
 import type { DeletedNoteResult, NoteDeleteMode } from '../types';
 
@@ -99,7 +99,7 @@ export const deleteEnglishNoteWithNotice = async (
   const deleted = await deleteEnglishNote(name, mode);
   const { color, message } = describeDeleted(deleted);
 
-  notifications.show({ color, message, title: '已删除' });
+  notify({ color, message, title: '已删除' });
 
   return deleted;
 };

@@ -40,7 +40,7 @@
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
 | 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽 |
 | 加载中 | `Loader`（占位骨架 `Skeleton`） |
-| 一次性提示 | `notifications.show`（不自己造 toast） |
+| 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示点整条即关，`autoClose: false` 的常驻提示不接这一手 |
 | 折叠 / 展开 | `Collapse`、`Accordion` |
 | 面板右边缘拖拽改宽 / 点边缘对切收起 | `PanelResizeHandle` + `@/hooks/usePanelResize`（手势与提交口径在 hook，外观 / 键位 / a11y 在组件） |
 | 布局排布 | `Stack`、`Group`、`Box`、`AppShell` 等布局组件，不堆自定义 flex 容器 |

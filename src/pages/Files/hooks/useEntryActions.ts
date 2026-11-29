@@ -1,7 +1,7 @@
 import { useCallback, useState, type DragEvent } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import type { DraggableEntry, FileEntry, FolderEntry } from '../types';
 import { createFolder, moveEntry, renameEntry } from '../utils/files-api';
@@ -79,7 +79,7 @@ export const useEntryActions = ({
          */
         return true;
       } catch (err) {
-        notifications.show({
+        notify({
           title: '移动失败',
           message: getErrorMessage(err, '请稍后重试'),
           color: 'red',
@@ -127,7 +127,7 @@ export const useEntryActions = ({
           kind: 'folder',
         });
       } catch (err) {
-        notifications.show({
+        notify({
           title: '新建文件夹失败',
           message: getErrorMessage(err, '请稍后重试'),
           color: 'red',
@@ -159,7 +159,7 @@ export const useEntryActions = ({
         dragMove.refreshView();
         setRenamingEntry(null);
       } catch (err) {
-        notifications.show({
+        notify({
           title: '重命名失败',
           message: getErrorMessage(err, '请稍后重试'),
           color: 'red',

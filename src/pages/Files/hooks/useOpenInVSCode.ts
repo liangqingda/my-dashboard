@@ -5,11 +5,11 @@
  */
 
 import { useCallback } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { useMounted } from '@/hooks/useMounted';
 import { getErrorMessage } from '@/utils/error';
 import { openFileInVSCode } from '@/utils/open-file';
+import { notify } from '@/utils/notify';
 
 import type { FileEntry } from '../types';
 
@@ -29,7 +29,7 @@ export const useOpenInVSCode = () => {
             return;
           }
 
-          notifications.show({
+          notify({
             message: `已在 ${app} 中打开 ${file.name}`,
           });
         })
@@ -38,7 +38,7 @@ export const useOpenInVSCode = () => {
             return;
           }
 
-          notifications.show({
+          notify({
             color: 'red',
             message: getErrorMessage(error, '用 VSCode 打开失败'),
           });

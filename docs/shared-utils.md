@@ -25,6 +25,7 @@
 | 多 class 拼接 | `@/utils/cx` 的 `cx(...)`（不要手写模板串拼 class） |
 | 键盘事件落点是不是输入框 / 可编辑区 | `@/utils/typing-target` 的 `isTypingTarget(target)`（全局快捷键先问它） |
 | 剪贴板复制 | `@/utils/clipboard` 的 `copyText(text)` 与 `COPY_FEEDBACK_DURATION` |
+| 一次性提示（toast） | `@/utils/notify` 的 `notify(data)`（包住 Mantine 的 `notifications.show`：会自动收起的提示点整条即关，`autoClose: false` 的常驻提示只走关闭按钮） |
 | 复制图标按钮 | `@/components/buttons/CopyIconButton` |
 | 页面级刷新 | `@/utils/page-refresh` 的 `requestPageRefresh()` / `onPageRefresh(handler)` |
 | Markdown 标题目录 | `@/utils/markdown-outline` 的 `extractMarkdownOutline` |

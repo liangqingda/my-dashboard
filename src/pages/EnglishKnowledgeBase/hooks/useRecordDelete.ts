@@ -6,10 +6,10 @@
  */
 
 import { useCallback, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { useDockOptional } from '@/dock/hooks/useDock';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import type { RecordSummary } from '../types';
 import { deleteReviewRecord } from '../utils/records-api';
@@ -62,14 +62,14 @@ export const useRecordDelete = ({ onAfterDelete, onDeleted }: Params = {}) => {
 
       onDeleted?.(id);
 
-      notifications.show({
+      notify({
         color: commit.error ? 'yellow' : 'teal',
         message: describeDelete(commit),
       });
       setPendingDelete(null);
       onAfterDelete?.(id);
     } catch (caught) {
-      notifications.show({
+      notify({
         color: 'red',
         message: getErrorMessage(caught, '删除记录失败'),
       });

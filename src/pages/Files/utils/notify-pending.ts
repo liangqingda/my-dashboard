@@ -3,11 +3,11 @@
  * 待拖拽区此刻是藏着的，只能靠一条 toast 让人知道动成了没有、这一批现在几条。
  */
 
-import { notifications } from '@mantine/notifications';
+import { notify } from '@/utils/notify';
 
 /** 已加入：说清是哪张、这一批共几条、关掉预览后去哪 */
 export const notifyPendingAdded = (name: string, total: number): void => {
-  notifications.show({
+  notify({
     autoClose: 4000,
     color: 'teal',
     message: `「${name}」已加入待拖拽区，这一批共 ${total} 项；关掉预览后可整批拖走`,
@@ -17,7 +17,7 @@ export const notifyPendingAdded = (name: string, total: number): void => {
 
 /** 已移出：说清移走了哪张、还剩几条；一条不剩时直接说空了 */
 export const notifyPendingRemoved = (name: string, total: number): void => {
-  notifications.show({
+  notify({
     autoClose: 3000,
     color: 'gray',
     message:

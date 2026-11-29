@@ -8,7 +8,8 @@
  */
 
 import { useCallback } from 'react';
-import { notifications } from '@mantine/notifications';
+
+import { notify } from '@/utils/notify';
 
 import type { CloseRequestParams } from '../types';
 import {
@@ -29,7 +30,7 @@ export const useCloseRequest = ({
 }: CloseRequestParams): (() => void) =>
   useCallback(() => {
     if (blocking) {
-      notifications.show({
+      notify({
         id: CLOSE_BLOCKED_NOTIFICATION_ID,
         color: 'orange',
         message: previewing

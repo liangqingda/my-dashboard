@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import type { AppEntry } from '../types';
 import { openApp } from '../utils/files-api';
@@ -24,7 +24,7 @@ export const useAppLaunch = () => {
 
       openApp(app.path)
         .catch((error: unknown) => {
-          notifications.show({
+          notify({
             color: 'red',
             message: getErrorMessage(error, '请稍后重试'),
             title: '打开应用失败',

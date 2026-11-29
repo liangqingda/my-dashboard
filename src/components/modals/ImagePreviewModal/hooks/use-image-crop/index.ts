@@ -6,10 +6,10 @@
  */
 
 import { useCallback, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { useMounted } from '@/hooks/useMounted';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import type { ImageCropMode, ImageCropRequest, ImageCropResult } from '../../types';
 import { cropMimeForName, DEFAULT_CROP_RECT, renderCropDataUrl } from '../../utils';
@@ -90,7 +90,7 @@ export const useImageCrop = ({
     const dataUrl = renderCropDataUrl(image, rect, name);
 
     if (dataUrl === null) {
-      notifications.show({
+      notify({
         color: 'red',
         message: '这张图片没能重新编码，换一张再试',
         title: '裁剪失败',
@@ -109,7 +109,7 @@ export const useImageCrop = ({
       }
 
       setActive(false);
-      notifications.show({
+      notify({
         autoClose: 4000,
         color: 'teal',
         message:
@@ -123,7 +123,7 @@ export const useImageCrop = ({
         return;
       }
 
-      notifications.show({
+      notify({
         color: 'red',
         message: getErrorMessage(error, '请稍后重试'),
         title: failTitleFor(mode),

@@ -5,7 +5,7 @@
  * 这里不发「收起成功」之类的正向提示——收起有飞入动画本身给反馈，多余的通知只是噪音。
  */
 
-import { notifications } from '@mantine/notifications';
+import { notify } from '@/utils/notify';
 
 import { MAX_DOCK_ENTRIES } from '../constants';
 
@@ -22,7 +22,7 @@ const DOCK_KIND_NOUN: Partial<Record<DockKindFull['kind'], string>> = {
 
 /** 程序坞已满：这一条没有收进去，不动坞里已有的条目 */
 export const notifyDockFull = (): void => {
-  notifications.show({
+  notify({
     color: 'orange',
     id: DOCK_FULL_NOTICE_ID,
     message: `程序坞已满（最多 ${MAX_DOCK_ENTRIES} 条），先从程序坞移除一条再收`,
@@ -33,7 +33,7 @@ export const notifyDockFull = (): void => {
 export const notifyDockKindFull = ({ kind, limit }: DockKindFull): void => {
   const noun = DOCK_KIND_NOUN[kind] ?? '窗口';
 
-  notifications.show({
+  notify({
     color: 'orange',
     id: DOCK_KIND_FULL_NOTICE_ID,
     message: `程序坞里最多留 ${limit} 个${noun}，先移除一个再收`,
@@ -42,7 +42,7 @@ export const notifyDockKindFull = ({ kind, limit }: DockKindFull): void => {
 
 /** 条目写不进存储：本次会话仍可用，刷新后回到上次的列表 */
 export const notifyDockPersistFailed = (): void => {
-  notifications.show({
+  notify({
     color: 'red',
     id: DOCK_PERSIST_NOTICE_ID,
     message: '程序坞状态没能存进本地存储，刷新后会回到上次的列表',

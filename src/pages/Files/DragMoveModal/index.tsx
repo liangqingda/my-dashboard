@@ -6,13 +6,13 @@ import {
   IconFolderOpen,
   IconFolderPlus,
 } from '@tabler/icons-react';
-import { notifications } from '@mantine/notifications';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
 import FreeModal from '@/components/modals/FreeModal';
 import { getErrorMessage } from '@/utils/error';
 import { cx } from '@/utils/cx';
+import { notify } from '@/utils/notify';
 
 import BlankMoveMask from '../BlankMoveMask';
 import DirBreadcrumb from '../DirBreadcrumb';
@@ -178,7 +178,7 @@ const DragMoveModal = ({
                     }
                   })
                   .catch((error: unknown) => {
-                    notifications.show({
+                    notify({
                       autoClose: false,
                       color: 'red',
                       message: getErrorMessage(error, '选择目录失败，请稍后重试'),

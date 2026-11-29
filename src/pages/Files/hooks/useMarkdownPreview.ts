@@ -7,9 +7,9 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import type { DirListing, FileEntry } from '../types';
 import { fetchMarkdown } from '../utils/markdown-api';
@@ -92,7 +92,7 @@ export const useMarkdownPreview = (
           return;
         }
 
-        notifications.show({
+        notify({
           color: 'red',
           message: getErrorMessage(error, '请稍后重试'),
           title: 'Markdown 预览失败',

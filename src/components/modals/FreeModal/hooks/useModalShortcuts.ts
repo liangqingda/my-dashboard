@@ -28,11 +28,11 @@
  */
 
 import { useEffect } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { COPY_FAILED_NOTICE_ID } from '@/components/buttons/CopyIconButton/constants';
 import { COPY_FEEDBACK_DURATION, copyText } from '@/utils/clipboard';
 import { isTypingTarget } from '@/utils/typing-target';
+import { notify } from '@/utils/notify';
 
 import type { FreeModalNav, FreeModalSeekDirection } from '../types';
 import { COPY_SUCCESS_NOTICE_ID } from '../constants';
@@ -154,7 +154,7 @@ export const useModalShortcuts = ({
       }
 
       void copyText(copy).then((ok) => {
-        notifications.show({
+        notify({
           autoClose: ok ? COPY_FEEDBACK_DURATION : false,
           color: ok ? 'teal' : 'red',
           id: ok ? COPY_SUCCESS_NOTICE_ID : COPY_FAILED_NOTICE_ID,

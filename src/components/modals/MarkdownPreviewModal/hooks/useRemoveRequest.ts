@@ -7,9 +7,9 @@
  */
 
 import { useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import type { MarkdownPreviewRemove, RemoveRequestParams } from '../types';
 
@@ -69,7 +69,7 @@ export const useRemoveRequest = ({
     void Promise.resolve()
       .then(() => remove.confirm(checkedKeys))
       .catch((error: unknown) => {
-        notifications.show({
+        notify({
           color: 'red',
           message: getErrorMessage(error, '请稍后再试'),
           title: '删除失败',

@@ -5,10 +5,10 @@
  */
 
 import { useCallback, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { useMounted } from '@/hooks/useMounted';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import { setDesktopWallpaper } from '../utils/files-api';
 
@@ -63,7 +63,7 @@ export const useWallpaper = (): UseWallpaperResult => {
         return;
       }
 
-      notifications.show({
+      notify({
         title: '已设为桌面墙纸',
         message: `「${request.name}」已铺到桌面`,
         color: 'teal',
@@ -75,7 +75,7 @@ export const useWallpaper = (): UseWallpaperResult => {
         return;
       }
 
-      notifications.show({
+      notify({
         title: '设置墙纸失败',
         message: getErrorMessage(err, '请稍后重试'),
         color: 'red',

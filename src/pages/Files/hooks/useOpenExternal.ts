@@ -5,10 +5,10 @@
  */
 
 import { useCallback } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { useMounted } from '@/hooks/useMounted';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import { openFileExternally } from '../utils/video-api';
 
@@ -28,7 +28,7 @@ export const useOpenExternal = () => {
             return;
           }
 
-          notifications.show({
+          notify({
             message:
               app === 'default'
                 ? '已用系统默认播放器打开这个视频'
@@ -40,7 +40,7 @@ export const useOpenExternal = () => {
             return;
           }
 
-          notifications.show({
+          notify({
             color: 'red',
             message: getErrorMessage(error, '外部打开失败'),
           });

@@ -5,13 +5,13 @@ import {
   IconPlayerPlay,
   IconRefresh,
 } from '@tabler/icons-react';
-import { notifications } from '@mantine/notifications';
 import { useDebouncedValue } from '@mantine/hooks';
 
 import { startAgent } from '@/services/api';
 import { useServices } from '@/services/hooks/useServices';
 import { getErrorMessage } from '@/utils/error';
 import { formatTime } from '@/utils/format';
+import { notify } from '@/utils/notify';
 
 import styles from './index.scss';
 
@@ -35,7 +35,7 @@ const ServiceConnection = () => {
       await startAgent();
       await refresh();
     } catch (err) {
-      notifications.show({
+      notify({
         title: '连接失败',
         message: getErrorMessage(err, '请稍后重试'),
         color: 'red',

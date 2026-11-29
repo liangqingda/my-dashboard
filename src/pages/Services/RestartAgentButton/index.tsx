@@ -4,13 +4,13 @@
  */
 
 import { useState } from 'react';
-import { notifications } from '@mantine/notifications';
 import { IconReload } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import { restartAgent } from '@/services/api';
 import { useServices } from '@/services/hooks/useServices';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 const RestartAgentButton = () => {
   const { agentOnline, busy, refresh, services } = useServices();
@@ -22,13 +22,13 @@ const RestartAgentButton = () => {
     try {
       await restartAgent();
       await refresh();
-      notifications.show({
+      notify({
         title: 'agent 已重启',
         message: '已加载最新配置和代码',
         color: 'teal',
       });
     } catch (err) {
-      notifications.show({
+      notify({
         title: 'agent 重启失败',
         message: getErrorMessage(err, '请检查 agent 日志'),
         color: 'red',

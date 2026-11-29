@@ -8,11 +8,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { notifications } from '@mantine/notifications';
 import { IconCheck, IconCopy } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import { COPY_FEEDBACK_DURATION, copyText } from '@/utils/clipboard';
+import { notify } from '@/utils/notify';
 
 import type { CopyIconButtonProps } from './types';
 import { COPY_FAILED_NOTICE_ID } from './constants';
@@ -40,7 +40,7 @@ const CopyIconButton = ({
     window.clearTimeout(timer.current);
 
     if (!ok) {
-      notifications.show({
+      notify({
         color: 'red',
         id: COPY_FAILED_NOTICE_ID,
         message: '复制失败，请手动复制',

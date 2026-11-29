@@ -6,10 +6,10 @@
  */
 
 import { startTransition, useCallback, useRef, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { useDockOptional } from '@/dock/hooks/useDock';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import type {
   NoteDeleteMode,
@@ -196,7 +196,7 @@ export const useActiveNote = ({
         setActive(null);
         setContent(null);
         setLoading(false);
-        notifications.show({
+        notify({
           color: 'red',
           message: getErrorMessage(caught, READ_ERROR_FALLBACK),
         });

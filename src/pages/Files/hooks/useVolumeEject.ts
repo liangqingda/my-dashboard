@@ -7,9 +7,9 @@
  */
 
 import { useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { useMounted } from '@/hooks/useMounted';
+import { notify } from '@/utils/notify';
 
 import type { EjectVolumeResult, VolumeHolder, VolumeSpace } from '../types';
 import { ejectVolume } from '../utils/files-api';
@@ -102,7 +102,7 @@ export const useVolumeEject = ({
     const releasedText = released > 0 ? `，释放了 ${released} 个读取句柄` : '';
     const killedText = killed.length > 0 ? `，已结束 ${killed.length} 个占用进程` : '';
 
-    notifications.show({
+    notify({
       color: 'green',
       message: `已安全退出「${volume.name ?? '外接盘'}」${releasedText}${killedText}`,
     });
@@ -141,7 +141,7 @@ export const useVolumeEject = ({
         return;
       }
 
-      notifications.show({
+      notify({
         color: 'red',
         message: caught instanceof Error ? caught.message : '推出外接盘失败',
       });

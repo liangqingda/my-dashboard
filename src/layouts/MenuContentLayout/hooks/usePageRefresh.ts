@@ -7,10 +7,10 @@
  */
 
 import { useRef, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { getErrorMessage } from '@/utils/error';
 import { requestPageRefresh } from '@/utils/page-refresh';
+import { notify } from '@/utils/notify';
 
 /** 成功 / 无需刷新的提示自动收起，失败提示留着等用户处理 */
 const INFO_CLOSE_DELAY = 3000;
@@ -35,7 +35,7 @@ export const usePageRefresh = (): {
     void requestPageRefresh()
       .then((result) => {
         if (result === 'empty') {
-          notifications.show({
+          notify({
             title: '无需刷新',
             message: '当前页面没有可以重新读取的数据',
             color: 'gray',
@@ -45,7 +45,7 @@ export const usePageRefresh = (): {
           return;
         }
 
-        notifications.show({
+        notify({
           title: '已刷新',
           message: '当前页面的数据已重新读取',
           color: 'teal',
@@ -53,7 +53,7 @@ export const usePageRefresh = (): {
         });
       })
       .catch((err: unknown) => {
-        notifications.show({
+        notify({
           title: '刷新失败',
           message: getErrorMessage(err, '请稍后再试'),
           color: 'red',

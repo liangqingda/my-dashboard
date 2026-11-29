@@ -24,7 +24,6 @@ import {
   Switch,
   Text,
 } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { IconSettings } from '@tabler/icons-react';
 
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
@@ -33,6 +32,7 @@ import FreePanelGroup from '@/components/panels/FreePanelGroup';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { cx } from '@/utils/cx';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import {
   MAX_PREVIEW_SCALE,
@@ -175,7 +175,7 @@ const VideoSettingsPopover = ({
         onCaptureDirChange(dir);
       }
     } catch (error) {
-      notifications.show({
+      notify({
         autoClose: false,
         color: 'red',
         message: getErrorMessage(error, '选择目录失败，请稍后重试'),

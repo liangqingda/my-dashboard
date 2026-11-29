@@ -3,13 +3,13 @@
  * 文案口径都在这里：一次批量只弹一条（进度走完、判完要不要关窗之后才弹）。
  */
 
-import { notifications } from '@mantine/notifications';
+import { notify } from '@/utils/notify';
 
 import { baseNameOfPath } from '../../utils/files';
 
 /** 一批里全都在目标目录里：什么都没搬，说清楚「不用搬」而不是装作搬成了 */
 export const notifyNoMove = (targetDir: string): void => {
-  notifications.show({
+  notify({
     autoClose: 4000,
     color: 'gray',
     message: `这些项目本来就在「${baseNameOfPath(targetDir)}」里`,
@@ -27,7 +27,7 @@ export const notifyMoveDone = (
   const note =
     skipped === 0 ? '' : `；另有 ${skipped} 个本来就在「${target}」里，没有移动`;
 
-  notifications.show({
+  notify({
     autoClose: skipped === 0 ? 4000 : 6000,
     color: skipped === 0 ? 'teal' : 'yellow',
     message: `已移动 ${moved} 个项目${note}`,

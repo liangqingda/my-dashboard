@@ -3,7 +3,6 @@
  */
 
 import { useCallback, useRef, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import {
   deployService,
@@ -22,6 +21,7 @@ import type {
 } from '@/services/types';
 import { isConnectionError } from '@/services/utils';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 type Params = {
   /** 当前服务列表，用来把 id 还原成展示名称 */
@@ -97,7 +97,7 @@ export function useServiceActions({
 
         // 部署结果由后续的状态读取（跟踪刷新）来确认，这里不抢先报成功
         if (action !== 'deploy') {
-          notifications.show({
+          notify({
             title: `${label}成功`,
             message: `「${serviceName}」${label}成功`,
             color: 'teal',
@@ -109,7 +109,7 @@ export function useServiceActions({
           interrupted = true;
         } else {
           record(serviceName, `${label}失败`, false);
-          notifications.show({
+          notify({
             title: `${label}失败`,
             message: getErrorMessage(err, '请稍后重试'),
             color: 'red',
@@ -118,7 +118,7 @@ export function useServiceActions({
         }
       } finally {
         if (interrupted) {
-          notifications.show({
+          notify({
             title: `${label}中`,
             message: `「${serviceName}」重启期间页面会短暂断开，恢复后自动刷新`,
             color: 'blue',
@@ -134,7 +134,7 @@ export function useServiceActions({
 
         if (interrupted) {
           record(serviceName, `${label}${online ? '成功' : '失败'}`, online);
-          notifications.show({
+          notify({
             title: online ? '连接已恢复' : `${label}未完成`,
             message: online
               ? `「${serviceName}」已重启，服务状态已刷新`

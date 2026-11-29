@@ -45,7 +45,7 @@
   `@/hooks/useMounted` 的挂载标记：异步回调落状态、弹通知前先判 `mounted.current`，卸载后的迟到响应
   不再 `setState`；`finally` 里复位 loading 同样先判挂载。
 - **effect 里发起的请求** → 清理函数里 `controller.abort()`，并让旧结果按序号 / 信号忽略。
-- 判完再写：`await` / `.then` 之后每一处 `setState`、`notifications.show`、回调外传，都要确认要么
+- 判完再写：`await` / `.then` 之后每一处 `setState`、`notify`（弹提示）、回调外传，都要确认要么
   有取消收口、要么有挂载守卫；新增异步 hook 时先查 `useFilesDir` / `useAppUninstall` 的先例，不另造
   一套标记口径。
 

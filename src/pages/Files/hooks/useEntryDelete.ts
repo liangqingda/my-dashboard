@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
-import { notifications } from '@mantine/notifications';
 
 import { useDockOptional } from '@/dock/hooks/useDock';
 import { useMounted } from '@/hooks/useMounted';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 
 import { deleteEntry } from '../utils/files-api';
 
@@ -83,7 +83,7 @@ export const useEntryDelete = ({
       }
 
       setDeletingPath(null);
-      notifications.show({
+      notify({
         title: '已删除',
         message: deletingEntry?.kind === 'folder' ? '文件夹已删除' : '文件已删除',
         color: 'teal',
@@ -94,7 +94,7 @@ export const useEntryDelete = ({
         return;
       }
 
-      notifications.show({
+      notify({
         title: '删除失败',
         message: getErrorMessage(err, '请稍后重试'),
         color: 'red',
