@@ -121,8 +121,8 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   const hostSlots = windowSlot === null ? liveParked : [...liveParked, windowSlot];
 
   /*
-   * 停着且已经能播的那几条：图标挂空心亮环、tip 写「点开即播」。
-   * 只停着还没解出元数据的（刚收进来、后台仍在读）不给标记，免得又变成「收进去就亮」。
+   * 停着且已经能播的那几条：图标挂亮实心点、tip 写「点开即播」。
+   * 只停着还没解出元数据的（刚收进来、后台仍在读）只挂暗实心点，免得又变成「收进去就亮」。
    */
   const warmEntryIds = liveParked
     .filter((slot) => slot.mediaReady === true)

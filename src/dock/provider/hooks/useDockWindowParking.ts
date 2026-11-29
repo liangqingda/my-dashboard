@@ -217,11 +217,6 @@ export const useDockWindowParking = ({
       entry,
       phase: 'opening',
       removeOnExit: false,
-      /*
-       * 接回这颗图标时重挂窗口体：窗内翻到的其它视频不跟进来，缓存只留条目快照自己那份。
-       * 与点回自己图标的 `resetContent` 同一套 revision 口径。
-       */
-      revision: (parked.slot.revision ?? 0) + 1,
     };
 
     const parkCurrent = () => {

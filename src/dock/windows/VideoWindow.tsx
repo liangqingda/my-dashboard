@@ -47,6 +47,21 @@ const VideoWindowBody = ({
   const [switchTick, setSwitchTick] = useState(0);
   /* 收进坞里但没卸载：窗只是藏起来，`<video>` 留在原地等下次点开接着放 */
   const parked = useDockWindowParked();
+
+  /*
+   * 停泊表只缓存这颗图标自己快照里的视频：刚从停泊接回时，把翻到的其它视频装回自己那条。
+   * render 期按上一轮 parked 状态校正（React 官方「按 prop 调整 state」写法），不走 effect；
+   * 实例与弹窗外壳不重建，缓冲仍留在 DOM 里。
+   */
+  const [wasParked, setWasParked] = useState(parked);
+
+  if (wasParked && !parked) {
+    setWasParked(false);
+    setActiveId(initialId);
+  } else if (parked !== wasParked) {
+    setWasParked(parked);
+  }
+
   const dock = useDockOptional();
   const reportMediaReady = dock?.reportMediaReady;
   const dockActions = usePreviewDockActions();
