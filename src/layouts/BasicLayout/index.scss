@@ -9,7 +9,19 @@
 }
 
 .navbar {
+  /* 收起时列宽归零，这条右分界线就是贴边窄轨的视觉底 */
+  border-right: 1px solid var(--app-line);
   background: var(--app-surface-subtle);
+}
+
+/*
+ * 侧栏列宽的过渡：AppShell 默认只过渡 transform / top / height，宽度与正文左内边距
+ * 段落在收起的同一刻瞬切，看着像错位；把 width 补进去，曲线与时长仍取 AppShell 的
+ * `--app-shell-transition-*`（曲线由 BasicLayout 传入 `var(--app-ease-layout)`）。
+ * 拖动期间 AppShell 的 `[data-resizing]` 会把时长压成 0，宽度直接跟指针。
+ */
+.app .navbar {
+  transition-property: transform, top, height, width;
 }
 
 .main {
@@ -21,4 +33,12 @@
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
+}
+
+/* 减弱动效时侧栏宽度与正文左内边距直接到位，不做布局位移 */
+@media (prefers-reduced-motion: reduce) {
+  .app .navbar,
+  .app .main {
+    transition: none;
+  }
 }

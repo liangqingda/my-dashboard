@@ -42,6 +42,7 @@
 | 加载中 | `Loader`（占位骨架 `Skeleton`） |
 | 一次性提示 | `notifications.show`（不自己造 toast） |
 | 折叠 / 展开 | `Collapse`、`Accordion` |
+| 面板右边缘拖拽改宽 / 点边缘对切收起 | `PanelResizeHandle` + `@/hooks/usePanelResize`（手势与提交口径在 hook，外观 / 键位 / a11y 在组件） |
 | 布局排布 | `Stack`、`Group`、`Box`、`AppShell` 等布局组件，不堆自定义 flex 容器 |
 | 徽标 / 状态标记 | `Badge` |
 | 进度 | `Progress`、`RingProgress` |
@@ -122,7 +123,7 @@
 | `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton` |
 | `tables` | 表格基线 | `FreeTable` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput` |
-| `panels` | 面板级排布件（底栏、分组、字段） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField` |
+| `panels` | 面板级排布件（底栏、分组、字段、边缘拖动条） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`PanelResizeHandle` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
 | `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |
@@ -189,6 +190,7 @@
 | `FreePanelFooter` | `Free` | `src/components/panels/FreePanelFooter/README.md` |
 | `FreePanelGroup` | `Free` | `src/components/panels/FreePanelGroup/README.md` |
 | `FreePanelField` | `Free` | `src/components/panels/FreePanelField/README.md` |
+| `PanelResizeHandle` | 能力件 | `src/components/panels/PanelResizeHandle/README.md` |
 | `FreeModal` | `Free` | `src/components/modals/FreeModal/README.md` |
 | `FreeTruncatedText` | `Free` | `src/components/texts/FreeTruncatedText/README.md` |
 | `FreeIconAction` | `Free` | `src/components/buttons/FreeIconAction/README.md` |

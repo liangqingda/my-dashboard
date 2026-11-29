@@ -36,6 +36,8 @@ export type NavItem = NavLinkItem | NavGroupItem;
 
 /** 侧栏入参 */
 export type SidebarProps = {
+  /** 是否收起：宽度已归零，内容淡出并隐藏，避免收窄途中文字溢到正文上 */
+  collapsed: boolean;
   /** 点击导航项后收起侧栏 */
   onNavigate: () => void;
 };

@@ -4,6 +4,27 @@
  * 也和目录列「hover 浅一档、选中重一档」的递进对不上。
  */
 
+/* 侧栏列本身：可被压窄到 0，内容不外溢到正文上 */
+.section {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/*
+ * 收起时内容整块淡出并隐藏：列宽归零的过渡途中文字会先被挤住，
+ * 淡出比硬裁干净；`visibility: hidden` 顺带把行从 Tab 序列里撤掉。
+ */
+.scroll {
+  transition:
+    opacity 160ms var(--app-ease-standard),
+    visibility 160ms var(--app-ease-standard);
+}
+
+.collapsed .scroll {
+  visibility: hidden;
+  opacity: 0;
+}
+
 .list {
   display: flex;
   flex-direction: column;
@@ -116,8 +137,12 @@
   background: var(--app-line-strong);
 }
 
-/* 系统开启「减少动态效果」时不做过渡：折叠图标直接换方向，行状态直接切换 */
+/* 系统开启「减少动态效果」时不做过渡：折叠图标直接换方向，行状态直接切换，收起直接到位 */
 @media (prefers-reduced-motion: reduce) {
+  .scroll {
+    transition: none;
+  }
+
   .row {
     transition: none;
   }

@@ -6,7 +6,7 @@
  * 编解码见 `hooks/useOutlineWidth`（那里才是读写偏好的地方，本文件只放数值与字段名）。
  */
 
-import type { OutlineWidthPreference } from '../types';
+import type { PanelWidthPreference } from '@/hooks/usePanelResize';
 
 /** 真实拖拽时允许的最小展开宽度：比这更窄目录已经读不了，就该收起了 */
 export const OUTLINE_MIN_WIDTH = 140;
@@ -23,11 +23,17 @@ export const OUTLINE_COLLAPSE_WIDTH = 72;
 /** 键盘微调（← / →）一次的步长 */
 export const OUTLINE_KEYBOARD_STEP = 16;
 
+/**
+ * 窄屏断点（px）：目录挪到正文上方成一条横带，拖动条隐藏、收起偏好不生效。
+ * `index.scss` 的媒体查询里是同值（CSS 读不到 TS 常量，改这里要两处一起改）。
+ */
+export const OUTLINE_STACK_MAX_WIDTH = 720;
+
 /** 目录宽度偏好在偏好对象里的字段名：各层预览各有一个自己的对象 */
 export const OUTLINE_WIDTH_FIELD = 'outlineWidth';
 
 /** 没写过偏好时的默认：宽度交给各模式的 CSS 默认（常规 184 / 全屏 300） */
-export const DEFAULT_OUTLINE_WIDTH_PREFERENCE: OutlineWidthPreference = {
+export const DEFAULT_OUTLINE_WIDTH_PREFERENCE: PanelWidthPreference = {
   width: null,
   collapsed: false,
 };

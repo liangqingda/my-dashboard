@@ -74,11 +74,16 @@ const renderLink = (
   );
 };
 
-const Sidebar = ({ onNavigate }: SidebarProps) => {
+const Sidebar = ({ collapsed, onNavigate }: SidebarProps) => {
   const { pathname } = useLocation();
 
   return (
-    <AppShell.Section aria-label="主导航" component="nav" grow>
+    <AppShell.Section
+      aria-label="主导航"
+      className={cx(styles.section, collapsed && styles.collapsed)}
+      component="nav"
+      grow
+    >
       <ScrollArea
         className={styles.scroll}
         h="100%"

@@ -11,8 +11,9 @@
 import { useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Skeleton } from '@mantine/core';
-import { IconChevronRight } from '@tabler/icons-react';
+import { useMediaQuery } from '@mantine/hooks';
 
+import PanelResizeHandle from '@/components/panels/PanelResizeHandle';
 import { cx } from '@/utils/cx';
 import { buildMarkdownOutlineTree } from '@/utils/markdown-outline';
 import type { MarkdownOutlineNode } from '@/utils/markdown-outline';
@@ -20,6 +21,7 @@ import type { MarkdownOutlineNode } from '@/utils/markdown-outline';
 import type { OutlineNavProps } from '../types';
 
 import OutlineNavList from './List';
+import { OUTLINE_STACK_MAX_WIDTH } from './constants';
 import { useOutlineWidth } from './hooks/useOutlineWidth';
 import { findOutlineKeyPath } from './utils';
 
@@ -108,6 +110,12 @@ const OutlineNav = ({
   const { width, collapsed, dragging, handleProps } = useOutlineWidth(
     navRef,
     storageKey,
+  );
+  /** 窄屏时目录是正文上方的横带：拖动条整条隐藏（宽度吃 CSS 默认，不跟偏好） */
+  const narrow = useMediaQuery(
+    `(max-width: ${OUTLINE_STACK_MAX_WIDTH}px)`,
+    undefined,
+    { getInitialValueInEffect: false },
   );
   /** 默认展开集合要在下面的派生里当基准，算一次缓存住：全屏全开，常规只开前两层 */
   const defaultExpanded = useMemo(
@@ -244,16 +252,12 @@ const OutlineNav = ({
           onToggle={toggle}
         />
       </div>
-      <div
-        aria-label={collapsed ? '展开标题目录' : '收起标题目录'}
-        aria-orientation="vertical"
-        className={cx(styles.handle, collapsed && styles.handleCollapsed)}
-        role="separator"
-        tabIndex={0}
-        {...handleProps}
-      >
-        {collapsed ? <IconChevronRight aria-hidden size={13} /> : null}
-      </div>
+      <PanelResizeHandle
+        collapsed={collapsed}
+        handleProps={handleProps}
+        hidden={narrow}
+        name="标题目录"
+      />
     </div>
   );
 };

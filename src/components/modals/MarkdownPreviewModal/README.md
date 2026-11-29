@@ -397,6 +397,8 @@ header 文档操作组**最后一个**图标（垃圾桶，颜色与同排图标
   宽度与收起状态存在 `localStorage`（`OutlineNav/constants.ts` 的 `OUTLINE_WIDTH_FIELD`，
   落在这一层预览自己的命名空间对象里），
   拖动过程只改本地状态、松手才落存储；窄屏横带里拖动条整条隐藏、收起偏好也不生效。
+  手势与拖动条外观是公共的（`@/hooks/usePanelResize` + `@/components/panels/PanelResizeHandle`，页面主导航列
+  同一套）；`useOutlineWidth` 只保留这一列的口径：CSS 默认宽度、预览命名空间里的字段、按工作区算上限。
 - **目录列与 header 同一档毛玻璃**：框体底色留空、透出遮罩虚化后的页面，header 与目录列走半透明玻璃
   （`--app-glass-fade-*` 渐变 + `--app-glass-blur-panel` 虚化饱和，与浮动 header / 播放器控制栏同一配方），
   正文 pane 仍铺画布纸（`--app-bg`，即外壳默认的 `--preview-paper`）保证长文阅读对比度；只靠右侧一条细线分列。
