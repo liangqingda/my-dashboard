@@ -4,6 +4,8 @@
  * 业务侧不再各自写全局 z-index。
  */
 
+import type { DockWindowKind } from './types';
+
 /** 收起窗口列表的存储键 */
 export const DOCK_ENTRIES_STORAGE_KEY = 'app:dock';
 
@@ -64,6 +66,16 @@ export const DOCK_FLY_DURATION = 520;
  * 两份够「两个视频来回看」，再多就按「最久没点开」淘汰。
  */
 export const PARKED_WINDOW_LIMIT = 2;
+
+/**
+ * 每类窗口在程序坞里最多留几条：视频这类收进去一定会在停泊表里占一份保活，
+ * 所以条目上限直接取保活份数——坞里最多几个，就保得住几个，不会出现
+ * 「图标在坞里、实例早被挤掉」的冷图标。
+ * 没登记的类别只受 `MAX_DOCK_ENTRIES` 约束。
+ */
+export const MAX_DOCK_ENTRIES_BY_KIND: Partial<Record<DockWindowKind, number>> = {
+  'video-preview': PARKED_WINDOW_LIMIT,
+};
 
 /** 停泊的窗多久没再点开就释放实例（毫秒）：超过这条只留条目，再打开按快照重取 */
 export const PARKED_WINDOW_TTL_MS = 10 * 60 * 1000;

@@ -14,7 +14,7 @@ import type { DockWindowSlot } from '../dock-window';
 import type { DockDescriptor, DockEntry } from '../types';
 
 import { toDockEntry, upsertDockEntry } from './dock-entries';
-import { notifyDockFull } from './dock-notice';
+import { notifyDockFull, notifyDockKindFull } from './dock-notice';
 
 type MinimizeDockWindowArgs = {
   beginClosing: (
@@ -66,10 +66,14 @@ export const minimizeDockWindow = ({
     existing === undefined
       ? created
       : { ...created, createdAt: existing.createdAt, page: existing.page };
-  const { accepted, entries: next } = upsertDockEntry(entries, target);
+  const { accepted, entries: next, kindFull } = upsertDockEntry(entries, target);
 
   if (!accepted) {
-    notifyDockFull();
+    if (kindFull === undefined) {
+      notifyDockFull();
+    } else {
+      notifyDockKindFull(kindFull);
+    }
 
     return false;
   }

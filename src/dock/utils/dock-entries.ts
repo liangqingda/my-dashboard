@@ -8,8 +8,13 @@
 
 import type { StoredCodec } from '@/utils/local-storage';
 
-import { MAX_DOCK_ENTRIES } from '../constants';
-import type { DockDescriptor, DockEntry, MediaDockItem } from '../types';
+import { MAX_DOCK_ENTRIES, MAX_DOCK_ENTRIES_BY_KIND } from '../constants';
+import type {
+  DockDescriptor,
+  DockEntry,
+  DockWindowKind,
+  MediaDockItem,
+} from '../types';
 
 import { sortDockEntriesByKind } from './dock-groups';
 
@@ -154,6 +159,8 @@ const decodeEntry = (value: unknown): DockEntry | null => {
 /**
  * 读出来的列表：坏项丢掉、同 id 留最新一条、按时间正序、超上限只留最新的。
  * 写入侧满员就拒收，正常流程不会超；这里的截断只防手工改坏存储导致无限增长。
+ * 每类的格位只在**收进来**时判，不在读的时候悄悄删：坞里的图标是用户自己收的，
+ * 超了也该由他自己移走，不能因为上限变了就把他先前收的东西清掉。
  */
 export const normalizeDockEntries = (value: unknown): DockEntry[] => {
   if (!Array.isArray(value)) {
@@ -183,10 +190,14 @@ export const normalizeDockEntries = (value: unknown): DockEntry[] => {
   );
 };
 
-/** 收进一条的结果：`accepted` 为假表示程序坞已满且这不是已收录的同一条，条目原样不动 */
+/** 收不进去的那一类：同类窗自己的格位已占满（不是整个程序坞满） */
+export type DockKindFull = { kind: DockWindowKind; limit: number };
+
+/** 收进一条的结果：`accepted` 为假表示收不进去，条目原样不动；`kindFull` 说清是哪一类满了 */
 export type DockUpsertResult = {
   entries: DockEntry[];
   accepted: boolean;
+  kindFull?: DockKindFull;
 };
 
 /**
@@ -208,6 +219,23 @@ export const upsertDockEntry = (
         ),
       ),
       accepted: true,
+    };
+  }
+
+  /*
+   * 同类窗自己的格位：视频这类收进来一定占一份停泊保活，条目上限与保活份数同值，
+   * 占满就拒收——否则坞里会多出一颗「图标在、实例早被挤掉」的冷图标。
+   */
+  const kindLimit = MAX_DOCK_ENTRIES_BY_KIND[entry.kind];
+  const sameKindCount = entries.filter(
+    (candidate) => candidate.kind === entry.kind,
+  ).length;
+
+  if (kindLimit !== undefined && sameKindCount >= kindLimit) {
+    return {
+      entries: [...entries],
+      accepted: false,
+      kindFull: { kind: entry.kind, limit: kindLimit },
     };
   }
 

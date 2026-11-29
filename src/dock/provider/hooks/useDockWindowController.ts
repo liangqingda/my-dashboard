@@ -16,7 +16,7 @@ import {
 } from '../../utils/dock-entries';
 import { flyWindowToDock } from '../../utils/dock-fly';
 import { findDockSurface, slideWindowOut } from '../../utils/dock-motion';
-import { notifyDockFull } from '../../utils/dock-notice';
+import { notifyDockFull, notifyDockKindFull } from '../../utils/dock-notice';
 import { slideDirectionOf } from '../../utils/dock-slide';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
 import { resetsContentInPlace } from '../../windows/registry';
@@ -148,13 +148,17 @@ export const useDockWindowController = ({
    */
   const collect = (draft: DockEntryDraft, sourceEl?: HTMLElement | null) => {
     const entry = createDockEntry(draft, window.location.pathname);
-    const { accepted, entries: next } = upsertDockEntry(
+    const { accepted, entries: next, kindFull } = upsertDockEntry(
       entriesRef.current,
       entry,
     );
 
     if (!accepted) {
-      notifyDockFull();
+      if (kindFull === undefined) {
+        notifyDockFull();
+      } else {
+        notifyDockKindFull(kindFull);
+      }
 
       return;
     }
