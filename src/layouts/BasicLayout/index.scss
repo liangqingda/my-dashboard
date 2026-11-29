@@ -5,13 +5,13 @@
 .header {
   border-bottom: 1px solid var(--app-line);
   /* 顶栏与侧栏共用同一个底色，避免出现一条更亮的白条 */
-  background: var(--app-surface-subtle);
+  background: var(--app-chrome-bg);
 }
 
 .navbar {
   /* 收起时列宽归零，这条右分界线就是贴边窄轨的视觉底 */
   border-right: 1px solid var(--app-line);
-  background: var(--app-surface-subtle);
+  background: var(--app-chrome-bg);
 }
 
 /*
@@ -27,9 +27,11 @@
 /*
  * 网站背景：铺满视口、压在 AppShell 之下的一层图。
  *
- * 本身先糊一层（`filter` 落在这一层），上面的顶栏 / 侧栏 / 内容区只换成半透明面
- * （`.glass` 把两档中性色换成 `--app-*-veil`）——「背景有毛玻璃效果」在这里成立，
- * 不再给内容区挂 `backdrop-filter`：那会给页面里的 `position: fixed`（全屏页）换掉包含块。
+ * 本身先糊一层（`filter` 落在这一层），上面再叠一道画布雾面（`::after` 的 `--app-bg-veil`）——
+ * **雾面全站只出现这一次**。顶栏 / 侧栏 / 内容区都不再各自铺雾面，只在其上做很浅的着色：
+ * 顶栏 / 侧栏是 `--app-chrome-veil`，内容区直接透过去（`.main` 不铺底色）。
+ * 早先 `.main` 铺过一道雾面，但它的盒子从视口左上角起、铺满含固定顶栏与侧栏的整块区域，
+ * 于是顶栏 / 侧栏又盖了一层自己的雾面，背景被洗两遍、只剩约 11% 透出来——「看不到背景」就这么来的。
  *
  * 往外多铺 24px 并且取负层级：虚化会把边缘吃掉，贴边铺会在四周露出一圈实色；
  * `z-index: -1` 才落在内容面之下（铺在画布底色之上）。
@@ -46,14 +48,18 @@
   pointer-events: none;
 }
 
-/* 有背景时才换面：不设背景时这两项保持实色，免得所有页面都变半透明 */
-.glass {
-  --app-bg: var(--app-bg-veil);
-  --app-surface-subtle: var(--app-chrome-veil);
+/* 画布雾面：压在图之上、跟着一起虚化，让整站都保持「一张图后面透出来」的同一档浓度 */
+.wallpaper::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: var(--app-bg-veil);
 }
 
-.main {
-  background: var(--app-bg);
+/* 有背景时才换面：不设背景时这几项保持实色，免得所有页面都变半透明 */
+.glass {
+  --app-bg: var(--app-bg-veil);
+  --app-chrome-bg: var(--app-chrome-veil);
 }
 
 /* 内容区最大宽限制：屏幕再宽也不无限拉伸，内容居中 */

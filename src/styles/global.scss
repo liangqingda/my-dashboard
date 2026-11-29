@@ -18,15 +18,19 @@
   /* hover 要同时压过内容区与纯白卡片：跟着内容区一起调深，否则落在画布上几乎看不出来 */
   --app-surface-hover: #d6e3dd;
   /*
-   * 设了网站背景时内容面的「玻璃版」：同一档色相换成一档透明度，铺在背景图上。
-   * 虚化只做在背景层本身（见 `BasicLayout` 的 `.wallpaper`），内容面不再挂
-   * `backdrop-filter`——给内容区挂会为全屏页的 `position: fixed` 换掉包含块。
-   * 顶栏 / 侧栏那档比内容区更透（62% ↔ 72%）：它们只是薄薄一条，太实就完全看不出背景，
-   * 和「全站一张背景图」的口径对不上。
-   * 不设背景时这两项不参与（见 `BasicLayout` 的 `.glass` 只在有背景时换上去）。
+   * 设了网站背景时的两道面：
+   * 1）画布雾面 `--app-bg-veil`——叠在背景图之上、随背景图一起虚化，全站只出现这一次
+   *    （见 `BasicLayout` 的 `.wallpaper`）；
+   * 2）顶栏 / 侧栏在它上面再加一道很浅的着色 `--app-chrome-veil`。
+   * 着色只给 22%：顶栏只有 44px 高，着色一重，薄薄一条就把背景糊成实色。
+   * 虚化只做在背景图那一层，内容面不挂 `backdrop-filter`——给内容区挂会为全屏页的
+   * `position: fixed` 换掉包含块。
+   * 不设背景时这些都不参与（`BasicLayout` 的 `.glass` 只在有背景时换上去）。
    */
   --app-bg-veil: rgb(227 232 229 / 72%);
-  --app-chrome-veil: rgb(214 222 217 / 62%);
+  --app-chrome-veil: rgb(214 222 217 / 22%);
+  /* 顶栏 / 侧栏底色：平时就是 chrome 实色，有背景时换成上面那道浅着色 */
+  --app-chrome-bg: var(--app-surface-subtle);
 
   /* ink：strong 夹在正文（ink-soft）与标题（ink）之间，比正文重、比标题轻，让加粗不与标题同亮度 */
   --app-ink-strong: #2a3b35;
@@ -194,9 +198,9 @@ html[data-mantine-color-scheme='dark'] {
   --app-surface: #1e2724;
   --app-surface-subtle: #1e2825;
   --app-surface-hover: #22302c;
-  /* 暗色版网站背景的玻璃面：同一档色相换成半透明，与浅色块同一份口径 */
+  /* 暗色版网站背景的两道面：画布雾面与顶栏 / 侧栏的浅着色，与浅色块同一份口径 */
   --app-bg-veil: rgb(24 33 31 / 72%);
-  --app-chrome-veil: rgb(30 40 37 / 62%);
+  --app-chrome-veil: rgb(30 40 37 / 22%);
 
   --app-ink-strong: #bccac4;
   --app-ink: #e6eee9;
