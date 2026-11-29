@@ -28,7 +28,7 @@
  * 写操作与媒体接口仅限开发服务器中间件，静态构建不带这些接口；列表只给摘要，视频内容按需流式读取。
  */
 
-import { readFile } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
 import { pipeline } from 'node:stream';
 import type { ReadStream } from 'node:fs';
 import type { Plugin } from 'vite';
@@ -79,6 +79,13 @@ const sendJsonError = (
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.end(JSON.stringify({ message }));
 };
+
+/**
+ * 读盘内容的浏览器缓存口径：`private` + 10 分钟，三处读盘接口共用。
+ * 目录里的文件随时会被替换，`max-age` 就是「旧字节最多还能撑多久」；过期后视频按 Range 重读、
+ * 缩略图与应用图标靠 `ETag` 复验拿 304，所以不往大放——放大了只会让「换了文件还看旧内容」的窗口变长。
+ */
+const FILE_CACHE_CONTROL = 'private, max-age=600';
 
 /** 从 `?dir=` 取目录路径；没带参数返回 null（回落主目录） */
 const dirFromUrl = (url: string | undefined): string | null => {
@@ -202,7 +209,7 @@ const serveVideoContent = async (
      * 允许浏览器缓存已读过的字节：同一片子重复打开、来回 seek、翻篇再翻回去都省一次重读。
      * `private` + 10 分钟；文件体积或修改时间一变，`ETag` 就变，旧缓存的 Range 片段自然失效。
      */
-    res.setHeader('Cache-Control', 'private, max-age=600');
+    res.setHeader('Cache-Control', FILE_CACHE_CONTROL);
     res.setHeader('ETag', etag);
     res.setHeader('Last-Modified', new Date(video.mtimeMs).toUTCString());
 
@@ -282,6 +289,61 @@ const serveImageContent = async (
 };
 
 /**
+ * 缩略图 / 应用图标这类派生图收口：整份返回，带 `ETag` 与 `Last-Modified`。
+ * 它们的缓存文件路径由源文件的「路径 + 体积 + 修改时间」算出，源文件一改就是新路径、新 ETag；
+ * 同一地址过期重取只会回 304，既不重传字节，也不重新转码。
+ * 校验取缓存文件自己的「体积 + 修改时间」：同一路径被重写也分得开。
+ */
+const serveDerivedImage = async (
+  req: import('node:http').IncomingMessage,
+  res: import('node:http').ServerResponse,
+  target: string,
+  mime: string,
+  failureMessage: string,
+): Promise<void> => {
+  try {
+    const info = await stat(target);
+    const etag = `W/"${info.size}-${Math.round(info.mtimeMs)}"`;
+    const ifNoneMatch = req.headers['if-none-match'];
+    const unchanged =
+      ifNoneMatch !== undefined &&
+      ifNoneMatch
+        .split(',')
+        .map((value) => value.trim())
+        .some((value) => value === '*' || value === etag);
+
+    res.setHeader('Content-Type', mime);
+    res.setHeader('Cache-Control', FILE_CACHE_CONTROL);
+    res.setHeader('ETag', etag);
+    res.setHeader('Last-Modified', new Date(info.mtimeMs).toUTCString());
+
+    if (unchanged) {
+      res.statusCode = 304;
+      res.removeHeader('Content-Type');
+      res.end();
+
+      return;
+    }
+
+    res.setHeader('Content-Length', String(info.size));
+
+    if (req.method === 'HEAD') {
+      res.end();
+
+      return;
+    }
+
+    pipeToResponse(res, openTrackedStream(target), failureMessage);
+  } catch (error) {
+    sendJsonError(
+      res,
+      statusForReadError(error),
+      error instanceof Error ? error.message : failureMessage,
+    );
+  }
+};
+
+/**
  * 列表缩略图：图片给缩放后的 JPEG、视频给 QuickLook 抽的一帧 PNG。
  * 转不出来就 404，前端回落分类图标，不拖垮条目本身。
  */
@@ -305,23 +367,7 @@ const serveThumb = async (
     return;
   }
 
-  try {
-    const content = await readFile(thumb.path);
-
-    res.setHeader('Content-Type', thumb.mime);
-    res.setHeader('Cache-Control', 'private, max-age=600');
-    res.setHeader('Content-Length', String(content.byteLength));
-
-    if (req.method === 'HEAD') {
-      res.end();
-
-      return;
-    }
-
-    res.end(content);
-  } catch {
-    sendJsonError(res, 500, '读取缩略图失败');
-  }
+  await serveDerivedImage(req, res, thumb.path, thumb.mime, '读取缩略图失败');
 };
 
 /**
@@ -351,22 +397,7 @@ const serveAppIcon = async (
     return;
   }
 
-  try {
-    const content = await readFile(png);
-
-    res.setHeader('Content-Type', 'image/png');
-    res.setHeader('Cache-Control', 'private, max-age=600');
-
-    if (req.method === 'HEAD') {
-      res.end();
-
-      return;
-    }
-
-    res.end(content);
-  } catch {
-    sendJsonError(res, 500, '读取应用图标失败');
-  }
+  await serveDerivedImage(req, res, png, 'image/png', '读取应用图标失败');
 };
 
 /**
