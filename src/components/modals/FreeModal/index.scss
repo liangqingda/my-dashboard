@@ -219,8 +219,9 @@
     color: var(--app-glass-on-ink-soft);
   }
 
+  /* 压在画面上的一档同样只作暗示：58% 的浅字色再收一档，短线上不糊成一条白杠 */
   .divider {
-    background: var(--app-glass-on-ink-faint);
+    background: color-mix(in srgb, var(--app-glass-on-ink-faint) 75%, transparent);
   }
 }
 
@@ -231,12 +232,17 @@
   pointer-events: none;
 }
 
-/* 竖分割线：把两组操作隔开 */
+/*
+ * 竖分割线：把两组操作隔开。比 15px 的图标还短一截（12px，按钮 22px），颜色压到
+ * `--app-line-strong` 的半透明——它只是「这里换组了」的暗示，不该与按钮抢视线。
+ * `align-self: center` 让它与整排按钮同轴（行内按钮档位不同时也按行高居中）；
+ * 线两侧各留 4px，加上行内 8px 的 gap 是两侧各 12px，免得这根短线读成一颗按钮。
+ */
 .divider {
   flex: 0 0 auto;
   align-self: center;
   width: 1px;
-  height: 18px;
-  margin-inline: 2px;
-  background: var(--app-line-strong);
+  height: 12px;
+  margin-inline: 4px;
+  background: color-mix(in srgb, var(--app-line-strong) 55%, transparent);
 }
