@@ -35,6 +35,7 @@ import { cx } from '@/utils/cx';
 
 import {
   CONTROLS_HIDE_DELAY,
+  LOADING_HINT_DELAY,
   SEEK_PREVIEW_DPR_CAP,
   SEEK_PREVIEW_SCALE_DEFAULT,
   VIDEO_FALLBACK_ASPECT,
@@ -42,6 +43,7 @@ import {
 import { useControlsVisibility } from './hooks/use-controls-visibility';
 import { useFrameProbe } from './hooks/use-frame-probe';
 import { useHoverFrameGrabber } from './hooks/use-hover-frame-grabber';
+import { useLoadingHint } from './hooks/use-loading-hint';
 import { usePreviewSize } from './hooks/use-preview-size';
 import { useVideoElement } from './hooks/use-video-element';
 import { useVideoFrames } from './hooks/use-video-frames';
@@ -86,6 +88,11 @@ const FreeVideo = ({
   const overlayDismissGestureRef = useRef(false);
   const mergedRef = useMergedRef(ownRef, videoRef);
   const [status, setStatus] = useState<PlayerStatus>('loading');
+  /**
+   * 转圈提示防抖：本地视频再次打开时元数据很快就到，提示闪一下反而像「又重载了一次」；
+   * 真的超过 `LOADING_HINT_DELAY` 还没就绪才显示。
+   */
+  const loadingHint = useLoadingHint(status === 'loading', LOADING_HINT_DELAY);
   const [buffering, setBuffering] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -251,7 +258,7 @@ const FreeVideo = ({
           ref={mergedRef}
           src={src}
         />
-        {status === 'loading' ? (
+        {loadingHint ? (
           <div
             className={cx(
               styles.overlay,
