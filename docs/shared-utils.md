@@ -33,6 +33,7 @@
 | 等一段 Web Animation 收场（`finished` 可能永不 settle，按「时长 + 余量」兜底放行） | `@/utils/motion-settle` 的 `settleAnimation(animation, duration, keepTerminal?)`（新写带 `fill: both` 的动画，收尾清理都挂它） |
 | 过渡 / 动画的缓动曲线（Web Animations 用） | `@/utils/motion-easing` 的 `MOTION_EASING`（与 `--app-ease-*` 同值；新写动画不许裸写 `cubic-bezier`，选档见 `docs/motion.md`） |
 | 「用户从哪一点打开的」记录（`pointerdown` / 键盘回退、过期判定） | `@/utils/pointer-origin` 的 `readPointerOrigin()` / `resolveOriginRect(origin)` |
+| 全站焦点环只认键盘操作（指针点过的按钮、弹窗关后焦点归还不亮环） | `@/utils/input-modality` 的 `setInputModality(value)`（布局层按指针 / 按键切换，样式侧看 `<html data-input-modality>`） |
 | 单行 / 两行省略文本（默认中间省略，尾部省略传 `ellipsis="end"`）、截断才提示 | `@/components/texts/FreeTruncatedText` |
 | 悬停 / 聚焦意图 | `@/hooks/useHoverIntent` |
 | 组件是否仍挂载（异步回调写状态前挡卸载后的迟到响应） | `@/hooks/useMounted` |

@@ -330,6 +330,16 @@ a {
 }
 
 /*
+ * 指针操作后不再画环：macOS 开全键盘控制时按钮点一下就聚焦，弹窗关掉也会把焦点归还给
+ * 触发按钮，浏览器都按「键盘焦点」算，留下一圈看着像选中的描边。`<html>` 上的口径由
+ * `@/utils/input-modality` 在捕获阶段切换，按 Tab / 快捷键后立刻恢复键盘环。
+ */
+html[data-input-modality='pointer'] :focus-visible {
+  /* 组件自己的 `:focus-visible` 描边特异性比这里高，指针口径要整站压住，才不留零星一圈 */
+  outline: none !important;
+}
+
+/*
  * 通知容器（`src/main.tsx` 的 `<Notifications className="app-notifications">`）：
  * 右上角要让开顶栏高度，否则默认 16px 贴边会压住顶栏右侧的主题切换按钮。
  * 只改 top-right 这一档，其余位置保持组件库默认边距；全屏时 --app-header-height 归 0，自然贴回 16px。
