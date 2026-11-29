@@ -29,6 +29,31 @@ import styles from './index.scss';
 /** 放大影响范围：以图标边长为基准，指针离得越远越接近原尺寸 */
 const MAGNIFY_REACH_RATIO = 2.4;
 
+/** 程序坞条目 tip 文案：编辑态是移除；否则按「恢复 / 收起 / 打开」取动作前缀，保活后缀单独挂 */
+const resolveEntryLabel = ({
+  active,
+  editActive,
+  hovered,
+  keptHint,
+  title,
+}: {
+  active: boolean;
+  editActive: boolean;
+  hovered: boolean;
+  keptHint: string;
+  title: string;
+}): string => {
+  if (editActive) {
+    return `从程序坞移除「${title}」`;
+  }
+
+  if (hovered) {
+    return `恢复到「${title}」`;
+  }
+
+  return `${active ? '收起' : '打开'}「${title}」${keptHint}`;
+};
+
 const DockBar = () => {
   const {
     activeEntryId,
@@ -215,9 +240,13 @@ const DockBar = () => {
                   keptHint = warm ? '（已就绪，点开即播）' : '（保留中，仍在读取）';
                 }
 
-                const label = hovered
-                  ? `恢复到「${entry.title}」`
-                  : `${active ? '收起' : '打开'}「${entry.title}」${keptHint}`;
+                const label = resolveEntryLabel({
+                  active,
+                  editActive,
+                  hovered,
+                  keptHint,
+                  title: entry.title,
+                });
                 /** 强行 hover 态：按满格 hover 倍率摆住并压过邻格，指针放大不覆盖它 */
                 const hoverStyle = hovered
                   ? ({
@@ -236,11 +265,7 @@ const DockBar = () => {
                     withinPortal
                   >
                     <UnstyledButton
-                      aria-label={
-                        editActive
-                          ? `从程序坞移除「${entry.title}」`
-                          : label
-                      }
+                      aria-label={label}
                       aria-pressed={editActive ? undefined : active}
                       className={styles.dockItem}
                       data-active={active ? 'true' : undefined}
