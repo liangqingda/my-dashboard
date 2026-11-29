@@ -8,6 +8,7 @@
 import { useCallback, useState } from 'react';
 import { notifications } from '@mantine/notifications';
 
+import { useDockOptional } from '@/dock/hooks/useDock';
 import { getErrorMessage } from '@/utils/error';
 
 import type { RecordSummary } from '../types';
@@ -30,6 +31,8 @@ type Params = {
 export const useRecordDelete = ({ onAfterDelete, onDeleted }: Params = {}) => {
   const [pendingDelete, setPendingDelete] = useState<RecordSummary | null>(null);
   const [deleting, setDeleting] = useState(false);
+  /** 程序坞里的这条记录随删除一起摘掉；页面与坞窗共用这一份编排 */
+  const dock = useDockOptional();
 
   /** 点删除图标：先记下目标，弹确认框，不直接删 */
   const requestDelete = useCallback((record: RecordSummary) => {
@@ -53,6 +56,9 @@ export const useRecordDelete = ({ onAfterDelete, onDeleted }: Params = {}) => {
     try {
       const { id } = pendingDelete;
       const { commit } = await deleteReviewRecord(id);
+
+      // 记录已经没了：坞里指向它的条目一起摘掉，正在展开的那条按淡出收尾
+      dock?.removeDeletedContent({ kind: 'record', recordId: id });
 
       onDeleted?.(id);
 

@@ -8,6 +8,7 @@
 import { startTransition, useCallback, useRef, useState } from 'react';
 import { notifications } from '@mantine/notifications';
 
+import { useDockOptional } from '@/dock/hooks/useDock';
 import { getErrorMessage } from '@/utils/error';
 
 import type {
@@ -66,6 +67,8 @@ export const useActiveNote = ({
   const [loading, setLoading] = useState(false);
   /** 打开请求的序号：连点两篇时只认最后一次 */
   const openSeq = useRef(0);
+  /** 程序坞里指向这篇笔记的条目（含它的子区块）随删除一起摘掉 */
+  const dock = useDockOptional();
 
   /** 取当前这一篇的最新正文；摘要一起回来的话顺手回灌列表 */
   const readActive = useCallback(
@@ -263,6 +266,15 @@ export const useActiveNote = ({
 
       // 缓存的正文不再可信：删掉 md 时这一篇已不存在，只删记录时正文也要按文件重读
       dropNoteCache(name);
+
+      /*
+       * 笔记连同它在程序坞里的子区块一起摘掉：正文已经取不回来，图标留着只会点开一片占位。
+       * 只删记录时 md 还在，坞条目继续有效，不动。
+       */
+      if (deleted.noteDeleted) {
+        dock?.removeDeletedContent({ kind: 'note', noteTitle: name });
+      }
+
       close();
 
       // 只删记录时笔记文件原样还在：列表里这一篇不能跟着消失
@@ -270,7 +282,7 @@ export const useActiveNote = ({
         onDeleted(name);
       }
     },
-    [active, close, onDeleted],
+    [active, close, dock, onDeleted],
   );
 
   return { active, close, content, loading, open, refresh, remove, save };

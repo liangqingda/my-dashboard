@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { notifications } from '@mantine/notifications';
 
+import { useDockOptional } from '@/dock/hooks/useDock';
 import { useMounted } from '@/hooks/useMounted';
 import { getErrorMessage } from '@/utils/error';
 
@@ -43,6 +44,8 @@ export const useEntryDelete = ({
   const [deletingPath, setDeletingPath] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const mounted = useMounted();
+  /** 程序坞里指向这条路径的条目随删除一起摘掉（删文件夹按路径前缀带走子树） */
+  const dock = useDockOptional();
 
   /** 等待删除的条目；路径已不在列表里时按 null 收口，弹窗随之关闭 */
   const deletingEntry =
@@ -69,6 +72,8 @@ export const useEntryDelete = ({
 
     try {
       await deleteEntry(deletingPath);
+      // 源头已经没了：坞里指向它的条目先摘掉，正在展开的那条按淡出收尾
+      dock?.removeDeletedContent({ kind: 'media', path: deletingPath });
       // 先按旧顺序把预览挪到下一条，再重读：那时列表里还有这一条，位置一定找得到
       onDeleted?.(deletingPath);
       await reload();

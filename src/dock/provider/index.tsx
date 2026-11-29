@@ -11,10 +11,11 @@ import { DOCK_ENTRIES_STORAGE_KEY } from '../constants';
 import { DockContext } from '../context';
 import { useDockFullscreen } from '../hooks/useDockFullscreen';
 import { useDockModalStack } from '../hooks/useDockModalStack';
+import { dockEntryIdsOfDeletedContent } from '../utils/dock-deletion';
 import { DOCK_ENTRIES_CODEC } from '../utils/dock-entries';
 import { notifyDockPersistFailed } from '../utils/dock-notice';
 import { prefetchDockWindows } from '../windows/registry';
-import type { DockContextValue, DockEntry } from '../types';
+import type { DockContextValue, DockDeletedContent, DockEntry } from '../types';
 
 import { useDockWindowController } from './hooks/useDockWindowController';
 
@@ -129,6 +130,16 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     .filter((slot) => slot.mediaReady === true)
     .map((slot) => slot.entry.id);
 
+  /*
+   * 内容被删掉：坞里指向它的条目一起消失（笔记可能连着它的子区块）。
+   * 正在展开的那条走 `remove` 的淡出收尾，其余直接从存储里摘掉。
+   */
+  const removeDeletedContent = (content: DockDeletedContent) => {
+    for (const id of dockEntryIdsOfDeletedContent(entriesRef.current, content)) {
+      remove(id);
+    }
+  };
+
   const contextValue: DockContextValue = {
     activeEntryId,
     collect,
@@ -142,6 +153,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     receivingIds,
     registerModal,
     remove,
+    removeDeletedContent,
     reportFullscreen,
     reportMediaNotReady,
     reportMediaReady,

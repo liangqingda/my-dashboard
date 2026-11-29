@@ -124,6 +124,15 @@ export type DockDescriptor = DockWindowPayload & {
   disabled?: boolean;
 };
 
+/**
+ * 被删掉的内容：坞条目只记定位，所以按定位就能认出「指向它的那几条」。
+ * 三种来源各自对应快照里的一个字段，删除编排不必知道条目 id 怎么拼。
+ */
+export type DockDeletedContent =
+  | { kind: 'note'; noteTitle: string }
+  | { kind: 'record'; recordId: string }
+  | { kind: 'media'; path: string };
+
 /** 顶栏与布局要读的程序坞状态 */
 export type DockContextValue = {
   /** 程序坞里当前收着的窗口 */
@@ -196,6 +205,12 @@ export type DockContextValue = {
   requestCloseWindow: () => void;
   /** 从程序坞移除一条；如果它正展开着，窗口按弹窗默认淡出后删除 */
   remove: (id: string) => void;
+  /**
+   * 内容源头被删掉（删笔记 / 记录 / 文件）后摘掉指向它的条目：笔记连同它的子区块、
+   * 记录、图片 / 视频；删除文件夹按路径前缀带走整棵子树里的条目。
+   * 正在展开的那一条按弹窗淡出收尾后删除，其余直接从存储里摘掉。
+   */
+  removeDeletedContent: (content: DockDeletedContent) => void;
   /** 按程序坞顺序切上一个 / 下一个（`-1` / `1`）；返回是否真的切了 */
   stepWindow: (delta: -1 | 1) => boolean;
   /**
