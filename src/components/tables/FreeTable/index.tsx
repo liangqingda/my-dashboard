@@ -6,7 +6,8 @@
  * 不再各自写 `<table>`、包 `ScrollArea` 或加 `overflow`。
  * 分段组件（`Thead` / `Tbody` / `Tr` / `Th` / `Td`）也从这里取，避免业务侧再 import
  * 一份 Mantine 的 `Table`、进而出现两套外观。
- * `compact` 是嵌在编辑器 / 详情里的密排档：不套外框与滚动，只收紧内边距。
+ * `embedded` 是嵌在编辑器 / 详情里的档：不套圆角外框与内部滚动，表格跟着外层一起排；
+ * 需要更紧的行高时再叠 `compact`。
  */
 
 import { ScrollArea, Table } from '@mantine/core';
@@ -17,10 +18,11 @@ import type { FreeTableProps } from './types';
 
 import styles from './index.scss';
 
-/** 表格本体：`compact` 收紧内边距，其余外观由样式统一给 */
+/** 表格本体：`compact` 收紧内边距、`embedded` 去掉外框与滚动，其余外观由样式统一给 */
 const FreeTableBase = ({
   className,
   compact = false,
+  embedded = false,
   stickyHeader = true,
   tabularNums = false,
   viewportRef,
@@ -38,7 +40,7 @@ const FreeTableBase = ({
     />
   );
 
-  if (compact) {
+  if (embedded) {
     return table;
   }
 

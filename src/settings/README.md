@@ -26,8 +26,8 @@
 
 | 消费点 | 读哪项 | 怎么落 |
 | --- | --- | --- |
-| `provider/index.tsx` | `glassStrength` | 写到 `documentElement` 的 `--app-glass-strength`（弹窗走 portal，挂在 body 下，只挂布局节点它就调不动） |
-| `layouts/BasicLayout` | `wallpaper` | 铺整站背景层并给 AppShell 挂 `.glass`：背景层上叠一道画布雾面 `--app-bg-veil`（内容区 72%），雾面全站只出现这一次；顶栏 / 侧栏只再加 22% 的浅着色 `--app-chrome-veil`，内容区不铺底色；表格表头也切到同一道浅着色并在本行虚化（`--app-table-head-*`），不叠第二层雾面。背景层用负层级压在内容面之下，所以 `global.scss` 把 `body` 底色清成透明——Mantine 默认那层白底会把负层级整个盖住（设了背景也看不见） |
+| `provider/index.tsx` | `glassStrength` / `wallpaper` | 浓度写到 `documentElement` 的 `--app-glass-strength`；设了背景再给根节点打 `data-wallpaper`。两项都挂根节点：弹窗走 portal，挂在 body 下，只挂布局节点就调不动 |
+| `layouts/BasicLayout` | `wallpaper` | 铺整站背景层并给 AppShell 挂 `.glass`：背景层上叠一道画布雾面 `--app-bg-veil`（内容区 72%），雾面全站只出现这一次；顶栏 / 侧栏只再加 22% 的浅着色 `--app-chrome-veil`，内容区不铺底色；表格表头由根节点的 `[data-wallpaper]` 切到同一道浅着色并在本行虚化（`--app-table-head-*`），不叠第二层雾面，弹窗 portal 里的嵌入表格也跟着换。背景层用负层级压在内容面之下，所以 `global.scss` 把 `body` 底色清成透明——Mantine 默认那层白底会把负层级整个盖住（设了背景也看不见） |
 | `FreeModal` 的 `DockAction` | `dockButton` | 未收录时按档位选「只 collect」或「收进并关闭」；`⌘M` 始终是真收起 |
 | `MarkdownPreviewModal/useDocumentScrollMemory` | `resumeReading` | 只挡「还原来位置」，位置照常记着 |
 | `VideoPreviewModal/useVideoResume` | `resumePlayback` | 关掉时既不读续播点也不写进度（留着旧进度下次又会接上，等于没关）；`useRestartOnOpen` 再把每次打开（含程序坞接回）的画面拉回片头 |

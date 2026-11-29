@@ -176,7 +176,7 @@ const RecordDetailBody = ({ recordId }: RecordDetailBodyProps) => {
             记录信息
           </Text>
           <Box className={styles.tableWrap}>
-            <FreeTable className={styles.table} compact tabularNums>
+            <FreeTable className={styles.table} embedded stickyHeader={false} tabularNums>
               <FreeTable.Thead>
                 <FreeTable.Tr>
                   <FreeTable.Th scope="col">字段</FreeTable.Th>
@@ -214,7 +214,7 @@ const RecordDetailBody = ({ recordId }: RecordDetailBodyProps) => {
               复习历史
             </Text>
             <Box className={styles.tableWrap}>
-              <FreeTable className={styles.table} compact tabularNums>
+              <FreeTable className={styles.table} embedded stickyHeader={false} tabularNums>
                 <FreeTable.Thead>
                   <FreeTable.Tr>
                     <FreeTable.Th scope="col">时间</FreeTable.Th>

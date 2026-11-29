@@ -1,8 +1,9 @@
 /**
- * 应用级设置的容器：读写 `app:settings`，并把「毛玻璃浓度」这一个数值落到 CSS 变量上。
+ * 应用级设置的容器：读写 `app:settings`，并把「毛玻璃浓度」与「是否设了网站背景」
+ * 落到根节点上。
  *
- * 浓度必须写在 `documentElement` 而不是某个布局节点：弹窗走 portal 挂在 body 下，
- * 只挂在 AppShell 上的变量它拿不到，遮罩 / 浮层玻璃就调不动。
+ * 两者都必须写在 `documentElement` 而不是某个布局节点：弹窗走 portal 挂在 body 下，
+ * 只挂在 AppShell 上的变量它拿不到，遮罩 / 浮层玻璃、弹窗里的表头就调不动。
  */
 
 import { useCallback, useEffect, useRef } from 'react';
@@ -52,6 +53,14 @@ const SettingsProvider = ({ children }: { children: ReactNode }) => {
       `${settings.glassStrength}%`,
     );
   }, [settings.glassStrength]);
+
+  /** 设了背景时给根节点打标记：表头等跨 portal 的面从 `[data-wallpaper]` 换口径 */
+  useEffect(() => {
+    document.documentElement.toggleAttribute(
+      'data-wallpaper',
+      settings.wallpaper !== null,
+    );
+  }, [settings.wallpaper]);
 
   return (
     <SettingsContext.Provider value={{ settings, update }}>
