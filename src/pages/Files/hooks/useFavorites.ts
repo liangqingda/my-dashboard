@@ -1,10 +1,15 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { useStoredState } from '@/hooks/useStoredState';
 import type { StoredCodec } from '@/utils/local-storage';
 
-import { DEFAULT_FAVORITES, FAVORITES_STORAGE_KEY } from '../constants';
+import {
+  DEFAULT_FAVORITES,
+  FAVORITES_SEEDED_STORAGE_KEY,
+  FAVORITES_STORAGE_KEY,
+} from '../constants';
 import type { FavoriteEntry } from '../types';
+import { seedDefaultFavorites } from '../utils/seed-favorites';
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -64,14 +69,68 @@ const favoritesCodec: StoredCodec<FavoriteEntry[]> = {
 };
 
 /**
+ * 「内置收藏已投放」记录的编解码：存路径数组；脏值 / 非法 JSON 一律当作一条都没投放过
+ * （最坏结果是补一次内置收藏，不会丢用户自己的条目）。
+ */
+const seededCodec: StoredCodec<string[]> = {
+  decode: (raw) => {
+    if (raw === null) {
+      return [];
+    }
+
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === 'string' && item !== '')
+      : [];
+  },
+  encode: (value) => JSON.stringify(value),
+};
+
+/**
  * 收藏目录：收藏 / 取消收藏当前目录，按路径判重；列表持久化到 localStorage，
  * 刷新后保留。固定项恒排在最前，非固定项按用户拖拽的顺序排在其后。
+ * 内置收藏（`DEFAULT_FAVORITES`）在挂载后补齐一次，之后删掉不会再自动回来。
  */
 export const useFavorites = () => {
   const [favorites, setFavorites] = useStoredState(
     FAVORITES_STORAGE_KEY,
     favoritesCodec,
   );
+  const [seeded, setSeeded] = useStoredState(
+    FAVORITES_SEEDED_STORAGE_KEY,
+    seededCodec,
+  );
+
+  /** 补投放只做一次：两个依赖更新后本效果仍会重跑，靠这条标记保证不重复回写 */
+  const seedDone = useRef(false);
+
+  useEffect(() => {
+    if (seedDone.current) {
+      return;
+    }
+
+    seedDone.current = true;
+
+    const result = seedDefaultFavorites(favorites, seeded, DEFAULT_FAVORITES);
+
+    if (!result.changed) {
+      return;
+    }
+
+    setSeeded(result.seeded);
+
+    // 只写了投放记录、列表没多出条目时不必回写列表
+    if (result.list.length !== favorites.length) {
+      setFavorites(groupPinnedFirst(result.list));
+    }
+  }, [favorites, seeded, setFavorites, setSeeded]);
 
   const isFavorite = useCallback(
     (path: string) => favorites.some((entry) => entry.path === path),

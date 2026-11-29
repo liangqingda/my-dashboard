@@ -42,6 +42,12 @@ export const FAVORITES_STORAGE_KEY = scopedStorageKey(
   'favorites',
 );
 
+/** 已经投放过哪些内置收藏（路径列表）：每个内置收藏只补一次，用户删掉后不再回来 */
+export const FAVORITES_SEEDED_STORAGE_KEY = scopedStorageKey(
+  FILES_STORAGE_SCOPE,
+  'favorites-seeded',
+);
+
 /** 视频点击后的去向（弹窗预览 / 外部应用打开） */
 export const VIDEO_OPEN_MODE_STORAGE_KEY = scopedStorageKey(
   FILES_STORAGE_SCOPE,
@@ -270,7 +276,7 @@ export const CATEGORY_ICONS: Record<FileCategory, typeof IconFile> = {
 /**
  * 系统应用程序目录入口：macOS 的系统应用装在根目录下的 `/Applications`，
  * 而用户主目录里可能也有一个同名 `Applications`（Chrome 应用快捷方式之类），打开后者
- * 会看不到任何应用。首次进入文件页时把它预置成一条「已固定」的收藏，之后与其余条目一样
+ * 会看不到任何应用。作为内置收藏投放到列表里（已固定），之后与其余条目一样
  * 可取消固定、拖动排序或移除。
  */
 export const SYSTEM_APPS_FAVORITE = {
@@ -281,7 +287,7 @@ export const SYSTEM_APPS_FAVORITE = {
 
 /**
  * 系统墙纸目录：内置墙纸的 `.madesktop` 描述文件、全尺寸 heic 与纯色图都在这一处，
- * 文件页把描述文件渲染成带图的墙纸条目。首次进入时预置成一条收藏，
+ * 文件页把描述文件渲染成带图的墙纸条目。同样作为内置收藏投放，
  * 之后与其余收藏一样可取消固定 / 拖动排序 / 移除。
  */
 export const SYSTEM_WALLPAPER_FAVORITE = {
@@ -290,7 +296,10 @@ export const SYSTEM_WALLPAPER_FAVORITE = {
   pinned: false,
 } as const;
 
-/** 首次打开时预置的收藏：系统应用目录固定在最上面；之后可取消固定 / 移除 */
+/**
+ * 内置收藏：每个条目只投放一次（列表里缺就补进去，之后手动删掉不会再回来），
+ * 固定项排在最上面。
+ */
 export const DEFAULT_FAVORITES: FavoriteEntry[] = [
   SYSTEM_APPS_FAVORITE,
   SYSTEM_WALLPAPER_FAVORITE,
