@@ -36,7 +36,7 @@ export const notifyDockKindFull = ({ kind, limit }: DockKindFull): void => {
   notifications.show({
     color: 'orange',
     id: DOCK_KIND_FULL_NOTICE_ID,
-    message: `程序坞里最多留 ${limit} 个${noun}（与同时保活的数量一致），先移除一个再收`,
+    message: `程序坞里最多留 ${limit} 个${noun}，先移除一个再收`,
   });
 };
 
