@@ -52,7 +52,7 @@ const resolveDetailsScope = (scope: string): DetailsNavScope =>
     ? (scope as DetailsNavScope)
     : DEFAULT_DETAILS_NAV_SCOPE;
 
-const MarkdownSectionWindow = ({ entry, onRequestClose, onWindowReady }: DockWindowProps) => {
+const MarkdownSectionWindow = ({ entry, onRequestClose }: DockWindowProps) => {
   if (entry.kind !== 'markdown-section') {
     return null;
   }
@@ -61,7 +61,6 @@ const MarkdownSectionWindow = ({ entry, onRequestClose, onWindowReady }: DockWin
     <MarkdownSectionWindowBody
       entry={entry}
       onRequestClose={onRequestClose}
-      onWindowReady={onWindowReady}
     />
   );
 };
@@ -69,13 +68,11 @@ const MarkdownSectionWindow = ({ entry, onRequestClose, onWindowReady }: DockWin
 type BodyProps = {
   entry: Extract<DockWindowProps['entry'], { kind: 'markdown-section' }>;
   onRequestClose: () => void;
-  onWindowReady?: (ready: boolean) => void;
 };
 
 const MarkdownSectionWindowBody = ({
   entry,
   onRequestClose,
-  onWindowReady,
 }: BodyProps) => {
   const { snapshot } = entry;
   const note = useDockMarkdownNote({ title: snapshot.noteTitle });
@@ -151,8 +148,7 @@ const MarkdownSectionWindowBody = ({
       index={index}
       onClose={onRequestClose}
       onIndexChange={setPickedIndex}
-      onWindowReady={onWindowReady}
-      peers={resolved?.peers ?? []}
+        peers={resolved?.peers ?? []}
       sections={resolved?.sections ?? []}
       storageScope={snapshot.storageScope}
       variant={snapshot.variant}

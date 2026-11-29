@@ -14,7 +14,6 @@ import {
   DOCK_SHRINK_DURATION,
   DOCK_SLIDE_DURATION,
   DOCK_SLIDE_OUT_DURATION,
-  DOCK_TRANSFORM_DURATION,
   DOCK_WINDOW_Z_INDEX,
 } from '../constants';
 
@@ -42,27 +41,6 @@ export const waitForFrames = async <T>(
 
   return attempt(Math.max(1, frames));
 };
-
-/** 等一个条件成立：逐帧轮询；条件久不满足时兜底超时返回，不把开窗卡死在等待上 */
-export const waitForCondition = (
-  check: () => boolean,
-  timeoutMs: number,
-): Promise<void> =>
-  new Promise((resolve) => {
-    const deadline = performance.now() + Math.max(0, timeoutMs);
-
-    const poll = () => {
-      if (check() || performance.now() >= deadline) {
-        resolve();
-
-        return;
-      }
-
-      requestAnimationFrame(poll);
-    };
-
-    requestAnimationFrame(poll);
-  });
 
 /** 同一 id 的弹窗根节点可能不止一个：关闭后组件库只卸载内容框，空壳根节点还在 DOM 里 */
 const dockRootsOf = (id: string): HTMLElement[] => [
@@ -96,66 +74,6 @@ export const findDockItem = (id: string): HTMLElement | null => {
   const item = [...items].find((candidate) => candidate.dataset.dockItem === id);
 
   return item ?? null;
-};
-
-/**
- * 收放动画的落点：程序坞展开时是那个图标；手动收起时条目在屏幕下方，
- * 就落到右下角那颗开关上，避免窗口缩到屏幕外面去。
- */
-const findDockAnchor = (id: string): HTMLElement | null => {
-  const item = findDockItem(id);
-
-  if (item !== null && item.closest('[data-dock-open="true"]') !== null) {
-    return item;
-  }
-
-  return document.querySelector<HTMLElement>('[data-dock-toggle]');
-};
-
-/**
- * 程序坞 → 窗口：真实框体从图标中心由小长到大。
- * 调用方在布局阶段先把框体隐藏，避免动画起来前闪一帧终态。
- */
-export const growWindowFromDock = async (
-  content: HTMLElement,
-  id: string,
-): Promise<void> => {
-  const item = findDockAnchor(id);
-
-  if (prefersReducedMotion() || item === null) {
-    content.style.removeProperty('opacity');
-    return;
-  }
-
-  const contentRect = content.getBoundingClientRect();
-  const itemRect = item.getBoundingClientRect();
-  const { dx, dy, scale } = shiftBetweenRects(contentRect, itemRect);
-
-  content.style.opacity = '0';
-  content.style.transformOrigin = 'center';
-  content.style.willChange = 'transform, opacity';
-
-  const animation = content.animate(
-    [
-      {
-        opacity: 0.2,
-        transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`,
-      },
-      { offset: 0.68, opacity: 0.92, transform: 'translate3d(0, 0, 0) scale(1.012)' },
-      { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-    ],
-    {
-      duration: DOCK_TRANSFORM_DURATION,
-      easing: MOTION_EASING.standard,
-      fill: 'both',
-    },
-  );
-
-  await animation.finished.catch(() => undefined);
-  content.style.removeProperty('opacity');
-  content.style.removeProperty('will-change');
-  content.style.removeProperty('transform-origin');
-  animation.cancel();
 };
 
 /**

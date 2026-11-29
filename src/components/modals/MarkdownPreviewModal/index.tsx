@@ -28,7 +28,6 @@ import PreviewHeaderActions from './HeaderActions';
 import PreviewOverlays from './PreviewOverlays';
 import PreviewWorkspace from './PreviewWorkspace';
 import { mainPreviewStorageKey } from './constants';
-import { useReportPreviewReady } from './hooks/useReportPreviewReady';
 import { useCloseRequest } from './hooks/useCloseRequest';
 import { useDocumentInteractions } from './hooks/useDocumentInteractions';
 import { useDockPreviewActions } from './hooks/useDockPreviewActions';
@@ -67,7 +66,6 @@ const MarkdownPreviewModal = ({
   storageScope,
   dockOrigin = 'page',
   dockId,
-  onWindowReady,
 }: MarkdownPreviewModalProps) => {
   /* header 就近弹层：同一时刻只开一块，换篇 / 刷新 / 进编辑 / 关窗时统一收起。 */
   const [panel, setPanel] = useState<PreviewPanel | null>(null);
@@ -96,7 +94,6 @@ const MarkdownPreviewModal = ({
   });
 
   /** 正文就位上报：程序坞冷唤起的后备 / 页面窗，等骨架换成正文再报 true，宿主才启动开窗动画 */
-  useReportPreviewReady({ onWindowReady, ready: !loading });
 
   /** 关闭请求：编辑态（含草稿预览）不关，只提示先退出编辑，其余照常关 */
   const requestClose = useCloseRequest({
@@ -162,26 +159,29 @@ const MarkdownPreviewModal = ({
    * 恢复窗按笔记名从仓库重读，取不到时给一句「笔记已不在仓库里」。
    * 编辑 / 删除确认 / 未加载时不让收。
    */
-  const dock: FreeModalDock | undefined = loading
-    ? undefined
-    : {
-        disabled: editing.editing || removal.confirming,
-        id: `markdown-preview:${storageScope}:${relativePath ?? title}`,
-        kind: 'markdown-preview',
-        origin: dockOrigin,
-        snapshot: {
-          storageScope,
-          title,
-          ...(relativePath === undefined ? {} : { relativePath }),
-        },
-        surfaceId: dockOrigin === 'dock' ? dockId : undefined,
-        title,
-      };
+  /*
+   * 程序坞描述从挂载起就是同一个身份，不跟 loading 走：它一变，框体的坞窗标记与开合动画
+   * 的归属就跟着翻一次，同一扇窗会被当成两扇、动画重播一遍（冷唤起那一下的闪）。
+   * 加载中只是不许收起（恢复窗会重新取一次正文，此刻收起没有意义）。
+   */
+  const dock: FreeModalDock = {
+    disabled: loading || editing.editing || removal.confirming,
+    id: `markdown-preview:${storageScope}:${relativePath ?? title}`,
+    kind: 'markdown-preview',
+    origin: dockOrigin,
+    snapshot: {
+      storageScope,
+      title,
+      ...(relativePath === undefined ? {} : { relativePath }),
+    },
+    surfaceId: dockOrigin === 'dock' ? dockId : undefined,
+    title,
+  };
 
   useDockPreviewActions({
     Editor,
     filter,
-    id: dockOrigin === 'page' ? dock?.id : undefined,
+    id: dockOrigin === 'page' ? dock.id : undefined,
     loading,
     markdown,
     onClose: handleClose,

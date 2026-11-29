@@ -50,7 +50,8 @@
   `surfaceId` 同时是开合动画找框体的根节点 id：窗内翻篇后 `id` 跟着内容换，根节点仍按它。
   `data-dock-surface` **只在 `opened` 时挂**：关掉的弹窗
   只卸载内容框、根节点还留在 DOM 里，空壳带着标记会让下一次开窗先量到空壳、开合动画被跳过。
-  描述符暂时给不出（正文加载中）时用 `surfaceId` 单独交代窗的身份，动画不依赖数据是否就绪。
+  描述符从挂载起就是同一份、不随 `loading` 变：它一变，根节点的坞窗标记与动画归属就跟着翻一次，
+  同一扇窗会被当成两扇、开窗动画重播。正文加载中只是不许收起，用 `disabled` 表达。
   描述符契约与哪些弹窗不接见 `docs/dock.md`。
 
 - **键盘口径统一在这里**（`hooks/useModalShortcuts`），业务弹窗不各自补快捷键：
@@ -108,8 +109,14 @@
 - **关闭落点恒为打开点**：坞里已有同一条时，关闭只刷新那条（条目留在坞里、图标不闪），动画照旧
   缩回点击处；只有 header 的「收起到程序坞」与 `⌘M` 才飞到图标——那是「搬去程序坞」，不是关闭。
   落点编排在 `hooks/useModalClosePlan.ts`。
-- **例外**：`dock.origin === 'dock'` 的窗交给 Provider；全屏（`fullscreen.active`，含浏览器整屏）
-  不做几何位移、只淡入淡出；`prefers-reduced-motion: reduce` 全部即时。
+- **程序坞窗也走这一层**：坞窗（`DockWindowMotionContext` 为 `self`）与页面弹窗跑的是同一趟动画，
+  从点击的图标长出来；宿主只在坞内换窗（整屏滑动）与收起回图标时接管，这时 context 传 `host`。
+  全屏（`fullscreen.active`，含浏览器整屏）不做几何位移、只淡入淡出；
+  `prefers-reduced-motion: reduce` 全部即时。
+- **第一帧就打开的窗也要动画**：坞窗冷唤起时整扇窗是「挂着就开着」的，组件库把内容框装进 DOM
+  是在挂载后的 effect 里，本组件的布局阶段还查不到它——开窗动画会整段被跳过、框体以终态直接露出。
+  `hooks/useModalMotion.ts` 的 `watchForContent` 因此盯住 DOM，等框体出现（回调在绘制前跑完）
+  再把它接进同一趟动画，观感与页面里打开完全一致。
 - **根节点标记**：`data-motion-surface` 一直挂着，查找时挑「还挂着内容框」的根节点；它的 id 只认
   「窗自己」（`surfaceId` → 程序坞窗口自己的条目 → 实例 id），**不跟 `dock.id`（当前内容那条）走**，
   否则翻篇一换内容就重播一遍开窗动画。`data-dock-surface` 仍只在开着时挂（程序坞那边按它认框体）。

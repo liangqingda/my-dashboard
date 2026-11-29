@@ -25,5 +25,4 @@ export type RecordDetailModalProps = {
   /** 程序坞窗口根节点 id：恢复窗传收坞条目 id，窗内换记录不换根节点，收坞动画按它认框体 */
   dockId?: string;
   /** 正文就位上报：程序坞窗据此推迟开窗几何动画；页面弹窗不传 */
-  onWindowReady?: (ready: boolean) => void;
 };

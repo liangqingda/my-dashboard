@@ -31,7 +31,6 @@ type Params = {
   entries: readonly DockEntry[];
   entriesRef: MutableRefObject<DockEntry[]>;
   modalStack: UseDockModalStackResult['modalStack'];
-  onPreparing: (id: string | null) => void;
   writeEntries: (next: DockEntry[]) => void;
 };
 
@@ -39,7 +38,6 @@ export const useDockWindowController = ({
   entries,
   entriesRef,
   modalStack,
-  onPreparing,
   writeEntries,
 }: Params) => {
   const [windowSlot, setWindowSlotState] = useState<DockWindowSlot | null>(null);
@@ -48,8 +46,6 @@ export const useDockWindowController = ({
   const [receivingIds, setReceivingIds] = useState<readonly string[]>([]);
   const windowRef = useRef<DockWindowSlot | null>(windowSlot);
   const windowEntryIdRef = useRef<string | null>(windowEntryId);
-  /** 坞窗正文是否已就位：宿主开窗几何动画等它（兜底超时由宿主处理） */
-  const windowReadyRef = useRef(false);
   const restoreSeq = useRef(0);
   const receivingRef = useRef(new Set<string>());
   const {
@@ -77,11 +73,6 @@ export const useDockWindowController = ({
     [adoptOwner],
   );
 
-  /** 坞窗上报正文就位 / 卸载：宿主开窗动画据此决定是否推迟启动 */
-  const reportWindowReady = useCallback((ready: boolean) => {
-    windowReadyRef.current = ready;
-  }, []);
-
   const setWindow = (next: DockWindowSlot | null) => {
     windowRef.current = next;
     setWindowSlotState(next);
@@ -89,14 +80,6 @@ export const useDockWindowController = ({
     if (next === null) {
       writeWindowEntry(null);
       writeWindowOwner(null);
-      windowReadyRef.current = false;
-      onPreparing(null);
-    } else {
-      /*
-       * 新窗 / 换条目先按未就绪挂着：窗体自己上报正文就位后才翻 true。
-       * 首帧即就位的窗（快照自带内容）会在挂载 effect 里立刻报 true。
-       */
-      windowReadyRef.current = false;
     }
   };
 
@@ -221,8 +204,6 @@ export const useDockWindowController = ({
       phase: 'opening',
       removeOnExit: false,
     });
-    // 空场长大的窗等正文就位才起动画：先把图标转起来，别让点击看着像没反应
-    onPreparing(entry.id);
   };
 
   /**
@@ -311,13 +292,11 @@ export const useDockWindowController = ({
     receivingIds,
     remove,
     reportWindowEntry,
-    reportWindowReady,
     requestCloseWindow,
     restore,
     stepWindow,
     windowEntryId,
     windowOwnerId,
-    windowReadyRef,
     windowSlot,
   };
 };

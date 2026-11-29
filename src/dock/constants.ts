@@ -41,9 +41,6 @@ export const DOCK_MAGNIFICATION = 1.1;
 /** 程序坞与屏幕底边的间距 */
 export const DOCK_EDGE_GAP = 10;
 
-/** 从图标中心展开的时长（毫秒） */
-export const DOCK_TRANSFORM_DURATION = 420;
-
 /** 收回到图标中心的时长（毫秒）：比展开快一档，收起不拖泥带水 */
 export const DOCK_SHRINK_DURATION = 220;
 
@@ -58,9 +55,3 @@ export const DOCK_DISMISS_DURATION = 140;
 
 /** 页面弹窗 / 瓦片收进程序坞时，飞行克隆的时长（毫秒） */
 export const DOCK_FLY_DURATION = 520;
-
-/**
- * 开窗几何动画等待正文就位的兜底时长（毫秒）：异步取数的窗上报就位后再启动动画；
- * 超过这段还没上报就不再等，避免上报链路异常时整扇窗卡在隐藏态。
- */
-export const DOCK_WINDOW_READY_TIMEOUT = 1500;

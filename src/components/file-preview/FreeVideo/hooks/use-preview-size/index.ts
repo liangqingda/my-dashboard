@@ -5,7 +5,7 @@
  * 只会多一次重排。宽高没变时不写回状态——拖动窗口的每一帧都会回调，但预览框只在跨过像素时才变。
  *
  * 量的是**布局尺寸**（`clientWidth` / `clientHeight`），不用 `getBoundingClientRect`：
- * 程序坞窗口打开时整扇框体会被 `transform: scale()` 从图标那一点放大（`growWindowFromDock`），
+ * 弹窗打开时整扇框体会被 `transform: scale()` 从点击处放大（`useModalMotion`），
  * 那一刻量到的是缩放后的盒子，预览框就一直停在最小宽度；缩放不改变布局盒、也不再触发
  * `ResizeObserver`，量错一次就再也改不回来。布局尺寸跟视觉缩放无关，量出来才是设置里那个比例
  * 该对应的大小。

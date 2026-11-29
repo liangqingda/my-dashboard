@@ -10,6 +10,7 @@
 
 import { useId } from 'react';
 
+import { useDockWindowMotion } from '@/dock/dock-window/motion-context';
 import type { DockDescriptor } from '@/dock/types';
 
 import { useModalMotion } from './useModalMotion';
@@ -51,15 +52,14 @@ export const useModalSurfaceMotion = ({
   const motionSurfaceId = surfaceId ?? dock?.surfaceId ?? fallbackId;
 
   /*
-   * 是不是程序坞里的窗：`dock` 只在正文就位后才给（加载期不让收坞、不让删），
-   * 但动画身份不能跟着丢——加载期一丢就被当成页面弹窗，照着点击点自己播一趟开窗动画，
-   * 正文到位后切成坞窗再把它取消、由宿主重播一遍，观感就是闪一下、重新长一次。
-   * `surfaceId` 是业务在加载期就能交代的同一份身份，用它兜住。
+   * 开窗动画归谁看宿主：坞窗冷唤起（从图标长出来）也走这一层——和页面里打开的弹窗
+   * 同一套动画，取数慢只是这一趟内部骨架换正文；宿主自己滑窗换窗 / 原地换内容时传 `host`，
+   * 这里就完全让位，不叠第二趟。
    */
-  const isDockWindow = dock?.origin === 'dock' || surfaceId !== undefined;
+  const dockMotion = useDockWindowMotion();
 
   const { isClosing, requestClose } = useModalMotion({
-    enabled: !isDockWindow,
+    enabled: dockMotion === 'self',
     geometryEnabled: !fullscreenActive,
     onClose,
     opened,
@@ -67,8 +67,8 @@ export const useModalSurfaceMotion = ({
   });
 
   /*
-   * 宿主按这个属性找框体。加载期也要挂：挂晚了宿主第一帧找不到框体，
-   * 骨架框体会先以终态露一下，属性补上后再从头跑几何动画。
+   * 宿主按这个属性找框体（收起回图标、坞内滑窗）。加载期 `dock` 还没给，
+   * 用业务交代的 `surfaceId` 兜住，属性从第一帧就挂上。
    */
   const dockSurfaceId = dock?.surfaceId ?? dock?.id ?? surfaceId;
 

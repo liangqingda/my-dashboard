@@ -131,11 +131,6 @@ export type DockContextValue = {
   /** 正在飞入、还没有长出图标的条目 id：程序坞里先画虚位 */
   receivingIds: readonly string[];
   /**
-   * 刚点开、正文还在路上的条目 id：图标转圈等着，窗等正文就位后才从它那里长出来。
-   * 只要开窗几何动画的窗都算——正文到位即清空，不是持久状态
-   */
-  preparingId: string | null;
-  /**
    * 程序坞里画实心运行点的那条条目 id：窗里正显示这一条；内容翻到程序坞外时退成
    * 窗挂着的那颗图标（见 `windowOwnerId` 与 `hoverEntryId`）
    */
@@ -193,12 +188,6 @@ export type DockContextValue = {
    * 返回注销函数，弹窗关闭时调用。
    */
   registerModal: (registration: DockModalRegistration) => () => void;
-  /**
-   * 坞窗上报「正文已就位、布局稳定」：宿主据此再启动开窗几何动画。
-   * 取数先挂载骨架、正文异步到位的窗，不在骨架帧量框体；取数同步 / 快照自带内容的窗
-   * 首帧就绪即上报。窗卸载 / 收起时由宿主复位为未就绪，这里不另留注销口径。
-   */
-  reportWindowReady: (ready: boolean) => void;
 };
 
 /** 登记进窗口栈的一扇弹窗 */
@@ -221,10 +210,4 @@ export type DockWindowProps = {
   entry: DockEntry;
   /** 用户关掉这扇窗（X / Esc 与空格、遮罩同口径，都先收回程序坞） */
   onRequestClose: () => void;
-  /**
-   * 正文就位、布局稳定后上报：宿主据此再启动开窗几何动画。
-   * 取数先挂骨架、正文异步到位的窗，等正文替换骨架后再报 true；
-   * 快照自带内容 / 首帧即就位的窗首帧报 true。不传表示这扇窗首帧就绪。
-   */
-  onWindowReady?: (ready: boolean) => void;
 };
