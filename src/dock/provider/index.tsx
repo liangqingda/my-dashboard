@@ -13,6 +13,7 @@ import { useDockFullscreen } from '../hooks/useDockFullscreen';
 import { useDockModalStack } from '../hooks/useDockModalStack';
 import { DOCK_ENTRIES_CODEC } from '../utils/dock-entries';
 import { notifyDockPersistFailed } from '../utils/dock-notice';
+import { prefetchDockWindows } from '../windows/registry';
 import type { DockContextValue, DockEntry } from '../types';
 
 import { useDockWindowController } from './hooks/useDockWindowController';
@@ -35,6 +36,14 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     entriesRef.current = entries;
+  }, [entries]);
+
+  /*
+   * 坞里已有的窗先把渲染器预取下来：恢复时只剩挂载与取数，不再等模块下载。
+   * 收进坞那一刻也会走到这里（条目变了就补一次），下次点开同样是热的。
+   */
+  useEffect(() => {
+    prefetchDockWindows(entries.map((entry) => entry.kind));
   }, [entries]);
 
   /*

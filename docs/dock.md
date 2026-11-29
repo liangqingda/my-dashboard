@@ -53,6 +53,9 @@ X 在所有弹窗里固定在最右，未收录窗的 X 只走普通关闭。Man
 
 - 条目里只有 `kind + snapshot`，恢复时按 `kind` 动态 import `src/dock/windows/` 下的渲染器，
   所以切页面、刷新后都能点开，页面路由不参与恢复。
+- 渲染器**在条目出现时就预取**（`prefetchDockWindows`）：点击那一刻只剩挂载与取数。
+  不预取时这段下载与求值发生在点击里，慢网络下就是「点了没反应」——页面弹窗即点即开，
+  只是因为同一份代码早就随页面加载好了，不是两边取数快慢不同。
 - 恢复窗口与页面弹窗**保持同一套操作**：页面还在时复用页面登记的能力；页面卸载 / 刷新后，
   图片 / 视频窗复用文件页同一套 `useEntryDelete` / `useWallpaper` / `useImageCropSave` /
   `useVideoCapture` / `useOpenExternal`，只把数据源换成快照列表并补一层窗口内确认层；
