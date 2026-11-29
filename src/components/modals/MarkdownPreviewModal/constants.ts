@@ -42,6 +42,17 @@ export const sectionPreviewStorageKey = (
   );
 
 /**
+ * 区块预览阅读位置的记忆域：同一篇的各区块共用一个前缀，具体位置再拼区块 key。
+ *
+ * 只标识「哪一篇」——页面标识 + 笔记名，与收坞快照的口径一致：页面弹窗和程序坞恢复窗
+ * 拼出来的是同一个串，所以借同一份位置；只进内存，刷新即丢。
+ */
+export const sectionReadMemoryScope = (
+  storageScope: string,
+  noteTitle: string,
+): string => `markdown-section:${storageScope}:${noteTitle}`;
+
+/**
  * 正文字号偏移在偏好对象里的字段名：存的只是「比各模式默认字号再大 / 小多少 px」这一段，
  * 全屏自带的那 2px 由 CSS 负责（见 index.scss 的 `--prose-grow`），两者互不覆盖。
  */

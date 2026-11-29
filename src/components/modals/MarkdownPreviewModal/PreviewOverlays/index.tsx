@@ -15,6 +15,7 @@
 
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 
+import { sectionReadMemoryScope } from '../constants';
 import DeleteConfirm from '../DeleteConfirm';
 import SectionPreview from '../SectionPreview';
 import { sectionHeading } from '../utils/section-heading';
@@ -105,6 +106,7 @@ const PreviewOverlays = ({
       <SectionPreview
         dock={anchorDock}
         index={anchorBlock.index}
+        memoryScope={sectionReadMemoryScope(storageScope, title)}
         nextLabel="下一个锚点区块"
         onClose={anchorBlock.close}
         onIndexChange={anchorBlock.setIndex}
@@ -119,6 +121,7 @@ const PreviewOverlays = ({
       <SectionPreview
         dock={detailDock}
         index={detailBlock.index}
+        memoryScope={sectionReadMemoryScope(storageScope, title)}
         nextLabel="下一个折叠块"
         onClose={detailBlock.close}
         onIndexChange={detailBlock.setIndex}

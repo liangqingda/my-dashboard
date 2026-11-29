@@ -14,6 +14,7 @@ import {
   DEFAULT_ANCHOR_NAV_SCOPE,
   DEFAULT_DETAILS_NAV_SCOPE,
   DETAILS_NAV_SCOPES,
+  sectionReadMemoryScope,
 } from '@/components/modals/MarkdownPreviewModal/constants';
 import type {
   AnchorNavScope,
@@ -146,6 +147,10 @@ const MarkdownSectionWindowBody = ({
       dockId={entry.id}
       dockOrigin="dock"
       index={index}
+      memoryScope={sectionReadMemoryScope(
+        snapshot.storageScope,
+        snapshot.noteTitle,
+      )}
       onClose={onRequestClose}
       onIndexChange={setPickedIndex}
         peers={resolved?.peers ?? []}

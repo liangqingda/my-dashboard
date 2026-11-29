@@ -31,7 +31,7 @@ import OutlineNav from '../OutlineNav';
 import ProseFontControl from '../ProseFontControl';
 import { sectionPreviewStorageKey } from '../constants';
 import { useActiveHeadingIndex } from '../hooks/useActiveHeadingIndex';
-import { useDocumentScrollReset } from '../hooks/useDocumentScrollReset';
+import { useDocumentScrollMemory } from '../hooks/useDocumentScrollMemory';
 import { useHeaderActionShortcuts } from '../hooks/useHeaderActionShortcuts';
 import { useProseFontScale } from '../hooks/useProseFontScale';
 import {
@@ -68,6 +68,7 @@ const SectionPreview = ({
   nextLabel = '下一个区块',
   onClose,
   onIndexChange,
+  memoryScope,
   peers,
   previousLabel = '上一个区块',
   sections,
@@ -77,6 +78,8 @@ const SectionPreview = ({
 }: SectionPreviewProps) => {
   const section =
     index !== null && index < sections.length ? sections[index] : null;
+  /** 这一段自己的阅读位置键：同一篇的各区块各记一套，换块 / 重开不互相串 */
+  const memoryKey = section === null ? '' : `${memoryScope}:${variant}:${section.key}`;
   /** 当前这段在这条可切换列表里的位置；-1 表示没对上，按关着处理 */
   const cursor = index === null ? -1 : peers.indexOf(index);
   /** 能不能换到别的一段：只有一段时前后都是它自己，给了也没意义 */
@@ -139,8 +142,16 @@ const SectionPreview = ({
 
   /** 正文就位上报：段落解析出来后再解除宿主开窗动画等待；页面弹窗不传回调 */
 
-  /** 换段时正文回到顶部：上一段读到一半的位置不该留给下一段 */
-  useDocumentScrollReset(bodyRef, section ? section.key : '', section !== null);
+  /**
+   * 阅读位置记忆：这一段读到哪儿记在会话内存里（键是记忆域 + 区块 key）。
+   * 换块落到那一块自己的位置、没记过才回顶部；关窗 / 收进程序坞 / 换页后再打开同一块都继续。
+   */
+  useDocumentScrollMemory({
+    container: bodyElement,
+    enabled: section !== null,
+    memoryKey,
+    opened: section !== null,
+  });
 
   /**
    * 字号快捷键 `A`：与主预览同一套键位。筛选 / 复制 / 刷新这些能力这一层没有，

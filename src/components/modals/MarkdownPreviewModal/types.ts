@@ -338,6 +338,11 @@ export type SectionPreviewProps = {
   variant: SectionPreviewVariant;
   /** 页面标识（路由）：这一层的偏好存在 `<标识>:anchor-section-preview` 这类命名空间里 */
   storageScope: string;
+  /**
+   * 阅读位置的记忆域：`markdown-section:<页面标识>:<笔记名>`，同一篇的各区块共用这一层前缀。
+   * 位置按「记忆域 + 区块 key」记，页面弹窗与程序坞恢复窗共用；只进内存，刷新即丢。
+   */
+  memoryScope: string;
   /** 可切换的全部区块（锚点区块 / 折叠块），按正文顺序 */
   sections: readonly MarkdownPreviewSection[];
   /** 当前打开第几段；null 表示关着 */
