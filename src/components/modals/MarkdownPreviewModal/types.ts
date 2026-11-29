@@ -95,6 +95,13 @@ export type MarkdownPreviewModalProps = {
    * 同一个预览弹窗挂在不同页面各记各的，所以标识由页面传，组件不写死。
    */
   storageScope: string;
+  /**
+   * 是否允许收起到程序坞；默认 true（页面弹窗与程序坞恢复窗都走同一套）。
+   * 传 false 时主预览与子区域预览都不出「收起到程序坞」，供正文没有对应坞窗
+   * 后备能力的调用方（如文件页的内置 Markdown 预览）使用——宁可没有这颗按钮，
+   * 也不让收进去的窗口恢复成一扇读不到正文的空壳。阅读偏好仍按 `storageScope` 记。
+   */
+  dockable?: boolean;
   /** 上一篇；null 表示没有相邻文档 */
   onPrevious?: (() => void) | null;
   /** 下一篇；null 表示没有相邻文档 */

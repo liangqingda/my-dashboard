@@ -1,14 +1,14 @@
 /**
- * 预览列表的通用状态：某一类文件（视频 / 图片）的列表、正在预览哪一条、开 / 关 / 切换。
+ * 预览列表的通用状态：某一类文件（视频 / 图片 / Markdown）的列表、正在预览哪一条、开 / 关 / 切换。
  *
- * 视频与图片预览的差异（截图、显示偏好）留在各自 hook 里，这里只管「列表 + 选中项」，
- * 免得两份几乎一样的 useMemo + 派生选中项各写一遍。
+ * 各预览的差异（截图、显示偏好、正文取数）留在各自 hook 里，这里只管「列表 + 选中项」，
+ * 免得几份几乎一样的 useMemo + 派生选中项各写一遍。
  *
  * 正在预览的这一条**在弹窗里被删掉**时，不是直接关窗，而是顺着原位切到下一条（末尾删掉则回到上一条）；
  * 只有列表里一条都不剩才关窗。换目录不算删除——那是另一回事，照旧关窗。
  */
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import type { DirListing, FileCategory, FileEntry } from '../types';
 
@@ -37,7 +37,7 @@ export type PreviewListResult = {
  * 管理某一类文件的预览选中状态。
  *
  * @param listing 当前目录清单；换目录后旧条目自然不在列表里，预览随之关闭
- * @param category 预览的文件分类（video / image）
+ * @param category 预览的文件分类（video / image / markdown）
  */
 export const usePreviewList = (
   listing: DirListing | null,
@@ -79,15 +79,18 @@ export const usePreviewList = (
     }
   };
 
+  /** 关闭预览：稳定引用，供「取数失败要关窗」这类 effect 依赖 */
+  const close = useCallback(() => {
+    setActiveId(null);
+    setSwitchTick(0);
+  }, []);
+
   return {
     activeId:
       activeId !== null && items.some((file) => file.path === activeId)
         ? activeId
         : null,
-    close: () => {
-      setActiveId(null);
-      setSwitchTick(0);
-    },
+    close,
     items,
     open: (file: FileEntry) => {
       setActiveId(file.path);

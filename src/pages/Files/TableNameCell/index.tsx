@@ -1,13 +1,16 @@
 /**
  * 表格名称单元格：类型图标 + 名称；文件夹整块可点进入下一层，应用名称可点交给系统打开，
- * 视频 / 图片名称可点打开对应的预览弹窗，其余文件只展示文字。
+ * 视频 / 图片 / Markdown 名称可点打开对应的预览弹窗，文本类文件可点交给 VSCode，
+ * 其余文件只展示文字。
  * 图标回落口径与网格瓦片一致：应用走真实图标，取不到时回落通用图标。
  */
 
-import { Loader, UnstyledButton } from '@mantine/core';
+import { useRef } from 'react';
+import { Loader, Tooltip, UnstyledButton } from '@mantine/core';
 import { IconCloudDownload, IconFolderFilled } from '@tabler/icons-react';
 
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import { useHoverIntent } from '@/hooks/useHoverIntent';
 import { cx } from '@/utils/cx';
 
 import AppIcon from '../AppIcon';
@@ -25,10 +28,16 @@ const TableNameCell = ({
   onOpenApp,
   onOpenFolder,
   onOpenImage,
+  onOpenInEditor,
+  onOpenMarkdown,
   onOpenVideo,
   row,
   tipsOff,
 }: TableNameCellProps) => {
+  /** 文本类文件的 hover 提示只在被指到时挂，表格几百行不各常驻一套 Tooltip */
+  const [editorTipVisible, editorTipHandlers] = useHoverIntent();
+  const nameRef = useRef<HTMLButtonElement | null>(null);
+
   /** 名称前的类型图标：应用走真实图标 + 通用图标回落，其余按分类换图标 */
   const renderIcon = () => {
     if (row.kind === 'app') {
@@ -122,7 +131,11 @@ const TableNameCell = ({
     );
   }
 
-  if (row.file.category === 'video' || row.file.category === 'image') {
+  if (
+    row.file.category === 'video' ||
+    row.file.category === 'image' ||
+    row.file.category === 'markdown'
+  ) {
     const { category, name: fileName } = row.file;
 
     return (
@@ -134,14 +147,45 @@ const TableNameCell = ({
 
           if (category === 'video') {
             onOpenVideo(row.file);
-          } else {
+          } else if (category === 'image') {
             onOpenImage(row.file);
+          } else {
+            onOpenMarkdown(row.file);
           }
         }}
         type="button"
       >
         {content}
       </UnstyledButton>
+    );
+  }
+
+  if (row.file.editorOpenable) {
+    return (
+      <>
+        <UnstyledButton
+          aria-label={`用 VSCode 打开 ${row.file.name}`}
+          className={styles.nameButton}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenInEditor(row.file);
+          }}
+          ref={nameRef}
+          type="button"
+          {...editorTipHandlers}
+        >
+          {content}
+        </UnstyledButton>
+        {editorTipVisible ? (
+          <Tooltip
+            label="点击会通过 VSCode 打开"
+            opened
+            position="bottom"
+            target={nameRef}
+            withArrow
+          />
+        ) : null}
+      </>
     );
   }
 

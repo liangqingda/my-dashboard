@@ -30,6 +30,8 @@ export type PreviewOverlaysProps = {
   detailsScope: DetailsNavScope;
   /** 页面标识（路由）：两层子预览的阅读偏好按 `<标识>:…` 各记一套 */
   storageScope: string;
+  /** 是否允许子区域预览收进程序坞；主预览传 false 时这里一并关掉 */
+  dockable: boolean;
   /** 删除配置：不传就没有删除确认层 */
   remove?: MarkdownPreviewRemove;
   /** 删除确认层的状态 */

@@ -90,6 +90,22 @@ describe('files-store', () => {
     );
   });
 
+  it('文本类文件带 VSCode 打开标记，媒体 / 文档 / 压缩包不标', async () => {
+    const listing = await listDirectory(root);
+
+    assert.deepEqual(
+      listing.files.map((file) => [file.name, file.editorOpenable]),
+      [
+        ['clip.webm', false],
+        ['poster.png', false],
+        ['guide.pdf', false],
+        ['readme.md', false],
+        ['script.js', true],
+        ['archive.zip', false],
+      ],
+    );
+  });
+
   it('子文件夹带内部出现过的文件分类：直属与更深层都算，空文件夹为空', async () => {
     const listing = await listDirectory(root);
 

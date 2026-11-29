@@ -20,8 +20,10 @@ export type FileTileProps = {
   onDragStartEntry?: () => void;
   /** 拖拽结束（松开 / 取消） */
   onDragEnd?: () => void;
-  /** 打开这个文件（视频 / 图片会传，交给对应预览弹窗） */
+  /** 打开这个文件（视频 / 图片 / Markdown 会传，交给对应预览弹窗） */
   onOpen?: () => void;
+  /** 用 VSCode 打开这个文本文件（列表摘要里 `editorOpenable` 为 true 的那些） */
+  onOpenInEditor?: () => void;
   /** 用外部播放器打开这个视频（体积旁的小播放器图标点一下就走这里） */
   onOpenExternal?: (path: string) => void;
   /** 重命名这个文件 */

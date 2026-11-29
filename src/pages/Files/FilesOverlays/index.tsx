@@ -19,7 +19,7 @@ import styles from './index.scss';
  */
 const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
   const { deleteEntry, favorites, entryActions, wallpaper, ...modalRest } = modals;
-  const { image, video, videoApp, ...previewRest } = preview;
+  const { image, markdown, video, videoApp, ...previewRest } = preview;
   const { requestWallpaper } = wallpaper;
   const handleRequestWallpaper = useCallback(
     (id: string, name: string) => {
@@ -63,6 +63,7 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
         imageItems={image.items}
         imageStaged={previewRest.imageStaged}
         imageSwitchTick={image.switchTick}
+        markdown={markdown}
         onCaptureVideo={video.captureFrame}
         onCloseImage={image.closeImage}
         onCloseVideo={video.closeVideo}

@@ -47,6 +47,8 @@ const FilesEntries = ({
   onOpenExternalVideo,
   onOpenFolder,
   onOpenImage,
+  onOpenInEditor,
+  onOpenMarkdown,
   onOpenVideo,
   onRequestDeleteEntry,
   onRequestUninstallApp,
@@ -143,6 +145,8 @@ const FilesEntries = ({
             onOpenExternalVideo={onOpenExternalVideo}
             onOpenFolder={onOpenFolder}
             onOpenImage={onOpenImage}
+            onOpenInEditor={onOpenInEditor}
+            onOpenMarkdown={onOpenMarkdown}
             onOpenVideo={onOpenVideo}
             onRequestDeleteEntry={onRequestDeleteEntry}
             onRequestUninstallApp={onRequestUninstallApp}
@@ -180,6 +184,8 @@ const FilesEntries = ({
             onOpenApp={onOpenApp}
             onOpenFolder={onOpenFolder}
             onOpenImage={onOpenImage}
+            onOpenInEditor={onOpenInEditor}
+            onOpenMarkdown={onOpenMarkdown}
             onOpenVideo={onOpenVideo}
             onRequestDeleteEntry={onRequestDeleteEntry}
             onRequestUninstallApp={onRequestUninstallApp}

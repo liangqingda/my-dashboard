@@ -10,6 +10,7 @@ import type { useEntryActions } from '../hooks/useEntryActions';
 import type { useEntryDelete } from '../hooks/useEntryDelete';
 import type { useFavorites } from '../hooks/useFavorites';
 import type { useImagePreview } from '../hooks/useImagePreview';
+import type { useMarkdownPreview } from '../hooks/useMarkdownPreview';
 import type { useVideoPreview } from '../hooks/useVideoPreview';
 import type { useVolumeEject } from '../hooks/useVolumeEject';
 import type { useWallpaper } from '../hooks/useWallpaper';
@@ -37,6 +38,8 @@ export type FilesOverlaysProps = {
     blocked: boolean;
     defaultFullscreen: { image: boolean; video: boolean };
     image: ReturnType<typeof useImagePreview>;
+    /** Markdown 内置预览：当前目录的列表、正在看哪一篇、正文与翻篇 */
+    markdown: ReturnType<typeof useMarkdownPreview>;
     /** 预览中的这张图是否已在待拖拽区（header 那颗按钮的「已加入」态） */
     imageStaged: boolean;
     /** 预览中的这条视频是否已在待拖拽区（控制栏那颗按钮的「已加入」态） */

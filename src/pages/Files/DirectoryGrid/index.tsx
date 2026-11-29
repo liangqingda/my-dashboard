@@ -35,11 +35,12 @@ import styles from './index.scss';
  * 点条目变成加入 / 移除，并拦住瓦片原本的打开行为。
  */
 
-/** 可预览的文件按分类分给对应的弹窗；其它文件点不动 */
+/** 可预览的文件按分类分给对应的弹窗；其它文件点不动（文本类另有 VSCode 入口） */
 const previewHandler = (
   file: FileEntry,
   onOpenVideo: (file: FileEntry) => void,
   onOpenImage: (file: FileEntry) => void,
+  onOpenMarkdown: (file: FileEntry) => void,
 ): (() => void) | undefined => {
   if (file.category === 'video') {
     return () => onOpenVideo(file);
@@ -47,6 +48,10 @@ const previewHandler = (
 
   if (file.category === 'image') {
     return () => onOpenImage(file);
+  }
+
+  if (file.category === 'markdown') {
+    return () => onOpenMarkdown(file);
   }
 
   return undefined;
@@ -78,6 +83,8 @@ const DirectoryGrid = ({
   onOpenExternalVideo,
   onOpenFolder,
   onOpenImage,
+  onOpenInEditor,
+  onOpenMarkdown,
   onOpenVideo,
   onRequestDeleteEntry,
   onRequestUninstallApp,
@@ -209,8 +216,11 @@ const DirectoryGrid = ({
           ? (sourceEl) => onMinimizeFileToDock(file, sourceEl)
           : undefined
       }
-      onOpen={previewHandler(file, onOpenVideo, onOpenImage)}
+      onOpen={previewHandler(file, onOpenVideo, onOpenImage, onOpenMarkdown)}
       onOpenExternal={onOpenExternalVideo}
+      onOpenInEditor={
+        file.editorOpenable ? () => onOpenInEditor(file) : undefined
+      }
       onRequestDelete={() => onRequestDeleteEntry(file.path)}
       onSetWallpaper={
         file.category === 'image' ? () => onSetWallpaper(file) : undefined

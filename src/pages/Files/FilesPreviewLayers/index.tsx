@@ -1,7 +1,7 @@
 /**
- * 页面级的预览弹层：视频与图片两扇弹窗的装配与挂载。
+ * 页面级的预览弹层：视频、图片与 Markdown 三扇弹窗的装配与挂载。
  * 数据、开关与回调都来自页面的预览 hook，这里只负责「什么状态下挂哪一扇、怎么把删除请求转给确认层」，
- * 免得页面正文被两段几乎同形的弹窗 JSX 撑大。
+ * 免得页面正文被几段几乎同形的弹窗 JSX 撑大。
  */
 
 import { useMemo } from 'react';
@@ -12,6 +12,7 @@ import type {
   ImageCropResult,
   ImagePreviewItem,
 } from '@/components/modals/ImagePreviewModal/types';
+import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
 import { useProvidePreviewDockActions } from '@/components/modals/PreviewDockActions/hooks/useProvidePreviewDockActions';
 import type { PreviewDockActions } from '@/components/modals/PreviewDockActions/types';
 import VideoPreviewModal from '@/components/modals/VideoPreviewModal';
@@ -21,6 +22,7 @@ import type {
 } from '@/components/modals/VideoPreviewModal/types';
 
 import { FILES_STORAGE_SCOPE } from '../constants';
+import type { useMarkdownPreview } from '../hooks/useMarkdownPreview';
 
 import styles from './index.scss';
 
@@ -47,6 +49,8 @@ export type FilesPreviewLayersProps = {
   externalApp: string;
   /** 当前目录的图片条目 */
   imageItems: ImagePreviewItem[];
+  /** Markdown 内置预览：列表、当前这一篇、正文与翻篇 */
+  markdown: ReturnType<typeof useMarkdownPreview>;
   /** 预览中的这张图是否已在待拖拽区（header 那颗按钮的「已加入」态） */
   imageStaged: boolean;
   /** 两扇预览是否打开即全屏（来自文件页设置） */
@@ -87,6 +91,7 @@ const FilesPreviewLayers = ({
   imageItems,
   imageStaged,
   imageSwitchTick,
+  markdown,
   onCaptureVideo,
   onCloseImage,
   onCloseVideo,
@@ -143,7 +148,7 @@ const FilesPreviewLayers = ({
   useProvidePreviewDockActions(actions);
 
   return (
-  /* 容器只为挂载，`display: contents` 不进布局：两扇弹窗都挂在 body 里的 portal 上 */
+  /* 容器只为挂载，`display: contents` 不进布局：预览弹窗都挂在 body 里的 portal 上 */
   <div className={styles.layers}>
     <VideoPreviewModal
       activeId={videoActiveId}
@@ -179,6 +184,20 @@ const FilesPreviewLayers = ({
       opened={imageActiveId !== null}
       storageScope={FILES_STORAGE_SCOPE}
       switchTick={imageSwitchTick}
+    />
+
+    <MarkdownPreviewModal
+      dockable={false}
+      loading={markdown.loading}
+      markdown={markdown.markdown}
+      onClose={markdown.closeMarkdown}
+      onNext={markdown.next}
+      onPrevious={markdown.previous}
+      onRefresh={markdown.refresh}
+      opened={markdown.activeId !== null}
+      position={markdown.position}
+      storageScope={FILES_STORAGE_SCOPE}
+      title={markdown.activeItem?.name ?? ''}
     />
   </div>
   );

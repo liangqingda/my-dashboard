@@ -65,6 +65,8 @@ const FilesTable = memo(
     onOpenApp,
     onOpenFolder,
     onOpenImage,
+    onOpenInEditor,
+    onOpenMarkdown,
     onOpenVideo,
     onRequestDeleteEntry,
     onRequestUninstallApp,
@@ -229,6 +231,8 @@ const FilesTable = memo(
               onOpenApp={onOpenApp}
               onOpenFolder={onOpenFolder}
               onOpenImage={onOpenImage}
+              onOpenInEditor={onOpenInEditor}
+              onOpenMarkdown={onOpenMarkdown}
               onOpenVideo={onOpenVideo}
               row={row}
               tipsOff={tipsOff}

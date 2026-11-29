@@ -1,7 +1,7 @@
 /**
  * 文件浏览页的类型定义。
- * 数据来自 Vite 中间件 `/api/files` 对本机目录的只读扫描（见 `docs/local-repo-data.md`），
- * 页面只消费列表摘要，不读文件内容。
+ * 数据来自 Vite 中间件 `/api/files` 对本机目录的只读扫描（见 `docs/local-repo-data.md`）。
+ * 列表只消费摘要；Markdown 预览会按单篇另行读取正文，视频 / 图片走各自的流式接口。
  */
 
 /** 列表里的一条子文件夹 */
@@ -71,6 +71,8 @@ export type FileEntry = {
   updatedMs: number;
   /** 文件归类，用于区分图标与类型筛选 */
   category: FileCategory;
+  /** 文本类文件，点一下交给 VSCode 打开；Markdown / PDF / 媒体等都不是 */
+  editorOpenable: boolean;
   /** iCloud 云端占位：真实字节未落地，预览 / 缩略图会先触发下载 */
   cloudPlaceholder: boolean;
 };

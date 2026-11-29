@@ -29,6 +29,7 @@
 | `filter` | `MarkdownPreviewFilter`（可选） | 预览态的内容筛选槽：传了才出现 header 的筛选图标按钮与就近弹层；筛什么、怎么持久化由调用方给。编辑态与保存始终用未筛选的原文 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
 | `storageScope` | `string` | 这一页在 localStorage 里的页面标识（路由，如 `english-notes`，见 `@/utils/page-storage`）。全屏 / 字号 / 目录宽度这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存：**同一个弹窗挂在不同页面时由页面传各自的标识**，组件不写死页面，否则两页会共用同一份偏好 |
+| `dockable` | `boolean`（可选，默认 `true`） | 是否允许收起到程序坞。传 `false` 时主预览与子区域预览都不出收坞按钮、也不登记坞窗动作，阅读偏好仍按 `storageScope` 记。给正文没有对应坞窗后备能力的调用方用（如文件页的内置 Markdown 预览），避免收进去的窗恢复成读不到正文的空壳 |
 
 ## 行为细节
 
@@ -562,12 +563,14 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 
 ### 收起到程序坞
 
-传 `dock` 描述符（`markdown` 原文 + 标题 + `storageScope` + 相对路径）后，header 固定出现收坞按钮：
+默认（`dockable` 不为 `false`）时 header 固定出现收坞按钮：
 已收录时是横线「最小化到程序坞」，未收录时是窗口最小化图标「收起到程序坞」；编辑中、删除确认开着、
 正文未加载时按钮置灰或不画。程序坞恢复出来的窗口带 `dockOrigin="dock"`、`dockId={entry.id}`
 （稳定条目 id，窗内换篇不换根节点，收坞动画也按它找图标），再收起只回坞、不关页面状态。
 `dockId` 同时作为 `surfaceId` 单独交给外壳：正文还在加载、`dock` 描述符暂时给不出时，
-恢复的开合动画照样量得到窗自身的根节点。
+恢复的开合动画照样量得到窗自身的根节点。`dockable={false}` 时整条链都不挂：
+`FreeModal` 没有 dock 描述符、`useDockPreviewActions` 拿到的 id 是 `undefined`、子区域预览也不派生 dock，
+按下 `⌘M` 不会收进程序坞。
 
 **程序坞内外同一套 header 操作**：页面侧通过 `useDockPreviewActions` 把复制路径 / 筛选 / 字号 /
 刷新 / 编辑 / 删除 / 全屏等能力按 dock id 登记到 `DockActions/Registry`（模块级 store，用

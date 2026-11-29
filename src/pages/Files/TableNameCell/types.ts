@@ -24,4 +24,8 @@ export type TableNameCellProps = {
   onOpenVideo: (file: FileEntry) => void;
   /** 打开某张图片（交给图片预览弹窗） */
   onOpenImage: (file: FileEntry) => void;
+  /** 打开某篇 Markdown（交给内置预览弹窗） */
+  onOpenMarkdown: (file: FileEntry) => void;
+  /** 用 VSCode 打开某个文本文件（列表摘要里 `editorOpenable` 为 true 的那些） */
+  onOpenInEditor: (file: FileEntry) => void;
 };

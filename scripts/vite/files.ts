@@ -24,7 +24,9 @@
  *   `copy` 另存到 `<文件名> - 裁剪/` 下（`<文件名> - N.<扩展名>` 递增），返回落盘路径；
  * - `POST /api/files/wallpaper`：body `{ path }` 把一张本机图片设为桌面墙纸（所有屏幕与空间）；
  * - `GET /api/files/video-apps`：列出能播放视频的本机应用（`open -a` 用应用名），供设置里选外部播放器；
- * - `POST /api/files/open`：body `{ path, app? }` 用外部播放器打开（`app` 优先，其次 IINA，再回落系统默认），返回 `{ app }`。
+ * - `GET /api/files/markdown?path=<绝对路径>`：读一篇 Markdown 的正文，供文件页的内置预览；
+ * - `POST /api/files/open`：body `{ path, app? }` 用外部播放器打开（`app` 优先，其次 IINA，再回落系统默认），返回 `{ app }`；
+ * - `POST /api/files/open-editor`：body `{ path }` 用 VSCode 打开一个文本文件，返回实际用上的应用名。
  *
  * 写操作与媒体接口仅限开发服务器中间件，静态构建不带这些接口；列表只给摘要，视频内容按需流式读取。
  */
@@ -40,6 +42,7 @@ import { fileThumb } from './files-thumbs.js';
 import { launchAppBundle, scanAppResidues, uninstallAppBundle } from './files-apps.js';
 import { openTrackedStream } from './files-handles.js';
 import { browserImageFile } from './files-images.js';
+import { readMarkdownFile } from './files-markdown.js';
 import {
   openVideoFile,
   openVideoStream,
@@ -47,7 +50,7 @@ import {
   saveCapture,
   videoEtag,
 } from './files-media.js';
-import { openExternalFile } from './files-open.js';
+import { openExternalFile, openFileInVSCode } from './files-open.js';
 import { warmNativePicker } from './files-picker.js';
 import { listVideoApps, videoAppBundlePath } from './files-video-apps.js';
 import {
@@ -472,6 +475,37 @@ export const files = (): Plugin => ({
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.setHeader('Cache-Control', 'no-store');
 
+      /**
+       * 内置 Markdown 预览的正文：整篇读回给弹窗渲染。
+       * 只认绝对路径与 `.md` / `.markdown`，别的不读；超大文件让 VSCode 去开。
+       */
+      if (pathname === '/markdown') {
+        if (req.method !== 'GET') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+          return;
+        }
+
+        try {
+          const markdown = await readMarkdownFile(
+            new URL(req.url ?? '', 'http://localhost').searchParams.get('path') ?? '',
+          );
+
+          res.end(JSON.stringify({ markdown }));
+        } catch (error) {
+          res.statusCode = statusForReadError(error);
+          res.end(
+            JSON.stringify({
+              message:
+                error instanceof Error ? error.message : '读取 Markdown 失败',
+            }),
+          );
+        }
+
+        return;
+      }
+
       if (pathname === '/pick-dir') {
         if (req.method !== 'POST') {
           res.statusCode = 405;
@@ -562,6 +596,39 @@ export const files = (): Plugin => ({
             JSON.stringify({
               message:
                 error instanceof Error ? error.message : '外部打开失败',
+            }),
+          );
+        }
+
+        return;
+      }
+
+      if (pathname === '/open-editor') {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+          return;
+        }
+
+        if (!sameOrigin(req)) {
+          res.statusCode = 403;
+          res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
+
+          return;
+        }
+
+        try {
+          const body = await readJsonBody(req);
+          const app = await openFileInVSCode(bodyString(body, 'path'));
+
+          res.end(JSON.stringify({ app }));
+        } catch (error) {
+          res.statusCode = statusForReadError(error);
+          res.end(
+            JSON.stringify({
+              message:
+                error instanceof Error ? error.message : '用 VSCode 打开失败',
             }),
           );
         }

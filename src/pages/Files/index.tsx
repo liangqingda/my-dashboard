@@ -21,6 +21,9 @@
  * 列表只列摘要；点视频条目会在弹窗里播放（设置里可改成交给外部播放器），
  * 点图片条目会在同形的弹窗里预览，两者的翻篇与列表点选都基于当前目录的同类列表
  * （图片的列表收在 header 的图片列表弹层里，视频另有截图）。
+ * 点 Markdown 条目用内置 Markdown 预览弹窗读正文（翻篇同样基于当前目录的 Markdown 列表）；
+ * 其余文本类文件（源码 / 配置 / 文本，即列表摘要里 `editorOpenable` 的那些）点一下交给 VSCode，
+ * hover 时提前说明「点击会通过 VSCode 打开」。
  * 应用 hover 后右上角给卸载按钮，二次确认里先列清要删的残留，确认后由中间件删整包并清理缓存 / 配置 / 数据。
  * 目录读取走 Vite 中间件，仅开发模式可用。
  * 标题行右侧再显示本机剩余可用空间；当前目录在外接盘上时，连同那块盘的可用空间一起显示。
@@ -80,10 +83,13 @@ const Files = () => {
     loading,
     loadingFolder,
     locked,
+    markdownPreview,
     moveFavorite,
     navigateParent,
     openFolder,
     openImage,
+    openInVSCode,
+    openMarkdown,
     openPanel,
     selectedCategories,
     openVideo,
@@ -207,7 +213,9 @@ const Files = () => {
         onSelectAll={handleSelectAll}
         pending={pending}
         previewOpen={
-          imagePreview.activeId !== null || videoPreview.activeId !== null
+          imagePreview.activeId !== null ||
+          videoPreview.activeId !== null ||
+          markdownPreview.activeId !== null
         }
       >
         <Stack className={styles.shell} gap="sm">
@@ -254,6 +262,8 @@ const Files = () => {
               onOpenExternalVideo={openVideoExternal}
               onOpenFolder={openFolder}
               onOpenImage={openImage}
+              onOpenInEditor={openInVSCode}
+              onOpenMarkdown={openMarkdown}
               onOpenVideo={openVideo}
               onRequestDeleteEntry={requestDelete}
               onRequestUninstallApp={appUninstall.requestUninstall}
@@ -296,6 +306,7 @@ const Files = () => {
           },
           image: imagePreview,
           imageStaged,
+          markdown: markdownPreview,
           onRequestDelete: requestDelete,
           onToggleImage: toggleImage,
           onToggleVideo: toggleVideo,

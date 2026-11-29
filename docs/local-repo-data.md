@@ -184,8 +184,8 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `scripts/vite/files.ts` | 路由壳：`GET /api/files`（未带 `dir` 回落主目录）、`GET /api/files?dir=…`、`GET /api/files/content?path=…`（视频按 Range 流式读）、`GET /api/files/image?path=…`（图片字节；浏览器解不了的 HEIC / HEIF / TIFF 转 JPEG）、`GET /api/files/thumb?path=…`（图片 / 视频缩略图，网格用）、`GET /api/files/video-apps`（能播视频的本机应用）、`GET /api/files/app-icon?path=…`（应用图标 PNG）、`GET /api/files/app-residue?path=…`（卸载残留清单）、`POST /api/files/open-app`（打开应用包）、`POST /api/files/pick-dir`（系统目录选择框）、`POST /api/files/new-folder`、`POST /api/files/rename`、`POST /api/files/move`、`POST /api/files/delete`、`POST /api/files/open`（交给外部播放器）、`POST /api/files/uninstall-app`、`POST /api/files/eject`（body `{ dir, killPids? }`：推出当前目录所在的外接盘，返回 `{ result }`）、`POST /api/files/capture`（视频帧截图写目录，缺省桌面）、`POST /api/files/crop`（body `{ path, dataUrl, mode }`：保存图片裁剪结果）、`POST /api/files/wallpaper`（body `{ path }`：把一张本机图片设为桌面墙纸），错误归类成 HTTP 状态码 |
-| `scripts/vite/files-store.ts` | 路径校验、条目归类、应用包从文件夹里分出来单独成列、文件夹直属条目计数、内含分类摘要与「直属是否含应用包」，供类型筛选过滤文件夹、文件归类（视频 / PDF / Markdown / App / 其它）标记、选择器脚本拼装，以及新建 / 重命名 / 移动 / 删除的写盘与冲突拒绝、错误文案与错误码收口；文件摘要带 `cloudPlaceholder`（iCloud 云端占位） |
+| `scripts/vite/files.ts` | 路由壳：`GET /api/files`（未带 `dir` 回落主目录）、`GET /api/files?dir=…`、`GET /api/files/content?path=…`（视频按 Range 流式读）、`GET /api/files/image?path=…`（图片字节；浏览器解不了的 HEIC / HEIF / TIFF 转 JPEG）、`GET /api/files/thumb?path=…`（图片 / 视频缩略图，网格用）、`GET /api/files/video-apps`（能播视频的本机应用）、`GET /api/files/app-icon?path=…`（应用图标 PNG）、`GET /api/files/app-residue?path=…`（卸载残留清单）、`GET /api/files/markdown?path=…`（读一篇 Markdown 正文，供内置预览）、`POST /api/files/open-app`（打开应用包）、`POST /api/files/pick-dir`（系统目录选择框）、`POST /api/files/new-folder`、`POST /api/files/rename`、`POST /api/files/move`、`POST /api/files/delete`、`POST /api/files/open`（交给外部播放器）、`POST /api/files/open-editor`（body `{ path }`：用 VSCode 打开文本文件）、`POST /api/files/uninstall-app`、`POST /api/files/eject`（body `{ dir, killPids? }`：推出当前目录所在的外接盘，返回 `{ result }`）、`POST /api/files/capture`（视频帧截图写目录，缺省桌面）、`POST /api/files/crop`（body `{ path, dataUrl, mode }`：保存图片裁剪结果）、`POST /api/files/wallpaper`（body `{ path }`：把一张本机图片设为桌面墙纸），错误归类成 HTTP 状态码 |
+| `scripts/vite/files-store.ts` | 路径校验、条目归类、应用包从文件夹里分出来单独成列、文件夹直属条目计数、内含分类摘要与「直属是否含应用包」，供类型筛选过滤文件夹、文件归类（视频 / PDF / Markdown / App / 其它）标记、可交给 VSCode 打开的文本类标记（`editorOpenable`）、选择器脚本拼装，以及新建 / 重命名 / 移动 / 删除的写盘与冲突拒绝、错误文案与错误码收口；文件摘要带 `cloudPlaceholder`（iCloud 云端占位） |
 | `scripts/vite/files-cloud.ts` | iCloud 云端占位识别（按 `stat.blocks === 0` 判定）与按需下载：`brctl download` 触发 CloudDocs 拉取后轮询块占用直到落地，超时抛错；图片预览与缩略图取数前先确保本地已落地 |
 | `scripts/vite/files-handles.ts` | 本进程的读流登记表：`openTrackedStream` 打开即登记、`close` 自动销号，`releaseStreamsUnder` 在推出外接盘前把这一卷下的读流全部销毁并等它们真的关掉。读流生命周期只跟一次响应走，**不在模块里缓存句柄**——缓存一条流等于把整块盘的寿命绑在页面停留时长上 |
 | `scripts/vite/files-picker.ts` | 原生目录选择框：首次把一段 Swift `NSOpenPanel` 源码编进 `node_modules/.cache`，服务启动时后台预热，之后每次选择只起小二进制；编译 / 运行不可用时回落 `osascript` |
@@ -195,12 +195,13 @@
 | `scripts/vite/files-thumbs.ts` | 列表缩略图：图片用 `sips` 缩成长边 512 的 JPEG、视频用 `qlmanage` 抽 QuickLook 一帧再转 JPEG，按「路径 + 体积 + 修改时间 + 尺寸」缓存在临时目录，转码并发上限 2；转不出来的返回 null，前端回落分类图标 |
 | `scripts/vite/files-wallpaper.ts` | 桌面墙纸：编译一次原生 Swift 助手（缓存在 `node_modules/.cache`），把 `Index.plist` 里所有桌面空间 / 屏幕的 `Desktop` 选项换成这张图（`Idle` 不动，写前备份成 `Index.plist.dashboard.bak`），再重启 `WallpaperAgent` 让桌面刷新（它只在启动时读配置）；编译器缺失时提示装 Xcode 命令行工具 |
 | `scripts/vite/xml-plist.ts` | Apple 的 XML plist 小解析器（对象 / 数组 / 字符串 / 数字 / 布尔 / base64 `<data>`）；服务 mobile asset 清单这类带二进制块的 plist——这种文件 `plutil -convert json` 直接报错 |
-| `scripts/vite/files-open.ts` | 外部打开：按「指定应用 → IINA → 系统默认」逐级回落，`open -a <app>` 成功即返回实际用上的应用名 |
+| `scripts/vite/files-open.ts` | 外部打开：按「指定应用 → IINA → 系统默认」逐级回落，`open -a <app>` 成功即返回实际用上的应用名；另有只认 VSCode 的 `openFileInVSCode`（正式版 → Insiders，都找不到就报错，不回落播放器 / 系统默认） |
+| `scripts/vite/files-markdown.ts` | 内置 Markdown 预览的取数：只收绝对路径的 `.md` / `.markdown` 常规文件，超过 8 MB 按 `EFBIG` 拒收（413，提示改用编辑器）；iCloud 占位先触发下载再整篇读回 |
 | `scripts/vite/files-media.ts` | 媒体侧只读 / 写盘：视频路径校验与 MIME、`Range` 解析、读流，以及把 PNG 截图写进指定目录（缺省桌面；文件名取本地时间，重名追加序号） |
 | `scripts/vite/files-space.ts` | 卷空间只读侧：解析 `df -kP` 的挂载点与可用块数、按 `/Volumes/` 前缀判定外接卷、拼出 `DirSpace` |
 | `scripts/vite/files-volume.ts` | 推出外接盘：释放本进程读流 + `sync` → `diskutil eject`（**从不带 `force`**）；失败时用 `lsof +D` 列占用者，按请求里的 `killPids` 结束同用户、非系统关键进程后重试，系统进程与别的用户进程只列不杀 |
 
-- **列表不读文件内容**：列表接口只下发名称 / 路径 / 大小 / 修改时间等摘要；视频内容在点开预览时按需通过 `content` 接口流式读取（不再整份塞进 JSON），其它文件类型不提供内容接口；
+- **列表不读文件内容**：列表接口只下发名称 / 路径 / 大小 / 修改时间等摘要；视频内容在点开预览时按需通过 `content` 接口流式读取（不再整份塞进 JSON），Markdown 在打开内置预览时通过 `markdown` 接口单篇读取，其余文件类型不提供内容接口；
 - **仅开发模式**：中间件挂在 `configureServer`，静态构建不带这些接口，页面回落「静态构建不支持读取本地目录」提示态，不产出目录快照；
 - **路径校验**：`~` 展开为用户主目录，其余必须是绝对路径；相对路径拒收，避免拼到进程 cwd 上读到意料之外的位置；隐藏条目（点开头）跳过；
 - **打开应用**：点网格里的应用瓦片把路径交给 `POST /api/files/open-app`，中间件校验是 `.app` 目录后调系统 `open`（等同 Finder 里双击）；启动请求在跑时不重复拉起，失败弹通知。
@@ -263,6 +264,16 @@
   以及把设置改成「外部应用」后点视频直接交给播放器（`useVideoPreview` 的分流，不开弹窗）；
   由页面的 `useVideoPreview` 接成提示；列表里指针停在视频条目上时还会用 `Range` 预取前 512KB 文件头
   （`src/pages/Files/utils/video-prefetch.ts`，同路径一分钟内只拉一次），点开时首帧不必再等一次往返。
+- **Markdown 内置预览**：点 `category: markdown` 的条目打开内置 `MarkdownPreviewModal`，正文由
+  `GET /api/files/markdown?path=` 单篇读回（只认绝对路径与 `.md` / `.markdown`；超过 8 MB 拒收并提示改用编辑器；
+  iCloud 占位先 `brctl download` 再读）。翻篇基于当前目录的 Markdown 列表，刷新只重读这一篇。
+  文件页这一扇不接程序坞——坞里的 Markdown 窗只按英语笔记仓库取正文，收进去恢复不出来，
+  所以传 `dockable={false}` 把主预览与子区域预览的收起按钮都关掉。
+- **VSCode 打开**：列表摘要里的 `editorOpenable` 由 `files-store.ts` 按扩展名白名单给出
+  （源码 / 配置 / 纯文本 / 日志等；Markdown、PDF、Office、压缩包、媒体都不在表内）。这类文件点一下调
+  `POST /api/files/open-editor`，`⌘` + 点击同样走打开；hover 时提示「点击会通过 VSCode 打开」。
+  `openFileInVSCode` 只认 Visual Studio Code（其次 Insiders），都没装就回 404 提示安装，
+  不悄悄换成播放器或系统默认应用。
 - **列表缩略图**：`GET /api/files/thumb?path=` 给网格瓦片出图——图片走 `sips` 缩到长边 512 的 JPEG，
   视频走 `qlmanage -t` 让 QuickLook 抽一帧、再用 `sips` 转成同尺寸 JPEG（用系统解码，前端的 `video + canvas` 拿不下的编码它也出得来；
   QuickLook 只出 PNG，不转一道缓存盘会被帧图堆起来）。

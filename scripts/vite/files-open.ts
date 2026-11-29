@@ -126,3 +126,32 @@ export const openExternalFile = async (
     return 'default';
   }
 };
+
+/** 能当 VSCode 用的应用名，按优先级排；只装在 Insiders 版上也照样能打开 */
+const EDITOR_APPS = ['Visual Studio Code', 'Visual Studio Code - Insiders'] as const;
+
+/**
+ * 用 VSCode 打开一个文本文件：只认 VSCode，不回落播放器或系统默认应用。
+ * 文件类型能不能交给它由列表侧的 `isEditorOpenableName` 先判，这里只校验路径。
+ *
+ * @returns 实际用上的应用名（正式版 / Insiders）
+ */
+export const openFileInVSCode = async (input: string): Promise<ExternalOpenApp> => {
+  if (process.platform !== 'darwin') {
+    throw withCode('只有 macOS 支持用 VSCode 打开', 'ENOTSUP');
+  }
+
+  const filePath = await resolveOpenableFile(input);
+
+  for (const appName of EDITOR_APPS) {
+    try {
+      await runOpen(['-a', appName, filePath]);
+
+      return appName;
+    } catch {
+      // 这一版没装：换下一个；都不行再报错，不悄悄换成别的应用
+    }
+  }
+
+  throw withCode('没有找到 Visual Studio Code，请先安装后再试', 'ENOENT');
+};

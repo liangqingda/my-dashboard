@@ -1,9 +1,10 @@
-import { memo, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { Tooltip, UnstyledButton } from '@mantine/core';
 import { useInViewport } from '@mantine/hooks';
 import { IconCloudDownload } from '@tabler/icons-react';
 
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import { useHoverIntent } from '@/hooks/useHoverIntent';
 import { cx } from '@/utils/cx';
 
 import EntryTileActions from '../EntryTileActions';
@@ -33,7 +34,9 @@ import styles from './index.scss';
  * hover 时右上角浮出重命名 / 删除按钮（图片另有一颗「设为桌面墙纸」，图片 / 视频另有
  * 「收起到程序坞」），同时盖一层暗色遮罩：缩略图与视频帧都偏亮，
  * 不压一层按钮和文字都看不清。遮罩盖住图源、文字与按钮浮在它上面。
- * 视频 / 图片（调用方传了 `onOpen`）整块可点，交给对应的预览弹窗；其它文件仍只是展示。
+ * 视频 / 图片 / Markdown（调用方传了 `onOpen`）整块可点，交给对应的预览弹窗；
+ * 文本类文件（传了 `onOpenInEditor`）整块可点，交给 VSCode，hover 时补一句「点击会通过 VSCode 打开」；
+ * 其余文件仍只是展示。
  * 体积旁的播放器小图标可单独点（`onOpenExternal`），绕开弹窗直接交给外部应用。
  * 名称最多两行，超出做尾部省略：瓦片宽度会在静止状态下变（设置面板调），尾部省略按当下宽度现量，
  * 宽度调小后不会涨成三、四行；hover 时给全量。
@@ -52,6 +55,7 @@ const FileTile = memo(
     onMinimizeToDock,
     onOpen,
     onOpenExternal,
+    onOpenInEditor,
     onRequestDelete,
     onSetWallpaper,
     pending = false,
@@ -78,6 +82,14 @@ const FileTile = memo(
     const [thumbFailed, setThumbFailed] = useState(false);
     /** 体积旁的小播放器图标同样取不到就只留体积，不占空位 */
     const [appBadgeFailed, setAppBadgeFailed] = useState(false);
+    /**
+     * 文本类文件整块可点＝交给 VSCode；提示只在指针停上来时挂（列表里几百片瓦片，
+     * 常驻 Tooltip 等于常驻几百套定位实例，见 `useHoverIntent`）。
+     */
+    const [editorTipVisible, editorTipHandlers] = useHoverIntent();
+    const tileRef = useRef<HTMLButtonElement | null>(null);
+    const opensInEditor = onOpenInEditor !== undefined;
+    const openHandler = onOpenInEditor ?? onOpen;
     /** 图源随设置变化：视频改到外部模式时立刻换成播放器图标 */
     let thumbSrc: string | null = null;
 
@@ -221,18 +233,34 @@ const FileTile = memo(
         }}
       >
         <TileVeil opacity={veilOpacity} />
-        {onOpen ? (
+        {openHandler ? (
           <UnstyledButton
-            aria-label={`预览${FILE_CATEGORY_LABELS[file.category]} ${file.name}`}
+            aria-label={
+              opensInEditor
+                ? `用 VSCode 打开 ${file.name}`
+                : `预览${FILE_CATEGORY_LABELS[file.category]} ${file.name}`
+            }
             className={cx(styles.tile, styles.tileOpenable)}
-            onClick={onOpen}
+            onClick={openHandler}
+            ref={tileRef}
             type="button"
+            {...(opensInEditor ? editorTipHandlers : {})}
           >
             {content}
           </UnstyledButton>
         ) : (
           <div className={styles.tile}>{content}</div>
         )}
+
+        {opensInEditor && editorTipVisible ? (
+          <Tooltip
+            label="点击会通过 VSCode 打开"
+            opened
+            position="bottom"
+            target={tileRef}
+            withArrow
+          />
+        ) : null}
 
         {hideActions ? null : (
           <EntryTileActions

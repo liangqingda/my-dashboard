@@ -129,6 +129,8 @@ export type FileEntry = {
   updatedMs: number;
   /** 文件归类，用于区分图标与类型筛选 */
   category: FileCategory;
+  /** 文本类文件，点一下交给 VSCode 打开；Markdown / PDF / 媒体等都不是 */
+  editorOpenable: boolean;
   /** iCloud 云端占位：真实字节未落地，缩略图 / 预览要先触发下载再读 */
   cloudPlaceholder: boolean;
 };
@@ -172,6 +174,63 @@ export const isVideoFileName = (name: string): boolean =>
 /** 文件名扩展名是否属于图片分类：图片预览接口据此收口，规则与列表共用这一份 */
 export const isImageFileName = (name: string): boolean =>
   categoryForName(name) === 'image';
+
+/** 文件名扩展名是否属于 Markdown 分类：内置预览的读接口据此收口 */
+export const isMarkdownFileName = (name: string): boolean =>
+  categoryForName(name) === 'markdown';
+
+/**
+ * VSCode 能直接打开的文本类扩展名（小写、带点）：源码 / 配置 / 标记 / 日志都算。
+ * 列表据此只给这些文件挂「在 VSCode 中打开」；二进制格式（PDF、Office、压缩包、
+ * 音视频 / 图片）不进这里——交给 VSCode 只会看到乱码。Markdown 虽然是文本，
+ * 但页面默认走内置预览，同样不收。
+ */
+const EDITOR_EXTENSIONS: readonly string[] = [
+  '.txt', '.text', '.log', '.csv', '.tsv',
+  '.json', '.jsonc', '.json5', '.yaml', '.yml', '.toml',
+  '.ini', '.conf', '.config', '.properties', '.env', '.xml', '.svg',
+  '.diff', '.patch', '.tex', '.rst', '.adoc',
+  '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts',
+  '.vue', '.svelte', '.astro', '.html', '.htm',
+  '.css', '.scss', '.sass', '.less', '.styl',
+  '.sh', '.bash', '.zsh', '.fish', '.ps1', '.bat', '.cmd',
+  '.py', '.rb', '.go', '.rs', '.java', '.kt', '.kts', '.swift',
+  '.c', '.h', '.cc', '.cpp', '.hpp', '.cs', '.php', '.lua', '.pl',
+  '.r', '.dart', '.scala', '.clj', '.ex', '.exs', '.erl', '.hs',
+  '.jl', '.nim', '.zig', '.sql', '.graphql', '.gql', '.proto', '.prisma',
+];
+
+/** 没有扩展名、但一看就是文本的常见文件名（Makefile / Dockerfile 这类） */
+const EDITOR_BASENAMES: readonly string[] = [
+  'Makefile',
+  'Dockerfile',
+  'LICENSE',
+  'LICENCE',
+  'README',
+  'CHANGELOG',
+  'AUTHORS',
+  'CONTRIBUTING',
+  'CODEOWNERS',
+  'Procfile',
+  'Caddyfile',
+  'Gemfile',
+  'Rakefile',
+  'Vagrantfile',
+];
+
+const EDITOR_BASENAME_SET = new Set(
+  EDITOR_BASENAMES.map((name) => name.toLowerCase()),
+);
+
+/** 这个文件能不能交给 VSCode 打开：只按文件名判，不读内容 */
+export const isEditorOpenableName = (name: string): boolean => {
+  const lower = name.toLowerCase();
+
+  return (
+    EDITOR_EXTENSIONS.some((ext) => lower.endsWith(ext)) ||
+    EDITOR_BASENAME_SET.has(lower)
+  );
+};
 
 /**
  * 解析并校验入参目录：展开 `~` 为用户主目录，其余必须是绝对路径。
@@ -230,6 +289,10 @@ export const statusForReadError = (error: unknown): number => {
 
   if (code === 'EINVAL') {
     return 400;
+  }
+
+  if (code === 'EFBIG') {
+    return 413;
   }
 
   return 500;
@@ -519,6 +582,7 @@ export const listDirectory = async (input: string): Promise<DirListing> => {
           updatedAt: info.mtime.toISOString(),
           updatedMs: info.mtimeMs,
           category: categoryForName(entry.name),
+          editorOpenable: isEditorOpenableName(entry.name),
           cloudPlaceholder: await isCloudPlaceholder(entryPath),
         });
       } catch {

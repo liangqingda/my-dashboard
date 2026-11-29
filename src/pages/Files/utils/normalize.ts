@@ -113,6 +113,7 @@ const normalizeFile = (raw: unknown): FileEntry | null => {
     size: asNumber(raw.size),
     updatedAt: asString(raw.updatedAt),
     cloudPlaceholder: raw.cloudPlaceholder === true,
+    editorOpenable: raw.editorOpenable === true,
   };
 };
 

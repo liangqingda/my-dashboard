@@ -31,6 +31,7 @@ const PreviewOverlays = ({
   detailBlock,
   detailBlocks,
   detailsScope,
+  dockable,
   remove,
   removal,
   storageScope,
@@ -53,39 +54,41 @@ const PreviewOverlays = ({
     detailsScope,
   );
 
-  const anchorDock: FreeModalDock | undefined = anchorSection
-    ? {
-        id: `markdown-section:anchor:${storageScope}:${title}:${anchorSection.anchor}`,
-        kind: 'markdown-section',
-        origin: 'page',
-        snapshot: {
-          noteTitle: title,
-          storageScope,
-          variant: 'anchor',
-          blockKey: anchorSection.anchor,
-          scope: anchorScope,
-          sectionTitle: sectionHeading(anchorSection),
-        },
-        title: sectionHeading(anchorSection),
-      }
-    : undefined;
+  const anchorDock: FreeModalDock | undefined =
+    dockable && anchorSection
+      ? {
+          id: `markdown-section:anchor:${storageScope}:${title}:${anchorSection.anchor}`,
+          kind: 'markdown-section',
+          origin: 'page',
+          snapshot: {
+            noteTitle: title,
+            storageScope,
+            variant: 'anchor',
+            blockKey: anchorSection.anchor,
+            scope: anchorScope,
+            sectionTitle: sectionHeading(anchorSection),
+          },
+          title: sectionHeading(anchorSection),
+        }
+      : undefined;
 
-  const detailDock: FreeModalDock | undefined = detailSection
-    ? {
-        id: `markdown-section:details:${storageScope}:${title}:${detailSection.key}`,
-        kind: 'markdown-section',
-        origin: 'page',
-        snapshot: {
-          noteTitle: title,
-          storageScope,
-          variant: 'details',
-          blockKey: detailSection.key,
-          scope: detailsScope,
-          sectionTitle: sectionHeading(detailSection),
-        },
-        title: sectionHeading(detailSection),
-      }
-    : undefined;
+  const detailDock: FreeModalDock | undefined =
+    dockable && detailSection
+      ? {
+          id: `markdown-section:details:${storageScope}:${title}:${detailSection.key}`,
+          kind: 'markdown-section',
+          origin: 'page',
+          snapshot: {
+            noteTitle: title,
+            storageScope,
+            variant: 'details',
+            blockKey: detailSection.key,
+            scope: detailsScope,
+            sectionTitle: sectionHeading(detailSection),
+          },
+          title: sectionHeading(detailSection),
+        }
+      : undefined;
 
   return (
     <>

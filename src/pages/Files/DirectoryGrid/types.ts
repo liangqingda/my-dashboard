@@ -87,6 +87,10 @@ export type DirectoryGridProps = {
   onOpenExternalVideo: (path: string) => void;
   /** 打开某张图片（交给图片预览弹窗） */
   onOpenImage: (file: FileEntry) => void;
+  /** 打开某篇 Markdown（交给内置预览弹窗） */
+  onOpenMarkdown: (file: FileEntry) => void;
+  /** 用 VSCode 打开某个文本文件（列表摘要里 `editorOpenable` 为 true 的那些） */
+  onOpenInEditor: (file: FileEntry) => void;
   /** 开始拖拽一条目：路径用于移动，名字用于移动弹窗标题 */
   onDragStartEntry: (entry: FolderEntry | FileEntry) => void;
   /** 拖拽结束 */

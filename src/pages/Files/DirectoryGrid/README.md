@@ -11,7 +11,9 @@
 ## 数据与事件口径
 
 - 入参三类条目已排好序：`folders` / `apps` / `files`；`rows` 是表格视图的事，这里不收。
-- 可预览文件按分类分流：视频 → `onOpenVideo`，图片 → `onOpenImage`，外部播放器 → `onOpenExternalVideo`；其它文件点不动。
+- 可预览文件按分类分流：视频 → `onOpenVideo`，图片 → `onOpenImage`，Markdown → `onOpenMarkdown`，
+  外部播放器 → `onOpenExternalVideo`；文本类文件（`editorOpenable`）→ `onOpenInEditor` 交给 VSCode；
+  其余文件点不动。
 - 落点分两套：`onDropFolder` 松手放进文件夹；`onDropBlank` 落在空白处（直接拖模式＝搬进当前这一层，不传则落空即取消）。
 - 分组折叠：`collapsedGroups` 是已收起的分组键集合，`onToggleGroup` 切换某一组。
 

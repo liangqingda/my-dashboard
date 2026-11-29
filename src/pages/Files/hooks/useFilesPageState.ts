@@ -28,6 +28,8 @@ import { useFilesSettings } from './useFilesSettings';
 import { useFilesViewMode } from './useFilesViewMode';
 import { useFavorites } from './useFavorites';
 import { useImagePreview } from './useImagePreview';
+import { useMarkdownPreview } from './useMarkdownPreview';
+import { useOpenInVSCode } from './useOpenInVSCode';
 import { useTypeFilter } from './useTypeFilter';
 import { useVideoPreview } from './useVideoPreview';
 import { useVolumeEject } from './useVolumeEject';
@@ -91,6 +93,11 @@ export const useFilesPageState = () => {
   /** 图片预览：与视频预览同形，但没有播放 / 截图那一套；裁剪另存后重读目录以露出新文件夹 */
   const imagePreview = useImagePreview(listing, { onSaved: reload });
   const { closeImage, openImage } = imagePreview;
+  /** Markdown 内置预览：按当前目录的 Markdown 列表翻篇，正文单篇取 */
+  const markdownPreview = useMarkdownPreview(listing);
+  const { closeMarkdown, openMarkdown } = markdownPreview;
+  /** 文本类文件点一下交给 VSCode，结果给一条提示 */
+  const openInVSCode = useOpenInVSCode();
   /** 设为桌面墙纸：列表瓦片的 hover 按钮与预览 header 共用这一套确认流程 */
   const wallpaper = useWallpaper();
   /** 删除条目：整份结果也给浮层层复用（弹窗的字段从它挑） */
@@ -116,6 +123,7 @@ export const useFilesPageState = () => {
     onDeleted: (path) => {
       videoPreview.skipDeletedVideo(path);
       imagePreview.skipDeletedImage(path);
+      markdownPreview.skipDeletedMarkdown(path);
     },
   });
   const { deletingEntry, requestDelete, resetDelete } = entryDelete;
@@ -208,6 +216,7 @@ export const useFilesPageState = () => {
         appUninstall.reset,
         closeVideo,
         closeImage,
+        closeMarkdown,
       ],
     });
 
@@ -219,6 +228,7 @@ export const useFilesPageState = () => {
     onBeforeEject: () => {
       closeVideo();
       closeImage();
+      closeMarkdown();
     },
     onNavigate: goToDir,
   });
@@ -269,10 +279,13 @@ export const useFilesPageState = () => {
     loading,
     loadingFolder: openingFolder,
     locked,
+    markdownPreview,
     moveFavorite,
     navigateParent,
     openFolder,
     openImage,
+    openInVSCode,
+    openMarkdown,
     openPanel,
     openVideo,
     openVideoExternal,

@@ -100,6 +100,10 @@ export type FilesEntriesProps = {
   onOpenExternalVideo: (path: string) => void;
   /** 打开某张图片 */
   onOpenImage: (file: FileEntry) => void;
+  /** 打开某篇 Markdown（交给内置预览弹窗） */
+  onOpenMarkdown: (file: FileEntry) => void;
+  /** 用 VSCode 打开某个文本文件 */
+  onOpenInEditor: (file: FileEntry) => void;
   /** 请求删除某个条目 */
   onRequestDeleteEntry: (path: string) => void;
   /** 请求把某张图片设为桌面墙纸（先弹二次确认；列表与表格共用同一颗按钮） */

@@ -65,6 +65,7 @@ const MarkdownPreviewModal = ({
   Editor,
   remove,
   storageScope,
+  dockable = true,
   dockOrigin = 'page',
   dockId,
 }: MarkdownPreviewModalProps) => {
@@ -163,24 +164,27 @@ const MarkdownPreviewModal = ({
    * 的归属就跟着翻一次，同一扇窗会被当成两扇、动画重播一遍（冷唤起那一下的闪）。
    * 加载中只是不许收起（恢复窗会重新取一次正文，此刻收起没有意义）。
    */
-  const dock: FreeModalDock = {
-    disabled: loading || editing.editing || removal.confirming,
-    id: markdownDockId(storageScope, relativePath ?? title),
-    kind: 'markdown-preview',
-    origin: dockOrigin,
-    snapshot: {
-      storageScope,
-      title,
-      ...(relativePath === undefined ? {} : { relativePath }),
-    },
-    surfaceId: dockOrigin === 'dock' ? dockId : undefined,
-    title,
-  };
+  const dockIdentity = markdownDockId(storageScope, relativePath ?? title);
+  const dock: FreeModalDock | undefined = dockable
+    ? {
+        disabled: loading || editing.editing || removal.confirming,
+        id: dockIdentity,
+        kind: 'markdown-preview',
+        origin: dockOrigin,
+        snapshot: {
+          storageScope,
+          title,
+          ...(relativePath === undefined ? {} : { relativePath }),
+        },
+        surfaceId: dockOrigin === 'dock' ? dockId : undefined,
+        title,
+      }
+    : undefined;
 
   useDockPreviewActions({
     Editor,
     filter,
-    id: dockOrigin === 'page' ? dock.id : undefined,
+    id: dockOrigin === 'page' && dockable ? dockIdentity : undefined,
     loading,
     markdown,
     onClose: handleClose,
@@ -311,7 +315,7 @@ const MarkdownPreviewModal = ({
           onBodyClick={interactions.handleBodyClick}
           onHighlightNavigation={header.setHighlightNavigation}
           opened={opened}
-          scrollMemoryKey={dock.id}
+          scrollMemoryKey={dockIdentity}
           storageKey={storageKey}
         />
       </FreeModal>
@@ -323,6 +327,7 @@ const MarkdownPreviewModal = ({
         detailBlock={interactions.detailBlock}
         detailBlocks={interactions.detailBlocks}
         detailsScope={interactions.detailsScope.scope}
+        dockable={dockable}
         removal={removal}
         remove={remove}
         storageScope={storageScope}
