@@ -152,8 +152,6 @@ export type DockContextValue = {
   warmEntryIds: readonly string[];
   /** 坞窗上报「这一条已经能播」：幂等，容器只按条目 id 记一次 */
   reportMediaReady: (id: string) => void;
-  /** 这份并不是自己那条已就绪：把就绪标记打回未就绪（翻到外片 / 装回重挂后用） */
-  reportMediaNotReady: (id: string) => void;
   /**
    * 程序坞里画最亮实心白点的那条条目 id：窗里正显示这一条；内容翻到程序坞外时退成
    * 窗挂着的那颗图标（见 `windowOwnerId` 与 `hoverEntryId`）

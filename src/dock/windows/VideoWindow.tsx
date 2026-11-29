@@ -68,7 +68,6 @@ const VideoWindowBody = ({
 
   const dock = useDockOptional();
   const reportMediaReady = dock?.reportMediaReady;
-  const reportMediaNotReady = dock?.reportMediaNotReady;
   const dockActions = usePreviewDockActions();
   const pageActions = dockActions?.video;
   const externalApp = pageActions?.externalApp ?? entry.snapshot.externalApp;
@@ -116,11 +115,14 @@ const VideoWindowBody = ({
         onCapture={pageActions?.onCapture ?? fallback.onCapture}
         onClose={onRequestClose}
         onMediaReady={(source) => {
+          /*
+           * 锚点那条解码器不管当前展示哪一支都一直活着（双播放器），所以图标上的「已就绪」
+           * 说的就是「点回来立刻能播」。翻到列表里别的视频时不能再打回未就绪——那正是
+           * 「切一下热标识就没了」。
+           */
           if (source === 'own') {
             setOwnWarm(true);
             reportMediaReady?.(entry.id);
-          } else {
-            reportMediaNotReady?.(entry.id);
           }
         }}
         onOpenExternal={pageActions?.onOpenExternal ?? fallback.onOpenExternal}
@@ -130,12 +132,8 @@ const VideoWindowBody = ({
           setActiveId(id);
           setSwitchTick((tick) => tick + 1);
 
-          if (id === ownId) {
-            if (ownWarm) {
-              reportMediaReady?.(entry.id);
-            }
-          } else {
-            reportMediaNotReady?.(entry.id);
+          if (id === ownId && ownWarm) {
+            reportMediaReady?.(entry.id);
           }
         }}
         onToggleBatch={pageActions?.onToggleBatch ?? fallback.onToggleBatch}

@@ -7,6 +7,7 @@
 
 /* eslint-disable no-param-reassign -- 这里收到的参数就是待改写的弹窗框体，直接写它的 style 是这套动画的唯一职责 */
 import { MOTION_EASING } from '@/utils/motion-easing';
+import { settleAnimation } from '@/utils/motion-settle';
 import { prefersReducedMotion, shiftBetweenRects } from '@/utils/motion-geometry';
 import type { MotionRect } from '@/utils/motion-geometry';
 import { resolveOriginRect } from '@/utils/pointer-origin';
@@ -59,9 +60,9 @@ const fadeIn = (content: HTMLElement): Animation => {
     fill: 'both',
   });
 
-  void animation.finished
-    .catch(() => undefined)
-    .then(() => restoreContent(content, animation));
+  void settleAnimation(animation, MODAL_FADE_DURATION).then(() => {
+    restoreContent(content, animation);
+  });
 
   return animation;
 };
@@ -97,9 +98,9 @@ const growFromOrigin = (content: HTMLElement, origin: MotionRect): Animation => 
     },
   );
 
-  void animation.finished
-    .catch(() => undefined)
-    .then(() => restoreContent(content, animation));
+  void settleAnimation(animation, MODAL_ENTER_DURATION).then(() => {
+    restoreContent(content, animation);
+  });
 
   return animation;
 };
@@ -225,7 +226,7 @@ export const playExit = async (
   const animation =
     target === null ? fadeOut(content) : shrinkToOrigin(content, target);
 
-  await animation.finished.catch(() => undefined);
+  await settleAnimation(animation, MODAL_EXIT_DURATION, true);
 
   /*
    * 不能取消回原样：`onClose` 之后的卸载不是同一帧完成的，中途回弹会闪一帧终态。

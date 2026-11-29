@@ -7,6 +7,7 @@
 
 /* eslint-disable no-param-reassign -- 动画函数收到的参数就是待改写的 DOM 框体，直接写它的 style 是这套工具的唯一职责 */
 import { MOTION_EASING } from '@/utils/motion-easing';
+import { settleAnimation } from '@/utils/motion-settle';
 import { prefersReducedMotion, shiftBetweenRects } from '@/utils/motion-geometry';
 
 import {
@@ -146,7 +147,7 @@ export const shrinkWindowToDock = async (
     },
   );
 
-  await animation.finished.catch(() => undefined);
+  await settleAnimation(animation, DOCK_SHRINK_DURATION, true);
 };
 
 /** 从程序坞移除当前窗：按弹窗默认的淡出，不做收坞位移 */
@@ -167,7 +168,7 @@ export const dismissWindow = async (content: HTMLElement): Promise<void> => {
     },
   );
 
-  await animation.finished.catch(() => undefined);
+  await settleAnimation(animation, DOCK_DISMISS_DURATION, true);
 };
 
 /** 换窗时新窗稍微压住旧窗的那一点宽度 */
@@ -214,11 +215,10 @@ export const slideWindowIn = async (
     },
   );
 
-  await animation.finished.catch(() => undefined);
+  await settleAnimation(animation, DOCK_SLIDE_DURATION);
   content.style.removeProperty('transform');
   content.style.removeProperty('will-change');
   content.style.removeProperty('transform-origin');
-  animation.cancel();
 };
 
 /**
@@ -279,8 +279,8 @@ export const slideWindowOut = (
     },
   );
 
-  void animation.finished
-    .catch(() => undefined)
-    .then(() => clone.remove());
+  void settleAnimation(animation, DOCK_SLIDE_OUT_DURATION).then(() => {
+    clone.remove();
+  });
 };
 /* eslint-enable no-param-reassign -- 文件结束，恢复默认规则 */

@@ -59,8 +59,6 @@ type UseDockWindowParkingResult = {
    * 都只改标记，不重挂窗口体，实例与播放位置都不动。
    */
   reportMediaReady: (id: string) => void;
-  /** 这份并不是自己那条已就绪：把就绪标记打回未就绪（翻到外片 / 装回重挂后用） */
-  reportMediaNotReady: (id: string) => void;
   /** 条目被移出程序坞 / 停着那条要腾位置时释放 */
   release: (id: string) => void;
 };
@@ -184,37 +182,6 @@ export const useDockWindowParking = ({
     markReady(id);
   };
 
-  /*
-   * 翻到程序坞外的视频 / 装回自己那条重挂后：当前这份并不是「自己那条已就绪」，
-   * 把标记打回未就绪，免得停泊后图标亮「点开即播」、其实还要重新加载。
-   */
-  const reportMediaNotReady = (id: string) => {
-    const { current } = windowRef;
-
-    if (current !== null && current.entry.id === id) {
-      if (current.mediaReady === true) {
-        openSlot({ ...current, mediaReady: false });
-      }
-
-      return;
-    }
-
-    const list = parkedRef.current;
-    const target = list.find((item) => item.slot.entry.id === id);
-
-    if (target === undefined || target.slot.mediaReady !== true) {
-      return;
-    }
-
-    commit(
-      list.map((item) =>
-        item.slot.entry.id === id
-          ? { ...item, slot: { ...item.slot, mediaReady: false } }
-          : item,
-      ),
-    );
-  };
-
   const takeBack = (id: string) => {
     const parked = parkedRef.current.find((item) => item.slot.entry.id === id);
 
@@ -307,7 +274,6 @@ export const useDockWindowParking = ({
     parkedSlots,
     parkImmediate,
     release,
-    reportMediaNotReady,
     reportMediaReady,
     takeBack,
   };

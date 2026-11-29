@@ -13,7 +13,11 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { ComponentType } from 'react';
 
-import { DOCK_DISMISS_DURATION, DOCK_SHRINK_DURATION } from '../constants';
+import {
+  DOCK_DISMISS_DURATION,
+  DOCK_SHRINK_DURATION,
+  DOCK_SLIDE_DURATION,
+} from '../constants';
 import {
   dismissWindow,
   findDockRoot,
@@ -144,13 +148,42 @@ const DockWindowHost = ({
       }
     };
 
-    if (phase === 'opening') {
+    /*
+     * 就地复位（`animate: 'none'`）不是开窗：框体本来就摆好了，绝不能写滑动起点。
+     * 起点是同步写上去的内联 `transform`，而这条分支下面立刻 return，没人会来剥它——
+     * 写上去的结果就是窗被推出屏幕左侧、只剩一条缝。
+     */
+    const resetsInPlace = phase === 'opening' && animate === 'none';
+
+    if (phase === 'opening' && !resetsInPlace) {
       captureSlideFrame();
     }
 
+    /*
+     * 兜底：滑动起点同样是「写上去就完事」的内联几何。动画没跑起来（页面在后台被冻结、
+     * rAF 停了，`finished` 永不 settle）它就永远挂着。到点无条件剥掉——宁可没动画，
+     * 也不能把框体停在起手几何上。收起侧不兜底：那一下剥回原样会先在藏起前闪一帧终态。
+     */
+    const motionWatchdog =
+      phase !== 'opening' || resetsInPlace
+        ? null
+        : window.setTimeout(() => {
+            const content = findDockSurface(entryId);
+
+            if (content !== null) {
+              clearSurfaceMotion(content);
+            }
+          }, DOCK_SLIDE_DURATION * 2 + 200);
+
     const run = async () => {
-      // 窗已经开着、只是把内容换回它自己那条：不动几何，直接结束
-      if (phase === 'opening' && animate === 'none') {
+      // 窗已经开着、只是把内容换回它自己那条：不动几何，把上一趟收起留下的终态剥掉就结束
+      if (resetsInPlace) {
+        const content = findDockSurface(entryId);
+
+        if (content !== null) {
+          clearSurfaceMotion(content);
+        }
+
         return;
       }
 
@@ -206,6 +239,10 @@ const DockWindowHost = ({
 
     return () => {
       controller.abort();
+
+      if (motionWatchdog !== null) {
+        window.clearTimeout(motionWatchdog);
+      }
     };
   }, [
     animate,

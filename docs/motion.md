@@ -72,6 +72,10 @@
 - Web Animations 只用于「起点 / 终点必须实测」的几何动画（从哪个点长出、飞向哪一格）；
   播完清掉内联 `transform` / `opacity` / `will-change` 并 `cancel()`，不让 `fill: both`
   的终态留在 DOM 上。
+- **等动画结束不许只 `await animation.finished`**：窗口失焦 / 页面在后台时浏览器会冻结 rAF 与
+  WAAPI，`finished` 永不 settle，所有挂在它后面的收尾（剥几何、藏框体、卸克隆）就一起不执行，
+  `fill: both` 停在起手态——用户看到的是「框体只剩一条缝、内容一直在转圈」。一律走
+  `@/utils/motion-settle` 的 `settleAnimation`（`finished` 或时长 + 余量先到先算）。
 - `will-change` 临时加、结束删；常驻只允许媒体层与毛玻璃层（避免首帧闪出未虚化画面）。
 
 ## 减少动态必须由动画自己兜底
