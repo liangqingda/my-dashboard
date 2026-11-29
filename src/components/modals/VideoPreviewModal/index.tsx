@@ -6,7 +6,7 @@
  */
 
 import type { CSSProperties } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import PreviewCounter from '@/components/feedback/PreviewCounter';
 import FreeVideo from '@/components/file-preview/FreeVideo';
@@ -19,7 +19,9 @@ import FreeModal, { MODAL_HEADER_SELECTOR } from '@/components/modals/FreeModal'
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
 import { cx } from '@/utils/cx';
 
+import { useDeletePause } from './hooks/useDeletePause';
 import { useFrameCapture } from './hooks/useFrameCapture';
+import { useVideoResume } from './hooks/useVideoResume';
 import { useVideoSettings } from './hooks/useVideoSettings';
 import { useVideoViewport } from './hooks/useVideoViewport';
 import type { VideoPreviewModalProps } from './types';
@@ -75,6 +77,12 @@ const VideoPreviewModal = ({
 
   const index = items.findIndex((item) => item.id === activeId);
   const activeItem = index >= 0 ? items[index] : null;
+  const activeItemId = activeItem === null ? null : activeItem.id;
+  /**
+   * 续播点只在会话内存里：同一条关窗 / 收进程序坞后再打开，从上次离开的位置继续；
+   * 刷新页面即丢（不写 localStorage、不进程序坞快照），换过同名文件或落在片头片尾时播放器会放弃。
+   */
+  const { reportProgress, resume } = useVideoResume(activeItemId);
 
   /**
    * 网页全屏：页面窗沿用设置里记住的偏好；程序坞窗固定普通尺寸，
@@ -135,21 +143,7 @@ const VideoPreviewModal = ({
   };
 
   /** 删除确认开着期间先暂停；取消后按原来的状态恢复：之前就在放才继续放 */
-  const pausedForDelete = useRef(false);
-
-  useEffect(() => {
-    if (blocked || !pausedForDelete.current) {
-      return;
-    }
-
-    pausedForDelete.current = false;
-
-    const element = videoRef.current;
-
-    if (element?.isConnected) {
-      void element.play().catch(() => undefined);
-    }
-  }, [blocked]);
+  const { pauseForDelete } = useDeletePause({ blocked, videoRef });
 
   /** 关窗：先退出整屏全屏，再真正关闭，避免弹窗没了页面还停在全屏 */
   const requestClose = () => {
@@ -171,13 +165,7 @@ const VideoPreviewModal = ({
    * 取消后若是我们停的，再续上（原本就是暂停的保持不变）。
    */
   const requestDelete = () => {
-    const element = videoRef.current;
-
-    if (element !== null && !element.paused) {
-      pausedForDelete.current = true;
-      element.pause();
-    }
-
+    pauseForDelete();
     onRequestDelete?.(activeItem.id);
   };
 
@@ -333,9 +321,11 @@ const VideoPreviewModal = ({
           onCloseOverlay={closeOverlay}
           onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
           onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
+          onProgress={reportProgress}
           overlayOpen={overlayOpen}
           poster={activeItem.poster}
           previewScale={settings.previewScale / 100}
+          resume={resume}
           src={activeItem.src}
           tipDark
           videoRef={videoRef}

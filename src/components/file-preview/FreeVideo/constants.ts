@@ -42,3 +42,21 @@ export const PROBE_ARM_DELAY = 600;
  * （见 `FreeModal` 的 `headerOverlay.ignoreSelector`），所以控制栏根节点带 `data-video-controls`。
  */
 export const VIDEO_CONTROLS_SELECTOR = '[data-video-controls]';
+
+/**
+ * 续播点的最小秒数：片头几秒内关掉的不算「看到一半」，重开仍从头播，
+ * 免得每次点开都卡在开场那一刻的同一帧上。
+ */
+export const RESUME_MIN_SECONDS = 3;
+
+/**
+ * 离结尾不足这么多秒当成已看完：续到尾巴上不如从头播，
+ * 也避免「片尾字幕刚出来就关」被当成没看完的进度一直挂着。
+ */
+export const RESUME_TAIL_SECONDS = 5;
+
+/**
+ * 核对是不是同一个文件的时长容差（秒）：元数据时长通常精确到毫秒，
+ * 留一点余量给不同解复用路径的取整差异；超出这个差值就当换过文件，放弃续播。
+ */
+export const RESUME_DURATION_TOLERANCE = 1;

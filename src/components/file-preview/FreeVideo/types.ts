@@ -23,6 +23,18 @@ export type FreeVideoNav = {
 /** 悬停帧快照：有悬停预览时给一张 PNG data URL（尽力按视频原始尺寸），否则 `null` */
 export type HoverFrameGrabber = () => Promise<string | null>;
 
+/**
+ * 上次离开时的续播点：由调用方从自己的会话记忆里读出来交给播放器。
+ * 时间与**那一次的片源时长**一起给——本次解出的时长对不上，就是同一路径换了另一个文件，
+ * 播放器据此放弃续播，不把旧进度套到新片子上。
+ */
+export type FreeVideoResume = {
+  /** 上次离开时的秒数 */
+  time: number;
+  /** 上次那一片的时长（秒）：只用来核对是不是同一个文件 */
+  duration: number;
+};
+
 /** 播放器入参 */
 export type FreeVideoProps = {
   /** 视频地址 */
@@ -34,6 +46,16 @@ export type FreeVideoProps = {
   poster?: string;
   /** 视频元素引用：外部要取当前帧、从键盘驱动播放时传；与组件内部 ref 合并 */
   videoRef?: RefObject<HTMLVideoElement | null>;
+  /**
+   * 续播点：解出元数据后跳到这一处，只在这一次挂载里生效一次。
+   * 存哪儿归调用方（本项目的视频预览只记在会话内存里，刷新即丢）；播放器不写任何存储。
+   */
+  resume?: FreeVideoResume;
+  /**
+   * 进度回报：`timeupdate` 与续播跳转时各回调一次（秒数 + 本次片源时长，时长不可用时给 `0`）。
+   * 播放器只报数，不判断「值不值得记」——太靠前 / 太靠后怎么处理由调用方定。
+   */
+  onProgress?: (seconds: number, duration: number) => void;
   /** 翻篇：给了就画在控制栏里、播放键两侧；不传则控制栏没有这两颗箭头 */
   nav?: FreeVideoNav;
   /**

@@ -4,6 +4,10 @@
  */
 
 import type { RefObject, ReactEventHandler } from 'react';
+import { useRef } from 'react';
+
+import type { FreeVideoResume } from '../../types';
+import { resumeTargetTime } from '../../utils/resume';
 
 /** 出参：播放器把这些动作挂到控制栏与 `<video>` 事件上 */
 export type VideoElementApi = {
@@ -44,6 +48,10 @@ export type UseVideoElementOptions = {
   onReady: () => void;
   /** 元数据拿到后写回画面比例（宽 / 高） */
   onAspect: (ratio: number) => void;
+  /** 续播点：解出元数据后跳一次，只在这一支元素的生命周期里生效一次 */
+  resume?: FreeVideoResume;
+  /** 进度回报：`timeupdate` 与续播跳转时回调，调用方自己决定记到哪 */
+  onProgress?: (seconds: number, duration: number) => void;
 };
 
 export const useVideoElement = ({
@@ -54,10 +62,15 @@ export const useVideoElement = ({
   onDuration,
   onMuted,
   onPlaying,
+  onProgress,
   onReady,
   onStatus,
   onVolume,
+  resume,
 }: UseVideoElementOptions): VideoElementApi => {
+  /** 续播只认第一次「解出元数据」：之后的 `loadedmetadata` 重放（改地址 / 换源）不再跳 */
+  const resumeApplied = useRef(false);
+
   const togglePlay = () => {
     const element = elementRef.current;
 
@@ -143,10 +156,26 @@ export const useVideoElement = ({
     if (element.videoWidth > 0 && element.videoHeight > 0) {
       onAspect(element.videoWidth / element.videoHeight);
     }
+
+    // 续播只能在元数据之后：时长得先拿到，才能核对是不是同一片
+    const target = resumeApplied.current
+      ? null
+      : resumeTargetTime(resume, element.duration);
+
+    resumeApplied.current = true;
+
+    if (target !== null) {
+      element.currentTime = target;
+      onCurrentTime(target);
+      onProgress?.(target, element.duration);
+    }
   };
 
   const handleTimeUpdate: ReactEventHandler<HTMLVideoElement> = (event) => {
-    onCurrentTime(event.currentTarget.currentTime);
+    const element = event.currentTarget;
+
+    onCurrentTime(element.currentTime);
+    onProgress?.(element.currentTime, element.duration);
   };
 
   const handleVolumeChange: ReactEventHandler<HTMLVideoElement> = (event) => {

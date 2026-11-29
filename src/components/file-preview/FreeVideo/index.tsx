@@ -21,6 +21,8 @@
  *
  * 读盘只跑一条主线：打开视频的那一刻不挂抽帧探针（等主画面就绪 + 一档延迟），
  * 卸载时两路流都主动断掉——连翻几条时既不会成倍占盘，也不会留下在途 Range 请求排队。
+ * 主画面自己打开时也只取元数据，播到哪、拖到哪再按 Range 拉那一段；续播点由调用方通过
+ * `resume` 交进来（元数据到位后跳一次），进度经 `onProgress` 报回去，播放器不碰任何存储。
  */
 
 import { useRef, useState } from 'react';
@@ -62,9 +64,11 @@ const FreeVideo = ({
   onCloseOverlay,
   onDoubleClick,
   onHoverFrameGrabberReady,
+  onProgress,
   overlayOpen = false,
   poster,
   previewScale = SEEK_PREVIEW_SCALE_DEFAULT,
+  resume,
   src,
   tipDark = false,
   videoRef,
@@ -102,12 +106,14 @@ const FreeVideo = ({
     onDuration: setDuration,
     onMuted: setMuted,
     onPlaying: setPlaying,
+    onProgress,
     onReady: () => {
       setStatus('ready');
       setBuffering(false);
     },
     onStatus: setStatus,
     onVolume: setVolume,
+    resume,
   });
 
   /** 预览框尺寸：跟着舞台与视频比例变化（量矩形与重算在 hook 里） */
@@ -236,7 +242,12 @@ const FreeVideo = ({
           onWaiting={videoElement.handleWaiting}
           playsInline
           poster={poster}
-          preload="auto"
+          /*
+           * 只取元数据：打开那一刻不把整片顺序拉一遍（本地几 GB 的片子以前 `auto` 会读掉一大段），
+           * 播到哪、拖到哪再按 Range 拉那一段。就绪判定看 `loadedmetadata`，所以封面与时长先出来，
+           * 首帧随播放解出——加载提示不会一直挂到用户手动开播。
+           */
+          preload="metadata"
           ref={mergedRef}
           src={src}
         />
