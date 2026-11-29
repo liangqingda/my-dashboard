@@ -419,12 +419,10 @@ header 文档操作组**最后一个**图标（垃圾桶，颜色与同排图标
   拖动过程只改本地状态、松手才落存储；窄屏横带里拖动条整条隐藏、收起偏好也不生效。
   手势与拖动条外观是公共的（`@/hooks/usePanelResize` + `@/components/panels/PanelResizeHandle`，页面主导航列
   同一套）；`useOutlineWidth` 只保留这一列的口径：CSS 默认宽度、预览命名空间里的字段、按工作区算上限。
-- **目录列与 header 同一档毛玻璃**：框体底色留空、透出遮罩虚化后的页面，header 与目录列走半透明玻璃
-  （`--app-glass-fade-*` 渐变 + `--app-glass-blur-panel` 虚化饱和，与浮动 header / 播放器控制栏同一配方），
-  正文 pane 仍铺画布纸（`--app-bg`，即外壳默认的 `--preview-paper`）保证长文阅读对比度；只靠右侧一条细线分列。
-  不用纯白把它抬成另一块面板——否则浅色主题下这一列会比正文明显更亮。条目底色按玻璃底 → hover → 选中递进：
-  hover / 聚焦用主色最浅一档 `accent-soft`（不要白底，白滑块在玻璃底上太扎），当前小节用重一档的
-  `accent-soft-strong`（目录列已是玻璃底，最浅那档叠上去几乎看不出选中）。
+- **目录列与 header 同一档实色**：都取 `--preview-chrome`（`--app-surface-subtle`），正文 pane 铺画布纸
+  `--app-bg`（外壳默认的 `--preview-paper`）；外壳一层软底、正文一档纸，只靠右侧一条细线分列。
+  不用纯白把这一列抬成另一块面板——否则浅色主题下这一列会比正文明显更亮。条目底色按软底 → hover → 选中递进：
+  hover / 聚焦用主色最浅一档 `accent-soft`，当前小节用重一档的 `accent-soft-strong`。
 - **加载中盖一层内容遮罩**：正文还没取到时目录列与正文区之上铺一层半透明遮罩、居中一枚转圈，
   不铺骨架条目；遮罩盖住整块工作区，正文回来遮罩摘掉、目录树再接上。规范口径见 `docs/ui-components.md` 的「弹窗加载态」。
 

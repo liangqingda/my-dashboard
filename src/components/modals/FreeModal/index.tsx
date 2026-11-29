@@ -65,7 +65,6 @@ const FreeModal = ({
   extraKeys,
   fullscreen,
   headerActions,
-  headerClassName,
   headerOverlay,
   headerSecondary,
   headerTail,
@@ -275,7 +274,6 @@ const FreeModal = ({
           headerIsOverlay && styles.headerOverlay,
           headerHidden && styles.headerHidden,
           tipDark && styles.headerOverlayOnMedia,
-          headerClassName,
         ),
         title: styles.title,
       }}
