@@ -129,9 +129,9 @@ export type FreeModalProps = {
   nav?: FreeModalNav;
   /** header 右侧第一组操作（阅读类：复制、筛选、刷新…） */
   headerActions?: ReactNode;
-  /** 排在全屏按钮之后的操作（如删除），保持「删除在最右」的顺序 */
+  /** 第二组的末尾位（如删除）：排在组间竖线之后、全屏之前 */
   headerTail?: ReactNode;
-  /** 第二组操作：与第一组之间画一条竖线（如编辑流程） */
+  /** 第二组操作：与第一组之间画一条竖线（如编辑流程），`headerTail` 也归这一组 */
   headerSecondary?: ReactNode;
   /** 全屏开关；不传则不显示全屏按钮 */
   fullscreen?: FreeModalFullscreen;

@@ -28,13 +28,14 @@
 - **header 里的按钮**：翻页、全屏、收坞与关闭都走 `FreeIconAction`（`size="sm"`、语气恒为 `normal`、
   tip 与 `aria-label` 同句，键位提示走 `tooltipLabel`），**外壳不自维护图标按钮样式**。
   组件库原生关闭按钮一律关掉（`withCloseButton={false}`），X 由 `CloseAction` 统一画在行尾。
-- **header 的顺序与间距**：翻页与计数 → 标题 → `headerActions` → `headerSecondary` → `headerTail`
-  → **组间竖线** → 全屏 → 收坞按钮 → 竖线 → **X**。X 永远在最后一个位置，所有弹窗一致。
+- **header 的顺序与间距**：翻页与计数 → 标题 → `headerActions` → **组间竖线** → `headerSecondary`
+  → `headerTail` → **组间竖线** → 全屏 → 收坞按钮 → 竖线 → **X**。X 永远在最后一个位置，所有弹窗一致。
   `headerActions` 里的按钮**彼此固定 8px 间距**（`.actions` 的 `gap: 8px`）：这是全站弹窗 header 操作的统一口径，
   业务侧直接铺自己的图标按钮，不要再包一层窄 gap 的 `Group` 去覆盖它。标题与右侧操作组之间恒留 20px
   （`.titleGap`），标题单行不换行、放不下才省略（hover 看全名），宽度再窄也压不到按钮上。
-  两条竖线：一条分「页面定制操作 / 外壳固定操作（全屏 + 收录）」，一条分「操作区 / 关闭」；
-  没有关闭按钮（`closeButton={false}`）或没有对应分组时不画，免得留孤线。
+  三条竖线：一条分「第一组操作 / 第二组（`headerSecondary` 那一组，`headerTail` 也归它）」，
+  一条分「页面定制操作 / 外壳固定操作（全屏 + 收录）」，一条分「操作区 / 关闭」；
+  相邻两边有一边没内容（或没有关闭按钮）时那条不画，免得留孤线。
   **竖线只是分组的暗示**：12px 高——比 15px 的图标还短一截、远低于 22px 的按钮，
   `align-self: center` 与整排按钮同轴居中，两侧各留 4px（叠上 8px 的 gap 即各 12px）。
   **几何全站一份**，颜色只由 `--header-divider-ink` 给（变量里是**最终颜色、浓度已含**）：
@@ -159,8 +160,8 @@
 | `title` | header 标题（`ReactNode`），通常是文件名 / 条目名 |
 | `nav` | `FreeModalNav`：`index`（从 1 起）、`total`、`onPrevious` / `onNext`（到头传 `null` 置灰）、`previousLabel` / `nextLabel`、`shortcutHint`（只进 tooltip）、`disabled`（整组禁用，如编辑中） |
 | `headerActions` | 第一组操作（阅读类：复制、筛选、刷新…） |
-| `headerTail` | 页面定制操作的末尾位（通常是删除），在组间竖线之前 |
-| `headerSecondary` | 第二组页面定制操作（如编辑流程），与 `headerActions` 同组、在全屏之前 |
+| `headerTail` | 页面定制操作的末尾位（通常是删除）；`headerSecondary` 在时它归第二组（排在组间竖线之后、全屏之前） |
+| `headerSecondary` | 第二组页面定制操作（如编辑流程）：与 `headerActions` 之间画一条组间竖线、自成一组，在全屏之前 |
 | `headerOverlay` | `FreeModalHeaderOverlay`；传了就把 header 改成毛玻璃浮层并接管显隐（打开即收起、隐藏时不接收指针事件；收起只影响外观，不卸载按钮）。鼠标一动浮出、静止 1s 收起、指针停在 header 上不收起；`suspended` 暂停唤出并恒为可见，`ignoreSelector` 圈掉不算唤出的区域（如播放器控制栏，指针一进去就当场收起）；只有落在框体（`.content`）里的指针活动才算唤出，遮罩上不动 header |
 | `overlayTone` | 遮罩色调：`light`（默认）给普通弹窗，`dark` 给图片 / 视频这类要靠深底看画面的预览；两档的虚化与饱和同一套，只换底色 |
 | `media` | `{ onTogglePlay, onToggleMute }`；传了 `onTogglePlay` 之后空格切播放 / 暂停、不再关窗，传了 `onToggleMute` 才有 `M` 静音 |

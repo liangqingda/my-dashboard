@@ -211,6 +211,8 @@ const FreeModal = ({
   const tip = (label: string): string => `${label}（${navHint}）`;
 
   const hasCustomActions = Boolean(headerActions || headerTail || headerSecondary);
+  /** 第二组操作自成一组：与第一组都有内容时，两组之间画一条竖线（一边空着就不画，免得留孤线） */
+  const secondarySplit = Boolean(headerActions && headerSecondary);
   const hasFixedActions = Boolean(
     (fullscreen && fullscreenToggleVisible) || canMinimize,
   );
@@ -288,6 +290,9 @@ const FreeModal = ({
           <span className={styles.titleGap} />
           {headerActions ? (
             <div className={styles.actions}>{headerActions}</div>
+          ) : null}
+          {secondarySplit ? (
+            <span aria-hidden="true" className={styles.divider} />
           ) : null}
           {headerSecondary}
           {headerTail}

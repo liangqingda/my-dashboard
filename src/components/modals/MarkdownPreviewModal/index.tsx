@@ -154,6 +154,12 @@ const MarkdownPreviewModal = ({
   /* 编辑态关不掉：关闭按钮不渲染，Esc / 点遮罩只提示，唯一出口是返回箭头。 */
   /** 编辑态（含草稿预览）收掉阅读类操作与全屏入口（铺满外观保留，见 `fullscreen.showToggle`） */
   const documentActionsVisible = !editing.editing;
+  /*
+   * 编辑与删除自成一组（组前一条竖线）：有落盘能力、正文也回来了才给「编辑」入口；
+   * 没有这个入口又不在编辑态时，这组一个按钮都没有，整组不渲染——空壳会让那条竖线变成孤线。
+   */
+  const canEdit = Boolean(onSave) && !loading;
+  const editActionsVisible = editing.editing || canEdit;
 
   /*
    * 程序坞描述：只收定位信息（标题 / 相对路径 / 页面标识），正文不进快照——
@@ -248,23 +254,25 @@ const MarkdownPreviewModal = ({
         }
         headerClassName={styles.glassHeader}
         headerSecondary={
-          <PreviewHeaderActions
-            askDiscard={editing.askDiscard}
-            canEdit={Boolean(onSave) && !loading}
-            editing={editing.editing}
-            onCancelEdit={editing.requestExitEditing}
-            onDiscard={editing.discardAndExitEditing}
-            onKeepEditing={editing.keepEditing}
-            onSaveEdit={editing.save}
-            onStartEdit={startEditing}
-            onStartPreview={editing.startPreview}
-            onStopPreview={editing.stopPreview}
-            previewing={editing.previewing}
-            saveError={editing.saveError}
-            saveNotice={editing.saveNotice}
-            savedAt={editing.savedAt}
-            saving={editing.saving}
-          />
+          editActionsVisible ? (
+            <PreviewHeaderActions
+              askDiscard={editing.askDiscard}
+              canEdit={canEdit}
+              editing={editing.editing}
+              onCancelEdit={editing.requestExitEditing}
+              onDiscard={editing.discardAndExitEditing}
+              onKeepEditing={editing.keepEditing}
+              onSaveEdit={editing.save}
+              onStartEdit={startEditing}
+              onStartPreview={editing.startPreview}
+              onStopPreview={editing.stopPreview}
+              previewing={editing.previewing}
+              saveError={editing.saveError}
+              saveNotice={editing.saveNotice}
+              savedAt={editing.savedAt}
+              saving={editing.saving}
+            />
+          ) : undefined
         }
         headerTail={
           documentActionsVisible && remove && !loading ? (
