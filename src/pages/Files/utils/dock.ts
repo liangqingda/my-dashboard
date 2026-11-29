@@ -7,8 +7,23 @@
  */
 
 import type { DockEntry } from '@/dock/types';
+import { imageDockId, videoDockId } from '@/dock/utils/dock-content';
 
 import { FILES_STORAGE_SCOPE } from '../constants';
+import type { FileCategory } from '../types';
+
+/** 图片 / 视频对应的坞条目 id：瓦片标成回飞落点、页内移除也按它算，拼法只留在这里 */
+export const mediaDockId = (category: FileCategory, path: string): string | null => {
+  if (category === 'image') {
+    return imageDockId(FILES_STORAGE_SCOPE, path);
+  }
+
+  if (category === 'video') {
+    return videoDockId(FILES_STORAGE_SCOPE, path);
+  }
+
+  return null;
+};
 
 /** 本页已在程序坞里的图片 / 视频路径集合 */
 export const collectDockedMediaPaths = (

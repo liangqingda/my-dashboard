@@ -16,6 +16,7 @@ import {
 } from '../../utils/dock-entries';
 import { findDockSurface, slideWindowOut } from '../../utils/dock-motion';
 import { notifyDockFull, notifyDockKindFull } from '../../utils/dock-notice';
+import { findDockReturnTarget } from '../../utils/dock-return';
 import { slideDirectionOf } from '../../utils/dock-slide';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
 import { resetsContentInPlace } from '../../windows/registry';
@@ -292,10 +293,14 @@ export const useDockWindowController = ({
     writeEntries,
   });
 
-  /** 从程序坞移除：停着的那条要一起释放实例（没有图标可点，留着只会一直占着一路解码） */
-  const removeFromDock = (id: string) => {
+  /**
+   * 从程序坞移除：停着的那条要一起释放实例（没有图标可点，留着只会一直占着一路解码）。
+   * 没显式给源元素（header X / 编辑模式点图标 / 其它入口）时，按页面标的落点找回飞目标；
+   * 显式传 `null` 表示调用方明确不要飞（例如内容源头刚被删掉）。
+   */
+  const removeFromDock = (id: string, returnTo?: HTMLElement | null) => {
     releaseParked(id);
-    remove(id);
+    remove(id, returnTo === undefined ? findDockReturnTarget(id) : returnTo);
   };
 
   return {
