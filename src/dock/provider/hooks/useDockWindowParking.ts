@@ -52,6 +52,13 @@ type UseDockWindowParkingResult = {
   parkImmediate: (current: DockWindowSlot | null) => boolean;
   /** 点停着的那颗图标：接回原实例（当前若有别的窗，一并让位）；没停过返回 false */
   takeBack: (id: string) => boolean;
+  /** 停着的那份媒体就绪了：只改槽位上的标记，不动实例 */
+  markReady: (id: string) => void;
+  /**
+   * 坞窗上报「这一条能播了」：开着的写回当前槽位、停着的写回停泊表。
+   * 都只改标记，不重挂窗口体，实例与播放位置都不动。
+   */
+  reportMediaReady: (id: string) => void;
   /** 条目被移出程序坞 / 停着那条要腾位置时释放 */
   release: (id: string) => void;
 };
@@ -141,6 +148,38 @@ export const useDockWindowParking = ({
     commit(insert(parkedRef.current, makeParked(current)));
 
     return true;
+  };
+
+  /** 停着的那份媒体就绪：只翻槽位上的标记，实例与播放位置都不动 */
+  const markReady = (id: string) => {
+    const list = parkedRef.current;
+    const target = list.find((item) => item.slot.entry.id === id);
+
+    if (target === undefined || target.slot.mediaReady === true) {
+      return;
+    }
+
+    commit(
+      list.map((item) =>
+        item.slot.entry.id === id
+          ? { ...item, slot: { ...item.slot, mediaReady: true } }
+          : item,
+      ),
+    );
+  };
+
+  const reportMediaReady = (id: string) => {
+    const { current } = windowRef;
+
+    if (current !== null && current.entry.id === id) {
+      if (current.mediaReady !== true) {
+        openSlot({ ...current, mediaReady: true });
+      }
+
+      return;
+    }
+
+    markReady(id);
   };
 
   const takeBack = (id: string) => {
@@ -240,5 +279,13 @@ export const useDockWindowParking = ({
     return () => clearTimeout(timer);
   }, [commit, parkedSlots]);
 
-  return { parkClosing, parkedSlots, parkImmediate, release, takeBack };
+  return {
+    markReady,
+    parkClosing,
+    parkedSlots,
+    parkImmediate,
+    release,
+    reportMediaReady,
+    takeBack,
+  };
 };

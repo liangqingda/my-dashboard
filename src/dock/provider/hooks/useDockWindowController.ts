@@ -131,6 +131,7 @@ export const useDockWindowController = ({
     parkClosing: parkWindow,
     parkImmediate,
     release: releaseParked,
+    reportMediaReady,
     takeBack,
   } = useDockWindowParking({
     clearReceiving,
@@ -298,6 +299,7 @@ export const useDockWindowController = ({
     minimize,
     receivingIds,
     remove: removeFromDock,
+    reportMediaReady,
     reportWindowEntry,
     requestCloseWindow,
     restore,

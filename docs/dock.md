@@ -165,8 +165,11 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
   （停着的只是藏起来，条目已被移出坞的不渲染），所以「停着 ↔ 开着」只换位置，React 按 key 留住实例。
 - **停着不算「开着」**：`windowSlot` 为空，图标不激活、`hoverEntryId` 为空、`⌘M` 不认它（modalStack 在
   `opened` 转假时已注销）。
-- **图标上的冷热标记**：`DockContextValue.parkedEntryIds` 列出仍在保活的那几条，程序坞图标挂**实心点**、
-  tip 写成「打开「X」（已保留播放缓冲）」；被挤掉或过期后标记自己消失，再点就是重新取数。
+- **图标上的冷热标记分两层**：`parkedEntryIds` 是「实例还留着」，`warmEntryIds` 是「已经能播」。
+  前者挂暗淡实心点、tip 写「（保留中，仍在读取）」；后者换亮实心点、tip 写「（已就绪，点开即播）」。
+  「已经能播」由坞窗的播放器在元数据到位时经 `reportMediaReady` 上报，记在槽位的 `mediaReady` 上
+  （开着 / 停着都写，随实例一起走，条目重新收集后自然是干净的）——
+  点开就亮是不对的，收进去那一刻还没解出元数据就只能是暗点。被挤掉或过期后两种标记一起消失，再点就是重新取数。
 - **再点那颗图标**：`restore` 先认停泊表，命中就把同一份槽接回 `opening`（`resume` = `takeBack`）；
   接回时 `revision` +1 重挂窗口体，窗内翻到的其它视频不跟进来，装回条目快照自己那份。
   当前还开着另一扇时两扇同样左右滑动，空场才从图标长出。
@@ -176,8 +179,10 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
   这一份停泊实例丢掉，仍走原来的整屏滑动切换。
 - **什么时候释放**：条目被移出程序坞、被第 N+1 份挤掉、停满 `PARKED_WINDOW_TTL_MS` 没被点开、组件真卸载。
   X「关闭并从程序坞移除」走 `removeOnExit`，本来就不停泊。
-- **停着的窗要自己停住画面**：`VideoWindow` 把 `opened` 传成假、`keepMounted` 交给 `FreeModal`，
-  视频在 `opened` 翻假时 `pause()`——收进程序坞不能继续出声。
+- **停着的窗要自己停住画面、也要把加载走完**：`VideoWindow` 把 `opened` 传成假、`keepMounted` 交给 `FreeModal`，
+  视频在 `opened` 翻假时 `pause()`——收进程序坞不能继续出声；框体被藏起来时浏览器可能挂起
+  「还没解出元数据」的那一趟加载，所以这一刻若 `readyState < HAVE_METADATA` 且 `networkState` 不是
+  `LOADING`，显式再 `load()` 一次，用户点回来时已经就绪。已经就绪 / 正在加载的一律不动，免得把进度扔掉。
 
 ## 动画
 

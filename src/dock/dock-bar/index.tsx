@@ -40,6 +40,7 @@ const DockBar = () => {
     receivingIds,
     remove,
     restore,
+    warmEntryIds,
   } = useDock();
   const [open, setOpen] = useState(false);
   const [instant, setInstant] = useState(false);
@@ -204,13 +205,19 @@ const DockBar = () => {
                  */
                 const hovered = hoverEntryId === entry.id;
                 const receiving = receivingIds.includes(entry.id);
-                /** 停着但实例还在：再点不重新取数，tip 里说清楚，图标上也挂实心点 */
+                /** 停着但实例还在：再点不重新取数 */
                 const parked = parkedEntryIds.includes(entry.id);
+                /** 停着的那份已经解出元数据、点开即播：才亮实心亮点 */
+                const warm = warmEntryIds.includes(entry.id);
+                let keptHint = '';
+
+                if (parked && !active) {
+                  keptHint = warm ? '（已就绪，点开即播）' : '（保留中，仍在读取）';
+                }
+
                 const label = hovered
                   ? `恢复到「${entry.title}」`
-                  : `${active ? '收起' : '打开'}「${entry.title}」${
-                      parked && !active ? '（已保留播放缓冲）' : ''
-                    }`;
+                  : `${active ? '收起' : '打开'}「${entry.title}」${keptHint}`;
                 /** 强行 hover 态：按满格 hover 倍率摆住并压过邻格，指针放大不覆盖它 */
                 const hoverStyle = hovered
                   ? ({
@@ -259,8 +266,11 @@ const DockBar = () => {
                       {active && !receiving && !editActive ? (
                         <span aria-hidden="true" className={styles.dockDot} />
                       ) : null}
-                      {parked && !active && !editActive ? (
+                      {parked && !warm && !active && !editActive ? (
                         <span aria-hidden="true" className={styles.dockWarm} />
+                      ) : null}
+                      {warm && !active && !editActive ? (
+                        <span aria-hidden="true" className={styles.dockReady} />
                       ) : null}
                     </UnstyledButton>
                   </Tooltip>

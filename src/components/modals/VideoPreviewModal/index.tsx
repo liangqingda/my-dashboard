@@ -6,7 +6,7 @@
  */
 
 import type { CSSProperties } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import PreviewCounter from '@/components/feedback/PreviewCounter';
 import FreeVideo from '@/components/file-preview/FreeVideo';
@@ -20,6 +20,7 @@ import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types
 import { cx } from '@/utils/cx';
 
 import { useDeletePause } from './hooks/useDeletePause';
+import { useParkedMediaLoad } from './hooks/useParkedMediaLoad';
 import { useFrameCapture } from './hooks/useFrameCapture';
 import { useVideoResume } from './hooks/useVideoResume';
 import { useVideoSettings } from './hooks/useVideoSettings';
@@ -43,6 +44,7 @@ const VideoPreviewModal = ({
   keepMounted = false,
   onCapture,
   onClose,
+  onMediaReady,
   onOpenExternal,
   onPickDir,
   onRequestDelete,
@@ -67,15 +69,7 @@ const VideoPreviewModal = ({
   const { active: fullscreen, exit, toggle: toggleBrowserFullscreen } =
     useBrowserFullscreen({ autoEnter: opened && defaultFullscreen });
 
-  /*
-   * 收坞保活的窗只是把框体藏起来，`<video>` 还活着：`opened` 一翻假就当场停住，
-   * 不然收进程序坞的视频会继续出声；停在这一刻的位置由 `timeupdate` 已经记下。
-   */
-  useEffect(() => {
-    if (!opened) {
-      videoRef.current?.pause();
-    }
-  }, [opened]);
+  useParkedMediaLoad({ opened, videoRef });
 
   const {
     setArrowMode,
@@ -334,6 +328,7 @@ const VideoPreviewModal = ({
           onCloseOverlay={closeOverlay}
           onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
           onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
+          onMediaReady={onMediaReady}
           onProgress={reportProgress}
           overlayOpen={overlayOpen}
           poster={activeItem.poster}

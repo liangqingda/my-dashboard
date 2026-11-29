@@ -240,7 +240,7 @@
   transform: translateX(-50%);
 }
 
-/* 保活标记：停着的那份实例还在（再点不重新加载），用实心点与空心的「正在开」区分 */
+/* 保活标记：停着的那份实例还在、但元数据还没解出来（再点还要等一下），先用暗淡实心点 */
 .dockWarm {
   position: absolute;
   bottom: -5px;
@@ -250,6 +250,19 @@
   background: rgb(28 28 34 / 58%);
   border-radius: 50%;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 30%);
+  transform: translateX(-50%);
+}
+
+/* 就绪标记：停着的那份已经能播（点开即播），用亮实心点把「还在读」区分出来 */
+.dockReady {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  background: rgb(255 255 255 / 82%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 22%);
   transform: translateX(-50%);
 }
 

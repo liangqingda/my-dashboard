@@ -67,6 +67,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     parkedSlots,
     receivingIds,
     remove,
+    reportMediaReady,
     reportWindowEntry,
     requestCloseWindow,
     restore,
@@ -119,6 +120,14 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
    */
   const hostSlots = windowSlot === null ? liveParked : [...liveParked, windowSlot];
 
+  /*
+   * 停着且已经能播的那几条：图标挂空心亮环、tip 写「点开即播」。
+   * 只停着还没解出元数据的（刚收进来、后台仍在读）不给标记，免得又变成「收进去就亮」。
+   */
+  const warmEntryIds = liveParked
+    .filter((slot) => slot.mediaReady === true)
+    .map((slot) => slot.entry.id);
+
   const contextValue: DockContextValue = {
     activeEntryId,
     collect,
@@ -133,10 +142,12 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     registerModal,
     remove,
     reportFullscreen,
+    reportMediaReady,
     reportWindowEntry,
     requestCloseWindow,
     restore,
     stepWindow,
+    warmEntryIds,
     windowOwnerId,
   };
 

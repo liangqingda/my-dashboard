@@ -56,6 +56,12 @@ export type FreeVideoProps = {
    * 播放器只报数，不判断「值不值得记」——太靠前 / 太靠后怎么处理由调用方定。
    */
   onProgress?: (seconds: number, duration: number) => void;
+  /**
+   * 就绪回报：元数据到位、可以播了才回调（`loadedmetadata` / `loadeddata` / `canplay` 各一次，
+   * 调用方按幂等处理）。只给「这一片到底能不能直接播」，不夹带进度；
+   * 容器拿它区分「实例还活着」与「实例已经热了」——后者才是「点开即播」。
+   */
+  onMediaReady?: () => void;
   /** 翻篇：给了就画在控制栏里、播放键两侧；不传则控制栏没有这两颗箭头 */
   nav?: FreeVideoNav;
   /**

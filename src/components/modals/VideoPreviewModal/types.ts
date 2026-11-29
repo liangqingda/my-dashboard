@@ -98,4 +98,9 @@ export type VideoPreviewModalProps = {
    * 页面弹窗不传——关掉就该卸载。
    */
   keepMounted?: boolean;
+  /**
+   * 这一片的媒体就绪了（元数据到位、能直接播）：容器拿它决定程序坞图标上那颗冷热标记
+   * 什么时候亮——「实例还留着」不够，得真能播才算热。幂等，重复打开同一片会多次回调。
+   */
+  onMediaReady?: () => void;
 };

@@ -133,6 +133,7 @@
 | `externalApp` | 外部打开用的应用名（来自文件页设置的播放器列表）；只拼 tip，不参与打开动作 |
 | `dockId` / `dockOrigin` | 程序坞条目的稳定 id 与来源；`dock` 恢复窗不继承页面里存着的网页全屏 |
 | `keepMounted` | 关掉时把 `<video>` 留在 DOM、不卸载（只由程序坞「收坞不卸载」的窗传，见 `docs/dock.md`）；`opened` 翻假时组件自己 `pause()`，否则收进程序坞的视频会继续出声 |
+| `onMediaReady` | 元数据到位、这一片能播了才回调（`loadedmetadata` / `loadeddata` / `canplay` 各一次，幂等）；程序坞拿它决定图标上的「点开即播」标记什么时候亮——「实例还留着」不等于「已经能播」 |
 
 弹窗**不知道**文件在哪、桌面在哪：路径、选择框与落盘都由调用方实现；组件只给「当前帧 + 目标目录」。
 `onCapture` 的目录是用户偏好的原样字符串（空串表示默认），由调用方的落盘接口解释成真实路径。
@@ -157,8 +158,10 @@
   重挂比在 effect 里逐项复位更省心。
 - 浏览器解不了的编码（mkv / avi / wmv 等常见）走 `error` 事件，舞台中央给一句人话，
   不静默停在黑屏；暂停时舞台中央**不放大播放键**，点画面或按空格都能继续播。
-- **收起即暂停**：`opened` 转假的那一刻调 `videoRef.current.pause()`。`keepMounted` 的窗只把框体藏起来，
+- **收起即暂停、没加载完的继续加载**：`opened` 转假的那一刻调 `videoRef.current.pause()`。`keepMounted` 的窗只管把框体藏起来，
   不暂停就是在程序坞里继续放声音；播放位置本来就留在元素上，再点图标接着放，不需要 seek。
+  藏起来的元素浏览器可能挂起「还没解出元数据」的那一趟加载，所以停泊时若 `readyState < HAVE_METADATA`
+  且 `networkState !== LOADING`，再显式 `load()` 一次（`hooks/useParkedMediaLoad.ts`）；已就绪 / 正在加载的不动。
 - 本组件内部的键盘监听为**零**：能按的键都在 `FreeModal`（播放、静音、翻篇、方向键、全屏、删除）里判，
   业务层不自己 `addEventListener('keydown')`。
 - 视频流由 Vite 中间件 `GET /api/files/content` 按 Range 提供，截图由 `POST /api/files/capture`

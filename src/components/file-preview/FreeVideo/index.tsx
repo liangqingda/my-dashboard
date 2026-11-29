@@ -66,6 +66,7 @@ const FreeVideo = ({
   onCloseOverlay,
   onDoubleClick,
   onHoverFrameGrabberReady,
+  onMediaReady,
   onProgress,
   overlayOpen = false,
   poster,
@@ -117,6 +118,7 @@ const FreeVideo = ({
     onReady: () => {
       setStatus('ready');
       setBuffering(false);
+      onMediaReady?.();
     },
     onStatus: setStatus,
     onVolume: setVolume,

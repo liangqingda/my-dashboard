@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react';
 
 import { usePreviewDockActions } from '@/components/modals/PreviewDockActions/hooks/usePreviewDockActions';
 import VideoPreviewModal from '@/components/modals/VideoPreviewModal';
+import { useDockOptional } from '@/dock/hooks/useDock';
 
 import DeleteEntryConfirm from '@/pages/Files/DeleteEntryConfirm';
 
@@ -46,6 +47,8 @@ const VideoWindowBody = ({
   const [switchTick, setSwitchTick] = useState(0);
   /* 收进坞里但没卸载：窗只是藏起来，`<video>` 留在原地等下次点开接着放 */
   const parked = useDockWindowParked();
+  const dock = useDockOptional();
+  const reportMediaReady = dock?.reportMediaReady;
   const dockActions = usePreviewDockActions();
   const pageActions = dockActions?.video;
   const externalApp = pageActions?.externalApp ?? entry.snapshot.externalApp;
@@ -73,6 +76,7 @@ const VideoWindowBody = ({
         keepMounted={parked}
         onCapture={pageActions?.onCapture ?? fallback.onCapture}
         onClose={onRequestClose}
+        onMediaReady={() => reportMediaReady?.(entry.id)}
         onOpenExternal={pageActions?.onOpenExternal ?? fallback.onOpenExternal}
         onPickDir={pageActions?.onPickDir ?? fallback.onPickDir}
         onRequestDelete={pageActions?.onRequestDelete ?? fallback.onRequestDelete}
