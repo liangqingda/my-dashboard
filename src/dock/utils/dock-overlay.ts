@@ -13,8 +13,9 @@ export const findDockOverlay = (root: HTMLElement | null): HTMLElement | null =>
   root?.querySelector<HTMLElement>('[class*="mantine-Overlay-root"]') ?? null;
 
 /**
- * 清掉遮罩上残留的淡出动画与内联透明度：保活壳复用同一个遮罩元素，上一趟 `fill: both`
- * 淡出动画若不取消，终态 opacity 0 会压过内联样式，下次开窗背景就回不来。
+ * 清掉遮罩上残留的淡出动画与内联透明度：只在**进入侧**（滑入 / 重新展开前）调。
+ * 保活壳复用同一个遮罩元素，上一趟 `fill: both` 终态 opacity 0 会压过内联样式，
+ * 复用时先剥干净。退出侧播完不要调——剥回不透明后壳藏起前可能先绘一帧遮罩，造成闪动。
  */
 export const clearDockOverlay = (root: HTMLElement | null): void => {
   const overlay = findDockOverlay(root);

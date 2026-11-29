@@ -78,8 +78,11 @@ export const findDockItem = (id: string): HTMLElement | null => {
 
 /**
  * 清掉框体上残留的动画与内联几何：取消还挂着的动画，剥掉 transform / will-change /
- * transform-origin / 透明度与指针事件。保活壳收起后仍留在 DOM 里，播完的 `fill: both`
- * 动画若不取消，终态缩放会一直压在壳上；下次这枚壳被复用 / 重新展开时就会带着旧终态。
+ * transform-origin / 透明度与指针事件。
+ *
+ * 只在**进入侧**（滑入 / 重新展开前）调：保活壳收起后仍留在 DOM 里，上一趟 `fill: both`
+ * 终态缩放压在壳上，复用时先剥干净。退出侧播完不要调——剥回原样后 React 把壳藏成
+ * `display:none` 之前可能先绘一帧完整大小、不透明的画面，就是收坞那一下闪动。
  */
 export const clearSurfaceMotion = (content: HTMLElement): void => {
   content.getAnimations().forEach((animation) => animation.cancel());
@@ -144,7 +147,6 @@ export const shrinkWindowToDock = async (
   );
 
   await animation.finished.catch(() => undefined);
-  clearSurfaceMotion(content);
 };
 
 /** 从程序坞移除当前窗：按弹窗默认的淡出，不做收坞位移 */
@@ -166,7 +168,6 @@ export const dismissWindow = async (content: HTMLElement): Promise<void> => {
   );
 
   await animation.finished.catch(() => undefined);
-  clearSurfaceMotion(content);
 };
 
 /** 换窗时新窗稍微压住旧窗的那一点宽度 */

@@ -185,9 +185,6 @@ const DockWindowHost = ({
         await shrinkWindowToDock(content, contentEntry.id);
       }
 
-      // 遮罩淡出终态同样别留在保活壳上
-      clearDockOverlay(root);
-
       if (!isCancelled()) {
         if (parkAfterClosing) {
           onParkedRef.current();
