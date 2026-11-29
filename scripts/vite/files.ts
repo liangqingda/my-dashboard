@@ -5,7 +5,8 @@
  * - `GET /api/files?dir=<绝对路径>`：列指定目录（含子文件夹直属条目数、应用包摘要、文件大小与修改时间，
  *   以及启动卷 / 外接卷的剩余可用空间 `space`）；
  * - `GET /api/files/content?path=<绝对路径>`：按 HTTP Range 流式读一个视频文件（只在开发模式）；
- * - `GET /api/files/image?path=<绝对路径>`：整份返回一张图片（只在开发模式，给图片预览用）；
+ * - `GET /api/files/image?path=<绝对路径>`：整份返回一张图片（只在开发模式，给图片预览用；
+ *   浏览器解不了的 HEIC / HEIF / TIFF 先转一份 JPEG，系统墙纸描述文件换成它指的那张图）；
  * - `GET /api/files/thumb?path=<绝对路径>`：图片缩略图 / 视频抽帧缩略图（带缓存，给网格用）；
  * - `GET /api/files/app-icon?path=<.app 路径>`：把应用包里的 `.icns` 转成 PNG 返回（带缓存）；
  *   也可用 `?app=<应用名>` 按播放器名取图标（网格在「外部应用」模式下就是这么用的）；
@@ -38,7 +39,7 @@ import { cropImageFile } from './files-crop.js';
 import { fileThumb } from './files-thumbs.js';
 import { launchAppBundle, scanAppResidues, uninstallAppBundle } from './files-apps.js';
 import { openTrackedStream } from './files-handles.js';
-import { openImageFile } from './files-images.js';
+import { browserImageFile } from './files-images.js';
 import {
   openVideoFile,
   openVideoStream,
@@ -60,6 +61,7 @@ import {
   statusForReadError,
 } from './files-store.js';
 import { readDirSpace } from './files-space.js';
+import { wallpaperImageSource } from './files-system-wallpapers.js';
 import { ejectVolume } from './files-volume.js';
 import { setDesktopWallpaper, warmWallpaperHelper } from './files-wallpaper.js';
 
@@ -266,7 +268,9 @@ const serveImageContent = async (
 
   try {
     const url = new URL(req.url ?? '', 'http://localhost');
-    const image = await openImageFile(url.searchParams.get('path') ?? '');
+    /** 系统墙纸的描述文件不是图片：先换成它指的那张（全尺寸图 / 预览图） */
+    const source = await wallpaperImageSource(url.searchParams.get('path') ?? '');
+    const image = await browserImageFile(source);
 
     res.setHeader('Content-Type', image.mime);
     res.setHeader('Cache-Control', 'no-store');

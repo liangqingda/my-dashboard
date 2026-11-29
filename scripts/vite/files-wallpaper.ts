@@ -22,6 +22,7 @@ import { promisify } from 'node:util';
 
 // 显式 `.ts`：单测用 Node 原生类型剥离直接跑这一层，不经过 Vite 的 `.js → .ts` 解析
 import { openImageFile } from './files-images.ts';
+import { resolveWallpaperAsset } from './files-system-wallpapers.ts';
 
 const execFileAsync = promisify(execFile);
 
@@ -288,6 +289,8 @@ export type WallpaperReceipt = {
  * 把一张本机图片设为桌面墙纸：校验图片 → 原生助手写进所有桌面空间的配置 →
  * 重启 `WallpaperAgent` 让改动真正显示出来。
  * 非 macOS、路径不是图片、编译器缺失、写配置失败都抛带 `code` 的错误。
+ * 系统墙纸的描述文件（`.madesktop`）按「有没有全尺寸素材」分流：没下载高清素材的
+ * 只有 214×130 预览图，铺上去只会糊成一片，这里直接说明而不是硬设。
  */
 export const setDesktopWallpaper = async (
   input: string,
@@ -296,7 +299,19 @@ export const setDesktopWallpaper = async (
     throw withCode('只有 macOS 支持更换桌面墙纸', 'EINVAL');
   }
 
-  const image = await openImageFile(input);
+  const asset = await resolveWallpaperAsset(input);
+
+  if (asset?.kind === 'preview-only') {
+    throw withCode(
+      `「${asset.name}」的高清素材还没下载到本机，现在只有一张 214×130 的预览图。` +
+        '先到「系统设置 → 墙纸」里选中它，等系统把素材下载完，再回来设置。',
+      'EINVAL',
+    );
+  }
+
+  const image = await openImageFile(
+    asset?.kind === 'source' ? asset.path : input,
+  );
 
   warmWallpaperHelper();
 

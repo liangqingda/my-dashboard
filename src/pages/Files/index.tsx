@@ -146,6 +146,18 @@ const Files = () => {
     }
   };
 
+  /**
+   * 瓦片 / 表格行的「设为桌面墙纸」：把墙纸条目的素材状态一起带上——
+   * 系统动态墙纸只下载了预览图时，在确认层之前就提示，不拿一张模糊预览去铺桌面。
+   */
+  const requestWallpaper = (file: FileEntry) =>
+    wallpaper.requestWallpaper({
+      name: file.name,
+      path: file.path,
+      wallpaperPending:
+        file.wallpaper !== undefined && !file.wallpaper.hasFullImage,
+    });
+
   /** 安全锁开着、密码也设了：本次停留还没输对，就只给那一扇密码窗 */
   if (locked) {
     return <FilesLockGate onUnlock={unlock} />;
@@ -254,7 +266,7 @@ const Files = () => {
               onRequestDeleteEntry={requestDelete}
               onRequestUninstallApp={appUninstall.requestUninstall}
               onSelectRange={pending.selectRange}
-              onSetWallpaper={wallpaper.requestWallpaper}
+              onSetWallpaper={requestWallpaper}
               onToggleGroup={toggleGroup}
               onTogglePending={pending.toggle}
               pendingActive={pending.active}

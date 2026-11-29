@@ -18,6 +18,7 @@ import type {
 } from '../types';
 
 import { asNumber, asString, isObject } from './normalize-primitives';
+import { normalizeWallpaperInfo } from './normalize-wallpaper';
 
 /** 系统目录选择器返回值：选中给绝对路径，取消给 cancelled */
 export type PickedDir = { path: string } | { cancelled: true };
@@ -104,6 +105,7 @@ const normalizeFile = (raw: unknown): FileEntry | null => {
     typeof raw.category === 'string' && CATEGORY_VALUES.includes(raw.category)
       ? (raw.category as FileCategory)
       : 'other';
+  const wallpaper = normalizeWallpaperInfo(raw.wallpaper);
 
   return {
     category,
@@ -113,6 +115,7 @@ const normalizeFile = (raw: unknown): FileEntry | null => {
     size: asNumber(raw.size),
     updatedAt: asString(raw.updatedAt),
     cloudPlaceholder: raw.cloudPlaceholder === true,
+    ...(wallpaper === null ? {} : { wallpaper }),
   };
 };
 
@@ -182,11 +185,7 @@ const normalizeListing = (raw: unknown): DirListing | null => {
     parent: parent || null,
     path,
     files: Array.isArray(raw.files)
-      ? raw.files.flatMap((item) => {
-          const file = normalizeFile(item);
-
-          return file ? [file] : [];
-        })
+      ? raw.files.flatMap((item) => normalizeFile(item) ?? [])
       : [],
     space: normalizeSpace(raw.space),
   };
