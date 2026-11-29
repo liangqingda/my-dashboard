@@ -12,8 +12,8 @@ export type SettingsPanelProps = {
   onChange: (patch: Partial<AppSettings>) => void;
   /** 打开网站背景选择弹窗 */
   onOpenBackgroundPicker: () => void;
-  /** 清除网站背景，回到主题底色 */
-  onClearWallpaper: () => void;
+  /** 恢复默认背景：撤掉网站背景图，回到主题底色 */
+  onRestoreWallpaper: () => void;
 };
 
 /** 收坞口径的分段控件取值是字符串，面板里收回设置类型 */

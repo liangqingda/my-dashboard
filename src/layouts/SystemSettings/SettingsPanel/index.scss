@@ -1,4 +1,5 @@
-.pickerButton {
+/* 两颗按钮等分一行：有背景时是「选择 / 恢复」，没背景时只剩「选择」自己撑满 */
+.actionButton {
   flex: 1;
 }
 

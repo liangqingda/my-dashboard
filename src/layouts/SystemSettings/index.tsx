@@ -34,6 +34,9 @@ const SystemSettings = () => {
     setPickerOpened(true);
   };
 
+  /** 恢复默认背景：设置里存的是「用哪张图」，撤成 `null` 就回到初始的主题底色 */
+  const restoreWallpaper = () => update({ wallpaper: null });
+
   return (
     <>
       <IconPopoverButton
@@ -46,8 +49,8 @@ const SystemSettings = () => {
       >
         <SettingsPanel
           onChange={update}
-          onClearWallpaper={() => update({ wallpaper: null })}
           onOpenBackgroundPicker={openBackgroundPicker}
+          onRestoreWallpaper={restoreWallpaper}
           settings={settings}
         />
       </IconPopoverButton>

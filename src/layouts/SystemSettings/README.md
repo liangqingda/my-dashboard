@@ -14,7 +14,8 @@
   - 弹窗：收坞按钮（`SegmentedControl`：只加入程序坞 / 关闭弹窗）、Markdown 预览（续读 / 从头读）、
     视频预览（续播 / 从头播）；
   - 网站背景：一颗「选择背景」按钮（打开弹窗）+ 当前文件名（`FreeTruncatedText`，放不下才弹 tip）
-    + 已设背景时的清除按钮（`IconPhotoOff`）。
+    + 已设背景时的「恢复背景」按钮（与「选择背景」等分一行；点了把 `wallpaper` 置回 `null`，
+    回到没设背景的主题底色，即初始默认状态）。
 - `BackgroundPickerModal/`：网站背景选择弹窗。
 
 ## 背景选择弹窗

@@ -2,13 +2,12 @@
  * 系统设置面板：外观（毛玻璃浓度）、弹窗（收坞按钮口径与预览续读 / 续播）、网站背景。
  *
  * 字段外观与分组走 `FreePanelGroup` / `FreePanelField`，这里只排字段与取值范围；
- * 「网站背景」这一项只给入口（打开背景选择弹窗）与清除，选哪张归弹窗。
+ * 「网站背景」这一项只给入口（打开背景选择弹窗）与「恢复背景」，选哪张归弹窗。
  */
 
 import { Button, Group, SegmentedControl, Slider, Stack } from '@mantine/core';
-import { IconPhotoOff, IconWallpaper } from '@tabler/icons-react';
+import { IconRestore, IconWallpaper } from '@tabler/icons-react';
 
-import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
@@ -35,8 +34,8 @@ const ICON_STROKE = 1.9;
 
 const SettingsPanel = ({
   onChange,
-  onClearWallpaper,
   onOpenBackgroundPicker,
+  onRestoreWallpaper,
   settings,
 }: SettingsPanelProps) => {
   const wallpaperName =
@@ -100,7 +99,7 @@ const SettingsPanel = ({
         <FreePanelField label="背景图" wide>
           <Group gap={8} wrap="nowrap">
             <Button
-              className={styles.pickerButton}
+              className={styles.actionButton}
               leftSection={<IconWallpaper size={14} stroke={ICON_STROKE} />}
               onClick={onOpenBackgroundPicker}
               size="xs"
@@ -108,14 +107,17 @@ const SettingsPanel = ({
             >
               选择背景
             </Button>
+            {/* 只在设了背景时出现：没设时「恢复」没有对象，按钮留着只会让人以为点错了 */}
             {settings.wallpaper === null ? null : (
-              <FreeIconAction
-                label="清除网站背景"
-                onClick={onClearWallpaper}
+              <Button
+                className={styles.actionButton}
+                leftSection={<IconRestore size={14} stroke={ICON_STROKE} />}
+                onClick={onRestoreWallpaper}
                 size="xs"
+                variant="default"
               >
-                <IconPhotoOff size={14} stroke={ICON_STROKE} />
-              </FreeIconAction>
+                恢复背景
+              </Button>
             )}
           </Group>
           <FreeTruncatedText
