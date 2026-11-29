@@ -27,9 +27,11 @@ type VideoEntry = Extract<DockEntry, { kind: 'video-preview' }>;
 const VideoWindowBody = ({
   entry,
   onRequestClose,
+  resetSeq,
 }: {
   entry: VideoEntry;
   onRequestClose: () => void;
+  resetSeq: number;
 }) => {
   const {
     activeId: initialId,
@@ -83,6 +85,23 @@ const VideoWindowBody = ({
   /** 这颗图标快照自己那条：就绪标记只认它，翻到列表里别的视频不算「自己那条已就绪」 */
   const ownId = initialId;
 
+  /*
+   * 点回自己那颗图标：宿主不重挂窗口体（重挂就要新挂一支 `<video>`、文件从头再读一遍），
+   * 只把内容装回快照——自己那条还是原来那支解码器，接着看，不出现「正在读取视频…」。
+   * 装回去之后图标要亮回「已就绪」：这条本来就是热的，不必等媒体再上报一次。
+   */
+  const [lastReset, setLastReset] = useState(resetSeq);
+
+  if (resetSeq !== lastReset) {
+    setLastReset(resetSeq);
+    setActiveId(initialId);
+    setSwitchTick((tick) => tick + 1);
+
+    if (ownWarm) {
+      reportMediaReady?.(entry.id);
+    }
+  }
+
   return (
     <>
       <VideoPreviewModal
@@ -134,9 +153,13 @@ const VideoWindowBody = ({
   );
 };
 
-const VideoWindow = ({ entry, onRequestClose }: DockWindowProps) =>
+const VideoWindow = ({ entry, onRequestClose, resetSeq }: DockWindowProps) =>
   entry.kind === 'video-preview' ? (
-    <VideoWindowBody entry={entry} onRequestClose={onRequestClose} />
+    <VideoWindowBody
+      entry={entry}
+      onRequestClose={onRequestClose}
+      resetSeq={resetSeq}
+    />
   ) : null;
 
 export default VideoWindow;

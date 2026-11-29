@@ -29,6 +29,18 @@ const PARK_ON_MINIMIZE_KINDS = new Set<DockWindowKind>(['video-preview']);
 export const keepsInstanceWhenParked = (kind: DockWindowKind): boolean =>
   PARK_ON_MINIMIZE_KINDS.has(kind);
 
+/**
+ * 窗内翻到别的内容后点回自己那颗图标时，可以**不重建窗口体**、由窗自己把内容装回快照的种类。
+ *
+ * 视频靠它保住自己那条的解码器：重建窗口体就是新挂一支 `<video>`，文件得从头再读一遍
+ * （真机上就是那句「正在读取视频…」）。别的种类没有这个代价，重建最省事，不进这张表。
+ */
+const RESET_IN_PLACE_KINDS = new Set<DockWindowKind>(['video-preview']);
+
+/** 这一类窗重装自己的内容时，是否就地复位（不重挂窗口体） */
+export const resetsContentInPlace = (kind: DockWindowKind): boolean =>
+  RESET_IN_PLACE_KINDS.has(kind);
+
 const DOCK_WINDOW_LOADERS: Record<
   DockWindowKind,
   () => Promise<DockWindowModule>

@@ -19,6 +19,7 @@ import { findDockSurface, slideWindowOut } from '../../utils/dock-motion';
 import { notifyDockFull } from '../../utils/dock-notice';
 import { slideDirectionOf } from '../../utils/dock-slide';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
+import { resetsContentInPlace } from '../../windows/registry';
 
 import { useDockWindowDisposal } from './useDockWindowDisposal';
 import { useDockWindowOwner } from './useDockWindowOwner';
@@ -236,8 +237,11 @@ export const useDockWindowController = ({
 
   /**
    * 窗内翻到程序坞外的内容后点回它挂着的图标：把这一条的快照重新装进这扇窗，不收起。
-   * 换一个 `revision` 让宿主重挂窗口体；`entry` 同时换成这一条，窗的根节点与 key 跟着换，
-   * 窗本身（槽位）不重建、也不跑开合动画。
+   * `entry` 换成这一条，窗的根节点跟着换；窗本身（槽位）不重建、也不跑开合动画。
+   *
+   * 装回去有两种：默认换一个 `revision` 让宿主重挂窗口体；视频这类（`resetsContentInPlace`）
+   * 只 +1 `resetSeq`，由窗自己把内容装回快照——重挂就得新挂一支 `<video>`，文件从头再读一遍，
+   * 点回自己那颗图标时不该有这个代价。
    */
   const resetContent = (entry: DockEntry) => {
     const { current } = windowRef;
@@ -250,6 +254,8 @@ export const useDockWindowController = ({
     writeWindowEntry(entry.id);
     writeWindowOwner(entry.id);
 
+    const revision = current.revision ?? 0;
+
     setWindow({
       ...current,
       animate: 'none',
@@ -258,7 +264,8 @@ export const useDockWindowController = ({
       mediaReady: false,
       phase: 'opening',
       removeOnExit: false,
-      revision: (current.revision ?? 0) + 1,
+      resetSeq: (current.resetSeq ?? 0) + 1,
+      revision: resetsContentInPlace(entry.kind) ? revision : revision + 1,
     });
   };
 

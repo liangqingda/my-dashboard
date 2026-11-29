@@ -240,4 +240,9 @@ export type DockWindowProps = {
   entry: DockEntry;
   /** 用户关掉这扇窗（X / Esc 与空格、遮罩同口径，都先收回程序坞） */
   onRequestClose: () => void;
+  /**
+   * 就地复位次数：点回自己那颗图标要「装回自己的内容」时 +1。
+   * 窗口体不重建时由它触发复位；不看这个字段的窗（会重建的那种）传进来也不影响。
+   */
+  resetSeq: number;
 };

@@ -53,6 +53,11 @@ export type DockWindowSlot = {
   mediaReady?: boolean;
   /** 重装次数：点回自己那颗图标时 +1，让窗口体按条目快照重新挂一次（窗本身不动） */
   revision?: number;
+  /**
+   * 就地复位次数：点回自己那颗图标、但这一类窗不重挂窗口体时 +1，
+   * 窗自己按它把内容装回条目快照（视频靠这条保住解码器，不重读文件）。
+   */
+  resetSeq?: number;
   /** 收起结束后是否把条目从程序坞删掉（关闭为 true，最小化为 false） */
   removeOnExit: boolean;
   /** 退出方式：缩回图标，或按弹窗默认淡出 */
@@ -85,6 +90,7 @@ const DockWindowHost = ({
     exit = 'minimize',
     phase,
     removeOnExit,
+    resetSeq = 0,
     revision = 0,
   } = slot;
   const onExitedRef = useRef(onExited);
@@ -213,7 +219,10 @@ const DockWindowHost = ({
     revision,
   ]);
 
-  // `revision` 变一次就重挂一次窗口体：点回自己那颗图标时把内容装回条目快照
+  /*
+   * `revision` 变一次就重挂一次窗口体：点回自己那颗图标时把内容装回条目快照；
+   * 视频这类靠 `resetSeq` 就地复位，`revision` 不动，解码器与已解出的元数据都留在原地
+   */
   return (
     <DockWindowMotionContext.Provider value={animate === 'genie' ? 'self' : 'host'}>
       <DockWindowParkedContext.Provider value={phase === 'parked'}>
@@ -221,6 +230,7 @@ const DockWindowHost = ({
           entry={entry}
           key={`${entry.id}#${revision}`}
           onRequestClose={onRequestClose}
+          resetSeq={resetSeq}
         />
       </DockWindowParkedContext.Provider>
     </DockWindowMotionContext.Provider>
