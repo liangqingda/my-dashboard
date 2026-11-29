@@ -40,9 +40,17 @@
   opacity: 1;
 }
 
-/* 收进新窗口时由 JS 禁用一帧过渡，让虚位先稳稳落在最终位置，飞行克隆才量得准 */
+/*
+ * 收进新窗口期间由 JS 掐掉位移过渡：虚位先稳稳落在最终位置，飞行克隆才量得准。
+ * 只留透明度过渡——第一条进来时整条要从 0 淡到 1（见下面的 data-empty），不能被一起掐掉。
+ */
 .dock[data-instant='true'] {
-  transition: none;
+  transition: opacity 220ms var(--app-ease-standard);
+}
+
+/* 坞里一条都没有：整条藏着（本来也收在屏幕外），首个条目到达时从这里淡出来，不在最终位置硬跳 */
+.dock[data-empty='true'] {
+  opacity: 0;
 }
 
 .dock[data-dock-open='false'] .dockBox {
@@ -281,6 +289,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dock,
+  .dock[data-instant='true'],
   .dockBox,
   .dockItem,
   .dockIcon {

@@ -61,6 +61,9 @@ export const DOCK_DISMISS_DURATION = 140;
 /** 页面弹窗 / 瓦片收进程序坞时，飞行克隆的时长（毫秒） */
 export const DOCK_FLY_DURATION = 520;
 
+/** 从瓦片移除坞条目时，图标飞回源瓦片的时长（毫秒）：比收进短一档，出场不拖沓 */
+export const DOCK_RETURN_DURATION = 340;
+
 /**
  * 收进程序坞后仍保留实例的窗口上限：每份都带着自己的媒体缓冲（几十 MB 级），
  * 两份够「两个视频来回看」，再多就按「最久没点开」淘汰。

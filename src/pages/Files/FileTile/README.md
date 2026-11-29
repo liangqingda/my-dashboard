@@ -23,7 +23,7 @@
 | 选中态 | `dragging` / `pending` / `hideActions` / `tipOff` | 正在拖、已在待拖拽区、待拖拽模式不浮按钮、拖拽中不弹名称 tooltip |
 | 打开 | `onOpen` / `onOpenInEditor` / `onOpenExternal` | 整点开预览（视频 / 图片 / Markdown）；文本类文件整点交给 VSCode 并 hover 提示；小图标走外部播放器 |
 | 条目动作 | `onEdit` / `onRequestDelete` / `onSetWallpaper` | 改名、删除、设墙纸（仅图片传） |
-| 程序坞 | `docked` / `onMinimizeToDock` / `onRemoveFromDock` | 仅图片 / 视频传：已收录时按钮走移除，未收录时走收起；`onMinimizeToDock` 的 `sourceEl` 是整张瓦片，用作飞入动画源 |
+| 程序坞 | `docked` / `onMinimizeToDock` / `onRemoveFromDock` | 仅图片 / 视频传：已收录时按钮走移除，未收录时走收起；两颗的 `sourceEl` 都是整张瓦片，分别用作飞入 / 飞回动画源 |
 | 设置 | `veilOpacity` / `videoApp` / `videoOpenMode` / `videoThumbStyle` | 遮罩透明度；外部模式下视频大图摆播放器图标还是帧 |
 
 ## 坑

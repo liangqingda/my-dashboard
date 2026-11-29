@@ -220,7 +220,7 @@ const DirectoryGrid = ({
       }
       onRemoveFromDock={
         file.category === 'video' || file.category === 'image'
-          ? () => onRemoveFileFromDock(file)
+          ? (sourceEl) => onRemoveFileFromDock(file, sourceEl)
           : undefined
       }
       onRequestDelete={() => onRequestDeleteEntry(file.path)}

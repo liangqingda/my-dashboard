@@ -171,17 +171,20 @@ const Files = () => {
 
   /**
    * 瓦片上的「从程序坞移除」：这条的预览已经在坞里，点它就是删掉对应条目；
-   * 条目 id 与收起时同一套拼法，不另写一份。
+   * 条目 id 与收起时同一套拼法，不另写一份。带上整张瓦片，图标从坞里飞回这里。
    */
-  const removeFileFromDock = (file: FileEntry) => {
+  const removeFileFromDock = (
+    file: FileEntry,
+    sourceEl: HTMLElement | null,
+  ) => {
     if (file.category === 'image') {
-      dock.remove(imageDockId(FILES_STORAGE_SCOPE, file.path));
+      dock.remove(imageDockId(FILES_STORAGE_SCOPE, file.path), sourceEl);
 
       return;
     }
 
     if (file.category === 'video') {
-      dock.remove(videoDockId(FILES_STORAGE_SCOPE, file.path));
+      dock.remove(videoDockId(FILES_STORAGE_SCOPE, file.path), sourceEl);
     }
   };
 

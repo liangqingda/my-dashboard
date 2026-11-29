@@ -38,8 +38,8 @@ export type FileTileProps = {
   docked?: boolean;
   /** 直接把这条媒体收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */
   onMinimizeToDock?: (sourceEl: HTMLElement | null) => void;
-  /** 把这条媒体从程序坞移除；已在坞里时那颗按钮走这条 */
-  onRemoveFromDock?: () => void;
+  /** 把这条媒体从程序坞移除；已在坞里时那颗按钮走这条，`sourceEl` 是整张瓦片 */
+  onRemoveFromDock?: (sourceEl: HTMLElement | null) => void;
   /** hover 玻璃层透明度（0–100），页面设置里的滑块；缺省按 100 处理 */
   veilOpacity?: number;
   /** 设置里选的播放器应用名：视频改用外部应用打开时，图标随它变 */

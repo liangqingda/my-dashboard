@@ -278,7 +278,7 @@ const FileTile = memo(
             }
             onRemoveFromDock={
               docked && isMedia && onRemoveFromDock
-                ? () => onRemoveFromDock()
+                ? (sourceEl) => onRemoveFromDock(sourceEl)
                 : undefined
             }
             onRequestDelete={() => onRequestDelete?.()}

@@ -75,7 +75,6 @@ const DockBar = () => {
     warmEntryIds,
   } = useDock();
   const [open, setOpen] = useStoredState(DOCK_OPEN_STORAGE_KEY, FLAG_CODEC);
-  const [instant, setInstant] = useState(false);
   const [editing, setEditing] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const fullscreenRef = useRef(false);
@@ -99,7 +98,10 @@ const DockBar = () => {
   } as CSSProperties;
 
   /*
-   * 收进新窗口时要先看得见虚位：下一帧自动展开，并用无过渡的一帧把落点摆稳，再让克隆飞过去。
+   * 收进新窗口时要先看得见虚位：下一帧自动展开，收进期间（`data-instant`）只留透明度过渡，
+   * 位移不过渡，虚位先稳稳落在最终位置，再让克隆飞过去。
+   * 坞里一条都没有时整条按 0 透明度藏着（见 `index.scss` 的 `data-empty`）：
+   * 第一个条目到达、收起态展开时从 0 淡到 1，不在最终位置「啪」地出现。
    * 延后一帧是为了不把「渲染中同步改状态」当成一条连锁更新。
    */
   useEffect(() => {
@@ -108,7 +110,6 @@ const DockBar = () => {
     }
 
     const frame = window.requestAnimationFrame(() => {
-      setInstant(true);
       setEditing(false);
       setOpen(true);
     });
@@ -131,16 +132,6 @@ const DockBar = () => {
 
     fullscreenRef.current = inside;
   }, [fullscreenCount, open, setOpen]);
-
-  useEffect(() => {
-    if (!instant) {
-      return undefined;
-    }
-
-    const frame = window.requestAnimationFrame(() => setInstant(false));
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [instant]);
 
   /**
    * 指针距离放大：只沿底部横轴算距离，越近越大；位置固定不躲指针，重叠交给 z-index。
@@ -218,7 +209,8 @@ const DockBar = () => {
         data-dock-hidden={hidden ? 'true' : undefined}
         data-dock-open={showing ? 'true' : 'false'}
         data-editing={editActive ? 'true' : undefined}
-        data-instant={instant ? 'true' : undefined}
+        data-empty={empty ? 'true' : undefined}
+        data-instant={receivingIds.length > 0 ? 'true' : undefined}
         onPointerLeave={() => resetMagnification(boxRef.current)}
         style={dockStyle}
       >
