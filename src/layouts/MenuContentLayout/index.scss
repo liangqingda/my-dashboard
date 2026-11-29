@@ -56,7 +56,7 @@
   letter-spacing: -0.01em;
 }
 
-/* 标题右侧的一组指标（硬盘 / 内存这类补充信息）：标签做成浅色小标签，值用正常墨色，条间竖向分割线 */
+/* 标题右侧的一组指标（硬盘 / 内存这类补充信息）：标签做成细描边小标签，值用正常墨色，条间竖向分割线 */
 .stats {
   display: flex;
   flex: 0 1 auto;
@@ -73,17 +73,15 @@
   min-width: 0;
 }
 
-/* 标签：主色浅底 + 主色文字的小色块，和数值一眼分得开 */
+/* 标签：只描一条弱线、文字用弱色，不填主色底——是标签但不高过数值 */
 .statLabel {
   flex: 0 0 auto;
-  padding: 1px 5px;
+  padding: 0 4px;
+  border: 1px solid var(--app-line);
   border-radius: 3px;
-  background: var(--app-accent-soft-strong);
-  color: var(--app-accent-strong);
+  color: var(--app-ink-faint);
   font-size: 0.7rem;
-  font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.01em;
 }
 
 /* 数值：正常墨色，等宽数字，变动时不左右跳 */
