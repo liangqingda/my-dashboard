@@ -12,7 +12,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Skeleton, Text } from '@mantine/core';
+import { Loader, Text } from '@mantine/core';
 
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
 import { cx } from '@/utils/cx';
@@ -29,49 +29,6 @@ import { useDocumentScrollMemory } from '../hooks/useDocumentScrollMemory';
 import { useKeywordHighlight } from '../hooks/useKeywordHighlight';
 
 import styles from '../index.scss';
-
-/** 骨架行块型：块级表格 / 小节标题 / 列表项 / 普通文字条 */
-type SkeletonRowType = 'block' | 'text' | 'heading' | 'list';
-
-/**
- * 正文骨架：按真实笔记的块结构排——小节标题、信息表格块、小节标题、错落段落与缩进列表项，
- * 撑起与真实正文接近的层级与块高，不在开窗动画途中换布局。
- * 块型只取「这一类笔记都会有」的通用结构，不模拟某篇独有的讲解板块。
- */
-const PROSE_SKELETON: {
-  height: number;
-  width: string;
-  key: string;
-  row: SkeletonRowType;
-}[] = [
-  { height: 16, width: '38%', key: 'heading-1', row: 'heading' },
-  { height: 72, width: '100%', key: 'table-1', row: 'block' },
-  { height: 15, width: '30%', key: 'heading-2', row: 'heading' },
-  { height: 12, width: '92%', key: 'p-1', row: 'text' },
-  { height: 12, width: '74%', key: 'p-2', row: 'text' },
-  { height: 12, width: '88%', key: 'li-1', row: 'list' },
-  { height: 12, width: '60%', key: 'li-2', row: 'list' },
-  { height: 15, width: '34%', key: 'heading-3', row: 'heading' },
-  { height: 12, width: '96%', key: 'p-3', row: 'text' },
-  { height: 12, width: '68%', key: 'p-4', row: 'text' },
-];
-
-/** 骨架行按块型取样式类：块级表格 / 小节标题 / 列表项 / 普通文字条 */
-const skeletonClass = (rowType: SkeletonRowType) => {
-  if (rowType === 'block') {
-    return styles.skeletonBlock;
-  }
-
-  if (rowType === 'heading') {
-    return styles.skeletonHeading;
-  }
-
-  if (rowType === 'list') {
-    return styles.skeletonListItem;
-  }
-
-  return styles.skeletonText;
-};
 
 const PreviewWorkspace = ({
   editing,
@@ -212,28 +169,9 @@ const PreviewWorkspace = ({
         fullscreen={fullscreen}
         headings={outline}
         onSelect={jumpToHeading}
-        skeleton={loading}
         storageKey={storageKey}
       />
       <div className={styles.pane}>
-        {/* 正文还在取：铺与正文同留白的骨架行，不渲染空 Markdown，也不给编辑入口 */}
-        {loading ? (
-          <div aria-busy="true" className={styles.loadingBody}>
-            <div className={styles.proseSkeleton}>
-              {PROSE_SKELETON.map((row) => (
-                <Skeleton
-                  animate={false}
-                  className={skeletonClass(row.row)}
-                  height={row.height}
-                  key={row.key}
-                  radius="sm"
-                  width={row.width}
-                />
-              ))}
-            </div>
-          </div>
-        ) : null}
-
         {/*
          * 编辑插槽在预览草稿时只隐藏、不卸载：草稿、撤销栈和光标位置都留在编辑器里，
          * 点「取消」回到编辑模式时接着改，不用把草稿重新解析一遍。
@@ -273,6 +211,13 @@ const PreviewWorkspace = ({
           </article>
         ) : null}
       </div>
+
+      {/* 正文还在取：盖一层遮罩压住目录列与正文区，中间一枚转圈，不铺骨架行 */}
+      {loading ? (
+        <div aria-busy="true" className={styles.loadingMask} role="status">
+          <Loader size="sm" type="oval" />
+        </div>
+      ) : null}
     </div>
   );
 };

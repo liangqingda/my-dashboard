@@ -3,8 +3,10 @@
 /*
  * 工作区：左侧标题目录 + 右侧阅读 / 编辑区。
  * 两列各自滚动，目录因此固定在自己的那一列里，不随正文滚走。
+ * 相对定位供加载遮罩铺满这一整块（目录列 + 正文区）。
  */
 .workspace {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
@@ -60,52 +62,19 @@
   display: none;
 }
 
-/* 正文还在取时的占位：骨架行铺满正文列，与真实正文同一档留白，框体高度在开窗动画途中不跳 */
-.loadingBody {
+/* 加载遮罩：盖在目录列与正文区之上，居中一枚转圈；正文未到之前挡住底层空内容 */
+.loadingMask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: flex;
-  flex: 1 1 auto;
-  align-items: flex-start;
-  min-height: 0;
-}
-
-/* 正文骨架：对齐 `.prose` 的内边距、行距与块间距，避免骨架替换成正文时整段错位 */
-.proseSkeleton {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 0;
-  padding: 22px 26px 18px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-/*
- * 骨架条底色取 chrome 那档（--app-surface-subtle，与代码块、卡片同一份材料）：
- * 比画布纸沉一档、压得住而不是浮一层；不沿用 Mantine 默认的 gray-3 / dark-4——那档灰偏暖、
- * 与本项目墨绿令牌不是一套色系。目录列骨架同理，在 OutlineNav 的 scss 里叠同一档。
- */
-.skeletonText,
-.skeletonBlock,
-.skeletonHeading,
-.skeletonListItem {
-  background: var(--app-surface-subtle);
-}
-
-/* 块级骨架（信息表格这类整块）：比文字条厚一档，间距跟着正文块之间的 margin 走 */
-.skeletonBlock {
-  margin: 4px 0 2px;
-}
-
-/* 小节标题骨架：比正文条粗一档、起点不缩进，模拟 h2 / h3 的块位 */
-.skeletonHeading {
-  margin-top: 6px;
-}
-
-/* 列表项骨架：按正文 ul 的 1.3em 左缩进挪一档，宽度扣掉缩进，模拟带项目符号的条目 */
-.skeletonListItem {
-  margin-left: 1.3em;
-  width: calc(100% - 1.3em);
+  align-items: center;
+  justify-content: center;
+  background: var(--app-glass-overlay-soft);
+  -webkit-backdrop-filter: blur(var(--app-glass-blur-soft))
+    saturate(var(--app-glass-saturate));
+  backdrop-filter: blur(var(--app-glass-blur-soft))
+    saturate(var(--app-glass-saturate));
 }
 
 /* 筛选后一条都不剩：正文区居中给一句说明，不留一块空白 */

@@ -10,7 +10,6 @@
 
 import { useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Skeleton } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 
 import PanelResizeHandle from '@/components/panels/PanelResizeHandle';
@@ -70,16 +69,6 @@ const allExpandedKeys = (nodes: MarkdownOutlineNode[]): ReadonlySet<string> => {
   return keys;
 };
 
-/** 骨架目录条目：宽度错落几档，按顶层 / 子级两档缩进模拟真实目录层级，避免一排等长条 */
-const SKELETON_ROWS: { width: number; id: string; nested: boolean }[] = [
-  { width: 88, id: 'row-a', nested: false },
-  { width: 64, id: 'row-b', nested: true },
-  { width: 76, id: 'row-c', nested: false },
-  { width: 52, id: 'row-d', nested: true },
-  { width: 70, id: 'row-e', nested: false },
-  { width: 58, id: 'row-f', nested: true },
-];
-
 /**
  * 用户对展开态做过的手动改动：`base` 记录这份表属于哪一棵树（也就是哪一篇文档），
  * `fullscreen` 记录它属于哪一种默认展开策略（常规两级 / 全屏全展开）。
@@ -103,7 +92,6 @@ const OutlineNav = ({
   forceVisible = false,
   fullscreen,
   onSelect,
-  skeleton = false,
   storageKey,
 }: OutlineNavProps) => {
   const tree = useMemo(() => buildMarkdownOutlineTree(headings), [headings]);
@@ -163,38 +151,6 @@ const OutlineNav = ({
 
     return next;
   }, [activePath, defaultExpanded, expansion, fullscreen, tree]);
-
-  if (skeleton) {
-    return (
-      <div
-        aria-disabled={disabled}
-        aria-hidden="true"
-        className={cx(
-          styles.nav,
-          fullscreen && styles.navFullscreen,
-          disabled && styles.disabled,
-        )}
-        ref={navRef}
-      >
-        <div className={styles.inner}>
-          <span className={styles.label}>目录</span>
-          <ul className={styles.list}>
-            {SKELETON_ROWS.map((row) => (
-              <li key={row.id}>
-                <Skeleton
-                  animate={false}
-                  className={row.nested ? styles.skeletonNested : styles.skeletonRow}
-                  height={12}
-                  radius="sm"
-                  width={`${row.width}%`}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    );
-  }
 
   if (headings.length <= 1 && !forceVisible) {
     return null;

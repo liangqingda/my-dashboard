@@ -462,8 +462,6 @@ export type OutlineNavProps = {
   onSelect: (index: number) => void;
   /** 这层预览的偏好命名空间：目录宽度与收起状态各层各记一份 */
   storageKey: string;
-  /** 正文还在取：目录列铺骨架行，不渲染空树，避免开窗动画途中再长出一列 */
-  skeleton?: boolean;
 };
 
 /** 标题导航某一层的入参：渲染这一层的节点，展开时递归渲染下一层 */

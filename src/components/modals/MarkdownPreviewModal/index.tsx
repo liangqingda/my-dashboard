@@ -94,8 +94,6 @@ const MarkdownPreviewModal = ({
     onSave,
   });
 
-  /** 正文就位上报：程序坞冷唤起的后备 / 页面窗，等骨架换成正文再报 true，宿主才启动开窗动画 */
-
   /** 关闭请求：编辑态（含草稿预览）不关，只提示先退出编辑，其余照常关 */
   const requestClose = useCloseRequest({
     blocking: editing.editing,
