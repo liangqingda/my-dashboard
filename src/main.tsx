@@ -71,10 +71,13 @@ createRoot(document.getElementById('root')!).render(
       {/* 全站日历统一口径：中文、周一为每周第一天 */}
       <DatesProvider settings={{ firstDayOfWeek: 1, locale: 'zh-cn' }}>
         {/* 层级压在全屏拖拽弹窗（700）、搬家全屏遮罩（645）与飞行块（720）之上，
-            也压过程序坞恢复窗口（1000）与程序坞条（1010）：程序坞窗口里截图的提示要看得见 */}
+            也压过程序坞恢复窗口（1000）与程序坞条（1010）：程序坞窗口里截图的提示要看得见。
+            右上角要躲开 44px 顶栏（否则压住顶栏右侧的主题切换），下移量写在 global.scss 的
+            `.app-notifications`，只对 top-right 生效 */}
         <Notifications
+          className="app-notifications"
           limit={5}
-          position="bottom-right"
+          position="top-right"
           zIndex={NOTIFICATION_Z_INDEX}
         />
         <ServicesProvider>

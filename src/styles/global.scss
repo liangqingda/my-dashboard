@@ -329,6 +329,15 @@ a {
   outline-offset: 3px;
 }
 
+/*
+ * 通知容器（`src/main.tsx` 的 `<Notifications className="app-notifications">`）：
+ * 右上角要让开顶栏高度，否则默认 16px 贴边会压住顶栏右侧的主题切换按钮。
+ * 只改 top-right 这一档，其余位置保持组件库默认边距；全屏时 --app-header-height 归 0，自然贴回 16px。
+ */
+.app-notifications:where([data-position='top-right']) {
+  top: calc(var(--app-header-height) + var(--mantine-spacing-md));
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
