@@ -1,6 +1,7 @@
 /**
- * 系统顶栏：品牌、移动端侧栏开关与主题切换。
- * 程序坞的显隐由它自己的右下角按钮控制，这里不放切换或设置入口。
+ * 系统顶栏：品牌、移动端侧栏开关、系统设置入口与主题切换（主题贴最右，手最短）。
+ * 程序坞的显隐由它自己的右下角按钮控制；全站外观（毛玻璃浓度、网站背景、弹窗收坞口径、
+ * 预览续读 / 续播）收在系统设置弹层里，入口只有这一个。
  */
 
 import {
@@ -17,6 +18,8 @@ import {
   IconMoon,
   IconSun,
 } from '@tabler/icons-react';
+
+import SystemSettings from '@/layouts/SystemSettings';
 
 import type { HeaderProps } from './types';
 
@@ -49,6 +52,7 @@ const Header = ({ menuOpened, onToggleMenu }: HeaderProps) => {
       </Group>
 
       <Group gap={4} ml="auto" wrap="nowrap">
+        <SystemSettings />
         <Tooltip label={isDark ? '切换到亮色主题' : '切换到暗色主题'} withArrow>
           <ActionIcon
             aria-label={isDark ? '切换到亮色主题' : '切换到暗色主题'}

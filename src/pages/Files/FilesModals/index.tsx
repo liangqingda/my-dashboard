@@ -2,6 +2,7 @@ import DeleteEntryConfirm from '../DeleteEntryConfirm';
 import DragMoveModal from '../DragMoveModal';
 import EjectVolumeConfirm from '../EjectVolumeConfirm';
 import RenameEntryModal from '../RenameEntryModal';
+import SiteBackgroundConfirm from '../SiteBackgroundConfirm';
 import UninstallAppConfirm from '../UninstallAppConfirm';
 import VolumeBusyConfirm from '../VolumeBusyConfirm';
 import WallpaperConfirm from '../WallpaperConfirm';
@@ -9,8 +10,9 @@ import WallpaperConfirm from '../WallpaperConfirm';
 import type { FilesModalsProps } from './types';
 
 /**
- * 文件页的业务弹窗层：删除 / 推出外接盘（含被占用时的第二次确认）/ 卸载应用 / 改名 / 设为桌面墙纸。
- * 只负责把页面层 hook 的状态接到对应弹窗上，顺序与互斥由页面（预览层会锁删除与墙纸确认）保证；
+ * 文件页的业务弹窗层：删除 / 推出外接盘（含被占用时的第二次确认）/ 卸载应用 / 改名 /
+ * 设为桌面墙纸 / 设为网站背景。
+ * 只负责把页面层 hook 的状态接到对应弹窗上，顺序与互斥由页面（预览层会锁这几扇确认窗）保证；
  * 拖拽移动弹窗跟着拖拽开合，不是用户点出来的。
  */
 const FilesModals = ({
@@ -22,6 +24,7 @@ const FilesModals = ({
   onPickDir,
   onPreviewImage,
   onPreviewVideo,
+  siteBackground,
   volumeEject,
   wallpaper,
 }: FilesModalsProps) => (
@@ -86,6 +89,12 @@ const FilesModals = ({
       onCancel={wallpaper.cancel}
       onConfirm={() => void wallpaper.confirm()}
       request={wallpaper.request}
+    />
+
+    <SiteBackgroundConfirm
+      onCancel={siteBackground.cancel}
+      onConfirm={siteBackground.confirm}
+      request={siteBackground.request}
     />
   </>
 );

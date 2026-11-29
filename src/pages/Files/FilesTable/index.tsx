@@ -71,6 +71,7 @@ const FilesTable = memo(
     onRequestDeleteEntry,
     onRequestUninstallApp,
     onSelectRange,
+    onSetSiteBackground,
     onSetWallpaper,
     selectOrder,
     onToggleGroup,
@@ -251,6 +252,11 @@ const FilesTable = memo(
               kind={row.kind}
               onEdit={onEdit}
               onRequestDelete={onRequestDelete}
+              onSetSiteBackground={
+                row.kind === 'file' && row.file.category === 'image'
+                  ? () => onSetSiteBackground(row.file)
+                  : undefined
+              }
               onSetWallpaper={
                 row.kind === 'file' && row.file.category === 'image'
                   ? () => onSetWallpaper(row.file)

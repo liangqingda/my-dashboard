@@ -14,7 +14,8 @@
 | 想写一段「好像别处也有」的工具函数（错误文案、时间、class、复制） | `docs/shared-utils.md` |
 | 想新装一个依赖，或想自己写一段「社区 / `@mantine/hooks` 好像也有」的函数、hook | `docs/dependencies.md` |
 | 新写任何 UI（含动画、过渡、入场退场、`transitionProps`）：直接用组件库还是封 `FreeXxx`、公共组件放哪个分类目录、业务表格 / 弹窗怎么落 | `docs/ui-components.md` / `docs/motion.md` |
-| 给弹窗接「收起到程序坞」、改程序坞停靠 / 动画 / 层级 / 全局设置面板、新增可收起窗口类别 | `docs/dock.md` |
+| 给弹窗接「收起到程序坞」、改程序坞停靠 / 动画 / 层级、新增可收起窗口类别 | `docs/dock.md` |
+| 改全站设置（毛玻璃浓度、网站背景、收坞按钮口径、预览续读 / 续播）、动顶栏设置入口 | `src/settings/README.md` / `src/layouts/SystemSettings/README.md` |
 | 想抽公共 / 判一段 UI 与逻辑各自该不该提、提到哪一层（整块、只提 UI 壳、只提逻辑） | `docs/reuse-boundaries.md` |
 | 新建或改造任何 Markdown / 文档预览，动弹窗排版 / 标题导航 / 全屏 / header 操作 | `src/components/modals/MarkdownPreviewModal/README.md` |
 | 新建或改造某类文档的编辑器、改块解析与回写、跑 `pnpm check:md` | `docs/markdown-editing.md` |
@@ -38,8 +39,7 @@
    仅「有服务在启动 / 部署 / 操作中」时短暂按 1 秒刷新。新页面不要自己加 `setInterval`。
 5. **每次改完代码自检两轮**：按 `best-react-code`《两轮自检》执行，本项目第二轮额外检查见
    `docs/self-check.md`；发现问题直接改，回复里写明第二轮结果。
-6. **前端 / 视觉改动默认不做浏览器实测**：不启 dev server、不截图，以 `typecheck` / `lint` 为准，
-   除非用户明确要求浏览器验证。
+6. **前端 / 视觉改动默认不做浏览器实测**：不启 dev server、不截图，以 `typecheck` / `lint` 为准，除非用户明确要求浏览器验证。
 7. **UI 一律先用组件库**（Mantine）：按钮、图标按钮、表格、弹窗、输入框、tooltip、加载、
    提示、折叠、布局都不手写原生标签，先查 `docs/ui-components.md` 的「场景 → 用哪个」；
    某类对象全站只允许一种形态就封 `FreeXxx`（`Free` = 全站唯一入口，不是「包了组件库」；

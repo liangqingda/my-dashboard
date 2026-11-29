@@ -17,6 +17,8 @@ export type EntryTileActionsProps = {
   onRequestDelete: () => void;
   /** 请求把这张图片设为桌面墙纸（先弹二次确认）；只有图片条目会传，不传就不画 */
   onSetWallpaper?: () => void;
+  /** 请求把这张图片设为网站背景（先弹二次确认）；只有图片条目会传，不传就不画 */
+  onSetSiteBackground?: () => void;
   /** 直接把这条媒体收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */
   onMinimizeToDock?: (sourceEl: HTMLElement | null) => void;
   /** 把这条媒体从程序坞移除；已收录时这颗按钮走这条，不传就不换 */

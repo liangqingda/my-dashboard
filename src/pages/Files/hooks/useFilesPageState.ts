@@ -30,6 +30,7 @@ import { useFavorites } from './useFavorites';
 import { useImagePreview } from './useImagePreview';
 import { useMarkdownPreview } from './useMarkdownPreview';
 import { useOpenInVSCode } from './useOpenInVSCode';
+import { useSiteBackground } from './useSiteBackground';
 import { useTypeFilter } from './useTypeFilter';
 import { useVideoPreview } from './useVideoPreview';
 import { useVolumeEject } from './useVolumeEject';
@@ -100,6 +101,8 @@ export const useFilesPageState = () => {
   const openInVSCode = useOpenInVSCode();
   /** 设为桌面墙纸：列表瓦片的 hover 按钮与预览 header 共用这一套确认流程 */
   const wallpaper = useWallpaper();
+  /** 设为网站背景：同一条目上另一颗按钮，确认后只写本站设置、不碰系统桌面 */
+  const siteBackground = useSiteBackground();
   /** 删除条目：整份结果也给浮层层复用（弹窗的字段从它挑） */
   const entryDelete = useEntryDelete({
     // 确认层只认路径；文件夹 / 文件从当前目录清单里解析
@@ -298,6 +301,7 @@ export const useFilesPageState = () => {
     requestDelete,
     resetDelete,
     selectedCategories,
+    siteBackground,
     settings,
     setKeyword,
     setOpenPanel,

@@ -7,6 +7,8 @@
 
 import { useEffect, useRef } from 'react';
 
+import { useSettings } from '@/settings/hooks/useSettings';
+
 import { readScrollProgress, writeScrollProgress } from '../utils/scroll-progress';
 
 type UseDocumentScrollMemoryParams = {
@@ -34,6 +36,9 @@ export const useDocumentScrollMemory = ({
   memoryKey,
   opened,
 }: UseDocumentScrollMemoryParams): void => {
+  /** 全站设置里的「续读」：关掉只影响还原，位置照常记着（下次开回续读仍接得上） */
+  const { resumeReading } = useSettings().settings;
+
   /**
    * 最近一次由这里写下的位置：它自己触发的 `scroll` 不能反写回内存——
    * 内容还没排完时 `scrollTop` 会被高度夹住，反写就会把真正的续读点覆盖成一个更小的值。
@@ -42,7 +47,7 @@ export const useDocumentScrollMemory = ({
   const restoredTopRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!opened || !enabled || container === null) {
+    if (!opened || !enabled || !resumeReading || container === null) {
       return;
     }
 
@@ -70,7 +75,7 @@ export const useDocumentScrollMemory = ({
       cancelAnimationFrame(frame);
       restoredTopRef.current = null;
     };
-  }, [container, enabled, memoryKey, opened]);
+  }, [container, enabled, memoryKey, opened, resumeReading]);
 
   useEffect(() => {
     if (!opened || !enabled || container === null) {

@@ -1,6 +1,6 @@
 /**
- * 瓦片右上角浮出的操作按钮组：文件夹 / 文件是重命名 + 删除（图片另加一颗「设为桌面墙纸」），
- * 应用只有卸载一项。图片 / 视频的程序坞按钮只有一颗，按条目状态换去向：
+ * 瓦片右上角浮出的操作按钮组：文件夹 / 文件是重命名 + 删除（图片另加「设为桌面墙纸」
+ * 与「设为网站背景」两颗），应用只有卸载一项。图片 / 视频的程序坞按钮只有一颗，按条目状态换去向：
  * 未收录是「收起到程序坞」，已收录换成「从程序坞移除」——对着同一条内容，「收起」已经没有事可做。
  * 用图标按钮（`sm` 档 + 16px 图标，与标题栏同档，压在缩略图上不必抢占视野），整组坐在一层玻璃底片上：
  * 缩略图有亮有暗，图标直接压上去会飘，垫一层随主题变的半透明底片才稳。
@@ -12,6 +12,7 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 import {
+  IconBackground,
   IconPencil,
   IconTrash,
   IconWallpaper,
@@ -39,6 +40,7 @@ const EntryTileActions = memo(
     onMinimizeToDock,
     onRemoveFromDock,
     onRequestDelete,
+    onSetSiteBackground,
     onSetWallpaper,
     className,
   }: EntryTileActionsProps) => {
@@ -92,6 +94,19 @@ const EntryTileActions = memo(
             tooltip="none"
           >
             <IconWallpaper size={ACTION_ICON_SIZE} />
+          </FreeIconAction>
+        ) : null}
+        {onSetSiteBackground ? (
+          <FreeIconAction
+            label="设为网站背景"
+            onClick={(event) => {
+              event.stopPropagation();
+              onSetSiteBackground();
+            }}
+            size="sm"
+            tooltip="none"
+          >
+            <IconBackground size={ACTION_ICON_SIZE} />
           </FreeIconAction>
         ) : null}
         {onEdit ? (

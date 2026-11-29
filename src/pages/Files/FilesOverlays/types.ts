@@ -11,6 +11,7 @@ import type { useEntryDelete } from '../hooks/useEntryDelete';
 import type { useFavorites } from '../hooks/useFavorites';
 import type { useImagePreview } from '../hooks/useImagePreview';
 import type { useMarkdownPreview } from '../hooks/useMarkdownPreview';
+import type { useSiteBackground } from '../hooks/useSiteBackground';
 import type { useVideoPreview } from '../hooks/useVideoPreview';
 import type { useVolumeEject } from '../hooks/useVolumeEject';
 import type { useWallpaper } from '../hooks/useWallpaper';
@@ -32,6 +33,8 @@ export type FilesOverlaysProps = {
     volumeEject: ReturnType<typeof useVolumeEject>;
     /** 设为桌面墙纸：待确认图片与请求状态 */
     wallpaper: ReturnType<typeof useWallpaper>;
+    /** 设为网站背景：待确认图片与确认动作 */
+    siteBackground: ReturnType<typeof useSiteBackground>;
   };
   /** 预览层：两套预览 hook、删除请求（预览里也能删）与各预览默认是否全屏 */
   preview: {

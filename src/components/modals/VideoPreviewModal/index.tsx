@@ -20,12 +20,14 @@ import {
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import FreeModal, { MODAL_HEADER_SELECTOR } from '@/components/modals/FreeModal';
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
+import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
 import { useAnchorPlayer } from './hooks/useAnchorPlayer';
 import { useCaptureDock } from './hooks/useCaptureDock';
 import { useDeletePause } from './hooks/useDeletePause';
 import { useParkedMediaLoad } from './hooks/useParkedMediaLoad';
+import { useRestartOnOpen } from './hooks/useRestartOnOpen';
 import { useFrameCapture } from './hooks/useFrameCapture';
 import { useVideoResume } from './hooks/useVideoResume';
 import { useVideoSettings } from './hooks/useVideoSettings';
@@ -76,6 +78,8 @@ const VideoPreviewModal = ({
   const [anchorAspect, setAnchorAspect] = useState<number | null>(null);
   /** 当前可见那一支的元素：可见的那支才挂上来，键盘、截图、静音、停泊暂停都读它 */
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  /** 全站设置里的「续播」：关掉时程序坞窗接回来也要回片头（见 `useRestartOnOpen`） */
+  const { resumePlayback } = useSettings().settings;
   /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕 */
   const { active: fullscreen, exit, toggle: toggleBrowserFullscreen } =
     useBrowserFullscreen({ autoEnter: opened && defaultFullscreen });
@@ -125,6 +129,7 @@ const VideoPreviewModal = ({
     setPlayingReport({ key: playingKey, playing: value });
 
   useParkedMediaLoad({ opened, videoRef });
+  useRestartOnOpen({ opened, resumePlayback, videoRef });
   /**
    * 续播点只在会话内存里：同一条关窗 / 收进程序坞后再打开，从上次离开的位置继续；
    * 刷新页面即丢（不写 localStorage、不进程序坞快照），换过同名文件或落在片头片尾时播放器会放弃。
@@ -400,6 +405,8 @@ const VideoPreviewModal = ({
       onSeek={seekEnabled ? seekBy : undefined}
       opened={opened}
       overlayTone="dark"
+      /* 空格去向由本窗设置决定：翻到坞外也不改口径，不因图标 hover 态切去装回 */
+      restoreOwnerOnSpace={false}
       shortcutsEnabled={!interactionBlocked && !settingsOpen}
       /* 「关闭弹窗」与行尾 X 同一口径：已收录的窗连坞里那条一起移除，不是收回 */
       spaceAction={settings.spaceMode === 'quit' ? 'close' : 'dismiss'}

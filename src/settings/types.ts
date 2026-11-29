@@ -1,0 +1,31 @@
+/**
+ * 应用级设置的类型契约。
+ *
+ * 这组偏好跨页面生效（顶栏入口一处入口改、全站都跟着变），所以不按页面拆存储，
+ * 整份存在 `app:settings` 一个对象里；各消费方只读自己那几项，不自行另存一份。
+ */
+
+/** 收坞按钮点一下的口径：只把窗口收进程序坞（弹窗留着） / 收进并关闭弹窗 */
+export type DockButtonMode = 'collect' | 'minimize';
+
+/** 全站偏好：一次改动影响所有页面与弹窗的那几项 */
+export type AppSettings = {
+  /** 全局毛玻璃浓度（0–100）：100 为配方原样，调低只把玻璃层调淡 */
+  glassStrength: number;
+  /** header 收坞按钮点一下：`collect` 只加入程序坞、`minimize` 收进并关闭弹窗 */
+  dockButton: DockButtonMode;
+  /** 重新打开 Markdown 预览时回到上次读到的位置 */
+  resumeReading: boolean;
+  /** 重新打开视频预览时从上次的播放位置继续 */
+  resumePlayback: boolean;
+  /** 全站背景图的绝对路径；`null` 表示不设，跟主题底色 */
+  wallpaper: string | null;
+};
+
+/** 设置上下文暴露给消费方的东西 */
+export type SettingsContextValue = {
+  /** 当前设置 */
+  settings: AppSettings;
+  /** 改一组字段（只覆盖传进来的那几项，其余保持） */
+  update: (patch: Partial<AppSettings>) => void;
+};

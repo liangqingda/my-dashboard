@@ -5,7 +5,7 @@
  * 只有这种窗关闭才回坞，普通未收录弹窗照常关闭。
  */
 
-import { useEffect, useId } from 'react';
+import { useCallback, useEffect, useId, useRef } from 'react';
 
 import { useDockOptional } from '@/dock/hooks/useDock';
 import type { DockDescriptor } from '@/dock/types';
@@ -51,6 +51,46 @@ export const useModalDockState = ({
     dockContext !== null &&
     dockContext.windowOwnerId !== null;
 
+  /*
+   * 窗开着、内容却翻到程序坞外：这一窗此刻不代表任何一颗图标，
+   * 图标上叠的是「恢复到它自己那条」的 hover 态（见 `DockProvider` 的 `hoverEntryId`）。
+   * 空格这时与点窗外那颗图标同口径——装回自己的内容，而不是把窗收起来 / 关掉。
+   */
+  const offDock =
+    dock?.origin === 'dock' &&
+    dockContext !== null &&
+    !dockContext.entries.some((entry) => entry.id === dock.id);
+
+  const dockRef = useRef(dock);
+  const dockContextRef = useRef(dockContext);
+
+  // 事件里读最新值、又不在渲染阶段写 ref：提交后再同步
+  useEffect(() => {
+    dockRef.current = dock;
+  }, [dock]);
+
+  useEffect(() => {
+    dockContextRef.current = dockContext;
+  }, [dockContext]);
+
+  /** 装回这一窗自己的内容：与点窗外那颗图标同一口径，不收起、不重挂窗实例 */
+  const restoreOwnerEntry = useCallback(() => {
+    const context = dockContextRef.current;
+    const descriptor = dockRef.current;
+
+    if (
+      context === null ||
+      descriptor === undefined ||
+      descriptor.origin !== 'dock'
+    ) {
+      return;
+    }
+
+    context.restore(
+      context.windowOwnerId ?? descriptor.surfaceId ?? descriptor.id,
+    );
+  }, []);
+
   const reportFullscreen = dockContext?.reportFullscreen;
   const reportWindowEntry = dockContext?.reportWindowEntry;
 
@@ -74,5 +114,5 @@ export const useModalDockState = ({
     return () => reportFullscreen(modalFullscreenId, false);
   }, [fullscreenActive, modalFullscreenId, opened, reportFullscreen]);
 
-  return { backgroundDockWindow, docked };
+  return { backgroundDockWindow, docked, offDock, restoreOwnerEntry };
 };

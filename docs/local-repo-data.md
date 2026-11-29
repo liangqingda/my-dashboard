@@ -251,6 +251,9 @@
   最后用原生助手把 `Index.plist` 里所有桌面空间 / 屏幕的 `Desktop` 选项换成这张图，重启 `WallpaperAgent`——
   macOS 26 起它只在启动时读一次配置，不重启就只写文件、桌面不动（旧实现漏了这一步，表现为「提示成功但没变」）。
   写入前自动备份为 `Index.plist.dashboard.bak`；助手需要 Xcode 命令行工具，缺失时提示安装。
+- **设为网站背景**：同一批图片条目另有一颗按钮（`IconBackground`，网格 hover / 表格行常态），
+  二次确认后只写 `app:settings.wallpaper`（`SiteBackgroundConfirm` → `useSiteBackground`），
+  **不经中间件、不碰系统桌面**；布局层按这个路径取图铺整站背景。与桌面墙纸是两个动作，提示文案也分开。
 - **外部打开**：`POST /api/files/open`（body `{ path, app? }`）用系统 `open` 调起播放器：
   给了 `app` 先试它，其次 `open -a IINA`，再回落 `open <path>`（系统默认播放器），
   返回 `{ app }` 为实际用上的应用名（`default` 表示系统默认播放器）；

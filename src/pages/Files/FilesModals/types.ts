@@ -1,5 +1,5 @@
 /**
- * 文件页业务弹窗的入参：删除条目、推出外接盘、卸载应用、改名、设为桌面墙纸。
+ * 文件页业务弹窗的入参：删除条目、推出外接盘、卸载应用、改名、设为桌面墙纸 / 网站背景。
  * 状态与动作都由页面层的 hook 持有，这里只把弹窗按顺序摆好。
  */
 
@@ -7,6 +7,7 @@ import type { DragMoveModalProps } from '../DragMoveModal/types';
 import type { useAppUninstall } from '../hooks/useAppUninstall';
 import type { useEntryActions } from '../hooks/useEntryActions';
 import type { useEntryDelete } from '../hooks/useEntryDelete';
+import type { useSiteBackground } from '../hooks/useSiteBackground';
 import type { useVolumeEject } from '../hooks/useVolumeEject';
 import type { useWallpaper } from '../hooks/useWallpaper';
 import type { FileEntry } from '../types';
@@ -28,6 +29,11 @@ export type FilesModalsProps = {
   wallpaper: Pick<
     ReturnType<typeof useWallpaper>,
     'cancel' | 'confirm' | 'loading' | 'request'
+  >;
+  /** 设为网站背景：待确认图片（页面只传弹窗要用的三个字段） */
+  siteBackground: Pick<
+    ReturnType<typeof useSiteBackground>,
+    'cancel' | 'confirm' | 'request'
   >;
   /** 在当前目录新建文件夹（拖拽移动弹窗 header 那颗按钮） */
   onCreateFolder: (dir: string) => void;

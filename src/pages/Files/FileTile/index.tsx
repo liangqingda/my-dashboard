@@ -59,6 +59,7 @@ const FileTile = memo(
     onOpenInEditor,
     onRemoveFromDock,
     onRequestDelete,
+    onSetSiteBackground,
     onSetWallpaper,
     pending = false,
     tipOff = false,
@@ -281,6 +282,9 @@ const FileTile = memo(
                 : undefined
             }
             onRequestDelete={() => onRequestDelete?.()}
+            onSetSiteBackground={
+              onSetSiteBackground ? () => onSetSiteBackground() : undefined
+            }
             onSetWallpaper={onSetWallpaper ? () => onSetWallpaper() : undefined}
           />
         )}

@@ -1,0 +1,9 @@
+.pickerButton {
+  flex: 1;
+}
+
+/* 当前背景名：弱化到字段说明那一档，放不下时由 FreeTruncatedText 省略并弹 tip */
+.wallpaperName {
+  color: var(--app-ink-faint);
+  font-size: 0.72rem;
+}

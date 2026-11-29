@@ -1,0 +1,75 @@
+/**
+ * 整组设置的编解码：一个 JSON 对象进出 localStorage。
+ *
+ * 逐字段校验而不是整份信任：手工改坏一项只回落到那一项的默认值，
+ * 其余偏好照常保留（毛玻璃浓度被写成 `abc` 不该顺手把背景也清掉）。
+ */
+
+import type { StoredCodec } from '@/utils/local-storage';
+
+import {
+  DEFAULT_APP_SETTINGS,
+  GLASS_STRENGTH_MAX,
+  GLASS_STRENGTH_MIN,
+} from '../constants';
+import type { AppSettings, DockButtonMode } from '../types';
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** 收坞口径只有两档，脏值回落「只加入程序坞」 */
+const readDockButton = (value: unknown): DockButtonMode =>
+  value === 'minimize' ? 'minimize' : 'collect';
+
+/** 开关项：只有明确写了 `false` 才算关，缺失 / 脏值都按默认（开）处理 */
+const readFlag = (value: unknown, fallback: boolean): boolean =>
+  typeof value === 'boolean' ? value : fallback;
+
+/** 浓度：0–100 的整数百分比，越界或不是数字回落默认 */
+const readGlassStrength = (value: unknown): number =>
+  typeof value === 'number' &&
+  Number.isFinite(value) &&
+  value >= GLASS_STRENGTH_MIN &&
+  value <= GLASS_STRENGTH_MAX
+    ? Math.round(value)
+    : DEFAULT_APP_SETTINGS.glassStrength;
+
+/** 背景：空串、非字符串一律当作没设 */
+const readWallpaper = (value: unknown): string | null =>
+  typeof value === 'string' && value !== '' ? value : null;
+
+/** `app:settings` 的编解码：JSON 进、逐字段校验后出整组设置 */
+export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
+  decode: (raw) => {
+    if (raw === null) {
+      return { ...DEFAULT_APP_SETTINGS };
+    }
+
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return { ...DEFAULT_APP_SETTINGS };
+    }
+
+    if (!isObject(parsed)) {
+      return { ...DEFAULT_APP_SETTINGS };
+    }
+
+    return {
+      dockButton: readDockButton(parsed.dockButton),
+      glassStrength: readGlassStrength(parsed.glassStrength),
+      resumePlayback: readFlag(
+        parsed.resumePlayback,
+        DEFAULT_APP_SETTINGS.resumePlayback,
+      ),
+      resumeReading: readFlag(
+        parsed.resumeReading,
+        DEFAULT_APP_SETTINGS.resumeReading,
+      ),
+      wallpaper: readWallpaper(parsed.wallpaper),
+    };
+  },
+  encode: (value) => JSON.stringify(value),
+};

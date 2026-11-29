@@ -1,0 +1,36 @@
+/**
+ * 顶栏系统设置面板的常量：弹层尺寸与各档文案。
+ *
+ * 文案直接写全（「只加入程序坞」这类），不靠图标猜：一档两三个字的选择项
+ * 在 360px 弹层里排得开，读者不用点开才知道选的是哪一档。
+ */
+
+/**
+ * 弹层宽度：一行两档分段控件正好排开；窄屏上按视口留 16px 边距，
+ * 不把弹层顶出屏幕（`min()` 直接交给 Popover 的 width）。
+ */
+export const SETTINGS_PANEL_WIDTH = 'min(360px, calc(100vw - 16px))';
+
+/** 弹层最大高度：快捷键清单之外只有几组字段，封顶在视口八成以内 */
+export const SETTINGS_PANEL_MAX_HEIGHT = 'min(76vh, 640px)';
+
+/** 毛玻璃浓度的滑块档距（%）：5% 一档，拖一下就看得出深浅变化 */
+export const GLASS_STRENGTH_STEP = 5;
+
+/** 收坞按钮的两档文案 */
+export const DOCK_BUTTON_OPTIONS = [
+  { label: '只加入程序坞', value: 'collect' },
+  { label: '关闭弹窗', value: 'minimize' },
+];
+
+/** Markdown 预览续读的两档文案 */
+export const READING_RESUME_OPTIONS = [
+  { label: '续读', value: 'on' },
+  { label: '从头读', value: 'off' },
+];
+
+/** 视频预览续播的两档文案 */
+export const PLAYBACK_RESUME_OPTIONS = [
+  { label: '续播', value: 'on' },
+  { label: '从头播', value: 'off' },
+];

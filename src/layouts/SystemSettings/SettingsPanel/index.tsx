@@ -1,0 +1,131 @@
+/**
+ * 系统设置面板：外观（毛玻璃浓度）、弹窗（收坞按钮口径与预览续读 / 续播）、网站背景。
+ *
+ * 字段外观与分组走 `FreePanelGroup` / `FreePanelField`，这里只排字段与取值范围；
+ * 「网站背景」这一项只给入口（打开背景选择弹窗）与清除，选哪张归弹窗。
+ */
+
+import { Button, Group, SegmentedControl, Slider, Stack } from '@mantine/core';
+import { IconPhotoOff, IconWallpaper } from '@tabler/icons-react';
+
+import FreeIconAction from '@/components/buttons/FreeIconAction';
+import FreePanelField from '@/components/panels/FreePanelField';
+import FreePanelGroup from '@/components/panels/FreePanelGroup';
+import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import {
+  GLASS_STRENGTH_MAX,
+  GLASS_STRENGTH_MIN,
+} from '@/settings/constants';
+
+import { baseNameOfPath } from '@/pages/Files/utils/files';
+
+import {
+  DOCK_BUTTON_OPTIONS,
+  GLASS_STRENGTH_STEP,
+  PLAYBACK_RESUME_OPTIONS,
+  READING_RESUME_OPTIONS,
+} from '../constants';
+
+import type { SettingsDockButtonValue, SettingsPanelProps } from './types';
+
+import styles from './index.scss';
+
+/** 与顶栏图标同一档线宽 */
+const ICON_STROKE = 1.9;
+
+const SettingsPanel = ({
+  onChange,
+  onClearWallpaper,
+  onOpenBackgroundPicker,
+  settings,
+}: SettingsPanelProps) => {
+  const wallpaperName =
+    settings.wallpaper === null ? '未设置' : baseNameOfPath(settings.wallpaper);
+
+  return (
+    <Stack gap="sm">
+      <FreePanelGroup title="外观">
+        <FreePanelField
+          label="毛玻璃浓度"
+          value={`${settings.glassStrength}%`}
+          wide
+        >
+          {/* 数值只在标题行里给：气泡一拖就浮出来会挡手，这里彻底关掉 */}
+          <Slider
+            aria-label="毛玻璃浓度"
+            label={null}
+            max={GLASS_STRENGTH_MAX}
+            min={GLASS_STRENGTH_MIN}
+            onChange={(value) => onChange({ glassStrength: value })}
+            size="xs"
+            step={GLASS_STRENGTH_STEP}
+            value={settings.glassStrength}
+          />
+        </FreePanelField>
+      </FreePanelGroup>
+
+      <FreePanelGroup title="弹窗">
+        <FreePanelField label="收起到程序坞按钮" wide>
+          <SegmentedControl
+            data={DOCK_BUTTON_OPTIONS}
+            fullWidth
+            onChange={(value) =>
+              onChange({ dockButton: value as SettingsDockButtonValue })
+            }
+            size="xs"
+            value={settings.dockButton}
+          />
+        </FreePanelField>
+        <FreePanelField label="Markdown 预览">
+          <SegmentedControl
+            data={READING_RESUME_OPTIONS}
+            fullWidth
+            onChange={(value) => onChange({ resumeReading: value === 'on' })}
+            size="xs"
+            value={settings.resumeReading ? 'on' : 'off'}
+          />
+        </FreePanelField>
+        <FreePanelField label="视频预览">
+          <SegmentedControl
+            data={PLAYBACK_RESUME_OPTIONS}
+            fullWidth
+            onChange={(value) => onChange({ resumePlayback: value === 'on' })}
+            size="xs"
+            value={settings.resumePlayback ? 'on' : 'off'}
+          />
+        </FreePanelField>
+      </FreePanelGroup>
+
+      <FreePanelGroup title="网站背景">
+        <FreePanelField label="背景图" wide>
+          <Group gap={8} wrap="nowrap">
+            <Button
+              className={styles.pickerButton}
+              leftSection={<IconWallpaper size={14} stroke={ICON_STROKE} />}
+              onClick={onOpenBackgroundPicker}
+              size="xs"
+              variant="default"
+            >
+              选择背景
+            </Button>
+            {settings.wallpaper === null ? null : (
+              <FreeIconAction
+                label="清除网站背景"
+                onClick={onClearWallpaper}
+                size="xs"
+              >
+                <IconPhotoOff size={14} stroke={ICON_STROKE} />
+              </FreeIconAction>
+            )}
+          </Group>
+          <FreeTruncatedText
+            className={styles.wallpaperName}
+            text={`当前：${wallpaperName}`}
+          />
+        </FreePanelField>
+      </FreePanelGroup>
+    </Stack>
+  );
+};
+
+export default SettingsPanel;

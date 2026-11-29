@@ -12,6 +12,7 @@ import {
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { DOCK_WINDOW_Z_INDEX } from '@/dock/constants';
+import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
 import CloseAction from './CloseAction';
@@ -81,6 +82,7 @@ const FreeModal = ({
   onSeek,
   opened,
   overlayTone = 'light',
+  restoreOwnerOnSpace = true,
   shortcutsEnabled = true,
   size = 'min(980px, 92vw)',
   spaceAction = 'dismiss',
@@ -98,16 +100,19 @@ const FreeModal = ({
   const onToggleFullscreen = fullscreen?.onToggle;
 
   /** 收起到程序坞：按钮位置固定在关闭按钮左边，动作与 `⌘M` 登记共用一份 */
-  const { canMinimize, canRemove, minimize: minimizeToDock, refreshEntry, remove: removeFromDock } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
+  const { canMinimize, canRemove, collect: collectToDock, minimize: minimizeToDock, refreshEntry, remove: removeFromDock } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
+  /** 全站设置：收坞按钮点一下是「只加入程序坞」还是「收进并关闭」 */
+  const { settings: appSettings } = useSettings();
   /** 整屏 / 网页全屏都算展开：全屏期间不再用方向键切程序坞条目（媒体自己的去向压过它） */
   const fullscreenActive = fullscreen?.reportActive ?? (fullscreen?.active === true);
   /** 「是不是已收录」与背景坞窗态：关闭动作怎么编排由 `useModalClosePlan` 判 */
-  const { backgroundDockWindow, docked } = useModalDockState({
-    canRemove,
-    dock,
-    fullscreenActive,
-    opened,
-  });
+  const { backgroundDockWindow, docked, offDock, restoreOwnerEntry } =
+    useModalDockState({
+      canRemove,
+      dock,
+      fullscreenActive,
+      opened,
+    });
 
   /** 从打开点长出来、关闭缩回同一点；坞窗交 Provider，这里只管页面弹窗；全屏不做几何位移，只淡入淡出 */
   const { isClosing, requestClose, surfaceProps } = useModalSurfaceMotion({
@@ -132,6 +137,38 @@ const FreeModal = ({
 
   const systemCloseAction = docked ? closeAndRemoveFromDock : closeAction;
   const systemCloseLabel = docked ? '关闭并从程序坞移除' : closeLabel;
+
+  /**
+   * 收坞按钮的口径：设置选「只加入」且这一窗还没收录时，只把条目收进去、窗留在原地；
+   * 已收录（含程序坞窗口）后仍是「最小化到程序坞」，`⌘M` 也始终走真正的收起。
+   */
+  const collectOnly =
+    canMinimize &&
+    appSettings.dockButton === 'collect' &&
+    dock?.origin !== 'dock' &&
+    !canRemove;
+
+  const handleDockAction = () => {
+    if (collectOnly) {
+      collectToDock();
+
+      return;
+    }
+
+    minimizeToDock();
+  };
+
+  /*
+   * 空格在「窗内翻到程序坞外」（图标上是「恢复到它自己那条」的 hover 态）时改走装回：
+   * 与点那颗图标同口径，既不收起也不真关；自己带空格去向设置的窗（视频预览）不吃这一条
+   */
+  const spaceFallback =
+    offDock && restoreOwnerOnSpace ? restoreOwnerEntry : undefined;
+  const spaceDismiss = spaceFallback ?? (docked ? closeAction : undefined);
+  const spaceClose =
+    spaceAction === 'close'
+      ? spaceFallback ?? systemCloseAction
+      : undefined;
   /** 方向键交给媒体（视频播放中 / 全屏的快进后退）时，header 的翻页提示不能再挂 `← / →` */
   const arrowsOwnedByMedia = onSeek !== undefined;
   const { arrowNav: dockArrowNav, headerNav } = useDockNav(
@@ -175,9 +212,9 @@ const FreeModal = ({
     navKeys: dock?.origin !== 'dock',
     onCapture,
     onClose: closeAction,
-    onDismiss: docked ? closeAction : undefined,
-    /* 空格选了「关闭弹窗」：与行尾 X 同一口径，不经过「收回程序坞」 */
-    onSpaceClose: spaceAction === 'close' ? systemCloseAction : undefined,
+    onDismiss: spaceDismiss,
+    /* 空格选了「关闭弹窗」：与行尾 X 同一口径，不经过「收回程序坞」；翻到坞外时同样先装回 */
+    onSpaceClose: spaceClose,
     onRequestDelete,
     onRequestEscape,
     onSeek,
@@ -317,10 +354,11 @@ const FreeModal = ({
           {canMinimize ? (
             <DockAction
               canRemove={canRemove}
+              collectOnly={collectOnly}
               disabled={dock?.disabled === true}
               iconSize={ICON_SIZE}
               iconStroke={ICON_STROKE}
-              onMinimize={minimizeToDock}
+              onClick={handleDockAction}
               tipDark={tipDark}
             />
           ) : null}

@@ -55,6 +55,7 @@ const FilesEntries = ({
   onRequestDeleteEntry,
   onRequestUninstallApp,
   onSelectRange,
+  onSetSiteBackground,
   onSetWallpaper,
   onToggleGroup,
   onTogglePending,
@@ -155,6 +156,7 @@ const FilesEntries = ({
             onRequestDeleteEntry={onRequestDeleteEntry}
             onRequestUninstallApp={onRequestUninstallApp}
             onSelectRange={onSelectRange}
+            onSetSiteBackground={onSetSiteBackground}
             onSetWallpaper={onSetWallpaper}
             onToggleGroup={onToggleGroup}
             onTogglePending={onTogglePending}
@@ -194,6 +196,7 @@ const FilesEntries = ({
             onRequestDeleteEntry={onRequestDeleteEntry}
             onRequestUninstallApp={onRequestUninstallApp}
             onSelectRange={onSelectRange}
+            onSetSiteBackground={onSetSiteBackground}
             onSetWallpaper={onSetWallpaper}
             onToggleGroup={onToggleGroup}
             onTogglePending={onTogglePending}

@@ -32,6 +32,8 @@ export type FileTileProps = {
   onRequestDelete?: () => void;
   /** 请求把这张图片设为桌面墙纸（先弹二次确认）；只有图片条目会传 */
   onSetWallpaper?: () => void;
+  /** 请求把这张图片设为网站背景（先弹二次确认）；只有图片条目会传 */
+  onSetSiteBackground?: () => void;
   /** 这条媒体的预览已经收在程序坞里：程序坞那颗按钮换成「从程序坞移除」 */
   docked?: boolean;
   /** 直接把这条媒体收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */

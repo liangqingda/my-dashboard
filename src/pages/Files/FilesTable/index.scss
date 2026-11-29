@@ -28,7 +28,8 @@
 
 /* 操作列放两个图标按钮，固定成最小宽度并居中 */
 .actionWidth {
-  width: 5rem;
+  /* 图片行要放四颗：桌面墙纸 / 网站背景 / 改名 / 删除（四颗 22px 加间距一排放得下） */
+  width: 6.25rem;
   text-align: center;
 }
 
@@ -36,6 +37,8 @@
    瓦片那套「绝对定位在右上角、hover 才浮出」不适用于表格 */
 .rowActions {
   position: static;
+  max-width: none;
+  flex-wrap: nowrap;
   justify-content: center;
   opacity: 1;
 }

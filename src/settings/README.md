@@ -1,0 +1,40 @@
+# 应用级设置
+
+全站偏好只有这一份：**读 `@/settings/hooks/useSettings`，改走 `update(patch)`**，
+消费方不各自另存 localStorage，也不在页面里再放一份同样的开关。
+
+## 存哪、默认是什么
+
+- 一个键 `app:settings`，一个 JSON 对象（键 / 默认见 `constants.ts`，解码见 `utils/settings-codec.ts`）。
+  逐字段校验：手改坏一项只回落那一项的默认值，不把整组清空。按「不做历史兼容」的口径，
+  改字段名 / 结构直接硬切，不写迁移。
+- 键名挂 `app:` 前缀，与页面自己的偏好（`files:*`、`english:*`）分开：
+  清理某一页的存储不会把全站外观一起清掉；反过来说，**页内偏好不要往这里塞**。
+
+| 字段 | 默认 | 含义 |
+| --- | --- | --- |
+| `glassStrength` | `100` | 全局毛玻璃浓度（0–100），100 是配方原样 |
+| `dockButton` | `collect` | 弹窗 header 收坞按钮点一下：只加入程序坞（弹窗留着）/ 收进并关闭 |
+| `resumeReading` | `true` | 重开 Markdown 预览回到上次读到的位置 |
+| `resumePlayback` | `true` | 重开视频预览从上次的播放位置继续 |
+| `wallpaper` | `null` | 全站背景图绝对路径；`null` 跟主题底色 |
+
+默认值刻意与「加设置之前的行为」对齐（续读 / 续播默认开、收坞默认不关窗），
+用户不动设置就不会觉得哪儿变了。
+
+## 谁在读
+
+| 消费点 | 读哪项 | 怎么落 |
+| --- | --- | --- |
+| `provider/index.tsx` | `glassStrength` | 写到 `documentElement` 的 `--app-glass-strength`（弹窗走 portal，挂在 body 下，只挂布局节点它就调不动） |
+| `layouts/BasicLayout` | `wallpaper` | 铺整站背景层并给 AppShell 挂 `.glass`，把两档中性色换成 `--app-bg-veil` / `--app-chrome-veil` |
+| `FreeModal` 的 `DockAction` | `dockButton` | 未收录时按档位选「只 collect」或「收进并关闭」；`⌘M` 始终是真收起 |
+| `MarkdownPreviewModal/useDocumentScrollMemory` | `resumeReading` | 只挡「还原来位置」，位置照常记着 |
+| `VideoPreviewModal/useVideoResume` | `resumePlayback` | 关掉时既不读续播点也不写进度（留着旧进度下次又会接上，等于没关）；`useRestartOnOpen` 再把每次打开（含程序坞接回）的画面拉回片头 |
+| `pages/Files` 的「设为网站背景」 | `wallpaper`（写） | 条目图标按钮 → `SiteBackgroundConfirm` → `update({ wallpaper })`，与设置面板里「选择背景」写同一个字段 |
+
+## 加一项设置
+
+一次落三处：`types.ts` 的字段 + `constants.ts` 的默认值 + `utils/settings-codec.ts` 的校验；
+再在 `layouts/SystemSettings/SettingsPanel` 补一个字段，消费方读 `settings.<字段>`。
+不需要新存储键，也不需要页面各自存一份副本。

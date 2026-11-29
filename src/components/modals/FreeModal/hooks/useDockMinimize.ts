@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 import { useDockOptional } from '@/dock/hooks/useDock';
-import type { DockDescriptor } from '@/dock/types';
+import type { DockDescriptor, DockEntryDraft } from '@/dock/types';
 import { findDockSurface } from '@/dock/utils/dock-motion';
 
 type UseDockMinimizeParams = {
@@ -110,6 +110,33 @@ export const useDockMinimize = ({
   }, []);
 
   /**
+   * 只把这一窗收进程序坞、**不关窗**：系统设置选了「只加入程序坞」时 header 那颗按钮走这里。
+   * 条目先有、图标先长出来，页面弹窗留在原地继续用；之后要不要收起仍由用户决定
+   * （那时按钮已换成「最小化到程序坞」）。
+   *
+   * 不跑飞入动画（`sourceEl` 传 null）：窗还开着，从窗口飞一颗图标出去会像窗被收走了。
+   * 满员拒收时返回 false，提示由 Provider 发；调用方不要接着关窗。
+   */
+  const collect = useCallback((): boolean => {
+    const descriptor = dockRef.current;
+    const context = dockContextRef.current;
+
+    if (
+      descriptor === undefined ||
+      descriptor.disabled === true ||
+      descriptor.origin === 'dock' ||
+      context === null
+    ) {
+      return false;
+    }
+
+    // 描述符是条目草稿的超集（多 origin / disabled / surfaceId），这里只交出可序列化的那几项
+    const draft: DockEntryDraft = descriptor;
+
+    return context.collect(draft, null);
+  }, []);
+
+  /**
    * 条目已经在坞里时刷新它，但**不跑到图标去**：关闭的落点仍归窗口自己（打开它的那一点），
    * 飞到图标只属于 header 那颗「收起到程序坞」按钮。`sourceEl` 传 null 就是「不飞」。
    */
@@ -177,6 +204,7 @@ export const useDockMinimize = ({
   return {
     canMinimize: dock !== undefined && dockContext !== null,
     canRemove,
+    collect,
     minimize,
     refreshEntry,
     remove,

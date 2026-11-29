@@ -171,6 +171,12 @@ export type FreeModalProps = {
    * `close` 与行尾 X 同一口径，真关（坞窗连条目一起移除）。只在 `closeOnSpace` 生效时有意义。
    */
   spaceAction?: 'dismiss' | 'close';
+  /**
+   * 窗内翻到程序坞外时空格是否先装回这一窗自己的内容（默认 `true`，与点那颗 hover 态的图标同口径）。
+   * 自己带空格去向设置的窗（视频预览：播放 / 暂停、收进程序坞、关闭弹窗）传 `false`，
+   * 空格始终按它的设置走，不因图标处于 hover 态改口径。
+   */
+  restoreOwnerOnSpace?: boolean;
   /** 整组收掉翻页 / 全屏快捷键（加载中、上层浮层开着时传 false） */
   shortcutsEnabled?: boolean;
   /**

@@ -5,6 +5,7 @@ import PageLoading from '@/components/feedback/PageLoading';
 import PreviewDockActionsProvider from '@/components/modals/PreviewDockActions';
 import DockProvider from '@/dock/provider';
 import BasicLayout from '@/layouts/BasicLayout';
+import SettingsProvider from '@/settings/provider';
 
 import NotFound from '@/pages/Errors/NotFound';
 
@@ -15,22 +16,24 @@ const Files = lazy(() => import('@/pages/Files'));
 
 const App = () => (
   <BrowserRouter>
-    <PreviewDockActionsProvider>
-      <DockProvider>
-        <BasicLayout>
-          <Suspense fallback={<PageLoading />}>
-            <Routes>
-              <Route element={<Navigate replace to="/services" />} path="/" />
-              <Route element={<Services />} path="/services" />
-              <Route element={<Files />} path="/files" />
-              <Route element={<EnglishNotes />} path="/english/notes" />
-              <Route element={<EnglishKnowledgeBase />} path="/english/knowledge-base" />
-              <Route element={<NotFound />} path="*" />
-            </Routes>
-          </Suspense>
-        </BasicLayout>
-      </DockProvider>
-    </PreviewDockActionsProvider>
+    <SettingsProvider>
+      <PreviewDockActionsProvider>
+        <DockProvider>
+          <BasicLayout>
+            <Suspense fallback={<PageLoading />}>
+              <Routes>
+                <Route element={<Navigate replace to="/services" />} path="/" />
+                <Route element={<Services />} path="/services" />
+                <Route element={<Files />} path="/files" />
+                <Route element={<EnglishNotes />} path="/english/notes" />
+                <Route element={<EnglishKnowledgeBase />} path="/english/knowledge-base" />
+                <Route element={<NotFound />} path="*" />
+              </Routes>
+            </Suspense>
+          </BasicLayout>
+        </DockProvider>
+      </PreviewDockActionsProvider>
+    </SettingsProvider>
   </BrowserRouter>
 );
 

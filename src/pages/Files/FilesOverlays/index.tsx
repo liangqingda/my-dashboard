@@ -18,7 +18,8 @@ import styles from './index.scss';
  * 把「扁平 props 一个个传下去」收在这一层，页面正文才只剩列表本身。
  */
 const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
-  const { deleteEntry, favorites, entryActions, wallpaper, ...modalRest } = modals;
+  const { deleteEntry, favorites, entryActions, wallpaper, siteBackground, ...modalRest } =
+    modals;
   const { image, markdown, video, videoApp, ...previewRest } = preview;
   const { requestWallpaper } = wallpaper;
   const handleRequestWallpaper = useCallback(
@@ -51,12 +52,17 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
         onPickDir={modalRest.onPickDir}
         onPreviewImage={modalRest.onPreviewImage}
         onPreviewVideo={modalRest.onPreviewVideo}
+        siteBackground={siteBackground}
         volumeEject={modalRest.volumeEject}
         wallpaper={wallpaper}
       />
 
       <FilesPreviewLayers
-        blocked={previewRest.blocked || wallpaper.request !== null}
+        blocked={
+          previewRest.blocked ||
+          wallpaper.request !== null ||
+          siteBackground.request !== null
+        }
         defaultFullscreen={previewRest.defaultFullscreen}
         externalApp={videoApp}
         imageActiveId={image.activeId}

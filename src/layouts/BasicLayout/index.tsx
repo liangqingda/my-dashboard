@@ -5,7 +5,11 @@ import PanelResizeHandle from '@/components/panels/PanelResizeHandle';
 import { useDock } from '@/dock/hooks/useDock';
 import Header from '@/layouts/Header';
 import Sidebar from '@/layouts/Sidebar';
+import { useSettings } from '@/settings/hooks/useSettings';
+import { cx } from '@/utils/cx';
 import { isTypingTarget } from '@/utils/typing-target';
+
+import { imageContentUrl } from '@/pages/Files/utils/files-api';
 
 import type { BasicLayoutProps } from './types';
 import {
@@ -19,6 +23,9 @@ import styles from './index.scss';
 const BasicLayout = ({ children }: BasicLayoutProps) => {
   const [opened, setOpened] = useState(false);
   const dock = useDock();
+  /** 网站背景：设了就把整站换成玻璃面（顶栏 / 侧栏 / 内容区从同一张图后面透出来） */
+  const { settings } = useSettings();
+  const { wallpaper } = settings;
   const dockRef = useRef(dock);
   /** AppShell 根节点：侧栏宽度的两个 CSS 变量挂在它身上 */
   const shellRef = useRef<HTMLDivElement>(null);
@@ -74,7 +81,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
 
   return (
     <AppShell
-      className={styles.app}
+      className={cx(styles.app, wallpaper !== null && styles.glass)}
       header={{ height: 44 }}
       mod={{ resizing: dragging }}
       navbar={{
@@ -88,6 +95,18 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
       transitionTimingFunction="var(--app-ease-layout)"
       withBorder={false}
     >
+      {/*
+        整站背景：固定铺在 AppShell 之下（`z-index: -1`），本身做一层虚化——
+        「背景有毛玻璃效果」就落在这一层，上面的顶栏 / 侧栏 / 内容区再各取半透明面。
+        用行内 `backgroundImage` 而不是 class：路径每用户不同，拼在 URL 里统一走中间件取图。
+      */}
+      {wallpaper === null ? null : (
+        <div
+          aria-hidden="true"
+          className={styles.wallpaper}
+          style={{ backgroundImage: `url("${imageContentUrl(wallpaper)}")` }}
+        />
+      )}
       <AppShell.Header className={styles.header}>
         <Header
           menuOpened={opened}

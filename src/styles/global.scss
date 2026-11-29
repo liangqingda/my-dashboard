@@ -17,6 +17,13 @@
   --app-surface-subtle: #d6ded9;
   /* hover 要同时压过内容区与纯白卡片：跟着内容区一起调深，否则落在画布上几乎看不出来 */
   --app-surface-hover: #d6e3dd;
+  /*
+   * 设了网站背景时内容面的「玻璃版」：同一档色相换成一档透明度，
+   * 铺在背景图上、再由顶栏 / 侧栏 / 内容区的 backdrop-filter 虚化。
+   * 不设背景时这两项不参与（见 `BasicLayout` 的 `.glass` 只在有背景时换上去）。
+   */
+  --app-bg-veil: rgb(227 232 229 / 72%);
+  --app-chrome-veil: rgb(214 222 217 / 78%);
 
   /* ink：strong 夹在正文（ink-soft）与标题（ink）之间，比正文重、比标题轻，让加粗不与标题同亮度 */
   --app-ink-strong: #2a3b35;
@@ -71,8 +78,9 @@
    * 图片 / 视频要靠深底才看得准——媒体那档两种主题都用深色，不跟主题反转。
    */
   /*
-   * 全局毛玻璃浓度：固定为配方原样（100%）；媒体那两档深色遮罩不参与
-   * （画面要靠深底才看得准）。
+   * 全局毛玻璃浓度：默认 100%（配方原样），0–100 之间由系统设置面板调，
+   * Provider 把当前值写到 `:root` 的同名变量上（见 `@/settings/provider`）。
+   * 媒体那两档深色遮罩不参与（画面要靠深底才看得准）。
    */
   --app-glass-strength: 100%;
   --app-glass-blur: 24px;
@@ -183,6 +191,9 @@ html[data-mantine-color-scheme='dark'] {
   --app-surface: #1e2724;
   --app-surface-subtle: #1e2825;
   --app-surface-hover: #22302c;
+  /* 暗色版网站背景的玻璃面：同一档色相换成半透明，与浅色块同一份口径 */
+  --app-bg-veil: rgb(24 33 31 / 72%);
+  --app-chrome-veil: rgb(30 40 37 / 78%);
 
   --app-ink-strong: #bccac4;
   --app-ink: #e6eee9;

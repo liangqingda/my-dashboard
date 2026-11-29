@@ -110,6 +110,8 @@ export type FilesEntriesProps = {
   onRequestDeleteEntry: (path: string) => void;
   /** 请求把某张图片设为桌面墙纸（先弹二次确认；列表与表格共用同一颗按钮） */
   onSetWallpaper: (file: FileEntry) => void;
+  /** 请求把某张图片设为网站背景（先弹二次确认；列表与表格共用同一颗按钮） */
+  onSetSiteBackground: (file: FileEntry) => void;
   /** 把某条媒体直接收进程序坞（网格瓦片 hover 时的按钮） */
   onMinimizeFileToDock: (file: FileEntry, sourceEl: HTMLElement | null) => void;
   /** 把某条媒体从程序坞移除（同一条已在坞里时，那颗按钮换这个去向） */

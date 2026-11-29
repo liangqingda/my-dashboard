@@ -24,6 +24,32 @@
   transition-property: transform, top, height, width;
 }
 
+/*
+ * 网站背景：铺满视口、压在 AppShell 之下的一层图。
+ *
+ * 本身先糊一层（`filter` 落在这一层），上面的顶栏 / 侧栏 / 内容区只换成半透明面
+ * （`.glass` 把两档中性色换成 `--app-*-veil`）——「背景有毛玻璃效果」在这里成立，
+ * 不再给内容区挂 `backdrop-filter`：那会给页面里的 `position: fixed`（全屏页）换掉包含块。
+ *
+ * 往外多铺 24px 并且取负层级：虚化会把边缘吃掉，贴边铺会在四周露出一圈实色；
+ * `z-index: -1` 才落在内容面之下（铺在画布底色之上）。
+ */
+.wallpaper {
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  filter: blur(8px) saturate(1.05);
+  pointer-events: none;
+}
+
+/* 有背景时才换面：不设背景时这两项保持实色，免得所有页面都变半透明 */
+.glass {
+  --app-bg: var(--app-bg-veil);
+  --app-surface-subtle: var(--app-chrome-veil);
+}
+
 .main {
   background: var(--app-bg);
 }

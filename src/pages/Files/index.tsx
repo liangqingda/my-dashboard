@@ -125,6 +125,7 @@ const Files = () => {
     view,
     volumeEject,
     wallpaper,
+    siteBackground,
   } = state;
 
   /**
@@ -187,6 +188,10 @@ const Files = () => {
   /** 瓦片 / 表格行的「设为桌面墙纸」：只带上名字与路径，确认层问一句再动手 */
   const requestWallpaper = (file: FileEntry) =>
     wallpaper.requestWallpaper({ name: file.name, path: file.path });
+
+  /** 瓦片 / 表格行的「设为网站背景」：只写本站设置，不碰系统桌面，确认层问一句 */
+  const requestSiteBackground = (file: FileEntry) =>
+    siteBackground.requestSiteBackground({ name: file.name, path: file.path });
 
   /** 安全锁开着、密码也设了：本次停留还没输对，就只给那一扇密码窗 */
   if (locked) {
@@ -305,6 +310,7 @@ const Files = () => {
               onRequestDeleteEntry={requestDelete}
               onRequestUninstallApp={appUninstall.requestUninstall}
               onSelectRange={pending.selectRange}
+              onSetSiteBackground={requestSiteBackground}
               onSetWallpaper={requestWallpaper}
               onToggleGroup={toggleGroup}
               onTogglePending={pending.toggle}
@@ -334,6 +340,7 @@ const Files = () => {
           onPreviewVideo: openVideo,
           volumeEject,
           wallpaper,
+          siteBackground,
         }}
         preview={{
           blocked: deletingEntry !== null,

@@ -91,6 +91,7 @@ const DirectoryGrid = ({
   onRequestUninstallApp,
   onSelectRange,
   selectOrder,
+  onSetSiteBackground,
   onSetWallpaper,
   onToggleGroup,
   onTogglePending,
@@ -223,6 +224,9 @@ const DirectoryGrid = ({
           : undefined
       }
       onRequestDelete={() => onRequestDeleteEntry(file.path)}
+      onSetSiteBackground={
+        file.category === 'image' ? () => onSetSiteBackground(file) : undefined
+      }
       onSetWallpaper={
         file.category === 'image' ? () => onSetWallpaper(file) : undefined
       }
