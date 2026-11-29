@@ -102,26 +102,22 @@ const FilesEntries = ({
       {movingCurrentDir ? (
         <BlankMoveMask done={folderProgress.done} total={folderProgress.total} />
       ) : null}
-      <ScrollArea
-        className={styles.scroll}
-        offsetScrollbars="y"
-        scrollbarSize={6}
-        scrollbars="y"
-        styles={{
-          viewport: isGridView
-            ? {
-                paddingBottom: 12,
-                paddingInlineEnd: 16,
-                paddingInlineStart: 12,
-                paddingTop: 12,
-              }
-            : {
-                paddingInlineEnd: 16,
-              },
-        }}
-        type="auto"
-      >
-        {isGridView ? (
+      {isGridView ? (
+        <ScrollArea
+          className={styles.scroll}
+          offsetScrollbars="y"
+          scrollbarSize={6}
+          scrollbars="y"
+          styles={{
+            viewport: {
+              paddingBottom: 12,
+              paddingInlineEnd: 16,
+              paddingInlineStart: 12,
+              paddingTop: 12,
+            },
+          }}
+          type="auto"
+        >
           <DirectoryGrid
             apps={apps}
             collapsedGroups={collapsedGroups}
@@ -170,44 +166,44 @@ const FilesEntries = ({
             videoOpenMode={videoOpenMode}
             videoThumbStyle={videoThumbStyle}
           />
-        ) : (
-          <FilesTable
-            collapsedGroups={collapsedGroups}
-            dragPaths={dragPaths}
-            dropTarget={dropTarget}
-            emptyText={emptyText}
-            folderProgress={folderProgress}
-            grouped={grouped}
-            launchingApp={launchingApp}
-            listLoading={loading}
-            loadingFolder={loadingFolder}
-            onDragEnd={onDragEnd}
-            onDragLeaveFolder={onDragLeaveFolder}
-            onDragOverFolder={onDragOverFolder}
-            onDragStartEntry={onDragStartEntry}
-            onDropFolder={onDropFolder}
-            onEditEntry={onEditEntry}
-            onOpenApp={onOpenApp}
-            onOpenFolder={onOpenFolder}
-            onOpenImage={onOpenImage}
-            onOpenInEditor={onOpenInEditor}
-            onOpenMarkdown={onOpenMarkdown}
-            onOpenVideo={onOpenVideo}
-            onRequestDeleteEntry={onRequestDeleteEntry}
-            onRequestUninstallApp={onRequestUninstallApp}
-            onSelectRange={onSelectRange}
-            onSetSiteBackground={onSetSiteBackground}
-            onSetWallpaper={onSetWallpaper}
-            onToggleGroup={onToggleGroup}
-            onTogglePending={onTogglePending}
-            pendingActive={pendingActive}
-            pendingPaths={pendingPaths}
-            rows={rows}
-            selectOrder={selectOrder}
-            tipsOff={tipsOff}
-          />
-        )}
-      </ScrollArea>
+        </ScrollArea>
+      ) : (
+        <FilesTable
+          collapsedGroups={collapsedGroups}
+          dragPaths={dragPaths}
+          dropTarget={dropTarget}
+          emptyText={emptyText}
+          folderProgress={folderProgress}
+          grouped={grouped}
+          launchingApp={launchingApp}
+          listLoading={loading}
+          loadingFolder={loadingFolder}
+          onDragEnd={onDragEnd}
+          onDragLeaveFolder={onDragLeaveFolder}
+          onDragOverFolder={onDragOverFolder}
+          onDragStartEntry={onDragStartEntry}
+          onDropFolder={onDropFolder}
+          onEditEntry={onEditEntry}
+          onOpenApp={onOpenApp}
+          onOpenFolder={onOpenFolder}
+          onOpenImage={onOpenImage}
+          onOpenInEditor={onOpenInEditor}
+          onOpenMarkdown={onOpenMarkdown}
+          onOpenVideo={onOpenVideo}
+          onRequestDeleteEntry={onRequestDeleteEntry}
+          onRequestUninstallApp={onRequestUninstallApp}
+          onSelectRange={onSelectRange}
+          onSetSiteBackground={onSetSiteBackground}
+          onSetWallpaper={onSetWallpaper}
+          onToggleGroup={onToggleGroup}
+          onTogglePending={onTogglePending}
+          pendingActive={pendingActive}
+          pendingPaths={pendingPaths}
+          rows={rows}
+          selectOrder={selectOrder}
+          tipsOff={tipsOff}
+        />
+      )}
 
       <LoadingOverlay
         loaderProps={{ size: 'sm', type: 'oval' }}

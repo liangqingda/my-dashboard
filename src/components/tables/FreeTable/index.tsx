@@ -1,13 +1,15 @@
 /**
  * 基础表格（前端 UI 基建）：Mantine `Table` 加项目统一外观。
  *
- * 底边框、表头排版与吸顶、行 hover 只在这里定义一次；业务表格（`NotesTable`、编辑器网格）
- * 只补列宽、行交互与单元格内容样式，不再各自写 `<table>` 和那套 SCSS。
- * 分段组件（`Thead` / `Tbody` / `Tr` / `Th` / `Td`）也从这里取，避免业务侧再 import 一份
- * Mantine 的 `Table`、进而出现两套外观。
+ * 底边框、表头排版与吸顶、行 hover、圆角外框与滚动只在这里定义一次；业务表格
+ *（`NotesTable`、`RecordsTable`、`FilesTable`）只补列宽、行交互与单元格内容样式，
+ * 不再各自写 `<table>`、包 `ScrollArea` 或加 `overflow`。
+ * 分段组件（`Thead` / `Tbody` / `Tr` / `Th` / `Td`）也从这里取，避免业务侧再 import
+ * 一份 Mantine 的 `Table`、进而出现两套外观。
+ * `compact` 是嵌在编辑器 / 详情里的密排档：不套外框与滚动，只收紧内边距。
  */
 
-import { Table } from '@mantine/core';
+import { ScrollArea, Table } from '@mantine/core';
 
 import { cx } from '@/utils/cx';
 
@@ -21,18 +23,42 @@ const FreeTableBase = ({
   compact = false,
   stickyHeader = true,
   tabularNums = false,
+  viewportRef,
   ...rest
-}: FreeTableProps) => (
-  <Table
-    className={cx(styles.table, compact && styles.compact, className)}
-    highlightOnHover
-    highlightOnHoverColor="var(--app-surface-hover)"
-    stickyHeader={stickyHeader}
-    tabularNums={tabularNums}
-    withRowBorders={false}
-    {...rest}
-  />
-);
+}: FreeTableProps) => {
+  const table = (
+    <Table
+      className={cx(styles.table, compact && styles.compact, className)}
+      highlightOnHover
+      highlightOnHoverColor="var(--app-surface-hover)"
+      stickyHeader={stickyHeader}
+      tabularNums={tabularNums}
+      withRowBorders={false}
+      {...rest}
+    />
+  );
+
+  if (compact) {
+    return table;
+  }
+
+  return (
+    <div className={styles.frame}>
+      <ScrollArea
+        className={styles.scroll}
+        offsetScrollbars="y"
+        scrollbarSize={6}
+        scrollbars="y"
+        /* 右侧留出与文件页同档的 16px：滚动条贴住列内容时，操作列图标会被压到边缘 */
+        styles={{ viewport: { paddingInlineEnd: 16 } }}
+        type="auto"
+        viewportRef={viewportRef}
+      >
+        {table}
+      </ScrollArea>
+    </div>
+  );
+};
 
 /** 挂上 Mantine 的分段组件，业务侧统一从 `FreeTable` 取用 */
 const FreeTable = Object.assign(FreeTableBase, {

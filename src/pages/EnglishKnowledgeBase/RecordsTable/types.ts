@@ -1,3 +1,5 @@
+import type { Ref } from 'react';
+
 import type { RecordSummary } from '../types';
 
 /** 记录列表表格的入参：只负责展示与转发点击，过滤与取数在页面 / hook */
@@ -10,4 +12,6 @@ export type RecordsTableProps = {
   onOpen: (record: RecordSummary) => void;
   /** 点删除图标：交给页面弹确认框 */
   onDelete: (record: RecordSummary) => void;
+  /** 滚动视口 ref：页面切筛选后要把列表拉回顶部 */
+  viewportRef?: Ref<HTMLDivElement>;
 };

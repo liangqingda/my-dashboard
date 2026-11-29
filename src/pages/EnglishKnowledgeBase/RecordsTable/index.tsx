@@ -22,8 +22,8 @@ import styles from './index.scss';
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
  */
 const RecordsTable = memo(
-  ({ records, categoryLabels, onOpen, onDelete }: RecordsTableProps) => (
-    <FreeTable tabularNums>
+  ({ records, categoryLabels, onOpen, onDelete, viewportRef }: RecordsTableProps) => (
+    <FreeTable tabularNums viewportRef={viewportRef}>
       <FreeTable.Thead>
         <FreeTable.Tr>
           <FreeTable.Th scope="col">知识点</FreeTable.Th>

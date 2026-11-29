@@ -1,22 +1,25 @@
 # 基础表格（`FreeTable`）
 
-表格的唯一入口：`Mantine Table` + 项目外观（边框、表头、吸顶、行 hover）。**业务表格在它上面加增量**，
-不自己写 `<table>` 或再 import 一份 Mantine `Table`——那样会长出第二套表头与行高。
+表格区域的唯一入口：`Mantine Table` + 项目外观（边框、表头、吸顶、行 hover、圆角外框与内部滚动）。
+**业务表格在它上面加增量**，不自己写 `<table>`、再 import 一份 Mantine `Table`，也不自己包
+`ScrollArea` / `overflow` 圆角容器——那样会长出第二套表头、行高与滚动口径。
 
 | 项 | 约定 |
 | --- | --- |
-| 外观 | 列间无竖线，单元格只有下边线；表头小字号 + 字段色（`--app-ink-soft`）+ 强下边线（`--app-line-strong`），上方留 10px 内边距——表格常套在带边框的外壳里，表头贴着外框会像被切掉一截；表头上沿两角取 `--mantine-radius-md`，与文件页列表外框同档，不靠业务自己套 `overflow: hidden` 裁 |
-| 吸顶 | 默认开（`stickyHeader`）：表头用 `--app-table-head-bg` 盖住滚上去的行，`z-index: 1`；页面自己没有滚动容器时表头跟页面一起滚 |
+| 区域 | 非 `compact` 时自带圆角外框（`--mantine-radius-md`）+ 内部 `ScrollArea`：滚动条 6px、右侧留 16px，页面只负责把组件放进一个能撑满高度的容器（flex 列 / `flex: 1` 的父级）；要重置滚动位置时传 `viewportRef` |
+| 外观 | 列间无竖线，单元格只有下边线；表头小字号 + 字段色（`--app-ink-soft`）+ 强下边线（`--app-line-strong`），上方留 10px 内边距；表头上沿两角同取 `--mantine-radius-md`（外框未裁时由它自己圆） |
+| 吸顶 | 默认开（`stickyHeader`）：表头用 `--app-table-head-bg` 盖住滚上去的行，`z-index: 1`；吸顶基准是组件内部那个滚动视口 |
 | 网站背景 | 设了背景时表头换成顶栏同一道 22% chrome 浅着色，并在本行 `backdrop-filter` 虚化（`--app-table-head-backdrop`）：不这么换的话表头会继续叠 72% 的画布雾面，比透明数据行多一层、看着像另贴的一条实色 |
 | 行 hover | 默认开，色值 `--app-surface-hover`；不可点的表格由调用方传 `highlightOnHover={false}` 关掉 |
 | 数字列 | 金额 / 计数这类要等宽对齐的列传 `tabularNums`，不要自己在 th 上写字族 |
-| 密排 | `compact`：编辑器那种网格用，只收紧内边距（2px 6px）并把垂直对齐改成居中，字号由所属编辑器自己定 |
+| 密排 | `compact`：编辑器 / 详情里的嵌入表格用，只收紧内边距（2px 6px）并把垂直对齐改成居中，**不套外框与内部滚动**，字号由所属编辑器自己定 |
 | 分段组件 | `FreeTable.Thead / Tbody / Tr / Th / Td / Tfoot / Caption` 从本组件取，业务别 import Mantine 的那几个 |
-| 透传 | 其余 props 全部透传给 Mantine `Table`，所以 `withColumnBorders`、`stickyHeader` 等按需覆盖 |
+| 透传 | 其余 props 全部透传给 Mantine `Table`，所以 `withColumnBorders`、`stickyHeader` 等按需覆盖；`viewportRef` 转发给内部 `ScrollArea` |
 
 ## 不归它管
 
 - 分页、排序、虚拟滚动、选中状态（那是业务表格的事，见 `NotesTable`）；
+- 页面级容器：外框不铺底色，卡片 / 浅底仍由页面决定；
 - 列宽与单元格内容样式（业务在自己的 `index.scss` 里加增量）；
 - 操作列的图标按钮：用 `th / td` 的 `text-align` 居中，不要给按钮加 margin。
 

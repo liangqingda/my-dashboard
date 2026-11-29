@@ -1,5 +1,22 @@
 /* 基础表格：项目统一外观，业务表格只补列宽、行交互与单元格内容样式 */
 
+/*
+ * 独立表格区域：圆角外框 + 内部滚动由这里统一给，业务不再自己包 `ScrollArea` /
+ * `overflow` / 圆角容器。外框只裁四角、不铺底色，浅底 / 卡片仍由页面决定。
+ */
+.frame {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-md);
+}
+
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;

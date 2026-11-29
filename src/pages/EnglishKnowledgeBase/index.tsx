@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Button, Group, ScrollArea, Skeleton, Stack, Text } from '@mantine/core';
+import { Alert, Button, Group, Skeleton, Stack, Text } from '@mantine/core';
 
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
@@ -174,19 +174,13 @@ const Review = () => {
         ) : null}
 
         {!showSkeleton && !showEmpty ? (
-          <ScrollArea
-            className={styles.list}
-            scrollbars="y"
-            type="auto"
+          <RecordsTable
+            categoryLabels={categoryLabels}
+            onDelete={deletion.requestDelete}
+            onOpen={detail.openRecord}
+            records={visibleRecords}
             viewportRef={viewportRef}
-          >
-            <RecordsTable
-              categoryLabels={categoryLabels}
-              onDelete={deletion.requestDelete}
-              onOpen={detail.openRecord}
-              records={visibleRecords}
-            />
-          </ScrollArea>
+          />
         ) : null}
       </Stack>
 
