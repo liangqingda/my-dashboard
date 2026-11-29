@@ -4,13 +4,14 @@
  * - `Esc`：默认关窗（由 Mantine `Modal` 的 `closeOnEscape` 负责）；业务接管时
  *   （`onRequestEscape`，如裁剪先退模式）改在这里执行、这一下不关窗；
  * - **空格**：关窗；弹窗能收起到程序坞时改走 `onDismiss`（最小化，不关条目），
+ *   给了 `onSpaceClose` 时改走它（与行尾 X 同一口径，真关、连条目一起移除），
  *   给了媒体能力时改为播放 / 暂停。并 `preventDefault` 掉浏览器
  *   「空格 = 点击当前焦点按钮」的默认行为——焦点常留在 header 图标上，不拦的话按空格会莫名
  *   翻到下一条 / 切了全屏；
  * - **`[` / `【`、`]` / `】` 上一篇 / 下一篇**（有 `nav`、没被禁用、且 `navKeys` 没关时）；
- * - **`←` / `→`**：默认同 `[` / `]` 翻篇；程序坞窗口给了 `arrowNav` 时切程序坞条目；
- *   调用方给了 `onSeek` 时改为交给它快进 / 后退
- *   （视频里方向键要留给播放进度，翻篇只剩方括号）；
+ * - **`←` / `→`**：给了 `onSeek` 时整组交给它快进 / 后退（压过翻篇与「切程序坞条目」，
+ *   视频里方向键要留给播放进度，翻篇只剩方括号，切坞条目改走 `⌘←` / `⌘→`）；
+ *   程序坞窗口没给 `onSeek` 时才用它切程序坞条目（`arrowNav`）；普通弹窗默认同方括号翻篇；
  * - **`F` 全屏开关**（有全屏按钮时）；
  * - **`M` 静音开关**、**`S` 显隐面板**（视频预览的目录列）、**`Enter` 截图**：都是调用方给了动作才生效；
  * - **`C` 复制**（调用方给了复制文本时）：与 header 的复制按钮同一口径，写进剪贴板并给一条提示；
@@ -75,6 +76,11 @@ type ModalShortcutsParams = {
   onClose: () => void;
   /** 空格被「收起到程序坞」接管时走它；不传则仍然关窗 */
   onDismiss?: () => void;
+  /**
+   * 空格触发「真关」（与行尾 X 同一口径，坞窗连条目一起移除）：给了它压过 `onDismiss`，
+   * 不再收回程序坞。
+   */
+  onSpaceClose?: () => void;
   /** 翻页配置；不传表示这扇窗没有翻页 */
   nav?: FreeModalNav;
   /**
@@ -86,7 +92,7 @@ type ModalShortcutsParams = {
   navKeys?: boolean;
   /**
    * 左右方向键的去向：程序坞恢复出来的窗口用它切程序坞条目，
-   * 方括号仍走 `nav` 翻内容；给了 `onSeek` 时方向键归媒体，这里不生效。
+   * 方括号仍走 `nav` 翻内容；给了 `onSeek` 时方向键归媒体（压过它），切坞条目改走 `⌘←` / `⌘→`。
    */
   arrowNav?: FreeModalNav;
   /** 切换全屏；不传表示没有全屏按钮 */
@@ -97,7 +103,7 @@ type ModalShortcutsParams = {
   onToggleMute?: () => void;
   /** 截当前画面（`Enter`，视频预览用来存帧）；不传则该键不动作 */
   onCapture?: () => void;
-  /** 方向键快进 / 后退：传了之后 ← / → 不再翻篇 */
+  /** 方向键快进 / 后退：传了之后 ← / → 一律归它，翻篇与切坞条目都不再吃方向键 */
   onSeek?: (direction: FreeModalSeekDirection) => void;
   /** 复制能力：要写进剪贴板的文本；不传表示没有复制按钮 */
   copy?: string;
@@ -130,6 +136,7 @@ export const useModalShortcuts = ({
   onRequestDelete,
   onRequestEscape,
   onSeek,
+  onSpaceClose,
   onToggleFullscreen,
   onCapture,
   onToggleMute,
@@ -192,7 +199,9 @@ export const useModalShortcuts = ({
         if (closeOnSpace) {
           event.preventDefault();
 
-          if (onDismiss) {
+          if (onSpaceClose) {
+            onSpaceClose();
+          } else if (onDismiss) {
             onDismiss();
           } else {
             onClose();
@@ -248,8 +257,20 @@ export const useModalShortcuts = ({
       }
 
       /*
-       * 程序坞窗口：← / → 先切程序坞条目，压过视频快进；只有一个条目时才让回给媒体，
-       * 否则单窗视频里方向键会彻底失灵。方括号仍留给窗内内容翻篇。
+       * 方向键交给了媒体（视频快进 / 后退）就压过一切：同一时刻只该有一位主人。
+       * 程序坞视频窗因此不再用 ← / → 切坞条目，切坞窗走 ⌘← / ⌘→（`BasicLayout`）。
+       */
+      const seekDirection = onSeek ? ARROW_SEEK_DIRECTION[event.key] : undefined;
+
+      if (seekDirection !== undefined && onSeek) {
+        event.preventDefault();
+        onSeek(seekDirection);
+
+        return;
+      }
+
+      /*
+       * 程序坞窗口：没有交给媒体时，← / → 切程序坞条目；方括号仍留给窗内内容翻篇。
        */
       if (
         arrowNav !== undefined &&
@@ -263,21 +284,7 @@ export const useModalShortcuts = ({
             event.preventDefault();
             arrowHandler();
           }
-
-          return;
         }
-
-        if (onSeek === undefined) {
-          return;
-        }
-      }
-
-      // 方向键交给了媒体（视频快进 / 后退）就不再翻篇，翻篇只剩方括号
-      const seekDirection = onSeek ? ARROW_SEEK_DIRECTION[event.key] : undefined;
-
-      if (seekDirection !== undefined && onSeek) {
-        event.preventDefault();
-        onSeek(seekDirection);
 
         return;
       }
@@ -328,6 +335,7 @@ export const useModalShortcuts = ({
     onRequestDelete,
     onRequestEscape,
     onSeek,
+    onSpaceClose,
     onToggleFullscreen,
     onToggleMute,
     onTogglePlay,

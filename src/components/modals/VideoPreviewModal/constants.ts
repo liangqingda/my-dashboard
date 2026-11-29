@@ -63,8 +63,12 @@ export const MIN_SEEK_STEP = 1;
 /** 步长上限（秒）：再大就不如直接拖进度条 */
 export const MAX_SEEK_STEP = 600;
 
-/** 空格键的两种去向：播放 / 暂停（默认）与收进程序坞（内部值仍叫 close） */
-export const SPACE_MODES = ['play', 'close'] as const;
+/**
+ * 空格键的三种去向：播放 / 暂停（默认）、收进程序坞、关闭弹窗。
+ * 旧存值 `close`（原来指「收进程序坞」）不在名单里，按不认识回落默认——语义已改，
+ * 不做迁移（旧存值若沿用会静默变成「关闭弹窗」）。
+ */
+export const SPACE_MODES = ['play', 'dock', 'quit'] as const;
 
 /** 空格键去向 */
 export type VideoSpaceMode = (typeof SPACE_MODES)[number];

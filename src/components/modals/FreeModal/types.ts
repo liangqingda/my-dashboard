@@ -166,6 +166,11 @@ export type FreeModalProps = {
   closeOnClickOutside?: boolean;
   /** 空格是否关闭，默认跟随 `closeOnEscape`（编辑态、上层浮层开着时一起收掉） */
   closeOnSpace?: boolean;
+  /**
+   * 空格触发关闭时的口径：`dismiss`（默认）是「收回程序坞」——已收录的窗条目保留；
+   * `close` 与行尾 X 同一口径，真关（坞窗连条目一起移除）。只在 `closeOnSpace` 生效时有意义。
+   */
+  spaceAction?: 'dismiss' | 'close';
   /** 整组收掉翻页 / 全屏快捷键（加载中、上层浮层开着时传 false） */
   shortcutsEnabled?: boolean;
   /**

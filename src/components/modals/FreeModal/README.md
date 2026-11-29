@@ -42,7 +42,8 @@
   `useDockMinimize` 负责「量框体 → 交给 Provider 编排动画」、`⌘M` 登记与移除；`origin: 'dock'`
   再收起只回坞、不执行 `onClose`，否则页面状态会留一半。
   **页面弹窗只有程序坞里已有当前内容那条**（口径按描述符 `id`）才算收录，横线最小化 / Esc /
-  遮罩 / 空格才收起（条目保留、页面状态按 `onMinimize` 口径收场）；未收录的页面弹窗照常 `onClose`。
+  遮罩才收起（条目保留、页面状态按 `onMinimize` 口径收场；空格另按 `closeOnSpace` / `spaceAction`）；
+  未收录的页面弹窗照常 `onClose`。
   收起动画的落点仍是**打开它那一点**，不飞向图标（见下面「开合动画」）。`origin: 'dock'` 的窗口**永远算收录**：
   它是某颗图标的窗，窗内翻篇只换 `id`，header 与关闭动作不随内容变。收录判断、X 删哪条与收起
   落点按「窗挂着的图标」（owner，`windowOwnerId`）算：开窗时是打开它的 `surfaceId` 那条，
@@ -58,14 +59,17 @@
   - `Esc`：与最小化图标同一口径——已收录的弹窗先收回程序坞，未收录的 X / `onClose`；传了 `onRequestEscape`
     就改走这一套监听——先执行它、这一下不关窗（窗内还有一层模式时先退模式，如图片预览的裁剪态）；
   - **空格**：已收录时**收回程序坞**（`onDismiss`，条目保留），否则按 `closeOnSpace` 关窗；传了
-    `media.onTogglePlay` 时改为播放 / 暂停，不关窗。都会 `preventDefault` 掉浏览器「空格 = 点击
+    `media.onTogglePlay` 时改为播放 / 暂停，不关窗；传了 `spaceAction: 'close'` 时改走 `onSpaceClose`
+    （与行尾 X 同一口径，真关、连条目一起移除）。都会 `preventDefault` 掉浏览器「空格 = 点击
     当前焦点按钮」——焦点常留在 header 图标上，不拦的话按空格会莫名翻到下一条 / 切了全屏；
     `closeOnSpace` 默认跟随 `closeOnEscape`；
   - **`[` / `【` 上一个；`]` / `】` 下一个**：有 `nav`、未禁用、且 `navKeys` 没关时。
-    **程序坞恢复出来的窗传 `navKeys: false`**：那类窗的翻篇只走 `←` / `→`（切程序坞条目）
-    与 header 箭头，方括号不翻内容——两套口子并存只会让「切一下到底切了什么」说不清；
-  - **`←` / `→`**：程序坞恢复出来的窗口优先切程序坞条目（`arrowNav`），压过视频快进；
-    只有一个条目时才让回给媒体；普通弹窗默认同方括号翻篇，传了 `onSeek` 就整组交给它；
+    **程序坞恢复出来的窗传 `navKeys: false`**：方括号不翻内容——那类窗的内容翻篇只剩选集
+    （视频在 `arrowMode: nav` 时还有控制栏箭头），切程序坞条目走图标点击、header 箭头与
+    `⌘←` / `⌘→`；
+  - **`←` / `→`**：传了 `onSeek` 就整组交给它（视频快进 / 后退），压过翻篇与「切程序坞条目」——
+    这类窗的翻篇只剩方括号（坞窗里方括号也收掉，切坞窗口走 `⌘←` / `⌘→`）；没给 `onSeek` 的
+    程序坞窗口才用方向键切程序坞条目（`arrowNav`）；普通弹窗默认同方括号翻篇；
   - **`F`**：切换全屏（给了 `fullscreen.onToggle` 就生效；`showToggle: false` 只是不在外壳画按钮，快捷键仍保留）；
   - **`M` 静音**：传了 `media.onToggleMute` 才生效（视频预览里是静音）；
   - **`Enter` 截图**：传了 `onCapture` 时触发（视频预览截当前帧）；还没解出画面等
@@ -139,7 +143,7 @@
 
 | prop | 说明 |
 | --- | --- |
-| `opened` / `onClose` | 开合。已收录（程序坞里有当前内容的条目）的弹窗 **横线最小化 / Esc / 遮罩 / 空格先收起**（条目保留，`onMinimize` 给了就交给它，否则 `onClose`）；行尾 `IconX`「关闭并从程序坞移除」才删。未收录的弹窗 X / Esc / 遮罩走 `onClose`。两条关闭动画都缩回打开点，只有横线最小化飞向图标 |
+| `opened` / `onClose` | 开合。已收录（程序坞里有当前内容的条目）的弹窗 **横线最小化 / Esc / 遮罩先收起**（条目保留，`onMinimize` 给了就交给它，否则 `onClose`）；空格另按 `closeOnSpace` / `spaceAction`（`dismiss` 收起、`close` 与 X 同口径）。行尾 `IconX`「关闭并从程序坞移除」才删。未收录的弹窗 X / Esc / 遮罩走 `onClose`。两条关闭动画都缩回打开点，只有横线最小化飞向图标 |
 | `keepMounted` | 关掉时把内容留在 DOM、不卸载（只给程序坞「收坞不卸载」的窗用，见 `docs/dock.md`）。隐藏走 `display-none` 那一档而不是 React `Activity`：`Activity` 会停掉子树 effect，「收起时暂停视频」这条就跑了；键盘、焦点、锁滚动仍按 `opened` 停用 |
 | `beforeMinimize` | 收起前先做的动作（可异步）：全屏 / 网页全屏先退出，完成后再量落点；程序坞恢复窗因此总能回到普通尺寸 |
 | `title` | header 标题（`ReactNode`），通常是文件名 / 条目名 |
@@ -154,7 +158,7 @@
 | `zIndex` | 层级，默认走组件库的弹窗档；要压在另一扇已打开的弹窗之上时显式抬高（二次确认层由 `ConfirmModal` 默认给 `1040`） |
 | `surfaceId` | 开合动画找框体用的根节点 id（程序坞与弹窗动画共用一份）：正文还在加载、还不能收进程序坞时也要让开合动画认得到窗的根节点；给了 `dock` 就默认沿用 `dock.surfaceId`（窗自己的条目）/ `dock.id`（当前内容那条） |
 | `onCapture` | `Enter` 的动作（视频预览截当前帧）；不传则该键不动作 |
-| `onSeek` | `(direction: 'backward' \| 'forward') => void`；传了之后 `←` / `→` 交给它（视频快进 / 后退），普通窗的翻篇只剩 `[` / `]`。`origin: 'dock'` 的窗有两条以上条目时方向键一律切程序坞条目，单条目才让回给媒体；这类窗的翻篇连 `[` / `]` 也一起收掉（`navKeys` 由外壳按 `origin: 'dock'` 传 `false`），只留 `←` / `→` 与 header 箭头 |
+| `onSeek` | `(direction: 'backward' \| 'forward') => void`；传了之后 `←` / `→` 一律交给它（视频快进 / 后退），压过翻篇与切程序坞条目；普通窗的翻篇只剩 `[` / `]`，`origin: 'dock'` 的窗连 `[` / `]` 也收掉（`navKeys` 由外壳按 `origin: 'dock'` 传 `false`），切坞窗口改走 `⌘←` / `⌘→` |
 | `fullscreen` | `{ active, onToggle?, showToggle?, reportActive? }`；不传则没有全屏外观与按钮。`showToggle` 默认 `true`，传 `false` 只收掉 header 按钮；`onToggle` 给了的话 `F` 键照常生效（进编辑这类不该换尺寸的场景，回调与按钮都不给）。`reportActive` 单独上报程序坞全屏态，默认跟随 `active`，业务自管铺满时用 |
 | `copy` | `{ text, message }`；传了就有 `C` 复制键（`text` 进剪贴板，`message` 是成功提示），与 header 的复制按钮同一口径 |
 | `onRequestDelete` | 传了就有 `Delete` / `Backspace` 删除键；只应打开二次确认层，不直接删 |
@@ -162,7 +166,7 @@
 | `extraKeys` | 业务自己的单键动作（`{ c: 开合收藏面板 }` 这类，键名小写）；只在本窗开着时生效，业务侧不自己监听 keydown |
 | `closeButton` | 是否显示关闭按钮，默认显示（编辑态这类「关不掉」的场景传 `false`） |
 | `closeOnClickOutside` | 普通弹窗点遮罩是否关窗，默认 `true`。已收录的弹窗不看这一项：遮罩只负责收进程序坞；未收录时仍按这一项正常关闭，绝不误收 |
-| `closeOnEscape` / `closeOnSpace` / `trapFocus` | Esc 是否关窗、空格是否允许收起 / 关窗（默认跟随 `closeOnEscape`）；上层浮层开着时由调用方关掉，避免一下全关 / 焦点被抢、是否锁焦点 |
+| `closeOnEscape` / `closeOnSpace` / `spaceAction` / `trapFocus` | Esc 是否关窗、空格是否允许收起 / 关窗（默认跟随 `closeOnEscape`）；`spaceAction` 定空格关闭的口径（`dismiss` 收回程序坞 / `close` 与 X 同一口径真关）；上层浮层开着时由调用方关掉，避免一下全关 / 焦点被抢、是否锁焦点 |
 | `shortcutsEnabled` | 默认 `true`；加载中、上层浮层开着时传 `false`，一次收掉翻页、方向键、`F` 全屏、`M` 静音、`S` 面板、`C` 复制与删除键（空格也一并收；只关窗的 `closeOnSpace` 另把关） |
 | `size` / `centered` / `closeLabel` | 宽度档（默认 `min(980px, 92vw)`）、是否垂直居中、关闭按钮的 `aria-label` |
 | `contentClassName` / `bodyClassName` / `innerClassName` / `headerClassName` | 只加增量类名，复制框体 / header 样式不算；`innerClassName` 加在 Mantine 内层定位容器上（全屏时清两侧 5vw 内边距用），`headerClassName` 加在 header 行上（不改排布与间距） |

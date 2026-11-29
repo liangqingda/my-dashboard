@@ -3,7 +3,10 @@
  *
  * 设置项按主题分组（播放 / 导出 / 快捷键，每组一块浅底色），与文件页设置面板同一套分组外观。
  * 可改的是 ← / → 与空格键的去向、快进后退的步长、悬停预览帧图的大小、截图存到哪；其余键位固定，
- * 这里整份列出来当作速查表（方向键与空格那两行随设置变），双列排、一屏看完。
+ * 这里整份列出来当作速查表（空格一行随设置变、方向键一行随窗种类变），双列排、一屏看完。
+ *
+ * 程序坞恢复窗里「方向键」不在设置里出现：那扇窗的 ← / → 固定是快进 / 后退，
+ * 切程序坞窗口走 `⌘←` / `⌘→`（键位速查照实列这两行）。
  *
  * 打开期间弹窗会把整组快捷键收掉（见弹窗的 `shortcutsEnabled`），
  * 免得在输入框 / 分段控件里调值时顺手翻篇或快进。
@@ -54,11 +57,22 @@ const ARROW_MODE_OPTIONS: { label: string; value: VideoArrowMode }[] = [
   { label: '切换上下条', value: 'nav' },
 ];
 
-/** 空格键去向的两档 */
+/** 空格键去向的三档 */
 const SPACE_MODE_OPTIONS: { label: string; value: VideoSpaceMode }[] = [
   { label: '播放 / 暂停', value: 'play' },
-  { label: '收进程序坞', value: 'close' },
+  { label: '收进程序坞', value: 'dock' },
+  { label: '关闭弹窗', value: 'quit' },
 ];
+
+/** 快捷键速查里「空格」那一行的文案：与分段控件的标签同一套 */
+const SPACE_ACTION_LABEL: Record<VideoSpaceMode, string> = {
+  dock: '收进程序坞',
+  play: '播放 / 暂停',
+  quit: '关闭弹窗',
+};
+
+/** 快捷键速查的一行 */
+type ShortcutRow = { action: string; keys: readonly string[] };
 
 /** 正在选截图目录：选择框开着时按钮转圈 */
 type PickingTarget = 'capture';
@@ -84,44 +98,51 @@ const VideoSettingsPopover = ({
   /** 目录选择框打开中：按钮转圈并禁用，避免连点弹出两个系统框 */
   const [picking, setPicking] = useState<PickingTarget | null>(null);
 
-  /** 全部键位速查：方向键与空格两行随设置变，其余固定 */
-  const spaceRow = {
-    action: spaceMode === 'play' ? '播放 / 暂停' : '收进程序坞',
+  /** 全部键位速查：空格一行随设置变，方向键一行随窗种类变，其余固定 */
+  const spaceRow: ShortcutRow = {
+    action: SPACE_ACTION_LABEL[spaceMode],
     keys: ['空格'],
   };
 
   /**
-   * 「上一个 / 下一个」那一行：程序坞窗口没有方括号这套键（翻篇只走 ← / → 与 header 箭头），
-   * 所以单列一行、只报方向键。
+   * 程序坞窗口的键位：方向键固定快进 / 后退（不再切坞条目，那套键位是 `⌘←` / `⌘→`），
+   * 方括号的翻篇整组没有，所以这里只列这一份，不混用页面窗的「上一个 / 下一个」。
    */
-  const navRow = (): { action: string; keys: readonly string[] } => {
-    if (dockWindow) {
-      return { action: '上一个 / 下一个窗口', keys: ['←', '→'] };
-    }
+  const dockRows: readonly ShortcutRow[] = [
+    spaceRow,
+    { action: '快进 / 后退', keys: ['←', '→'] },
+    { action: '切换程序坞窗口', keys: ['⌘←', '⌘→'] },
+    { action: '截当前画面', keys: ['Enter'] },
+    { action: '静音 / 取消静音', keys: ['M'] },
+    { action: '全屏 / 退出全屏', keys: ['F'] },
+    { action: '退出全屏 / 收回程序坞', keys: ['Esc'] },
+    { action: '删除当前视频', keys: ['Delete'] },
+  ];
 
-    if (arrowMode === 'seek') {
-      return { action: '上一个 / 下一个', keys: ['[', ']'] };
-    }
-
-    return { action: '上一个 / 下一个', keys: ['[', ']', '←', '→'] };
-  };
-
-  /** 方向键还在的时候才有一行「快进 / 后退」：程序坞窗口的方向键归条目，不列 */
-  const seekRows: readonly { action: string; keys: readonly string[] }[] =
-    arrowMode === 'seek' && !dockWindow
+  const seekRow: readonly ShortcutRow[] =
+    arrowMode === 'seek'
       ? [{ action: '快进 / 后退', keys: ['←', '→'] }]
       : [];
 
-  const shortcutRows: readonly { action: string; keys: readonly string[] }[] = [
+  /**
+   * 页面窗的键位：方向键去向按设置——`seek` 时翻篇只剩方括号，
+   * `nav` 时方括号与方向键都翻篇，「快进 / 后退」那一行整行不出现。
+   */
+  const pageRows: readonly ShortcutRow[] = [
     spaceRow,
-    navRow(),
-    ...seekRows,
+    {
+      action: '上一个 / 下一个',
+      keys: arrowMode === 'seek' ? ['[', ']'] : ['[', ']', '←', '→'],
+    },
+    ...seekRow,
     { action: '截当前画面', keys: ['Enter'] },
     { action: '静音 / 取消静音', keys: ['M'] },
     { action: '全屏 / 退出全屏', keys: ['F'] },
     { action: '退出全屏 / 关闭弹窗', keys: ['Esc'] },
     { action: '删除当前视频', keys: ['Delete'] },
   ];
+
+  const shortcutRows = dockWindow ? dockRows : pageRows;
 
   /** 步长输入：清空 / 非数字时保持原值，避免输入过程中被夹成下限 */
   const handleSeekStepChange = (value: number | string) => {
@@ -234,25 +255,29 @@ const VideoSettingsPopover = ({
             </Group>
           </FreePanelField>
 
-          <FreePanelField label="方向键">
-            <SegmentedControl
-              data={ARROW_MODE_OPTIONS}
-              fullWidth
-              onChange={(value) => {
-                const next = ARROW_MODE_OPTIONS.find(
-                  (option) => option.value === value,
-                );
+          {/* 程序坞窗口的 ← / → 固定快进后退，不提供去向选项；步长仍可调 */}
+          {dockWindow ? null : (
+            <FreePanelField label="方向键">
+              <SegmentedControl
+                data={ARROW_MODE_OPTIONS}
+                fullWidth
+                onChange={(value) => {
+                  const next = ARROW_MODE_OPTIONS.find(
+                    (option) => option.value === value,
+                  );
 
-                if (next !== undefined) {
-                  onArrowModeChange(next.value);
-                }
-              }}
-              size="xs"
-              value={arrowMode}
-            />
-          </FreePanelField>
+                  if (next !== undefined) {
+                    onArrowModeChange(next.value);
+                  }
+                }}
+                size="xs"
+                value={arrowMode}
+              />
+            </FreePanelField>
+          )}
 
-          <FreePanelField label="空格键">
+          {/* 三档文字并排比 148px 的字段基准宽，占满一行才不挤 */}
+          <FreePanelField label="空格键" wide>
             <SegmentedControl
               data={SPACE_MODE_OPTIONS}
               fullWidth

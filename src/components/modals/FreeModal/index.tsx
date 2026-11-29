@@ -83,6 +83,7 @@ const FreeModal = ({
   overlayTone = 'light',
   shortcutsEnabled = true,
   size = 'min(980px, 92vw)',
+  spaceAction = 'dismiss',
   surfaceId,
   title,
   tipDark = false,
@@ -98,7 +99,7 @@ const FreeModal = ({
 
   /** 收起到程序坞：按钮位置固定在关闭按钮左边，动作与 `⌘M` 登记共用一份 */
   const { canMinimize, canRemove, minimize: minimizeToDock, refreshEntry, remove: removeFromDock } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
-  /** 整屏 / 网页全屏都算展开：全屏期间方向键归媒体自己的设置，不切程序坞条目 */
+  /** 整屏 / 网页全屏都算展开：全屏期间不再用方向键切程序坞条目（媒体自己的去向压过它） */
   const fullscreenActive = fullscreen?.reportActive ?? (fullscreen?.active === true);
   /** 「是不是已收录」与背景坞窗态：关闭动作怎么编排由 `useModalClosePlan` 判 */
   const { backgroundDockWindow, docked } = useModalDockState({
@@ -131,7 +132,13 @@ const FreeModal = ({
 
   const systemCloseAction = docked ? closeAndRemoveFromDock : closeAction;
   const systemCloseLabel = docked ? '关闭并从程序坞移除' : closeLabel;
-  const { arrowNav: dockArrowNav, headerNav } = useDockNav(dock, nav);
+  /** 方向键交给媒体（视频快进 / 后退）时，header 的翻页提示不能再挂 `← / →` */
+  const arrowsOwnedByMedia = onSeek !== undefined;
+  const { arrowNav: dockArrowNav, headerNav } = useDockNav(
+    dock,
+    nav,
+    !arrowsOwnedByMedia && !fullscreenActive,
+  );
   const effectiveZIndex =
     zIndex ?? (dock?.origin === 'dock' ? DOCK_WINDOW_Z_INDEX : undefined);
   const escapeOverridden = Boolean(onRequestEscape);
@@ -160,7 +167,7 @@ const FreeModal = ({
     copyMessage: copy?.message,
     disabled: shortcutsEnabled === false || backgroundDockWindow,
     enabled: opened,
-    /* 全屏时方向键交给媒体自己的设置（快进 / 内容翻篇），不再切程序坞条目 */
+    /* 全屏时不切程序坞条目：方向键归媒体自己的去向（视频快进 / 后退） */
     arrowNav: fullscreenActive ? undefined : dockArrowNav,
     extraKeys,
     nav,
@@ -169,6 +176,8 @@ const FreeModal = ({
     onCapture,
     onClose: closeAction,
     onDismiss: docked ? closeAction : undefined,
+    /* 空格选了「关闭弹窗」：与行尾 X 同一口径，不经过「收回程序坞」 */
+    onSpaceClose: spaceAction === 'close' ? systemCloseAction : undefined,
     onRequestDelete,
     onRequestEscape,
     onSeek,

@@ -1,8 +1,10 @@
 /**
  * 视频预览弹窗：`FreeModal` + `FreeVideo` 的 B 站式布局，操作全部收进底部控制栏。
- * 键盘：空格播放 / 收坞，`Enter` 截图，`m` 静音，`[` `]` 翻篇，`←` `→` 快进 / 后退（可改翻篇），
+ * 键盘：空格按设置（播放 / 暂停、收进程序坞、关闭弹窗），`Enter` 截图，`m` 静音，
+ * `[` `]` 翻篇（仅页面窗），`←` `→` 快进 / 后退（页面窗可按设置改为翻篇，程序坞窗固定快进），
  * `F` 整屏全屏，`Delete` 删除；双击画面切整屏，单击播放 / 暂停要等一个双击窗口。
- * header 与控制栏默认藏着，指针活动才浮出；设置面板含步长、方向键去向、空格去向、预览帧与截图目录。
+ * header 与控制栏默认藏着，指针活动才浮出；设置面板含步长、空格去向、预览帧与截图目录
+ * （方向键去向只在页面窗出现，程序坞窗的 ← / → 固定快进后退）。
  */
 
 import type { CSSProperties } from 'react';
@@ -118,7 +120,10 @@ const VideoPreviewModal = ({
     dockOrigin, exit, fullscreen, settings, setViewportFullscreen,
   });
 
-  /** `←` / `→`：按设置的步长快进 / 后退；方向键交给它之后翻篇只剩方括号 */
+  /**
+   * `←` / `→`：按设置的步长快进 / 后退；程序坞窗里固定是这一种（不提供去向选项，
+   * 切坞窗口走 `⌘←` / `⌘→`）。页面窗把方向键交给它之后翻篇只剩方括号。
+   */
   const seekBy = (direction: FreeModalSeekDirection) => {
     const element = videoRef.current;
 
@@ -198,14 +203,17 @@ const VideoPreviewModal = ({
 
   const previousItem = index > 0 ? items[index - 1] : null;
   const nextItem = index < items.length - 1 ? items[index + 1] : null;
-  /** 程序坞窗口不认方括号（那套翻篇只走 ← / → 与 header 箭头），提示跟着改口径 */
+  /** 程序坞窗口不认方括号；那扇窗的 header 箭头走坞条目，提示跟着改口径 */
   const dockWindow = dockOrigin === 'dock';
   /** 方括号键位提示：坞窗里没有这套键，返回空串 */
   const bracketHint = (keys: string) => (dockWindow ? '' : `（${keys}）`);
   /** 方向键快进时翻篇只剩方括号；tooltip 跟着改口径 */
   const navShortcutHint =
     settings.arrowMode === 'seek' ? '[ · ]' : '[ / ← · ] / →';
-  /** 控制栏那两颗箭头与实体方向键同一套去向：seek 模式快进 / 后退，nav 模式翻篇 */
+  /**
+   * 控制栏那两颗箭头按已存的 `arrowMode`：页面窗与实体方向键同一套去向；
+   * 程序坞窗的实体方向键固定快进，这两颗箭头仍按这条（设置里没有这一项可改）。
+   */
   const stepSeek = settings.arrowMode === 'seek';
   /** 翻篇与选集点选都直接走 `onSelect`：切换序号由 `usePreviewList` 统一加，这里不再包一层 */
   const navBackward = previousItem ? () => onSelect(previousItem.id) : null;
@@ -305,7 +313,7 @@ const VideoPreviewModal = ({
       beforeMinimize={beforeMinimize}
       closeOnEscape={!fullscreen && !settingsOpen && !interactionBlocked}
       closeOnSpace={
-        settings.spaceMode === 'close' && !settingsOpen && !interactionBlocked
+        settings.spaceMode !== 'play' && !settingsOpen && !interactionBlocked
       }
       contentClassName={cx(
         viewportFullscreen && styles.viewportFullscreen,
@@ -341,10 +349,13 @@ const VideoPreviewModal = ({
       }
       onClose={requestClose}
       onRequestDelete={onRequestDelete ? requestDelete : null}
-      onSeek={settings.arrowMode === 'seek' ? seekBy : undefined}
+      /* 程序坞窗方向键固定快进后退；页面窗只在设置把方向键交给媒体时才是这一支 */
+      onSeek={dockWindow || settings.arrowMode === 'seek' ? seekBy : undefined}
       opened={opened}
       overlayTone="dark"
       shortcutsEnabled={!interactionBlocked && !settingsOpen}
+      /* 「关闭弹窗」与行尾 X 同一口径：已收录的窗连坞里那条一起移除，不是收回 */
+      spaceAction={settings.spaceMode === 'quit' ? 'close' : 'dismiss'}
       tipDark
       title={activeItem.name}
       trapFocus={!interactionBlocked}

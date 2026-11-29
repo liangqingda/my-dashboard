@@ -1,6 +1,7 @@
 /**
- * 程序坞恢复出来的窗口：header 计数与 `←` / `→` 一律报程序坞条目，而不是窗内内容的翻篇。
+ * 程序坞恢复出来的窗口：header 计数与 ← / → 一律报程序坞条目，而不是窗内内容的翻篇。
  * 方括号那套内容翻篇在这类窗里由外壳按 `navKeys: false` 整组收掉（见 `useModalShortcuts`）。
+ * 方向键被媒体占去时（视频里的快进 / 后退），header 照样按坞条目排，tip 改挂 `⌘←` / `⌘→`。
  *
  * 位置取值优先「窗里正在显示的那一条」，它没收录时退回「这扇窗挂着的图标」——
  * 窗内翻篇是这扇窗临时换了内容，计数仍要报它挂在哪颗图标上。
@@ -11,7 +12,7 @@ import { useDockOptional } from '@/dock/hooks/useDock';
 import type { FreeModalDock, FreeModalNav } from '../types';
 
 type DockNav = {
-  /** `←` / `→` 的去向：程序坞窗口永远切程序坞条目 */
+  /** `←` / `→` 的去向：程序坞窗口切程序坞条目（方向键被媒体占去的窗不生效） */
   arrowNav: FreeModalNav | undefined;
   /** header 上的计数与箭头 */
   headerNav: FreeModalNav | undefined;
@@ -20,6 +21,8 @@ type DockNav = {
 export const useDockNav = (
   dock: FreeModalDock | undefined,
   nav: FreeModalNav | undefined,
+  /** 方向键是否真的切坞条目：视频这类把 ← / → 交给了媒体，tip 要改挂 `⌘←` / `⌘→` */
+  arrowSteps = true,
 ): DockNav => {
   const context = useDockOptional();
 
@@ -46,7 +49,7 @@ export const useDockNav = (
       context.stepWindow(-1);
     },
     previousLabel: '上一个程序坞窗口',
-    shortcutHint: '← · →',
+    shortcutHint: arrowSteps ? '← · →' : '⌘← · ⌘→',
     total: entries.length,
   };
 
