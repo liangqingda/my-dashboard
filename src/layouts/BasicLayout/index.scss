@@ -60,6 +60,10 @@
 .glass {
   --app-bg: var(--app-bg-veil);
   --app-chrome-bg: var(--app-chrome-veil);
+  /* 表头与顶栏同一道浅着色；虚化放在表头本行，吸顶滚过的行才不会从字缝里透出来 */
+  --app-table-head-bg: var(--app-chrome-veil);
+  --app-table-head-backdrop: blur(var(--app-glass-blur-soft))
+    saturate(var(--app-glass-saturate));
 }
 
 /* 内容区最大宽限制：屏幕再宽也不无限拉伸，内容居中 */

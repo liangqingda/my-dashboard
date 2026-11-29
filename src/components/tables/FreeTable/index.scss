@@ -5,14 +5,21 @@
   border-collapse: collapse;
 }
 
-/* 表头：小字号字段色 + 强下边线，吸顶时用页面底色盖住滚上去的行 */
+/*
+ * 表头：小字号字段色 + 强下边线，吸顶时用页面底色盖住滚上去的行。
+ * 上内边距留在这里（表格常套在带边框的外壳里，表头贴着外框会显得被切掉一截）；
+ * 底色与虚化取 `--app-table-head-*`，有网站背景时与顶栏同一道浅着色，
+ * 不再比数据行多叠一层画布雾面。
+ */
 .table th {
   position: sticky;
   z-index: 1;
   top: 0;
-  padding: 0 12px 8px;
+  padding: 10px 12px 8px;
   border-bottom: 1px solid var(--app-line-strong);
-  background: var(--app-bg);
+  background: var(--app-table-head-bg);
+  -webkit-backdrop-filter: var(--app-table-head-backdrop);
+  backdrop-filter: var(--app-table-head-backdrop);
   color: var(--app-ink-soft);
   font-size: 0.76rem;
   font-weight: 600;

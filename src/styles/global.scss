@@ -41,6 +41,14 @@
   );
   /* 顶栏 / 侧栏底色：平时就是 chrome 实色，有背景时换成上面那道浅着色 */
   --app-chrome-bg: var(--app-surface-subtle);
+  /*
+   * 表头底色：平时跟画布纸同色；有背景时不能再用 72% 的画布雾面——表头贴在上面会比
+   * 透明的数据行多一层实色，看着像另贴了一条。改为顶栏那道 22% chrome 浅着色，并在
+   * 表头本行虚化（吸顶滚过的行被抹成一片，字仍压得住）。两道值都在 `BasicLayout` 的
+   * `.glass` 里换，与顶栏 / 侧栏同一条口径。
+   */
+  --app-table-head-bg: var(--app-bg);
+  --app-table-head-backdrop: none;
 
   /* ink：strong 夹在正文（ink-soft）与标题（ink）之间，比正文重、比标题轻，让加粗不与标题同亮度 */
   --app-ink-strong: #2a3b35;
