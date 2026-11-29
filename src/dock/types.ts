@@ -133,6 +133,15 @@ export type DockDeletedContent =
   | { kind: 'record'; recordId: string }
   | { kind: 'media'; path: string };
 
+/**
+ * 最近一次被删掉的媒体路径：正在展开的坞窗据此把自己快照列表里的这一条去掉。
+ * `seq` 只做身份，让同一条路径连续删两次也能再触发一次（值本身没有意义）。
+ */
+export type DockMediaDeletion = {
+  path: string;
+  seq: number;
+};
+
 /** 顶栏与布局要读的程序坞状态 */
 export type DockContextValue = {
   /** 程序坞里当前收着的窗口 */
@@ -209,6 +218,11 @@ export type DockContextValue = {
    * 正在展开的那一条按弹窗淡出收尾后删除，其余直接从存储里摘掉。
    */
   removeDeletedContent: (content: DockDeletedContent) => void;
+  /**
+   * 最近一次媒体删除：正在展开的坞窗据此把自己快照列表里的这一条去掉，
+   * 当前那张被删就顺位切下一张（删文件夹按路径前缀）。
+   */
+  deletedMedia: DockMediaDeletion | null;
   /** 按程序坞顺序切上一个 / 下一个（`-1` / `1`）；返回是否真的切了 */
   stepWindow: (delta: -1 | 1) => boolean;
   /**

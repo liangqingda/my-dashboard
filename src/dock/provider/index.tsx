@@ -1,6 +1,6 @@
 /** 程序坞应用级容器：条目存储、窗口控制器与 `⌘M` 栈；挂在 App 层，切页 / 刷新仍在 */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { useStoredState } from '@/hooks/useStoredState';
@@ -11,11 +11,19 @@ import { DOCK_ENTRIES_STORAGE_KEY } from '../constants';
 import { DockContext } from '../context';
 import { useDockFullscreen } from '../hooks/useDockFullscreen';
 import { useDockModalStack } from '../hooks/useDockModalStack';
-import { dockEntryIdsOfDeletedContent } from '../utils/dock-deletion';
+import {
+  dockEntryIdsOfDeletedContent,
+  withoutDeletedMediaItem,
+} from '../utils/dock-deletion';
 import { DOCK_ENTRIES_CODEC } from '../utils/dock-entries';
 import { notifyDockPersistFailed } from '../utils/dock-notice';
 import { prefetchDockWindows } from '../windows/registry';
-import type { DockContextValue, DockDeletedContent, DockEntry } from '../types';
+import type {
+  DockContextValue,
+  DockDeletedContent,
+  DockEntry,
+  DockMediaDeletion,
+} from '../types';
 
 import { useDockWindowController } from './hooks/useDockWindowController';
 
@@ -24,6 +32,8 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     DOCK_ENTRIES_STORAGE_KEY,
     DOCK_ENTRIES_CODEC,
   );
+  /** 最近一次媒体删除（带序号）：开着的坞窗按它把自己列表里的这一条去掉 */
+  const [deletedMedia, setDeletedMedia] = useState<DockMediaDeletion | null>(null);
   const { fullscreenCount, nativeFullscreen, reportFullscreen } =
     useDockFullscreen();
   const {
@@ -132,8 +142,23 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   /*
    * 内容被删掉：坞里指向它的条目一起消失（笔记可能连着它的子区块）。
    * 正在展开的那条走 `remove` 的淡出收尾，其余直接从存储里摘掉。
+   * 媒体还多做两件事：把这条路径广播给开着的坞窗（列表跟手去掉这一条），
+   * 并把同一条从条目快照的列表里也摘掉——重开窗口时列表不能又冒出已删文件。
    */
   const removeDeletedContent = (content: DockDeletedContent) => {
+    if (content.kind === 'media') {
+      setDeletedMedia((prev) => ({
+        path: content.path,
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+
+      const pruned = withoutDeletedMediaItem(entriesRef.current, content.path);
+
+      if (pruned !== entriesRef.current) {
+        writeEntries(pruned);
+      }
+    }
+
     for (const id of dockEntryIdsOfDeletedContent(entriesRef.current, content)) {
       remove(id);
     }
@@ -142,6 +167,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   const contextValue: DockContextValue = {
     activeEntryId,
     collect,
+    deletedMedia,
     entries,
     fullscreenCount,
     hoverEntryId,

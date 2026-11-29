@@ -11,6 +11,8 @@ import { useCallback, useMemo, useState } from 'react';
 import type {
   VideoPreviewItem,
 } from '@/components/modals/VideoPreviewModal/types';
+import { useDockDeletedMedia } from '@/dock/hooks/useDockDeletedMedia';
+import { isAtOrUnderPath } from '@/dock/utils/dock-deletion';
 
 import { useEntryDelete } from '@/pages/Files/hooks/useEntryDelete';
 import { useOpenExternal } from '@/pages/Files/hooks/useOpenExternal';
@@ -65,7 +67,39 @@ export const useDockVideoActions = ({
     },
     [externalApp, openExternal],
   );
-  /** 删除确认与提示复用文件页的删除编排，只把「路径从哪份列表解析」换成快照列表 */
+
+  /**
+   * 把这一条从本地快照列表里去掉（删文件，或删掉包含它的整个文件夹）：
+   * 删掉的正是当前这条就顺位切到下一段，列表空了才关窗。
+   * 自己的删除与页面侧删除的广播都走这一份，两条路径的收尾必然一致。
+   */
+  const dropDeleted = (path: string) => {
+    const removedIndex = items.findIndex((item) =>
+      isAtOrUnderPath(item.id, path),
+    );
+
+    if (removedIndex === -1) {
+      return;
+    }
+
+    const nextItems = items.filter((item) => !isAtOrUnderPath(item.id, path));
+
+    setItems(nextItems);
+
+    if (nextItems.length === 0) {
+      onRequestClose();
+
+      return;
+    }
+
+    if (isAtOrUnderPath(activeId, path)) {
+      const next = nextItems[Math.min(removedIndex, nextItems.length - 1)];
+
+      setActiveId(next.id);
+      setSwitchTick((tick) => tick + 1);
+    }
+  };
+
   const removal = useEntryDelete({
     resolveEntry: (path) => {
       const item = items.find((candidate) => candidate.id === path);
@@ -73,28 +107,14 @@ export const useDockVideoActions = ({
       return item ? { kind: 'file', name: item.name } : null;
     },
     reload: () => undefined,
-    onDeleted: (path) => {
-      const removedIndex = items.findIndex(
-        (item) => item.id === path,
-      );
-      const nextItems = items.filter((item) => item.id !== path);
-
-      setItems(nextItems);
-
-      if (nextItems.length === 0) {
-        onRequestClose();
-
-        return;
-      }
-
-      if (activeId === path) {
-        const next = nextItems[Math.min(removedIndex, nextItems.length - 1)];
-
-        setActiveId(next.id);
-        setSwitchTick((tick) => tick + 1);
-      }
-    },
+    onDeleted: dropDeleted,
   });
+
+  /*
+   * 页面侧删除（瓦片 / 页面弹窗）不经过这份 hook，但会走到程序坞的同一份广播：
+   * 订阅它，页面还挂着时这扇窗的选集也跟手变。
+   */
+  useDockDeletedMedia(dropDeleted);
 
   const onToggleBatch = useCallback((id: string) => {
     setBatchedIds((current) =>
