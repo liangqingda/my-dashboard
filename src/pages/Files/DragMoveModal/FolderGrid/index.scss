@@ -117,12 +117,6 @@
   text-align: center;
 }
 
-/* 键盘聚焦：与落点高亮同一套色，不额外加一圈别的颜色 */
-.folder:focus-visible {
-  outline: 2px solid var(--app-accent);
-  outline-offset: 2px;
-}
-
 .folderIcon {
   flex: 0 0 auto;
   color: var(--mantine-color-blue-5);

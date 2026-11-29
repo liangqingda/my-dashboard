@@ -5,7 +5,6 @@ import PanelResizeHandle from '@/components/panels/PanelResizeHandle';
 import { useDock } from '@/dock/hooks/useDock';
 import Header from '@/layouts/Header';
 import Sidebar from '@/layouts/Sidebar';
-import { setInputModality } from '@/utils/input-modality';
 import { isTypingTarget } from '@/utils/typing-target';
 
 import type { BasicLayoutProps } from './types';
@@ -38,18 +37,9 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
   /*
    * Esc 收起移动端侧栏；⌘M 收起当前最上层可收起的弹窗；
    * ⌘← / ⌘→ 按程序坞顺序切上一条 / 下一条（键位统一挂在外壳上）。
-   *
-   * 顺带记输入方式：指针按下后全站不画焦点环（macOS 全键盘控制 / 弹窗关后焦点归还会让
-   * 鼠标点过的按钮也命中 `:focus-visible`），按键再切回键盘口径。
    */
   useEffect(() => {
-    setInputModality('pointer');
-
-    const onPointerDown = () => setInputModality('pointer');
-
     const onKeyDown = (event: KeyboardEvent) => {
-      setInputModality('keyboard');
-
       if (event.key === 'Escape') {
         setOpened(false);
         return;
@@ -77,13 +67,9 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
       }
     };
 
-    window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('keydown', onKeyDown);
 
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('keydown', onKeyDown);
-    };
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   return (

@@ -80,9 +80,8 @@
   translate: 0 calc(var(--dock-control-slot) * var(--dock-control-rise));
 }
 
-/* 指针进到控制列 / 聚焦到某颗 / 编辑模式钉住：回到自己的槽位，从开关背后弹出来 */
+/* 指针进到控制列 / 编辑模式钉住：回到自己的槽位，从开关背后弹出来 */
 .dockControls:hover .dockControl[data-stacked='true'],
-.dockControl[data-stacked='true']:focus-visible,
 .dockControls[data-controls-pinned='true'] .dockControl[data-stacked='true'] {
   --dock-control-alpha: 0.42;
   pointer-events: auto;
@@ -95,11 +94,6 @@
   background: rgb(255 255 255 / 24%);
   border-color: rgb(255 255 255 / 42%);
   transform: translateY(-1px);
-}
-
-/* 键盘聚焦到收起的按钮：已经弹出来了，就按可点亮度显示 */
-.dockControl[data-stacked='true']:focus-visible {
-  --dock-control-alpha: 1;
 }
 
 .dockControl[data-active='true'] {

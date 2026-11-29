@@ -30,14 +30,8 @@
 }
 
 .handle:hover::before,
-.handle:focus-visible::before,
 .handle:active::before {
   opacity: 1;
-}
-
-.handle:focus-visible {
-  outline: 1px solid var(--app-accent);
-  outline-offset: -1px;
 }
 
 /*
@@ -55,8 +49,7 @@
   display: none;
 }
 
-.handleCollapsed:hover,
-.handleCollapsed:focus-visible {
+.handleCollapsed:hover {
   color: var(--app-accent);
 }
 

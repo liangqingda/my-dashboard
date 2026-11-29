@@ -210,19 +210,16 @@
   transition: transform 160ms var(--app-ease-standard);
 }
 
-.dockItem[data-editing='true']:hover .dockRemove,
-.dockItem[data-editing='true']:focus-visible .dockRemove {
+.dockItem[data-editing='true']:hover .dockRemove {
   background: rgb(16 18 22 / 96%);
   opacity: 1;
 }
 
-.dockItem[data-editing='true']:hover .dockIcon,
-.dockItem[data-editing='true']:focus-visible .dockIcon {
+.dockItem[data-editing='true']:hover .dockIcon {
   opacity: 0;
 }
 
-.dockItem[data-editing='true']:hover .dockRemoveIcon,
-.dockItem[data-editing='true']:focus-visible .dockRemoveIcon {
+.dockItem[data-editing='true']:hover .dockRemoveIcon {
   transform: scale(1);
 }
 

@@ -6,9 +6,8 @@
 ## 锁了什么
 
 - 11px 宽热区压在面板右侧分界线上，`cursor: col-resize`，`touch-action: none`；
-- 平时不显形，hover / 聚焦 / 拖动时浮出 2×26 的短竖线；聚焦用主色 1px 描边（全站焦点环已关，这一处
-  自己留可见提示）；
-- 收起时改成贴边 13px 窄轨，只露一个向右箭头，hover / 聚焦转主色；
+- 平时不显形，hover / 拖动时浮出 2×26 的短竖线；不画焦点环（全站都不画，见 `src/styles/global.scss`）；
+- 收起时改成贴边 13px 窄轨，只露一个向右箭头，hover 转主色；
 - `role="separator"`、`aria-orientation="vertical"`、`tabIndex={0}`，`aria-label` 由 `name` 拼成
   「展开 / 收起 + 称呼」；
 - 减弱动效时竖线不做淡入淡出。

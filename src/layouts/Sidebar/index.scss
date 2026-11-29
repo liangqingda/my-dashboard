@@ -72,10 +72,8 @@
 /*
  * 组件库默认 hover 是灰底（gray-0 / dark-6），压掉换成主色最浅一档；
  * 加 `.list` 多一档特异性，才盖得住 NavLink 自带的那条 :hover 规则。
- * 聚焦态与 hover 同一层表现：焦点环全站关闭，键盘用户靠这层底色定位。
  */
-.list .row:hover,
-.list .row:focus-visible {
+.list .row:hover {
   background: var(--app-nav-row-hover);
   box-shadow: var(--app-nav-row-marker);
   color: var(--app-ink);

@@ -34,8 +34,7 @@
   cursor: pointer;
 }
 
-.toggle:hover,
-.toggle:focus-visible {
+.toggle:hover {
   color: var(--app-accent);
 }
 
@@ -83,8 +82,7 @@
  * 不用纯白：目录列已经和正文同纸，白底滑块比纸面亮出一大截，看着像贴了张卡片；
  * 主色浅底和纸面同色系，只略染一层。与「当前小节」一起构成纸面 → hover → 选中的递进。
  */
-.item:hover,
-.item:focus-visible {
+.item:hover {
   background: var(--app-nav-row-hover);
   color: var(--app-ink);
   box-shadow: var(--app-nav-row-marker);
