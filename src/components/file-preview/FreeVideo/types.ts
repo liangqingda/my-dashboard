@@ -90,6 +90,12 @@ export type FreeVideoProps = {
    * 按钮盒子与间距都不动（大屏上图标不跟着放大就显得太小）。默认 `false`。
    */
   expanded?: boolean;
+  /**
+   * 只留解码、不出画面：容器把这一支收起（另一支在播）的时候传 `true`。
+   * 播放器只停住元素、收掉控制栏与抽帧探针，`<video>` 本身**不卸载**——已解出的元数据与缓冲
+   * 都原地留着，再露出来直接接着看，不重新读盘。默认 `false`。
+   */
+  detached?: boolean;
   /** 关闭当前开着的业务弹层：点画面且 `overlayOpen` 时先收弹层，不再切播放 */
   onCloseOverlay?: () => void;
   /**

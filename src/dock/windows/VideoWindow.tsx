@@ -45,6 +45,8 @@ const VideoWindowBody = ({
   );
   const [activeId, setActiveId] = useState(initialId);
   const [switchTick, setSwitchTick] = useState(0);
+  /** 自己那条解过一次就算热：切回它时用它把图标上的冷热标记恢复，不一直显示成「冷的」 */
+  const [ownWarm, setOwnWarm] = useState(false);
   /* 收进坞里但没卸载：窗只是藏起来，`<video>` 留在原地等下次点开接着放 */
   const parked = useDockWindowParked();
 
@@ -94,8 +96,9 @@ const VideoWindowBody = ({
         keepMounted={parked}
         onCapture={pageActions?.onCapture ?? fallback.onCapture}
         onClose={onRequestClose}
-        onMediaReady={() => {
-          if (activeId === ownId) {
+        onMediaReady={(source) => {
+          if (source === 'own') {
+            setOwnWarm(true);
             reportMediaReady?.(entry.id);
           } else {
             reportMediaNotReady?.(entry.id);
@@ -108,7 +111,11 @@ const VideoWindowBody = ({
           setActiveId(id);
           setSwitchTick((tick) => tick + 1);
 
-          if (id !== ownId) {
+          if (id === ownId) {
+            if (ownWarm) {
+              reportMediaReady?.(entry.id);
+            }
+          } else {
             reportMediaNotReady?.(entry.id);
           }
         }}

@@ -25,7 +25,7 @@
  * `resume` 交进来（元数据到位后跳一次），进度经 `onProgress` 报回去，播放器不碰任何存储。
  */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconAlertTriangleFilled } from '@tabler/icons-react';
 import { Loader } from '@mantine/core';
 import { useMergedRef } from '@mantine/hooks';
@@ -59,6 +59,7 @@ type PlayerStatus = 'loading' | 'ready' | 'error';
 const FreeVideo = ({
   actions,
   className,
+  detached = false,
   expanded = false,
   hideControlsOnSelector,
   nav,
@@ -125,6 +126,16 @@ const FreeVideo = ({
     resume,
   });
 
+  /*
+   * 只留解码、不出画面（`detached`）：藏起来的那一刻停住，别在另一个视频播着的时候出声。
+   * 元素与状态都不动——再露出来时它仍是说好的那支、那个进度。
+   */
+  useEffect(() => {
+    if (detached) {
+      ownRef.current?.pause();
+    }
+  }, [detached]);
+
   /** 预览框尺寸：跟着舞台与视频比例变化（量矩形与重算在 hook 里） */
   const previewSize = usePreviewSize({
     aspect: videoAspect,
@@ -161,6 +172,8 @@ const FreeVideo = ({
     src,
     videoRef: ownRef,
   });
+  /** 探针地址：藏起来的那一支不抽帧，也不该再挂一条流占着读盘 */
+  const probeSrcValue = detached || probeSrc === '' ? undefined : probeSrc;
   const { failed: framesFailed, grabFrame, requestFrame } = useVideoFrames({
     frameLongestEdge,
     onDemand: armProbe,
@@ -260,7 +273,7 @@ const FreeVideo = ({
           ref={mergedRef}
           src={src}
         />
-        {loadingHint ? (
+        {loadingHint && !detached ? (
           <div
             className={cx(
               styles.overlay,
@@ -271,7 +284,7 @@ const FreeVideo = ({
             <span className={styles.overlayText}>正在读取视频…</span>
           </div>
         ) : null}
-        {status === 'error' ? (
+        {status === 'error' && !detached ? (
           <div className={styles.overlay}>
             <IconAlertTriangleFilled className={styles.errorIcon} size={28} />
             <span className={styles.overlayText}>
@@ -279,7 +292,7 @@ const FreeVideo = ({
             </span>
           </div>
         ) : null}
-        {buffering && status === 'ready' ? (
+        {buffering && status === 'ready' && !detached ? (
           <div className={styles.overlay}>
             <Loader color="gray" size="sm" />
           </div>
@@ -294,7 +307,7 @@ const FreeVideo = ({
       <div
         className={cx(
           styles.controlsLayer,
-          !controlsVisible && styles.controlsLayerHidden,
+          (!controlsVisible || detached) && styles.controlsLayerHidden,
         )}
         data-video-controls=""
         onPointerEnter={enterControls}
@@ -311,7 +324,8 @@ const FreeVideo = ({
                 tipDark={tipDark}
                 volume={volume}
               />
-              {actions}
+              {/* 藏起来的那一支不出控制栏：业务按钮组不挂，免得同一组按钮在 DOM 里留两份 */}
+              {detached ? null : actions}
             </>
           }
           currentTime={currentTime}
@@ -343,7 +357,7 @@ const FreeVideo = ({
         className={styles.frameProbe}
         preload="metadata"
         ref={probeRef}
-        src={probeSrc === '' ? undefined : probeSrc}
+        src={probeSrcValue}
         tabIndex={-1}
       />
     </div>

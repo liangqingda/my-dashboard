@@ -19,6 +19,7 @@ import FreeModal, { MODAL_HEADER_SELECTOR } from '@/components/modals/FreeModal'
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
 import { cx } from '@/utils/cx';
 
+import { useAnchorPlayer } from './hooks/useAnchorPlayer';
 import { useDeletePause } from './hooks/useDeletePause';
 import { useParkedMediaLoad } from './hooks/useParkedMediaLoad';
 import { useFrameCapture } from './hooks/useFrameCapture';
@@ -54,7 +55,6 @@ const VideoPreviewModal = ({
   storageScope,
   switchTick,
 }: VideoPreviewModalProps) => {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   /** 设置面板是否展开：开着手动隐藏 header、并收掉整组快捷键 */
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** 选集弹层是否展开：与设置面板汇总成「有没有业务弹层开着」 */
@@ -65,11 +65,16 @@ const VideoPreviewModal = ({
    * 不先跳回 16:9 再跳一次——那两下尺寸重算就是切上 / 下一段时弹窗闪的原因。
    */
   const [videoAspect, setVideoAspect] = useState(VIDEO_FALLBACK_ASPECT);
+  /**
+   * 锚点那支自己的比例：它翻走时不解元数据、也不会再报，这里替它记着。
+   * 可见的换成它时按这个收框，不然弹窗会一直按上一片的比例收（竖屏切宽屏会闪一下尺寸）。
+   */
+  const [anchorAspect, setAnchorAspect] = useState<number | null>(null);
+  /** 当前可见那一支的元素：可见的那支才挂上来，键盘、截图、静音、停泊暂停都读它 */
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕 */
   const { active: fullscreen, exit, toggle: toggleBrowserFullscreen } =
     useBrowserFullscreen({ autoEnter: opened && defaultFullscreen });
-
-  useParkedMediaLoad({ opened, videoRef });
 
   const {
     setArrowMode,
@@ -84,6 +89,19 @@ const VideoPreviewModal = ({
   const index = items.findIndex((item) => item.id === activeId);
   const activeItem = index >= 0 ? items[index] : null;
   const activeItemId = activeItem === null ? null : activeItem.id;
+  /**
+   * 自己那条（锚点）：翻走只把它的解码器藏起来，切回来直接接着看。
+   * 打开那一刻正在播的那条就是锚点——文件页是刚点开的那条，程序坞窗是从停泊接回的自己那条。
+   */
+  const anchor = useAnchorPlayer({ activeItemId, items, opened });
+  const anchorItem =
+    anchor.id === null
+      ? null
+      : items.find((item) => item.id === anchor.id) ?? null;
+  /** 锚点那支自己的续播点与进度：翻到别处时它也不把进度记到别人名下 */
+  const anchorResume = useVideoResume(anchorItem === null ? null : anchorItem.id);
+
+  useParkedMediaLoad({ opened, videoRef });
   /**
    * 续播点只在会话内存里：同一条关窗 / 收进程序坞后再打开，从上次离开的位置继续；
    * 刷新页面即丢（不写 localStorage、不进程序坞快照），换过同名文件或落在片头片尾时播放器会放弃。
@@ -201,6 +219,63 @@ const VideoPreviewModal = ({
    * 屏幕比例由设备定，收框反而在屏幕边上留一圈弹窗底。
    */
   const aspectFrame = !fullscreen && !viewportFullscreen;
+  /** 框按哪一支的比例收：可见的是锚点就用它自己记着的那个 */
+  const frameAspect =
+    anchor.visible && anchorAspect !== null ? anchorAspect : videoAspect;
+
+  /** 控制栏右侧那组业务按钮：两支播放器共用同一份，只有可见的那支真的挂出来 */
+  const footerActions = (
+    <VideoFooterActions
+      activeId={activeItem.id}
+      batched={batched}
+      browserFullscreen={fullscreen}
+      capturing={capturing}
+      externalApp={externalApp}
+      items={items}
+      onCapture={
+        onCapture ? () => void capture(settings.captureDir) : undefined
+      }
+      onEpisodeChangeOpened={setEpisodeOpen}
+      onOpenExternal={
+        onOpenExternal ? () => onOpenExternal(activeItem.id) : undefined
+      }
+      onRequestDelete={onRequestDelete ? requestDelete : null}
+      onSelect={onSelect}
+      onSettingsChangeOpened={setSettingsOpen}
+      onToggleBatch={
+        onToggleBatch
+          ? () => onToggleBatch(activeItem.id)
+          : undefined
+      }
+      onToggleBrowserFullscreen={toggleBrowserFullscreen}
+      onToggleViewportFullscreen={toggleViewportFullscreen}
+      popoverZIndex={popoverZIndex}
+      settings={{
+        arrowMode: settings.arrowMode,
+        captureDir: settings.captureDir,
+        onArrowModeChange: setArrowMode,
+        onCaptureDirChange: setCaptureDir,
+        onPickDir,
+        onPreviewScaleChange: setPreviewScale,
+        onSeekStepChange: setSeekStep,
+        onSpaceModeChange: setSpaceMode,
+        previewScale: settings.previewScale,
+        seekStep: settings.seekStep,
+        spaceMode: settings.spaceMode,
+      }}
+      settingsOpen={settingsOpen}
+      tipDark
+      viewportFullscreen={viewportFullscreen}
+    />
+  );
+
+  /** 播放器控制栏的两颗箭头：seek / 翻篇两种语义由调用方给 */
+  const playerNav = {
+    nextLabel: stepNextLabel,
+    onNext: stepForward,
+    onPrevious: stepBackward,
+    previousLabel: stepPreviousLabel,
+  };
 
   /**
    * 程序坞描述：整个目录与当前段都进快照，换页 / 刷新后仍能重开；
@@ -231,7 +306,7 @@ const VideoPreviewModal = ({
         viewportFullscreen && styles.viewportFullscreen,
         aspectFrame && styles.contentAspect,
       )}
-      contentStyle={{ '--video-aspect': String(videoAspect) } as CSSProperties}
+      contentStyle={{ '--video-aspect': String(frameAspect) } as CSSProperties}
       dock={dock}
       fullscreen={{
         active: fullscreen,
@@ -270,74 +345,67 @@ const VideoPreviewModal = ({
       trapFocus={!interactionBlocked}
     >
       <div className={styles.stage}>
-        <FreeVideo
-          actions={
-            <VideoFooterActions
-              activeId={activeItem.id}
-              batched={batched}
-              browserFullscreen={fullscreen}
-              capturing={capturing}
-              externalApp={externalApp}
-              items={items}
-              onCapture={
-                onCapture ? () => void capture(settings.captureDir) : undefined
+        {/*
+          锚点那支（自己那条）：翻走时只藏起来——`<video>` 留在 DOM 里，已解出的元数据与缓冲
+          都还在，切回来直接接着看，不再「正在读取视频…」。藏起来的那支暂停、不出控制栏、不挂探针。
+        */}
+        {anchorItem === null ? null : (
+          <div
+            className={cx(
+              styles.playerLayer,
+              !anchor.visible && styles.playerLayerHidden,
+            )}
+          >
+            <FreeVideo
+              actions={anchor.visible ? footerActions : undefined}
+              detached={!anchor.visible}
+              expanded={fullscreen || viewportFullscreen}
+              hideControlsOnSelector={MODAL_HEADER_SELECTOR}
+              key={anchorItem.id}
+              nav={anchor.visible ? playerNav : undefined}
+              onAspectChange={setAnchorAspect}
+              onCloseOverlay={closeOverlay}
+              onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
+              onHoverFrameGrabberReady={
+                anchor.visible ? handleHoverFrameGrabberReady : undefined
               }
-              onEpisodeChangeOpened={setEpisodeOpen}
-              onOpenExternal={
-                onOpenExternal ? () => onOpenExternal(activeItem.id) : undefined
-              }
-              onRequestDelete={onRequestDelete ? requestDelete : null}
-              onSelect={onSelect}
-              onSettingsChangeOpened={setSettingsOpen}
-              onToggleBatch={
-                onToggleBatch
-                  ? () => onToggleBatch(activeItem.id)
-                  : undefined
-              }
-              onToggleBrowserFullscreen={toggleBrowserFullscreen}
-              onToggleViewportFullscreen={toggleViewportFullscreen}
-              popoverZIndex={popoverZIndex}
-              settings={{
-                arrowMode: settings.arrowMode,
-                captureDir: settings.captureDir,
-                onArrowModeChange: setArrowMode,
-                onCaptureDirChange: setCaptureDir,
-                onPickDir,
-                onPreviewScaleChange: setPreviewScale,
-                onSeekStepChange: setSeekStep,
-                onSpaceModeChange: setSpaceMode,
-                previewScale: settings.previewScale,
-                seekStep: settings.seekStep,
-                spaceMode: settings.spaceMode,
-              }}
-              settingsOpen={settingsOpen}
+              onMediaReady={() => onMediaReady?.('own')}
+              onProgress={anchorResume.reportProgress}
+              overlayOpen={overlayOpen}
+              poster={anchorItem.poster}
+              previewScale={settings.previewScale / 100}
+              resume={anchorResume.resume}
+              src={anchorItem.src}
               tipDark
-              viewportFullscreen={viewportFullscreen}
+              videoRef={anchor.visible ? videoRef : undefined}
             />
-          }
-          expanded={fullscreen || viewportFullscreen}
-          hideControlsOnSelector={MODAL_HEADER_SELECTOR}
-          key={activeItem.id}
-          nav={{
-            nextLabel: stepNextLabel,
-            onNext: stepForward,
-            onPrevious: stepBackward,
-            previousLabel: stepPreviousLabel,
-          }}
-          onAspectChange={setVideoAspect}
-          onCloseOverlay={closeOverlay}
-          onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
-          onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
-          onMediaReady={onMediaReady}
-          onProgress={reportProgress}
-          overlayOpen={overlayOpen}
-          poster={activeItem.poster}
-          previewScale={settings.previewScale / 100}
-          resume={resume}
-          src={activeItem.src}
-          tipDark
-          videoRef={videoRef}
-        />
+          </div>
+        )}
+        {/* 翻到的别的视频：每次换一支新的（这片本来就要读一遍），锚点那支原地留着 */}
+        {anchorItem !== null && anchor.visible ? null : (
+          <div className={styles.playerLayer}>
+            <FreeVideo
+              actions={footerActions}
+              expanded={fullscreen || viewportFullscreen}
+              hideControlsOnSelector={MODAL_HEADER_SELECTOR}
+              key={activeItem.id}
+              nav={playerNav}
+              onAspectChange={setVideoAspect}
+              onCloseOverlay={closeOverlay}
+              onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
+              onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
+              onMediaReady={() => onMediaReady?.('other')}
+              onProgress={reportProgress}
+              overlayOpen={overlayOpen}
+              poster={activeItem.poster}
+              previewScale={settings.previewScale / 100}
+              resume={resume}
+              src={activeItem.src}
+              tipDark
+              videoRef={videoRef}
+            />
+          </div>
+        )}
         <PreviewCounter index={index + 1} tick={switchTick} total={items.length} />
       </div>
     </FreeModal>

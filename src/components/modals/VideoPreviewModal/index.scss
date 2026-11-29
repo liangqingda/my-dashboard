@@ -52,3 +52,18 @@ $frame-width: min(
   border: 0;
   border-radius: 0;
 }
+
+/*
+ * 两支播放器叠在同一个舞台格里：锚点那支（自己那条）翻走时只藏起来，`<video>` 仍留在 DOM 里，
+ * 已解出的元数据与缓冲都原地留着，切回来不用重读。藏起来的那支不接指针、不参与命中。
+ */
+.playerLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.playerLayerHidden {
+  opacity: 0;
+  pointer-events: none;
+}

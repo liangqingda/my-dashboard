@@ -24,6 +24,9 @@ export type VideoPreviewCaptureReceipt = {
   message: string;
 };
 
+/** 就绪的那一支是谁：`own` 是自己那条（锚点），`other` 是翻到的别的视频 */
+export type VideoReadySource = 'own' | 'other';
+
 /** 视频预览弹窗的入参 */
 export type VideoPreviewModalProps = {
   /** 是否打开 */
@@ -101,6 +104,7 @@ export type VideoPreviewModalProps = {
   /**
    * 这一片的媒体就绪了（元数据到位、能直接播）：容器拿它决定程序坞图标上那颗冷热标记
    * 什么时候亮——「实例还留着」不够，得真能播才算热。幂等，重复打开同一片会多次回调。
+   * 参数说清是哪一支：自己那条（锚点）在后台解好也算热，翻到的别片不算。
    */
-  onMediaReady?: () => void;
+  onMediaReady?: (source: VideoReadySource) => void;
 };
