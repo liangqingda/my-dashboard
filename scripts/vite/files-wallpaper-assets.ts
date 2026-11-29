@@ -8,9 +8,10 @@
  * zip 的完整地址与 SHA-1 校验值。这里按同一份清单取素材——校验值来自 root-owned 的系统文件，
  * 和系统自己下的是同一份字节。
  *
- * 缓存放 `os.tmpdir()`（可再生，系统清理临时目录后就当没下过）：每条墙纸一个目录，
- * `AssetData/` 下放解出来的 heic；zip 校验完即删，不留整包。解出来的 heic 就是 macOS
- * 自己的墙纸格式（`/System/Library/Desktop Pictures/Sonoma.heic` 同一种），直接可以设。
+ * 缓存放 `~/Library/Caches/my-dashboard/wallpaper-assets`（见 `files-cache.ts`）：每条墙纸
+ * 一个目录，`AssetData/` 下放解出来的 heic；zip 校验完即删，不留整包。解出来的 heic 就是
+ * macOS 自己的墙纸格式（`/System/Library/Desktop Pictures/Sonoma.heic` 同一种），直接可以设。
+ * 不落 `os.tmpdir()`：设过的墙纸系统只记绝对路径，temp 被清掉那张桌面就失效了。
  */
 
 import { execFile } from 'node:child_process';
@@ -22,12 +23,13 @@ import {
   rename,
   rm,
   stat,
+  utimes,
   writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
+import { cacheRoot, pruneCache } from './files-cache.ts';
 import { parseXmlPlist } from './xml-plist.ts';
 
 const execFileAsync = promisify(execFile);
@@ -37,10 +39,13 @@ const CATALOG_PATH =
   '/System/Library/AssetsV2/com_apple_MobileAsset_DesktopPicture/com_apple_MobileAsset_DesktopPicture.xml';
 
 /** 素材缓存根：每条墙纸一个 `<清单 ID>/AssetData/` 子目录 */
-const CACHE_ROOT = path.join(tmpdir(), 'my-dashboard-wallpaper-assets');
+const CACHE_ROOT = cacheRoot('wallpaper-assets');
 
 /** 单张素材的体积上限：超过它就不在文件页里下（本机清单最大的一张是 138 MB） */
 const MAX_ASSET_BYTES = 400 * 1024 * 1024;
+
+/** 缓存总预算：超了按「最久没动过」删整条，别让墙纸缓存涨到几个 G */
+const MAX_CACHE_BYTES = 500 * 1024 * 1024;
 
 /** 一次下载的等待上限：138 MB 在慢网也要几分钟 */
 const DOWNLOAD_TIMEOUT_MS = 300_000;
@@ -317,9 +322,16 @@ export const downloadWallpaperAsset = async (id: string): Promise<string> => {
     return pending;
   }
 
-  const task = downloadAsset(info).finally(() => {
-    downloads.delete(id);
-  });
+  const task = downloadAsset(info)
+    .then(async (target) => {
+      // 下完顺手收一收：新下这条是最新的，不会被自己删掉
+      await pruneCache(CACHE_ROOT, MAX_CACHE_BYTES).catch(() => undefined);
+
+      return target;
+    })
+    .finally(() => {
+      downloads.delete(id);
+    });
 
   downloads.set(id, task);
 
@@ -342,6 +354,9 @@ export const downloadWallpaperImage = async (id: string): Promise<string> => {
     ]);
 
     if (targetInfo.size > 0 && targetInfo.mtimeMs >= sourceInfo.mtimeMs) {
+      // 记一次「用过」：缓存按最久没动过淘汰，设墙纸这一刻就是它最该被记住的时候
+      await utimes(target, new Date(), new Date()).catch(() => undefined);
+
       return target;
     }
   } catch {

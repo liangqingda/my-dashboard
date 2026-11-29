@@ -13,11 +13,11 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, stat, writeFile } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
 // 显式 `.ts`：单测用 Node 原生类型剥离直接跑这一层，不经过 Vite 的 `.js → .ts` 解析
+import { cacheRoot, pruneCache } from './files-cache.ts';
 import type { ImageFile } from './files-images.ts';
 import { downloadWallpaperAsset } from './files-wallpaper-assets.ts';
 import { readSystemWallpaper } from './files-system-wallpapers.ts';
@@ -34,8 +34,11 @@ const CACHE_DIR = path.join(
 const BINARY_PATH = path.join(CACHE_DIR, 'wallpaper-preview');
 const SOURCE_PATH = path.join(CACHE_DIR, 'wallpaper-preview.swift');
 
-/** 转好的预览图放临时目录：一张一兆上下，按「源图 + 体积 + 修改时间」复用 */
-const PREVIEW_DIR = path.join(os.tmpdir(), 'my-dashboard-wallpaper-previews');
+/** 转好的预览图：一张一兆上下，按「源图 + 体积 + 修改时间」复用（落点见 `files-cache.ts`） */
+const PREVIEW_DIR = cacheRoot('wallpaper-previews');
+
+/** 预览缓存总预算：一张一兆上下，留 100 MB 够看几十张墙纸 */
+const MAX_CACHE_BYTES = 100 * 1024 * 1024;
 
 /** 预览图长边：弹窗里放大到 5 倍也够看，再大只是白等转码 */
 const PREVIEW_MAX_SIDE = 1200;
@@ -217,6 +220,8 @@ const convertPreview = async (sourcePath: string): Promise<ImageFile | null> => 
   } catch {
     return null;
   }
+
+  await pruneCache(PREVIEW_DIR, MAX_CACHE_BYTES).catch(() => undefined);
 
   return cachedPreview(base);
 };

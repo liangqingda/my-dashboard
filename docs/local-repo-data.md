@@ -195,8 +195,9 @@
 | `scripts/vite/files-thumbs.ts` | 列表缩略图：图片用 `sips` 缩成长边 512 的 JPEG、视频用 `qlmanage` 抽 QuickLook 一帧再转 JPEG，按「路径 + 体积 + 修改时间 + 尺寸」缓存在临时目录，转码并发上限 2；转不出来的返回 null，前端回落分类图标 |
 | `scripts/vite/files-wallpaper.ts` | 桌面墙纸：编译一次原生 Swift 助手（缓存在 `node_modules/.cache`），把 `Index.plist` 里所有桌面空间 / 屏幕的 `Desktop` 选项换成这张图（`Idle` 不动，写前备份成 `Index.plist.dashboard.bak`），再重启 `WallpaperAgent` 让桌面刷新（它只在启动时读配置）；系统墙纸没全尺寸素材时先调 `files-wallpaper-assets.ts` 下载；编译器缺失时提示装 Xcode 命令行工具 |
 | `scripts/vite/files-system-wallpapers.ts` | 系统墙纸目录：读 `.madesktop` 描述文件（XML plist 里的墙纸名 / `thumbnailPath` / `isDynamic` / 声明尺寸），按磁盘现状判定有没有全尺寸素材（与描述文件同名的 heic / jpg / png，或 `files-wallpaper-assets.ts` 替系统下的那一份），给出缩略图与预览该读的那张图、下载要多少字节；设墙纸时区分「已有全尺寸」与「只有 214×130 预览图」 |
-| `scripts/vite/files-wallpaper-assets.ts` | 墙纸高清素材：读 `/System/Library/AssetsV2/com_apple_MobileAsset_DesktopPicture` 的清单（ID → 体积 / CDN 地址 / SHA-1），按需下载 zip、校验、解出 `AssetData/` 里的图放进 `os.tmpdir()`，再转一份全尺寸 JPEG 给设墙纸用；已下过直接走缓存 |
-| `scripts/vite/files-wallpaper-preview.ts` | 系统墙纸的预览媒体：另起一个原生助手（ImageIO）逐帧读多帧 HEIC、缩到 1200px——单帧写 JPEG，多帧写**循环 GIF**（浏览器 `<img>` 直接播，不需要播放器；WebP 动画更小，但 macOS 只有解码器、没有编码器）；高清素材不在本机时先调 `files-wallpaper-assets.ts` 下载再转，按「源图 + 体积 + 修改时间」缓存在 `os.tmpdir()` |
+| `scripts/vite/files-wallpaper-assets.ts` | 墙纸高清素材：读 `/System/Library/AssetsV2/com_apple_MobileAsset_DesktopPicture` 的清单（ID → 体积 / CDN 地址 / SHA-1），按需下载 zip、校验、解出 `AssetData/` 里的图放进 `~/Library/Caches/my-dashboard/wallpaper-assets/`（总预算 500 MB，超了按最久没动过删整条），再转一份全尺寸 JPEG 给设墙纸用；已下过直接走缓存 |
+| `scripts/vite/files-wallpaper-preview.ts` | 系统墙纸的预览媒体：另起一个原生助手（ImageIO）逐帧读多帧 HEIC、缩到 1200px——单帧写 JPEG，多帧写**循环 GIF**（浏览器 `<img>` 直接播，不需要播放器；WebP 动画更小，但 macOS 只有解码器、没有编码器）；高清素材不在本机时先调 `files-wallpaper-assets.ts` 下载再转，按「源图 + 体积 + 修改时间」缓存在 `~/Library/Caches/my-dashboard/wallpaper-previews/`（总预算 100 MB） |
+| `scripts/vite/files-cache.ts` | 可再生缓存的落点与回收：`cacheRoot()` 给「下下来贵、或路径会被系统记住」的缓存用，落在 `~/Library/Caches/my-dashboard/<子目录>`（系统不清 Caches、也不进备份；用 `os.tmpdir()` 的话设过的墙纸被清掉那张桌面就失效）；缩略图 / 应用图标这类随手能重转的仍留在临时目录。`pruneCache()` 超预算按「最久没动过」删整条，判据 `selectEvictions()` 是不碰盘的纯函数 |
 | `scripts/vite/xml-plist.ts` | Apple 的 XML plist 小解析器（对象 / 数组 / 字符串 / 数字 / 布尔 / base64 `<data>`）；服务 mobile asset 清单这类带二进制块的 plist——这种文件 `plutil -convert json` 直接报错 |
 | `scripts/vite/files-open.ts` | 外部打开：按「指定应用 → IINA → 系统默认」逐级回落，`open -a <app>` 成功即返回实际用上的应用名 |
 | `scripts/vite/files-media.ts` | 媒体侧只读 / 写盘：视频路径校验与 MIME、`Range` 解析、读流，以及把 PNG 截图写进指定目录（缺省桌面；文件名取本地时间，重名追加序号） |
@@ -255,7 +256,7 @@
   描述文件（一份 plist：墙纸名、`.thumbnails/` 下 214×130 的预览图、是否动态、声明尺寸
   6016×6016），全尺寸素材是 mobile asset，选中时才由系统下载，下载前盘上只有预览图。
   「有没有全尺寸图」看两处：描述文件同目录的同名图，以及 `files-wallpaper-assets.ts` 替系统
-  下的那一份（缓存在 `os.tmpdir()`），两处都没有才算没下载。
+  下的那一份（缓存在 `~/Library/Caches/my-dashboard/wallpaper-assets/`），两处都没有才算没下载。
   文件页把这类文件解析成**图片条目**：名称取墙纸名（不带后缀），摘要多一段
   `wallpaper: { dynamic, hasFullImage, assetBytes, width, height }`（`assetBytes` 是清单里 zip
   的体积，只用来告诉用户要下多少；已经有全尺寸时是 null）；缩略图与预览读「有全尺寸图就用
@@ -272,7 +273,7 @@
   都只打开二次确认层（`WallpaperConfirm`），确认后调 `POST /api/files/wallpaper`；中间件先按图片接口的规则校验路径。
   系统墙纸描述文件（`.madesktop`）按素材状态分流：已有全尺寸图直接设；本机只有 214×130 预览图时，
   先按 Apple 的 mobile asset 清单（CDN 地址 + SHA-1 都来自本机 root-owned 的系统文件）把 zip 下下来、
-  校验、解包、转全尺寸 JPEG（缓存在 `os.tmpdir()`，下过的直接复用），再设——整段都在这一次请求里，
+  校验、解包、转全尺寸 JPEG（缓存在 `~/Library/Caches/my-dashboard/wallpaper-assets/`，总预算 500 MB，下过的直接复用），再设——整段都在这一次请求里，
   前端确认按钮一直 loading，弹窗里写明「要下多少 MB」。下载失败 / 清单里没有这张墙纸就把原因说清
   （后者提示去「系统设置 → 墙纸」里选中它让系统下载），绝不拿预览图去铺桌面。
   最后用原生助手把 `Index.plist` 里所有桌面空间 / 屏幕的 `Desktop` 选项换成这张图，重启 `WallpaperAgent`——
