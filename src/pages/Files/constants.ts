@@ -85,8 +85,8 @@ export const VEIL_OPACITY_STORAGE_KEY = scopedStorageKey(
 );
 
 /**
- * 瓦片宽度的存储键：语义从「列宽下限」改成「实际瓦片宽度」时值域没变（都是像素），
- * 键名沿用旧称，避免用户已经调好的那一档在升级后回到默认。
+ * 瓦片宽度的存储键：语义是「网格一列的宽度基准」，键名沿用早期「列宽下限」的叫法，
+ * 不为了改名把用户已经调好的档位清掉。
  */
 export const TILE_WIDTH_STORAGE_KEY = scopedStorageKey(
   FILES_STORAGE_SCOPE,
@@ -94,27 +94,36 @@ export const TILE_WIDTH_STORAGE_KEY = scopedStorageKey(
 );
 
 /**
- * 网格瓦片宽度（px）：设置面板「瓦片宽度」调的就是它，决定网格**一列至少多宽**。
+ * 网格瓦片宽度（px）：设置面板「瓦片宽度」调的就是它，是网格**一列的宽度基准**。
  * 实际列数按内容区宽度算、列宽由剩余空间均分铺满（口径见 `DirectoryGrid/README.md`）。
- * 滑块只在 5 个档位上停（120 / 152 / 184 / 216 / 248，见 `TILE_WIDTH_STEP`）：
- * 一档跨 32px，拖动每一格基本都会重排列数，不必在「过了好几个像素还没反应」的细档里空拖。
- * 可调区间见下方 `TILE_WIDTH_*`：再窄图源与名称会挤成一条，再宽一屏只剩一两列；
- * 默认值取中间那一档，滑块才会正好停在默认位置。
+ * 只留 3 个档位（120 / 180 / 240，见 `TILE_WIDTHS`），档与档跨 60px：
+ * 相邻档位在常见窗口下一定相差一列，点一下就看得到变化；步长再细（30 / 32 那种）
+ * 就会有两档落进同一列数里，列宽一模一样，点了像是没反应。
+ * 可调区间见下方 `TILE_WIDTH_*`：再窄图源与名称会挤成一条，再宽一屏只剩两三列；
+ * 默认值取中间那一档。
  */
-export const DEFAULT_TILE_WIDTH = 184;
+export const DEFAULT_TILE_WIDTH = 180;
 
 /** 可调下限（px） */
 export const TILE_WIDTH_MIN = 120;
 
-/** 可调上限（px）：248 时一屏还能排五六列，再宽就只剩三四列、列宽也被铺满拉得很开 */
-export const TILE_WIDTH_MAX = 248;
+/** 可调上限（px）：240 时一屏还能排四五列，再宽就只剩两三列，图源也大得离群 */
+export const TILE_WIDTH_MAX = 240;
 
 /**
- * 滑块步长（px）：区间正好被 4 步切成 5 个档位（120 / 152 / 184 / 216 / 248）。
- * 档位之间跨 32px，相邻两档落在同一列数里的机会很小；老存储值（168 这类旧默认）
- * 读出来按最近的档位落位，见 `utils/tile-width.ts` 的 `snapTileWidth`。
+ * 档位步长（px）：区间正好被 2 步切成 3 个档位（120 / 180 / 240，见 `TILE_WIDTHS`）。
+ * 老存储值（152 / 168 / 184 / 216 / 248 这些旧档位）读出来按最近的档位落位，
+ * 见 `utils/tile-width.ts` 的 `snapTileWidth`。
  */
-export const TILE_WIDTH_STEP = 32;
+export const TILE_WIDTH_STEP = 60;
+
+/** 设置面板「瓦片宽度」的分段按钮档位：由上下限与步长推出来，不另写一份名单 */
+export const TILE_WIDTHS: readonly number[] = Array.from(
+  {
+    length: (TILE_WIDTH_MAX - TILE_WIDTH_MIN) / TILE_WIDTH_STEP + 1,
+  },
+  (_, index) => TILE_WIDTH_MIN + index * TILE_WIDTH_STEP,
+);
 
 /**
  * 网格列间距（px）：样式里的 `gap` 与「按容器宽度算列数」共用这一个值，

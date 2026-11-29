@@ -66,7 +66,7 @@ export type FilesEntriesProps = {
   tipsOff: boolean;
   /** 应用目录用定宽列：文件夹与应用同尺寸、不随屏幕拉伸 */
   fixedColumns: boolean;
-  /** 网格瓦片宽度（px）：设置面板里调，网格按它固定折列 */
+  /** 网格瓦片宽度（px）：设置面板里调，是列宽基准，实际列宽由列数均分铺满 */
   tileWidth: number;
   /** hover 玻璃层透明度（0–100） */
   veilOpacity: number;

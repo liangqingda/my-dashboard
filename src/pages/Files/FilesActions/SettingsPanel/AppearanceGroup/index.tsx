@@ -3,7 +3,10 @@
  * 字段外观走 `FreePanelGroup` / `FreePanelField`，本组件只排字段与取值范围。
  *
  * 「瓦片宽度」只在网格形态下露出：表格视图没有瓦片，改了当场看不到效果。
- * 滑块的当前值只放在字段标题行（`label={null}`），拖动气泡不挡手。
+ * 它只有 3 个档位，所以换成与「视图形态」同一种分段按钮逐档点：档位跨 60px，
+ * 相邻档在常见窗口下一定相差一列，点一下就看得到瓦片变大 / 变小；
+ * 连续滑块与更细的档位都会有一段「拖了 / 点了没变化」的区间。
+ * 悬浮玻璃透明度仍是连续值，继续用滑块，数值只放在字段标题行（`label={null}`），气泡不挡手。
  */
 
 import { SegmentedControl, Slider } from '@mantine/core';
@@ -11,11 +14,7 @@ import { SegmentedControl, Slider } from '@mantine/core';
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
 
-import {
-  TILE_WIDTH_MAX,
-  TILE_WIDTH_MIN,
-  TILE_WIDTH_STEP,
-} from '../../../constants';
+import { TILE_WIDTHS } from '../../../constants';
 import type { FilesViewMode } from '../../../types';
 
 import type { AppearanceGroupProps } from './types';
@@ -31,6 +30,12 @@ const GROUPED_OPTIONS = [
   { label: '平铺', value: 'off' },
   { label: '分组', value: 'on' },
 ];
+
+/** 瓦片宽度的档位按钮：档位来自 `TILE_WIDTHS`，按钮只写数字，单位与当前值放在标题行 */
+const TILE_WIDTH_OPTIONS = TILE_WIDTHS.map((width) => ({
+  label: String(width),
+  value: String(width),
+}));
 
 const AppearanceGroup = ({
   grouped,
@@ -62,15 +67,13 @@ const AppearanceGroup = ({
       />
     </FreePanelField>
     {view === 'grid' ? (
-      <FreePanelField label="瓦片宽度" value={`${tileWidth}px`} wide>
-        <Slider
-          label={null}
-          max={TILE_WIDTH_MAX}
-          min={TILE_WIDTH_MIN}
-          onChange={onTileWidthChange}
+      <FreePanelField label="瓦片宽度" value={`${tileWidth}px`}>
+        <SegmentedControl
+          data={TILE_WIDTH_OPTIONS}
+          fullWidth
+          onChange={(value) => onTileWidthChange(Number(value))}
           size="xs"
-          step={TILE_WIDTH_STEP}
-          value={tileWidth}
+          value={String(tileWidth)}
         />
       </FreePanelField>
     ) : null}
