@@ -1,11 +1,13 @@
-/* 列表外框：卡片底托，边框 / 圆角与其它列表页同一口径；loading 蒙层定位在这上面 */
+/*
+ * 列表外框：内容区不描边，靠网格视图那档浅底与内容区分隔；圆角只负责裁掉浅底的四个角。
+ * loading 蒙层定位在这上面。
+ */
 .frame {
   position: relative;
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--app-line);
   border-radius: var(--mantine-radius-md);
 }
 
