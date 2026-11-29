@@ -1,11 +1,19 @@
 /**
- * 通知卡片：会自动收起的提示「点整条即关」（见 `src/utils/notify.ts`），光标要跟上这个能力。
+ * 通知卡片：会自动收起的提示「点整条即关」（见 `src/utils/notify.ts`），光标与 hover 底色要跟上这个能力。
  *
  * 组件库在通知根节点上写死内联 `cursor: default`（`@mantine/notifications` 的 NotificationContainer），
  * 类选择器压不过内联样式，只能带 `!important` 改回来；`autoClose: false` 的常驻提示不带这个属性，
- * 光标仍是默认箭头。容器顶部避让顶栏的偏移仍在 `global.scss` 的 `.app-notifications`。
+ * 光标与底色都不动。容器顶部避让顶栏的偏移仍在 `global.scss` 的 `.app-notifications`。
+ *
+ * 底色取 `--mantine-color-default-hover`：浅色是 gray-0、深色是 dark-5，两套主题共用一条规则。
+ * 卡片自带的内联 transition（duration 为 250ms、property 默认 all）已经把这层底色算进去，
+ * 所以这里不另写过渡时长——写了也会被内联值盖掉，只会多一条对不上的声明。
  */
 
 .app-notifications [data-dismiss-on-click] {
   cursor: pointer !important;
+}
+
+.app-notifications [data-dismiss-on-click]:hover {
+  background-color: var(--mantine-color-default-hover);
 }

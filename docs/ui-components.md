@@ -40,7 +40,7 @@
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
 | 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽 |
 | 加载中 | `Loader`（占位骨架 `Skeleton`） |
-| 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示点整条即关，`autoClose: false` 的常驻提示不接这一手 |
+| 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示点整条即关，hover 给 pointer 与浅底；`autoClose: false` 的常驻提示不接这一手 |
 | 折叠 / 展开 | `Collapse`、`Accordion` |
 | 面板右边缘拖拽改宽 / 点边缘对切收起 | `PanelResizeHandle` + `@/hooks/usePanelResize`（手势与提交口径在 hook，外观 / 键位 / a11y 在组件） |
 | 布局排布 | `Stack`、`Group`、`Box`、`AppShell` 等布局组件，不堆自定义 flex 容器 |
@@ -219,12 +219,14 @@
 一圈 outline / 背景标线来表示键盘焦点。快捷键、`Tab` 序列与焦点陷阱照常工作，只是不给视觉提示；
 这是明确的产品口径，不是漏样式。
 
-## 可点击整块的光标
+## 可点击整块的光标与 hover 反馈
 
-能点的整块（卡片 / 行 / 瓦片 / 可点的提示）hover 给 `cursor: pointer`；只点局部的按钮、链接靠组件库自带的光标，不用补。
+能点的整块（卡片 / 行 / 瓦片 / 可点的提示）hover 给 `cursor: pointer` 与一层浅底；只点局部的按钮、链接靠组件库自带的光标与 hover，不用补。
 
-- 组件库只把 pointer 给按钮、链接这类交互控件；自己封的「整块可点」容器要在它自己的 `index.scss` 里写。
+- 组件库只把 pointer 与 hover 底色给按钮、链接这类交互控件；自己封的「整块可点」容器要在它自己的 `index.scss` 里写。
   判据：鼠标移上去时，用户能不能单点这一块完成一个动作——能就写，别指望默认光标猜到。
+- hover 底色取语义令牌（`--mantine-color-default-hover` 这类，随主题自动反转），不写死灰值；
+  卡片本身带状态色（提示的红 / 青 / 橙）时也别拿主色兜底，底色只做「可以点」的暗示。
 - 组件库在元素上写死内联 cursor 时（示例：通知卡片是 `cursor: default`），类选择器压不过内联样式，
   只能带 `!important` 改回来，并在注释里写明是被谁的内联样式压住。
 
