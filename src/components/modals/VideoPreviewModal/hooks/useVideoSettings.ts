@@ -5,9 +5,14 @@
  * 各项同属一个 localStorage 命名空间（`<页面标识>:video-preview`），各写各的字段：
  * 改步长不会把已选的截图目录冲掉。页面标识由调用方给（`storageScope`），
  * 同一个组件挂到第二页时不该共用第一页的偏好。
+ *
+ * **同一份设置会被几扇窗同时读**：页面窗与它收进程序坞后的每一个恢复窗都挂着本 hook。
+ * 存储只在挂载时读一次，所以改完一处要发一次页内广播，其余实例重读——否则开着的那几扇窗
+ * 会各拿一份「挂载那一刻的旧值」，看起来像几套设置（存储里其实只有一套）。
+ * 不跨标签页回读，理由与 `@/hooks/useStoredState` 相同。
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import {
   FLAG_FIELD_CODEC,
@@ -66,6 +71,50 @@ export type UseVideoSettingsResult = {
   setViewportFullscreen: (next: boolean) => void;
 };
 
+/** 设置改动的页内广播：同一份设置被页面窗与各坞窗各挂一份，靠它让其余实例重读 */
+const SETTINGS_CHANGED_EVENT = 'video-preview-settings-changed';
+
+/** 广播「这个命名空间的设置变了」 */
+const broadcastSettingsChange = (storageKey: string) => {
+  window.dispatchEvent(
+    new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: storageKey }),
+  );
+};
+
+/** 从存储读出整组设置：挂载时一次，收到别人的广播时再一次 */
+const readVideoSettings = (storageKey: string): VideoPreviewSettings => ({
+  arrowMode: readStoredField(
+    storageKey,
+    SETTINGS_FIELD.arrowMode,
+    ARROW_MODE_CODEC,
+  ),
+  captureDir: readStoredField(
+    storageKey,
+    SETTINGS_FIELD.captureDir,
+    EXPORT_DIR_CODEC,
+  ),
+  previewScale: readStoredField(
+    storageKey,
+    SETTINGS_FIELD.previewScale,
+    PREVIEW_SCALE_CODEC,
+  ),
+  seekStep: readStoredField(
+    storageKey,
+    SETTINGS_FIELD.seekStep,
+    SEEK_STEP_CODEC,
+  ),
+  spaceMode: readStoredField(
+    storageKey,
+    SETTINGS_FIELD.spaceMode,
+    SPACE_MODE_CODEC,
+  ),
+  viewportFullscreen: readStoredField(
+    storageKey,
+    SETTINGS_FIELD.viewportFullscreen,
+    FLAG_FIELD_CODEC,
+  ),
+});
+
 /**
  * 读写视频预览的界面偏好。
  *
@@ -75,38 +124,22 @@ export const useVideoSettings = (
   storageScope: string,
 ): UseVideoSettingsResult => {
   const storageKey = scopedStorageKey(storageScope, SETTINGS_CAPABILITY);
-  const [settings, setSettings] = useState<VideoPreviewSettings>(() => ({
-    arrowMode: readStoredField(
-      storageKey,
-      SETTINGS_FIELD.arrowMode,
-      ARROW_MODE_CODEC,
-    ),
-    captureDir: readStoredField(
-      storageKey,
-      SETTINGS_FIELD.captureDir,
-      EXPORT_DIR_CODEC,
-    ),
-    previewScale: readStoredField(
-      storageKey,
-      SETTINGS_FIELD.previewScale,
-      PREVIEW_SCALE_CODEC,
-    ),
-    seekStep: readStoredField(
-      storageKey,
-      SETTINGS_FIELD.seekStep,
-      SEEK_STEP_CODEC,
-    ),
-    spaceMode: readStoredField(
-      storageKey,
-      SETTINGS_FIELD.spaceMode,
-      SPACE_MODE_CODEC,
-    ),
-    viewportFullscreen: readStoredField(
-      storageKey,
-      SETTINGS_FIELD.viewportFullscreen,
-      FLAG_FIELD_CODEC,
-    ),
-  }));
+  const [settings, setSettings] = useState<VideoPreviewSettings>(() =>
+    readVideoSettings(storageKey),
+  );
+
+  /* 别的窗改完会广播：这扇窗重读一遍，几扇开着的窗才不会各拿一份旧值 */
+  useEffect(() => {
+    const handleChanged = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === storageKey) {
+        setSettings(readVideoSettings(storageKey));
+      }
+    };
+
+    window.addEventListener(SETTINGS_CHANGED_EVENT, handleChanged);
+
+    return () => window.removeEventListener(SETTINGS_CHANGED_EVENT, handleChanged);
+  }, [storageKey]);
 
   const setArrowMode = useCallback(
     (next: VideoArrowMode) => {
@@ -117,6 +150,7 @@ export const useVideoSettings = (
         next,
       );
       setSettings((prev) => ({ ...prev, arrowMode: next }));
+      broadcastSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -130,6 +164,7 @@ export const useVideoSettings = (
         next,
       );
       setSettings((prev) => ({ ...prev, captureDir: next }));
+      broadcastSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -152,6 +187,7 @@ export const useVideoSettings = (
         value,
       );
       setSettings((prev) => ({ ...prev, previewScale: value }));
+      broadcastSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -174,6 +210,7 @@ export const useVideoSettings = (
         value,
       );
       setSettings((prev) => ({ ...prev, seekStep: value }));
+      broadcastSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -187,6 +224,7 @@ export const useVideoSettings = (
         next,
       );
       setSettings((prev) => ({ ...prev, spaceMode: next }));
+      broadcastSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -200,6 +238,7 @@ export const useVideoSettings = (
         next,
       );
       setSettings((prev) => ({ ...prev, viewportFullscreen: next }));
+      broadcastSettingsChange(storageKey);
     },
     [storageKey],
   );
