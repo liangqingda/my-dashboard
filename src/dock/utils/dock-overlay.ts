@@ -12,6 +12,21 @@ import { prefersReducedMotion } from '@/utils/motion-geometry';
 export const findDockOverlay = (root: HTMLElement | null): HTMLElement | null =>
   root?.querySelector<HTMLElement>('[class*="mantine-Overlay-root"]') ?? null;
 
+/**
+ * 清掉遮罩上残留的淡出动画与内联透明度：保活壳复用同一个遮罩元素，上一趟 `fill: both`
+ * 淡出动画若不取消，终态 opacity 0 会压过内联样式，下次开窗背景就回不来。
+ */
+export const clearDockOverlay = (root: HTMLElement | null): void => {
+  const overlay = findDockOverlay(root);
+
+  if (overlay === null) {
+    return;
+  }
+
+  overlay.getAnimations().forEach((animation) => animation.cancel());
+  overlay.style.removeProperty('opacity');
+};
+
 /** 遮罩跟着框体淡入 / 淡出；减少动态偏好时保持原样 */
 export const fadeDockOverlay = (
   root: HTMLElement | null,

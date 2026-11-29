@@ -25,7 +25,7 @@ import {
   waitForFrames,
 } from '../utils/dock-motion';
 import type { DockSlideDirection } from '../utils/dock-motion';
-import { fadeDockOverlay, findDockOverlay } from '../utils/dock-overlay';
+import { clearDockOverlay, fadeDockOverlay, findDockOverlay } from '../utils/dock-overlay';
 import type { DockEntry, DockWindowProps } from '../types';
 import { keepsInstanceWhenParked } from '../windows/registry';
 
@@ -128,9 +128,12 @@ const DockWindowHost = ({
         content.style.transform = `translate3d(${slideOffset(content, direction)}px, 0, 0)`;
       }
 
-      const overlay = findDockOverlay(findDockRoot(entryId));
+      const root = findDockRoot(entryId);
+      const overlay = findDockOverlay(root);
 
       if (overlay !== null) {
+        // 上一趟收窗的淡出动画可能还以 `fill: both` 压着 opacity 0，先清残留再摆到原样
+        clearDockOverlay(root);
         overlay.style.opacity = '1';
       }
     };
@@ -181,6 +184,9 @@ const DockWindowHost = ({
         fadeDockOverlay(root, 'out', DOCK_SHRINK_DURATION);
         await shrinkWindowToDock(content, contentEntry.id);
       }
+
+      // 遮罩淡出终态同样别留在保活壳上
+      clearDockOverlay(root);
 
       if (!isCancelled()) {
         if (parkAfterClosing) {
