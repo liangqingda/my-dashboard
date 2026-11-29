@@ -64,6 +64,7 @@ const VideoWindowBody = ({
 
   const dock = useDockOptional();
   const reportMediaReady = dock?.reportMediaReady;
+  const reportMediaNotReady = dock?.reportMediaNotReady;
   const dockActions = usePreviewDockActions();
   const pageActions = dockActions?.video;
   const externalApp = pageActions?.externalApp ?? entry.snapshot.externalApp;
@@ -77,6 +78,8 @@ const VideoWindowBody = ({
   });
   const blocked =
     dockActions?.blocked === true || fallback.deleteConfirmOpen;
+  /** 这颗图标快照自己那条：就绪标记只认它，翻到列表里别的视频不算「自己那条已就绪」 */
+  const ownId = initialId;
 
   return (
     <>
@@ -91,13 +94,23 @@ const VideoWindowBody = ({
         keepMounted={parked}
         onCapture={pageActions?.onCapture ?? fallback.onCapture}
         onClose={onRequestClose}
-        onMediaReady={() => reportMediaReady?.(entry.id)}
+        onMediaReady={() => {
+          if (activeId === ownId) {
+            reportMediaReady?.(entry.id);
+          } else {
+            reportMediaNotReady?.(entry.id);
+          }
+        }}
         onOpenExternal={pageActions?.onOpenExternal ?? fallback.onOpenExternal}
         onPickDir={pageActions?.onPickDir ?? fallback.onPickDir}
         onRequestDelete={pageActions?.onRequestDelete ?? fallback.onRequestDelete}
         onSelect={(id) => {
           setActiveId(id);
           setSwitchTick((tick) => tick + 1);
+
+          if (id !== ownId) {
+            reportMediaNotReady?.(entry.id);
+          }
         }}
         onToggleBatch={pageActions?.onToggleBatch ?? fallback.onToggleBatch}
         opened={!parked}
