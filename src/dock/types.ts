@@ -132,19 +132,19 @@ export type DockContextValue = {
   receivingIds: readonly string[];
   /**
    * 收进程序坞但实例还留着的那几条 id（见 `docs/dock.md` 的「收坞不卸载」）：
-   * 图标上挂空心环、tip 里注明「已保留」，再点不重新取数。
+   * 图标上挂次级暗点、tip 里注明「已保留」，再点不重新取数。
    * 实例有数量与时长上限，被挤掉 / 过期后自动从这里消失。
    */
   parkedEntryIds: readonly string[];
   /**
-   * 停着、且媒体已经就绪的那几条 id：图标上挂空心亮环，tip 写「点开即播」。
+   * 停着、且媒体已经就绪的那几条 id：图标上挂半透明小点，tip 写「点开即播」。
    * 只停着还没解出元数据的不在里面——「收进去」不等于「能播」。
    */
   warmEntryIds: readonly string[];
   /** 坞窗上报「这一条已经能播」：幂等，容器只按条目 id 记一次 */
   reportMediaReady: (id: string) => void;
   /**
-   * 程序坞里画空心亮环的那条条目 id：窗里正显示这一条；内容翻到程序坞外时退成
+   * 程序坞里画最亮实心白点的那条条目 id：窗里正显示这一条；内容翻到程序坞外时退成
    * 窗挂着的那颗图标（见 `windowOwnerId` 与 `hoverEntryId`）
    */
   activeEntryId: string | null;
@@ -165,7 +165,7 @@ export type DockContextValue = {
   nativeFullscreen: boolean;
   /**
    * 程序坞窗口上报「当前正在展示哪一条」：
-   * 翻篇 / 列表切换后，哪颗图标亮空心环、哪颗画成 hover 态跟着它走；
+   * 翻篇 / 列表切换后，哪颗图标亮主标记、哪颗画成 hover 态跟着它走；
    * 窗的收录口径与 header 动作不跟它变，仍按 `surfaceId` 那条。
    */
   reportWindowEntry: (id: string | null) => void;

@@ -207,7 +207,7 @@ const DockBar = () => {
                 const receiving = receivingIds.includes(entry.id);
                 /** 停着但实例还在：再点不重新取数 */
                 const parked = parkedEntryIds.includes(entry.id);
-                /** 停着的那份已经解出元数据、点开即播：才亮实心亮点 */
+                /** 停着的那份已经解出元数据、点开即播：才点亮就绪次级小点 */
                 const warm = warmEntryIds.includes(entry.id);
                 let keptHint = '';
 

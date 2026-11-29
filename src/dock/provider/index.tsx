@@ -94,7 +94,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   /*
    * 窗里翻到一条程序坞里没有的内容：窗挂着的那颗图标在激活之上再叠一层 hover 态
    * （放大 + 图标阴影 + 「点击恢复」的 tip），提示点它能装回自己的内容；
-   * 翻到的内容本身在程序坞时不算，那时它自己那颗图标是空心亮环。
+   * 翻到的内容本身在程序坞时不算，那时它自己那颗图标是亮实心主标记。
    */
   const hoverEntryId =
     windowSlot !== null && windowEntryId !== null && windowActiveEntryId === null
@@ -121,8 +121,8 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   const hostSlots = windowSlot === null ? liveParked : [...liveParked, windowSlot];
 
   /*
-   * 停着且已经能播的那几条：图标挂亮实心点、tip 写「点开即播」。
-   * 只停着还没解出元数据的（刚收进来、后台仍在读）只挂暗实心点，免得又变成「收进去就亮」。
+   * 停着且已经能播的那几条：图标挂半透明次级小点、tip 写「点开即播」。
+   * 只停着还没解出元数据的（刚收进来、后台仍在读）挂最暗的次级点，亮度都压在激活主标记之下。
    */
   const warmEntryIds = liveParked
     .filter((slot) => slot.mediaReady === true)
