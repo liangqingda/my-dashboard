@@ -81,6 +81,9 @@
  * 与它那套 padding，单类名要靠 CSS 加载顺序才盖得住。
  */
 .content .header {
+  /* 竖分割线的底色：常规 header 取主题描线；压在画面上的浮层换成浮层浅字色（见下一条） */
+  --header-divider-ink: var(--app-line-strong);
+
   position: relative;
   flex: 0 0 auto;
   overflow: visible;
@@ -207,7 +210,10 @@
  * 标题、计数、图标按钮、关闭按钮与分隔线统一取 `--app-glass-on-*` 一组；
  * 按钮自身的 normal / accent / danger 语气在下面各自覆写。
  */
-.content .headerOverlayOnMedia {
+.content .header.headerOverlayOnMedia {
+  /* 浮层压在画面上、文字固定浅色：主题描线是深墨绿，在这里看不见，只换底色这一档 */
+  --header-divider-ink: var(--app-glass-on-ink-soft);
+
   color: var(--app-glass-on-ink);
 
   .title,
@@ -217,11 +223,6 @@
 
   .position {
     color: var(--app-glass-on-ink-soft);
-  }
-
-  /* 压在画面上的一档同样只作暗示：58% 的浅字色再收一档，短线上不糊成一条白杠 */
-  .divider {
-    background: color-mix(in srgb, var(--app-glass-on-ink-faint) 75%, transparent);
   }
 }
 
@@ -234,7 +235,9 @@
 
 /*
  * 竖分割线：把两组操作隔开。比 15px 的图标还短一截（12px，按钮 22px），颜色压到
- * `--app-line-strong` 的半透明——它只是「这里换组了」的暗示，不该与按钮抢视线。
+ * `--header-divider-ink` 的半透明——它只是「这里换组了」的暗示，不该与按钮抢视线。
+ * 几何与强度全站只有这一份：图片 / 视频浮层只通过 `--header-divider-ink` 换底色那一档，
+ * 不在别处另写高度或另一套透明度。
  * `align-self: center` 让它与整排按钮同轴（行内按钮档位不同时也按行高居中）；
  * 线两侧各留 4px，加上行内 8px 的 gap 是两侧各 12px，免得这根短线读成一颗按钮。
  */
@@ -244,5 +247,5 @@
   width: 1px;
   height: 12px;
   margin-inline: 4px;
-  background: color-mix(in srgb, var(--app-line-strong) 55%, transparent);
+  background: color-mix(in srgb, var(--header-divider-ink) 55%, transparent);
 }
