@@ -93,7 +93,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   /*
    * 窗里翻到一条程序坞里没有的内容：窗挂着的那颗图标在激活之上再叠一层 hover 态
    * （放大 + 图标阴影 + 「点击恢复」的 tip），提示点它能装回自己的内容；
-   * 翻到的内容本身在程序坞时不算，那时它自己那颗图标是实心点。
+   * 翻到的内容本身在程序坞时不算，那时它自己那颗图标是空心亮环。
    */
   const hoverEntryId =
     windowSlot !== null && windowEntryId !== null && windowActiveEntryId === null

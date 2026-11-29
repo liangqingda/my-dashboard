@@ -132,12 +132,12 @@ export type DockContextValue = {
   receivingIds: readonly string[];
   /**
    * 收进程序坞但实例还留着的那几条 id（见 `docs/dock.md` 的「收坞不卸载」）：
-   * 图标上挂空心点、tip 里注明「已保留播放缓冲」，再点不重新加载。
+   * 图标上挂实心点、tip 里注明「已保留播放缓冲」，再点不重新加载。
    * 实例有数量与时长上限，被挤掉 / 过期后自动从这里消失。
    */
   parkedEntryIds: readonly string[];
   /**
-   * 程序坞里画实心运行点的那条条目 id：窗里正显示这一条；内容翻到程序坞外时退成
+   * 程序坞里画空心亮环的那条条目 id：窗里正显示这一条；内容翻到程序坞外时退成
    * 窗挂着的那颗图标（见 `windowOwnerId` 与 `hoverEntryId`）
    */
   activeEntryId: string | null;
@@ -158,7 +158,7 @@ export type DockContextValue = {
   nativeFullscreen: boolean;
   /**
    * 程序坞窗口上报「当前正在展示哪一条」：
-   * 翻篇 / 列表切换后，哪颗图标亮实心点、哪颗画成 hover 态跟着它走；
+   * 翻篇 / 列表切换后，哪颗图标亮空心环、哪颗画成 hover 态跟着它走；
    * 窗的收录口径与 header 动作不跟它变，仍按 `surfaceId` 那条。
    */
   reportWindowEntry: (id: string | null) => void;

@@ -204,7 +204,7 @@ const DockBar = () => {
                  */
                 const hovered = hoverEntryId === entry.id;
                 const receiving = receivingIds.includes(entry.id);
-                /** 停着但实例还在：再点不重新取数，tip 里说清楚，图标上也挂空心点 */
+                /** 停着但实例还在：再点不重新取数，tip 里说清楚，图标上也挂实心点 */
                 const parked = parkedEntryIds.includes(entry.id);
                 const label = hovered
                   ? `恢复到「${entry.title}」`
