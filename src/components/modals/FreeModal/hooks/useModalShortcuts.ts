@@ -7,7 +7,7 @@
  *   给了媒体能力时改为播放 / 暂停。并 `preventDefault` 掉浏览器
  *   「空格 = 点击当前焦点按钮」的默认行为——焦点常留在 header 图标上，不拦的话按空格会莫名
  *   翻到下一条 / 切了全屏；
- * - **`[` / `【`、`]` / `】` 上一篇 / 下一篇**（有 `nav` 且没被禁用时）；
+ * - **`[` / `【`、`]` / `】` 上一篇 / 下一篇**（有 `nav`、没被禁用、且 `navKeys` 没关时）；
  * - **`←` / `→`**：默认同 `[` / `]` 翻篇；程序坞窗口给了 `arrowNav` 时切程序坞条目；
  *   调用方给了 `onSeek` 时改为交给它快进 / 后退
  *   （视频里方向键要留给播放进度，翻篇只剩方括号）；
@@ -78,6 +78,13 @@ type ModalShortcutsParams = {
   /** 翻页配置；不传表示这扇窗没有翻页 */
   nav?: FreeModalNav;
   /**
+   * 方括号那套翻篇（`[` / `]`）是否生效，默认生效。
+   * 程序坞恢复出来的窗口传 `false`：这类窗的「上一个 / 下一个」只走 `←` / `→`
+   * （切程序坞条目）与 header 上的箭头，方括号不再翻内容——那套键位在坞窗里反复出错，
+   * 两条口子并存只会让「切一下到底切了什么」说不清。
+   */
+  navKeys?: boolean;
+  /**
    * 左右方向键的去向：程序坞恢复出来的窗口用它切程序坞条目，
    * 方括号仍走 `nav` 翻内容；给了 `onSeek` 时方向键归媒体，这里不生效。
    */
@@ -117,6 +124,7 @@ export const useModalShortcuts = ({
   extraKeys,
   arrowNav,
   nav,
+  navKeys = true,
   onClose,
   onDismiss,
   onRequestDelete,
@@ -274,7 +282,7 @@ export const useModalShortcuts = ({
         return;
       }
 
-      if (nav === undefined || nav.disabled === true) {
+      if (navKeys === false || nav === undefined || nav.disabled === true) {
         return;
       }
 
@@ -313,6 +321,7 @@ export const useModalShortcuts = ({
     enabled,
     extraKeys,
     nav,
+    navKeys,
     onCapture,
     onClose,
     onDismiss,

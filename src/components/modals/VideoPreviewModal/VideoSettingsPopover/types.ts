@@ -11,6 +11,11 @@ export type VideoSettingsPopoverProps = {
   arrowMode: VideoArrowMode;
   /** 截图目录；空串表示默认（桌面） */
   captureDir: string;
+  /**
+   * 这扇窗是程序坞恢复出来的：键位速查里不列 `[` / `]`
+   * （坞窗里方括号不生效，翻篇只走 `←` / `→` 与 header 箭头）
+   */
+  dockWindow?: boolean;
   /** 改方向键去向 */
   onArrowModeChange: (mode: VideoArrowMode) => void;
   /** 改截图目录；空串表示恢复默认 */

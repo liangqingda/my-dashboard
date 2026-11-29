@@ -164,6 +164,8 @@ const FreeModal = ({
     arrowNav: fullscreenActive ? undefined : dockArrowNav,
     extraKeys,
     nav,
+    /* 程序坞窗口不认方括号翻篇：那套键位在坞窗里只会和「切程序坞条目」搅在一起 */
+    navKeys: dock?.origin !== 'dock',
     onCapture,
     onClose: closeAction,
     onDismiss: docked ? closeAction : undefined,

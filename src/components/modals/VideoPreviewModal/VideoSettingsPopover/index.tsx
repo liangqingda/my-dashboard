@@ -66,6 +66,7 @@ type PickingTarget = 'capture';
 const VideoSettingsPopover = ({
   arrowMode,
   captureDir,
+  dockWindow = false,
   onArrowModeChange,
   onCaptureDirChange,
   onChangeOpened,
@@ -88,27 +89,39 @@ const VideoSettingsPopover = ({
     action: spaceMode === 'play' ? '播放 / 暂停' : '收进程序坞',
     keys: ['空格'],
   };
-  const shortcutRows: readonly { action: string; keys: readonly string[] }[] =
-    arrowMode === 'seek'
-      ? [
-          spaceRow,
-          { action: '上一个 / 下一个', keys: ['[', ']'] },
-          { action: '快进 / 后退', keys: ['←', '→'] },
-          { action: '截当前画面', keys: ['Enter'] },
-          { action: '静音 / 取消静音', keys: ['M'] },
-          { action: '全屏 / 退出全屏', keys: ['F'] },
-          { action: '退出全屏 / 关闭弹窗', keys: ['Esc'] },
-          { action: '删除当前视频', keys: ['Delete'] },
-        ]
-      : [
-          spaceRow,
-          { action: '上一个 / 下一个', keys: ['[', ']', '←', '→'] },
-          { action: '截当前画面', keys: ['Enter'] },
-          { action: '静音 / 取消静音', keys: ['M'] },
-          { action: '全屏 / 退出全屏', keys: ['F'] },
-          { action: '退出全屏 / 关闭弹窗', keys: ['Esc'] },
-          { action: '删除当前视频', keys: ['Delete'] },
-        ];
+
+  /**
+   * 「上一个 / 下一个」那一行：程序坞窗口没有方括号这套键（翻篇只走 ← / → 与 header 箭头），
+   * 所以单列一行、只报方向键。
+   */
+  const navRow = (): { action: string; keys: readonly string[] } => {
+    if (dockWindow) {
+      return { action: '上一个 / 下一个窗口', keys: ['←', '→'] };
+    }
+
+    if (arrowMode === 'seek') {
+      return { action: '上一个 / 下一个', keys: ['[', ']'] };
+    }
+
+    return { action: '上一个 / 下一个', keys: ['[', ']', '←', '→'] };
+  };
+
+  /** 方向键还在的时候才有一行「快进 / 后退」：程序坞窗口的方向键归条目，不列 */
+  const seekRows: readonly { action: string; keys: readonly string[] }[] =
+    arrowMode === 'seek' && !dockWindow
+      ? [{ action: '快进 / 后退', keys: ['←', '→'] }]
+      : [];
+
+  const shortcutRows: readonly { action: string; keys: readonly string[] }[] = [
+    spaceRow,
+    navRow(),
+    ...seekRows,
+    { action: '截当前画面', keys: ['Enter'] },
+    { action: '静音 / 取消静音', keys: ['M'] },
+    { action: '全屏 / 退出全屏', keys: ['F'] },
+    { action: '退出全屏 / 关闭弹窗', keys: ['Esc'] },
+    { action: '删除当前视频', keys: ['Delete'] },
+  ];
 
   /** 步长输入：清空 / 非数字时保持原值，避免输入过程中被夹成下限 */
   const handleSeekStepChange = (value: number | string) => {

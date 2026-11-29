@@ -12,6 +12,8 @@ import type { VideoPreviewItem } from '../types';
 export type FooterSettingsBinding = {
   arrowMode: VideoPreviewSettings['arrowMode'];
   captureDir: string;
+  /** 这扇窗是程序坞恢复出来的：键位速查里不列 `[` / `]` */
+  dockWindow?: boolean;
   previewScale: number;
   seekStep: number;
   spaceMode: VideoPreviewSettings['spaceMode'];

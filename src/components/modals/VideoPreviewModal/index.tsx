@@ -198,6 +198,10 @@ const VideoPreviewModal = ({
 
   const previousItem = index > 0 ? items[index - 1] : null;
   const nextItem = index < items.length - 1 ? items[index + 1] : null;
+  /** 程序坞窗口不认方括号（那套翻篇只走 ← / → 与 header 箭头），提示跟着改口径 */
+  const dockWindow = dockOrigin === 'dock';
+  /** 方括号键位提示：坞窗里没有这套键，返回空串 */
+  const bracketHint = (keys: string) => (dockWindow ? '' : `（${keys}）`);
   /** 方向键快进时翻篇只剩方括号；tooltip 跟着改口径 */
   const navShortcutHint =
     settings.arrowMode === 'seek' ? '[ · ]' : '[ / ← · ] / →';
@@ -210,10 +214,10 @@ const VideoPreviewModal = ({
   const stepForward = stepSeek ? () => seekBy('forward') : navForward;
   const stepPreviousLabel = stepSeek
     ? `后退 ${settings.seekStep} 秒（←）`
-    : '上一个视频（[）';
+    : `上一个视频${bracketHint('[')}`;
   const stepNextLabel = stepSeek
     ? `前进 ${settings.seekStep} 秒（→）`
-    : '下一个视频（]）';
+    : `下一个视频${bracketHint(']')}`;
   /**
    * 只有普通窗才按片源比例收框：网页全屏 / 整屏全屏要的就是铺满屏幕，
    * 屏幕比例由设备定，收框反而在屏幕边上留一圈弹窗底。
@@ -252,6 +256,7 @@ const VideoPreviewModal = ({
       popoverZIndex={popoverZIndex}
       settings={{
         arrowMode: settings.arrowMode,
+        dockWindow,
         captureDir: settings.captureDir,
         onArrowModeChange: setArrowMode,
         onCaptureDirChange: setCaptureDir,
@@ -328,7 +333,7 @@ const VideoPreviewModal = ({
         index: index + 1,
         onNext: nextItem ? () => onSelect(nextItem.id) : null,
         onPrevious: previousItem ? () => onSelect(previousItem.id) : null,
-        shortcutHint: navShortcutHint,
+        shortcutHint: dockWindow ? '' : navShortcutHint,
         total: items.length,
       }}
       onCapture={

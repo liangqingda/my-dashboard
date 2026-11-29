@@ -61,7 +61,9 @@
     `media.onTogglePlay` 时改为播放 / 暂停，不关窗。都会 `preventDefault` 掉浏览器「空格 = 点击
     当前焦点按钮」——焦点常留在 header 图标上，不拦的话按空格会莫名翻到下一条 / 切了全屏；
     `closeOnSpace` 默认跟随 `closeOnEscape`；
-  - **`[` / `【` 上一个；`]` / `】` 下一个**：有 `nav` 且未禁用时；
+  - **`[` / `【` 上一个；`]` / `】` 下一个**：有 `nav`、未禁用、且 `navKeys` 没关时。
+    **程序坞恢复出来的窗传 `navKeys: false`**：那类窗的翻篇只走 `←` / `→`（切程序坞条目）
+    与 header 箭头，方括号不翻内容——两套口子并存只会让「切一下到底切了什么」说不清；
   - **`←` / `→`**：程序坞恢复出来的窗口优先切程序坞条目（`arrowNav`），压过视频快进；
     只有一个条目时才让回给媒体；普通弹窗默认同方括号翻篇，传了 `onSeek` 就整组交给它；
   - **`F`**：切换全屏（给了 `fullscreen.onToggle` 就生效；`showToggle: false` 只是不在外壳画按钮，快捷键仍保留）；
@@ -152,7 +154,7 @@
 | `zIndex` | 层级，默认走组件库的弹窗档；要压在另一扇已打开的弹窗之上时显式抬高（二次确认层由 `ConfirmModal` 默认给 `1040`） |
 | `surfaceId` | 开合动画找框体用的根节点 id（程序坞与弹窗动画共用一份）：正文还在加载、还不能收进程序坞时也要让开合动画认得到窗的根节点；给了 `dock` 就默认沿用 `dock.surfaceId`（窗自己的条目）/ `dock.id`（当前内容那条） |
 | `onCapture` | `Enter` 的动作（视频预览截当前帧）；不传则该键不动作 |
-| `onSeek` | `(direction: 'backward' \| 'forward') => void`；传了之后 `←` / `→` 交给它（视频快进 / 后退），翻篇只剩 `[` / `]`。`origin: 'dock'` 的窗有两条以上条目时方向键一律切程序坞条目，单条目才让回给媒体；内容翻篇只留 `[` / `]` |
+| `onSeek` | `(direction: 'backward' \| 'forward') => void`；传了之后 `←` / `→` 交给它（视频快进 / 后退），普通窗的翻篇只剩 `[` / `]`。`origin: 'dock'` 的窗有两条以上条目时方向键一律切程序坞条目，单条目才让回给媒体；这类窗的翻篇连 `[` / `]` 也一起收掉（`navKeys` 由外壳按 `origin: 'dock'` 传 `false`），只留 `←` / `→` 与 header 箭头 |
 | `fullscreen` | `{ active, onToggle?, showToggle?, reportActive? }`；不传则没有全屏外观与按钮。`showToggle` 默认 `true`，传 `false` 只收掉 header 按钮；`onToggle` 给了的话 `F` 键照常生效（进编辑这类不该换尺寸的场景，回调与按钮都不给）。`reportActive` 单独上报程序坞全屏态，默认跟随 `active`，业务自管铺满时用 |
 | `copy` | `{ text, message }`；传了就有 `C` 复制键（`text` 进剪贴板，`message` 是成功提示），与 header 的复制按钮同一口径 |
 | `onRequestDelete` | 传了就有 `Delete` / `Backspace` 删除键；只应打开二次确认层，不直接删 |
