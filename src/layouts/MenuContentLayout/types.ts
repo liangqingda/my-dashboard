@@ -6,9 +6,9 @@ import type { ReactNode } from 'react';
 
 /** 标题右侧的一条指标：标签说明它是什么，值给数字 */
 export type MenuContentStat = {
-  /** 指标名（如「硬盘」「内存」）：弱色小字 */
+  /** 指标名（如「硬盘」「内存」）：主色浅底的小色块 */
   label: string;
-  /** 指标值（如「13.78 GB 可用」）：放不下时尾部省略 */
+  /** 指标值（如「13.78 GB 可用」）：正常墨色，放不下时尾部省略 */
   value: string;
 };
 
