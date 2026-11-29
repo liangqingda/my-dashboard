@@ -5,7 +5,7 @@
  * 都走这一套流程，并共用同一个请求序号，连点时只认最后一次（早到的响应直接丢掉）。
  */
 
-import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
+import { startTransition, useCallback, useRef, useState } from 'react';
 import { notifications } from '@mantine/notifications';
 
 import { getErrorMessage } from '@/utils/error';
@@ -24,12 +24,11 @@ import { fetchEnglishNote } from '../utils/notes-api';
 /** 取数失败时的兜底文案 */
 const READ_ERROR_FALLBACK = '读取笔记正文失败';
 
-/**
- * 请求快于这个时长就完全不显示加载态。
- * 弹窗本身的展开动画就要一段时间，正文若在这之前到，直接填进去比闪一下转圈更稳；
- * 只有真的慢（读盘 / 网络慢）才亮加载态，告诉用户还在等。
+/*
+ * 加载态从打开那一刻就亮，压到正文到位为止：正文没到之前正文区必须是骨架，
+ * 不能空着——空一屏再填正文，看起来就是「点了没反应、然后突然蹦出来」。
+ * 只在「已经知道会长成什么块结构」的正文上用骨架（静态条），不闪转圈。
  */
-const LOADING_DELAY_MS = 200;
 
 /** 入参 */
 type UseActiveNoteParams = {
@@ -62,18 +61,6 @@ export const useActiveNote = ({
   const [loading, setLoading] = useState(false);
   /** 打开请求的序号：连点两篇时只认最后一次 */
   const openSeq = useRef(0);
-  /** 延迟亮加载态的计时器，切篇 / 关窗 / 卸载都要清掉 */
-  const loadingTimer = useRef<number | null>(null);
-
-  /** 取消「过一会儿亮加载态」的安排 */
-  const clearLoadingTimer = useCallback(() => {
-    if (loadingTimer.current !== null) {
-      window.clearTimeout(loadingTimer.current);
-      loadingTimer.current = null;
-    }
-  }, []);
-
-  useEffect(() => clearLoadingTimer, [clearLoadingTimer]);
 
   /** 取当前这一篇的最新正文；摘要一起回来的话顺手回灌列表 */
   const readActive = useCallback(
@@ -98,11 +85,12 @@ export const useActiveNote = ({
 
   const open = useCallback(
     async (name: string) => {
+      /*
+       * 摘要只用来补标题与分类归属，没有它也能按名取正文：程序坞恢复窗一挂载就要开窗，
+       * 等摘要列表回来再取正文会多一个完整的往返（慢网络下就是「点了半天不出内容」）。
+       * 正文响应自带摘要，回来再补上。
+       */
       const summary = notes.find((note) => note.name === name) ?? null;
-
-      if (!summary) {
-        return;
-      }
 
       openSeq.current += 1;
 
@@ -110,19 +98,7 @@ export const useActiveNote = ({
 
       setActive(summary);
       setContent(null);
-
-      /*
-       * 先不亮加载态：这段时间弹窗自己在播展开动画，正文通常也就到了。
-       * 超过 LOADING_DELAY_MS 还没回来才亮，避免几十毫秒的转圈闪一下。
-       * 程序坞窗和页面弹窗同一口径：开窗动画是同一套，骨架也在同一趟动画里出现。
-       */
-      clearLoadingTimer();
-      setLoading(false);
-      loadingTimer.current = window.setTimeout(() => {
-        if (seq === openSeq.current) {
-          setLoading(true);
-        }
-      }, LOADING_DELAY_MS);
+      setLoading(true);
 
       try {
         const body = await fetchEnglishNote(name);
@@ -135,24 +111,32 @@ export const useActiveNote = ({
           throw new Error('这篇笔记读不到了（可能刚被删掉）');
         }
 
-        clearLoadingTimer();
-
         /*
          * 正文转成弹窗内容是一次不小的同步渲染（最长的那篇 30 KB），
          * 放进 transition 让它不跟弹窗出现抢同一帧；加载态一并在同一批结束，
-         * 避免出现「转圈没了但正文还没画出来」的空档。
+         * 避免出现「骨架没了但正文还没画出来」的空档。
          */
         startTransition(() => {
           setContent(body.content);
           setLoading(false);
+
+          /* 摘要没在列表里（程序坞直接按名恢复）时，正文响应里的这份就是唯一来源 */
+          if (body.summary) {
+            setActive(body.summary);
+          }
         });
 
-        if (body.summary && !isSameSummary(summary, body.summary)) {
+        /*
+         * 列表里没有这一篇（程序坞按名恢复、快照名与列表短暂不同步）时这份摘要就是新的，
+         * 一律回灌；列表里已有且一致就不必再让整份看板重算。
+         */
+        if (
+          body.summary &&
+          (summary === null || !isSameSummary(summary, body.summary))
+        ) {
           onSummary(body.summary);
         }
       } catch (caught) {
-        clearLoadingTimer();
-
         if (seq !== openSeq.current) {
           return;
         }
@@ -166,17 +150,16 @@ export const useActiveNote = ({
         });
       }
     },
-    [clearLoadingTimer, notes, onSummary],
+    [notes, onSummary],
   );
 
   const close = useCallback(() => {
     // 序号自增让还在路上的响应作废，别在关窗之后又把正文 / 摘要写回来
     openSeq.current += 1;
-    clearLoadingTimer();
     setActive(null);
     setContent(null);
     setLoading(false);
-  }, [clearLoadingTimer]);
+  }, []);
 
   /**
    * 保存弹窗里的编辑：写回源文件、提交记录仓库，再只取这一篇的最新正文与摘要。

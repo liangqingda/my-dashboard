@@ -119,7 +119,7 @@ const MarkdownFallbackBody = ({
       onPrevious={note.onPrevious}
       onRefresh={canWrite && noteReady ? note.refresh : null}
       onSave={canWrite && noteReady ? note.save : undefined}
-        opened
+      opened
       position={note.position}
       relativePath={note.relativePath ?? initialRelativePath ?? snapshotRelativePath}
       remove={remove}

@@ -28,20 +28,22 @@ export const useDockMarkdownNote = ({ title }: Params) => {
     notes: list.notes,
     onDeleted: list.removeSummary,
     onSummary: list.applySummary,
-    /* 坞窗后备路径：骨架第一帧就挂上，不压页面弹窗那段加载延迟 */
   });
   const bootstrapped = useRef(false);
   const { open } = note;
 
-  // 列表回来之后按快照里的笔记名打开一次；列表里没有这篇就不再取正文（窗里给占位说明）
+  /*
+   * 一挂载就按快照里的笔记名取正文，不等摘要列表：列表那份请求只为翻篇范围与位置，
+   * 拖着它一起串行，慢网络下窗要多等一个完整往返，正文区就空在那儿（骨架也没得撑）。
+   */
   useEffect(() => {
-    if (bootstrapped.current || !list.notes.some((item) => item.name === title)) {
+    if (bootstrapped.current) {
       return;
     }
 
     bootstrapped.current = true;
     void open(title);
-  }, [list.notes, open, title]);
+  }, [open, title]);
 
   /** 翻篇后当前笔记以窗口里的 active 为准，不能一直按收坞时那篇算位置 */
   const activeName = note.active?.name ?? title;
@@ -68,10 +70,10 @@ export const useDockMarkdownNote = ({ title }: Params) => {
     /** 摘要列表读失败的原因：窗里据此区分「笔记没了」和「没读到」 */
     error: list.error,
     /*
-     * 列表加载也算 loading：正文要等摘要回来才按名去取，这一段如果不算加载，
-     * 窗里会先闪一下「笔记已不在仓库」的占位，再被真正文顶掉。
+     * 只算正文那一段：加载中正文区必须是骨架，压到正文到位为止；
+     * 摘要列表只影响翻篇范围与位置，不该拖着骨架不放。
      */
-    loading: note.loading || list.loading,
+    loading: note.loading,
     onNext: total > 1 ? () => step(1) : null,
     onPrevious: total > 1 ? () => step(-1) : null,
     position: index >= 0 ? { index: index + 1, total } : undefined,
