@@ -21,6 +21,7 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeModal from '@/components/modals/FreeModal';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
+import { markdownDockId } from '@/dock/utils/dock-content';
 
 import type { MarkdownPreviewModalProps, PreviewPanel } from './types';
 import DocumentActions from './DocumentActions';
@@ -166,7 +167,7 @@ const MarkdownPreviewModal = ({
    */
   const dock: FreeModalDock = {
     disabled: loading || editing.editing || removal.confirming,
-    id: `markdown-preview:${storageScope}:${relativePath ?? title}`,
+    id: markdownDockId(storageScope, relativePath ?? title),
     kind: 'markdown-preview',
     origin: dockOrigin,
     snapshot: {

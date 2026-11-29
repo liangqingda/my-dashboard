@@ -10,7 +10,10 @@ import type {
   VideoPreviewCaptureReceipt,
   VideoPreviewItem,
 } from '@/components/modals/VideoPreviewModal/types';
+import { useDock } from '@/dock/hooks/useDock';
+import { videoDockDraft } from '@/dock/utils/dock-content';
 
+import { FILES_STORAGE_SCOPE } from '../constants';
 import type { DirListing, FileEntry, VideoOpenMode } from '../types';
 import { videoContentUrl } from '../utils/files-api';
 import { fileThumbUrl } from '../utils/media-thumbs';
@@ -64,6 +67,7 @@ export const useVideoPreview = (
   listing: DirListing | null,
   { videoApp, videoOpenMode }: UseVideoPreviewOptions,
 ): UseVideoPreviewResult => {
+  const dock = useDock();
   const list = usePreviewList(listing, 'video');
   const { captureFrame, pickMediaDir } = useVideoCapture({
     defaultDir: listing?.path ?? null,
@@ -82,12 +86,30 @@ export const useVideoPreview = (
     [list.items],
   );
 
-  /** 点视频：按设置分流——外部模式直接把文件交给播放器，否则在弹窗里播放 */
+  /**
+   * 点视频：按设置分流——外部模式直接把文件交给播放器，否则在弹窗里播放。
+   * 这条已经在程序坞里收着时不开第二扇：由程序坞把那一扇接回来（快照换成当前目录这一份）。
+   */
   const openVideo = (file: FileEntry) => {
     if (videoOpenMode === 'external') {
       openExternal(file.path, videoApp);
 
       return;
+    }
+
+    // 页面里这一扇本来就开着（在另一条上）：换条归页面自己，别扯出一扇坞窗同屏
+    if (list.activeId === null) {
+      const draft = videoDockDraft({
+        activeId: file.path,
+        externalApp: videoApp,
+        items,
+        storageScope: FILES_STORAGE_SCOPE,
+        title: file.name,
+      });
+
+      if (dock.openIfDocked(draft)) {
+        return;
+      }
     }
 
     list.open(file);

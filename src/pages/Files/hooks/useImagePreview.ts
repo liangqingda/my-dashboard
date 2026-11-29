@@ -11,7 +11,10 @@ import type {
   ImageCropResult,
   ImagePreviewItem,
 } from '@/components/modals/ImagePreviewModal/types';
+import { useDock } from '@/dock/hooks/useDock';
+import { imageDockDraft } from '@/dock/utils/dock-content';
 
+import { FILES_STORAGE_SCOPE } from '../constants';
 import type { DirListing, FileEntry } from '../types';
 import { imageContentUrl } from '../utils/files-api';
 
@@ -59,6 +62,7 @@ export const useImagePreview = (
   listing: DirListing | null,
   { onSaved }: UseImagePreviewOptions = {},
 ): UseImagePreviewResult => {
+  const dock = useDock();
   const list = usePreviewList(listing, 'image');
   /** 裁剪落盘与地址版本和坞窗共用同一份动作 */
   const { cropImage: saveCrop, version } = useImageCropSave({ onSaved });
@@ -75,13 +79,34 @@ export const useImagePreview = (
     [list.items, version],
   );
 
+  /**
+   * 打开某一张：坞里已经收着这一张时交给程序坞接回来，不重复开一扇。
+   * 页面里这一扇本来就开着（在另一张上）时不算——换张归页面自己，否则两扇同屏。
+   */
+  const openImage = (file: FileEntry) => {
+    if (list.activeId === null) {
+      const draft = imageDockDraft({
+        activeId: file.path,
+        items,
+        storageScope: FILES_STORAGE_SCOPE,
+        title: file.name,
+      });
+
+      if (dock.openIfDocked(draft)) {
+        return;
+      }
+    }
+
+    list.open(file);
+  };
+
   return {
     activeId: list.activeId,
     activeItem: items.find((item) => item.id === list.activeId) ?? null,
     closeImage: list.close,
     cropImage: saveCrop,
     items,
-    openImage: list.open,
+    openImage,
     selectImage: list.select,
     skipDeletedImage: list.skipDeleted,
     switchTick: list.switchTick,

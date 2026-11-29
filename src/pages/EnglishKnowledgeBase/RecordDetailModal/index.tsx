@@ -6,6 +6,7 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeModal from '@/components/modals/FreeModal';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import { recordDockId } from '@/dock/utils/dock-content';
 
 import RecordDetailBody from '../RecordDetailBody';
 import { RECORD_DETAIL_STORAGE_KEY } from '../constants';
@@ -57,7 +58,7 @@ const RecordDetailModal = ({
       ? undefined
       : {
           disabled: confirming,
-          id: `record-detail:${recordId}`,
+          id: recordDockId(recordId),
           kind: 'record-detail',
           origin: dockOrigin,
           snapshot: { recordId, title: title ?? '记录详情' },

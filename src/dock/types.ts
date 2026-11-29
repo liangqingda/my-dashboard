@@ -198,6 +198,12 @@ export type DockContextValue = {
   /** 不经弹窗，直接把一条快照收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */
   collect: (draft: DockEntryDraft, sourceEl?: HTMLElement | null) => void;
   /**
+   * 页面里要开的这一条程序坞里正收着：不再新开一扇，直接把坞窗接回来（同 id 的快照先换成
+   * 页面这一份）。返回 `true` 表示这次开窗由程序坞接管，调用方不要再开自己的弹窗；
+   * 返回 `false` 时照常开——条目不在坞里，或页面弹窗本来就开着（装回它的隐藏态归页面自己）。
+   */
+  openIfDocked: (draft: DockEntryDraft) => boolean;
+  /**
    * `⌘M`：收起当前最上层、可收起的弹窗。返回是否真的收到了一扇——
    * 布局层据此决定要不要 `preventDefault`，没有弹窗时别抢浏览器的键。
    */

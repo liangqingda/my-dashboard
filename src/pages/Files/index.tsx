@@ -31,6 +31,7 @@
 import { Stack } from '@mantine/core';
 
 import { useDock } from '@/dock/hooks/useDock';
+import { imageDockDraft, videoDockDraft } from '@/dock/utils/dock-content';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 
 import { FILES_STORAGE_SCOPE } from './constants';
@@ -119,30 +120,29 @@ const Files = () => {
    */
   const sendFileToDock = (file: FileEntry, sourceEl: HTMLElement | null) => {
     if (file.category === 'image') {
-      dock.collect({
-        id: `image-preview:${FILES_STORAGE_SCOPE}:${file.path}`,
-        kind: 'image-preview',
-        snapshot: {
+      dock.collect(
+        imageDockDraft({
           activeId: file.path,
-          items: imagePreview.items.map((item) => ({ id: item.id })),
+          items: imagePreview.items,
           storageScope: FILES_STORAGE_SCOPE,
-        },
-        title: file.name,
-      }, sourceEl);
+          title: file.name,
+        }),
+        sourceEl,
+      );
+
       return;
     }
 
     if (file.category === 'video') {
-      dock.collect({
-        id: `video-preview:${FILES_STORAGE_SCOPE}:${file.path}`,
-        kind: 'video-preview',
-        snapshot: {
+      dock.collect(
+        videoDockDraft({
           activeId: file.path,
-          items: videoPreview.items.map((item) => ({ id: item.id })),
+          items: videoPreview.items,
           storageScope: FILES_STORAGE_SCOPE,
-        },
-        title: file.name,
-      }, sourceEl);
+          title: file.name,
+        }),
+        sourceEl,
+      );
     }
   };
 

@@ -3,13 +3,15 @@ import { UnstyledButton } from '@mantine/core';
 import { IconLayoutGrid, IconLayoutList } from '@tabler/icons-react';
 
 import FilterButton from '@/components/buttons/FilterButton';
+import { useDock } from '@/dock/hooks/useDock';
+import { markdownDockDraft } from '@/dock/utils/dock-content';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
 import { cx } from '@/utils/cx';
 
 import type { NoteSummary, NotesSort } from './types';
-import { DEFAULT_NOTE_SORT } from './constants';
+import { DEFAULT_NOTE_SORT, NOTES_STORAGE_SCOPE } from './constants';
 import { useActiveNote } from './hooks/useActiveNote';
 import { useEnglishNotes } from './hooks/useEnglishNotes';
 import { useNotePreviewFilter } from './hooks/useNotePreviewFilter';
@@ -22,6 +24,7 @@ import NotePreviewModal from './NotePreviewModal';
 import { buildCategoryPlan } from './utils/category';
 import { clearNoteCache } from './utils/note-cache';
 import {
+  getNoteRelativePath,
   groupNotesByCategory,
   sortNoteRows,
   toNoteRows,
@@ -150,18 +153,39 @@ const English = () => {
       ? -1
       : scopeNotes.findIndex((note) => note.name === active.name);
 
+  const dock = useDock();
   const previewFilter = useNotePreviewFilter();
 
   // 页面头部「刷新当前页面」按钮：重新读取仓库里的笔记
   useEffect(() => onPageRefresh(reload), [reload]);
 
-  /** 从列表 / 翻篇打开预览：任何新打开都要先取消「收在程序坞」的隐藏态 */
+  /**
+   * 从列表 / 翻篇打开预览：任何新打开都要先取消「收在程序坞」的隐藏态。
+   * 这篇笔记已经收在程序坞里时不开第二扇：先由程序坞把那一扇接回来（快照换成当前这篇），
+   * 还在页面里的那扇弹窗（含收起来藏着的）仍归页面自己装回，交给下面的原路径。
+   */
   const openPreview = useCallback(
     async (name: string) => {
+      /*
+       * 页面里本来就有一扇（含收起来藏着的）：翻篇 / 换条归页面自己，
+       * 交给程序坞会把「这一次打开」变成「又接回来一扇」，两扇同屏。
+       */
+      if (active === null) {
+        const draft = markdownDockDraft({
+          relativePath: getNoteRelativePath(name),
+          storageScope: NOTES_STORAGE_SCOPE,
+          title: name,
+        });
+
+        if (dock.openIfDocked(draft)) {
+          return;
+        }
+      }
+
       setPreviewMinimized(false);
       await openNote(name);
     },
-    [openNote],
+    [active, dock, openNote],
   );
 
   const closePreview = useCallback(() => {

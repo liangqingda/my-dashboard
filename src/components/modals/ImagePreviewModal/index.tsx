@@ -39,6 +39,7 @@ import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import { useStoredField } from '@/hooks/useStoredField';
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { scopedStorageKey } from '@/utils/page-storage';
+import { imageDockId } from '@/dock/utils/dock-content';
 
 import {
   CROP_MODE_CODEC,
@@ -168,7 +169,7 @@ const ImagePreviewModal = ({
    */
   const dock: FreeModalDock = {
     disabled: cropping || blocked,
-    id: `image-preview:${storageScope}:${activeItem.id}`,
+    id: imageDockId(storageScope, activeItem.id),
     kind: 'image-preview',
     origin: dockOrigin,
     snapshot: {

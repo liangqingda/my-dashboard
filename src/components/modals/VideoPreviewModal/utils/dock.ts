@@ -5,6 +5,7 @@
  */
 
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import { videoDockId } from '@/dock/utils/dock-content';
 
 import type { VideoPreviewItem } from '../types';
 
@@ -38,7 +39,7 @@ export const createVideoDock = ({
   title,
 }: VideoDockParams): FreeModalDock => ({
   disabled,
-  id: `video-preview:${storageScope}:${activeId}`,
+  id: videoDockId(storageScope, activeId),
   kind: 'video-preview',
   origin,
   snapshot: {

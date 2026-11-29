@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 
 import type { FreeModalNav } from '@/components/modals/FreeModal/types';
+import { useDock } from '@/dock/hooks/useDock';
+import { recordDockDraft } from '@/dock/utils/dock-content';
 
 import type { RecordSummary } from '../types';
 
@@ -40,6 +42,7 @@ export const useRecordDetailNav = ({
   initialId = null,
   records,
 }: Params): Result => {
+  const dock = useDock();
   const [activeId, setActiveId] = useState<string | null>(initialId);
 
   /** 打开第 N 条：越界的索引直接忽略 */
@@ -56,13 +59,28 @@ export const useRecordDetailNav = ({
     [records],
   );
 
+  /**
+   * 点整行 / 标题：这条记录已经收在程序坞里时不开第二扇，由程序坞把那一扇接回来。
+   * 页面里本来就开着详情（在另一条上）时不算——换条归 `openAt`，否则两扇同屏。
+   */
   const openRecord = useCallback(
     (record: RecordSummary) => {
+      if (activeId === null) {
+        const draft = recordDockDraft({
+          recordId: record.id,
+          title: record.title,
+        });
+
+        if (dock.openIfDocked(draft)) {
+          return;
+        }
+      }
+
       const index = records.findIndex((item) => item.id === record.id);
 
       openAt(index < 0 ? 0 : index);
     },
-    [openAt, records],
+    [activeId, dock, openAt, records],
   );
 
   const closeDetail = useCallback(() => {

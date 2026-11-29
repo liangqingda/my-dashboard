@@ -14,7 +14,6 @@ import {
   removeDockEntry,
   upsertDockEntry,
 } from '../../utils/dock-entries';
-import { flyWindowToDock } from '../../utils/dock-fly';
 import { findDockSurface, slideWindowOut } from '../../utils/dock-motion';
 import { notifyDockFull, notifyDockKindFull } from '../../utils/dock-notice';
 import { slideDirectionOf } from '../../utils/dock-slide';
@@ -22,8 +21,10 @@ import { dockOwnerEntry } from '../../utils/dock-window-target';
 import { resetsContentInPlace } from '../../windows/registry';
 
 import { useDockWindowDisposal } from './useDockWindowDisposal';
+import { useDockWindowOpenIfDocked } from './useDockWindowOpenIfDocked';
 import { useDockWindowOwner } from './useDockWindowOwner';
 import { useDockWindowParking } from './useDockWindowParking';
+import { useDockWindowReceiving } from './useDockWindowReceiving';
 import { useDockWindowRestore } from './useDockWindowRestore';
 
 type Params = {
@@ -42,10 +43,8 @@ export const useDockWindowController = ({
   const [windowSlot, setWindowSlotState] = useState<DockWindowSlot | null>(null);
   /** 窗口当前展示的条目 id；翻篇后可能已不在程序坞里 */
   const [windowEntryId, setWindowEntryIdState] = useState<string | null>(null);
-  const [receivingIds, setReceivingIds] = useState<readonly string[]>([]);
   const windowRef = useRef<DockWindowSlot | null>(windowSlot);
   const windowEntryIdRef = useRef<string | null>(windowEntryId);
-  const receivingRef = useRef(new Set<string>());
 
   const {
     ownerId: windowOwnerId,
@@ -80,29 +79,12 @@ export const useDockWindowController = ({
     }
   };
 
-  const markReceiving = (id: string) => {
-    receivingRef.current.add(id);
-    setReceivingIds([...receivingRef.current]);
-  };
-
-  const clearReceiving = (id: string) => {
-    receivingRef.current.delete(id);
-    setReceivingIds([...receivingRef.current]);
-  };
-
   const ownerEntryOf = (slot: DockWindowSlot): DockEntry =>
     dockOwnerEntry(entriesRef.current, windowOwnerIdRef.current, slot.entry);
 
-  const receiveEntry = (entry: DockEntry, sourceEl: HTMLElement | null) => {
-    if (sourceEl === null) {
-      return;
-    }
-
-    markReceiving(entry.id);
-    void flyWindowToDock(sourceEl, entry.id).finally(() => {
-      clearReceiving(entry.id);
-    });
-  };
+  /** 「虚位」与小飞入：条目进坞那一刻由它负责，另有 `markReceiving` 给收起动画占位 */
+  const { clearReceiving, markReceiving, receiveEntry, receivingIds } =
+    useDockWindowReceiving();
 
   const finishClosing = () => {
     const closing = windowRef.current;
@@ -282,6 +264,18 @@ export const useDockWindowController = ({
     windowRef,
   });
 
+  /*
+   * 页面里点开的那一条如果已经收在坞里：由这一扇窗接回来，不再开第二扇
+   * （三条例外交回页面，见 `useDockWindowOpenIfDocked`）。
+   */
+  const { openIfDocked } = useDockWindowOpenIfDocked({
+    entriesRef,
+    modalStack,
+    restore,
+    windowRef,
+    writeEntries,
+  });
+
   const { minimize, remove, requestCloseWindow } = useDockWindowDisposal({
     beginClosing,
     contentIdRef: windowEntryIdRef,
@@ -307,6 +301,7 @@ export const useDockWindowController = ({
     collect,
     finishClosing,
     minimize,
+    openIfDocked,
     receivingIds,
     remove: removeFromDock,
     reportMediaReady,
