@@ -60,6 +60,7 @@ const previewHandler = (
 const DirectoryGrid = ({
   apps,
   collapsedGroups,
+  dockedMediaPaths,
   dragPaths,
   dropBlockedPath,
   dropTarget,
@@ -86,6 +87,7 @@ const DirectoryGrid = ({
   onOpenInEditor,
   onOpenMarkdown,
   onOpenVideo,
+  onRemoveFileFromDock,
   onRequestDeleteEntry,
   onRequestUninstallApp,
   onSelectRange,
@@ -204,6 +206,7 @@ const DirectoryGrid = ({
 
   const renderFileTile = (file: FileEntry) => (
     <FileTile
+      docked={dockedMediaPaths.has(file.path)}
       dragging={dragPaths.includes(file.path)}
       file={file}
       hideActions={pendingActive}
@@ -220,6 +223,11 @@ const DirectoryGrid = ({
       onOpenExternal={onOpenExternalVideo}
       onOpenInEditor={
         file.editorOpenable ? () => onOpenInEditor(file) : undefined
+      }
+      onRemoveFromDock={
+        file.category === 'video' || file.category === 'image'
+          ? () => onRemoveFileFromDock(file)
+          : undefined
       }
       onRequestDelete={() => onRequestDeleteEntry(file.path)}
       onSetWallpaper={

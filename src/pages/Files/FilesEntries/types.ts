@@ -20,6 +20,8 @@ import type {
 export type FilesEntriesProps = {
   /** 筛完的应用包 */
   apps: AppEntry[];
+  /** 预览已经在程序坞里的媒体路径：网格瓦片据此换成「从程序坞移除」 */
+  dockedMediaPaths: ReadonlySet<string>;
   /** 当前拖拽源条目路径；null 表示没在拖拽 */
   /** 正在被拖走的条目路径（直接拖模式下可能是一批） */
   dragPaths: string[];
@@ -110,6 +112,8 @@ export type FilesEntriesProps = {
   onSetWallpaper: (file: FileEntry) => void;
   /** 把某条媒体直接收进程序坞（网格瓦片 hover 时的按钮） */
   onMinimizeFileToDock: (file: FileEntry, sourceEl: HTMLElement | null) => void;
+  /** 把某条媒体从程序坞移除（同一条已在坞里时，那颗按钮换这个去向） */
+  onRemoveFileFromDock: (file: FileEntry) => void;
   /** 请求卸载某个应用 */
   onRequestUninstallApp: (app: AppEntry) => void;
 };

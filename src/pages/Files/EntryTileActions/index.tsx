@@ -1,6 +1,7 @@
 /**
  * 瓦片右上角浮出的操作按钮组：文件夹 / 文件是重命名 + 删除（图片另加一颗「设为桌面墙纸」），
- * 应用只有卸载一项。
+ * 应用只有卸载一项。图片 / 视频的程序坞按钮只有一颗，按条目状态换去向：
+ * 未收录是「收起到程序坞」，已收录换成「从程序坞移除」——对着同一条内容，「收起」已经没有事可做。
  * 用图标按钮（`sm` 档 + 16px 图标，与标题栏同档，压在缩略图上不必抢占视野），整组坐在一层玻璃底片上：
  * 缩略图有亮有暗，图标直接压上去会飘，垫一层随主题变的半透明底片才稳。
  * 按钮不挂悬停提示（`tooltip="none"`）：压在缩略图上，浮出的 tip 比按钮本身还抢眼，
@@ -9,11 +10,13 @@
  */
 
 import { memo } from 'react';
+import type { ReactNode } from 'react';
 import {
   IconPencil,
   IconTrash,
   IconWallpaper,
   IconWindowMinimize,
+  IconWindowOff,
 } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
@@ -30,32 +33,54 @@ const ACTION_ICON_SIZE = 16;
 
 const EntryTileActions = memo(
   ({
+    docked = false,
     kind,
     onEdit,
     onMinimizeToDock,
+    onRemoveFromDock,
     onRequestDelete,
     onSetWallpaper,
     className,
   }: EntryTileActionsProps) => {
     const label = ENTRY_KIND_LABELS[kind];
+    /** 程序坞那颗按钮：已收录就换去向（移除），未收录才是收进去；两者都不给就不画 */
+    let dockAction: ReactNode = null;
+
+    if (docked && onRemoveFromDock) {
+      dockAction = (
+        <FreeIconAction
+          label="从程序坞移除"
+          onClick={(event) => {
+            event.stopPropagation();
+            onRemoveFromDock();
+          }}
+          size="sm"
+          tooltip="none"
+        >
+          <IconWindowOff size={ACTION_ICON_SIZE} />
+        </FreeIconAction>
+      );
+    } else if (onMinimizeToDock) {
+      dockAction = (
+        <FreeIconAction
+          label="收起到程序坞"
+          onClick={(event) => {
+            event.stopPropagation();
+            onMinimizeToDock(
+              event.currentTarget.closest<HTMLElement>('[data-entry-path]'),
+            );
+          }}
+          size="sm"
+          tooltip="none"
+        >
+          <IconWindowMinimize size={ACTION_ICON_SIZE} />
+        </FreeIconAction>
+      );
+    }
 
     return (
       <div className={cx(styles.actions, className)} data-tile-actions="true">
-        {onMinimizeToDock ? (
-          <FreeIconAction
-            label="收起到程序坞"
-            onClick={(event) => {
-              event.stopPropagation();
-              onMinimizeToDock(
-                event.currentTarget.closest<HTMLElement>('[data-entry-path]'),
-              );
-            }}
-            size="sm"
-            tooltip="none"
-          >
-            <IconWindowMinimize size={ACTION_ICON_SIZE} />
-          </FreeIconAction>
-        ) : null}
+        {dockAction}
         {onSetWallpaper ? (
           <FreeIconAction
             label="设为桌面墙纸"

@@ -31,10 +31,16 @@
  * 状态编排见 `hooks/useFilesPageState`，本组件只做数据拼装与排布。
  */
 
+import { useMemo } from 'react';
 import { Stack } from '@mantine/core';
 
 import { useDock } from '@/dock/hooks/useDock';
-import { imageDockDraft, videoDockDraft } from '@/dock/utils/dock-content';
+import {
+  imageDockDraft,
+  imageDockId,
+  videoDockDraft,
+  videoDockId,
+} from '@/dock/utils/dock-content';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 
 import { FILES_STORAGE_SCOPE } from './constants';
@@ -45,6 +51,7 @@ import FilesLockGate from './FilesLockGate';
 import FilesOverlays from './FilesOverlays';
 import FilesStates from './FilesStates';
 import FilesWorkspace from './FilesWorkspace';
+import { collectDockedMediaPaths } from './utils/dock';
 import { describeSpaceStats } from './utils/files';
 import { pickDirectory } from './utils/files-api';
 import { useFilesPageState } from './hooks/useFilesPageState';
@@ -121,6 +128,15 @@ const Files = () => {
   } = state;
 
   /**
+   * 预览已经收在程序坞里的媒体路径：瓦片 hover 时那颗按钮据此换成「从程序坞移除」，
+   * 不再对着同一条重复「收起到程序坞」。
+   */
+  const dockedMediaPaths = useMemo(
+    () => collectDockedMediaPaths(dock.entries),
+    [dock.entries],
+  );
+
+  /**
    * 瓦片上的「收起到程序坞」：不打开预览，直接把当前目录的同类文件路径与这一条的快照
    * 交给程序坞；恢复出来仍是完整预览，能继续翻篇（名称与地址由坞窗按路径重建）。
    */
@@ -149,6 +165,22 @@ const Files = () => {
         }),
         sourceEl,
       );
+    }
+  };
+
+  /**
+   * 瓦片上的「从程序坞移除」：这条的预览已经在坞里，点它就是删掉对应条目；
+   * 条目 id 与收起时同一套拼法，不另写一份。
+   */
+  const removeFileFromDock = (file: FileEntry) => {
+    if (file.category === 'image') {
+      dock.remove(imageDockId(FILES_STORAGE_SCOPE, file.path));
+
+      return;
+    }
+
+    if (file.category === 'video') {
+      dock.remove(videoDockId(FILES_STORAGE_SCOPE, file.path));
     }
   };
 
@@ -240,6 +272,7 @@ const Files = () => {
             <FilesEntries
               apps={list.visibleApps}
               collapsedGroups={collapsedGroups}
+              dockedMediaPaths={dockedMediaPaths}
               dragPaths={drag.dragPaths}
               dropBlockedPath={drag.dropBlockedPath}
               dropTarget={drag.dropTarget}
@@ -268,6 +301,7 @@ const Files = () => {
               onOpenInEditor={openInVSCode}
               onOpenMarkdown={openMarkdown}
               onOpenVideo={openVideo}
+              onRemoveFileFromDock={removeFileFromDock}
               onRequestDeleteEntry={requestDelete}
               onRequestUninstallApp={appUninstall.requestUninstall}
               onSelectRange={pending.selectRange}

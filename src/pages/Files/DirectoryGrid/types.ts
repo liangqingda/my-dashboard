@@ -23,6 +23,8 @@ export type DirectoryGridProps = {
   apps: AppEntry[];
   /** 直属文件（已按名称排序） */
   files: FileEntry[];
+  /** 预览已经在程序坞里的媒体路径：瓦片据此换成「从程序坞移除」 */
+  dockedMediaPaths: ReadonlySet<string>;
   /** 列表是否按类型分组成段展示 */
   grouped: boolean;
   /** 已收起的分组键集合；空集表示全部展开 */
@@ -120,4 +122,6 @@ export type DirectoryGridProps = {
   onSetWallpaper: (file: FileEntry) => void;
   /** 把某条媒体直接收进程序坞（图片 / 视频瓦片 hover 时多一颗按钮） */
   onMinimizeFileToDock: (file: FileEntry, sourceEl: HTMLElement | null) => void;
+  /** 把某条媒体从程序坞移除（同一条已在坞里时，那颗按钮换这个去向） */
+  onRemoveFileFromDock: (file: FileEntry) => void;
 };

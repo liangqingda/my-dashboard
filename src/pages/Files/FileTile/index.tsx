@@ -46,6 +46,7 @@ import styles from './index.scss';
  */
 const FileTile = memo(
   ({
+    docked = false,
     dragging = false,
     file,
     hideActions = false,
@@ -56,6 +57,7 @@ const FileTile = memo(
     onOpen,
     onOpenExternal,
     onOpenInEditor,
+    onRemoveFromDock,
     onRequestDelete,
     onSetWallpaper,
     pending = false,
@@ -265,11 +267,17 @@ const FileTile = memo(
         {hideActions ? null : (
           <EntryTileActions
             className={styles.actions}
+            docked={docked}
             kind="file"
             onEdit={() => onEdit?.()}
             onMinimizeToDock={
               isMedia && onMinimizeToDock
                 ? (sourceEl) => onMinimizeToDock(sourceEl)
+                : undefined
+            }
+            onRemoveFromDock={
+              docked && isMedia && onRemoveFromDock
+                ? () => onRemoveFromDock()
                 : undefined
             }
             onRequestDelete={() => onRequestDelete?.()}

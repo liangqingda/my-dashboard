@@ -11,8 +11,10 @@
   `onOpenInEditor` 时整块可点，交给 VSCode，并只在 hover 时补一句「点击通过 VSCode 打开」
   （`useHoverIntent` 到指到才挂 tip，瓦片多了不常驻几百套 Tooltip）；两者都没传的文件只展示。
   体积旁的播放器小图标单独走 `onOpenExternal`，绕开弹窗直接交外部应用。
-- hover 浮出重命名 / 删除（图片另有「设为桌面墙纸」，图片 / 视频另有「收起到程序坞」），
+- hover 浮出重命名 / 删除（图片另有「设为桌面墙纸」，图片 / 视频另有程序坞按钮），
   同时盖一层暗色遮罩压住偏亮的缩略图；按钮与文字浮在遮罩上。
+- 程序坞按钮按条目状态换去向：未收录「收起到程序坞」、已收录「从程序坞移除」；
+  状态由 `docked` 传入，瓦片只负责转给按钮组，不自己判程序坞条目。
 
 ## Props 要点
 
@@ -20,7 +22,8 @@
 | --- | --- | --- |
 | 选中态 | `dragging` / `pending` / `hideActions` / `tipOff` | 正在拖、已在待拖拽区、待拖拽模式不浮按钮、拖拽中不弹名称 tooltip |
 | 打开 | `onOpen` / `onOpenInEditor` / `onOpenExternal` | 整点开预览（视频 / 图片 / Markdown）；文本类文件整点交给 VSCode 并 hover 提示；小图标走外部播放器 |
-| 条目动作 | `onEdit` / `onRequestDelete` / `onSetWallpaper` / `onMinimizeToDock` | 改名、删除、设墙纸（仅图片传）、直接收进程序坞（仅图片 / 视频传，回调收到整张瓦片作为飞入动画源） |
+| 条目动作 | `onEdit` / `onRequestDelete` / `onSetWallpaper` | 改名、删除、设墙纸（仅图片传） |
+| 程序坞 | `docked` / `onMinimizeToDock` / `onRemoveFromDock` | 仅图片 / 视频传：已收录时按钮走移除，未收录时走收起；`onMinimizeToDock` 的 `sourceEl` 是整张瓦片，用作飞入动画源 |
 | 设置 | `veilOpacity` / `videoApp` / `videoOpenMode` / `videoThumbStyle` | 遮罩透明度；外部模式下视频大图摆播放器图标还是帧 |
 
 ## 坑

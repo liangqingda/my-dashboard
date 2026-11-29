@@ -9,6 +9,8 @@ export type EntryTileKind = 'folder' | 'file' | 'app';
 export type EntryTileActionsProps = {
   /** 条目类型：文件夹 / 文件 / 应用 */
   kind: EntryTileKind;
+  /** 这条内容的预览已经在程序坞里：程序坞那颗按钮换成「从程序坞移除」 */
+  docked?: boolean;
   /** 重命名本条；应用不给改名入口，不传就不画 */
   onEdit?: () => void;
   /** 请求删除本条（先弹二次确认）；应用是「卸载」 */
@@ -17,6 +19,8 @@ export type EntryTileActionsProps = {
   onSetWallpaper?: () => void;
   /** 直接把这条媒体收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */
   onMinimizeToDock?: (sourceEl: HTMLElement | null) => void;
+  /** 把这条媒体从程序坞移除；已收录时这颗按钮走这条，不传就不换 */
+  onRemoveFromDock?: () => void;
   /** 外壳追加的 class，用于挂瓦片自己的 hover 显隐规则 */
   className?: string;
 };

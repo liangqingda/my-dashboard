@@ -22,6 +22,7 @@ import styles from './index.scss';
 const FilesEntries = ({
   apps,
   collapsedGroups,
+  dockedMediaPaths,
   dragPaths,
   dropBlockedPath,
   dropTarget,
@@ -50,6 +51,7 @@ const FilesEntries = ({
   onOpenInEditor,
   onOpenMarkdown,
   onOpenVideo,
+  onRemoveFileFromDock,
   onRequestDeleteEntry,
   onRequestUninstallApp,
   onSelectRange,
@@ -122,6 +124,7 @@ const FilesEntries = ({
           <DirectoryGrid
             apps={apps}
             collapsedGroups={collapsedGroups}
+            dockedMediaPaths={dockedMediaPaths}
             dragPaths={dragPaths}
             dropBlockedPath={dropBlockedPath}
             dropTarget={dropTarget}
@@ -148,6 +151,7 @@ const FilesEntries = ({
             onOpenInEditor={onOpenInEditor}
             onOpenMarkdown={onOpenMarkdown}
             onOpenVideo={onOpenVideo}
+            onRemoveFileFromDock={onRemoveFileFromDock}
             onRequestDeleteEntry={onRequestDeleteEntry}
             onRequestUninstallApp={onRequestUninstallApp}
             onSelectRange={onSelectRange}
