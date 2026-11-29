@@ -336,6 +336,22 @@ a {
   top: calc(var(--app-header-height) + var(--mantine-spacing-md));
 }
 
+/*
+ * 会自动收起的一次性提示（`src/utils/notify.ts` 给它们挂 `data-dismiss-on-click`）：
+ * 点整条即关，所以给 pointer 光标与一层浅底。组件库在通知根节点写死了内联
+ * cursor，类选择器压不过内联样式，只能带 `!important`；底色取语义令牌，
+ * 浅色 gray-0 / 深色 dark-5 由组件库自己反转，别写死灰值。
+ * 这两条只能写在本文件：`src/` 下其余 `.scss` 都会被当成 CSS Module（类名哈希），
+ * 生成的选择器对不上组件库写在 DOM 上的全局类。
+ */
+.app-notifications [data-dismiss-on-click] {
+  cursor: pointer !important;
+}
+
+.app-notifications [data-dismiss-on-click]:hover {
+  background-color: var(--mantine-color-default-hover);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
