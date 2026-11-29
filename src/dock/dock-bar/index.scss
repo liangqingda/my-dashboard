@@ -239,15 +239,17 @@
   transform: translateX(-50%);
 }
 
-/* 保活标记：停着的那份实例还在（再点不重新加载），用空心点与实心的「正在开」区分 */
+/* 保活标记：停着的那份实例还在（再点不重新加载），用亮空心环与实心的「正在开」区分 */
 .dockWarm {
   position: absolute;
   bottom: -5px;
   left: 50%;
-  width: 3px;
-  height: 3px;
-  border: 1px solid rgb(28 28 34 / 58%);
+  width: 4px;
+  height: 4px;
+  background: transparent;
+  border: 1.5px solid rgb(255 255 255 / 72%);
   border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 18%);
   transform: translateX(-50%);
 }
 

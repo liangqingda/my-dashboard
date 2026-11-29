@@ -165,7 +165,7 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
   （停着的只是藏起来，条目已被移出坞的不渲染），所以「停着 ↔ 开着」只换位置，React 按 key 留住实例。
 - **停着不算「开着」**：`windowSlot` 为空，图标不激活、`hoverEntryId` 为空、`⌘M` 不认它（modalStack 在
   `opened` 转假时已注销）。
-- **图标上的冷热标记**：`DockContextValue.parkedEntryIds` 列出仍在保活的那几条，程序坞图标挂空心点、
+- **图标上的冷热标记**：`DockContextValue.parkedEntryIds` 列出仍在保活的那几条，程序坞图标挂亮空心环、
   tip 写成「打开「X」（已保留播放缓冲）」；被挤掉或过期后标记自己消失，再点就是重新取数。
 - **再点那颗图标**：`restore` 先认停泊表，命中就把同一份槽接回 `opening`（`resume` = `takeBack`），
   组件 key 与条目不变，实例不重建；`FreeModal` 因 `opened` 转真从点击处长大，
