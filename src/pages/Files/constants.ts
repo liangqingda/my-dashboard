@@ -286,21 +286,13 @@ export const SYSTEM_APPS_FAVORITE = {
 } as const;
 
 /**
- * 系统墙纸目录：内置墙纸的 `.madesktop` 描述文件、全尺寸 heic 与纯色图都在这一处，
- * 文件页把描述文件渲染成带图的墙纸条目。同样作为内置收藏投放，
- * 之后与其余收藏一样可取消固定 / 拖动排序 / 移除。
- */
-export const SYSTEM_WALLPAPER_FAVORITE = {
-  name: '系统墙纸',
-  path: '/System/Library/Desktop Pictures',
-  pinned: false,
-} as const;
-
-/**
  * 内置收藏：每个条目只投放一次（列表里缺就补进去，之后手动删掉不会再回来），
  * 固定项排在最上面。
  */
-export const DEFAULT_FAVORITES: FavoriteEntry[] = [
-  SYSTEM_APPS_FAVORITE,
-  SYSTEM_WALLPAPER_FAVORITE,
-];
+export const DEFAULT_FAVORITES: FavoriteEntry[] = [SYSTEM_APPS_FAVORITE];
+
+/**
+ * 已取消的内置收藏：曾经投放过「系统墙纸」（`/System/Library/Desktop Pictures`），
+ * 现在不再做墙纸墙，存量收藏里的这一条在挂载时剔掉，免得留一条只剩 plist 的死入口。
+ */
+export const RETIRED_FAVORITE_PATHS = ['/System/Library/Desktop Pictures'];

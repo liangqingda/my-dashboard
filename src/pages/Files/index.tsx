@@ -146,19 +146,9 @@ const Files = () => {
     }
   };
 
-  /**
-   * 瓦片 / 表格行的「设为桌面墙纸」：把墙纸条目的素材状态一起带上——
-   * 本机只有预览图时，确认层会先说明要下载多少、下载期间按钮一直转圈。
-   */
+  /** 瓦片 / 表格行的「设为桌面墙纸」：只带上名字与路径，确认层问一句再动手 */
   const requestWallpaper = (file: FileEntry) =>
-    wallpaper.requestWallpaper({
-      name: file.name,
-      path: file.path,
-      downloadBytes:
-        file.wallpaper !== undefined && !file.wallpaper.hasFullImage
-          ? (file.wallpaper.assetBytes ?? undefined)
-          : undefined,
-    });
+    wallpaper.requestWallpaper({ name: file.name, path: file.path });
 
   /** 安全锁开着、密码也设了：本次停留还没输对，就只给那一扇密码窗 */
   if (locked) {

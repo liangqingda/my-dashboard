@@ -6,7 +6,7 @@
  *   以及启动卷 / 外接卷的剩余可用空间 `space`）；
  * - `GET /api/files/content?path=<绝对路径>`：按 HTTP Range 流式读一个视频文件（只在开发模式）；
  * - `GET /api/files/image?path=<绝对路径>`：整份返回一张图片（只在开发模式，给图片预览用；
- *   浏览器解不了的 HEIC / HEIF / TIFF 先转一份 JPEG，系统墙纸描述文件换成它指的那张图）；
+ *   浏览器解不了的 HEIC / HEIF / TIFF 先转一份 JPEG）；
  * - `GET /api/files/thumb?path=<绝对路径>`：图片缩略图 / 视频抽帧缩略图（带缓存，给网格用）；
  * - `GET /api/files/app-icon?path=<.app 路径>`：把应用包里的 `.icns` 转成 PNG 返回（带缓存）；
  *   也可用 `?app=<应用名>` 按播放器名取图标（网格在「外部应用」模式下就是这么用的）；
@@ -61,14 +61,8 @@ import {
   statusForReadError,
 } from './files-store.js';
 import { readDirSpace } from './files-space.js';
-import { wallpaperImageSource } from './files-system-wallpapers.js';
 import { ejectVolume } from './files-volume.js';
 import { setDesktopWallpaper, warmWallpaperHelper } from './files-wallpaper.js';
-import { warmWallpaperAssets } from './files-wallpaper-assets.js';
-import {
-  wallpaperPreviewFile,
-  warmWallpaperPreviewHelper,
-} from './files-wallpaper-preview.js';
 
 /** 截图请求体上限：一帧 PNG 的 base64 通常几 MB，留出余量但拒绝超大载荷 */
 const CAPTURE_BODY_LIMIT = 40 * 1024 * 1024;
@@ -274,10 +268,8 @@ const serveImageContent = async (
   try {
     const url = new URL(req.url ?? '', 'http://localhost');
     const requested = url.searchParams.get('path') ?? '';
-    /** 系统墙纸要走预览媒体：多帧素材转循环 GIF，缺高清素材先下；其它图片照常读盘、按需转码 */
-    const image =
-      (await wallpaperPreviewFile(requested)) ??
-      (await browserImageFile(await wallpaperImageSource(requested)));
+    /** 图片照常读盘、按需转码（HEIC / TIFF 换成 JPEG） */
+    const image = await browserImageFile(requested);
 
     res.setHeader('Content-Type', image.mime);
     res.setHeader('Cache-Control', 'no-store');
@@ -422,10 +414,6 @@ export const files = (): Plugin => ({
     warmNativePicker();
     /** 换墙纸的原生助手同理：编译一次就缓存，第一次点按钮不卡 */
     warmWallpaperHelper();
-    /** 墙纸素材清单（`plutil` 读 Apple 的 mobile asset xml）也先解析一次 */
-    warmWallpaperAssets();
-    /** 墙纸预览的原生助手（多帧 HEIC → 循环 GIF）同样先编译掉 */
-    warmWallpaperPreviewHelper();
 
     server.middlewares.use('/api/files', async (req, res) => {
       const pathname = (req.url ?? '').split('?')[0];

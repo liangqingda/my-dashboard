@@ -7,6 +7,7 @@ import {
   DEFAULT_FAVORITES,
   FAVORITES_SEEDED_STORAGE_KEY,
   FAVORITES_STORAGE_KEY,
+  RETIRED_FAVORITE_PATHS,
 } from '../constants';
 import type { FavoriteEntry } from '../types';
 import { seedDefaultFavorites } from '../utils/seed-favorites';
@@ -96,7 +97,8 @@ const seededCodec: StoredCodec<string[]> = {
 /**
  * 收藏目录：收藏 / 取消收藏当前目录，按路径判重；列表持久化到 localStorage，
  * 刷新后保留。固定项恒排在最前，非固定项按用户拖拽的顺序排在其后。
- * 内置收藏（`DEFAULT_FAVORITES`）在挂载后补齐一次，之后删掉不会再自动回来。
+ * 内置收藏（`DEFAULT_FAVORITES`）在挂载后补齐一次，之后删掉不会再自动回来；
+ * 已取消的内置收藏（`RETIRED_FAVORITE_PATHS`）在同一趟里剔掉。
  */
 export const useFavorites = () => {
   const [favorites, setFavorites] = useStoredState(
@@ -118,7 +120,12 @@ export const useFavorites = () => {
 
     seedDone.current = true;
 
-    const result = seedDefaultFavorites(favorites, seeded, DEFAULT_FAVORITES);
+    const result = seedDefaultFavorites(
+      favorites,
+      seeded,
+      DEFAULT_FAVORITES,
+      RETIRED_FAVORITE_PATHS,
+    );
 
     if (!result.changed) {
       return;
@@ -126,7 +133,7 @@ export const useFavorites = () => {
 
     setSeeded(result.seeded);
 
-    // 只写了投放记录、列表没多出条目时不必回写列表
+    // 列表没多出条目、也没剔掉条目时不必回写列表
     if (result.list.length !== favorites.length) {
       setFavorites(groupPinnedFirst(result.list));
     }

@@ -14,7 +14,6 @@ import type {
 
 import type { DirListing, FileEntry } from '../types';
 import { imageContentUrl } from '../utils/files-api';
-import { wallpaperLoadingHint } from '../utils/wallpaper-hint';
 
 import { useImageCropSave } from './useImageCropSave';
 import { usePreviewList } from './usePreviewList';
@@ -71,7 +70,6 @@ export const useImagePreview = (
         id: file.path,
         name: file.name,
         cloudPlaceholder: file.cloudPlaceholder,
-        loadingHint: wallpaperLoadingHint(file.wallpaper),
         src: `${imageContentUrl(file.path)}${version > 0 ? `&v=${version}` : ''}`,
       })),
     [list.items, version],

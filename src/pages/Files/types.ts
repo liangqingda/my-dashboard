@@ -57,23 +57,9 @@ export type AppEntry = {
   system: boolean;
 };
 
-/** 系统墙纸条目的形态：`.madesktop` 描述文件解析出的信息，普通文件没有 */
-export type WallpaperEntryInfo = {
-  /** 随昼夜 / 日出日落变化 */
-  dynamic: boolean;
-  /** 本机有没有全尺寸素材；false 时只有 214×130 的预览图，设墙纸要先下高清素材 */
-  hasFullImage: boolean;
-  /** 没全尺寸素材时，下载高清素材要多少字节；清单查不到为 null */
-  assetBytes: number | null;
-  /** 系统声明的原尺寸宽（不是预览图的像素） */
-  width: number;
-  /** 系统声明的原尺寸高 */
-  height: number;
-};
-
 /** 列表里的一条文件 */
 export type FileEntry = {
-  /** 文件名（含扩展名）；系统墙纸条目是墙纸名，不含 `.madesktop` */
+  /** 文件名（含扩展名） */
   name: string;
   /** 文件绝对路径 */
   path: string;
@@ -87,8 +73,6 @@ export type FileEntry = {
   category: FileCategory;
   /** iCloud 云端占位：真实字节未落地，预览 / 缩略图会先触发下载 */
   cloudPlaceholder: boolean;
-  /** 系统墙纸条目：网格据此显示原尺寸、设墙纸据此判断素材是否已下载 */
-  wallpaper?: WallpaperEntryInfo;
 };
 
 /** 能被拖拽移动的条目：文件夹与文件（应用包不参与移动） */

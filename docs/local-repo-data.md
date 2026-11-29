@@ -184,7 +184,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `scripts/vite/files.ts` | 路由壳：`GET /api/files`（未带 `dir` 回落主目录）、`GET /api/files?dir=…`、`GET /api/files/content?path=…`（视频按 Range 流式读）、`GET /api/files/image?path=…`（图片字节；浏览器解不了的 HEIC / HEIF / TIFF 转 JPEG，系统墙纸换成转好的预览媒体：单帧 JPEG / 多帧循环 GIF）、`GET /api/files/thumb?path=…`（图片 / 视频缩略图，网格用）、`GET /api/files/video-apps`（能播视频的本机应用）、`GET /api/files/app-icon?path=…`（应用图标 PNG）、`GET /api/files/app-residue?path=…`（卸载残留清单）、`POST /api/files/open-app`（打开应用包）、`POST /api/files/pick-dir`（系统目录选择框）、`POST /api/files/new-folder`、`POST /api/files/rename`、`POST /api/files/move`、`POST /api/files/delete`、`POST /api/files/open`（交给外部播放器）、`POST /api/files/uninstall-app`、`POST /api/files/eject`（body `{ dir, killPids? }`：推出当前目录所在的外接盘，返回 `{ result }`）、`POST /api/files/capture`（视频帧截图写目录，缺省桌面）、`POST /api/files/crop`（body `{ path, dataUrl, mode }`：保存图片裁剪结果）、`POST /api/files/wallpaper`（body `{ path }`：把一张本机图片设为桌面墙纸，系统墙纸缺高清素材时先下载再设），错误归类成 HTTP 状态码 |
+| `scripts/vite/files.ts` | 路由壳：`GET /api/files`（未带 `dir` 回落主目录）、`GET /api/files?dir=…`、`GET /api/files/content?path=…`（视频按 Range 流式读）、`GET /api/files/image?path=…`（图片字节；浏览器解不了的 HEIC / HEIF / TIFF 转 JPEG）、`GET /api/files/thumb?path=…`（图片 / 视频缩略图，网格用）、`GET /api/files/video-apps`（能播视频的本机应用）、`GET /api/files/app-icon?path=…`（应用图标 PNG）、`GET /api/files/app-residue?path=…`（卸载残留清单）、`POST /api/files/open-app`（打开应用包）、`POST /api/files/pick-dir`（系统目录选择框）、`POST /api/files/new-folder`、`POST /api/files/rename`、`POST /api/files/move`、`POST /api/files/delete`、`POST /api/files/open`（交给外部播放器）、`POST /api/files/uninstall-app`、`POST /api/files/eject`（body `{ dir, killPids? }`：推出当前目录所在的外接盘，返回 `{ result }`）、`POST /api/files/capture`（视频帧截图写目录，缺省桌面）、`POST /api/files/crop`（body `{ path, dataUrl, mode }`：保存图片裁剪结果）、`POST /api/files/wallpaper`（body `{ path }`：把一张本机图片设为桌面墙纸），错误归类成 HTTP 状态码 |
 | `scripts/vite/files-store.ts` | 路径校验、条目归类、应用包从文件夹里分出来单独成列、文件夹直属条目计数、内含分类摘要与「直属是否含应用包」，供类型筛选过滤文件夹、文件归类（视频 / PDF / Markdown / App / 其它）标记、选择器脚本拼装，以及新建 / 重命名 / 移动 / 删除的写盘与冲突拒绝、错误文案与错误码收口；文件摘要带 `cloudPlaceholder`（iCloud 云端占位） |
 | `scripts/vite/files-cloud.ts` | iCloud 云端占位识别（按 `stat.blocks === 0` 判定）与按需下载：`brctl download` 触发 CloudDocs 拉取后轮询块占用直到落地，超时抛错；图片预览与缩略图取数前先确保本地已落地 |
 | `scripts/vite/files-handles.ts` | 本进程的读流登记表：`openTrackedStream` 打开即登记、`close` 自动销号，`releaseStreamsUnder` 在推出外接盘前把这一卷下的读流全部销毁并等它们真的关掉。读流生命周期只跟一次响应走，**不在模块里缓存句柄**——缓存一条流等于把整块盘的寿命绑在页面停留时长上 |
@@ -193,11 +193,7 @@
 | `scripts/vite/files-app-icons.ts` | 应用图标按需抽取：从包内 `Contents/Resources` 找 `.icns`，`sips` 转成 PNG，按「包路径 + 修改时间」缓存在临时目录 |
 | `scripts/vite/files-video-apps.ts` | 能播视频的应用清单：扫 `/Applications`、`/System/Applications` 与 `~/Applications` 顶层的 `.app`，读 `Info.plist` 的 `CFBundleDocumentTypes`，声明了视频统一类型标识（或视频扩展名）的才算，按应用名去重；再剔掉 `EXCLUDED_VIDEO_APPS` 里那批「顺带能放视频、但不是播放器」的应用（网盘 / 阅读 / 聊天 / 音乐 / 系统 QuickTime） |
 | `scripts/vite/files-thumbs.ts` | 列表缩略图：图片用 `sips` 缩成长边 512 的 JPEG、视频用 `qlmanage` 抽 QuickLook 一帧再转 JPEG，按「路径 + 体积 + 修改时间 + 尺寸」缓存在临时目录，转码并发上限 2；转不出来的返回 null，前端回落分类图标 |
-| `scripts/vite/files-wallpaper.ts` | 桌面墙纸：编译一次原生 Swift 助手（缓存在 `node_modules/.cache`），把 `Index.plist` 里所有桌面空间 / 屏幕的 `Desktop` 选项换成这张图（`Idle` 不动，写前备份成 `Index.plist.dashboard.bak`），再重启 `WallpaperAgent` 让桌面刷新（它只在启动时读配置）；系统墙纸没全尺寸素材时先调 `files-wallpaper-assets.ts` 下载；编译器缺失时提示装 Xcode 命令行工具 |
-| `scripts/vite/files-system-wallpapers.ts` | 系统墙纸目录：读 `.madesktop` 描述文件（XML plist 里的墙纸名 / `thumbnailPath` / `isDynamic` / 声明尺寸），按磁盘现状判定有没有全尺寸素材（与描述文件同名的 heic / jpg / png，或 `files-wallpaper-assets.ts` 替系统下的那一份），给出缩略图与预览该读的那张图、下载要多少字节；设墙纸时区分「已有全尺寸」与「只有 214×130 预览图」 |
-| `scripts/vite/files-wallpaper-assets.ts` | 墙纸高清素材：读 `/System/Library/AssetsV2/com_apple_MobileAsset_DesktopPicture` 的清单（ID → 体积 / CDN 地址 / SHA-1），按需下载 zip、校验、解出 `AssetData/` 里的图放进 `~/Library/Caches/my-dashboard/wallpaper-assets/`（总预算 500 MB，超了按最久没动过删整条），再转一份全尺寸 JPEG 给设墙纸用；已下过直接走缓存 |
-| `scripts/vite/files-wallpaper-preview.ts` | 系统墙纸的预览媒体：另起一个原生助手（ImageIO）逐帧读多帧 HEIC、缩到 1200px——单帧写 JPEG，多帧写**循环 GIF**（浏览器 `<img>` 直接播，不需要播放器；WebP 动画更小，但 macOS 只有解码器、没有编码器）；高清素材不在本机时先调 `files-wallpaper-assets.ts` 下载再转，按「源图 + 体积 + 修改时间」缓存在 `~/Library/Caches/my-dashboard/wallpaper-previews/`（总预算 100 MB） |
-| `scripts/vite/files-cache.ts` | 可再生缓存的落点与回收：`cacheRoot()` 给「下下来贵、或路径会被系统记住」的缓存用，落在 `~/Library/Caches/my-dashboard/<子目录>`（系统不清 Caches、也不进备份；用 `os.tmpdir()` 的话设过的墙纸被清掉那张桌面就失效）；缩略图 / 应用图标这类随手能重转的仍留在临时目录。`pruneCache()` 超预算按「最久没动过」删整条，判据 `selectEvictions()` 是不碰盘的纯函数 |
+| `scripts/vite/files-wallpaper.ts` | 桌面墙纸：编译一次原生 Swift 助手（缓存在 `node_modules/.cache`），把 `Index.plist` 里所有桌面空间 / 屏幕的 `Desktop` 选项换成这张图（`Idle` 不动，写前备份成 `Index.plist.dashboard.bak`），再重启 `WallpaperAgent` 让桌面刷新（它只在启动时读配置）；编译器缺失时提示装 Xcode 命令行工具 |
 | `scripts/vite/xml-plist.ts` | Apple 的 XML plist 小解析器（对象 / 数组 / 字符串 / 数字 / 布尔 / base64 `<data>`）；服务 mobile asset 清单这类带二进制块的 plist——这种文件 `plutil -convert json` 直接报错 |
 | `scripts/vite/files-open.ts` | 外部打开：按「指定应用 → IINA → 系统默认」逐级回落，`open -a <app>` 成功即返回实际用上的应用名 |
 | `scripts/vite/files-media.ts` | 媒体侧只读 / 写盘：视频路径校验与 MIME、`Range` 解析、读流，以及把 PNG 截图写进指定目录（缺省桌面；文件名取本地时间，重名追加序号） |
@@ -215,7 +211,7 @@
 - **新建文件夹**：`new-folder` 在当前目录落一个默认名「未命名文件夹」的空目录，重名依次追加 `2、3…`，不覆盖已有文件夹；前端拿到后打开改名弹窗（取消保留条目，不删除）；
 - **重命名 / 移动**：`rename` 改一条条目名字，`move` 把文件或文件夹移入目标文件夹；目标已有同名条目按 409 冲突拒绝、不覆盖；文件夹不能移动到它自身或其子文件夹内；条目名拒收空名、路径分隔符、`.` `..` 与点开头的隐藏名；前端文件夹与文件统一在弹窗多行文本域改名，打开即聚焦并全选原名，回车保存、Shift+回车换行，空名或未改动时保存按钮禁用；应用不给改名 / 拖拽入口（移动或改名 `.app` 会让 Launchpad 与系统登记失效）；
 - **删除**：`delete` 删除一条条目，文件夹连同内部全部内容递归删除、文件直接删除，均不可恢复；前端 hover 文件夹 / 文件瓦片浮出重命名 / 删除按钮，删除先走 `ConfirmModal` 二次确认，弹窗与成功通知按文件夹 / 文件分别出文案；
-- **收藏目录**：收藏列表是页面偏好，存 localStorage（不经中间件、不写盘），条目为 `{ path, name, pinned }`，整行点击直达；从没打开过目录时默认打开收藏里的第一条（固定项在前），推出外接盘后也回到这条；内置收藏（`DEFAULT_FAVORITES`）按「一次性投放」补齐：挂载时只看「投放记录（键 `files:favorites-seeded`）里没有、列表里也没有」的条目补进去，补完就把路径记进投放记录——所以有旧列表的老用户也会拿到新加的条目，而用户自己删掉后不会再长回来。目前两条：已固定的「系统应用程序」（`/Applications`）——macOS 主目录里也可能有同名 `Applications`（Chrome 应用快捷方式之类），打开后者看不到应用包，投放避免走错；未固定的「系统墙纸」（`/System/Library/Desktop Pictures`）。之后它们和其余条目一样可取消固定、拖动排序或移除。固定项恒排在最前、不显示移除按钮，未固定项尾部一颗固定图标（固定实心 / 未固定描边，不上强调色）与移除按钮，图标自己吞冒泡；固定组与未固定组之间用一条分割线隔开；所有条目可拖拽排序，拖动只改非固定组内的先后；条目两行展示目录名与完整路径，路径过长省略、hover 显示全文；「收藏 / 取消当前目录」整宽按钮排在列表下方；
+- **收藏目录**：收藏列表是页面偏好，存 localStorage（不经中间件、不写盘），条目为 `{ path, name, pinned }`，整行点击直达；从没打开过目录时默认打开收藏里的第一条（固定项在前），推出外接盘后也回到这条；内置收藏（`DEFAULT_FAVORITES`）按「一次性投放」补齐：挂载时只看「投放记录（键 `files:favorites-seeded`）里没有、列表里也没有」的条目补进去，补完就把路径记进投放记录——所以有旧列表的老用户也会拿到新加的条目，而用户自己删掉后不会再长回来。目前只有一条：已固定的「系统应用程序」（`/Applications`）——macOS 主目录里也可能有同名 `Applications`（Chrome 应用快捷方式之类），打开后者看不到应用包，投放避免走错。已取消的内置收藏（`RETIRED_FAVORITE_PATHS`，曾经投放过「系统墙纸」）在同一趟里从旧列表剔掉。之后其余条目照旧可取消固定、拖动排序或移除。固定项恒排在最前、不显示移除按钮，未固定项尾部一颗固定图标（固定实心 / 未固定描边，不上强调色）与移除按钮，图标自己吞冒泡；固定组与未固定组之间用一条分割线隔开；所有条目可拖拽排序，拖动只改非固定组内的先后；条目两行展示目录名与完整路径，路径过长省略、hover 显示全文；「收藏 / 取消当前目录」整宽按钮排在列表下方；
 - **路径根**：面包屑第一段按当前目录自动选根——`/Users/<用户>` 起为「主目录」（主目录图标、显示用户名）、`/Volumes/<卷>` 起为该卷（移动盘图标）、其余为「本机」（桌面图标、回 `/`）；根可点击直回根路径，根之后的分段按当前路径逐段呈现；
 - **加载态**：硬刷新进页时 `loading` 从 `true` 起步，首帧就是骨架 / 遮罩而不是空列表或引导文案；首次进页 / 切目录取数期间列表整块盖一层 `LoadingOverlay`（原有内容留在下面、滚动暂不可用），首次取到结果前仍是骨架；点文件夹时先在目标瓦片 / 表格行上出「正在打开…」与 mini loader，该条目暂不可点，这次取数结束即恢复，不常驻；
 - **排序**：文件夹与应用包各按**最后修改时间**倒序（新的在前），同一时刻按名称升序；
@@ -239,9 +235,6 @@
   （分类表里 `image` 那一档，不收 `.svg`），`Cache-Control: no-store`、支持 `HEAD`；
   浏览器直接把它塞进 `<img src>`，前端通过 `ImagePreviewModal` 消费。
   iCloud 云端占位文件先由后端触发下载到本机再读字节；预览期间舞台显示「正在从 iCloud 下载…」，
-  系统墙纸（`.madesktop`）另走预览媒体：缺高清素材时后端先下载（几十 MB，几百毫秒到几十秒），
-  加载层显示「正在下载高清素材（约 X）…」，下完给多帧循环 GIF——所以同一张墙纸在瓦片上是
-  214×130 缩略图、点开是 1200px 且会动的完整预览。
   真正解码失败才回落「这张图片无法显示」。
   `content` / `image` / `capture` / `audio` / `crop` 五个接口都只在开发模式存在。
 - **图片裁剪**：图片预览 header 的裁剪图标进入裁剪态，前端按选框从已加载的 `<img>` 重新编码成
@@ -252,30 +245,8 @@
   不覆盖。只收 PNG / JPEG / WebP——换成别的格式会让扩展名与内容对不上（GIF 还会丢动画）；
   接口返回 `{ crop: { mode, path, name, dir } }`，前端按 `mode` 决定「换地址版本重取图」还是
   「重读目录露出新文件夹」。
-- **系统墙纸目录**：`/System/Library/Desktop Pictures` 里绝大多数内置墙纸是 `.madesktop`
-  描述文件（一份 plist：墙纸名、`.thumbnails/` 下 214×130 的预览图、是否动态、声明尺寸
-  6016×6016），全尺寸素材是 mobile asset，选中时才由系统下载，下载前盘上只有预览图。
-  「有没有全尺寸图」看两处：描述文件同目录的同名图，以及 `files-wallpaper-assets.ts` 替系统
-  下的那一份（缓存在 `~/Library/Caches/my-dashboard/wallpaper-assets/`），两处都没有才算没下载。
-  文件页把这类文件解析成**图片条目**：名称取墙纸名（不带后缀），摘要多一段
-  `wallpaper: { dynamic, hasFullImage, assetBytes, width, height }`（`assetBytes` 是清单里 zip
-  的体积，只用来告诉用户要下多少；已经有全尺寸时是 null）；缩略图与预览读「有全尺寸图就用
-  全尺寸、否则用预览图」。同目录的 `*.heic` 原图与 `Solid Colors/` 仍是普通图片 / 文件夹；
-  `.thumbnails` / `.wallpapers` 以点开头，照旧按隐藏目录过滤。
-  瓦片体积那一行换成 `动态 6016×6016`——预览图的字节数说明不了这张墙纸。
-  动态墙纸的预览**会动**：素材是一张存了多帧的 HEIC（`Sonoma.heic`、`hello Yellow` 这类都是 2 帧，
-  渐变随昼夜走），浏览器解不了多帧 HEIC，所以由 `files-wallpaper-preview.ts` 逐帧读出、缩到 1200px
-  写成循环 GIF（一轮 8 秒，帧多就每帧短一点）；单帧墙纸给 JPEG。图片接口对 `.madesktop` 一律走这层，
-  高清素材不在本机时**先下再转**——预览的清晰度和「有没有素材」是同一件事，不给用户看糊图。
-  这个目录作为内置收藏投放（`src/pages/Files/constants.ts` 的 `SYSTEM_WALLPAPER_FAVORITE`，
-  补齐口径见上面「收藏目录」）。
 - **设为桌面墙纸**：列表里的图片条目（网格 hover 浮出 / 表格行常态）与图片预览 header 各有一颗按钮，
   都只打开二次确认层（`WallpaperConfirm`），确认后调 `POST /api/files/wallpaper`；中间件先按图片接口的规则校验路径。
-  系统墙纸描述文件（`.madesktop`）按素材状态分流：已有全尺寸图直接设；本机只有 214×130 预览图时，
-  先按 Apple 的 mobile asset 清单（CDN 地址 + SHA-1 都来自本机 root-owned 的系统文件）把 zip 下下来、
-  校验、解包、转全尺寸 JPEG（缓存在 `~/Library/Caches/my-dashboard/wallpaper-assets/`，总预算 500 MB，下过的直接复用），再设——整段都在这一次请求里，
-  前端确认按钮一直 loading，弹窗里写明「要下多少 MB」。下载失败 / 清单里没有这张墙纸就把原因说清
-  （后者提示去「系统设置 → 墙纸」里选中它让系统下载），绝不拿预览图去铺桌面。
   最后用原生助手把 `Index.plist` 里所有桌面空间 / 屏幕的 `Desktop` 选项换成这张图，重启 `WallpaperAgent`——
   macOS 26 起它只在启动时读一次配置，不重启就只写文件、桌面不动（旧实现漏了这一步，表现为「提示成功但没变」）。
   写入前自动备份为 `Index.plist.dashboard.bak`；助手需要 Xcode 命令行工具，缺失时提示安装。
@@ -294,7 +265,7 @@
   （`src/pages/Files/utils/video-prefetch.ts`，同路径一分钟内只拉一次），点开时首帧不必再等一次往返。
 - **列表缩略图**：`GET /api/files/thumb?path=` 给网格瓦片出图——图片走 `sips` 缩到长边 512 的 JPEG，
   视频走 `qlmanage -t` 让 QuickLook 抽一帧、再用 `sips` 转成同尺寸 JPEG（用系统解码，前端的 `video + canvas` 拿不下的编码它也出得来；
-  QuickLook 只出 PNG，不转一道缓存盘会被帧图堆起来）。系统墙纸的描述文件不是图片，先换成它对应的那张图再转。
+  QuickLook 只出 PNG，不转一道缓存盘会被帧图堆起来）。
   512 是按「瓦片最宽 248px × 2 倍图」定的：缩略图比这再小，瓦片放大后就会糊。
   按「路径 + 体积 + 修改时间 + 尺寸」缓存在临时目录，`Cache-Control: private, max-age=600`；转不出来返回 404，
   前端（`utils/media-thumbs.ts` 拼 URL、`FileTile` 的 `onError`）回落分类图标。

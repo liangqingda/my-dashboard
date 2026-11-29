@@ -20,7 +20,6 @@ import { promisify } from 'node:util';
 // 显式 `.ts`：单测用 Node 原生类型剥离直接跑这一层，不经过 Vite 的 `.js → .ts` 解析
 import { ensureLocalDownloaded } from './files-cloud.ts';
 import { isImageFileName, isVideoFileName } from './files-store.ts';
-import { wallpaperImageSource } from './files-system-wallpapers.ts';
 
 const execFileAsync = promisify(execFile);
 
@@ -131,7 +130,6 @@ const thumbForVideo = async (source: string, out: string): Promise<FileThumb | n
 
 /**
  * 取一张文件的缩略图；只认图片 / 视频分类里的扩展名，其它文件与不存在的路径一律 null。
- * 系统墙纸的描述文件（`.madesktop`）不是图片，先换成它对应的那张图再转。
  * 同一份文件只转一次，之后直接复用缓存。
  */
 export const fileThumb = async (input: string): Promise<FileThumb | null> => {
@@ -139,14 +137,13 @@ export const fileThumb = async (input: string): Promise<FileThumb | null> => {
     return null;
   }
 
-  const source = await wallpaperImageSource(input);
-  const info = await statOrNull(source);
+  const info = await statOrNull(input);
 
   if (info === null || !info.isFile()) {
     return null;
   }
 
-  const name = path.basename(source);
+  const name = path.basename(input);
   const kind = isImageFileName(name) ? 'image' : isVideoFileName(name) ? 'video' : null;
 
   if (kind === null) {
@@ -154,7 +151,7 @@ export const fileThumb = async (input: string): Promise<FileThumb | null> => {
   }
 
   const key = createHash('sha1')
-    .update(`${source}:${info.size}:${Math.round(info.mtimeMs)}:${THUMB_SIZE}:${kind}`)
+    .update(`${input}:${info.size}:${Math.round(info.mtimeMs)}:${THUMB_SIZE}:${kind}`)
     .digest('hex')
     .slice(0, 16);
   /* 两种分类都出 JPEG：视频帧也先转一道，尺寸与体积都按缩略图口径 */
@@ -170,8 +167,8 @@ export const fileThumb = async (input: string): Promise<FileThumb | null> => {
 
   return withSlot(async () => {
     // iCloud 占位文件：先落地再转码，否则 sips / qlmanage 拿到空壳转不出帧
-    await ensureLocalDownloaded(source);
+    await ensureLocalDownloaded(input);
 
-    return kind === 'image' ? thumbForImage(source, out) : thumbForVideo(source, out);
+    return kind === 'image' ? thumbForImage(input, out) : thumbForVideo(input, out);
   });
 };

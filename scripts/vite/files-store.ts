@@ -4,7 +4,6 @@
  *
  * 这一层不假设固定仓库位置——目录路径由页面在查询参数里给出，
  * 校验与错误归类都收在这里，路由壳只负责拼响应。
- * 系统墙纸目录里的 `.madesktop` 不是普通文件，按 `files-system-wallpapers.ts` 解析成图片条目。
  */
 
 import { execFile } from 'node:child_process';
@@ -18,11 +17,6 @@ import type { Dirent } from 'node:fs';
 import { describeAppEntry, isAppBundleName } from './files-apps.ts';
 import { isCloudPlaceholder } from './files-cloud.ts';
 import { pickNativeDirectory } from './files-picker.ts';
-import {
-  isSystemWallpaperDir,
-  isWallpaperDescriptor,
-  readSystemWallpaper,
-} from './files-system-wallpapers.ts';
 import type { AppEntry } from './files-apps.ts';
 
 const execFileAsync = promisify(execFile);
@@ -121,27 +115,13 @@ export type FolderEntry = {
   updatedMs: number;
 };
 
-/** 系统墙纸条目的形态：列表、缩略图与设墙纸都按这一份判断 */
-export type WallpaperInfo = {
-  /** 随昼夜 / 日出日落变化 */
-  dynamic: boolean;
-  /** 本机有没有全尺寸素材；false 时盘上只有 214×130 的预览图 */
-  hasFullImage: boolean;
-  /** 没全尺寸素材时，替系统下载高清素材要多少字节；清单查不到为 null */
-  assetBytes: number | null;
-  /** 系统声明的原尺寸宽（不是预览图的像素） */
-  width: number;
-  /** 系统声明的原尺寸高 */
-  height: number;
-};
-
 /** 目录里的一条文件 */
 export type FileEntry = {
-  /** 文件名（含扩展名）；系统墙纸条目是墙纸名，不含 `.madesktop` */
+  /** 文件名（含扩展名） */
   name: string;
   /** 文件的绝对路径 */
   path: string;
-  /** 文件大小（字节）；墙纸条目取全尺寸图 / 预览图的体积 */
+  /** 文件大小（字节） */
   size: number;
   /** 最后修改时间（ISO 8601） */
   updatedAt: string;
@@ -151,8 +131,6 @@ export type FileEntry = {
   category: FileCategory;
   /** iCloud 云端占位：真实字节未落地，缩略图 / 预览要先触发下载再读 */
   cloudPlaceholder: boolean;
-  /** 系统墙纸（`.madesktop` 描述文件）解析出的形态；普通文件没有这一段 */
-  wallpaper?: WallpaperInfo;
 };
 
 /** 一次目录扫描的结果 */
@@ -503,11 +481,6 @@ export const listDirectory = async (input: string): Promise<DirListing> => {
   const folderSources: { name: string; path: string }[] = [];
   let apps: AppEntry[] = [];
   const files: FileEntry[] = [];
-  /**
-   * 系统墙纸目录里 `.madesktop` 不是可打开的 XML，而是「一张墙纸」的定义：
-   * 这一层把它解析成图片条目（名称取墙纸名、缩略图与预览走描述文件指的那张图）。
-   */
-  const wallpaperDir = isSystemWallpaperDir(dir);
 
   for (const entry of entries) {
     if (isHiddenName(entry.name)) {
@@ -538,31 +511,6 @@ export const listDirectory = async (input: string): Promise<DirListing> => {
     if (entry.isFile()) {
       try {
         const info = await stat(entryPath);
-
-        if (wallpaperDir && isWallpaperDescriptor(entry.name)) {
-          const wallpaper = await readSystemWallpaper(entryPath);
-
-          if (wallpaper !== null) {
-            files.push({
-              name: wallpaper.name,
-              path: entryPath,
-              size: wallpaper.size,
-              updatedAt: info.mtime.toISOString(),
-              updatedMs: info.mtimeMs,
-              category: 'image',
-              cloudPlaceholder: false,
-              wallpaper: {
-                assetBytes: wallpaper.assetBytes,
-                dynamic: wallpaper.dynamic,
-                hasFullImage: wallpaper.fullImagePath !== null,
-                width: wallpaper.width,
-                height: wallpaper.height,
-              },
-            });
-
-            continue;
-          }
-        }
 
         files.push({
           name: entry.name,
