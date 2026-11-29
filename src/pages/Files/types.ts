@@ -112,6 +112,14 @@ export type DirSpace = {
   external: VolumeSpace | null;
 };
 
+/** 本机内存：总字节与可用字节 */
+export type MemorySpace = {
+  /** 物理内存总量 */
+  totalBytes: number;
+  /** 可用（可重新分配）的内存 */
+  freeBytes: number;
+};
+
 /** 一次目录扫描的结果 */
 export type DirListing = {
   /** 当前目录绝对路径 */
@@ -126,8 +134,10 @@ export type DirListing = {
   apps: AppEntry[];
   /** 直属文件（先按类别、同类别内按修改时间倒序） */
   files: FileEntry[];
-  /** 启动卷 / 外接卷的剩余空间；读不到时为 null，页面不显示这段描述 */
+  /** 启动卷 / 外接卷的剩余空间；读不到时为 null，页面不显示这条指标 */
   space: DirSpace | null;
+  /** 本机内存剩余量；读不到时为 null，页面不显示这条指标 */
+  memory: MemorySpace | null;
 };
 
 /** 目录取数 hook 的返回 */

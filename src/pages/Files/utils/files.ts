@@ -2,6 +2,8 @@
  * 文件浏览页的纯函数：文件大小格式化、路径分段、类型筛选。不依赖 React。
  */
 
+import type { MenuContentStat } from '@/layouts/MenuContentLayout';
+
 import { FILE_CATEGORY_VALUES } from '../constants';
 import type {
   AppEntry,
@@ -10,6 +12,7 @@ import type {
   FileEntry,
   FilesRow,
   FolderEntry,
+  MemorySpace,
 } from '../types';
 
 /** 字节数 → 可读体积（B / KB / MB / GB）；负数与 NaN 按 0 处理 */
@@ -45,23 +48,47 @@ export const formatAvailableSpace = (bytes: number): string => {
 };
 
 /**
- * 标题栏描述：先给本机剩余可用空间（「13.78 GB 可用」）；
- * 当前目录在外接卷上时再追加那一卷的名字与可用空间，让两个数字分得清是哪块盘。
- * 读不到空间时返回 undefined，标题行只留标题。
+ * 内存 → 可用 / 总量（GB，总量取整）：`2.35 / 8 GB 可用`。
+ * 内存条容量都是整数 GB，总量不必带小数；可用量留两位小数才看得出变化。
  */
-export const describeDirSpace = (space: DirSpace | null): string | undefined => {
-  if (space === null) {
-    return undefined;
-  }
+export const formatMemorySpace = (memory: MemorySpace): string => {
+  const totalGb = memory.totalBytes / 1024 ** 3;
+  const freeGb = Math.min(memory.freeBytes, memory.totalBytes) / 1024 ** 3;
 
-  const system = `${formatAvailableSpace(space.system.freeBytes)} 可用`;
-
-  if (space.external === null) {
-    return system;
-  }
-
-  return `${system} · ${space.external.name ?? '外接盘'} ${formatAvailableSpace(space.external.freeBytes)} 可用`;
+  return `${freeGb.toFixed(2)} / ${totalGb.toFixed(0)} GB 可用`;
 };
+
+/**
+ * 标题栏右侧的一组指标：硬盘、内存，当前目录在外接卷上时再追加那一卷。
+ * 读不到的项直接不出现（空间 / 内存都只是附加信息）。
+ */
+export const describeSpaceStats = (
+  space: DirSpace | null,
+  memory: MemorySpace | null,
+): MenuContentStat[] => [
+  ...(space === null
+    ? []
+    : [
+        {
+          label: '硬盘',
+          value: `${formatAvailableSpace(space.system.freeBytes)} 可用`,
+        },
+      ]),
+  ...(memory === null
+    ? []
+    : [{ label: '内存', value: formatMemorySpace(memory) }]),
+  ...(space === null || space.external === null
+    ? []
+    : [
+        {
+          label:
+            space.external.name === null
+              ? '外接盘'
+              : `外接盘 ${space.external.name}`,
+          value: `${formatAvailableSpace(space.external.freeBytes)} 可用`,
+        },
+      ]),
+];
 
 /** 面包屑的一段：目录名 + 该段对应的绝对路径 */
 export type PathSegment = {

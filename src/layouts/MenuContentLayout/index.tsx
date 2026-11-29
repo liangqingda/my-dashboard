@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import { Divider, Title } from '@mantine/core';
 import { IconMaximize, IconMinimize, IconRefresh } from '@tabler/icons-react';
@@ -30,8 +30,9 @@ import styles from './index.scss';
  * 点了再点、按 `F` 或全屏时按 Esc 退出。刷新按 `R`、全屏按 `F` 有同一套快捷键。
  * 页面自己的按钮（如服务页「重启 agent」）通过 `actions` 传入，排在这两个按钮之前；
  * 有页面按钮时，它们与内置按钮之间用一条竖向分割线隔开。
- * 标题右侧还可以再带一句 `description`（页面的补充说明，如文件页的剩余可用空间）：
- * 弱色小字、放不下才省略并弹 tip，这段文本的样式与截断统一由本组件决定，页面只拼文案。
+ * 标题右侧还可以再带一组 `stats`（页面的补充指标，如文件页的硬盘与内存剩余量）：
+ * 每条是「标签 + 值」，标签弱色小字说明这是哪一项，条目之间一条竖向分割线；
+ * 值放不下才尾部省略并弹 tip，这套样式与截断统一由本组件决定，页面只拼指标数组。
  *
  * 全屏状态同时经 `PageFullscreenContext` 递给内容区：页面里要在全屏时换形态的部分读
  * `usePageFullscreen()`（见本文件末尾的导出），不要自己去读那份存储——它只在挂载时读一次，
@@ -40,13 +41,13 @@ import styles from './index.scss';
 const MenuContentLayout = ({
   actions,
   children,
-  description,
   fill = false,
   onEscape,
   onNavigateParent,
   onSpace,
   onToggleFilter,
   onToggleFavorites,
+  stats = [],
   title,
 }: MenuContentLayoutProps) => {
   /** 刷新按钮的进行中状态与结果提示 */
@@ -106,11 +107,28 @@ const MenuContentLayout = ({
           <Title className={styles.title} order={2}>
             {title}
           </Title>
-          {description ? (
-            <FreeTruncatedText
-              className={styles.description}
-              text={description}
-            />
+          {stats.length > 0 ? (
+            <div className={styles.stats}>
+              {stats.map((stat, index) => (
+                <Fragment key={stat.label}>
+                  {index > 0 ? (
+                    <Divider
+                      className={styles.statDivider}
+                      orientation="vertical"
+                    />
+                  ) : null}
+                  <span className={styles.stat}>
+                    <span className={styles.statLabel}>{stat.label}</span>
+                    <FreeTruncatedText
+                      className={styles.statValue}
+                      ellipsis="end"
+                      inline
+                      text={stat.value}
+                    />
+                  </span>
+                </Fragment>
+              ))}
+            </div>
           ) : null}
         </div>
         <div className={styles.actions}>
@@ -155,3 +173,5 @@ export default MenuContentLayout;
 
 /** 页面内部要跟着全屏改形态（如文件页待拖拽区改成就地占一列）时读它 */
 export { usePageFullscreen } from './hooks/usePageFullscreen';
+
+export type { MenuContentStat } from './types';

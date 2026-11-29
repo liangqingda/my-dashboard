@@ -4,12 +4,23 @@
 
 import type { ReactNode } from 'react';
 
+/** 标题右侧的一条指标：标签说明它是什么，值给数字 */
+export type MenuContentStat = {
+  /** 指标名（如「硬盘」「内存」）：弱色小字 */
+  label: string;
+  /** 指标值（如「13.78 GB 可用」）：放不下时尾部省略 */
+  value: string;
+};
+
 /** 菜单内容页外壳的入参 */
 export type MenuContentLayoutProps = {
   /** 页面标题：样式由本组件统一，页面只负责传标题内容 */
   title: ReactNode;
-  /** 标题右侧的页面标题行描述（如文件页的「13.78 GB 可用」）；文案由页面拼好，样式与截断由本组件统一 */
-  description?: string;
+  /**
+   * 标题右侧的一组指标（如文件页的「硬盘 13.78 GB 可用 ｜ 内存 2.35 / 8 GB 可用」）：
+   * 文案由页面拼好，标签 / 值的样式、条间竖向分割线与截断都由本组件统一
+   */
+  stats?: MenuContentStat[];
   /** 标题右侧的页面级操作（如服务页的「重启 agent」）；刷新与全屏按钮由本组件内置 */
   actions?: ReactNode;
   /** 内容区是否撑满视口高度并禁止外层滚动（滚动交给内部子区域，如英语看板各列） */

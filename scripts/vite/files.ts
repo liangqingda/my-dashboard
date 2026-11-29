@@ -3,7 +3,7 @@
  *
  * - `GET /api/files`：列用户主目录；
  * - `GET /api/files?dir=<绝对路径>`：列指定目录（含子文件夹直属条目数、应用包摘要、文件大小与修改时间，
- *   以及启动卷 / 外接卷的剩余可用空间 `space`）；
+ *   以及启动卷 / 外接卷的剩余可用空间 `space` 与本机内存 `memory`）；
  * - `GET /api/files/content?path=<绝对路径>`：按 HTTP Range 流式读一个视频文件（只在开发模式）；
  * - `GET /api/files/image?path=<绝对路径>`：整份返回一张图片（只在开发模式，给图片预览用；
  *   浏览器解不了的 HEIC / HEIF / TIFF 先转一份 JPEG）；
@@ -63,6 +63,7 @@ import {
   renameEntry,
   statusForReadError,
 } from './files-store.js';
+import { readMemorySpace } from './files-memory.js';
 import { readDirSpace } from './files-space.js';
 import { ejectVolume } from './files-volume.js';
 import { setDesktopWallpaper, warmWallpaperHelper } from './files-wallpaper.js';
@@ -753,10 +754,13 @@ export const files = (): Plugin => ({
 
       try {
         const listing = await listDirectory(dir);
-        // 空间只是附加信息：读的是刚校验过的目录，读不到就是 null，不拖垮这次列表
-        const space = await readDirSpace(listing.path);
+        // 空间与内存只是附加信息：读的是刚校验过的目录，读不到就是 null，不拖垮这次列表
+        const [space, memory] = await Promise.all([
+          readDirSpace(listing.path),
+          readMemorySpace(),
+        ]);
 
-        res.end(JSON.stringify({ listing: { ...listing, space } }));
+        res.end(JSON.stringify({ listing: { ...listing, space, memory } }));
       } catch (error) {
         res.statusCode = statusForReadError(error);
         res.end(
