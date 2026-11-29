@@ -231,16 +231,10 @@ export const useDockWindowParking = ({
     };
 
     /*
-     * 当前开着另一扇：可保活的克隆左右滑出、实例停进表里；
-     * 不可保活的（markdown 预览这类）这份停泊实例丢掉，交给 `restore` 走原来的滑切。
+     * 当前开着另一扇：克隆左右滑出离场。旧窗能不能停进表里由 `parkCurrent` 按种类判，
+     * 接回的这份停泊实例不因为旧窗不可保活而丢掉——丢掉它就只能全新挂载，缓冲全没。
      */
     if (current !== null && current.entry.id !== id) {
-      if (!keepsInstanceWhenParked(current.entry.kind)) {
-        release(id);
-
-        return false;
-      }
-
       slideWindowOut(findDockSurface(current.entry.id), direction ?? 'next');
     }
 
