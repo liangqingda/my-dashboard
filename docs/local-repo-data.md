@@ -194,7 +194,7 @@
 | `scripts/vite/files-video-apps.ts` | 能播视频的应用清单：扫 `/Applications`、`/System/Applications` 与 `~/Applications` 顶层的 `.app`，读 `Info.plist` 的 `CFBundleDocumentTypes`，声明了视频统一类型标识（或视频扩展名）的才算，按应用名去重；再剔掉 `EXCLUDED_VIDEO_APPS` 里那批「顺带能放视频、但不是播放器」的应用（网盘 / 阅读 / 聊天 / 音乐 / 系统 QuickTime） |
 | `scripts/vite/files-thumbs.ts` | 列表缩略图：图片用 `sips` 缩成长边 512 的 JPEG、视频用 `qlmanage` 抽 QuickLook 一帧再转 JPEG，按「路径 + 体积 + 修改时间 + 尺寸」缓存在临时目录，转码并发上限 2；转不出来的返回 null，前端回落分类图标 |
 | `scripts/vite/files-wallpaper.ts` | 桌面墙纸：编译一次原生 Swift 助手（缓存在 `node_modules/.cache`），把 `Index.plist` 里所有桌面空间 / 屏幕的 `Desktop` 选项换成这张图（`Idle` 不动，写前备份成 `Index.plist.dashboard.bak`），再重启 `WallpaperAgent` 让桌面刷新（它只在启动时读配置）；编译器缺失时提示装 Xcode 命令行工具 |
-| `scripts/vite/files-system-wallpapers.ts` | 系统墙纸目录：读 `.madesktop` 描述文件（XML plist 里的墙纸名 / `thumbnailPath` / `isDynamic` / `isSolar` / 声明尺寸），按磁盘现状判定有没有全尺寸素材（与描述文件同名的 heic / jpg / png），给出缩略图与预览该读的那张图；设墙纸时区分「已下载全尺寸」与「只有 214×130 预览图」 |
+| `scripts/vite/files-system-wallpapers.ts` | 系统墙纸目录：读 `.madesktop` 描述文件（XML plist 里的墙纸名 / `thumbnailPath` / `isDynamic` / 声明尺寸），按磁盘现状判定有没有全尺寸素材（与描述文件同名的 heic / jpg / png），给出缩略图与预览该读的那张图；设墙纸时区分「已下载全尺寸」与「只有 214×130 预览图」 |
 | `scripts/vite/files-open.ts` | 外部打开：按「指定应用 → IINA → 系统默认」逐级回落，`open -a <app>` 成功即返回实际用上的应用名 |
 | `scripts/vite/files-media.ts` | 媒体侧只读 / 写盘：视频路径校验与 MIME、`Range` 解析、读流，以及把 PNG 截图写进指定目录（缺省桌面；文件名取本地时间，重名追加序号） |
 | `scripts/vite/files-space.ts` | 卷空间只读侧：解析 `df -kP` 的挂载点与可用块数、按 `/Volumes/` 前缀判定外接卷、拼出 `DirSpace` |
@@ -246,8 +246,9 @@
   接口返回 `{ crop: { mode, path, name, dir } }`，前端按 `mode` 决定「换地址版本重取图」还是
   「重读目录露出新文件夹」。
 - **系统墙纸目录**：`/System/Library/Desktop Pictures` 里绝大多数内置墙纸是 `.madesktop`
-  描述文件（一份 plist：墙纸名、`.thumbnails/` 下 214×130 的预览图、是否动态 / 日光、声明尺寸
-  6016×6016），全尺寸素材是 mobile asset，选中时才由系统下载，下载前盘上只有预览图。
+  描述文件（一份 plist：墙纸名、`.thumbnails/` 下 214×130 的预览图、是否动态、声明尺寸
+  6016×6016），全尺寸素材是 mobile asset，选中时才由系统下载，下载前盘上只有预览图；
+  判定「有没有全尺寸图」只看描述文件同目录里有没有同名图，不追系统按需下载到的地方。
   文件页把这类文件解析成**图片条目**：名称取墙纸名（不带后缀），摘要多一段
   `wallpaper: { dynamic, hasFullImage, width, height }`；缩略图与预览读「有全尺寸图就用全尺寸、
   否则用预览图」。同目录的 `*.heic` 原图与 `Solid Colors/` 仍是普通图片 / 文件夹；

@@ -44,8 +44,6 @@ export type SystemWallpaper = {
   sourcePath: string;
   /** 随昼夜 / 日出日落变化 */
   dynamic: boolean;
-  /** 由系统按太阳高度自动切深色 / 浅色 */
-  solar: boolean;
   /** 系统声明的原尺寸宽（描述文件里的值，不是预览图的实际像素） */
   width: number;
   /** 系统声明的原尺寸高 */
@@ -199,7 +197,6 @@ export const readSystemWallpaper = async (
     size,
     sourcePath,
     dynamic: values.get('isDynamic') === true,
-    solar: values.get('isSolar') === true,
     width: typeof declaredWidth === 'number' ? declaredWidth : 0,
     height: typeof declaredHeight === 'number' ? declaredHeight : 0,
   };
