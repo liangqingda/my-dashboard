@@ -12,8 +12,8 @@ import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPrevi
 import { useActiveNote } from '@/pages/EnglishNotes/hooks/useActiveNote';
 import { useEnglishNotes } from '@/pages/EnglishNotes/hooks/useEnglishNotes';
 import {
+  getNoteFileName,
   getNoteRelativePath,
-  listNoteDocuments,
 } from '@/pages/EnglishNotes/utils/notes';
 
 /** 后备阅读状态的入参 */
@@ -69,7 +69,7 @@ export const useDockMarkdownNote = ({ title }: Params) => {
     [index, list.notes, open, total],
   );
 
-  /** 换到同位置列表里的另一篇：与翻篇同一条路（按笔记名重取正文） */
+  /** 换到文件列表里的另一篇：与翻篇同一条路（按笔记名重取正文） */
   const openByName = useCallback(
     (name: string) => {
       void open(name);
@@ -77,15 +77,19 @@ export const useDockMarkdownNote = ({ title }: Params) => {
     [open],
   );
   /**
-   * 同位置的笔记列表：header 那颗列表按钮在坞窗里与页面同一套口径，
-   * 后备路径也按笔记目录自己算一份，页面不在时按钮不会凭空消失。
+   * 文件列表：坞窗里与页面同一套口径，页面不在时列摘要列表这几篇（按更新时间倒序）——
+   * 页面当时是什么视图、怎么排的这里不知道，只保证按钮不会凭空消失。
    */
   const documents = useMemo<MarkdownPreviewDocuments | undefined>(
     () =>
       total === 0
         ? undefined
         : {
-            ...listNoteDocuments(list.notes, activeName),
+            activeId: activeName,
+            items: list.notes.map((item) => ({
+              id: item.name,
+              name: getNoteFileName(item.name),
+            })),
             onSelect: openByName,
           },
     [activeName, list.notes, openByName, total],

@@ -26,45 +26,9 @@ import { NOTES_DIR } from '../constants';
 export const getNoteRelativePath = (name: string): string =>
   `${NOTES_DIR}/${name}`;
 
-/** 笔记所在目录（如 `phrases`；根目录下的笔记为空串） */
-const getNoteDir = (name: string): string => {
-  const at = name.lastIndexOf('/');
-
-  return at < 0 ? '' : name.slice(0, at);
-};
-
-/** 笔记的文件名（去掉目录前缀）：同位置列表里只显示这一段，目录在位置说明里交代 */
-const getNoteFileName = (name: string): string =>
+/** 笔记的文件名（去掉目录前缀）：文件列表里只显示这一段，与标题栏最后一段对得上 */
+export const getNoteFileName = (name: string): string =>
   name.slice(name.lastIndexOf('/') + 1);
-
-/**
- * 同位置的笔记列表：位置说明、条目与当前这一篇一次算好，点选动作由调用方补
- * （预览弹窗的「Markdown 文件列表」用它，程序坞恢复窗按同一份拼）。
- *
- * 位置是笔记目录相对记录仓库根目录的路径；条目**沿用摘要列表的顺序**（按笔记更新时间倒序），
- * 与看板翻篇一致。按目录段比较，根目录下的笔记归到同一组。
- */
-export const listNoteDocuments = (
-  notes: readonly NoteSummary[],
-  name: string,
-): {
-  /** 位置说明，如 `learning-record-notes/phrases` */
-  location: string;
-  /** 同一目录里的笔记：`id` 是相对路径，`name` 是文件名 */
-  items: { id: string; name: string }[];
-  /** 当前这一篇 */
-  activeId: string;
-} => {
-  const dir = getNoteDir(name);
-
-  return {
-    activeId: name,
-    items: notes
-      .filter((note) => getNoteDir(note.name) === dir)
-      .map((note) => ({ id: note.name, name: getNoteFileName(note.name) })),
-    location: dir === '' ? NOTES_DIR : `${NOTES_DIR}/${dir}`,
-  };
-};
 
 /**
  * 摘要里的「笔记更新时间」（ISO 串）转时间戳，用于列内排序与展示。

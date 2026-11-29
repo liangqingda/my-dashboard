@@ -11,16 +11,16 @@ import type {
 import type { NoteDeleteMode, NoteSummary } from '../types';
 import { NOTES_STORAGE_SCOPE, createNoteRemove } from '../constants';
 import NoteEditor from '../NoteEditor';
-import { getNoteRelativePath, listNoteDocuments } from '../utils/notes';
+import { getNoteFileName, getNoteRelativePath } from '../utils/notes';
 
 type NotePreviewModalProps = {
   active: NoteSummary | null;
   body: string | null;
   filter: MarkdownPreviewFilter;
   loading: boolean;
-  /** 全部笔记摘要：用来算「这一篇所处位置还有哪些 .md」 */
+  /** 页面看得见的那份笔记列表（表格是行序、看板按列铺开）：文件列表就列这几篇 */
   notes: NoteSummary[];
-  /** 从同位置列表点选另一篇：与看板点选走同一条路（取正文、更新翻篇计数） */
+  /** 从文件列表点选另一篇：与看板点选走同一条路（取正文、更新翻篇计数） */
   onOpen: (name: string) => void;
   onClose: () => void;
   onMinimize: () => void;
@@ -55,14 +55,21 @@ const NotePreviewModal = ({
     [remove],
   );
   /**
-   * 同位置的笔记列表（header 的列表图标）：这一篇所在分类目录里的其他 .md。
-   * 目录与条目由摘要列表算，点过去仍走页面的 `onOpen`，与看板点选同一条路。
+   * 文件列表（header 的列表图标）：就是页面看得见的那份笔记列表（表格是行序、看板按列铺开），
+   * 不分目录、不按分类分组。点过去仍走页面的 `onOpen`，与列表点选同一条路。
    */
   const documents = useMemo<MarkdownPreviewDocuments | undefined>(
     () =>
       active === null
         ? undefined
-        : { ...listNoteDocuments(notes, active.name), onSelect: onOpen },
+        : {
+            activeId: active.name,
+            items: notes.map((note) => ({
+              id: note.name,
+              name: getNoteFileName(note.name),
+            })),
+            onSelect: onOpen,
+          },
     [active, notes, onOpen],
   );
 

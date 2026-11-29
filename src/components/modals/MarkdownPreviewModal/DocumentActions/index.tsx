@@ -1,5 +1,5 @@
 /**
- * 预览弹窗 header 的第一组操作（阅读类）：同位置的 Markdown 列表 / 复制相对路径 / 筛选正文 /
+ * 预览弹窗 header 的第一组操作（阅读类）：Markdown 文件列表 / 复制相对路径 / 筛选正文 /
  * 正文字号 / 文档内交互方式（同文档锚点 + 折叠块）/ 刷新正文。
  *
  * 只管排布与出现条件；每个按钮自己带弹层与状态。编辑与删除另成一组，不在这一组里
@@ -54,12 +54,11 @@ const DocumentActions = ({
   relativePath,
 }: DocumentActionsProps) => (
   <div className={styles.actions}>
-    {/* 同位置的 Markdown 列表：列哪几篇由调用方给，点一条就地换篇 */}
+    {/* Markdown 文件列表：打开这篇的那个页面里的这几篇，点一条就地换篇 */}
     {documents && documents.items.length > 0 ? (
       <DocumentListMenu
         activeId={documents.activeId}
         items={documents.items}
-        location={documents.location}
         onChangeOpened={(next) => onPanelChange(next ? 'list' : null)}
         onSelect={documents.onSelect}
         opened={panel === 'list'}

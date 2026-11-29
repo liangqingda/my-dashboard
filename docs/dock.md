@@ -334,7 +334,7 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 2. `dock/utils/dock-entries.ts` 的编解码补这一支，坏项一律返回 `null`；
 3. `dock/windows/registry.ts` 加动态 import；
 4. 新增恢复渲染器：只传快照与 `onRequestClose`，`dockOrigin="dock"`、`dockId={entry.id}`；
-   header 操作与页面弹窗逐项对齐（标题、同位置列表、复制路径、内容翻篇、刷新 / 保存 / 删除 / 裁剪 /
+   header 操作与页面弹窗逐项对齐（标题、Markdown 文件列表、复制路径、内容翻篇、刷新 / 保存 / 删除 / 裁剪 /
    截图 / 外部打开 / 待拖拽 / 全屏），唯一允许的差异是「收起到程序坞」换成「最小化到程序坞」；
 5. 业务弹窗接 `dock` 描述符：`id` 稳定、`snapshot` 可序列化、`disabled` 覆盖「不能收」的状态；
 6. **动作复用是硬约束**：恢复窗不得在 `src/dock/windows/` 里另写删除、保存、裁剪、截图、

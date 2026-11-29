@@ -14,7 +14,7 @@ import type {
 
 /** 预览态 header 第一组操作（阅读类）的入参：列表 / 复制 / 筛选 / 字号 / 文档内交互 / 刷新 */
 export type DocumentActionsProps = {
-  /** 同位置的 Markdown 列表；不传就没有列表按钮 */
+  /** Markdown 文件列表（打开这篇的那个页面里的这几篇）；不传就没有列表按钮 */
   documents?: MarkdownPreviewDocuments;
   /** 文档的相对路径；不传就没有复制按钮 */
   relativePath?: string;

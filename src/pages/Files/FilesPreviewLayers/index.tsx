@@ -29,8 +29,6 @@ import styles from './index.scss';
 
 /** 预览弹层的入参 */
 export type FilesPreviewLayersProps = {
-  /** 当前目录的绝对路径：Markdown 预览的同位置列表用它交代「这些是哪里来的文件」 */
-  dir: string;
   /** 当前目录的视频条目 */
   videoItems: VideoPreviewItem[];
   /** 正在播的视频；null 表示视频弹窗关着 */
@@ -89,7 +87,6 @@ export type FilesPreviewLayersProps = {
 const FilesPreviewLayers = ({
   blocked,
   defaultFullscreen,
-  dir,
   externalApp,
   imageActiveId,
   imageItems,
@@ -152,8 +149,7 @@ const FilesPreviewLayers = ({
   useProvidePreviewDockActions(actions);
 
   /**
-   * Markdown 预览的同位置列表：就是当前目录里的这些 .md，点一条切过去（与翻篇同一条路）。
-   * 位置说明用页面当前目录，文件页的预览没有相对路径可交代，靠它说明「这些是哪来的」。
+   * Markdown 预览的文件列表：就是页面当前目录里的这些 .md，点一条切过去（与翻篇同一条路）。
    */
   const markdownDocuments = useMemo<MarkdownPreviewDocuments | undefined>(
     () =>
@@ -165,10 +161,9 @@ const FilesPreviewLayers = ({
               id: file.path,
               name: file.name,
             })),
-            location: dir === '' ? undefined : dir,
             onSelect: markdown.selectMarkdown,
           },
-    [dir, markdown.activeId, markdown.items, markdown.selectMarkdown],
+    [markdown.activeId, markdown.items, markdown.selectMarkdown],
   );
 
   return (

@@ -29,4 +29,4 @@
 
 - `VideoPreviewModal/VideoEpisodeMenu`：控制栏「选集」的点击弹层；
 - `ImagePreviewModal/ImageListMenu`：header「图片列表」的点击弹层；
-- `MarkdownPreviewModal/DocumentListMenu`：header「同位置的 Markdown 列表」的点击弹层。
+- `MarkdownPreviewModal/DocumentListMenu`：header「Markdown 文件列表」的点击弹层。

@@ -27,7 +27,7 @@
 | `onSave` | `(markdown: string) => Promise<{ notice?: string }>`（可选） | 提供后才出现「编辑」；落盘由调用方实现，抛错则显示为保存失败，返回的 `notice` 追加在「已保存」提示后 |
 | `Editor` | `ComponentType<MarkdownEditorProps>`（可选） | 这一类文档的定制编辑器；不传则点「编辑」只给定制提示 |
 | `filter` | `MarkdownPreviewFilter`（可选） | 预览态的内容筛选槽：传了才出现 header 的筛选图标按钮与就近弹层；筛什么、怎么持久化由调用方给。编辑态与保存始终用未筛选的原文 |
-| `documents` | `MarkdownPreviewDocuments`（可选） | 这一篇所处位置还有哪些 Markdown：传了才出现 header 的列表图标按钮与就近弹层，点一条就地换篇。位置说明、列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
+| `documents` | `MarkdownPreviewDocuments`（可选） | 打开这篇的那个页面本来有的那几篇 Markdown：传了才出现 header 的列表图标按钮与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
 | `storageScope` | `string` | 这一页在 localStorage 里的页面标识（路由，如 `english-notes`，见 `@/utils/page-storage`）。全屏 / 字号 / 目录宽度这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存：**同一个弹窗挂在不同页面时由页面传各自的标识**，组件不写死页面，否则两页会共用同一份偏好 |
 | `dockable` | `boolean`（可选，默认 `true`） | 是否允许收起到程序坞。传 `false` 时主预览与子区域预览都不出收坞按钮、也不登记坞窗动作，阅读偏好仍按 `storageScope` 记。给正文没有对应坞窗后备能力的调用方用（如文件页的内置 Markdown 预览），避免收进去的窗恢复成读不到正文的空壳 |
@@ -316,22 +316,23 @@ header 里、**标题左侧**的上一个 / 下一个图标按钮，配合快捷
 带快捷键的按钮，tooltip 文案末尾都标注对应键位（如「筛选正文（S）」「上一篇（[ / ←）」
 「删除这篇文档（Delete）」）；子区域预览同理：字号标 `（A）`，全屏的 `（F）` 由外壳统一标注。
 
-### 同位置的 Markdown 列表
+### Markdown 文件列表
 
 header 文档操作组的**第一颗**图标（`IconFiles`，排在复制路径之前；编辑态随整组收掉），
 **调用方传 `documents` 才出现**，`items` 为空时也不出现：
 
 - 点一下在按钮下方就近弹出（`DocumentListMenu`：`IconPopoverButton` + 公共的 `PreviewItemList`，
-  宽 260、弹层只收 6px 边，与图片列表 / 视频选集同一份条目排布）：顶部一行弱色小字交代位置
-  （`documents.location`，放不下中间省略），下面列这个位置里的 Markdown，文件名单行中间省略，
-  **当前这一篇用选中底色标出**；
+  宽 260、弹层只收 6px 边，与图片列表 / 视频选集同一份条目排布）：列打开这篇的那个页面本来有的
+  那几篇，文件名单行中间省略，**当前这一篇用选中底色标出**；不分目录、不分分类——弹层里就只有
+  一列，不做任何分组（页面的列表长什么样，它就是什么样）；
 - 点一条即换篇并收起弹层：换篇动作（取正文、更新计数）归调用方，组件只回传 id；
-  「哪些篇算同位置」是文件语义，归调用方（文件页是当前目录，笔记页是同一分类目录）；
+  「列哪几篇」「什么顺序」是页面语义，归调用方（笔记页是**页面看得见的那份列表**——表格按行序、
+  看板按可见的几列铺开；文件页是当前目录的 Markdown）；
 - 与筛选 / 字号 / 文档内交互共用同一份 `panel` 状态：同一时刻只开一块，换篇 / 刷新 / 进编辑 / 关窗
   一起收起；弹层开着时 Esc 只收弹层、`Delete` 也不开删除确认（`closeOnEscape` 与删除键都由 `panel` 把关）；
 - 加载中照常可开：它不依赖正文，正文还在取时正好用来越过这一篇；
 - 程序坞窗与页面同一套：页面把 `documents` 随其它能力一起登记给坞窗（`MarkdownDockActions.documents`），
-  页面不在时坞窗按笔记名自己算一份同目录列表，按钮不会凭空消失。
+  页面不在时坞窗按摘要列表自己列一份（页面当时什么视图、怎么排的它不知道），按钮不会凭空消失。
 
 ### 复制相对路径
 
@@ -514,7 +515,7 @@ header 文档操作组里的字号图标（排在筛选之后、刷新之前；�
   不写 `min-height: 0` 时内边距怎么压 header 都还是 60px。所以这条规则写成 `.content .header` 双类名，
   不依赖 CSS 的加载顺序；单类名会被 Mantine 那套 padding / min-height 顶回来；
 - 未编辑时是「编辑（铅笔）」；进入编辑态换成「退出编辑（返回箭头）/ 预览草稿（眼睛）/ 保存（对勾，主色）」；
-- 右侧图标分成三组：**文档操作组**（同位置列表 / 复制路径 / 筛选 / 正文字号 / 文档内交互方式 / 刷新）在
+- 右侧图标分成三组：**文档操作组**（Markdown 文件列表 / 复制路径 / 筛选 / 正文字号 / 文档内交互方式 / 刷新）在
   `headerActions`；**编辑流程**在 `headerSecondary`、**删除**排在它之后的 `headerTail`——编辑与删除
   自成第二组（删除挨着编辑，不要把它算回文档操作组），与文档操作组之间由外壳画一条组间竖线；
   **外壳固定操作**（全屏、收录）由 `FreeModal` 自己给（`fullscreen` 插槽与 `dock` 描述符）；
@@ -595,7 +596,7 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 `FreeModal` 没有 dock 描述符、`useDockPreviewActions` 拿到的 id 是 `undefined`、子区域预览也不派生 dock，
 按下 `⌘M` 不会收进程序坞。
 
-**程序坞内外同一套 header 操作**：页面侧通过 `useDockPreviewActions` 把同位置列表 / 复制路径 / 筛选 / 字号 /
+**程序坞内外同一套 header 操作**：页面侧通过 `useDockPreviewActions` 把 Markdown 文件列表 / 复制路径 / 筛选 / 字号 /
 刷新 / 编辑 / 删除 / 全屏等能力按 dock id 登记到 `DockActions/Registry`（模块级 store，用
 `useSyncExternalStore` 订阅）；`MarkdownWindow` 按同一个 id 取回整套 props，所以两边的按钮顺序、
 可用态与动作一致，唯一差异是页面弹窗可能走 `onMinimize`、坞窗只回坞。

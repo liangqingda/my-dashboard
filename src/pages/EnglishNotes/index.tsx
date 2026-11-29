@@ -148,6 +148,19 @@ const English = () => {
 
     return columns.find((column) => column.key === key)?.notes ?? NO_NOTES;
   }, [active, columns, rowNotes, view]);
+  /**
+   * 预览 header 文件列表用的那几篇：**页面上看得见的那份列表**——
+   * 表格按当前排序的行序，看板按可见的几列逐列铺开（列内顺序与看板一致）；
+   * 分类筛选下看板只剩一列，也就只剩那一列。不分目录、不按分类分组。
+   * （翻篇 / 计数仍走 `scopeNotes`：看板只在本列里转，比这份窄。）
+   */
+  const pageNotes = useMemo(
+    () =>
+      view === 'table'
+        ? rowNotes
+        : visibleColumns.flatMap((column) => column.notes),
+    [rowNotes, view, visibleColumns],
+  );
   const activeIndex =
     active === null
       ? -1
@@ -194,7 +207,7 @@ const English = () => {
   }, [closeNote]);
 
   /**
-   * 预览 header 的同位置列表点选另一篇：与看板点选同一条路，
+   * 预览 header 的文件列表点选另一篇：与看板点选同一条路，
    * 只是点击不需要等那个 Promise。单独一个稳定引用，弹窗那边的列表对象才不每次渲染都换新。
    */
   const openFromDocuments = useCallback(
@@ -316,7 +329,7 @@ const English = () => {
         body={activeBody}
         filter={previewFilter}
         loading={noteLoading}
-        notes={notes}
+        notes={pageNotes}
         onClose={closePreview}
         onMinimize={() => setPreviewMinimized(true)}
         onNext={scopeNotes.length > 1 ? () => step(1) : null}

@@ -58,7 +58,6 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
       <FilesPreviewLayers
         blocked={previewRest.blocked || wallpaper.request !== null}
         defaultFullscreen={previewRest.defaultFullscreen}
-        dir={previewRest.dir}
         externalApp={videoApp}
         imageActiveId={image.activeId}
         imageItems={image.items}

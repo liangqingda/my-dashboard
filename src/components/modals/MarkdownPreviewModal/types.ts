@@ -131,8 +131,8 @@ export type MarkdownPreviewModalProps = {
    */
   remove?: MarkdownPreviewRemove;
   /**
-   * 这一篇所处位置还有哪些 Markdown。不传就没有列表按钮——组件不扫盘、
-   * 不知道文件落在哪里，位置说明、条目与换篇动作都由调用方给。
+   * 打开这篇的那个页面本来有的那几篇 Markdown。不传就没有列表按钮——组件不扫盘、
+   * 不知道文件落在哪里，条目、顺序与换篇动作都由调用方给。
    */
   documents?: MarkdownPreviewDocuments;
   /**
@@ -186,10 +186,10 @@ export type MarkdownPreviewRemoveChoice = {
 };
 
 /**
- * 同位置的 Markdown 列表里的一条：显示名与稳定标识。
+ * Markdown 文件列表里的一条：显示名与稳定标识。
  *
  * `id` 随 `onSelect` 回给调用方（文件页是绝对路径，笔记页是相对笔记目录的路径）；
- * 显示名只放文件名，目录已经在弹层顶部的位置说明里交代过。
+ * 显示名只放文件名，与标题栏最后一段对得上。
  */
 export type MarkdownPreviewDocumentItem = {
   /** 条目唯一标识 */
@@ -199,15 +199,14 @@ export type MarkdownPreviewDocumentItem = {
 };
 
 /**
- * 这一篇所处位置还有哪些 Markdown：header 的列表图标按钮 + 就近弹层。
+ * 打开这篇的那个页面本来有的那几篇 Markdown：header 的列表图标按钮 + 就近弹层。
  *
  * 组件不扫盘、不拼目录：列哪几篇、什么顺序、点过去之后怎么办都由调用方给
- * （文件页是当前目录，笔记页是同一分类目录）。它只提供「翻篇之外的第三条换篇入口」这一层。
+ * （笔记页是页面当前视图的笔记，文件页是当前目录的 Markdown）。它只提供
+ * 「翻篇之外的第三条换篇入口」这一层。
  */
 export type MarkdownPreviewDocuments = {
-  /** 位置说明，显示在弹层顶部（如 `learning-record-notes/phrases`）；不传就不出这一行 */
-  location?: string;
-  /** 这个位置里的 Markdown，顺序即弹层里的顺序 */
+  /** 页面里的这几篇，顺序即弹层顺序（通常就是翻篇顺序） */
   items: readonly MarkdownPreviewDocumentItem[];
   /** 当前这一篇的 id（对应 `items` 里的 id），用来高亮 */
   activeId: string;
@@ -678,7 +677,7 @@ export type MarkdownDockActions = {
   filter?: MarkdownPreviewFilter;
   /** 删除能力 */
   remove?: MarkdownPreviewRemove;
-  /** 同位置的 Markdown 列表 */
+  /** Markdown 文件列表（页面这几篇） */
   documents?: MarkdownPreviewDocuments;
   /** 页面偏好命名空间 */
   storageScope: string;
