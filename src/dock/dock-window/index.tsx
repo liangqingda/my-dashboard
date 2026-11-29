@@ -18,6 +18,7 @@ import {
   dismissWindow,
   findDockRoot,
   findDockSurface,
+  clearSurfaceMotion,
   shrinkWindowToDock,
   slideOffset,
   slideWindowIn,
@@ -161,6 +162,8 @@ const DockWindowHost = ({
       const root = findDockRoot(entryId);
 
       if (phase === 'opening') {
+        // 复用 / 重新展开的壳上可能挂着上一趟收起的残留终态：滑入前先剥干净，别让旧缩放压着新框体
+        clearSurfaceMotion(content);
         captureSlideFrame();
         await slideWindowIn(content, direction);
 

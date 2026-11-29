@@ -77,6 +77,20 @@ export const findDockItem = (id: string): HTMLElement | null => {
 };
 
 /**
+ * 清掉框体上残留的动画与内联几何：取消还挂着的动画，剥掉 transform / will-change /
+ * transform-origin / 透明度与指针事件。保活壳收起后仍留在 DOM 里，播完的 `fill: both`
+ * 动画若不取消，终态缩放会一直压在壳上；下次这枚壳被复用 / 重新展开时就会带着旧终态。
+ */
+export const clearSurfaceMotion = (content: HTMLElement): void => {
+  content.getAnimations().forEach((animation) => animation.cancel());
+  content.style.removeProperty('transform');
+  content.style.removeProperty('transform-origin');
+  content.style.removeProperty('will-change');
+  content.style.removeProperty('opacity');
+  content.style.removeProperty('pointer-events');
+};
+
+/**
  * 窗口 → 程序坞：真实框体由大缩到图标正中心。
  * 只作用于框体；遮罩由调用方同时淡出。
  */
@@ -130,6 +144,7 @@ export const shrinkWindowToDock = async (
   );
 
   await animation.finished.catch(() => undefined);
+  clearSurfaceMotion(content);
 };
 
 /** 从程序坞移除当前窗：按弹窗默认的淡出，不做收坞位移 */
@@ -151,6 +166,7 @@ export const dismissWindow = async (content: HTMLElement): Promise<void> => {
   );
 
   await animation.finished.catch(() => undefined);
+  clearSurfaceMotion(content);
 };
 
 /** 换窗时新窗稍微压住旧窗的那一点宽度 */

@@ -210,6 +210,9 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
   处滑入（360ms，`slideWindowIn` / `slideWindowOut`），起步就压住旧窗；旧窗比新窗先离场完，
   不靠淡入淡出。
 - **移除当前窗口**：`dismissWindow` 只做 140ms 淡出与轻微缩放，不产生收坞位移。
+- **动画收尾必须清残留**：收起 / 淡出播完后由 `clearSurfaceMotion` 取消 `fill: both`
+  动画并剥掉内联几何；保活壳留在 DOM 里，留着终态缩放会在壳被复用 / 重新展开时压成一条缝。
+  滑入新窗前也在内容框上先跑一遍清理，再摆滑动起点。
 - **页面弹窗 / 瓦片收进程序坞**（`dock-fly.ts`）：条目先出现成虚线**虚位**，源框体的克隆从原位置
   由大到小飞到虚位中心，落定后图标再由小到大长出来（`data-receiving`）。
 - 开窗遮罩从透明长到原样，收窗反过来（`dock-overlay.ts`），不让背景在窗口飞行途中硬切。
