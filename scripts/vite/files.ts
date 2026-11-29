@@ -65,6 +65,10 @@ import { wallpaperImageSource } from './files-system-wallpapers.js';
 import { ejectVolume } from './files-volume.js';
 import { setDesktopWallpaper, warmWallpaperHelper } from './files-wallpaper.js';
 import { warmWallpaperAssets } from './files-wallpaper-assets.js';
+import {
+  wallpaperPreviewFile,
+  warmWallpaperPreviewHelper,
+} from './files-wallpaper-preview.js';
 
 /** 截图请求体上限：一帧 PNG 的 base64 通常几 MB，留出余量但拒绝超大载荷 */
 const CAPTURE_BODY_LIMIT = 40 * 1024 * 1024;
@@ -269,9 +273,11 @@ const serveImageContent = async (
 
   try {
     const url = new URL(req.url ?? '', 'http://localhost');
-    /** 系统墙纸的描述文件不是图片：先换成它指的那张（全尺寸图 / 预览图） */
-    const source = await wallpaperImageSource(url.searchParams.get('path') ?? '');
-    const image = await browserImageFile(source);
+    const requested = url.searchParams.get('path') ?? '';
+    /** 系统墙纸要走预览媒体：多帧素材转循环 GIF，缺高清素材先下；其它图片照常读盘、按需转码 */
+    const image =
+      (await wallpaperPreviewFile(requested)) ??
+      (await browserImageFile(await wallpaperImageSource(requested)));
 
     res.setHeader('Content-Type', image.mime);
     res.setHeader('Cache-Control', 'no-store');
@@ -418,6 +424,8 @@ export const files = (): Plugin => ({
     warmWallpaperHelper();
     /** 墙纸素材清单（`plutil` 读 Apple 的 mobile asset xml）也先解析一次 */
     warmWallpaperAssets();
+    /** 墙纸预览的原生助手（多帧 HEIC → 循环 GIF）同样先编译掉 */
+    warmWallpaperPreviewHelper();
 
     server.middlewares.use('/api/files', async (req, res) => {
       const pathname = (req.url ?? '').split('?')[0];

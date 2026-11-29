@@ -277,6 +277,7 @@ const ImagePreviewModal = ({
           imageRef={imageRef}
           interactive={!cropping}
           key={activeItem.src}
+          loadingHint={activeItem.loadingHint}
           name={activeItem.name}
           onIntrinsicSize={(width, height) => setImageAspect(width / height)}
           overlay={

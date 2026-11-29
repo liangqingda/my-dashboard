@@ -30,6 +30,11 @@ export type FreeImageProps = {
   name: string;
   /** iCloud 云端占位：取图前要先下载到本机，加载提示按「正在下载」文案给 */
   cloudPlaceholder?: boolean;
+  /**
+   * 加载中的说明文案：图要等下载 / 转码时用它说清在等什么（`cloudPlaceholder` 是它的特例）；
+   * 不给就只有转圈，不给文案
+   */
+  loadingHint?: string;
   /** 整屏：图片盒子撑到舞台大小再按比例装下，像素比舞台小的图也放大到贴边 */
   fill?: boolean;
   /** 缩放 / 平移是否可用（默认可用）；传 false 先复位到 1 倍，裁剪这类按布局尺寸量的层要关掉 */
@@ -50,6 +55,7 @@ const IMAGE_ICON_SIZE = 28;
 const FreeImage = ({
   cloudPlaceholder = false,
   fill = false,
+  loadingHint,
   imageRef: externalImageRef,
   interactive = true,
   name,
@@ -58,6 +64,9 @@ const FreeImage = ({
   src,
 }: FreeImageProps) => {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  /** 加载层那句话：调用方给了就用它的，没给就只有 iCloud 占位这一档默认文案 */
+  const pendingText =
+    loadingHint ?? (cloudPlaceholder ? '正在从 iCloud 下载…' : null);
   const { imageRef, imageStyle, reset, stageRef } = useImageZoomPan({
     enabled: status === 'ready' && interactive,
     imageRef: externalImageRef,
@@ -121,9 +130,9 @@ const FreeImage = ({
       {status === 'loading' ? (
         <div className={styles.hint}>
           <Loader color="gray" size="sm" />
-          {cloudPlaceholder ? (
-            <span className={styles.hintText}>正在从 iCloud 下载…</span>
-          ) : null}
+          {pendingText === null ? null : (
+            <span className={styles.hintText}>{pendingText}</span>
+          )}
         </div>
       ) : null}
       {status === 'error' ? (

@@ -13,6 +13,11 @@ export type ImagePreviewItem = PreviewItem & {
   src: string;
   /** iCloud 云端占位：取图前要先下载到本机，舞台按下载中提示 */
   cloudPlaceholder?: boolean;
+  /**
+   * 加载中的说明文案（不给就是默认的「正在读图」转圈）：取一张图要等下载 / 转码时，
+   * 用一句话说清在等什么、大概多久，不让用户对着空转圈猜
+   */
+  loadingHint?: string;
 };
 
 /** 裁剪的保存方式：覆盖源文件 / 另存到同级的「- 裁剪」目录 */

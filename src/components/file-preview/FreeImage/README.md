@@ -9,7 +9,8 @@
   `--free-image-backdrop`（默认 `#000`），放大后超出的部分裁在舞台里；
   图片 `max-width / max-height: 100%` + `contain`，`draggable={false}`、`user-select: none`。
 - **加载与失败态**：图没读完前压暗（`opacity: 0`）避免半张图闪一下再撑开；读不出来给
-  「这张图片无法显示」+ 图标，不留空白、不弹通知。`cloudPlaceholder` 为真时加载提示换成
+  「这张图片无法显示」+ 图标，不留空白、不弹通知。`loadingHint` 给了就用它当加载文案
+（在等下载 / 转码时说明等什么），`cloudPlaceholder` 为真且没给 `loadingHint` 时换成
   「正在从 iCloud 下载…」。
 - **换图即复位**：调用方用 `key` 换实例，加载态与倍率一起归零；组件不为「换图要重置」写 effect。
 - **缩放 / 平移**（`interactive`，默认可用）：捏合与 `Ctrl` + 滚轮改倍率、放大后两指滑动
@@ -24,7 +25,7 @@
 
 见 `index.tsx` 的 `FreeImageProps`：
 
-- `src` / `name`（alt 与失败提示都用它）/ `cloudPlaceholder`；
+- `src` / `name`（alt 与失败提示都用它）/ `cloudPlaceholder` / `loadingHint`（自定义加载文案，优先于 iCloud 文案）；
 - `fill`：整屏用——图片盒子撑到舞台大小再 `contain`，像素比舞台小的图也放大贴住长边；
 - `interactive`：缩放 / 平移开关；裁剪这类状态传 `false`；
 - `overlay`：`(box) => ReactNode`，画面就绪后调用，`box` 是图片在舞台里的布局矩形（px）；
