@@ -1,7 +1,10 @@
 /**
  * 程序坞条：底部悬浮的亮色毛玻璃盒子，macOS 式指针距离放大。
  *
- * 默认收起，由右下角那颗 `IconApps` 按钮从下方滑出 / 收起；收进新窗口时自动展开一次。
+ * 展开 / 收起记在 localStorage（`DOCK_OPEN_STORAGE_KEY`），刷新后按上次的展开态出现，
+ * 没写过时仍是默认收起；收进新窗口自动展开、进出全屏临时收起 / 恢复也照常写回，
+ * 所以存储里的值就是刷新前那一刻的展开态。
+ * 由右下角那颗 `IconApps` 按钮从下方滑出 / 收起，收进新窗口时自动展开一次。
  * 展开后右下角多一颗编辑按钮：编辑模式点图标不再打开，而是直接从程序坞移除。
  * 同一类窗口按种类分组摆在一起，组间画一道细线。打开 / 收起窗口的编排仍在 Provider 里。
  */
@@ -11,10 +14,14 @@ import type { CSSProperties, PointerEvent } from 'react';
 import { Tooltip, UnstyledButton } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 
+import { useStoredState } from '@/hooks/useStoredState';
+import { FLAG_CODEC } from '@/utils/local-storage';
+
 import {
   DOCK_EDGE_GAP,
   DOCK_ITEM_SIZE,
   DOCK_MAGNIFICATION,
+  DOCK_OPEN_STORAGE_KEY,
   DOCK_Z_INDEX,
 } from '../constants';
 import { useDock } from '../hooks/useDock';
@@ -67,7 +74,7 @@ const DockBar = () => {
     restore,
     warmEntryIds,
   } = useDock();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useStoredState(DOCK_OPEN_STORAGE_KEY, FLAG_CODEC);
   const [instant, setInstant] = useState(false);
   const [editing, setEditing] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -107,7 +114,7 @@ const DockBar = () => {
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [receivingIds.length]);
+  }, [receivingIds.length, setOpen]);
 
   /** 进入全屏先收掉程序坞与控件；退出时恢复进全屏前的展开态 */
   useEffect(() => {
@@ -123,7 +130,7 @@ const DockBar = () => {
     }
 
     fullscreenRef.current = inside;
-  }, [fullscreenCount, open]);
+  }, [fullscreenCount, open, setOpen]);
 
   useEffect(() => {
     if (!instant) {

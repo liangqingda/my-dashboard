@@ -7,6 +7,9 @@
 /** 收起窗口列表的存储键 */
 export const DOCK_ENTRIES_STORAGE_KEY = 'app:dock';
 
+/** 程序坞条展开状态的存储键：刷新后按上次的展开 / 收起出现 */
+export const DOCK_OPEN_STORAGE_KEY = 'app:dock-open';
+
 /** 程序坞条自身的层级：必须压过所有弹窗遮罩，遮罩才盖不住它 */
 export const DOCK_Z_INDEX = 1010;
 
