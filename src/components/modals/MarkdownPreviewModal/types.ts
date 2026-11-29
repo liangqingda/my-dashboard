@@ -381,8 +381,11 @@ export type PreviewWorkspaceProps = {
   loading: boolean;
   /** 弹窗是否打开（没开就不跟踪滚动、也不复位） */
   opened: boolean;
-  /** 文档标题：换篇时用它判断要不要把正文滚回顶部 */
-  title: string;
+  /**
+   * 这一篇的会话记忆键：正文阅读位置按它记，页面窗与程序坞恢复窗共用一份。
+   * 由弹窗给程序坞描述符的那条 id 派生；只进内存，刷新即丢。
+   */
+  scrollMemoryKey: string;
   /** 全屏预览：目录全展开、正文放大 */
   fullscreen: boolean;
   /** 这层预览的偏好命名空间：目录宽度与收起状态存在里面 */

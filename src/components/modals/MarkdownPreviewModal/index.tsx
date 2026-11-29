@@ -312,8 +312,8 @@ const MarkdownPreviewModal = ({
           onBodyClick={interactions.handleBodyClick}
           onHighlightNavigation={header.setHighlightNavigation}
           opened={opened}
+          scrollMemoryKey={dock.id}
           storageKey={storageKey}
-          title={title}
         />
       </FreeModal>
 

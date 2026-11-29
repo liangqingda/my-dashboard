@@ -1,0 +1,98 @@
+/**
+ * 正文阅读位置的会话记忆：同一篇再次打开回到上次读到的地方。
+ *
+ * 与 `useDocumentScrollReset` 分工：那一份留给子区域预览——每次换块是不同一块，回顶才对；
+ * 这一份服务整篇预览——「这一篇读到哪儿」要跨收起、跨页面、跨关窗重开记住，
+ * 没记过才回顶部。
+ */
+
+import { useEffect, useRef } from 'react';
+
+import { readScrollProgress, writeScrollProgress } from '../utils/scroll-progress';
+
+type UseDocumentScrollMemoryParams = {
+  /** 正文滚动容器（正文节点本身）；加载 / 编辑态为 `null`，此时不读也不写 */
+  container: HTMLElement | null;
+  /** 这一篇的身份：换篇就换键，各篇的位置互不影响 */
+  memoryKey: string;
+  /** 弹窗是否打开：关着不做任何读写 */
+  opened: boolean;
+  /**
+   * 是否记录 / 恢复：草稿预览看的是草稿，位置不能写进这一篇的记忆；
+   * 由正文工作区按「是否处于编辑态」给。
+   */
+  enabled: boolean;
+};
+
+/**
+ * 正文挂载 / 换篇 / 重开时跳到这一篇上次的位置；预览态滚动时把位置写回会话内存。
+ *
+ * @param params 容器、内容身份、弹窗开合与是否启用（见类型注释）
+ */
+export const useDocumentScrollMemory = ({
+  container,
+  enabled,
+  memoryKey,
+  opened,
+}: UseDocumentScrollMemoryParams): void => {
+  /**
+   * 最近一次由这里写下的位置：它自己触发的 `scroll` 不能反写回内存——
+   * 内容还没排完时 `scrollTop` 会被高度夹住，反写就会把真正的续读点覆盖成一个更小的值。
+   * 用户一旦滚到别的位置，这个守卫就撤掉，之后按真实位置记。
+   */
+  const restoredTopRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!opened || !enabled || container === null) {
+      return;
+    }
+
+    const scroller = container;
+    const target = readScrollProgress(memoryKey) ?? 0;
+
+    scroller.scrollTo({ top: target });
+
+    /**
+     * 这一步实际落到了哪儿：图片 / 字体排版可能晚一帧才把高度撑开，
+     * 下一帧再补一次；用户已经滚走（值变了）就不抢回来。
+     */
+    const applied = scroller.scrollTop;
+
+    restoredTopRef.current = applied;
+
+    const frame = requestAnimationFrame(() => {
+      if (scroller.scrollTop === applied) {
+        scroller.scrollTo({ top: target });
+        restoredTopRef.current = scroller.scrollTop;
+      }
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      restoredTopRef.current = null;
+    };
+  }, [container, enabled, memoryKey, opened]);
+
+  useEffect(() => {
+    if (!opened || !enabled || container === null) {
+      return;
+    }
+
+    const scroller = container;
+
+    const onScroll = () => {
+      const top = scroller.scrollTop;
+
+      if (restoredTopRef.current === top) {
+        return;
+      }
+
+      restoredTopRef.current = null;
+      writeScrollProgress(memoryKey, top);
+    };
+
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => scroller.removeEventListener('scroll', onScroll);
+  }, [container, enabled, memoryKey, opened]);
+};

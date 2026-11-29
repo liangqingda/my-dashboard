@@ -3,7 +3,7 @@
  * 两列各自滚动，所以目录不会跟着正文滚走，也不用再拿正文高度去封顶。
  *
  * 「看这一篇」的中间过程都收在这一层：筛选、正文渲染、目录提取、滚动高亮、
- * 换篇回顶与点目录定位（预览态滚正文，编辑态交给定制编辑器的 `revealHeading`）。
+ * 换篇 / 重开时的阅读位置与点目录定位（预览态滚正文，编辑态交给定制编辑器的 `revealHeading`）。
  * 弹窗只给原文、筛选口径与阅读偏好，不必知道这些细节。
  *
  * 样式复用弹窗自己的样式模块（`.workspace` / `.pane` / `.prose` 都在那里）：
@@ -25,7 +25,7 @@ import type {
 import OutlineNav from '../OutlineNav';
 import { scrollToHeading } from '../utils/prose-navigation';
 import { useActiveHeadingIndex } from '../hooks/useActiveHeadingIndex';
-import { useDocumentScrollReset } from '../hooks/useDocumentScrollReset';
+import { useDocumentScrollMemory } from '../hooks/useDocumentScrollMemory';
 import { useKeywordHighlight } from '../hooks/useKeywordHighlight';
 
 import styles from '../index.scss';
@@ -41,10 +41,10 @@ const PreviewWorkspace = ({
   onBodyClick,
   onHighlightNavigation,
   opened,
+  scrollMemoryKey,
   storageKey,
-  title,
 }: PreviewWorkspaceProps) => {
-  /** 正文节点：滚动跟踪、换篇回顶与点目录定位都读它 */
+  /** 正文节点：滚动跟踪、阅读位置与点目录定位都读它 */
   const bodyRef = useRef<HTMLElement | null>(null);
   /** 正文节点同时存一份 state：正文比 header 晚一帧挂载，只靠 ref 会让 effect 在 ref 还空时跑完 */
   const [bodyElement, setBodyElement] = useState<HTMLElement | null>(null);
@@ -105,8 +105,17 @@ const PreviewWorkspace = ({
     headings: outline,
   });
 
-  /** 换篇 / 重新打开时正文回到顶部：不复位就把上一篇的位置留给下一篇 */
-  useDocumentScrollReset(bodyRef, title, opened);
+  /**
+   * 阅读位置记忆：这一篇读到哪儿记在会话内存里（键是弹窗给程序坞的那条 id，
+   * 页面窗与恢复窗共用）。换篇落到那一篇自己的位置，没记过才回顶部；
+   * 编辑态（含草稿预览）看的是草稿，不读也不写这一篇的位置。
+   */
+  useDocumentScrollMemory({
+    container: bodyElement,
+    enabled: !editing.editing,
+    memoryKey: scrollMemoryKey,
+    opened,
+  });
 
   /** 关键词命中片段高亮：只在预览态、正文就绪后打标，编辑态（含草稿预览）不标 */
   const highlightEnabled = Boolean(filter) && !editing.editing && bodyReady;

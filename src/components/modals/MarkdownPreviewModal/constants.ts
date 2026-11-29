@@ -137,3 +137,18 @@ export const DETAILS_NAV_SCOPES: readonly DetailsNavScope[] = [
 
 /** 默认只切同一小节：范围最可控，读原文时不会跳到别的标题下 */
 export const DEFAULT_DETAILS_NAV_SCOPE: DetailsNavScope = 'section';
+
+/**
+ * 阅读位置记忆的容量：最多同时记这么多篇（只在会话内存里，刷新即清空）。
+ * 一篇只占一个数字，容量按「一次会话正常打开过的篇数」给，不跟程序坞条目上限绑在一起。
+ */
+export const SCROLL_MEMORY_MAX_ENTRIES = 64;
+
+/** 阅读位置记忆的有效期：隔了半天的位置没有续读价值，也免得不再打开的笔记一直留一条记录 */
+export const SCROLL_MEMORY_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * 离顶部这么近不算「读到一半」：下次打开仍从顶部开始。
+ * 否则每次重开都停在开头几行，看起来像「滚回顶部没生效」。
+ */
+export const SCROLL_MEMORY_MIN_TOP = 24;
