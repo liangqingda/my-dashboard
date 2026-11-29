@@ -95,35 +95,27 @@ export const TILE_WIDTH_STORAGE_KEY = scopedStorageKey(
 
 /**
  * 网格瓦片宽度（px）：设置面板「瓦片宽度」调的就是它，是网格**一列的宽度基准**。
- * 实际列数按内容区宽度算、列宽由剩余空间均分铺满（口径见 `DirectoryGrid/README.md`）。
- * 只留 3 个档位（120 / 180 / 240，见 `TILE_WIDTHS`），档与档跨 60px：
- * 相邻档位在常见窗口下一定相差一列，点一下就看得到变化；步长再细（30 / 32 那种）
- * 就会有两档落进同一列数里，列宽一模一样，点了像是没反应。
- * 可调区间见下方 `TILE_WIDTH_*`：再窄图源与名称会挤成一条，再宽一屏只剩两三列；
- * 默认值取中间那一档。
+ * 实际列数按内容区宽度折、余量均分铺满（口径见 `DirectoryGrid/README.md`）。
+ * 档位是固定名单（`TILE_WIDTHS`），默认取中间那一档。
+ * 档距**不是**等距：越往大档，一列的宽度越大、同一窗口下相邻两档的分界也越远，
+ * 档距就得跟着放宽（120 / 150 / 180 跨 30px，180 / 240 / 300 跨 60px）。
+ * 档距小于那一档附近的量化步长，就会出现「点了换档、列数没变、画面完全一样」。
  */
 export const DEFAULT_TILE_WIDTH = 180;
 
-/** 可调下限（px） */
-export const TILE_WIDTH_MIN = 120;
-
-/** 可调上限（px）：240 时一屏还能排四五列，再宽就只剩两三列，图源也大得离群 */
-export const TILE_WIDTH_MAX = 240;
-
 /**
- * 档位步长（px）：区间正好被 2 步切成 3 个档位（120 / 180 / 240，见 `TILE_WIDTHS`）。
+ * 设置面板「瓦片宽度」的分段按钮档位，也是持久化与吸附的**唯一名单**（升序）。
+ * 120 是下限：再窄图源与名称会挤成一条；300 是上限：再宽一屏只剩两三列，图源也大得离群。
  * 老存储值（152 / 168 / 184 / 216 / 248 这些旧档位）读出来按最近的档位落位，
  * 见 `utils/tile-width.ts` 的 `snapTileWidth`。
  */
-export const TILE_WIDTH_STEP = 60;
+export const TILE_WIDTHS: readonly number[] = [120, 150, 180, 240, 300];
 
-/** 设置面板「瓦片宽度」的分段按钮档位：由上下限与步长推出来，不另写一份名单 */
-export const TILE_WIDTHS: readonly number[] = Array.from(
-  {
-    length: (TILE_WIDTH_MAX - TILE_WIDTH_MIN) / TILE_WIDTH_STEP + 1,
-  },
-  (_, index) => TILE_WIDTH_MIN + index * TILE_WIDTH_STEP,
-);
+/** 可调下限（px）：名单最窄那档 */
+export const TILE_WIDTH_MIN = Math.min(...TILE_WIDTHS);
+
+/** 可调上限（px）：名单最宽那档 */
+export const TILE_WIDTH_MAX = Math.max(...TILE_WIDTHS);
 
 /**
  * 网格列间距（px）：样式里的 `gap` 与「按容器宽度算列数」共用这一个值，

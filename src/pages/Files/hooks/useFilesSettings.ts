@@ -63,7 +63,7 @@ const MOVE_MODE_CODEC = createChoiceCodec<MoveMode>(['modal', 'direct'], 'modal'
 /** hover 玻璃层透明度：0–100 的百分比，脏值回落 100（完全不透明） */
 const VEIL_OPACITY_CODEC = createRangedNumberCodec(0, 100, 100);
 
-/** 网格瓦片宽度：120–240 的像素值，读出来吸到 3 个档位之一（老存储值不在当前档位上） */
+/** 网格瓦片宽度：120–300 的像素值，读出来吸到 `TILE_WIDTHS` 里最近的一档（老存储值不在当前档位上） */
 const TILE_WIDTH_CODEC = createRangedNumberCodec(
   TILE_WIDTH_MIN,
   TILE_WIDTH_MAX,
@@ -92,7 +92,7 @@ export type UseFilesSettingsResult = {
   setImageFullscreen: (enabled: boolean) => void;
   /** 改视频预览的默认全屏 */
   setVideoFullscreen: (enabled: boolean) => void;
-  /** 网格瓦片宽度（px）：只会是 3 个档位之一，是列宽基准（实际列宽由列数均分铺满） */
+  /** 网格瓦片宽度（px）：只会是 `TILE_WIDTHS` 里的一档，是列宽基准（实际列宽由列数均分铺满） */
   tileWidth: number;
   /** 改网格瓦片宽度 */
   setTileWidth: (width: number) => void;
@@ -173,7 +173,7 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
     STRING_CODEC,
   );
 
-  /** 存储里可能留着老档位（168 / 184 这类），读出来先吸到最近的档位再交给分段按钮与网格 */
+  /** 存储里可能留着老档位（168 / 184 / 248 这类），读出来先吸到最近的档位再交给分段按钮与网格 */
   const tileWidth = snapTileWidth(storedTileWidth);
 
   return {

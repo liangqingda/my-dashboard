@@ -3,9 +3,10 @@
  * 字段外观走 `FreePanelGroup` / `FreePanelField`，本组件只排字段与取值范围。
  *
  * 「瓦片宽度」只在网格形态下露出：表格视图没有瓦片，改了当场看不到效果。
- * 它只有 3 个档位，所以换成与「视图形态」同一种分段按钮逐档点：档位跨 60px，
- * 相邻档在常见窗口下一定相差一列，点一下就看得到瓦片变大 / 变小；
- * 连续滑块与更细的档位都会有一段「拖了 / 点了没变化」的区间。
+ * 它是固定档位，所以用与「视图形态」同一种分段按钮逐档点：档距按「一列的量化步长」
+ * 随档位放宽（见 `constants.ts` 的 `TILE_WIDTHS`），点一下就看得到瓦片变大 / 变小；
+ * 连续滑块与等距细档都会有一段「拖了 / 点了没变化」的区间。
+ * 档位值只写在按钮上、靠选中态表示当前档，标题行不再重复一遍当前值。
  * 悬浮玻璃透明度仍是连续值，继续用滑块，数值只放在字段标题行（`label={null}`），气泡不挡手。
  */
 
@@ -31,7 +32,7 @@ const GROUPED_OPTIONS = [
   { label: '分组', value: 'on' },
 ];
 
-/** 瓦片宽度的档位按钮：档位来自 `TILE_WIDTHS`，按钮只写数字，单位与当前值放在标题行 */
+/** 瓦片宽度的档位按钮：档位来自 `TILE_WIDTHS`，按钮只写数字，单位在字段标题里说明 */
 const TILE_WIDTH_OPTIONS = TILE_WIDTHS.map((width) => ({
   label: String(width),
   value: String(width),
@@ -67,7 +68,7 @@ const AppearanceGroup = ({
       />
     </FreePanelField>
     {view === 'grid' ? (
-      <FreePanelField label="瓦片宽度" value={`${tileWidth}px`}>
+      <FreePanelField label="瓦片宽度" wide>
         <SegmentedControl
           data={TILE_WIDTH_OPTIONS}
           fullWidth

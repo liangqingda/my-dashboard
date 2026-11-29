@@ -11,7 +11,7 @@
 
   /*
    * 列数由容器宽度折；`min(基准宽度, 100%)` 兜住「容器比最宽档还窄」的窗口：
-   * 那时只排一列、让瓦片收成容器宽，而不是按 240px 硬撑出横向滚动条。
+   * 那时只排一列、让瓦片收成容器宽，而不是按最宽档硬撑出横向滚动条。
    */
   grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-width, 180px), 100%), 1fr));
   gap: var(--tile-gap, 12px);
