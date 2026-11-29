@@ -27,7 +27,7 @@
 | 消费点 | 读哪项 | 怎么落 |
 | --- | --- | --- |
 | `provider/index.tsx` | `glassStrength` | 写到 `documentElement` 的 `--app-glass-strength`（弹窗走 portal，挂在 body 下，只挂布局节点它就调不动） |
-| `layouts/BasicLayout` | `wallpaper` | 铺整站背景层并给 AppShell 挂 `.glass`，把两档中性色换成 `--app-bg-veil` / `--app-chrome-veil` |
+| `layouts/BasicLayout` | `wallpaper` | 铺整站背景层并给 AppShell 挂 `.glass`，把两档中性色换成 `--app-bg-veil` / `--app-chrome-veil`；背景层用负层级压在内容面之下，所以 `global.scss` 把 `body` 底色清成透明——Mantine 默认那层白底会把负层级整个盖住（设了背景也看不见） |
 | `FreeModal` 的 `DockAction` | `dockButton` | 未收录时按档位选「只 collect」或「收进并关闭」；`⌘M` 始终是真收起 |
 | `MarkdownPreviewModal/useDocumentScrollMemory` | `resumeReading` | 只挡「还原来位置」，位置照常记着 |
 | `VideoPreviewModal/useVideoResume` | `resumePlayback` | 关掉时既不读续播点也不写进度（留着旧进度下次又会接上，等于没关）；`useRestartOnOpen` 再把每次打开（含程序坞接回）的画面拉回片头 |

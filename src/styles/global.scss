@@ -285,6 +285,12 @@ body,
 
 body {
   margin: 0;
+  /*
+   * 网站背景层（`BasicLayout` 的 `.wallpaper`）用负层级铺在整站之下；
+   * Mantine 给 body 上的那层不透明白底会把负层级整个盖住（背景设了也看不见），
+   * 这里让 body 透出 html 的画布色。不设背景时页面自己铺满、不靠 body 这层白。
+   */
+  background: transparent;
 }
 
 button,
