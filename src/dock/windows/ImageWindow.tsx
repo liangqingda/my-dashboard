@@ -3,7 +3,7 @@
  * 恢复后仍可翻篇、看计数、切全屏。
  *
  * 页面还挂着时优先用页面登记的 `PreviewDockActions`，保留页面对待拖拽区的真实状态；
- * 页面不在时由窗口自己的后备能力接管裁剪、删除、墙纸与待拖拽，header 不会因为换页少按钮。
+ * 页面不在时由窗口自己的后备能力接管裁剪、删除、墙纸 / 网站背景与待拖拽，header 不会因为换页少按钮。
  * 当前张与切换序号是本窗口自己的状态，切图不会改快照。
  */
 
@@ -13,6 +13,7 @@ import ImagePreviewModal from '@/components/modals/ImagePreviewModal';
 import { usePreviewDockActions } from '@/components/modals/PreviewDockActions/hooks/usePreviewDockActions';
 
 import DeleteEntryConfirm from '@/pages/Files/DeleteEntryConfirm';
+import SiteBackgroundConfirm from '@/pages/Files/SiteBackgroundConfirm';
 import WallpaperConfirm from '@/pages/Files/WallpaperConfirm';
 
 import type { DockEntry, DockWindowProps } from '../types';
@@ -56,6 +57,7 @@ const ImageWindowBody = ({
   const blocked =
     dockActions?.blocked === true ||
     fallback.deleteConfirmOpen ||
+    fallback.siteBackgroundConfirmOpen ||
     fallback.wallpaperConfirmOpen;
 
   return (
@@ -70,6 +72,9 @@ const ImageWindowBody = ({
         onClose={onRequestClose}
         onCrop={pageActions?.onCrop ?? fallback.onCrop}
         onRequestDelete={pageActions?.onRequestDelete ?? fallback.onRequestDelete}
+        onRequestSiteBackground={
+          pageActions?.onRequestSiteBackground ?? fallback.onRequestSiteBackground
+        }
         onRequestWallpaper={
           pageActions?.onRequestWallpaper ?? fallback.onRequestWallpaper
         }
@@ -87,6 +92,11 @@ const ImageWindowBody = ({
         loading={fallback.deleteLoading}
         onCancel={fallback.cancelDelete}
         onConfirm={() => void fallback.confirmDelete()}
+      />
+      <SiteBackgroundConfirm
+        onCancel={fallback.cancelSiteBackground}
+        onConfirm={fallback.confirmSiteBackground}
+        request={fallback.siteBackgroundRequest}
       />
       <WallpaperConfirm
         loading={fallback.wallpaperLoading}

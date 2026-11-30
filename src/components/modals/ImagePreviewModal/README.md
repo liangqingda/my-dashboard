@@ -7,7 +7,8 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
 
 ## 它锁了什么
 
-- 结构：header（标题 + 张数 / 翻篇 + 图片列表 + 设为桌面墙纸 + 加入 / 移出待拖拽区 + 裁剪 + 设置 + 全屏 + 删除）浮在整图之上，
+- 结构：header（标题 + 张数 / 翻篇 + 图片列表 + 设为桌面墙纸 / 设为网站背景（两面背景按钮相邻成一组）
+  + 加入 / 移出待拖拽区 + 裁剪 + 设置 + 全屏 + 删除）浮在整图之上，
   正文只有一张黑底舞台；已收录到程序坞时点遮罩改成收进程序坞（窗口刚拿回焦点的 400ms 内除外），关闭按钮与 `Esc` 也按收录口径走；
 - `defaultFullscreen` 为真时打开就尝试进整屏（文件页设置里的「图片预览打开即全屏」），
   浏览器不给手势就静默停在这个尺寸；
@@ -38,6 +39,8 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
   header 默认藏着，用户只需要知道「现在第几个」，不必把整条 header 带出来；刚打开时（还没换过）不出现；
 - 删除只开二次确认层（`onRequestDelete(id)` → 页面的 `DeleteEntryConfirm`），不在弹窗里直接删；
   设为桌面墙纸同理（`onRequestWallpaper(id, name)` → 页面的 `WallpaperConfirm`），弹窗不碰系统设置；
+  设为网站背景（`onRequestSiteBackground(id, name)` → 页面的 `SiteBackgroundConfirm`）只改本站背景，
+  与桌面墙纸紧挨着排、是同一组「换背景」动作，但确认层与提示各走各的；
   删除确认开着时 header 也恒可见（与列表弹层同一档：`suspended` 强制显示）；
 - 舞台：整图 `object-fit: contain` 居中装下，加载时压暗并转一个 loader；
   读不出来给「这张图片无法显示」，不留空白也不弹通知；
@@ -101,6 +104,7 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
 
 见 `types.ts`：`opened` / `items` / `activeId` / `blocked` / `storageScope` / `switchTick` / `onClose` /
 `onSelect` / `onRequestDelete(id)`（不传则没有删除按钮与删除键）/ `onRequestWallpaper(id, name)`（不传则 header 没有那颗按钮）/
+`onRequestSiteBackground(id, name)`（不传则没有网站背景那颗按钮）/
 `onToggleBatch(id)` + `batched`（不传则没有「加入 / 移出待拖拽区」那颗按钮）/ `onCrop`
 （不传则没有裁剪与设置按钮）。
 
@@ -127,9 +131,10 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
   规格写在那份 README 与 `hooks/use-image-zoom-pan/README.md`，弹窗这里只管什么时候开裁剪。
 - `ImageListMenu/`：header 的「图片列表」按钮 + 点击弹层，开合状态由弹窗持有（弹层开着时
   header 要恒可见），条目排布走公共的 [`PreviewItemList`](../PreviewItemList/README.md)。
-- `ImageHeaderActions/`：header 右侧那组图标（列表 / 墙纸 / 加入 / 移出待拖拽区 / 裁剪 / 设置），同时持有两层弹层的开合
+- `ImageHeaderActions/`：header 右侧那组图标（列表 / 墙纸 / 网站背景 / 加入 / 移出待拖拽区 / 裁剪 / 设置），同时持有两层弹层的开合
   与互斥、裁剪入口、裁剪态的「取消 / 保存」。抽出来是为了让弹窗本体只编排舞台与键位，不因按钮与
-  弹层开关撑破行数上限。墙纸排在裁剪左边，待拖拽区那颗紧挨墙纸右边，已在里面时亮成强调色、
+  弹层开关撑破行数上限。墙纸排在裁剪左边，网站背景紧挨墙纸右边（两面背景按钮同组），
+  待拖拽区那颗排在这一组之后，已在里面时亮成强调色、
   文案改成「从待拖拽区移出」；格式不支持的图，裁剪按钮禁用、tip 说明原因。
 - `FreeImageSelection`（公共件，`src/components/file-preview/FreeImageSelection/`）：裁剪选框
   （遮罩 + 选框 + 8 个手柄），由弹窗经 `FreeImage` 的 `overlay` 挂进舞台；比例一律按舞台给来的
@@ -146,5 +151,7 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
 ### 收起到程序坞
 
 描述符快照存整个目录的最小字段（`id / name / src`）与当前条目，恢复后照常翻篇、计数与全屏；
-裁剪、删除、墙纸、待拖拽都依赖页面回调，恢复窗口里不出现这些入口。裁剪或上层确认开着时不可收起；
+裁剪、删除、墙纸 / 网站背景、待拖拽与页面弹窗逐项对齐：页面还挂载时用登记的页面回调，
+页面不在时由窗口用同一份页面 hook 的后备实例完成（动作不复写，只换数据源）。
+裁剪或上层确认开着时不可收起；
 整屏全屏开着可以收起，收起前先退出，恢复窗默认普通尺寸。契约见 `docs/dock.md`。

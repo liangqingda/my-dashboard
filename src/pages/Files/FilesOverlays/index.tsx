@@ -28,6 +28,13 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
     },
     [requestWallpaper],
   );
+  const { requestSiteBackground } = siteBackground;
+  const handleRequestSiteBackground = useCallback(
+    (id: string, name: string) => {
+      requestSiteBackground({ name, path: id });
+    },
+    [requestSiteBackground],
+  );
 
   return (
     <div className={styles.layers}>
@@ -77,6 +84,7 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
         onOpenExternal={video.openExternal}
         onPickDir={video.pickMediaDir}
         onRequestDelete={previewRest.onRequestDelete}
+        onRequestSiteBackground={handleRequestSiteBackground}
         onRequestWallpaper={handleRequestWallpaper}
         onSelectImage={image.selectImage}
         onSelectVideo={video.selectVideo}

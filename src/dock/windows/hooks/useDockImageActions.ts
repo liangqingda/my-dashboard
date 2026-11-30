@@ -1,9 +1,9 @@
 /**
- * 图片坞窗的后备能力：页面卸载后仍按快照里的条目完成裁剪、删除、墙纸与待拖拽。
+ * 图片坞窗的后备能力：页面卸载后仍按快照里的条目完成裁剪、删除、墙纸 / 网站背景与待拖拽。
  *
  * 页面还挂载时窗口优先用 `PreviewDockActions` 的页面回调；这份 hook 只在页面不在时接管。
- * 删除 / 墙纸 / 裁剪落盘不在坞窗重写：直接用文件页同一套 `useEntryDelete`、`useWallpaper`、
- * `useImageCropSave`，这里只补一份「快照列表」与其本地刷新。
+ * 删除 / 墙纸 / 网站背景 / 裁剪落盘不在坞窗重写：直接用文件页同一套 `useEntryDelete`、
+ * `useWallpaper`、`useSiteBackground`、`useImageCropSave`，这里只补一份「快照列表」与其本地刷新。
  */
 
 import { useCallback, useState } from 'react';
@@ -14,6 +14,7 @@ import { isAtOrUnderPath } from '@/dock/utils/dock-deletion';
 
 import { useImageCropSave } from '@/pages/Files/hooks/useImageCropSave';
 import { useEntryDelete } from '@/pages/Files/hooks/useEntryDelete';
+import { useSiteBackground } from '@/pages/Files/hooks/useSiteBackground';
 import { useWallpaper } from '@/pages/Files/hooks/useWallpaper';
 
 /** 后备能力入参 */
@@ -106,6 +107,16 @@ export const useDockImageActions = ({
     },
     [requestWallpaper],
   );
+  /** 网站背景只写本站设置，与页面那份 `useSiteBackground` 同一套确认流程 */
+  const siteBackground = useSiteBackground();
+  const { requestSiteBackground } = siteBackground;
+
+  const onRequestSiteBackground = useCallback(
+    (id: string, name: string) => {
+      requestSiteBackground({ name, path: id });
+    },
+    [requestSiteBackground],
+  );
 
   const onToggleBatch = useCallback((id: string) => {
     setBatchedIds((current) =>
@@ -127,8 +138,10 @@ export const useDockImageActions = ({
 
   return {
     cancelDelete: removal.cancelDelete,
+    cancelSiteBackground: siteBackground.cancel,
     cancelWallpaper: wallpaper.cancel,
     confirmDelete: removal.confirmDelete,
+    confirmSiteBackground: siteBackground.confirm,
     confirmWallpaper: wallpaper.confirm,
     deleteConfirmOpen: removal.deletingEntry !== null,
     deleteEntry: removal.deletingEntry,
@@ -137,8 +150,11 @@ export const useDockImageActions = ({
     isBatched,
     onCrop: cropImage,
     onRequestDelete: removal.requestDelete,
+    onRequestSiteBackground,
     onRequestWallpaper,
     onToggleBatch,
+    siteBackgroundConfirmOpen: siteBackground.request !== null,
+    siteBackgroundRequest: siteBackground.request,
     wallpaperConfirmOpen: wallpaper.request !== null,
     wallpaperLoading: wallpaper.loading,
     wallpaperRequest: wallpaper.request,

@@ -70,6 +70,8 @@ export type FilesPreviewLayersProps = {
   onRequestDelete: (path: string) => void;
   /** 请求把某张图片设为桌面墙纸（只打开二次确认层，真正设置归确认层） */
   onRequestWallpaper: (id: string, name: string) => void;
+  /** 请求把某张图片设为网站背景（同上，只写本站设置、不碰系统桌面） */
+  onRequestSiteBackground: (id: string, name: string) => void;
   /** 把某张图片加入 / 移出待拖拽区 */
   onToggleImage: (id: string) => void;
   /** 把某条视频加入 / 移出待拖拽区 */
@@ -100,6 +102,7 @@ const FilesPreviewLayers = ({
   onOpenExternal,
   onPickDir,
   onRequestDelete,
+  onRequestSiteBackground,
   onRequestWallpaper,
   onSelectImage,
   onSelectVideo,
@@ -118,6 +121,7 @@ const FilesPreviewLayers = ({
         isBatched: (id) => pendingPaths.includes(id),
         onCrop: onCropImage,
         onRequestDelete,
+        onRequestSiteBackground,
         onRequestWallpaper,
         onToggleBatch: onToggleImage,
       },
@@ -139,6 +143,7 @@ const FilesPreviewLayers = ({
       onOpenExternal,
       onPickDir,
       onRequestDelete,
+      onRequestSiteBackground,
       onRequestWallpaper,
       onToggleImage,
       onToggleVideo,
@@ -197,6 +202,7 @@ const FilesPreviewLayers = ({
       onClose={onCloseImage}
       onCrop={onCropImage}
       onRequestDelete={onRequestDelete}
+      onRequestSiteBackground={onRequestSiteBackground}
       onRequestWallpaper={onRequestWallpaper}
       onSelect={onSelectImage}
       onToggleBatch={onToggleImage}

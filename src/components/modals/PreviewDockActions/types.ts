@@ -41,6 +41,8 @@ export type ImageDockActions = {
   onRequestDelete: (id: string) => void;
   /** 请求把某一张设为桌面墙纸 */
   onRequestWallpaper: (id: string, name: string) => void;
+  /** 请求把某一张设为网站背景 */
+  onRequestSiteBackground: (id: string, name: string) => void;
   /** 把某一张加入 / 移出待拖拽区 */
   onToggleBatch: (id: string) => void;
   /** 某一张是否已在待拖拽区 */

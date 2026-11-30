@@ -21,7 +21,7 @@
  * - 裁剪设置：header 的设置图标开一层，只有一档选择「保存方式」，偏好按页面存进 localStorage；
  * - 键盘：`[` / `]` 与 `←` / `→` 都翻篇，`F` 全屏，`Esc` 退出 / 关窗，`Delete` 触发删除确认，
  *   空格关窗（与其它弹窗一致，只有视频弹窗把空格让给了播放）；删除确认开着时整组快捷键收掉；
- * - header 的「设为桌面墙纸」只打开二次确认层，真正改系统背景归页面的确认层；
+ * - header 的「设为桌面墙纸」「设为网站背景」只打开二次确认层，真正改系统桌面 / 站点背景归页面的确认层，
  * - 全屏走浏览器 Fullscreen API，与视频预览同一份 `useBrowserFullscreen`。
  */
 
@@ -67,6 +67,7 @@ const ImagePreviewModal = ({
   onClose,
   onCrop,
   onRequestDelete,
+  onRequestSiteBackground,
   onRequestWallpaper,
   onSelect,
   onToggleBatch,
@@ -211,6 +212,11 @@ const ImagePreviewModal = ({
           items={items}
           onCropModeChange={setCropMode}
           onOverlayChange={setActionsOpen}
+          onRequestSiteBackground={
+            onRequestSiteBackground
+              ? () => onRequestSiteBackground(activeItem.id, activeItem.name)
+              : undefined
+          }
           onRequestWallpaper={
             onRequestWallpaper
               ? () => onRequestWallpaper(activeItem.id, activeItem.name)

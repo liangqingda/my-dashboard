@@ -68,6 +68,8 @@ export type ImagePreviewModalProps = {
   onRequestDelete?: ((id: string) => void) | null;
   /** 请求把当前图片设为桌面墙纸：只应打开二次确认层；不传则 header 没有这颗按钮 */
   onRequestWallpaper?: ((id: string, name: string) => void) | null;
+  /** 请求把当前图片设为网站背景：紧挨桌面墙纸右边，只应打开二次确认层；不传则没有这颗按钮 */
+  onRequestSiteBackground?: ((id: string, name: string) => void) | null;
   /**
    * 请求把当前图片加入 / 移出调用方的待拖拽区（批量拖走用），进入哪个方向由 `batched` 说；
    * 不传则 header 没有这颗按钮。弹窗只报「动这一张」，攒起来的那批归调用方，翻篇与关闭都不动它。

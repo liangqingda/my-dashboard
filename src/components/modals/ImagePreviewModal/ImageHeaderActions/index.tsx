@@ -1,6 +1,6 @@
 /**
- * 图片预览 header 的操作组：图片列表、设为桌面墙纸、加入 / 移出待拖拽区、裁剪、裁剪设置；
- * 进入裁剪后只剩取消 / 保存。
+ * 图片预览 header 的操作组：图片列表、设为桌面墙纸 + 设为网站背景（两颗同为一组背景动作）、
+ * 加入 / 移出待拖拽区、裁剪、裁剪设置；进入裁剪后只剩取消 / 保存。
  *
  * 两层弹层的开合归这里持有（列表与设置互斥，开一层就收另一层），再向上报一个
  * 「有没有弹层开着」——弹窗据此让 header 恒可见、并决定遮罩点击的语义。
@@ -8,7 +8,14 @@
  */
 
 import { useState } from 'react';
-import { IconCheck, IconCrop, IconDragDrop, IconWallpaper, IconX } from '@tabler/icons-react';
+import {
+  IconBackground,
+  IconCheck,
+  IconCrop,
+  IconDragDrop,
+  IconWallpaper,
+  IconX,
+} from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 
@@ -44,7 +51,9 @@ export type ImageHeaderActionsProps = {
   onSaveCrop: () => void;
   /** 设为桌面墙纸：排在裁剪左边，不传则没有这颗按钮 */
   onRequestWallpaper?: () => void;
-  /** 加入 / 移出待拖拽区：紧挨墙纸右边，再点一次就是移出；不传则没有这颗按钮 */
+  /** 设为网站背景：紧挨桌面墙纸右边，两面背景按钮自成一组；不传则没有这颗按钮 */
+  onRequestSiteBackground?: () => void;
+  /** 加入 / 移出待拖拽区：紧挨这组背景按钮右边，再点一次就是移出；不传则没有这颗按钮 */
   onToggleBatch?: () => void;
   /** 当前这张已经在待拖拽区：按钮亮成强调色，提示改成「从待拖拽区移出」 */
   batched?: boolean;
@@ -65,6 +74,7 @@ export const ImageHeaderActions = ({
   items,
   onCropModeChange,
   onOverlayChange,
+  onRequestSiteBackground,
   onRequestWallpaper,
   onSaveCrop,
   onSelect,
@@ -146,6 +156,15 @@ export const ImageHeaderActions = ({
           tipDark={tipDark}
         >
           <IconWallpaper size={ICON_SIZE} stroke={ICON_STROKE} />
+        </FreeIconAction>
+      ) : null}
+      {onRequestSiteBackground ? (
+        <FreeIconAction
+          label="设为网站背景"
+          onClick={onRequestSiteBackground}
+          tipDark={tipDark}
+        >
+          <IconBackground size={ICON_SIZE} stroke={ICON_STROKE} />
         </FreeIconAction>
       ) : null}
       {onToggleBatch ? (
