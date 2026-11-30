@@ -20,6 +20,8 @@ type AlbumSnapshot = {
   error: string | null;
   /** 失败原因是没拿到完全磁盘访问权限 */
   permission: boolean;
+  /** 授权列表里要勾选的应用名 */
+  permissionApp: string | null;
   /** 请求是否已收口（成功或失败都算） */
   settled: boolean;
 };
@@ -29,16 +31,21 @@ const IDLE_SNAPSHOT: AlbumSnapshot = {
   error: null,
   listing: null,
   permission: false,
+  permissionApp: null,
   settled: false,
 };
 
 /** 把一次失败拆成「可展示原因 + 是否权限问题」 */
 const describeFailure = (
   error: unknown,
-): { message: string; permission: boolean } =>
+): { message: string; permission: boolean; permissionApp: string | null } =>
   error instanceof PhotosPermissionError
-    ? { message: error.message, permission: true }
-    : { message: getErrorMessage(error, '读取照片图库失败'), permission: false };
+    ? { message: error.message, permission: true, permissionApp: error.app }
+    : {
+        message: getErrorMessage(error, '读取照片图库失败'),
+        permission: false,
+        permissionApp: null,
+      };
 
 /** 读取「照片」图库里的图片与视频清单 */
 export const useAlbumMedia = (): UseAlbumMediaResult => {
@@ -57,7 +64,13 @@ export const useAlbumMedia = (): UseAlbumMediaResult => {
             return;
           }
 
-          setSnapshot({ error: null, listing, permission: false, settled: true });
+          setSnapshot({
+            error: null,
+            listing,
+            permission: false,
+            permissionApp: null,
+            settled: true,
+          });
         },
         (loadError: unknown) => {
           if (requestId.current !== currentId) {
@@ -70,6 +83,7 @@ export const useAlbumMedia = (): UseAlbumMediaResult => {
             error: failure.message,
             listing: null,
             permission: failure.permission,
+            permissionApp: failure.permissionApp,
             settled: true,
           });
         },
@@ -90,7 +104,13 @@ export const useAlbumMedia = (): UseAlbumMediaResult => {
             return;
           }
 
-          setSnapshot({ error: null, listing, permission: false, settled: true });
+          setSnapshot({
+            error: null,
+            listing,
+            permission: false,
+            permissionApp: null,
+            settled: true,
+          });
         },
         (loadError: unknown) => {
           if (requestId.current !== currentId) {
@@ -103,6 +123,7 @@ export const useAlbumMedia = (): UseAlbumMediaResult => {
             error: failure.message,
             listing: null,
             permission: failure.permission,
+            permissionApp: failure.permissionApp,
             settled: true,
           });
         },
@@ -123,6 +144,7 @@ export const useAlbumMedia = (): UseAlbumMediaResult => {
       ...current,
       error: null,
       permission: false,
+      permissionApp: null,
       settled: false,
     }));
     void load();
@@ -138,6 +160,7 @@ export const useAlbumMedia = (): UseAlbumMediaResult => {
     listing: snapshot.listing,
     loading,
     permission: snapshot.permission,
+    permissionApp: snapshot.permissionApp,
     refresh,
     reload,
   };

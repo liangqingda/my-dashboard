@@ -8,8 +8,6 @@
  * 这里翻成 `PhotosPermissionError`，页面据此画授权指引而不是普通错误。
  */
 
-import { readHttpErrorMessage } from '@/utils/error';
-
 import type { AlbumItem, AlbumListing, AlbumMediaKind } from '../types';
 
 /** 图库清单接口 */
@@ -22,8 +20,12 @@ const REQUEST_INIT: RequestInit = import.meta.env.DEV
 
 /** 没拿到完全磁盘访问权限：调用方改成授权指引，不当成读取失败 */
 export class PhotosPermissionError extends Error {
-  constructor(message: string) {
+  /** 拉起 dev server 的应用名（如 `Doubao`）：授权列表里要勾的那个 */
+  readonly app: string | null;
+
+  constructor(message: string, app: string | null) {
     super(message);
+    this.app = app;
     this.name = 'PhotosPermissionError';
   }
 }
@@ -93,13 +95,26 @@ const normalizeListing = (payload: unknown): AlbumListing | null => {
 
 /** 失败响应：先看是不是权限问题，再回落通用错误文案 */
 const readFailure = async (response: Response): Promise<Error> => {
-  const message = await readHttpErrorMessage(
-    response,
-    `读取照片图库失败（HTTP ${response.status}）`,
-  );
+  const fallback = `读取照片图库失败（HTTP ${response.status}）`;
+  let message = fallback;
+  let app: string | null = null;
+
+  /** 权限响应比通用 `{ message }` 多一个 `app`，要读完整份 body，不能再走只取文案的工具 */
+  try {
+    const payload: unknown = await response.json();
+
+    if (typeof payload === 'object' && payload !== null) {
+      const record = payload as Record<string, unknown>;
+
+      message = asString(record.message) || fallback;
+      app = asString(record.app) || null;
+    }
+  } catch {
+    // 响应不是 JSON 时保留默认文案
+  }
 
   return response.status === 403
-    ? new PhotosPermissionError(message)
+    ? new PhotosPermissionError(message, app)
     : new Error(message);
 };
 

@@ -80,6 +80,8 @@ export type UseAlbumMediaResult = {
   error: string | null;
   /** 失败原因是「没拿到完全磁盘访问权限」：页面切到授权指引，不当成普通错误 */
   permission: boolean;
+  /** 授权时要在列表里勾选的应用名（如 `Doubao`）；认不出为 null */
+  permissionApp: string | null;
   /** 显示 loading 的刷新，供错误重试与页面刷新手势 */
   refresh: () => void;
   /** 不显示 loading 的静默同步 */

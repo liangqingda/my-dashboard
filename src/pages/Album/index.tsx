@@ -31,7 +31,7 @@ const NO_ITEMS: AlbumItem[] = [];
 
 const Album = () => {
   const settings = useAlbumSettings();
-  const { error, listing, loading, permission, refresh, reload } =
+  const { error, listing, loading, permission, permissionApp, refresh, reload } =
     useAlbumMedia();
   const items = listing?.items ?? NO_ITEMS;
 
@@ -82,6 +82,7 @@ const Album = () => {
           loading={loading}
           onRetry={refresh}
           permission={permission}
+          permissionApp={permissionApp}
           tileWidth={settings.tileWidth}
         />
 

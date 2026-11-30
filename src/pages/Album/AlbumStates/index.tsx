@@ -15,6 +15,12 @@ import type { AlbumStatesProps } from './types';
 
 import styles from './index.scss';
 
+/** 第二条：认出拉起 dev server 的应用就点名，认不出才给通用说法 */
+const permissionAppHint = (app: string | null): string =>
+  app === null
+    ? '勾选运行开发服务器的应用（豆包 / 终端）'
+    : `勾选「${app}.app」（dev server 由它启动）`;
+
 /** 稳定的骨架下标：避免每次渲染重新造数组 */
 const SKELETON_KEYS = Array.from(
   { length: SKELETON_TILE_COUNT },
@@ -27,6 +33,7 @@ const AlbumStates = ({
   loading,
   onRetry,
   permission,
+  permissionApp,
   tileWidth,
 }: AlbumStatesProps) => {
   if (permission) {
@@ -40,10 +47,8 @@ const AlbumStates = ({
         </Text>
         <ol className={styles.steps}>
           <li>打开「系统设置」→「隐私与安全性」→「完全磁盘访问权限」</li>
-          <li>
-            勾选运行开发服务器的应用（豆包；如果用终端跑 pnpm dev，勾选那个终端）
-          </li>
-          <li>完全退出并重新打开那个应用，再点下面的「重试」</li>
+          <li>{permissionAppHint(permissionApp)}</li>
+          <li>完全退出并重新打开它，再点下面的「重试」</li>
         </ol>
         <Button onClick={onRetry} size="compact-sm" variant="default">
           重试

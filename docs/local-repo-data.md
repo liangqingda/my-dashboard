@@ -383,5 +383,6 @@ cwd 是记录仓库根目录；`mode=markdown` 加 `--keep-record`、`mode=recor
   媒体字节仍走上面的 `thumb` / `image` / `content`。隐藏项与符号链接跳过；条目数 4000、深度 8 层封顶。
   拍摄时间取创建时间、读不到回落修改时间，不解析 EXIF。
   图库包受 TCC 保护：进程没拿到「完全磁盘访问权限」时读盘报 `Operation not permitted`，
-  接口回 403 + `code: photos-permission`，页面改画授权指引而不是空相册。相册页的形态与设置见
+  接口回 403 + `code: photos-permission`，并带上拉起 dev server 的应用名（`server-app.ts`：先认
+  宿主注入的环境标识，再沿进程链找 `.app`），页面据此点名授权对象而不是空相册。相册页的形态与设置见
   `src/pages/Album/README.md`。

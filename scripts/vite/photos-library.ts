@@ -61,8 +61,8 @@ export class PhotosLibraryDeniedError extends Error {
   constructor(target: string) {
     super(
       `「照片」图库受系统隐私保护，当前进程读不到 ${target}；` +
-        '请在「系统设置 → 隐私与安全性 → 完全磁盘访问权限」里勾选运行开发服务器的应用，' +
-        '重启它之后再刷新。',
+        '需要在「系统设置 → 隐私与安全性 → 完全磁盘访问权限」里授权运行开发服务器的应用，' +
+        '完全退出并重开它之后再刷新。',
     );
     this.name = 'PhotosLibraryDeniedError';
   }

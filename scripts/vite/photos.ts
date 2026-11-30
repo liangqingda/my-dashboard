@@ -3,7 +3,8 @@
  *
  * - `GET /api/photos`：扫一次图库（`~/Pictures/*.photoslibrary` 的 `originals`），
  *   返回 `{ library, items, truncated }`；条目只给摘要（路径 / 类型 / 体积 / 时间）。
- * - 权限不足回 403 + `code: "photos-permission"`，页面据此给完全磁盘访问权限的授权指引。
+ * - 权限不足回 403 + `code: "photos-permission"`，并带上拉起 dev server 的应用名（`app`），
+ *   页面据此给完全磁盘访问权限的授权指引（要勾谁由进程链决定，不写死）。
  *
  * 只读、只在开发服务器中间件里存在；媒体字节仍走文件页已有的
  * `/api/files/thumb`、`/api/files/image`、`/api/files/content`，本插件不重复实现取流。
@@ -13,6 +14,7 @@ import type { ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 
 import { statusForReadError } from './files-store.js';
+import { serverAppName } from './server-app.js';
 import {
   listPhotosLibrary,
   PhotosLibraryDeniedError,
@@ -55,6 +57,7 @@ export const photos = (): Plugin => ({
       } catch (error) {
         if (error instanceof PhotosLibraryDeniedError) {
           sendJson(res, 403, {
+            app: await serverAppName(),
             code: PERMISSION_CODE,
             message: error.message,
           });
