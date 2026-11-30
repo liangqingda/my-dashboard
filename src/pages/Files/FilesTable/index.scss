@@ -114,7 +114,7 @@
   box-shadow: inset 2px 0 0 var(--app-accent);
 }
 
-/* 分组标题行：整行可点折叠，hover 给浅底；标题外观走 EntryGroupHeader */
+/* 分组标题行：整行可点折叠，hover 给浅底；标题外观走 `@/components/panels/GroupHeader` */
 .groupRow {
   cursor: pointer;
 }

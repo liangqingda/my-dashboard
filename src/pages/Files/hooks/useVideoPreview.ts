@@ -12,11 +12,10 @@ import type {
 } from '@/components/modals/VideoPreviewModal/types';
 import { useDock } from '@/dock/hooks/useDock';
 import { videoDockDraft } from '@/dock/utils/dock-content';
+import { fileThumbUrl, videoContentUrl } from '@/utils/media-urls';
 
 import { FILES_STORAGE_SCOPE } from '../constants';
 import type { DirListing, FileEntry, VideoOpenMode } from '../types';
-import { videoContentUrl } from '../utils/files-api';
-import { fileThumbUrl } from '../utils/media-thumbs';
 
 import { useOpenExternal } from './useOpenExternal';
 import { usePreviewList } from './usePreviewList';

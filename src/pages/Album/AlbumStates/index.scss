@@ -1,0 +1,39 @@
+/* 状态占位：居中一列说明文字，错误态多一颗重试 */
+.state {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 16px;
+  text-align: center;
+}
+
+.title {
+  color: var(--app-ink);
+  font-weight: 600;
+}
+
+.detail {
+  max-width: 420px;
+  color: var(--app-ink-soft);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+/* 骨架网格：与真实网格同一套列宽基准，加载完成时不跳 */
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--album-tile-width, 180px), 100%), 1fr)
+  );
+  gap: 12px;
+  align-items: start;
+}
+
+.skeleton {
+  height: 0;
+  padding-bottom: 100%;
+}

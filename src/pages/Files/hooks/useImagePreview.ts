@@ -13,10 +13,10 @@ import type {
 } from '@/components/modals/ImagePreviewModal/types';
 import { useDock } from '@/dock/hooks/useDock';
 import { imageDockDraft } from '@/dock/utils/dock-content';
+import { imageContentUrl } from '@/utils/media-urls';
 
 import { FILES_STORAGE_SCOPE } from '../constants';
 import type { DirListing, FileEntry } from '../types';
-import { imageContentUrl } from '../utils/files-api';
 
 import { useImageCropSave } from './useImageCropSave';
 import { usePreviewList } from './usePreviewList';

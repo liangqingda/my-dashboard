@@ -13,17 +13,20 @@ import {
   FLAG_CODEC,
   STRING_CODEC,
 } from '@/utils/local-storage';
-
 import {
   DEFAULT_TILE_WIDTH,
+  snapTileWidth,
+  TILE_WIDTH_MAX,
+  TILE_WIDTH_MIN,
+} from '@/utils/tile-width';
+
+import {
   DEFAULT_VIDEO_APP,
   GROUPED_DISPLAY_STORAGE_KEY,
   IMAGE_PREVIEW_FULLSCREEN_STORAGE_KEY,
   LOCK_ENABLED_STORAGE_KEY,
   LOCK_PASSWORD_STORAGE_KEY,
   MOVE_MODE_STORAGE_KEY,
-  TILE_WIDTH_MAX,
-  TILE_WIDTH_MIN,
   TILE_WIDTH_STORAGE_KEY,
   TYPE_FILTER_MODE_STORAGE_KEY,
   VIDEO_APP_STORAGE_KEY,
@@ -32,7 +35,6 @@ import {
   VEIL_OPACITY_STORAGE_KEY,
   VIDEO_THUMB_STYLE_STORAGE_KEY,
 } from '../constants';
-import { snapTileWidth } from '../utils/tile-width';
 import type {
   MoveMode,
   TypeFilterMode,

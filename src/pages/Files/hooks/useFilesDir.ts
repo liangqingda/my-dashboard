@@ -3,10 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStoredState } from '@/hooks/useStoredState';
 import { getErrorMessage } from '@/utils/error';
 import { STRING_CODEC } from '@/utils/local-storage';
+import { pickPickedDir } from '@/utils/pick-directory';
 
 import { CURRENT_DIR_STORAGE_KEY } from '../constants';
 import type { DirListing, UseFilesDirResult } from '../types';
-import { fetchFileDir, pickPickedDir } from '../utils/files-api';
+import { fetchFileDir } from '../utils/files-api';
 
 /**
  * 读取本机目录的子文件夹与文件列表。

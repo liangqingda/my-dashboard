@@ -8,9 +8,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { notify } from '@/utils/notify';
+import { pickDirectory } from '@/utils/pick-directory';
 
 import type { DirListing } from '@/pages/Files/types';
-import { fetchFileDir, pickDirectory } from '@/pages/Files/utils/files-api';
+import { fetchFileDir } from '@/pages/Files/utils/files-api';
 
 type UsePickerDirResult = {
   /** 当前层扫描结果；切层途中为 null */

@@ -1,6 +1,7 @@
 /**
- * 列表分组标题：网格分组段与表格分组行共用同一套标题外观（对齐 macOS 访达的分组段）。
+ * 分组标题：网格分组段与表格分组行共用同一套标题外观（对齐 macOS 访达的分组段）。
  * 整行可点切换展开 / 收起，箭头随状态旋转；段 / 行的容器与底色由调用方各自给。
+ * 文件页与相册页都从这里取，不各自再写一份标题。
  */
 
 import type { MouseEvent } from 'react';
@@ -9,15 +10,15 @@ import { IconChevronRight } from '@tabler/icons-react';
 
 import { cx } from '@/utils/cx';
 
-import type { EntryGroupHeaderProps } from './types';
+import type { GroupHeaderProps } from './types';
 
 import styles from './index.scss';
 
-const EntryGroupHeader = ({
+const GroupHeader = ({
   collapsed,
   label,
   onToggle,
-}: EntryGroupHeaderProps) => {
+}: GroupHeaderProps) => {
   /** 停掉冒泡：外层分组行也绑了同一个切换，避免点标题触发两次 */
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -36,4 +37,4 @@ const EntryGroupHeader = ({
   );
 };
 
-export default EntryGroupHeader;
+export default GroupHeader;

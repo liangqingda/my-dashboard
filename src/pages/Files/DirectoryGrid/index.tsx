@@ -2,12 +2,12 @@ import type { CSSProperties, ReactNode, TransitionEvent } from 'react';
 import { useMemo } from 'react';
 
 import { cx } from '@/utils/cx';
+import GroupHeader from '@/components/panels/GroupHeader';
 
 import { useBlankDrop } from '../hooks/useBlankDrop';
 import { useGridEntryClick } from '../hooks/useGridEntryClick';
 import { useGroupBodyAnimation } from '../hooks/useGroupBodyAnimation';
 import AppTile from '../AppTile';
-import EntryGroupHeader from '../EntryGroupHeader';
 import { ENTRY_GROUP_LABELS, TILE_GRID_GAP } from '../constants';
 import type { EntryGroupKey, FileEntry, FolderEntry } from '../types';
 import FileTile from '../FileTile';
@@ -260,7 +260,7 @@ const DirectoryGrid = ({
         className={cx(styles.group, collapsed && styles.groupCollapsed)}
         key={key}
       >
-        <EntryGroupHeader
+        <GroupHeader
           collapsed={collapsed}
           label={ENTRY_GROUP_LABELS[key]}
           onToggle={() => groupBodyAnimation.onToggleGroup(key)}

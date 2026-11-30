@@ -3,7 +3,7 @@
  */
 
 /** 列表分组标题的入参 */
-export type EntryGroupHeaderProps = {
+export type GroupHeaderProps = {
   /** 分组名（文件夹 / 应用 / 视频 / 图片 …） */
   label: string;
   /** 这一组是否已收起 */

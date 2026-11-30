@@ -4,7 +4,7 @@
  *
  * 「瓦片宽度」只在网格形态下露出：表格视图没有瓦片，改了当场看不到效果。
  * 它是固定档位，所以用与「视图形态」同一种分段按钮逐档点：档距按「一列的量化步长」
- * 随档位放宽（见 `constants.ts` 的 `TILE_WIDTHS`），点一下就看得到瓦片变大 / 变小；
+ * 随档位放宽（见 `@/utils/tile-width` 的 `TILE_WIDTHS`），点一下就看得到瓦片变大 / 变小；
  * 连续滑块与等距细档都会有一段「拖了 / 点了没变化」的区间。
  * 档位值只写在按钮上、靠选中态表示当前档，标题行不再重复一遍当前值。
  * 悬浮玻璃透明度仍是连续值，继续用滑块，数值只放在字段标题行（`label={null}`），气泡不挡手。
@@ -14,8 +14,8 @@ import { SegmentedControl, Slider } from '@mantine/core';
 
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
+import { TILE_WIDTHS } from '@/utils/tile-width';
 
-import { TILE_WIDTHS } from '../../../constants';
 import type { FilesViewMode } from '../../../types';
 
 import type { AppearanceGroupProps } from './types';

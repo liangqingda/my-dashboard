@@ -4,9 +4,9 @@ import { IconFolderFilled } from '@tabler/icons-react';
 
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { cx } from '@/utils/cx';
+import TileVeil from '@/components/feedback/TileVeil';
 
 import EntryTileActions from '../EntryTileActions';
-import TileVeil from '../TileVeil';
 import { DEFAULT_TILE_MEDIA_SIZE } from '../constants';
 import { writeDragPayload } from '../utils/drag-image';
 

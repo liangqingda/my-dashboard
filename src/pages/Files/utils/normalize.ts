@@ -18,9 +18,6 @@ import type {
 import { asNumber, asString, isObject } from './normalize-primitives';
 import { normalizeMemory, normalizeSpace } from './normalize-system';
 
-/** 系统目录选择器返回值：选中给绝对路径，取消给 cancelled */
-export type PickedDir = { path: string } | { cancelled: true };
-
 /** 分类键的合法取值，用于归一化服务端回来的分类字段 */
 const CATEGORY_VALUES = FILE_CATEGORY_OPTIONS.map((option) => option.value) as string[];
 
@@ -177,25 +174,6 @@ export const normalizeRenamedEntry = (
     ? { name: entry.name, path: entry.path }
     : null;
 };
-
-/** 归一化选择器返回值；格式不对返回 null，调用方按错误态处理 */
-const normalizePicked = (raw: unknown): PickedDir | null => {
-  if (!isObject(raw)) {
-    return null;
-  }
-
-  if ('cancelled' in raw) {
-    return { cancelled: true };
-  }
-
-  const path = asString(raw.path);
-
-  return path ? { path } : null;
-};
-
-/** 归一化 `{ picked }` 响应体；取不到选择结果返回 null */
-export const normalizePickedResponse = (payload: unknown): PickedDir | null =>
-  isObject(payload) ? normalizePicked(payload.picked) : null;
 
 /** 归一化 `{ capture }` 截图回执：文件名必填；落盘路径缺失时调用方不收进程序坞 */
 export const normalizeCaptureResponse = (

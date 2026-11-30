@@ -8,8 +8,7 @@ import Sidebar from '@/layouts/Sidebar';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 import { isTypingTarget } from '@/utils/typing-target';
-
-import { imageContentUrl } from '@/pages/Files/utils/files-api';
+import { imageContentUrl } from '@/utils/media-urls';
 
 import type { BasicLayoutProps } from './types';
 import {

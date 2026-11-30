@@ -6,17 +6,17 @@ import { IconCloudDownload } from '@tabler/icons-react';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { useHoverIntent } from '@/hooks/useHoverIntent';
 import { cx } from '@/utils/cx';
+import TileVeil from '@/components/feedback/TileVeil';
+import { useThumbImage } from '@/hooks/useThumbImage';
+import { fileThumbUrl, videoAppIconUrl } from '@/utils/media-urls';
 
 import EntryTileActions from '../EntryTileActions';
-import TileVeil from '../TileVeil';
 import {
   CATEGORY_ICONS,
   FILE_CATEGORY_LABELS,
 } from '../constants';
-import { useThumbImage } from '../hooks/useThumbImage';
 import { formatFileSize } from '../utils/files';
 import { writeDragPayload } from '../utils/drag-image';
-import { fileThumbUrl, videoAppIconUrl } from '../utils/media-thumbs';
 import { tileIconSize } from '../utils/tile-metrics';
 import { prefetchVideoHead } from '../utils/video-prefetch';
 
@@ -41,7 +41,7 @@ import styles from './index.scss';
  * 名称最多两行，超出做尾部省略：瓦片宽度会在静止状态下变（设置面板调），尾部省略按当下宽度现量，
  * 宽度调小后不会涨成三、四行；hover 时给全量。
  * 指针停到视频瓦片上时先悄悄预取文件头，点开时首帧不必再等一次往返。
- * 缩略图请求按 `hooks/useThumbImage` 的限流排队（同时最多 2 条在途，且只排进了视口的瓦片），
+ * 缩略图请求按 `@/hooks/useThumbImage` 的限流排队（同时最多 2 条在途，且只排进了视口的瓦片），
  * 把其余连接留给视频这类大文件请求，别让一屏瓦片把本机接口的队列占满。
  */
 const FileTile = memo(

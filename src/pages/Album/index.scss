@@ -1,0 +1,20 @@
+/* 页面正文：整块内部滚动，滚动条留一点右侧呼吸位（与文件页同一口径） */
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--app-space-md);
+  min-height: 0;
+  padding-right: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 扫描截断提示：贴在列表底部，弱色小字 */
+.truncated {
+  flex: 0 0 auto;
+  padding: 4px 2px 10px;
+  color: var(--app-ink-faint);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}

@@ -125,9 +125,9 @@
 | `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton` |
 | `tables` | 表格基线 | `FreeTable` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput` |
-| `panels` | 面板级排布件（底栏、分组、字段、边缘拖动条） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`PanelResizeHandle` |
+| `panels` | 面板级排布件（底栏、分组、字段、边缘拖动条、分组标题） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`PanelResizeHandle`、`GroupHeader` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
-| `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter` |
+| `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter`、`TileVeil` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |
 
 - **分类目录一律小写**（`@liangqingda/eslint-config` 1.8.0 起放行 `components` 下一层的分类名单，
@@ -193,6 +193,8 @@
 | `FreePanelGroup` | `Free` | `src/components/panels/FreePanelGroup/README.md` |
 | `FreePanelField` | `Free` | `src/components/panels/FreePanelField/README.md` |
 | `PanelResizeHandle` | 能力件 | `src/components/panels/PanelResizeHandle/README.md` |
+| `GroupHeader` | 能力件 | `src/components/panels/GroupHeader/README.md` |
+| `TileVeil` | 能力件 | `src/components/feedback/TileVeil/README.md` |
 | `FreeModal` | `Free` | `src/components/modals/FreeModal/README.md` |
 | `FreeTruncatedText` | `Free` | `src/components/texts/FreeTruncatedText/README.md` |
 | `FreeIconAction` | `Free` | `src/components/buttons/FreeIconAction/README.md` |

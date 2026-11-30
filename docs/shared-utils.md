@@ -21,13 +21,17 @@
 | 场景 | 用哪个 |
 | --- | --- |
 | 错误对象转提示文案 | `@/utils/error` 的 `getErrorMessage(error, fallback)` |
-| 时间格式化 | `@/utils/format` 的 `formatClock` / `formatTime` / `formatDateTime`（不要在调用方就地 `new Intl.DateTimeFormat`） |
+| 时间格式化 | `@/utils/format` 的 `formatClock` / `formatTime` / `formatDateTime` / `formatDate`（不要在调用方就地 `new Intl.DateTimeFormat`） |
 | 多 class 拼接 | `@/utils/cx` 的 `cx(...)`（不要手写模板串拼 class） |
 | 键盘事件落点是不是输入框 / 可编辑区 | `@/utils/typing-target` 的 `isTypingTarget(target)`（全局快捷键先问它） |
 | 剪贴板复制 | `@/utils/clipboard` 的 `copyText(text)` 与 `COPY_FEEDBACK_DURATION` |
 | 一次性提示（toast） | `@/utils/notify` 的 `notify(data)`（包住 Mantine 的 `notifications.show`：会自动收起的提示点整条即关，`autoClose: false` 的常驻提示只走关闭按钮） |
 | 复制图标按钮 | `@/components/buttons/CopyIconButton` |
 | 页面级刷新 | `@/utils/page-refresh` 的 `requestPageRefresh()` / `onPageRefresh(handler)` |
+| 本机媒体的取用地址（缩略图 / 图片 / 视频 / 播放器图标） | `@/utils/media-urls` 的 `fileThumbUrl` / `imageContentUrl` / `videoContentUrl` / `videoAppIconUrl`（路径整段编码，别在页面里手拼查询串） |
+| 调起系统目录选择框 | `@/utils/pick-directory` 的 `pickDirectory`（只要路径，取消给 null）/ `pickPickedDir`（要区分「取消」时用） |
+| 网格瓦片宽度的档位与吸附 | `@/utils/tile-width` 的 `TILE_WIDTHS` / `DEFAULT_TILE_WIDTH` / `snapTileWidth`（文件页与相册页共用同一份名单） |
+| 缩略图请求限流（进视口才申请槽位） | `@/hooks/useThumbImage`（配 `@/utils/thumb-slots`，同时最多 2 条在途） |
 | Markdown 标题目录 | `@/utils/markdown-outline` 的 `extractMarkdownOutline` |
 | 把本机文件交给外部应用打开 | `@/utils/open-file` 的 `openFileExternally(path, appName?)`（页面与程序坞窗口共用） |
 | 开合动画的几何算式（`from` / `to` 两个矩形 → 平移 + 等比缩放）、是否要减少动效 | `@/utils/motion-geometry` 的 `shiftBetweenRects(from, to)` / `prefersReducedMotion()`（程序坞与弹窗共用） |
@@ -36,6 +40,8 @@
 | 左右换位滑动的时长、起步遮挡、方向几何与动画（程序坞换窗与预览换块同一份） | `@/utils/motion-slide` 的 `playSlideIn` / `playSlideOut` / `settleSlide` / `slideEnterOffset` / `slideExitOffset` / `clearSlideStyles`，常量 `SLIDE_IN_DURATION` · `SLIDE_OUT_DURATION` · `SLIDE_EDGE` · `SLIDE_EXIT_PAD` · `SLIDE_IN_EASING`（起步遮挡可按调用方给，程序坞压得更宽） |
 | 「用户从哪一点打开的」记录（`pointerdown` / 键盘回退、过期判定） | `@/utils/pointer-origin` 的 `readPointerOrigin()` / `resolveOriginRect(origin)` |
 | 单行 / 两行省略文本（默认中间省略，尾部省略传 `ellipsis="end"`）、截断才提示 | `@/components/texts/FreeTruncatedText` |
+| 可折叠的分组标题（网格段 / 表格分组行） | `@/components/panels/GroupHeader`（文件页与相册页共用，段容器与底色归调用方） |
+| 瓦片 hover 的玻璃遮罩 | `@/components/feedback/TileVeil`（透明度由调用方透传，显隐挂调用方的 `:hover`） |
 | 悬停 / 聚焦意图 | `@/hooks/useHoverIntent` |
 | 组件是否仍挂载（异步回调写状态前挡卸载后的迟到响应） | `@/hooks/useMounted` |
 | 单击 / 双击的区分（单击延后一个双击窗口，第二下到来就作废） | `@/hooks/useSingleOrDoubleClick` |

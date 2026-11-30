@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, normalizePath } from 'vite';
 import type { Plugin } from 'vite';
 
+import { album } from './scripts/vite/album.js';
 import { englishNotes } from './scripts/vite/english-notes.js';
 import { englishRecords } from './scripts/vite/english-records.js';
 import { localAgent } from './scripts/vite/local-agent.js';
@@ -104,6 +105,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    album(),
     englishNotes(rootDir),
     englishRecords(rootDir),
     localAgent(rootDir),

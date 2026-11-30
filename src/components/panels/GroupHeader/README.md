@@ -1,4 +1,4 @@
-# EntryGroupHeader
+# GroupHeader
 
 列表分组标题：网格分组段与表格分组行共用同一套标题外观（对齐 macOS 访达的分组段）。
 

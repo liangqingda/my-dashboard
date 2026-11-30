@@ -13,6 +13,7 @@ const EnglishNotes = lazy(() => import('@/pages/EnglishNotes'));
 const EnglishKnowledgeBase = lazy(() => import('@/pages/EnglishKnowledgeBase'));
 const Services = lazy(() => import('@/pages/Services'));
 const Files = lazy(() => import('@/pages/Files'));
+const Album = lazy(() => import('@/pages/Album'));
 
 const App = () => (
   <BrowserRouter>
@@ -25,6 +26,7 @@ const App = () => (
                 <Route element={<Navigate replace to="/services" />} path="/" />
                 <Route element={<Services />} path="/services" />
                 <Route element={<Files />} path="/files" />
+                <Route element={<Album />} path="/album" />
                 <Route element={<EnglishNotes />} path="/english/notes" />
                 <Route element={<EnglishKnowledgeBase />} path="/english/knowledge-base" />
                 <Route element={<NotFound />} path="*" />

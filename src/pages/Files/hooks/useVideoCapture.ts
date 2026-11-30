@@ -7,8 +7,9 @@
 import { useCallback } from 'react';
 
 import type { VideoPreviewCaptureReceipt } from '@/components/modals/VideoPreviewModal/types';
+import { pickPickedDir } from '@/utils/pick-directory';
 
-import { captureVideoFrame, pickPickedDir } from '../utils/files-api';
+import { captureVideoFrame } from '../utils/files-api';
 
 /** 视频截图动作的入参 */
 export type UseVideoCaptureParams = {

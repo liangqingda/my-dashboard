@@ -42,6 +42,7 @@ import {
   videoDockId,
 } from '@/dock/utils/dock-content';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
+import { pickDirectory } from '@/utils/pick-directory';
 
 import { FILES_STORAGE_SCOPE } from './constants';
 import DirBreadcrumb from './DirBreadcrumb';
@@ -53,7 +54,6 @@ import FilesStates from './FilesStates';
 import FilesWorkspace from './FilesWorkspace';
 import { collectDockedMediaPaths } from './utils/dock';
 import { describeSpaceStats } from './utils/files';
-import { pickDirectory } from './utils/files-api';
 import { useFilesPageState } from './hooks/useFilesPageState';
 import type { FileEntry } from './types';
 

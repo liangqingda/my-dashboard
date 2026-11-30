@@ -238,7 +238,7 @@ export const isEditorOpenableName = (name: string): boolean => {
  * 解析并校验入参目录：展开 `~` 为用户主目录，其余必须是绝对路径。
  * 相对路径不收——拼到进程 cwd 上得到的目录不是用户意图里的那个位置。
  */
-const resolveDir = (input: string): string => {
+export const resolveDir = (input: string): string => {
   const trimmed = input.trim();
 
   if (!trimmed) {
@@ -301,7 +301,7 @@ export const statusForReadError = (error: unknown): number => {
 };
 
 /** 把读盘错误归成页面能直接读懂的原因；原始错误码随错误一起保留，供状态码归类 */
-const toReadError = (error: unknown, dir: string): Error => {
+export const toReadError = (error: unknown, dir: string): Error => {
   const code = errorCode(error);
   const message = (() => {
     switch (code) {

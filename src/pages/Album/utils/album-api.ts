@@ -1,0 +1,124 @@
+/**
+ * 相册接口的调用与归一化。
+ *
+ * 清单由 `GET /api/album?dir=` 给；媒体字节仍走文件页已有的缩略图 / 图片 / 视频地址，
+ * 这里只负责清单：取数、校验字段、把不认识的值挡在外面，不让页面拿到半份数据。
+ */
+
+import { readHttpErrorMessage } from '@/utils/error';
+
+import type { AlbumItem, AlbumListing, AlbumMediaKind } from '../types';
+
+/** 相册清单接口 */
+const ALBUM_ENDPOINT = '/api/album';
+
+/** 开发态必须实时；静态构建不读这个接口 */
+const REQUEST_INIT: RequestInit = import.meta.env.DEV
+  ? { cache: 'no-store' }
+  : {};
+
+/** 取对象字段上的非空字符串，不符合给空串 */
+const asString = (value: unknown): string =>
+  typeof value === 'string' ? value : '';
+
+/** 取对象字段上的有限数字，不符合给 null */
+const asFiniteNumber = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+/** 媒体类型只认 image / video */
+const asKind = (value: unknown): AlbumMediaKind | null =>
+  value === 'image' || value === 'video' ? value : null;
+
+/** 一条媒体：路径与类型是硬要求，其余字段缺失时给安全的零值 */
+const normalizeItem = (raw: unknown): AlbumItem | null => {
+  if (typeof raw !== 'object' || raw === null) {
+    return null;
+  }
+
+  const record = raw as Record<string, unknown>;
+  const name = asString(record.name);
+  const path = asString(record.path);
+  const kind = asKind(record.kind);
+  const takenMs = asFiniteNumber(record.takenMs);
+
+  if (name === '' || path === '' || kind === null || takenMs === null) {
+    return null;
+  }
+
+  return {
+    kind,
+    name,
+    path,
+    size: asFiniteNumber(record.size) ?? 0,
+    takenAt: asString(record.takenAt) || new Date(takenMs).toISOString(),
+    takenMs,
+    updatedMs: asFiniteNumber(record.updatedMs) ?? takenMs,
+  };
+};
+
+/** 整份清单：格式不对返回 null，调用方按错误态处理 */
+const normalizeListing = (payload: unknown): AlbumListing | null => {
+  if (typeof payload !== 'object' || payload === null) {
+    return null;
+  }
+
+  const record = payload as Record<string, unknown>;
+  const dir = asString(record.dir);
+
+  if (dir === '' || !Array.isArray(record.items)) {
+    return null;
+  }
+
+  const items = record.items
+    .map(normalizeItem)
+    .filter((item): item is AlbumItem => item !== null);
+
+  return {
+    dir,
+    items,
+    name: asString(record.name) || dir,
+    truncated: record.truncated === true,
+  };
+};
+
+/**
+ * 读取相册目录下的图片与视频清单。
+ *
+ * @param dir 目录绝对路径；空串交给后端默认目录
+ * @throws 静态构建、接口失败或响应格式不符时抛出可展示原因
+ */
+export const fetchAlbum = async (
+  dir: string,
+  signal?: AbortSignal,
+): Promise<AlbumListing> => {
+  if (!import.meta.env.DEV) {
+    throw new Error('静态构建不支持读取本机相册，请在开发模式下打开');
+  }
+
+  const response = await fetch(
+    `${ALBUM_ENDPOINT}?dir=${encodeURIComponent(dir)}`,
+    { ...REQUEST_INIT, signal },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await readHttpErrorMessage(response, `读取相册失败（HTTP ${response.status}）`),
+    );
+  }
+
+  let payload: unknown = null;
+
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error('相册清单不是有效的 JSON');
+  }
+
+  const listing = normalizeListing(payload);
+
+  if (listing === null) {
+    throw new Error('相册清单格式不符合预期');
+  }
+
+  return listing;
+};

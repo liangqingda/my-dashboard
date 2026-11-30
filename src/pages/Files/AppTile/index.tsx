@@ -2,10 +2,10 @@ import { memo } from 'react';
 import { UnstyledButton } from '@mantine/core';
 
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import TileVeil from '@/components/feedback/TileVeil';
 
 import AppIcon from '../AppIcon';
 import EntryTileActions from '../EntryTileActions';
-import TileVeil from '../TileVeil';
 import { tileIconSize } from '../utils/tile-metrics';
 
 import type { AppTileProps } from './types';

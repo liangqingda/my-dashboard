@@ -1,0 +1,70 @@
+/* 一块相册瓦片：方形画面在上，文件名与日期在下；宽度由网格列宽决定 */
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border-radius: 8px;
+  color: inherit;
+  text-align: left;
+}
+
+/* 画面：方形、裁边填满；取不到图时摆占位图标 */
+.media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--app-content-well-bg);
+}
+
+.thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  color: var(--app-ink-faint);
+}
+
+/* 视频角标：压在画面右下角，玻璃底上放播放符号 */
+.badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--app-glass-edge);
+  border-radius: 50%;
+  background: var(--app-glass-float);
+  -webkit-backdrop-filter: blur(var(--app-glass-blur-soft));
+  backdrop-filter: blur(var(--app-glass-blur-soft));
+  color: var(--app-ink);
+}
+
+/* 文件名：单行尾部省略，tip 由 FreeTruncatedText 负责 */
+.name {
+  width: 100%;
+  padding-top: 1px;
+  color: var(--app-ink);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+/* 日期：弱色小字 */
+.meta {
+  color: var(--app-ink-faint);
+  font-size: 0.7rem;
+  line-height: 1.3;
+}

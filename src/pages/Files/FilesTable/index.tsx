@@ -11,8 +11,8 @@ import { memo, useMemo } from 'react';
 
 import FreeTable from '@/components/tables/FreeTable';
 import { cx } from '@/utils/cx';
+import GroupHeader from '@/components/panels/GroupHeader';
 
-import EntryGroupHeader from '../EntryGroupHeader';
 import EntryTileActions from '../EntryTileActions';
 import TableNameCell from '../TableNameCell';
 import {
@@ -306,7 +306,7 @@ const FilesTable = memo(
                       onClick={() => onToggleGroup(group.key)}
                     >
                       <FreeTable.Td colSpan={2}>
-                        <EntryGroupHeader
+                        <GroupHeader
                           collapsed={collapsed}
                           label={ENTRY_GROUP_LABELS[group.key]}
                           onToggle={() => onToggleGroup(group.key)}

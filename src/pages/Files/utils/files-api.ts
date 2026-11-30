@@ -31,20 +31,15 @@ import {
   normalizeEjectPayload,
   normalizeEntryResponse,
   normalizeListingResponse,
-  normalizePickedResponse,
   normalizeRenamedEntry,
   normalizeWallpaperResponse,
 } from './normalize';
-import type { PickedDir } from './normalize';
 
 const LIST_ENDPOINT = '/api/files';
-const PICK_ENDPOINT = '/api/files/pick-dir';
 const NEW_FOLDER_ENDPOINT = '/api/files/new-folder';
 const RENAME_ENDPOINT = '/api/files/rename';
 const MOVE_ENDPOINT = '/api/files/move';
 const DELETE_ENDPOINT = '/api/files/delete';
-const CONTENT_ENDPOINT = '/api/files/content';
-const IMAGE_ENDPOINT = '/api/files/image';
 const CAPTURE_ENDPOINT = '/api/files/capture';
 const CROP_ENDPOINT = '/api/files/crop';
 const APP_ICON_ENDPOINT = '/api/files/app-icon';
@@ -100,55 +95,6 @@ export const fetchFileDir = async (
   }
 
   return listing;
-};
-
-/**
- * 调起系统目录选择框；`defaultDir` 作为选择框默认定位目录；用户取消时返回 `cancelled`，
- * 不按失败处理。仅开发模式可用，与列表接口同一套中间件。
- */
-/**
- * 选一个本地目录，只要路径：取消返回 null。
- * 弹窗里那颗「选择本地目录」用它——选完只在弹窗里换层，不改变列表页当前目录。
- */
-export const pickDirectory = async (
-  defaultDir: string | null,
-  signal?: AbortSignal,
-): Promise<string | null> => {
-  const picked = await pickPickedDir(defaultDir, signal);
-
-  return 'path' in picked ? picked.path : null;
-};
-
-export const pickPickedDir = async (
-  defaultDir: string | null,
-  signal?: AbortSignal,
-): Promise<PickedDir> => {
-  if (!import.meta.env.DEV) {
-    throw new Error('静态构建不支持读取本地目录，请在开发模式下打开');
-  }
-
-  const response = await fetch(PICK_ENDPOINT, {
-    ...REQUEST_INIT,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(defaultDir ? { dir: defaultDir } : {}),
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      await readHttpErrorMessage(response, `选择目录失败（HTTP ${response.status}）`),
-    );
-  }
-
-  const payload = await readJson(response);
-  const picked = normalizePickedResponse(payload);
-
-  if (picked === null) {
-    throw new Error('目录数据格式不符合预期');
-  }
-
-  return picked;
 };
 
 /** POST JSON 写请求：统一开发态守卫与错误文案收口 */
@@ -239,20 +185,6 @@ export const ejectVolume = async (
 export const deleteEntry = async (pathValue: string): Promise<void> => {
   await postJson(DELETE_ENDPOINT, { path: pathValue });
 };
-
-/**
- * 视频的播放地址：中间件按 Range 流式读文件，浏览器可以直接把它塞进 `<video src>`。
- * 地址由前端拼、路径做整段编码（路径里的 `#`、`?` 不改写就会截断查询串）。
- */
-export const videoContentUrl = (pathValue: string): string =>
-  `${CONTENT_ENDPOINT}?path=${encodeURIComponent(pathValue)}`;
-
-/**
- * 图片的预览地址：中间件整份返回图片字节，浏览器可以直接把它塞进 `<img src>`。
- * 与视频地址同一套编码口径——路径里的 `#`、`?` 不改写就会截断查询串。
- */
-export const imageContentUrl = (pathValue: string): string =>
-  `${IMAGE_ENDPOINT}?path=${encodeURIComponent(pathValue)}`;
 
 /**
  * 把一帧 PNG 截图写进目标目录（空串 = 用户桌面）；返回实际文件名（同秒重名后端会追加序号）。

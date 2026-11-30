@@ -8,7 +8,7 @@
  * 这里只做「发一个 Range 请求」：同一路径短时间内只发一次，避免来回划过瓦片时刷请求。
  */
 
-import { videoContentUrl } from './files-api';
+import { videoContentUrl } from '@/utils/media-urls';
 
 /** 预取多少字节：够拿到 mp4 / webm 的头部与索引，又不至于在瓦片间乱划时把带宽吃光 */
 const PREFETCH_BYTES = 512 * 1024;
