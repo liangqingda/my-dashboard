@@ -1,21 +1,6 @@
-/* 设置面板：分组块之间由 Stack 的 gap 控制，这里只给目录行与说明文字 */
+/* 设置面板：只排分组块，间距由 --app-space-sm 统一控制 */
 .panel {
   display: flex;
   flex-direction: column;
   gap: var(--app-space-sm);
-}
-
-/* 目录路径：占满剩余宽度，放不下时尾部省略 */
-.dirPath {
-  flex: 1 1 auto;
-  min-width: 0;
-  color: var(--app-ink-soft);
-  font-size: 0.74rem;
-}
-
-.hint {
-  margin-top: 6px;
-  color: var(--app-ink-faint);
-  font-size: 0.7rem;
-  line-height: 1.4;
 }

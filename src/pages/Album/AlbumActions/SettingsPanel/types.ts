@@ -16,10 +16,6 @@ export type AlbumSettingsPanelProps = {
   imageFullscreen: boolean;
   /** 视频预览是否默认整屏 */
   videoFullscreen: boolean;
-  /** 相册目录；空串表示默认目录 */
-  dir: string;
-  /** 是否正在打开目录选择框 */
-  picking: boolean;
   /** 改分组方式 */
   onGroupModeChange: (mode: AlbumGroupMode) => void;
   /** 改瓦片宽度 */
@@ -30,6 +26,4 @@ export type AlbumSettingsPanelProps = {
   onImageFullscreenChange: (enabled: boolean) => void;
   /** 改视频预览默认整屏 */
   onVideoFullscreenChange: (enabled: boolean) => void;
-  /** 打开目录选择框 */
-  onPickDir: () => void;
 };

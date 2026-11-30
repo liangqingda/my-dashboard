@@ -9,8 +9,6 @@ import { useStoredState } from '@/hooks/useStoredState';
 import { snapTileWidth } from '@/utils/tile-width';
 
 import {
-  ALBUM_DIR_CODEC,
-  ALBUM_DIR_STORAGE_KEY,
   GROUP_MODE_CODEC,
   GROUP_MODE_STORAGE_KEY,
   IMAGE_PREVIEW_FULLSCREEN_STORAGE_KEY,
@@ -25,7 +23,6 @@ import type { UseAlbumSettingsResult } from '../types';
 
 /** 相册页设置的读写 */
 export const useAlbumSettings = (): UseAlbumSettingsResult => {
-  const [dir, setDir] = useStoredState(ALBUM_DIR_STORAGE_KEY, ALBUM_DIR_CODEC);
   const [groupMode, setGroupMode] = useStoredState(
     GROUP_MODE_STORAGE_KEY,
     GROUP_MODE_CODEC,
@@ -48,10 +45,8 @@ export const useAlbumSettings = (): UseAlbumSettingsResult => {
   );
 
   return {
-    dir,
     groupMode,
     imageFullscreen,
-    setDir,
     setGroupMode,
     setImageFullscreen,
     setTileWidth: (width: number) => setStoredTileWidth(snapTileWidth(width)),

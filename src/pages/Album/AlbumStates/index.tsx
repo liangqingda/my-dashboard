@@ -1,7 +1,9 @@
 /**
- * 相册状态占位：加载骨架、读取失败、空目录三种，页面正文在这里切。
+ * 相册状态占位：加载骨架、未授权、读取失败、图库为空四种，页面正文在这里切。
  *
- * 骨架与真实网格同一套列宽规则，落位后不会跳一下；空目录额外说明可以在设置里换相册目录。
+ * 未授权单独成一态：图库受系统隐私保护（TCC），没拿到完全磁盘访问权限时读不到，
+ * 这里直接给授权步骤，而不是让用户对着一句「读取失败」猜。
+ * 骨架与真实网格同一套列宽规则，落位后不会跳一下。
  */
 
 import type { CSSProperties } from 'react';
@@ -24,13 +26,37 @@ const AlbumStates = ({
   error,
   loading,
   onRetry,
+  permission,
   tileWidth,
 }: AlbumStatesProps) => {
+  if (permission) {
+    return (
+      <div className={styles.state}>
+        <Text className={styles.title} size="sm">
+          需要访问「照片」图库
+        </Text>
+        <Text className={styles.detail}>
+          系统只允许「照片」App 自己和拿到「完全磁盘访问权限」的应用读取图库。授权后回到这里重试：
+        </Text>
+        <ol className={styles.steps}>
+          <li>打开「系统设置」→「隐私与安全性」→「完全磁盘访问权限」</li>
+          <li>
+            勾选运行开发服务器的应用（豆包；如果用终端跑 pnpm dev，勾选那个终端）
+          </li>
+          <li>完全退出并重新打开那个应用，再点下面的「重试」</li>
+        </ol>
+        <Button onClick={onRetry} size="compact-sm" variant="default">
+          重试
+        </Button>
+      </div>
+    );
+  }
+
   if (error !== null) {
     return (
       <div className={styles.state}>
         <Text className={styles.title} size="sm">
-          相册读取失败
+          图库读取失败
         </Text>
         <Text className={styles.detail}>{error}</Text>
         <Button onClick={onRetry} size="compact-sm" variant="default">
@@ -57,10 +83,10 @@ const AlbumStates = ({
     return (
       <div className={styles.state}>
         <Text className={styles.title} size="sm">
-          这里还没有照片和视频
+          图库里还没有照片和视频
         </Text>
         <Text className={styles.detail}>
-          换一个相册目录，或把媒体放进当前目录后再刷新。
+          先在「照片」App 里导入照片或视频，再回来刷新。
         </Text>
       </div>
     );

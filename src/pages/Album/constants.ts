@@ -4,7 +4,7 @@
  * 存储口径：所有设置都按页面名（`album`）分域存 localStorage，与文件页的键互不影响。
  */
 
-import { createChoiceCodec, createRangedNumberCodec, FLAG_CODEC, STRING_CODEC } from '@/utils/local-storage';
+import { createChoiceCodec, createRangedNumberCodec, FLAG_CODEC } from '@/utils/local-storage';
 import { DEFAULT_TILE_WIDTH, TILE_WIDTH_MAX, TILE_WIDTH_MIN, TILE_WIDTHS } from '@/utils/tile-width';
 import { scopedStorageKey } from '@/utils/page-storage';
 
@@ -12,12 +12,6 @@ import type { AlbumGroupMode } from './types';
 
 /** 相册页在 localStorage 里的命名空间 */
 export const ALBUM_STORAGE_SCOPE = 'album';
-
-/** 相册目录：空串表示用后端默认目录（`~/Pictures`） */
-export const ALBUM_DIR_STORAGE_KEY = scopedStorageKey(
-  ALBUM_STORAGE_SCOPE,
-  'album-dir',
-);
 
 /** 分组展示方式：平铺 / 按类型 / 按年 / 按月 */
 export const GROUP_MODE_STORAGE_KEY = scopedStorageKey(
@@ -78,9 +72,6 @@ export const VEIL_OPACITY_CODEC = createRangedNumberCodec(0, 100, 100);
 
 /** 预览默认整屏存取 */
 export const PREVIEW_FULLSCREEN_CODEC = FLAG_CODEC;
-
-/** 相册目录存取：存原文，没写过给空串（交给后端默认目录） */
-export const ALBUM_DIR_CODEC = STRING_CODEC;
 
 /** 分组方式在设置面板里的文案 */
 export const GROUP_MODE_OPTIONS: { label: string; value: AlbumGroupMode }[] = [

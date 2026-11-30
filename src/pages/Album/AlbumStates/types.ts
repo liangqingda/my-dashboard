@@ -8,7 +8,9 @@ export type AlbumStatesProps = {
   loading: boolean;
   /** 读取失败原因；非空优先于其它状态 */
   error: string | null;
-  /** 目录里一条媒体都没有 */
+  /** 失败原因是没拿到完全磁盘访问权限：画授权指引 */
+  permission: boolean;
+  /** 图库里一条媒体都没有 */
   empty: boolean;
   /** 重试读取 */
   onRetry: () => void;

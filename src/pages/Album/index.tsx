@@ -1,9 +1,10 @@
 /**
- * 相册页：把本机相册目录里的全部照片与视频排成网格。
+ * 相册页：把「照片」App 图库里的全部照片与视频排成网格。
  *
  * 形态固定为网格（没有表格模式）；标题栏只有「设置」一颗按钮，刷新与全屏由
  * `MenuContentLayout` 内置。分组方式（平铺 / 类型 / 年 / 月）与瓦片宽度、悬浮玻璃透明度、
  * 预览默认整屏都记在页面设置里；数据只读，不做删除、拖拽、收坞这些文件页动作。
+ * 图库受系统隐私保护，没授权时页面画授权指引（`AlbumStates`）。
  */
 
 import { useCallback, useEffect, useMemo } from 'react';
@@ -30,9 +31,8 @@ const NO_ITEMS: AlbumItem[] = [];
 
 const Album = () => {
   const settings = useAlbumSettings();
-  const { error, listing, loading, refresh, reload } = useAlbumMedia({
-    dir: settings.dir,
-  });
+  const { error, listing, loading, permission, refresh, reload } =
+    useAlbumMedia();
   const items = listing?.items ?? NO_ITEMS;
 
   /** 分组：分组方式变了才重切，平铺时整份就是一整段 */
@@ -81,6 +81,7 @@ const Album = () => {
           error={error}
           loading={loading}
           onRetry={refresh}
+          permission={permission}
           tileWidth={settings.tileWidth}
         />
 
@@ -98,7 +99,7 @@ const Album = () => {
 
         {listing?.truncated === true ? (
           <Text className={styles.truncated}>
-            目录太大，只显示前 {items.length} 条；换一个更小的相册目录可以看到全部。
+            图库条目太多，只显示最近的前 {items.length} 条。
           </Text>
         ) : null}
       </div>

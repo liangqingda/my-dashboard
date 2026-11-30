@@ -5,7 +5,7 @@
 /** 媒体类型：图片 / 视频 */
 export type AlbumMediaKind = 'image' | 'video';
 
-/** 相册里的一条媒体（与 `/api/album` 的条目一致） */
+/** 相册里的一条媒体（与 `/api/photos` 的条目一致） */
 export type AlbumItem = {
   /** 文件名（含扩展名） */
   name: string;
@@ -23,12 +23,10 @@ export type AlbumItem = {
   updatedMs: number;
 };
 
-/** 一次相册扫描的结果 */
+/** 一次图库扫描的结果 */
 export type AlbumListing = {
-  /** 实际扫描的目录 */
-  dir: string;
-  /** 目录名（不含路径） */
-  name: string;
+  /** 图库包绝对路径 */
+  library: string;
   /** 媒体条目，新的在前 */
   items: AlbumItem[];
   /** 是否撞到扫描预算上限 */
@@ -50,8 +48,6 @@ export type AlbumGroup = {
 
 /** 页面设置的读写结果 */
 export type UseAlbumSettingsResult = {
-  /** 相册目录；空串表示默认目录 */
-  dir: string;
   /** 分组展示方式 */
   groupMode: AlbumGroupMode;
   /** 网格瓦片宽度（只会是档位值） */
@@ -62,8 +58,6 @@ export type UseAlbumSettingsResult = {
   imageFullscreen: boolean;
   /** 视频预览是否默认整屏 */
   videoFullscreen: boolean;
-  /** 改相册目录 */
-  setDir: (dir: string) => void;
   /** 改分组方式 */
   setGroupMode: (mode: AlbumGroupMode) => void;
   /** 改瓦片宽度（写入前已吸档） */
@@ -80,10 +74,12 @@ export type UseAlbumSettingsResult = {
 export type UseAlbumMediaResult = {
   /** 扫描结果；未取到为 null */
   listing: AlbumListing | null;
-  /** 是否正在取数（首次进页面、换目录、点刷新） */
+  /** 是否正在取数（首次进页面、点刷新） */
   loading: boolean;
   /** 取数失败原因 */
   error: string | null;
+  /** 失败原因是「没拿到完全磁盘访问权限」：页面切到授权指引，不当成普通错误 */
+  permission: boolean;
   /** 显示 loading 的刷新，供错误重试与页面刷新手势 */
   refresh: () => void;
   /** 不显示 loading 的静默同步 */

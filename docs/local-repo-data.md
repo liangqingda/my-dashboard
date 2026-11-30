@@ -378,8 +378,10 @@ cwd 是记录仓库根目录；`mode=markdown` 加 `--keep-record`、`mode=recor
 判据：把那段 md 改成正确形态后现象是否消失，消失即修数据。通用原则见 `best-react-code` 的
 《先判根因归属》。
 
-- **相册清单**：`GET /api/album?dir=` 递归读一个目录里的图片与视频（缺省 `~/Pictures`），
-  只给摘要（路径 / 类型 / 体积 / 拍摄时间），媒体字节仍走上面的 `thumb` / `image` / `content`。
-  隐藏项、符号链接、`.photoslibrary` / `.app` 这类包目录跳过；条目数 4000、深度 8 层封顶。
-  拍摄时间取创建时间、读不到回落修改时间，不解析 EXIF。相册页的形态与设置见
+- **相册清单**：`GET /api/photos` 扫 `~/Pictures` 下的「照片」图库包（第一个 `.photoslibrary` 的
+  `originals`，老布局退回整包并跳过 `database` / `resources` 等目录），只给摘要（路径 / 类型 / 体积 / 时间），
+  媒体字节仍走上面的 `thumb` / `image` / `content`。隐藏项与符号链接跳过；条目数 4000、深度 8 层封顶。
+  拍摄时间取创建时间、读不到回落修改时间，不解析 EXIF。
+  图库包受 TCC 保护：进程没拿到「完全磁盘访问权限」时读盘报 `Operation not permitted`，
+  接口回 403 + `code: photos-permission`，页面改画授权指引而不是空相册。相册页的形态与设置见
   `src/pages/Album/README.md`。

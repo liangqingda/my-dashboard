@@ -1,21 +1,32 @@
 /**
  * 相册接口的调用与归一化。
  *
- * 清单由 `GET /api/album?dir=` 给；媒体字节仍走文件页已有的缩略图 / 图片 / 视频地址，
- * 这里只负责清单：取数、校验字段、把不认识的值挡在外面，不让页面拿到半份数据。
+ * 清单由 `GET /api/photos` 给（后端扫「照片」图库的原片）；媒体字节仍走文件页已有的
+ * 缩略图 / 图片 / 视频地址，这里只负责清单：取数、校验字段、把不认识的值挡在外面。
+ *
+ * 图库受系统隐私保护：权限不足时后端回 403 + `code: "photos-permission"`，
+ * 这里翻成 `PhotosPermissionError`，页面据此画授权指引而不是普通错误。
  */
 
 import { readHttpErrorMessage } from '@/utils/error';
 
 import type { AlbumItem, AlbumListing, AlbumMediaKind } from '../types';
 
-/** 相册清单接口 */
-const ALBUM_ENDPOINT = '/api/album';
+/** 图库清单接口 */
+const ALBUM_ENDPOINT = '/api/photos';
 
 /** 开发态必须实时；静态构建不读这个接口 */
 const REQUEST_INIT: RequestInit = import.meta.env.DEV
   ? { cache: 'no-store' }
   : {};
+
+/** 没拿到完全磁盘访问权限：调用方改成授权指引，不当成读取失败 */
+export class PhotosPermissionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PhotosPermissionError';
+  }
+}
 
 /** 取对象字段上的非空字符串，不符合给空串 */
 const asString = (value: unknown): string =>
@@ -63,9 +74,9 @@ const normalizeListing = (payload: unknown): AlbumListing | null => {
   }
 
   const record = payload as Record<string, unknown>;
-  const dir = asString(record.dir);
+  const library = asString(record.library);
 
-  if (dir === '' || !Array.isArray(record.items)) {
+  if (library === '' || !Array.isArray(record.items)) {
     return null;
   }
 
@@ -74,36 +85,41 @@ const normalizeListing = (payload: unknown): AlbumListing | null => {
     .filter((item): item is AlbumItem => item !== null);
 
   return {
-    dir,
     items,
-    name: asString(record.name) || dir,
+    library,
     truncated: record.truncated === true,
   };
 };
 
+/** 失败响应：先看是不是权限问题，再回落通用错误文案 */
+const readFailure = async (response: Response): Promise<Error> => {
+  const message = await readHttpErrorMessage(
+    response,
+    `读取照片图库失败（HTTP ${response.status}）`,
+  );
+
+  return response.status === 403
+    ? new PhotosPermissionError(message)
+    : new Error(message);
+};
+
 /**
- * 读取相册目录下的图片与视频清单。
+ * 读取「照片」图库里的图片与视频清单。
  *
- * @param dir 目录绝对路径；空串交给后端默认目录
+ * @throws `PhotosPermissionError` 没拿到完全磁盘访问权限时
  * @throws 静态构建、接口失败或响应格式不符时抛出可展示原因
  */
 export const fetchAlbum = async (
-  dir: string,
   signal?: AbortSignal,
 ): Promise<AlbumListing> => {
   if (!import.meta.env.DEV) {
-    throw new Error('静态构建不支持读取本机相册，请在开发模式下打开');
+    throw new Error('静态构建不支持读取本机照片图库，请在开发模式下打开');
   }
 
-  const response = await fetch(
-    `${ALBUM_ENDPOINT}?dir=${encodeURIComponent(dir)}`,
-    { ...REQUEST_INIT, signal },
-  );
+  const response = await fetch(ALBUM_ENDPOINT, { ...REQUEST_INIT, signal });
 
   if (!response.ok) {
-    throw new Error(
-      await readHttpErrorMessage(response, `读取相册失败（HTTP ${response.status}）`),
-    );
+    throw await readFailure(response);
   }
 
   let payload: unknown = null;
@@ -111,13 +127,13 @@ export const fetchAlbum = async (
   try {
     payload = await response.json();
   } catch {
-    throw new Error('相册清单不是有效的 JSON');
+    throw new Error('照片图库清单不是有效的 JSON');
   }
 
   const listing = normalizeListing(payload);
 
   if (listing === null) {
-    throw new Error('相册清单格式不符合预期');
+    throw new Error('照片图库清单格式不符合预期');
   }
 
   return listing;
