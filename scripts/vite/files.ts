@@ -3,7 +3,7 @@
  *
  * - `GET /api/files`：列用户主目录；
  * - `GET /api/files?dir=<绝对路径>`：列指定目录（含子文件夹直属条目数、应用包摘要、文件大小与修改时间，
- *   以及启动卷 / 外接卷的剩余可用空间 `space` 与本机内存 `memory`）；
+ *   以及启动卷 / 外接卷的剩余可用空间 `space` 与本机内存 / 压缩页 / 交换空间 `memory`）；
  * - `GET /api/files/content?path=<绝对路径>`：按 HTTP Range 流式读一个视频文件（只在开发模式）；
  * - `GET /api/files/image?path=<绝对路径>`：整份返回一张图片（只在开发模式，给图片预览用；
  *   浏览器解不了的 HEIC / HEIF / TIFF 先转一份 JPEG）；

@@ -22,6 +22,7 @@ import type {
   FavoriteEntry,
   FileCategory,
   FilesViewMode,
+  MemoryPressureLevel,
 } from './types';
 
 /**
@@ -273,3 +274,31 @@ export const DEFAULT_FAVORITES: FavoriteEntry[] = [SYSTEM_APPS_FAVORITE];
  * 现在不再做墙纸墙，存量收藏里的这一条在挂载时剔掉，免得留一条只剩 plist 的死入口。
  */
 export const RETIRED_FAVORITE_PATHS = ['/System/Library/Desktop Pictures'];
+
+/** 内存压力分档阈值：按可用内存占总量的比例，≥40% 低、≥15% 中，其余高 */
+export const MEMORY_PRESSURE_THRESHOLDS = { lowFrom: 0.4, midFrom: 0.15 } as const;
+
+/** 内存压力档 → 标题栏里的一个字 */
+export const MEMORY_PRESSURE_LABELS: Record<MemoryPressureLevel, string> = {
+  low: '低',
+  mid: '中',
+  high: '高',
+};
+
+/**
+ * 标题栏指标的悬停解释：标签只写名字，口径与常见的错认放这里，不在标题行铺长句。
+ * 每条说的都是「这个数值在哪一层」，改指标口径时连同这里一起改。
+ */
+export const SPACE_STAT_HINTS = {
+  compressed:
+    '内存里的压缩页：先把不活跃页压小继续留在 RAM，压不动了才写交换。',
+  external: '当前目录所在的外接卷还剩多少空间。',
+  memory:
+    '物理内存的可用 / 总量。可用 = 空闲页 + 不活跃页 + 推测页；只算空闲页会只剩几十 MB，看起来像已经吃满。',
+  pressure:
+    '按可用内存占比分档：≥40% 低、15%–40% 中、<15% 高。更硬的信号是交换持续增长（Pageouts 一直涨），而不是某一刻的数值。',
+  storage:
+    '磁盘容量（卷的剩余空间），不是内存。交换文件 swapfile 也写在这块盘上，但只有不活跃页才落盘。',
+  swap:
+    '内存装不下时，把不活跃页写到 SSD 上的那块空间（swapfile）。不是「拿硬盘当内存」：只有冷页被换出，延迟比内存慢三四个数量级；用过的交换也不会主动缩回。',
+} as const;

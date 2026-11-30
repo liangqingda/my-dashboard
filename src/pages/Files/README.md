@@ -9,6 +9,24 @@
 - **浮层**：`FilesOverlays` 下分业务弹窗 `FilesModals` 与预览层 `FilesPreviewLayers`；安全锁 `FilesLockGate` 挡在正文之前。
 - **拖拽**：`useFilesDrag` 按设置分叉到「弹窗挑目标」（`useDragMove` 会话）与「直接拖到文件夹」（`useDirectMove`）两套；待拖拽区状态归 `useDragPending`。
 
+## 标题栏指标
+
+`MenuContentLayout` 的 `stats` 由 `utils/space-stats.ts` 的 `describeSpaceStats` 拼出来：每个数值单独占一条、
+标签写明它在哪一层，悬停标签解释口径（文案收在 `constants.ts` 的 `SPACE_STAT_HINTS`）。
+
+| 标签 | 数值 | 说的是哪一层 | 读不到时 |
+| --- | --- | --- | --- |
+| 存储 | 启动卷剩余 | 硬盘容量（卷），不是内存 | 整条不出现 |
+| 内存 | 可用 / 总量 | RAM；可用 = 空闲 + 不活跃 + 推测页 | 整条不出现 |
+| 交换 | 已用 / 总量 | SSD 上的 swapfile，只有不活跃页落盘 | 不出现 |
+| 压缩 | 体积 | RAM 内的压缩页 | 不出现 |
+| 压力 | 低 / 中 / 高 | 可用占比分档（≥40% 低、≥15% 中） | 始终有 |
+| 外接盘 … | 该卷剩余 | 当前目录所在的外接卷 | 不在外接卷上时不出现 |
+
+取数由中间件 `scripts/vite/files-memory.ts` 收口（`vm_stat` 的可用页 / 压缩页 + `sysctl -n vm.swapusage`），
+页面只消费归一化后的 `MemorySpace`。**「交换」不等于「硬盘内存 / 硬盘当内存」**：这是最容易认错的一条，
+解释挂在「交换」标签的悬停提示上，改口径时别把这句删掉。
+
 ## 主要交互口径
 
 - 点文件夹进下一层，面包屑回退，`⌘↑` 回上一级；可收藏常用目录，收藏面板点选直达。

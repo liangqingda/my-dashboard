@@ -114,13 +114,22 @@ export type DirSpace = {
   external: VolumeSpace | null;
 };
 
-/** 本机内存：总字节与可用字节 */
+/** 本机内存的一组指标：总量与可用量恒有，压缩页 / 交换读不到时为 null */
 export type MemorySpace = {
   /** 物理内存总量 */
   totalBytes: number;
   /** 可用（可重新分配）的内存 */
   freeBytes: number;
+  /** 压缩页占用：仍在 RAM 里，只是被压小；读不到为 null */
+  compressedBytes: number | null;
+  /** 交换空间总量：落在 SSD 上的 swapfile；读不到为 null */
+  swapTotalBytes: number | null;
+  /** 交换空间已用；读不到为 null */
+  swapUsedBytes: number | null;
 };
+
+/** 内存压力档：由可用内存占比推出，只用于标题栏那一个字 */
+export type MemoryPressureLevel = 'low' | 'mid' | 'high';
 
 /** 一次目录扫描的结果 */
 export type DirListing = {
@@ -138,7 +147,7 @@ export type DirListing = {
   files: FileEntry[];
   /** 启动卷 / 外接卷的剩余空间；读不到时为 null，页面不显示这条指标 */
   space: DirSpace | null;
-  /** 本机内存剩余量；读不到时为 null，页面不显示这条指标 */
+  /** 本机内存 / 压缩页 / 交换；读不到时为 null，页面不显示这一组指标 */
   memory: MemorySpace | null;
 };
 

@@ -40,7 +40,13 @@ export const normalizeSpace = (raw: unknown): DirSpace | null => {
     : { external: normalizeVolume(raw.external), system };
 };
 
-/** 归一化本机内存：总量或可用量不合格时按「读不到」返回 null */
+/** 可选的字节数：缺失 / 负数 / 非数一律按读不到返回 null */
+const asOptionalSize = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? value
+    : null;
+
+/** 归一化本机内存：总量或可用量不合格时按「读不到」返回 null，压缩页与交换各自可缺 */
 export const normalizeMemory = (raw: unknown): MemorySpace | null => {
   if (!isObject(raw)) {
     return null;
@@ -59,8 +65,17 @@ export const normalizeMemory = (raw: unknown): MemorySpace | null => {
     return null;
   }
 
+  const swapTotalBytes = asOptionalSize(raw.swapTotalBytes);
+  const swapUsed = asOptionalSize(raw.swapUsedBytes);
+
   return {
-    totalBytes,
+    compressedBytes: asOptionalSize(raw.compressedBytes),
     freeBytes: Math.min(freeBytes, totalBytes),
+    swapTotalBytes,
+    swapUsedBytes:
+      swapTotalBytes === null || swapUsed === null
+        ? null
+        : Math.min(swapUsed, swapTotalBytes),
+    totalBytes,
   };
 };

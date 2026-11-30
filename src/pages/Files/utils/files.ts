@@ -2,17 +2,13 @@
  * 文件浏览页的纯函数：文件大小格式化、路径分段、类型筛选。不依赖 React。
  */
 
-import type { MenuContentStat } from '@/layouts/MenuContentLayout';
-
 import { FILE_CATEGORY_VALUES } from '../constants';
 import type {
   AppEntry,
-  DirSpace,
   FileCategory,
   FileEntry,
   FilesRow,
   FolderEntry,
-  MemorySpace,
 } from '../types';
 
 /** 字节数 → 可读体积（B / KB / MB / GB）；负数与 NaN 按 0 处理 */
@@ -34,61 +30,6 @@ export const formatFileSize = (bytes: number): string => {
 
   return `${value.toFixed(value >= 100 ? 0 : 1)} ${units[unitIndex]}`;
 };
-
-/** 字节数 → 卷的可用空间：两位小数，满 1000 GB 改用 TB（文件体积仍用 `formatFileSize`） */
-export const formatAvailableSpace = (bytes: number): string => {
-  const size = Number.isFinite(bytes) && bytes >= 0 ? bytes : 0;
-  const gb = size / 1024 ** 3;
-
-  if (gb >= 1000) {
-    return `${(gb / 1024).toFixed(2)} TB`;
-  }
-
-  return `${gb.toFixed(2)} GB`;
-};
-
-/**
- * 内存 → 可用 / 总量（GB，总量取整）：`2.35 / 8 GB 可用`。
- * 内存条容量都是整数 GB，总量不必带小数；可用量留两位小数才看得出变化。
- */
-export const formatMemorySpace = (memory: MemorySpace): string => {
-  const totalGb = memory.totalBytes / 1024 ** 3;
-  const freeGb = Math.min(memory.freeBytes, memory.totalBytes) / 1024 ** 3;
-
-  return `${freeGb.toFixed(2)} / ${totalGb.toFixed(0)} GB 可用`;
-};
-
-/**
- * 标题栏右侧的一组指标：硬盘、内存，当前目录在外接卷上时再追加那一卷。
- * 读不到的项直接不出现（空间 / 内存都只是附加信息）。
- */
-export const describeSpaceStats = (
-  space: DirSpace | null,
-  memory: MemorySpace | null,
-): MenuContentStat[] => [
-  ...(space === null
-    ? []
-    : [
-        {
-          label: '硬盘',
-          value: `${formatAvailableSpace(space.system.freeBytes)} 可用`,
-        },
-      ]),
-  ...(memory === null
-    ? []
-    : [{ label: '内存', value: formatMemorySpace(memory) }]),
-  ...(space === null || space.external === null
-    ? []
-    : [
-        {
-          label:
-            space.external.name === null
-              ? '外接盘'
-              : `外接盘 ${space.external.name}`,
-          value: `${formatAvailableSpace(space.external.freeBytes)} 可用`,
-        },
-      ]),
-];
 
 /** 面包屑的一段：目录名 + 该段对应的绝对路径 */
 export type PathSegment = {

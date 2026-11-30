@@ -26,7 +26,8 @@
  * hover 时提前说明「点击通过 VSCode 打开」。
  * 应用 hover 后右上角给卸载按钮，二次确认里先列清要删的残留，确认后由中间件删整包并清理缓存 / 配置 / 数据。
  * 目录读取走 Vite 中间件，仅开发模式可用。
- * 标题行右侧再显示本机硬盘与内存的剩余量；当前目录在外接盘上时，连同那块盘的可用空间一起显示。
+ * 标题行右侧按「数值在哪一层」各显示一条：存储、内存、交换、压缩、压力，
+ * 悬停标签看口径；当前目录在外接盘上时，连同那块盘的可用空间一起显示。
  * 设置里可以给这一页加安全锁：设了密码并开启后，每次进入都先弹一扇关不掉的密码窗，对上才进。
  * 状态编排见 `hooks/useFilesPageState`，本组件只做数据拼装与排布。
  */
@@ -53,7 +54,7 @@ import FilesOverlays from './FilesOverlays';
 import FilesStates from './FilesStates';
 import FilesWorkspace from './FilesWorkspace';
 import { collectDockedMediaPaths } from './utils/dock';
-import { describeSpaceStats } from './utils/files';
+import { describeSpaceStats } from './utils/space-stats';
 import { useFilesPageState } from './hooks/useFilesPageState';
 import type { FileEntry } from './types';
 
