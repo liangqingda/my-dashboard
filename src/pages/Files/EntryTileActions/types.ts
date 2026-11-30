@@ -21,8 +21,8 @@ export type EntryTileActionsProps = {
   onSetSiteBackground?: () => void;
   /** 直接把这条媒体收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */
   onMinimizeToDock?: (sourceEl: HTMLElement | null) => void;
-  /** 把这条媒体从程序坞移除；`sourceEl` 是整张瓦片，图标从这里飞回来 */
-  onRemoveFromDock?: (sourceEl: HTMLElement | null) => void;
+  /** 把这条媒体从程序坞移除 */
+  onRemoveFromDock?: () => void;
   /** 外壳追加的 class，用于挂瓦片自己的 hover 显隐规则 */
   className?: string;
 };

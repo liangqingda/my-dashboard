@@ -220,12 +220,8 @@ export type DockContextValue = {
   restore: (id: string) => void;
   /** 关闭当前恢复出来的窗口：按统一口径收回到程序坞，条目保留 */
   requestCloseWindow: () => void;
-  /**
-   * 从程序坞移除一条；如果它正展开着，窗口按弹窗默认淡出后删除。
-   * `returnTo` 是发起移除的源元素（文件瓦片）：给了就先让图标飞回它再收场，
-   * 从程序坞图标自己删时不传，直接按默认收场。
-   */
-  remove: (id: string, returnTo?: HTMLElement | null) => void;
+  /** 从程序坞移除一条；如果它正展开着，窗口按弹窗默认淡出后删除 */
+  remove: (id: string) => void;
   /**
    * 内容源头被删掉（删笔记 / 记录 / 文件）后摘掉指向它的条目：笔记连同它的子区块、
    * 记录、图片 / 视频；删除文件夹按路径前缀带走整棵子树里的条目。

@@ -12,7 +12,6 @@ import type { MutableRefObject } from 'react';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockDescriptor, DockEntry } from '../../types';
 import { removeDockEntry } from '../../utils/dock-entries';
-import { flyDockItemToSource } from '../../utils/dock-fly';
 import { minimizeDockWindow } from '../../utils/dock-minimize';
 
 type DisposalParams = {
@@ -59,7 +58,7 @@ export const useDockWindowDisposal = ({
   };
 
   /** X / 编辑模式移除 / 瓦片上的「从程序坞移除」：移除正在展开的那条时先淡出再删 */
-  const remove = (id: string, returnTo?: HTMLElement | null) => {
+  const remove = (id: string) => {
     const { current } = windowRef;
 
     if (
@@ -72,18 +71,9 @@ export const useDockWindowDisposal = ({
         return;
       }
 
-      // 图标先飞回源瓦片再删：条目还在，这一刻量到的落点才是坞里那一格
-      if (returnTo !== undefined && returnTo !== null) {
-        flyDockItemToSource(id, returnTo);
-      }
-
       beginClosing({ ...current, removeId: id }, true, 'dismiss');
 
       return;
-    }
-
-    if (returnTo !== undefined && returnTo !== null) {
-      flyDockItemToSource(id, returnTo);
     }
 
     writeEntries(removeDockEntry(entriesRef.current, id));

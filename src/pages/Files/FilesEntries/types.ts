@@ -114,8 +114,8 @@ export type FilesEntriesProps = {
   onSetSiteBackground: (file: FileEntry) => void;
   /** 把某条媒体直接收进程序坞（网格瓦片 hover 时的按钮） */
   onMinimizeFileToDock: (file: FileEntry, sourceEl: HTMLElement | null) => void;
-  /** 把某条媒体从程序坞移除（同一条已在坞里时，那颗按钮换这个去向，图标飞回这张瓦片） */
-  onRemoveFileFromDock: (file: FileEntry, sourceEl: HTMLElement | null) => void;
+  /** 把某条媒体从程序坞移除（同一条已在坞里时，那颗按钮换这个去向） */
+  onRemoveFileFromDock: (file: FileEntry) => void;
   /** 请求卸载某个应用 */
   onRequestUninstallApp: (app: AppEntry) => void;
 };

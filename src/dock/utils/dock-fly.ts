@@ -6,9 +6,9 @@
  */
 
 import { MOTION_EASING } from '@/utils/motion-easing';
-import { prefersReducedMotion, shiftBetweenRects } from '@/utils/motion-geometry';
+import { prefersReducedMotion } from '@/utils/motion-geometry';
 
-import { DOCK_FLY_DURATION, DOCK_FLY_Z_INDEX, DOCK_RETURN_DURATION } from '../constants';
+import { DOCK_FLY_DURATION, DOCK_FLY_Z_INDEX } from '../constants';
 
 import { findDockItem, waitForFrames } from './dock-motion';
 
@@ -122,65 +122,4 @@ export const flyWindowToDock = async (
 
   await animation.finished.catch(() => undefined);
   clone.remove();
-};
-
-/**
- * 反向飞行：程序坞条目 → 源瓦片（瓦片上点「从程序坞移除」）。
- *
- * 条目会立刻从坞里删掉，所以先拷出图标、量好它和瓦片的矩形：坞条当场收掉那一格，
- * 飞行块一路放大着飞回瓦片、在瓦片上淡掉，「从哪儿来回哪儿去」。
- * 只做视觉，不进条目读写；还在飞进来的路上（receiving）的不飞，避免和入场抢落点。
- */
-export const flyDockItemToSource = (id: string, target: HTMLElement): void => {
-  if (prefersReducedMotion()) {
-    return;
-  }
-
-  const item = findDockItem(id);
-
-  /*
-   * 坞条收着的时候图标在屏幕外，飞回来会从下沿窜上来；这时只删条目，不做反向飞行。
-   * 还在飞进来（receiving）的也不飞，避免和入场抢落点。
-   */
-  if (
-    item === null ||
-    item.dataset.receiving === 'true' ||
-    item.closest('[data-dock-open="true"]') === null
-  ) {
-    return;
-  }
-
-  const itemRect = item.getBoundingClientRect();
-  const targetRect = target.getBoundingClientRect();
-  const clone = cloneForFlight(item, itemRect);
-
-  // 飞行块身上不能再挂条目 id：同一时刻找落点只认坞里真正那一格
-  clone.removeAttribute('data-dock-item');
-
-  const { dx, dy, scale } = shiftBetweenRects(itemRect, targetRect);
-  const animation = clone.animate(
-    [
-      { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-      { offset: 0.12, opacity: 1, transform: 'translate3d(0, -5px, 0) scale(1.06)' },
-      {
-        offset: 0.7,
-        opacity: 1,
-        transform: `translate3d(${dx * 0.7}px, ${dy * 0.7}px, 0) scale(${scale * 0.72})`,
-      },
-      { offset: 0.9, opacity: 0.9, transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})` },
-      {
-        opacity: 0,
-        transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale * 1.04})`,
-      },
-    ],
-    {
-      duration: DOCK_RETURN_DURATION,
-      easing: MOTION_EASING.emphasized,
-      fill: 'forwards',
-    },
-  );
-
-  void animation.finished
-    .catch(() => undefined)
-    .then(() => clone.remove());
 };

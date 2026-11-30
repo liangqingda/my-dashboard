@@ -54,9 +54,7 @@ const EntryTileActions = memo(
           label="从程序坞移除"
           onClick={(event) => {
             event.stopPropagation();
-            onRemoveFromDock(
-              event.currentTarget.closest<HTMLElement>('[data-entry-path]'),
-            );
+            onRemoveFromDock();
           }}
           size="sm"
           tooltip="none"

@@ -15,9 +15,6 @@
   同时盖一层暗色遮罩压住偏亮的缩略图；按钮与文字浮在遮罩上。
 - 程序坞按钮按条目状态换去向：未收录「收起到程序坞」、已收录「从程序坞移除」；
   状态由 `docked` 传入，瓦片只负责转给按钮组，不自己判程序坞条目。
-- 图片 / 视频瓦片根部带 `data-dock-return`（值是该条目的坞 id，`utils/dock.ts` 的
-  `mediaDockId`）：坞窗 header X、编辑模式点图标移除时按它把图标飞回这张瓦片；
-  不在这页或那块已不可见时查不到落点，就按「没有落点」走原效果。
 
 ## Props 要点
 
@@ -26,7 +23,7 @@
 | 选中态 | `dragging` / `pending` / `hideActions` / `tipOff` | 正在拖、已在待拖拽区、待拖拽模式不浮按钮、拖拽中不弹名称 tooltip |
 | 打开 | `onOpen` / `onOpenInEditor` / `onOpenExternal` | 整点开预览（视频 / 图片 / Markdown）；文本类文件整点交给 VSCode 并 hover 提示；小图标走外部播放器 |
 | 条目动作 | `onEdit` / `onRequestDelete` / `onSetWallpaper` | 改名、删除、设墙纸（仅图片传） |
-| 程序坞 | `docked` / `onMinimizeToDock` / `onRemoveFromDock` | 仅图片 / 视频传：已收录时按钮走移除，未收录时走收起；两颗的 `sourceEl` 都是整张瓦片，分别用作飞入 / 飞回动画源 |
+| 程序坞 | `docked` / `onMinimizeToDock` / `onRemoveFromDock` | 仅图片 / 视频传：已收录时按钮走移除，未收录时走收起；只有收起带 `sourceEl`（整张瓦片），用作飞入动画源 |
 | 设置 | `veilOpacity` / `videoApp` / `videoOpenMode` / `videoThumbStyle` | 遮罩透明度；外部模式下视频大图摆播放器图标还是帧 |
 
 ## 坑

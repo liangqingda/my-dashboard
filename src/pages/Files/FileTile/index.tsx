@@ -15,7 +15,6 @@ import {
 } from '../constants';
 import { useThumbImage } from '../hooks/useThumbImage';
 import { formatFileSize } from '../utils/files';
-import { mediaDockId } from '../utils/dock';
 import { writeDragPayload } from '../utils/drag-image';
 import { fileThumbUrl, videoAppIconUrl } from '../utils/media-thumbs';
 import { tileIconSize } from '../utils/tile-metrics';
@@ -73,8 +72,6 @@ const FileTile = memo(
     /** 媒体（视频 / 图片）图标单独上蓝，和文档类区分开 */
     const isMedia = file.category === 'video' || file.category === 'image';
     const isVideo = file.category === 'video';
-    /** 这条媒体对应的坞条目 id：程序坞里移除时按它把图标飞回这张瓦片 */
-    const dockReturnId = mediaDockId(file.category, file.path);
     /** 视频交给外部应用打开：默认瓦片上摆的就是那个播放器的图标 */
     const isExternalVideo = isVideo && videoOpenMode === 'external';
     /** 大图到底摆不摆播放器图标：外部打开且设置里选了「应用图标」时才摆 */
@@ -225,7 +222,6 @@ const FileTile = memo(
           dragging && styles.dragging,
           pending && styles.pending,
         )}
-        data-dock-return={dockReturnId ?? undefined}
         data-entry-path={file.path}
         draggable
         onDragEnd={onDragEnd}
@@ -282,7 +278,7 @@ const FileTile = memo(
             }
             onRemoveFromDock={
               docked && isMedia && onRemoveFromDock
-                ? (sourceEl) => onRemoveFromDock(sourceEl)
+                ? () => onRemoveFromDock()
                 : undefined
             }
             onRequestDelete={() => onRequestDelete?.()}

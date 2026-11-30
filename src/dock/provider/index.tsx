@@ -161,8 +161,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     }
 
     for (const id of dockEntryIdsOfDeletedContent(entriesRef.current, content)) {
-      // 源头已经删了，没有可回的瓦片：明确不飞，直接按原效果摘掉
-      remove(id, null);
+      remove(id);
     }
   };
 
