@@ -35,7 +35,9 @@ export const useModalDockState = ({
   /*
    * 页面弹窗只有程序坞里确实存在当前这条时才算「已收录」。
    * 程序坞窗口（`origin: 'dock'`）永远算收录：它是某颗图标的窗，窗内翻篇只换内容，
-   * 关闭动作与 header 都不该跟着内容退回普通关闭口径（`canRemove` 按 `surfaceId` 算）。
+   * 关闭动作（Esc / 遮罩 / 空格 / X）不该跟着内容退回普通关闭口径（`canRemove` 按 `surfaceId` 算）。
+   * header 那颗收坞按钮是另一档口径：它按「窗里正在显示的那条在不在坞里」判（`contentDocked`），
+   * 翻到坞外内容时该出「加入程序坞」。
    */
   const docked =
     dock !== undefined && dock.disabled !== true && canRemove;

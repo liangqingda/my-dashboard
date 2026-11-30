@@ -114,6 +114,9 @@ export const useDockMinimize = ({
    * 条目先有、图标先长出来，页面弹窗留在原地继续用；之后要不要收起仍由用户决定
    * （那时按钮已换成「最小化到程序坞」）。
    *
+   * 程序坞窗口翻到坞外内容时同样走这里：加条目的是**窗里正在显示的那一条**，窗仍挂在原来的图标上
+   * （归属不改挂，见 `docs/dock.md`）。
+   *
    * 不跑飞入动画（`sourceEl` 传 null）：窗还开着，从窗口飞一颗图标出去会像窗被收走了。
    * 满员拒收时返回 false，提示由 Provider 发；调用方不要接着关窗。
    */
@@ -124,7 +127,6 @@ export const useDockMinimize = ({
     if (
       descriptor === undefined ||
       descriptor.disabled === true ||
-      descriptor.origin === 'dock' ||
       context === null
     ) {
       return false;
@@ -172,7 +174,8 @@ export const useDockMinimize = ({
 
   /*
    * 已收录：页面弹窗看内容那条，程序坞窗口看它挂着的图标那条（`windowOwnerId`，
-   * 窗内翻到别的内容也仍算收录），否则 header 会退回「关闭」口径，和图标状态对不上。
+   * 窗内翻到别的内容也仍算收录），否则 Esc / 遮罩 / X 会退回「关闭」口径，和图标状态对不上。
+   * 这一档只管**关闭口径**，header 那颗收坞按钮另按 `contentDocked` 判。
    */
   const canRemove =
     dock !== undefined &&
@@ -184,6 +187,16 @@ export const useDockMinimize = ({
           ? dockContext.windowOwnerId ?? dock.surfaceId ?? dock.id
           : dock.id),
     );
+
+  /*
+   * 窗里**正在显示的那一条**是否已经在坞里（口径固定按描述符 `id`，与它挂在哪颗图标上无关）：
+   * header 那颗收坞按钮按它出「加入程序坞」还是「最小化到程序坞」——程序坞窗口翻到坞外内容时，
+   * 这一条还没收录，按钮就该是「加入」而不是把窗收回原来的图标。
+   */
+  const contentDocked =
+    dock !== undefined &&
+    dockContext !== null &&
+    dockContext.entries.some((entry) => entry.id === dock.id);
 
   /** X 移除的是这一窗挂着的图标（程序坞窗口），页面弹窗移除当前内容那条 */
   const remove = useCallback(() => {
@@ -205,6 +218,7 @@ export const useDockMinimize = ({
     canMinimize: dock !== undefined && dockContext !== null,
     canRemove,
     collect,
+    contentDocked,
     minimize,
     refreshEntry,
     remove,

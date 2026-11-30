@@ -99,7 +99,7 @@ const FreeModal = ({
   const onToggleFullscreen = fullscreen?.onToggle;
 
   /** 收起到程序坞：按钮位置固定在关闭按钮左边，动作与 `⌘M` 登记共用一份 */
-  const { canMinimize, canRemove, collect: collectToDock, minimize: minimizeToDock, refreshEntry, remove: removeFromDock } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
+  const { canMinimize, canRemove, collect: collectToDock, contentDocked, minimize: minimizeToDock, refreshEntry, remove: removeFromDock } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
   /** 全站设置：收坞按钮点一下是「只加入程序坞」还是「收进并关闭」 */
   const { settings: appSettings } = useSettings();
   /** 整屏 / 网页全屏都算展开：全屏期间不再用方向键切程序坞条目（媒体自己的去向压过它） */
@@ -138,14 +138,13 @@ const FreeModal = ({
   const systemCloseLabel = docked ? '关闭并从程序坞移除' : closeLabel;
 
   /**
-   * 收坞按钮的口径：设置选「只加入」且这一窗还没收录时，只把条目收进去、窗留在原地；
-   * 已收录（含程序坞窗口）后仍是「最小化到程序坞」，`⌘M` 也始终走真正的收起。
+   * 收坞按钮的口径：判据是**窗里正在显示的那一条在不在坞里**（`contentDocked`），
+   * 与窗挂在哪颗图标上无关——程序坞窗口翻到坞外内容时，那颗按钮也该是「加入程序坞」。
+   * 已收录后仍是「最小化到程序坞」，`⌘M` 也始终走真正的收起。
+   * 设置选「只加入」且当前内容还没收录时，只把条目收进去、窗留在原地。
    */
   const collectOnly =
-    canMinimize &&
-    appSettings.dockButton === 'collect' &&
-    dock?.origin !== 'dock' &&
-    !canRemove;
+    canMinimize && appSettings.dockButton === 'collect' && !contentDocked;
 
   const handleDockAction = () => {
     if (collectOnly) {
@@ -351,8 +350,8 @@ const FreeModal = ({
           ) : null}
           {canMinimize ? (
             <DockAction
-              canRemove={canRemove}
               collectOnly={collectOnly}
+              collected={contentDocked}
               disabled={dock?.disabled === true}
               iconSize={ICON_SIZE}
               iconStroke={ICON_STROKE}
