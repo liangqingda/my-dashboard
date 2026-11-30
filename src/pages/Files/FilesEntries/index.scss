@@ -12,12 +12,13 @@
 }
 
 /*
- * 网格视图铺一档浅底（比页面底色深、比瓦片本身浅）：瓦片自己已经是白卡片，
+ * 网格视图铺一档凹槽底（平时比页面底色深、比瓦片本身浅）：瓦片自己已经是白卡片，
  * 外框再纯白就和内容糊成一片，浅底能把「这是一块区域」交代出来。
- * 表格视图不铺，表头吸顶用的是页面底色 `--app-bg`。
+ * 设了网站背景时这个槽换成 `--app-content-well-bg` 那档浅玻璃，底图从这里透出来。
+ * 表格视图不铺，表头吸顶用的是 `--app-table-head-bg`。
  */
 .gridFrame {
-  background: var(--app-surface-subtle);
+  background: var(--app-content-well-bg);
 }
 
 .scroll {

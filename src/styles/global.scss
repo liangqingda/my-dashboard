@@ -50,6 +50,14 @@
    */
   --app-table-head-bg: var(--app-bg);
   --app-table-head-backdrop: none;
+  /*
+   * 内容区容器（服务列表这块大卡、文件网格的凹槽底）：
+   * 平时保持各自那档实色；设了背景时换成同一道浅玻璃，底图从下面透出来。
+   * 不再加 `backdrop-filter`——背景层已经整张虚化过（8px），内容面再模糊一次既糊不出新细节，
+   * 还会给 `position: fixed` 的后代换掉包含块（全屏页、拖拽层都靠视口定位）。
+   */
+  --app-content-panel-bg: var(--app-surface);
+  --app-content-well-bg: var(--app-surface-subtle);
   /* 表头下沿：比数据行略重一点、但不是 chrome 描线那一档，避免表头下面压一条显眼的实线 */
   --app-table-head-line: color-mix(
     in srgb,
@@ -224,6 +232,9 @@
   --app-table-head-bg: var(--app-chrome-veil);
   --app-table-head-backdrop: blur(var(--app-glass-blur-soft))
     saturate(var(--app-glass-saturate));
+  /* 内容区容器不另挑色：与顶栏同一条「图上只叠一道浅色」的口径，底图仍看得见 */
+  --app-content-panel-bg: var(--app-glass-overlay-soft);
+  --app-content-well-bg: var(--app-glass-overlay-soft);
 }
 
 html[data-mantine-color-scheme='dark'] {
