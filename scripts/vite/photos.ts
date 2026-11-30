@@ -1,8 +1,9 @@
 /**
  * 相册插件：把「照片」App 图库里的图片与视频清单交给相册页。
  *
- * - `GET /api/photos`：扫一次图库（`~/Pictures/*.photoslibrary` 的 `originals`），
- *   返回 `{ library, items, truncated }`；条目只给摘要（路径 / 类型 / 体积 / 时间）。
+ * - `GET /api/photos`：读一次图库（`~/Pictures/*.photoslibrary`），资产清单问「照片」App 要，
+ *   原片与派生图按 UUID 对上，返回 `{ library, items, truncated }`；条目只给摘要
+ *   （路径 / 类型 / 体积 / 时间 / 是否已下载原片）。
  * - 权限不足回 403 + `code: "photos-permission"`，并带上拉起 dev server 的应用名（`app`），
  *   页面据此给完全磁盘访问权限的授权指引（要勾谁由进程链决定，不写死）。
  *
@@ -14,12 +15,12 @@ import type { ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 
 import { statusForReadError } from './files-store.js';
-import { serverAppName } from './server-app.js';
 import {
-  listPhotosLibrary,
   PhotosLibraryDeniedError,
   PhotosLibraryMissingError,
-} from './photos-library.js';
+} from './photos-library-files.js';
+import { listPhotosLibrary } from './photos-library.js';
+import { serverAppName } from './server-app.js';
 
 /** 权限不足的机器可读标记：页面靠它切到授权引导 */
 const PERMISSION_CODE = 'photos-permission';

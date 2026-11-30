@@ -56,6 +56,8 @@ const CATEGORY_EXTENSIONS: Readonly<Record<Exclude<FileCategory, 'app' | 'other'
     '.heic',
     '.heif',
     '.avif',
+    /* 「照片」图库里视频的封面帧存成 `.THM`（实为 JPEG），收进来才能当封面显示 */
+    '.thm',
   ],
   pdf: ['.pdf'],
   markdown: ['.md', '.markdown'],
