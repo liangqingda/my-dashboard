@@ -65,11 +65,12 @@
   `components/modals/PreviewSwitch`，不在各自组件里另写一套过渡。
 - 要不要播只由系统设置「切换动效」（`switchMotion`）管预览换块：`instant` 或系统要求减少动效时
   整条路径不跑，内容原地换掉。程序坞换窗不读这项，始终滑（设置是给列表型预览的口子）。
-- **换块滑动期间不许出 loading**：新内容还在取（图没解出、视频没拿到元数据、Markdown 没到、
-  记录没查回来）时，转圈要在滑动收场后再出现，不能跟着滑入的那一块闪一下。宿主的做法是拿
-  `PreviewSwitch` 的 `onSwitchingChange` 用一个 `switching` 态压住自己的加载提示（舞台组件
-  `FreeImage` / `FreeVideo` / `RecordDetailBody` 认 `deferLoading`），滑完放回；`instant` 档与
-  没播动画时 `switching` 始终是假，提示照旧立刻出。
+- **换块滑动期间不许出 loading，也不许等滑完才出**：新内容还在取（图没解出、视频没拿到元数据、
+  Markdown 没到、记录没查回来）时，转圈不跟着滑入的那一块闪一下，但要在滑动末段（收场前约 120ms）
+  落地——等收场才放开等于「滑完空一拍」。宿主的做法是拿 `PreviewSwitch` 的 `onSwitchingChange`
+  用一个 `switching` 态压住自己的加载提示（舞台组件 `FreeImage` / `FreeVideo` / `RecordDetailBody`
+  认 `deferLoading`），末段放回；舞台自己的防抖在放开后不再重新计时。`instant` 档与没播动画时
+  `switching` 始终是假，提示照旧立刻出。
 - 跨区域搬运（收进程序坞、拖进待处理区、放回文件夹）从源块中心飞到目标格中心；落地后由
   目标真身接管，飞行用的克隆随动画一起销毁，不留在 DOM 里。
 - 起点与落点必须实测（`@/utils/motion-geometry` 的 `shiftBetweenRects`），不按设计稿估；

@@ -21,9 +21,9 @@ export type PreviewSwitchProps = {
   /** 舞台自己的布局类（撑满 / 比例框由调用方给） */
   className?: string;
   /**
-   * 这一趟滑动的起止：`true` 在开始前、`false` 在收场时各回传一次。
-   * 给「新内容还没到」的宿主用——比如 Markdown 正文，把 loading 压到滑动结束再出，
-   * 避免换篇时先闪一下转圈。
+   * 这一趟滑动的起止：`true` 在开始前回传；`false` 在滑动末段（收场前约 120ms）放过一次，
+   * 收场时再兜一次。给「新内容还没到」的宿主用——比如 Markdown 正文，把 loading 压到滑动
+   * 末段再出，换篇时既不会在滑动中闪转圈，也不会等滑完才空一拍。
    */
   onSwitchingChange?: (switching: boolean) => void;
   /** 当前这一块内容 */

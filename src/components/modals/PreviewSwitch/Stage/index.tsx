@@ -29,6 +29,12 @@ import styles from '../index.scss';
 /** 组件自身没有状态；泛型第三位是快照钩子的返回值 */
 type StageState = Record<string, never>;
 
+/**
+ * 滑动末段放行宿主的 loading：新块滑到最后这点时间已基本到位（`emphasized` 曲线收尾），
+ * 提前放出来，转圈就跟滑入一起落地，不会等收场才补、空一拍。
+ */
+const LOADING_RELEASE_LEAD = 120;
+
 class PreviewSwitchStage extends Component<
   PreviewSwitchStageProps,
   StageState,
@@ -98,7 +104,7 @@ class PreviewSwitchStage extends Component<
       return;
     }
 
-    /* 滑动开始：宿主的 loading 先压住，等收场（`cleanup`）再放回 */
+    /* 滑动开始：宿主的 loading 先压住，末段与收场再各放回一次 */
     onSwitchingChange?.(true);
 
     const { node: ghost } = snapshot;
@@ -110,13 +116,21 @@ class PreviewSwitchStage extends Component<
     const incoming = playSlideIn(layer, direction, width);
     const outgoing = playSlideOut(ghost, direction, width + SLIDE_EXIT_PAD);
 
+    /* 放行宿主的 loading：滑动末段先放开一次，收场再兜一次（两次都是 `false`，幂等） */
+    const release = () => onSwitchingChange?.(false);
+    const releaseTimer = window.setTimeout(
+      release,
+      Math.max(0, SLIDE_IN_DURATION - LOADING_RELEASE_LEAD),
+    );
+
     let settled = false;
 
     const cleanup = () => {
+      window.clearTimeout(releaseTimer);
       ghost.remove();
       clearSlideStyles(layer);
       clearSlideStyles(ghost);
-      onSwitchingChange?.(false);
+      release();
     };
 
     this.running = () => {

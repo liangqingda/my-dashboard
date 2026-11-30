@@ -98,12 +98,13 @@ const FreeVideo = ({
    */
   /**
    * 转圈提示防抖：本地视频再次打开时元数据很快就到，提示闪一下反而像「又重载了一次」；
-   * 真的超过 `LOADING_HINT_DELAY` 还没就绪才显示。换块滑动期间（`deferLoading`）连这道
-   * 门槛都先不开始计，滑完再按同一份防抖走一遍。
+   * 真的超过 `LOADING_HINT_DELAY` 还没就绪才显示。换块滑动期间（`deferLoading`）整段压住，
+   * 放开时若还在读盘就直接出，不再重新等一遍防抖。
    */
   const loadingHint = useLoadingHint(
-    status === 'loading' && !deferLoading,
+    status === 'loading',
     LOADING_HINT_DELAY,
+    deferLoading,
   );
   const [buffering, setBuffering] = useState(false);
   const [playing, setPlaying] = useState(false);
