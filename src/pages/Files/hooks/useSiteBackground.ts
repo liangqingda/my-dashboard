@@ -50,7 +50,7 @@ export const useSiteBackground = (): UseSiteBackgroundResult => {
 
     update({ wallpaper: request.path });
     notify({
-      title: '已设为网站背景',
+      title: '已设为网站背景（仅适用于暗色主题）',
       message: `「${request.name}」已铺到整站背景`,
       color: 'teal',
       autoClose: 4000,

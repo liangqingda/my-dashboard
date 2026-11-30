@@ -25,7 +25,7 @@ import FavoritesPanel from '@/pages/Files/FilesActions/FavoritesPanel';
 import FileTile from '@/pages/Files/FileTile';
 import FolderTile from '@/pages/Files/FolderTile';
 import { useFavorites } from '@/pages/Files/hooks/useFavorites';
-import type { FileEntry } from '@/pages/Files/types';
+import type { FileEntry, FolderEntry } from '@/pages/Files/types';
 import { parentDirOf } from '@/pages/Files/utils/files';
 
 import { usePickerDir } from './hooks/usePickerDir';
@@ -39,6 +39,7 @@ const ICON_STROKE = 1.8;
 
 /** 还没进任何目录时的空列表：模块级常量，别在 render 里现造 */
 const NO_FILES: FileEntry[] = [];
+const NO_FOLDERS: FolderEntry[] = [];
 
 const BackgroundPickerModal = ({
   onChange,
@@ -67,13 +68,26 @@ const BackgroundPickerModal = ({
         : listing.files.filter((file) => file.category === 'image'),
     [listing],
   );
-  const isEmpty =
-    listing !== null && listing.folders.length === 0 && images.length === 0;
+  /**
+   * 文件夹只留递归扫到过图片的：这里只挑一张图，纯文档 / 空目录进去也没有可选的图，
+   * 不列出来省得逐层翻空。`categories` 是后端按扫描预算递归汇总的分类；预算内没扫到
+   * 图片的目录会被隐藏，深层图片可能要靠面包屑进已露出的目录再翻。
+   */
+  const folders = useMemo(
+    () =>
+      listing === null
+        ? NO_FOLDERS
+        : listing.folders.filter((folder) =>
+            folder.categories.includes('image'),
+          ),
+    [listing],
+  );
+  const isEmpty = listing !== null && folders.length === 0 && images.length === 0;
 
   /** 选中一张图：落到设置里、给一句提示，然后收窗（不留在原地继续翻） */
   const selectImage = (path: string) => {
     onChange(path);
-    notify({ message: '已设为网站背景' });
+    notify({ message: '已设为网站背景（仅适用于暗色主题）' });
     onClose();
   };
 
@@ -163,7 +177,7 @@ const BackgroundPickerModal = ({
 
         {listing === null ? null : (
           <div className={styles.grid}>
-            {listing.folders.map((folder) => (
+            {folders.map((folder) => (
               <FolderTile
                 folder={folder}
                 key={folder.path}
