@@ -4,10 +4,22 @@
 
 ## 数据链路
 
-- 清单：`GET /api/photos`（`scripts/vite/photos.ts` + `photos-library.ts`）扫 `~/Pictures/*.photoslibrary` 的 `originals`（老布局退回整包、跳过数据库与派生图），只按扩展名收图片与视频；隐藏项与符号链接跳过。条目数 4000、深度 8 层封顶，撞上限时返回 `truncated`。
+- 清单：`GET /api/photos`（`scripts/vite/photos.ts` + `photos-library.ts` / `photos-library-files.ts` /
+  `photos-metadata.ts`）拼出 `~/Pictures/*.photoslibrary` 的**全部资产**：
+  - 资产清单（有哪些、拍于何时、原名）问「照片」App 要（JXA 批量取 `id / filename / date / size`）；
+    不能只扫 `originals`——iCloud「优化存储」下本机只有已下载的少数原片，会被漏成十几条；
+  - 原片路径：`originals/<X>/<UUID>.<ext>`，对上即 `local: true`，全清图 + 可播放视频；
+  - 派生图路径：`resources/derivatives` 的预览 JPEG / 视频封面 `.THM`，云端资产靠它出图；同一 UUID
+    有多份时优先 `_102_o`（较大预览），其次 `_105_c`（缩略图）。
+  - 条目数 4000 封顶，撞上限时返回 `truncated`；拿不到 App 元数据时回落盘上文件（时间取文件时间）。
 - 缩略图：`/api/files/thumb?path=`；图片预览：`/api/files/image?path=`；视频流：`/api/files/content?path=`。三条都复用文件页中间件，相册不重复实现。
-- 时间口径：文件创建时间（`birthtimeMs`）优先，读不到回落修改时间；不解析 EXIF。按年 / 按月都按这个时刻切。
+- 时间口径：「照片」App 的拍摄时间优先；回落路径下取文件创建时间（`birthtimeMs`），读不到再用修改时间。按年 / 按月都按这个时刻切。
 - 权限：图库包受系统隐私保护（TCC）。读不到时接口回 403 + `code: photos-permission`，`useAlbumMedia` 把它记成 `permission`，页面切到「完全磁盘访问权限」的授权指引，不当成普通读取失败；授权后点「重试」即可。
+
+## 云端资产
+
+- `local: false` 表示原片只在 iCloud：`path` 是低清派生图。瓦片左上角挂云朵角标（tip 说明），图片照常预览（低清），
+  视频点开给一条「先在『照片』里下载」的提示，不进播放器（`videoItems` 也只收已下载的视频）。
 
 ## 形态与设置
 

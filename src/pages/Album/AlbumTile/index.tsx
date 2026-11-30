@@ -6,9 +6,9 @@
  */
 
 import { useState } from 'react';
-import { UnstyledButton } from '@mantine/core';
+import { Tooltip, UnstyledButton } from '@mantine/core';
 import { useInViewport } from '@mantine/hooks';
-import { IconPhoto, IconPlayerPlay } from '@tabler/icons-react';
+import { IconCloudDownload, IconPhoto, IconPlayerPlay } from '@tabler/icons-react';
 
 import TileVeil from '@/components/feedback/TileVeil';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
@@ -22,6 +22,12 @@ import styles from './index.scss';
 
 /** 角标图标尺寸 */
 const BADGE_ICON_SIZE = 13;
+
+/** 云端角标的说明：没下载原片时，瓦片上的只是低清预览 */
+const CLOUD_HINT = '原片在 iCloud，这里显示的是低清预览';
+
+/** 云端视频的说明：播放前得先把原片下载下来 */
+const CLOUD_VIDEO_HINT = '原片在 iCloud，先在「照片」里下载才能播放';
 
 const AlbumTile = ({ item, onOpen, veilOpacity }: AlbumTileProps) => {
   /** 离屏瓦片先不排缩略图，滚进视口再申请槽位（与文件页同一套限流） */
@@ -56,6 +62,21 @@ const AlbumTile = ({ item, onOpen, veilOpacity }: AlbumTileProps) => {
         )}
 
         <TileVeil opacity={veilOpacity} />
+
+        {item.local ? null : (
+          <Tooltip
+            label={item.kind === 'video' ? CLOUD_VIDEO_HINT : CLOUD_HINT}
+            withArrow
+          >
+            <span className={styles.cloudBadge}>
+              <IconCloudDownload
+                aria-hidden="true"
+                size={BADGE_ICON_SIZE}
+                stroke={1.7}
+              />
+            </span>
+          </Tooltip>
+        )}
 
         {item.kind === 'video' ? (
           <span className={styles.badge}>

@@ -21,6 +21,8 @@ export type AlbumItem = {
   takenAt: string;
   /** 最后修改时间（毫秒时间戳） */
   updatedMs: number;
+  /** 原片是否已下载到本机；false 时 `path` 是 iCloud 云端资产的低清派生图 */
+  local: boolean;
 };
 
 /** 一次图库扫描的结果 */

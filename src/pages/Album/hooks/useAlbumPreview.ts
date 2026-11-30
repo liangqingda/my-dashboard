@@ -3,15 +3,22 @@
  *
  * 弹窗本身归 `ImagePreviewModal` / `VideoPreviewModal`；相册不接删除、裁剪、墙纸、截图这些
  * 文件页动作，列表重读后当前条目消失时直接把弹窗关掉。
+ *
+ * 云端资产（`local: false`）只在盘上留了低清派生图：图片能看，视频播不了，
+ * 所以视频清单只收已下载原片的条目，点到云端视频改成一条提示。
  */
 
 import { useCallback, useMemo, useState } from 'react';
 
 import type { ImagePreviewItem } from '@/components/modals/ImagePreviewModal/types';
 import type { VideoPreviewItem } from '@/components/modals/VideoPreviewModal/types';
+import { notify } from '@/utils/notify';
 import { fileThumbUrl, imageContentUrl, videoContentUrl } from '@/utils/media-urls';
 
 import type { AlbumItem } from '../types';
+
+/** 云端视频的提示文案：原片没下载，播放器拿不到能播的文件 */
+const CLOUD_VIDEO_MESSAGE = '这个视频的原片还在 iCloud，先在「照片」里下载再回来播放';
 
 /** 相册预览的返回 */
 export type UseAlbumPreviewResult = {
@@ -61,7 +68,7 @@ export const useAlbumPreview = (
   const videoItems = useMemo<VideoPreviewItem[]>(
     () =>
       items
-        .filter((item) => item.kind === 'video')
+        .filter((item) => item.kind === 'video' && item.local)
         .map((item) => ({
           id: item.path,
           name: item.name,
@@ -80,6 +87,12 @@ export const useAlbumPreview = (
     if (item.kind === 'image') {
       setActiveImageId(item.path);
       setImageTick((tick) => tick + 1);
+
+      return;
+    }
+
+    if (!item.local) {
+      notify({ message: CLOUD_VIDEO_MESSAGE });
 
       return;
     }

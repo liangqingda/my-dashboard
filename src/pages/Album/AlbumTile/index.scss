@@ -53,6 +53,25 @@
   color: var(--app-ink);
 }
 
+/* 云端角标：原片没下载时压在画面左上角，跟视频角标分开 */
+.cloudBadge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--app-glass-edge);
+  border-radius: 50%;
+  background: var(--app-glass-float);
+  -webkit-backdrop-filter: blur(var(--app-glass-blur-soft));
+  backdrop-filter: blur(var(--app-glass-blur-soft));
+  color: var(--app-ink);
+}
+
 /* 文件名：单行尾部省略，tip 由 FreeTruncatedText 负责 */
 .name {
   width: 100%;

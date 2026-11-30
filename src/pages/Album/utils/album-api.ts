@@ -60,6 +60,7 @@ const normalizeItem = (raw: unknown): AlbumItem | null => {
 
   return {
     kind,
+    local: record.local === true,
     name,
     path,
     size: asFiniteNumber(record.size) ?? 0,
