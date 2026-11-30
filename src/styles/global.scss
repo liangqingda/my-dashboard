@@ -79,6 +79,8 @@
     var(--app-line-strong) 68%,
     transparent
   );
+  /* 数据行分隔线：默认跟 chrome 描线走；壁纸态单独压淡（见下面壁纸块），不牵动外壳 / 弹窗边框 */
+  --app-table-row-line: var(--app-line);
 
   /* ink：strong 夹在正文（ink-soft）与标题（ink）之间，比正文重、比标题轻，让加粗不与标题同亮度 */
   --app-ink-strong: #2a3b35;
@@ -253,18 +255,25 @@
 }
 
 /*
- * 浅色壁纸态：两道面与内容容器按上面那组更浓的令牌换。选择器带浅色主题限定，
- * 与暗色块互斥；暗色壁纸态仍走下面带 `dark` 限定的那段。
+ * 浅色壁纸态：两道面与内容容器按上面那组更浓的令牌换，行分隔线压淡一档。
+ * 选择器用 `html[…]` 与下面暗色块同特异性，靠书写顺序生效；写成 `:root[…]` 会被
+ * 暗色块（元素选择器多一个标签）压过，规则静默失效。
  */
-:root[data-mantine-color-scheme='light'][data-wallpaper] {
+html[data-mantine-color-scheme='light'][data-wallpaper] {
   --app-bg-veil: var(--app-wallpaper-bg-veil);
   --app-chrome-veil: var(--app-wallpaper-chrome-veil);
   --app-content-panel-bg: var(--app-glass-overlay);
   --app-content-well-bg: var(--app-glass-overlay);
+  /*
+   * 行分隔线取浅色 line 档（#ccd6d1），压在暖调半透明底上显得又浅又亮，像一条条白线：
+   * 壁纸态换成更淡、更柔和的一档，只留分行提示，不抢内容。
+   */
+  --app-table-row-line: color-mix(in srgb, var(--app-ink) 12%, transparent);
+  --app-table-head-line: color-mix(in srgb, var(--app-ink) 16%, transparent);
 }
 
 /* 暗色壁纸态：内容容器保持暗色那档最软的玻璃，不跟浅色这一档加重走 */
-:root[data-mantine-color-scheme='dark'][data-wallpaper] {
+html[data-mantine-color-scheme='dark'][data-wallpaper] {
   --app-content-panel-bg: var(--app-glass-overlay-soft);
   --app-content-well-bg: var(--app-glass-overlay-soft);
 }

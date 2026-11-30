@@ -47,7 +47,7 @@
 /* 单元格默认垂直居中：列表行的行高常被图标按钮 / 徽标撑起来，贴顶会让文字偏上、行底留白 */
 .table td {
   padding: 7px 12px;
-  border-bottom: 1px solid var(--app-line);
+  border-bottom: 1px solid var(--app-table-row-line);
   vertical-align: middle;
 }
 
