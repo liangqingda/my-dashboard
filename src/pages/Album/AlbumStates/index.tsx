@@ -18,7 +18,7 @@ import styles from './index.scss';
 /** 第二条：认出拉起 dev server 的应用就点名，认不出才给通用说法 */
 const permissionAppHint = (app: string | null): string =>
   app === null
-    ? '勾选运行开发服务器的应用（豆包 / 终端）'
+    ? '在列表里找到你用来启动 dev server 的那个应用（认不出是哪个就用「+」手动添加）'
     : `勾选「${app}.app」（dev server 由它启动）`;
 
 /** 稳定的骨架下标：避免每次渲染重新造数组 */

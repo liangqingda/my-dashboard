@@ -50,12 +50,70 @@ const parentOf = async (pid: number): Promise<number | null> => {
   }
 };
 
-/** 宿主应用注入的环境标识：变量名带这段前缀，说明子进程是它拉起的 */
-const HOST_ENV_PREFIX = 'DOUBAO_';
+/** 宿主应用注入的环境标识 → 应用名。按顺序匹配，命中即返回 */
+const ENV_APP_HINTS: readonly {
+  /** 判定环境变量，返回应用名或 null */
+  read: (env: NodeJS.ProcessEnv) => string | null;
+}[] = [
+  {
+    // 宿主应用给子进程注入自家前缀的变量
+    read: (env) =>
+      Object.keys(env).some((key) => key.startsWith('DOUBAO_')) ? 'Doubao' : null,
+  },
+  {
+    // 终端 / 编辑器会在子进程里报自己是谁
+    read: (env) => {
+      const program = env.TERM_PROGRAM ?? '';
+
+      if (program === 'Apple_Terminal') {
+        return 'Terminal';
+      }
+
+      if (program === 'iTerm.app' || program === 'iTerm2') {
+        return 'iTerm';
+      }
+
+      if (program === 'vscode') {
+        return 'Visual Studio Code';
+      }
+
+      return null;
+    },
+  },
+  {
+    // Electron 应用普遍注入自己的 bundle id，认几个常见的
+    read: (env) => {
+      const bundleId = env.__CFBundleIdentifier ?? '';
+
+      if (bundleId === 'com.apple.Terminal') {
+        return 'Terminal';
+      }
+
+      if (bundleId === 'com.googlecode.iterm2') {
+        return 'iTerm';
+      }
+
+      if (bundleId === 'com.microsoft.VSCode' || bundleId === 'com.microsoft.VSCodeInsiders') {
+        return 'Visual Studio Code';
+      }
+
+      return null;
+    },
+  },
+];
 
 /** 从环境变量认出宿主应用（与进程链互补：后台进程会被 reparent，环境变量不会） */
-const appNameFromEnv = (env: NodeJS.ProcessEnv): string | null =>
-  Object.keys(env).some((key) => key.startsWith(HOST_ENV_PREFIX)) ? 'Doubao' : null;
+export const appNameFromEnv = (env: NodeJS.ProcessEnv): string | null => {
+  for (const hint of ENV_APP_HINTS) {
+    const name = hint.read(env);
+
+    if (name !== null) {
+      return name;
+    }
+  }
+
+  return null;
+};
 
 /** 一次进程链查询的结果缓存：同一个 dev server 生命周期内不会变 */
 let cachedAppName: Promise<string | null> | null = null;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { appNameFromCommand } from '../../scripts/vite/server-app.ts';
+import { appNameFromCommand, appNameFromEnv } from '../../scripts/vite/server-app.ts';
 
 describe('server-app', () => {
   it('从 .app 包路径里认出应用名，取最外层那一个', () => {
@@ -19,6 +19,19 @@ describe('server-app', () => {
       appNameFromCommand('/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal'),
       'Terminal',
     );
+  });
+
+  it('从环境标识认出宿主应用：豆包 / 终端 / iTerm / VS Code', () => {
+    assert.equal(appNameFromEnv({ DOUBAO_OFFICE_APP_ID: '1' }), 'Doubao');
+    assert.equal(appNameFromEnv({ TERM_PROGRAM: 'Apple_Terminal' }), 'Terminal');
+    assert.equal(appNameFromEnv({ TERM_PROGRAM: 'iTerm.app' }), 'iTerm');
+    assert.equal(appNameFromEnv({ TERM_PROGRAM: 'vscode' }), 'Visual Studio Code');
+    assert.equal(
+      appNameFromEnv({ __CFBundleIdentifier: 'com.microsoft.VSCode' }),
+      'Visual Studio Code',
+    );
+    assert.equal(appNameFromEnv({}), null);
+    assert.equal(appNameFromEnv({ TERM_PROGRAM: 'ghostty' }), null);
   });
 
   it('不在应用包里的进程给 null', () => {
