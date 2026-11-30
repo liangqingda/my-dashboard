@@ -39,21 +39,6 @@
     rgb(214 222 217 / 22%) var(--app-glass-strength),
     transparent
   );
-  /*
-   * 浅色叠暖调底图时，72% 的雾面与 22% 的 chrome 着色压不住底图的暖色：整屏发灰发脏，
-   * 表头 / 侧栏字色对比不足。壁纸态在浅色下把两道面单独提浓一档（仍乘浓度），暗色沿用
-   * 上面那份口径（深底本身就压得住画面，不需要再加）。
-   */
-  --app-wallpaper-bg-veil: color-mix(
-    in srgb,
-    rgb(233 238 235 / 82%) var(--app-glass-strength),
-    transparent
-  );
-  --app-wallpaper-chrome-veil: color-mix(
-    in srgb,
-    rgb(222 230 226 / 38%) var(--app-glass-strength),
-    transparent
-  );
   /* 顶栏 / 侧栏底色：平时就是 chrome 实色，有背景时换成上面那道浅着色 */
   --app-chrome-bg: var(--app-surface-subtle);
   /*
@@ -79,8 +64,6 @@
     var(--app-line-strong) 68%,
     transparent
   );
-  /* 数据行分隔线：默认跟 chrome 描线走；壁纸态单独压淡（见下面壁纸块），不牵动外壳 / 弹窗边框 */
-  --app-table-row-line: var(--app-line);
 
   /* ink：strong 夹在正文（ink-soft）与标题（ink）之间，比正文重、比标题轻，让加粗不与标题同亮度 */
   --app-ink-strong: #2a3b35;
@@ -244,36 +227,12 @@
     'Songti SC', 'Source Han Serif SC', serif;
 }
 
-/* 设了网站背景：表头换成顶栏同一道浅着色，并在本行虚化；挂根节点，页面与弹窗同档 */
+/* 设了网站背景：表头换成顶栏同一道 22% 浅着色，并在本行虚化；挂根节点，页面与弹窗同档 */
 :root[data-wallpaper] {
   --app-table-head-bg: var(--app-chrome-veil);
   --app-table-head-backdrop: blur(var(--app-glass-blur-soft))
     saturate(var(--app-glass-saturate));
   /* 内容区容器不另挑色：与顶栏同一条「图上只叠一道浅色」的口径，底图仍看得见 */
-  --app-content-panel-bg: var(--app-glass-overlay-soft);
-  --app-content-well-bg: var(--app-glass-overlay-soft);
-}
-
-/*
- * 浅色壁纸态：两道面与内容容器按上面那组更浓的令牌换，行分隔线压淡一档。
- * 选择器用 `html[…]` 与下面暗色块同特异性，靠书写顺序生效；写成 `:root[…]` 会被
- * 暗色块（元素选择器多一个标签）压过，规则静默失效。
- */
-html[data-mantine-color-scheme='light'][data-wallpaper] {
-  --app-bg-veil: var(--app-wallpaper-bg-veil);
-  --app-chrome-veil: var(--app-wallpaper-chrome-veil);
-  --app-content-panel-bg: var(--app-glass-overlay);
-  --app-content-well-bg: var(--app-glass-overlay);
-  /*
-   * 行分隔线取浅色 line 档（#ccd6d1），压在暖调半透明底上显得又浅又亮，像一条条白线：
-   * 壁纸态换成更淡、更柔和的一档，只留分行提示，不抢内容。
-   */
-  --app-table-row-line: color-mix(in srgb, var(--app-ink) 12%, transparent);
-  --app-table-head-line: color-mix(in srgb, var(--app-ink) 16%, transparent);
-}
-
-/* 暗色壁纸态：内容容器保持暗色那档最软的玻璃，不跟浅色这一档加重走 */
-html[data-mantine-color-scheme='dark'][data-wallpaper] {
   --app-content-panel-bg: var(--app-glass-overlay-soft);
   --app-content-well-bg: var(--app-glass-overlay-soft);
 }

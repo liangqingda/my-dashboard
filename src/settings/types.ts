@@ -18,7 +18,7 @@ export type AppSettings = {
   resumeReading: boolean;
   /** 重新打开视频预览时从上次的播放位置继续 */
   resumePlayback: boolean;
-  /** 全站背景图的绝对路径；`null` 表示不设，跟主题底色 */
+  /** 全站背景图的绝对路径；`null` 表示不设，跟主题底色。仅在暗色主题下铺，亮色回默认底色 */
   wallpaper: string | null;
 };
 

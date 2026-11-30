@@ -8,7 +8,7 @@
 | --- | --- |
 | 区域 | 默认自带圆角外框（`--mantine-radius-md`）+ 内部 `ScrollArea`：滚动条 6px、右侧留 16px，页面只负责把组件放进一个能撑满高度的容器（flex 列 / `flex: 1` 的父级）；要重置滚动位置时传 `viewportRef` |
 | 嵌入 | `embedded`：编辑器 / 详情正文里的表格用，不套外框与内部滚动，表头、行、表头下沿仍与独立表格同一套 |
-| 外观 | 列间无竖线，单元格只有下边线（`--app-table-row-line`）；表头小字号 + 字段色（`--app-ink-soft`）+ 略重于数据行的下边线（`--app-table-head-line`，不取 chrome 描线那一档），上方留 10px 内边距；表头上沿两角同取 `--mantine-radius-md`（外框未裁时由它自己圆） |
+| 外观 | 列间无竖线，单元格只有下边线；表头小字号 + 字段色（`--app-ink-soft`）+ 略重于数据行的下边线（`--app-table-head-line`，不取 chrome 描线那一档），上方留 10px 内边距；表头上沿两角同取 `--mantine-radius-md`（外框未裁时由它自己圆） |
 | 吸顶 | 默认开（`stickyHeader`）：表头用 `--app-table-head-bg` 盖住滚上去的行，`z-index: 1`；吸顶基准是组件内部那个滚动视口 |
 | 网站背景 | 设了背景时表头换成顶栏同一道 22% chrome 浅着色，并在本行 `backdrop-filter` 虚化（`--app-table-head-backdrop`）：不这么换的话表头会继续叠 72% 的画布雾面，比透明数据行多一层、看着像另贴的一条实色。令牌挂在根节点 `[data-wallpaper]` 上，弹窗 portal 里的嵌入表格同样生效 |
 | 行 hover | 默认开，色值 `--app-surface-hover`；不可点的表格由调用方传 `highlightOnHover={false}` 关掉 |
