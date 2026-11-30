@@ -181,6 +181,7 @@ const BackgroundPickerModal = ({
               <FolderTile
                 folder={folder}
                 key={folder.path}
+                metaCount={folder.imageCount}
                 onOpen={openDir}
                 veilOpacity={100}
               />

@@ -38,6 +38,7 @@ describe('files-store', () => {
     await writeFile(path.join(root, 'folder-a', 'one.mp4'), 'a');
     await writeFile(path.join(root, 'folder-a', 'two.mov'), 'b');
     await writeFile(path.join(root, 'folder-a', 'note.txt'), 'c');
+    await writeFile(path.join(root, 'folder-a', 'cover.png'), 'f');
     await writeFile(path.join(root, 'sub', 'folder-c', 'clip.mp4'), 'd');
     await writeFile(path.join(root, 'clip.webm'), 'e');
     await writeFile(path.join(root, 'poster.png'), 'f');
@@ -72,16 +73,16 @@ describe('files-store', () => {
     assert.deepEqual(
       listing.folders.map((folder) => [folder.name, folder.itemCount]),
       [
-        ['folder-a', 3],
+        ['folder-a', 4],
         ['sub', 1],
         ['folder-b', 0],
       ],
     );
-    // fileCount 只数直属常规文件：folder-a 三张文件、sub 里的子文件夹不算、folder-b 为空
+    // imageCount 只数直属图片：folder-a 一张 cover.png，两张视频与 txt 不算；sub / folder-b 为空
     assert.deepEqual(
-      listing.folders.map((folder) => [folder.name, folder.fileCount]),
+      listing.folders.map((folder) => [folder.name, folder.imageCount]),
       [
-        ['folder-a', 3],
+        ['folder-a', 1],
         ['sub', 0],
         ['folder-b', 0],
       ],
@@ -121,7 +122,7 @@ describe('files-store', () => {
     assert.deepEqual(
       listing.folders.map((folder) => [folder.name, folder.categories]),
       [
-        ['folder-a', ['video', 'other']],
+        ['folder-a', ['video', 'image', 'other']],
         ['sub', ['video']],
         ['folder-b', []],
       ],
@@ -251,7 +252,7 @@ describe('files-store', () => {
 
     assert.equal(first.name, '未命名文件夹');
     assert.equal(first.itemCount, 0);
-    assert.equal(first.fileCount, 0);
+    assert.equal(first.imageCount, 0);
 
     const second = await createFolder(root);
 

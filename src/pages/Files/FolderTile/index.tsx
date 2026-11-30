@@ -30,6 +30,7 @@ const renderFolderMeta = (
   folder: FolderTileProps['folder'],
   loading: boolean,
   progress: FolderTileProps['progress'],
+  metaCount?: number,
 ) => {
   if (progress !== undefined && progress !== null) {
     return (
@@ -49,13 +50,9 @@ const renderFolderMeta = (
     );
   }
 
-  /*
-   * 直属常规文件数兜底总条目数：只展示文件的列表（背景选择弹窗）里，子文件夹本身不露出，
-   * 计数就不该把它算进去；旧回执 / 文件页拿不到 fileCount 时回落条目总数。
-   */
-  const visibleCount = folder.fileCount > 0 ? folder.fileCount : folder.itemCount;
+  const count = metaCount ?? folder.itemCount;
 
-  return visibleCount > 0 ? `${visibleCount} 个项目` : '空文件夹';
+  return count > 0 ? `${count} 个项目` : '空文件夹';
 };
 
 /**
@@ -64,7 +61,7 @@ const renderFolderMeta = (
  * 图标随瓦片宽度自适应，高度与缩略图对齐（样式里定比例），不比图片 / 视频的图源小一圈。
  * 同时可作为拖拽源，也可作为其它条目拖入的目标。
  * 点开后到新目录回来之前本条目不可再点，计数位置显示「正在打开…」；
- * 计数按直属常规文件数（拿不到时回落直属条目总数，不递归子文件夹，与中间件口径一致）；
+ * 计数只数直属条目，不递归子文件夹（与中间件口径一致）；
  * 名称最多两行，超出做尾部省略：瓦片宽度会在静止状态下变（设置面板调），尾部省略按当下宽度现量，
  * 宽度调小后不会涨成三、四行；hover 时给全量。
  */
@@ -75,6 +72,7 @@ const FolderTile = memo(
     dragging = false,
     folder,
     loading = false,
+    metaCount,
     progress = null,
     onDragEnd,
     onDragLeave,
@@ -141,7 +139,7 @@ const FolderTile = memo(
             text={folder.name}
           />
           <span className={styles.count}>
-            {dropBlocked ? HINT_BLOCKED : renderFolderMeta(folder, loading, progress)}
+            {dropBlocked ? HINT_BLOCKED : renderFolderMeta(folder, loading, progress, metaCount)}
           </span>
         </span>
       </UnstyledButton>
