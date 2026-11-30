@@ -12,6 +12,7 @@
 | 上一块的来源 | 题材不另传：`getSnapshotBeforeUpdate` 拿 `prevProps` 自己比，调用方只管给对新 key |
 | `enabled` | 这一层是否亮着。弹窗关着时传假：否则「从关到开」会被当成换了一块，在隐藏的框里白跑 |
 | `className` | 舞台自己的布局类（撑满 / 比例框由调用方给），默认已带 `flex: 1 1 auto; min-width/height: 0` |
+| `onSwitchingChange` | 这趟滑动的起止回传（开始前 `true`、收场时 `false`）。给「新内容还没到」的宿主压 loading 用 |
 | `children` | 当前这一块内容 |
 
 ## 锁了什么
@@ -44,3 +45,6 @@
 
 - 套在**会变的那一块**外面，不要把固定部件（标题目录、计数浮标、header）一起圈进来。
 - 同一层内容换块时 `switchKey` 要真的跟着变（用条目 id / 记录 id，不要用标题）。
+- **新内容的加载提示要等滑动收场**：拿 `onSwitchingChange` 存一个 `switching` 态压住自己的
+  loading（图片 / 视频舞台与记录正文认 `deferLoading`），滑完再放回；否则转圈会跟着滑入块闪一下。
+  没播动画（`instant` / 减少动效）时回调不会触发，提示照旧立刻出。

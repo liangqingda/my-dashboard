@@ -60,6 +60,7 @@ const FreeVideo = ({
   actions,
   className,
   detached = false,
+  deferLoading = false,
   expanded = false,
   hideControlsOnSelector,
   nav,
@@ -95,7 +96,15 @@ const FreeVideo = ({
    * 转圈提示防抖：本地视频再次打开时元数据很快就到，提示闪一下反而像「又重载了一次」；
    * 真的超过 `LOADING_HINT_DELAY` 还没就绪才显示。
    */
-  const loadingHint = useLoadingHint(status === 'loading', LOADING_HINT_DELAY);
+  /**
+   * 转圈提示防抖：本地视频再次打开时元数据很快就到，提示闪一下反而像「又重载了一次」；
+   * 真的超过 `LOADING_HINT_DELAY` 还没就绪才显示。换块滑动期间（`deferLoading`）连这道
+   * 门槛都先不开始计，滑完再按同一份防抖走一遍。
+   */
+  const loadingHint = useLoadingHint(
+    status === 'loading' && !deferLoading,
+    LOADING_HINT_DELAY,
+  );
   const [buffering, setBuffering] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -296,7 +305,7 @@ const FreeVideo = ({
             </span>
           </div>
         ) : null}
-        {buffering && status === 'ready' && !detached ? (
+        {buffering && status === 'ready' && !detached && !deferLoading ? (
           <div className={styles.overlay}>
             <Loader color="gray" size="sm" />
           </div>

@@ -55,6 +55,8 @@ const PreviewWorkspace = ({
   const editorHandleRef = useRef<MarkdownEditorHandle | null>(null);
   /** 编辑态目录的激活项：最近一次跳到的标题（正文没渲染，算不出滚动位置） */
   const [editorActiveIndex, setEditorActiveIndex] = useState(-1);
+  /** 正在滑动换篇：这期间先压住 loading，别再叠一层转圈 */
+  const [switching, setSwitching] = useState(false);
 
   /** 编辑态里点了「预览」：正文换成草稿的渲染结果，编辑器还挂在原地 */
   const showingDraftPreview = editing.editing && editing.previewing;
@@ -178,6 +180,7 @@ const PreviewWorkspace = ({
         className={styles.pane}
         enabled={opened}
         index={switchIndex}
+        onSwitchingChange={setSwitching}
         switchKey={switchKey}
       >
         {/*
@@ -220,8 +223,12 @@ const PreviewWorkspace = ({
         ) : null}
       </PreviewSwitch>
 
-      {/* 正文还在取：盖一层遮罩压住目录列与正文区，中间一枚转圈，不铺骨架行 */}
-      {loading ? (
+      {/*
+       * 正文还在取：盖一层遮罩压住目录列与正文区，中间一枚转圈，不铺骨架行。
+       * 滑动换篇期间先不出：新正文没到时转圈会跟着旧块一起被切走，只闪一下；
+       * 等这一趟滑完（`switching` 落回 false）还没到，再把 loading 补上。
+       */}
+      {loading && !switching ? (
         <div aria-busy="true" className={styles.loadingMask} role="status">
           <Loader size="sm" type="oval" />
         </div>

@@ -85,6 +85,8 @@ const ImagePreviewModal = ({
 
   /** header 的弹层（图片列表 / 裁剪设置）是否开着：开着时 header 恒可见 */
   const [actionsOpen, setActionsOpen] = useState(false);
+  /** 换块滑动是否进行中：进行中先压住新图的加载提示，滑完再放出来 */
+  const [switching, setSwitching] = useState(false);
   /**
    * 最近一次量到的图片固有比例（宽 / 高）：普通窗按它收框，画面正好填满、上下左右不再留黑底。
    * 换图时**保留上一张的比例**，等新图 `load` 再报一次——先回到默认大框再缩回来会闪一下；
@@ -282,10 +284,12 @@ const ImagePreviewModal = ({
         <PreviewSwitch
           enabled={opened}
           index={index}
+          onSwitchingChange={setSwitching}
           switchKey={activeItem.id}
         >
           <FreeImage
             cloudPlaceholder={activeItem.cloudPlaceholder}
+            deferLoading={switching}
             fill={fullscreen && !cropping}
             imageRef={imageRef}
             interactive={!cropping}

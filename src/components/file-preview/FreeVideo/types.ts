@@ -101,6 +101,12 @@ export type FreeVideoProps = {
    * 都原地留着，再露出来直接接着看，不重新读盘。默认 `false`。
    */
   detached?: boolean;
+  /**
+   * 先别出加载提示：预览换块用滑动过渡时，新片一开始读盘就在滑入的画面上转圈，
+   * 看着像闪一下。传 `true` 时「正在读取视频…」与缓冲转圈一起压住，滑动收场由调用方放回。
+   * 默认 `false`。
+   */
+  deferLoading?: boolean;
   /** 关闭当前开着的业务弹层：点画面且 `overlayOpen` 时先收弹层，不再切播放 */
   onCloseOverlay?: () => void;
   /**

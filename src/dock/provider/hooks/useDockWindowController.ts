@@ -6,8 +6,6 @@
 import { useCallback, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 
-import { useSettings } from '@/settings/hooks/useSettings';
-
 import type { UseDockModalStackResult } from '../../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry, DockEntryDraft } from '../../types';
@@ -18,7 +16,7 @@ import {
 } from '../../utils/dock-entries';
 import { findDockSurface, slideWindowOut } from '../../utils/dock-motion';
 import { notifyDockFull, notifyDockKindFull } from '../../utils/dock-notice';
-import { slideDirectionOf, switchMotionSlot } from '../../utils/dock-slide';
+import { slideDirectionOf } from '../../utils/dock-slide';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
 import { resetsContentInPlace } from '../../windows/registry';
 
@@ -42,8 +40,6 @@ export const useDockWindowController = ({
   modalStack,
   writeEntries,
 }: Params) => {
-  /* 换窗动效跟系统设置同源：`instant` 时新窗直接在原位亮出来，旧窗不滑 */
-  const slidesOnSwitch = useSettings().settings.switchMotion === 'slide';
   const [windowSlot, setWindowSlotState] = useState<DockWindowSlot | null>(null);
   /** 窗口当前展示的条目 id；翻篇后可能已不在程序坞里 */
   const [windowEntryId, setWindowEntryIdState] = useState<string | null>(null);
@@ -207,14 +203,10 @@ export const useDockWindowController = ({
        * 不跟着新窗一起被卸载，来回点两个视频都拿到原实例；新窗仍按左右滑入。
        */
       parkImmediate(current);
+      slideWindowOut(findDockSurface(current.entry.id), direction);
       writeWindowEntry(entry.id);
       writeWindowOwner(entry.id);
-
-      if (slidesOnSwitch) {
-        slideWindowOut(findDockSurface(current.entry.id), direction);
-      }
-
-      setWindow(switchMotionSlot(openAsGenie, direction, slidesOnSwitch));
+      setWindow({ ...openAsGenie, animate: 'slide', direction });
 
       return;
     }

@@ -35,6 +35,12 @@ export type FreeImageProps = {
    * 不给就只有转圈，不给文案
    */
   loadingHint?: string;
+  /**
+   * 先别出加载提示：预览换块用滑动过渡时，新图一开始读盘就在滑入的画面上转圈，
+   * 看着像闪一下。传 `true` 时只压住转圈与文案，画面照样接着解，滑动收场由调用方放回。
+   * 默认 `false`。
+   */
+  deferLoading?: boolean;
   /** 整屏：图片盒子撑到舞台大小再按比例装下，像素比舞台小的图也放大到贴边 */
   fill?: boolean;
   /** 缩放 / 平移是否可用（默认可用）；传 false 先复位到 1 倍，裁剪这类按布局尺寸量的层要关掉 */
@@ -54,6 +60,7 @@ const IMAGE_ICON_SIZE = 28;
 
 const FreeImage = ({
   cloudPlaceholder = false,
+  deferLoading = false,
   fill = false,
   loadingHint,
   imageRef: externalImageRef,
@@ -127,7 +134,7 @@ const FreeImage = ({
 
   return (
     <div className={styles.stage} ref={stageRef}>
-      {status === 'loading' ? (
+      {status === 'loading' && !deferLoading ? (
         <div className={styles.hint}>
           <Loader color="gray" size="sm" />
           {pendingText === null ? null : (

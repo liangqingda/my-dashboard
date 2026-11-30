@@ -20,6 +20,12 @@ export type PreviewSwitchProps = {
   enabled?: boolean;
   /** 舞台自己的布局类（撑满 / 比例框由调用方给） */
   className?: string;
+  /**
+   * 这一趟滑动的起止：`true` 在开始前、`false` 在收场时各回传一次。
+   * 给「新内容还没到」的宿主用——比如 Markdown 正文，把 loading 压到滑动结束再出，
+   * 避免换篇时先闪一下转圈。
+   */
+  onSwitchingChange?: (switching: boolean) => void;
   /** 当前这一块内容 */
   children: ReactNode;
 };

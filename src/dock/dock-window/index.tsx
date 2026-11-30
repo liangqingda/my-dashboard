@@ -177,16 +177,9 @@ const DockWindowHost = ({
           }, SLIDE_IN_DURATION * 2 + 200);
 
     const run = async () => {
-      /*
-       * 就地复位：窗已经开着只是换回自己那条，或设置选了「直接切换」——不动几何，
-       * 把上一趟收起留下的终态剥掉就结束。遮罩也要剥：复用的壳可能还压着淡出后的
-       * `opacity: 0`，不恢复的话新窗会少一层背景。
-       */
+      // 窗已经开着、只是把内容换回它自己那条：不动几何，把上一趟收起留下的终态剥掉就结束
       if (resetsInPlace) {
         const content = findDockSurface(entryId);
-        const root = findDockRoot(entryId);
-
-        clearDockOverlay(root);
 
         if (content !== null) {
           clearSurfaceMotion(content);

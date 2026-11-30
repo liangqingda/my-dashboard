@@ -64,6 +64,8 @@ const VideoPreviewModal = ({
 }: VideoPreviewModalProps) => {
   /** 设置面板是否展开：开着手动隐藏 header、并收掉整组快捷键 */
   const [settingsOpen, setSettingsOpen] = useState(false);
+  /** 换块滑动是否进行中：进行中先压住新片的读取 / 缓冲提示，滑完再放出来 */
+  const [switching, setSwitching] = useState(false);
   /** 选集弹层是否展开：与设置面板汇总成「有没有业务弹层开着」 */
   const [episodeOpen, setEpisodeOpen] = useState(false);
   /**
@@ -419,6 +421,7 @@ const VideoPreviewModal = ({
         <PreviewSwitch
           enabled={opened}
           index={index}
+          onSwitchingChange={setSwitching}
           switchKey={activeItem.id}
         >
           {/*
@@ -464,6 +467,7 @@ const VideoPreviewModal = ({
             <div className={styles.playerLayer}>
               <FreeVideo
                 actions={footerActions}
+                deferLoading={switching}
                 expanded={fullscreen || viewportFullscreen}
                 hideControlsOnSelector={MODAL_HEADER_SELECTOR}
                 key={activeItem.id}

@@ -26,6 +26,7 @@
 见 `index.tsx` 的 `FreeImageProps`：
 
 - `src` / `name`（alt 与失败提示都用它）/ `cloudPlaceholder` / `loadingHint`（自定义加载文案，优先于 iCloud 文案）；
+- `deferLoading`：先别出转圈与文案（图照样解）。预览换块滑动期间由调用的弹窗压住，滑完放回，默认 `false`；
 - `fill`：整屏用——图片盒子撑到舞台大小再 `contain`，像素比舞台小的图也放大贴住长边；
 - `interactive`：缩放 / 平移开关；裁剪这类状态传 `false`；
 - `overlay`：`(box) => ReactNode`，画面就绪后调用，`box` 是图片在舞台里的布局矩形（px）；

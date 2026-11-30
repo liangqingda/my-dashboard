@@ -20,7 +20,7 @@ export const GLASS_STRENGTH_STEP = 5;
 /** 收坞按钮的两档文案 */
 export const DOCK_BUTTON_OPTIONS = [
   { label: '只加入程序坞', value: 'collect' },
-  { label: '关闭弹窗', value: 'minimize' },
+  { label: '加入并关闭弹窗', value: 'minimize' },
 ];
 
 /** Markdown 预览续读的两档文案 */

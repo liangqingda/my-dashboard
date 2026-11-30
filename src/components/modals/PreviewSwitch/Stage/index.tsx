@@ -90,12 +90,16 @@ class PreviewSwitchStage extends Component<
   }
 
   private play({ direction, snapshot }: PreviewSwitchSlide): void {
+    const { onSwitchingChange } = this.props;
     const { current: frame } = this.frameRef;
     const { current: layer } = this.layerRef;
 
     if (frame === null || layer === null) {
       return;
     }
+
+    /* 滑动开始：宿主的 loading 先压住，等收场（`cleanup`）再放回 */
+    onSwitchingChange?.(true);
 
     const { node: ghost } = snapshot;
 
@@ -112,6 +116,7 @@ class PreviewSwitchStage extends Component<
       ghost.remove();
       clearSlideStyles(layer);
       clearSlideStyles(ghost);
+      onSwitchingChange?.(false);
     };
 
     this.running = () => {

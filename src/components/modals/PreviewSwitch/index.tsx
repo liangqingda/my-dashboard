@@ -19,6 +19,7 @@ const PreviewSwitch = ({
   className,
   enabled = true,
   index = 0,
+  onSwitchingChange,
   switchKey,
 }: PreviewSwitchProps) => {
   const { settings } = useSettings();
@@ -31,6 +32,7 @@ const PreviewSwitch = ({
       enabled={enabled}
       index={index}
       motion={motion}
+      onSwitchingChange={onSwitchingChange}
       switchKey={switchKey}
     >
       {children}

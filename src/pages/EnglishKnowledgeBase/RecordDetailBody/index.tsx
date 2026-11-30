@@ -48,7 +48,10 @@ const fieldRow = (label: string, value: string, action?: ReactNode) => (
  * 记录详情主体：讲解、例句、统计数据与复习历史。
  * 列表页不铺正文，这一份只在打开某一条时取。
  */
-const RecordDetailBody = ({ recordId }: RecordDetailBodyProps) => {
+const RecordDetailBody = ({
+  deferLoading = false,
+  recordId,
+}: RecordDetailBodyProps) => {
   const [state, setState] = useState<DetailState>({
     detail: null,
     error: null,
@@ -95,7 +98,11 @@ const RecordDetailBody = ({ recordId }: RecordDetailBodyProps) => {
   const { detail, error, loading } = state;
 
   if (loading) {
-    return (
+    /*
+     * 换块滑动期间先不转圈：纸面正滑进来，转圈会跟着闪一下；
+     * 取数照旧，滑完还没到就再把提示放出来。
+     */
+    return deferLoading ? null : (
       <Group justify="center" py="lg">
         <Loader size="sm" />
       </Group>

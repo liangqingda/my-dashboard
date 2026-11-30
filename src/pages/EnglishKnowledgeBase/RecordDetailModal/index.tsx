@@ -41,6 +41,8 @@ const RecordDetailModal = ({
     useModalFullscreen(RECORD_DETAIL_STORAGE_KEY);
   /** 程序坞恢复窗从普通尺寸出来，不继承页面偏好；但窗口里照样可以切全屏 */
   const [dockFullscreen, setDockFullscreen] = useState(false);
+  /** 换块滑动是否进行中：进行中先压住正文的取数转圈，滑完再放出来 */
+  const [switching, setSwitching] = useState(false);
   const fullscreen = dockOrigin === 'dock' ? dockFullscreen : storedFullscreen;
   const toggleFullscreen =
     dockOrigin === 'dock'
@@ -108,11 +110,16 @@ const RecordDetailModal = ({
         <PreviewSwitch
           enabled
           index={nav?.index ?? 0}
+          onSwitchingChange={setSwitching}
           switchKey={recordId}
         >
           <ScrollArea className={styles.scroll} scrollbars="y" type="auto">
             <div className={styles.paper}>
-              <RecordDetailBody key={recordId} recordId={recordId} />
+              <RecordDetailBody
+                deferLoading={switching}
+                key={recordId}
+                recordId={recordId}
+              />
             </div>
           </ScrollArea>
         </PreviewSwitch>
