@@ -94,11 +94,12 @@
   color: var(--app-ink);
 }
 
-/* 数值：正常墨色，等宽数字，变动时不左右跳 */
+/* 数值：弱一档的墨色（--app-ink-soft），等宽数字，变动时不左右跳；
+   它是补充信息，不跟标题、正文抢同一档亮度 */
 .statValue {
   flex: 0 1 auto;
   min-width: 0;
-  color: var(--app-ink);
+  color: var(--app-ink-soft);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
