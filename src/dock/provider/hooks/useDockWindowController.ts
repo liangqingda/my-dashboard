@@ -14,7 +14,7 @@ import {
   removeDockEntry,
   upsertDockEntry,
 } from '../../utils/dock-entries';
-import { findDockSurface, slideWindowOut } from '../../utils/dock-motion';
+import { findDockSurface, prepareWindowOutgoing } from '../../utils/dock-motion';
 import { notifyDockFull, notifyDockKindFull } from '../../utils/dock-notice';
 import { slideDirectionOf } from '../../utils/dock-slide';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
@@ -199,11 +199,11 @@ export const useDockWindowController = ({
       );
 
       /*
-       * 可保活的旧窗（视频这类）：克隆照常左右滑出离场，真实实例直接停进停泊表藏起来——
-       * 不跟着新窗一起被卸载，来回点两个视频都拿到原实例；新窗仍按左右滑入。
+       * 可保活的旧窗（视频这类）：离场层照常造出来给新窗推，真实实例直接停进停泊表藏起来——
+       * 不跟着新窗一起被卸载，来回点两个视频都拿到原实例；新窗仍按左右滑入压着它进来。
        */
       parkImmediate(current);
-      slideWindowOut(findDockSurface(current.entry.id), direction);
+      prepareWindowOutgoing(findDockSurface(current.entry.id));
       writeWindowEntry(entry.id);
       writeWindowOwner(entry.id);
       setWindow({ ...openAsGenie, animate: 'slide', direction });

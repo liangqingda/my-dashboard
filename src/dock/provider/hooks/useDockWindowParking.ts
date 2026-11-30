@@ -15,7 +15,7 @@ import type { MutableRefObject } from 'react';
 import { PARKED_WINDOW_LIMIT, PARKED_WINDOW_TTL_MS } from '../../constants';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry } from '../../types';
-import { findDockSurface, slideWindowOut } from '../../utils/dock-motion';
+import { findDockSurface, prepareWindowOutgoing } from '../../utils/dock-motion';
 import { slideDirectionOf } from '../../utils/dock-slide';
 import { isDockSurfacePlayable } from '../../utils/dock-surface-media';
 import { keepsInstanceWhenParked } from '../../windows/registry';
@@ -47,8 +47,8 @@ type UseDockWindowParkingResult = {
   /** 收起动画结束：把正在收起的槽收进停泊表；满员时挤掉最久没点开的那份 */
   parkClosing: () => boolean;
   /**
-   * 换窗时把当前这扇可保活的窗直接停进表里：克隆按左右滑出离场，真实实例藏起来不卸载。
-   * 不可保活的种类返回 false，由调用方按普通换窗走。
+   * 换窗时把当前这扇可保活的窗直接停进表里：离场层照常造出来给新窗推走，
+   * 真实实例藏起来不卸载。不可保活的种类返回 false，由调用方按普通换窗走。
    */
   parkImmediate: (current: DockWindowSlot | null) => boolean;
   /** 点停着的那颗图标：接回原实例（当前若有别的窗，一并让位）；没停过返回 false */
@@ -234,11 +234,12 @@ export const useDockWindowParking = ({
     };
 
     /*
-     * 当前开着另一扇：克隆左右滑出离场。旧窗能不能停进表里由 `parkCurrent` 按种类判，
-     * 接回的这份停泊实例不因为旧窗不可保活而丢掉——丢掉它就只能全新挂载，缓冲全没。
+     * 当前开着另一扇：先放下它的离场层（原样停住），交给接回的这一扇压着推出去。
+     * 旧窗能不能停进表里由 `parkCurrent` 按种类判，接回的这份停泊实例不因为旧窗
+     * 不可保活而丢掉——丢掉它就只能全新挂载，缓冲全没。
      */
     if (current !== null && current.entry.id !== id) {
-      slideWindowOut(findDockSurface(current.entry.id), direction ?? 'next');
+      prepareWindowOutgoing(findDockSurface(current.entry.id));
     }
 
     commit(parkedRef.current.filter((item) => item.slot.entry.id !== id));

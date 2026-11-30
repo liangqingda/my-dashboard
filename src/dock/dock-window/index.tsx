@@ -24,9 +24,10 @@ import {
   findDockRoot,
   findDockSurface,
   clearSurfaceMotion,
+  pushWindowIn,
   shrinkWindowToDock,
   slideOffset,
-  slideWindowIn,
+  takeWindowOutgoing,
   waitForFrames,
 } from '../utils/dock-motion';
 import type { DockSlideDirection } from '../utils/dock-motion';
@@ -156,6 +157,15 @@ const DockWindowHost = ({
      */
     const resetsInPlace = phase === 'opening' && animate === 'none';
 
+    /*
+     * 换窗的旧窗离场层：点击那一刻由 Provider 造好并停在原地，这里接手——
+     * 和新窗摆到起点之后一起播，两块同一条时间轴，新窗压着旧窗把它推出去。
+     */
+    const outgoing =
+      phase === 'opening' && animate === 'slide'
+        ? takeWindowOutgoing()
+        : null;
+
     if (phase === 'opening' && !resetsInPlace) {
       captureSlideFrame();
     }
@@ -191,6 +201,8 @@ const DockWindowHost = ({
       const content = await waitForFrames(() => findDockSurface(entryId));
 
       if (content === null) {
+        outgoing?.remove();
+
         if (phase === 'closing') {
           onExitedRef.current();
         }
@@ -199,6 +211,8 @@ const DockWindowHost = ({
       }
 
       if (isCancelled()) {
+        outgoing?.remove();
+
         return;
       }
 
@@ -208,7 +222,7 @@ const DockWindowHost = ({
         // 复用 / 重新展开的壳上可能挂着上一趟收起的残留终态：滑入前先剥干净，别让旧缩放压着新框体
         clearSurfaceMotion(content);
         captureSlideFrame();
-        await slideWindowIn(content, direction);
+        await pushWindowIn(content, outgoing, direction);
 
         return;
       }

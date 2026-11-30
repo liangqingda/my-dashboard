@@ -2,10 +2,12 @@
  * 「左右换位」的共用滑动：程序坞换窗与预览弹窗换条目走同一份几何与时长。
  *
  * 只在这里定义时长、起步遮挡距离与动画本身：系统设置里的「切换动效」只决定用不用它，
- * 要调整滑动的手感就改这个文件，两边一起生效。
+ * 要调整滑动的手感就改这个文件，两边一起生效。起步遮挡距离可以按调用方给（程序坞压得
+ * 更宽一档），默认值仍是预览换块的那一档。
  *
  * 方向语义：`next` 是往后翻——旧块向左滑出、新块从右侧滑入；`prev` 反过来。
- * 旧块比新块先离场（240ms / 360ms），同一时刻只有一块在动也不能交换先后。
+ * 预览换块里旧块比新块先离场（240ms / 360ms）；程序坞换窗是「压着推」，两块同一条时间轴，
+ * 旧块按 `SLIDE_IN_EASING` 跟着新块的位移走（见 `dock/utils/dock-motion`）。
  */
 
 /* eslint-disable no-param-reassign -- 动画函数收到的参数就是待改写的 DOM 框体，写它的 style 是这套原语的职责 */
@@ -29,16 +31,24 @@ export const SLIDE_EDGE = 56;
 export const SLIDE_EXIT_PAD = 16;
 
 /**
+ * 新块滑入的缓动：换窗时旧块按同一条曲线跟着走，两块才在同一条时间轴上「压着推」。
+ * 旧块的位移与新块对齐，所以这块曲线一改，两块的关系不变。
+ */
+export const SLIDE_IN_EASING = MOTION_EASING.emphasized;
+
+/**
  * 新块的滑入起点：按自身宽度算，`next` 在右侧、`prev` 在左侧。
  *
  * @param width 滑入框的宽度（像素）
  * @param direction 滑动方向
+ * @param edge 起步时压住旧块的宽度（像素），默认 `SLIDE_EDGE`
  */
 export const slideEnterOffset = (
   width: number,
   direction: SlideDirection,
+  edge = SLIDE_EDGE,
 ): number => {
-  const distance = Math.max(width - SLIDE_EDGE, 0);
+  const distance = Math.max(width - edge, 0);
 
   return direction === 'next' ? distance : -distance;
 };
@@ -55,17 +65,19 @@ export const slideExitOffset = (
 ): number => (direction === 'next' ? -distance : distance);
 
 /**
- * 新块从「只露出 `SLIDE_EDGE`」的位置滑到原位；不带淡入淡出。
+ * 新块从「只露出 `edge`」的位置滑到原位；不带淡入淡出。
  *
  * @param element 新块框体
  * @param direction 滑动方向
  * @param width 框体宽度（像素）
+ * @param edge 起步时压住旧块的宽度（像素），默认 `SLIDE_EDGE`
  * @returns 动画句柄；要减少动效时返回 `null`（调用方按「没有动画」收场）
  */
 export const playSlideIn = (
   element: HTMLElement,
   direction: SlideDirection,
   width: number,
+  edge = SLIDE_EDGE,
 ): Animation | null => {
   if (prefersReducedMotion()) {
     return null;
@@ -76,12 +88,14 @@ export const playSlideIn = (
 
   return element.animate(
     [
-      { transform: `translate3d(${slideEnterOffset(width, direction)}px, 0, 0)` },
+      {
+        transform: `translate3d(${slideEnterOffset(width, direction, edge)}px, 0, 0)`,
+      },
       { transform: 'translate3d(0, 0, 0)' },
     ],
     {
       duration: SLIDE_IN_DURATION,
-      easing: MOTION_EASING.emphasized,
+      easing: SLIDE_IN_EASING,
       fill: 'both',
     },
   );

@@ -52,6 +52,17 @@ export const DOCK_SHRINK_DURATION = 220;
 /** 从程序坞移除当前窗口走默认淡出：时长与 FreeModal 的一致 */
 export const DOCK_DISMISS_DURATION = 140;
 
+/** 换窗时新窗压住旧窗的那一条（像素）：比预览换块宽一档，压着推的关系才看得出 */
+export const DOCK_PUSH_PRESS = 96;
+
+/**
+ * 换窗时旧窗被顶出去、把余程补完的那一段（毫秒）。
+ *
+ * 旧窗要滑到屏幕外，比新窗多走一截屏幕边距；这一截放在新窗落定之后再补，
+ * 前段两块才是同一个速度（新窗的那条边就是推旧窗的那条边）。
+ */
+export const DOCK_PUSH_TAIL_DURATION = 160;
+
 /** 页面弹窗 / 瓦片收进程序坞时，飞行克隆的时长（毫秒） */
 export const DOCK_FLY_DURATION = 520;
 
