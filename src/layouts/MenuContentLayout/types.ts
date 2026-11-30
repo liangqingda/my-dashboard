@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 export type MenuContentStat = {
   /** 指标名（如「存储」「交换」）：细描边小标签 */
   label: string;
-  /** 指标值（如「13.78 GB 可用」）：弱一档墨色，放不下时尾部省略 */
+  /** 指标值（如「13.78 GB 可用」）：稀释一档的墨色，放不下时尾部省略 */
   value: string;
   /**
    * 悬停标签时弹的解释：口径、常见的错认、它和其他指标的关系。

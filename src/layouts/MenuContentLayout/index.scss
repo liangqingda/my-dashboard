@@ -94,12 +94,12 @@
   color: var(--app-ink);
 }
 
-/* 数值：弱一档的墨色（--app-ink-soft），等宽数字，变动时不左右跳；
-   它是补充信息，不跟标题、正文抢同一档亮度 */
+/* 数值：`--app-ink-soft` 再稀释一档，只当背景读数——它是补充信息，不与标题、正文抢亮度。
+   不直接换 `--app-ink-faint`：暗色主题里 faint 与 soft 是同一个值，换过去降不下来 */
 .statValue {
   flex: 0 1 auto;
   min-width: 0;
-  color: var(--app-ink-soft);
+  color: color-mix(in srgb, var(--app-ink-soft) 78%, transparent);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
