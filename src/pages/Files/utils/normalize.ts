@@ -56,6 +56,7 @@ const normalizeFolder = (raw: unknown): FolderEntry | null => {
 
   return {
     categories: normalizeCategories(raw.categories),
+    fileCount: asNumber(raw.fileCount),
     hasApps: raw.hasApps === true,
     updatedMs: asNumber(raw.updatedMs),
     itemCount: asNumber(raw.itemCount),

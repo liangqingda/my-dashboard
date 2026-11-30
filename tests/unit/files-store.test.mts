@@ -77,6 +77,15 @@ describe('files-store', () => {
         ['folder-b', 0],
       ],
     );
+    // fileCount 只数直属常规文件：folder-a 三张文件、sub 里的子文件夹不算、folder-b 为空
+    assert.deepEqual(
+      listing.folders.map((folder) => [folder.name, folder.fileCount]),
+      [
+        ['folder-a', 3],
+        ['sub', 0],
+        ['folder-b', 0],
+      ],
+    );
     assert.deepEqual(
       listing.files.map((file) => [file.name, file.category]),
       [
@@ -242,6 +251,7 @@ describe('files-store', () => {
 
     assert.equal(first.name, '未命名文件夹');
     assert.equal(first.itemCount, 0);
+    assert.equal(first.fileCount, 0);
 
     const second = await createFolder(root);
 

@@ -17,6 +17,10 @@
 | 选中态 | `dragging` / `pending` / `hideActions` / `tipOff` / `veilOpacity` / `iconSize` | 与文件瓦片同口径；`iconSize` 在应用目录里与应用图标同尺寸，不传按瓦片宽度自适应 |
 | 条目动作 | `onEdit` / `onRequestDelete` | 改名、删除（先弹二次确认） |
 
+## 计数
+
+副文案优先按 `folder.fileCount`（直属常规文件数）显示「N 个项目」，拿不到该字段时回落 `folder.itemCount`（直属条目总数）；为 0 显示「空文件夹」。背景选择弹窗只列文件，子文件夹本身不露出，按文件数才不会把被隐藏的空子目录算进计数。
+
 ## 坑
 
 - 名称最多两行，超出**尾部省略**、hover 给全量（走 `FreeTruncatedText` 的 `ellipsis="end"`）：瓦片宽度会在静止状态下变，尾部省略按当下宽度现量，调小后不会涨成三、四行。
