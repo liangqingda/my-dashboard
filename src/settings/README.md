@@ -15,12 +15,13 @@
 | --- | --- | --- |
 | `glassStrength` | `100` | 全局毛玻璃浓度（0–100），100 是配方原样 |
 | `dockButton` | `collect` | 弹窗 header 收坞按钮点一下：只加入程序坞（弹窗留着）/ 收进并关闭 |
+| `switchMotion` | `slide` | 换内容（预览上一条 / 下一条、程序坞换窗）的动效：`slide` 左右滑动 / `instant` 直接换 |
 | `resumeReading` | `true` | 重开 Markdown 预览回到上次读到的位置 |
 | `resumePlayback` | `true` | 重开视频预览从上次的播放位置继续 |
 | `wallpaper` | `null` | 全站背景图绝对路径；`null` 跟主题底色 |
 
-默认值刻意与「加设置之前的行为」对齐（续读 / 续播默认开、收坞默认不关窗），
-用户不动设置就不会觉得哪儿变了。
+默认值除 `switchMotion` 外刻意与「加设置之前的行为」对齐（续读 / 续播默认开、收坞默认不关窗），
+用户不动设置就不会觉得哪儿变了；换内容的滑动是后加的统一口径，按用户要求直接作为默认。
 
 ## 谁在读
 
@@ -29,6 +30,8 @@
 | `provider/index.tsx` | `glassStrength` / `wallpaper` | 浓度写到 `documentElement` 的 `--app-glass-strength`；设了背景且当前是暗色再给根节点打 `data-wallpaper`（亮色主题不挂，存的路径保留、切回暗色再生效）。两项都挂根节点：弹窗走 portal，挂在 body 下，只挂布局节点就调不动 |
 | `layouts/BasicLayout` | `wallpaper` | 铺整站背景层并给 AppShell 挂 `.glass`（仅暗色主题；亮色回默认底色）：背景层上叠一道画布雾面 `--app-bg-veil`（内容区 72%），雾面全站只出现这一次；顶栏 / 侧栏只再加 22% 的浅着色 `--app-chrome-veil`，内容区不铺底色；表格表头由根节点的 `[data-wallpaper]` 切到同一道浅着色并在本行虚化（`--app-table-head-*`），不叠第二层雾面，弹窗 portal 里的嵌入表格也跟着换；服务列表 / 文件网格这两块盖住画布的内容容器换 `--app-content-panel-bg` / `--app-content-well-bg` 那档浅玻璃，底图从下面透出来（不另挂 `backdrop-filter`，背景层已经整张虚化）。背景层用负层级压在内容面之下，所以 `global.scss` 把 `body` 底色清成透明——Mantine 默认那层白底会把负层级整个盖住（设了背景也看不见） |
 | `FreeModal` 的 `DockAction` | `dockButton` | 未收录时按档位选「只 collect」或「收进并关闭」；`⌘M` 始终是真收起 |
+| `PreviewSwitch`（图片 / 视频 / Markdown / 区块 / 记录详情都是它） | `switchMotion` | `slide` 时换块走左右滑动（`@/utils/motion-slide`），`instant` 或系统要求减少动效时内容原地换掉 |
+| `useDockWindowController` / `useDockWindowParking` | `switchMotion` | `slide` 时坞内换窗按方向滑出入；`instant` 时旧窗不克隆、新槽位给 `animate: 'none'` 由宿主就地复位 |
 | `MarkdownPreviewModal/useDocumentScrollMemory` | `resumeReading` | 只挡「还原来位置」，位置照常记着 |
 | `VideoPreviewModal/useVideoResume` | `resumePlayback` | 关掉时既不读续播点也不写进度（留着旧进度下次又会接上，等于没关）；`useRestartOnOpen` 再把每次打开（含程序坞接回）的画面拉回片头 |
 **浓度只管「半透明底色有多浓」**：三档遮罩、浮层、画布雾面、顶栏 / 表头着色、内容区浅玻璃都乘这个值（0 就是完全透明），

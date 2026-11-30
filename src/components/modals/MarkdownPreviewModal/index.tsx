@@ -324,6 +324,8 @@ const MarkdownPreviewModal = ({
           opened={opened}
           scrollMemoryKey={dockIdentity}
           storageKey={storageKey}
+          switchIndex={position?.index}
+          switchKey={dockIdentity}
         />
       </FreeModal>
 

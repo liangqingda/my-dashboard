@@ -6,6 +6,7 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeModal from '@/components/modals/FreeModal';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import PreviewSwitch from '@/components/modals/PreviewSwitch';
 import { recordDockId } from '@/dock/utils/dock-content';
 
 import RecordDetailBody from '../RecordDetailBody';
@@ -104,11 +105,17 @@ const RecordDetailModal = ({
       trapFocus={!confirming}
     >
       {recordId === null ? null : (
-        <ScrollArea className={styles.scroll} scrollbars="y" type="auto">
-          <div className={styles.paper}>
-            <RecordDetailBody key={recordId} recordId={recordId} />
-          </div>
-        </ScrollArea>
+        <PreviewSwitch
+          enabled
+          index={nav?.index ?? 0}
+          switchKey={recordId}
+        >
+          <ScrollArea className={styles.scroll} scrollbars="y" type="auto">
+            <div className={styles.paper}>
+              <RecordDetailBody key={recordId} recordId={recordId} />
+            </div>
+          </ScrollArea>
+        </PreviewSwitch>
       )}
     </FreeModal>
   );

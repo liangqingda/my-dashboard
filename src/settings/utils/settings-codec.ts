@@ -12,7 +12,7 @@ import {
   GLASS_STRENGTH_MAX,
   GLASS_STRENGTH_MIN,
 } from '../constants';
-import type { AppSettings, DockButtonMode } from '../types';
+import type { AppSettings, DockButtonMode, SwitchMotionMode } from '../types';
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -20,6 +20,10 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 /** 收坞口径只有两档，脏值回落「只加入程序坞」 */
 const readDockButton = (value: unknown): DockButtonMode =>
   value === 'minimize' ? 'minimize' : 'collect';
+
+/** 换块动效只有两档，脏值回落默认（滑动） */
+const readSwitchMotion = (value: unknown): SwitchMotionMode =>
+  value === 'instant' ? 'instant' : DEFAULT_APP_SETTINGS.switchMotion;
 
 /** 开关项：只有明确写了 `false` 才算关，缺失 / 脏值都按默认（开）处理 */
 const readFlag = (value: unknown, fallback: boolean): boolean =>
@@ -68,6 +72,7 @@ export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
         parsed.resumeReading,
         DEFAULT_APP_SETTINGS.resumeReading,
       ),
+      switchMotion: readSwitchMotion(parsed.switchMotion),
       wallpaper: readWallpaper(parsed.wallpaper),
     };
   },

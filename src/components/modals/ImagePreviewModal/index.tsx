@@ -35,6 +35,7 @@ import FreeImageSelection from '@/components/file-preview/FreeImageSelection';
 import PreviewCounter from '@/components/feedback/PreviewCounter';
 import FreeModal from '@/components/modals/FreeModal';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import PreviewSwitch from '@/components/modals/PreviewSwitch';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import { useStoredField } from '@/hooks/useStoredField';
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
@@ -278,28 +279,34 @@ const ImagePreviewModal = ({
         className={styles.stage}
         onDoubleClick={handleStageDoubleClick}
       >
-        <FreeImage
-          cloudPlaceholder={activeItem.cloudPlaceholder}
-          fill={fullscreen && !cropping}
-          imageRef={imageRef}
-          interactive={!cropping}
-          key={activeItem.src}
-          loadingHint={activeItem.loadingHint}
-          name={activeItem.name}
-          onIntrinsicSize={(width, height) => setImageAspect(width / height)}
-          overlay={
-            cropping
-              ? (box) => (
-                  <FreeImageSelection
-                    box={box}
-                    onChange={crop.setRect}
-                    rect={crop.rect}
-                  />
-                )
-              : undefined
-          }
-          src={activeItem.src}
-        />
+        <PreviewSwitch
+          enabled={opened}
+          index={index}
+          switchKey={activeItem.id}
+        >
+          <FreeImage
+            cloudPlaceholder={activeItem.cloudPlaceholder}
+            fill={fullscreen && !cropping}
+            imageRef={imageRef}
+            interactive={!cropping}
+            key={activeItem.src}
+            loadingHint={activeItem.loadingHint}
+            name={activeItem.name}
+            onIntrinsicSize={(width, height) => setImageAspect(width / height)}
+            overlay={
+              cropping
+                ? (box) => (
+                    <FreeImageSelection
+                      box={box}
+                      onChange={crop.setRect}
+                      rect={crop.rect}
+                    />
+                  )
+                : undefined
+            }
+            src={activeItem.src}
+          />
+        </PreviewSwitch>
         <PreviewCounter
           index={index + 1}
           tick={switchTick}

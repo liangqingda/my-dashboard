@@ -22,6 +22,7 @@ import type { CSSProperties, MouseEvent } from 'react';
 
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
 import FreeModal from '@/components/modals/FreeModal';
+import PreviewSwitch from '@/components/modals/PreviewSwitch';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import { cx } from '@/utils/cx';
 import type { MarkdownOutlineHeading } from '@/utils/markdown-outline';
@@ -239,7 +240,12 @@ const SectionPreview = ({
           onSelect={(headingIndex) => scrollToHeading(bodyRef.current, headingIndex)}
           storageKey={storageKey}
         />
-        <div className={previewStyles.pane}>
+        <PreviewSwitch
+          className={previewStyles.pane}
+          enabled={section !== null}
+          index={cursor}
+          switchKey={String(cursor)}
+        >
           {section ? (
             <article
               className={cx(
@@ -254,7 +260,7 @@ const SectionPreview = ({
 
             </article>
           ) : null}
-        </div>
+        </PreviewSwitch>
       </div>
     </FreeModal>
   );

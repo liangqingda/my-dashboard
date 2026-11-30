@@ -17,12 +17,14 @@ export const GLASS_STRENGTH_MAX = 100;
 
 /**
  * 默认设置：毛玻璃按配方原样、收坞按钮只加入程序坞（不关窗）、
- * 预览默认续读 / 续播（与加设置之前的行为一致），不设背景。
+ * 预览默认续读 / 续播、换块走程序坞那套滑动（与加设置之前的口径对齐：之前是直接换，
+ * 这里按用户要求默认改成滑动），不设背景。
  */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   dockButton: 'collect',
   glassStrength: GLASS_STRENGTH_MAX,
   resumePlayback: true,
   resumeReading: true,
+  switchMotion: 'slide',
   wallpaper: null,
 };

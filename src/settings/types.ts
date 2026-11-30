@@ -8,12 +8,17 @@
 /** 收坞按钮点一下的口径：只把窗口收进程序坞（弹窗留着） / 收进并关闭弹窗 */
 export type DockButtonMode = 'collect' | 'minimize';
 
+/** 预览换块（上一条 / 下一条）的动效：程序坞换窗那套左右滑动 / 直接原地换内容 */
+export type SwitchMotionMode = 'slide' | 'instant';
+
 /** 全站偏好：一次改动影响所有页面与弹窗的那几项 */
 export type AppSettings = {
   /** 全局毛玻璃浓度（0–100）：100 为配方原样，调低只把玻璃层调淡 */
   glassStrength: number;
   /** header 收坞按钮点一下：`collect` 只加入程序坞、`minimize` 收进并关闭弹窗 */
   dockButton: DockButtonMode;
+  /** 预览换块的动效：`slide` 与程序坞换窗同一套左右滑动，`instant` 直接换内容 */
+  switchMotion: SwitchMotionMode;
   /** 重新打开 Markdown 预览时回到上次读到的位置 */
   resumeReading: boolean;
   /** 重新打开视频预览时从上次的播放位置继续 */

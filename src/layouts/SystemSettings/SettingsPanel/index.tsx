@@ -15,6 +15,7 @@ import {
   GLASS_STRENGTH_MAX,
   GLASS_STRENGTH_MIN,
 } from '@/settings/constants';
+import type { SwitchMotionMode } from '@/settings/types';
 
 import { baseNameOfPath } from '@/pages/Files/utils/files';
 
@@ -23,6 +24,7 @@ import {
   GLASS_STRENGTH_STEP,
   PLAYBACK_RESUME_OPTIONS,
   READING_RESUME_OPTIONS,
+  SWITCH_MOTION_OPTIONS,
 } from '../constants';
 
 import type { SettingsDockButtonValue, SettingsPanelProps } from './types';
@@ -73,6 +75,17 @@ const SettingsPanel = ({
             }
             size="xs"
             value={settings.dockButton}
+          />
+        </FreePanelField>
+        <FreePanelField label="切换动效" wide>
+          <SegmentedControl
+            data={SWITCH_MOTION_OPTIONS}
+            fullWidth
+            onChange={(value) =>
+              onChange({ switchMotion: value as SwitchMotionMode })
+            }
+            size="xs"
+            value={settings.switchMotion}
           />
         </FreePanelField>
         <FreePanelField label="Markdown 预览">

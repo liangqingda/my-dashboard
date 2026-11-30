@@ -7,19 +7,26 @@
 
 /* eslint-disable no-param-reassign -- 动画函数收到的参数就是待改写的 DOM 框体，直接写它的 style 是这套工具的唯一职责 */
 import { MOTION_EASING } from '@/utils/motion-easing';
+import {
+  playSlideIn,
+  playSlideOut,
+  SLIDE_IN_DURATION,
+  SLIDE_OUT_DURATION,
+  settleSlide,
+  slideEnterOffset,
+} from '@/utils/motion-slide';
+import type { SlideDirection } from '@/utils/motion-slide';
 import { settleAnimation } from '@/utils/motion-settle';
 import { prefersReducedMotion, shiftBetweenRects } from '@/utils/motion-geometry';
 
 import {
   DOCK_DISMISS_DURATION,
   DOCK_SHRINK_DURATION,
-  DOCK_SLIDE_DURATION,
-  DOCK_SLIDE_OUT_DURATION,
   DOCK_WINDOW_Z_INDEX,
 } from '../constants';
 
 /** 换窗方向：`next` 往程序坞后面翻（旧窗向左、新窗从右进），`prev` 反过来 */
-export type DockSlideDirection = 'next' | 'prev';
+export type DockSlideDirection = SlideDirection;
 
 /** 等若干帧，等 React 把程序坞项目 / 窗口挂进 DOM */
 export const waitForFrames = async <T>(
@@ -171,22 +178,15 @@ export const dismissWindow = async (content: HTMLElement): Promise<void> => {
   await settleAnimation(animation, DOCK_DISMISS_DURATION, true);
 };
 
-/** 换窗时新窗稍微压住旧窗的那一点宽度 */
-const SLIDE_OVERLAP = 56;
-
 /**
  * 新窗的滑动起点：`next` 从右边进，`prev` 从左边进。
- * 起点不是屏幕外，而是命中旧窗右 / 左边缘前的 56px，所以下一扇一出现就压着当前那扇。
+ * 起点不是屏幕外，而是命中旧窗右 / 左边缘前的 `SLIDE_EDGE`，所以下一扇一出现就压着当前那扇。
+ * 几何与预览弹窗换块同一份（`@/utils/motion-slide`），改手感只改那一处。
  */
 export const slideOffset = (
   content: HTMLElement,
   direction: DockSlideDirection,
-): number => {
-  const { width } = content.getBoundingClientRect();
-  const enter = Math.max(width - SLIDE_OVERLAP, 0);
-
-  return direction === 'next' ? enter : -enter;
-};
+): number => slideEnterOffset(content.getBoundingClientRect().width, direction);
 
 /** 新窗从屏幕外侧滑到原位；不带淡入淡出 */
 export const slideWindowIn = async (
@@ -198,24 +198,13 @@ export const slideWindowIn = async (
     return;
   }
 
-  const start = slideOffset(content, direction);
-
-  content.style.transformOrigin = 'center';
-  content.style.willChange = 'transform';
-
-  const animation = content.animate(
-    [
-      { transform: `translate3d(${start}px, 0, 0)` },
-      { transform: 'translate3d(0, 0, 0)' },
-    ],
-    {
-      duration: DOCK_SLIDE_DURATION,
-      easing: MOTION_EASING.emphasized,
-      fill: 'both',
-    },
+  const animation = playSlideIn(
+    content,
+    direction,
+    content.getBoundingClientRect().width,
   );
 
-  await settleAnimation(animation, DOCK_SLIDE_DURATION);
+  await settleSlide(animation, SLIDE_IN_DURATION);
   content.style.removeProperty('transform');
   content.style.removeProperty('will-change');
   content.style.removeProperty('transform-origin');
@@ -266,20 +255,9 @@ export const slideWindowOut = (
    */
   const exitDistance =
     direction === 'next' ? rect.right + 16 : window.innerWidth - rect.left + 16;
-  const target = direction === 'next' ? -exitDistance : exitDistance;
-  const animation = clone.animate(
-    [
-      { transform: 'translate3d(0, 0, 0)' },
-      { transform: `translate3d(${target}px, 0, 0)` },
-    ],
-    {
-      duration: DOCK_SLIDE_OUT_DURATION,
-      easing: MOTION_EASING.exit,
-      fill: 'both',
-    },
-  );
+  const animation = playSlideOut(clone, direction, exitDistance);
 
-  void settleAnimation(animation, DOCK_SLIDE_OUT_DURATION).then(() => {
+  void settleSlide(animation, SLIDE_OUT_DURATION).then(() => {
     clone.remove();
   });
 };

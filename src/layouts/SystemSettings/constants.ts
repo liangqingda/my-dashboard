@@ -34,3 +34,9 @@ export const PLAYBACK_RESUME_OPTIONS = [
   { label: '续播', value: 'on' },
   { label: '从头播', value: 'off' },
 ];
+
+/** 预览换块动效的两档文案：滑动与程序坞换窗同一套，直接切换就是原样换内容 */
+export const SWITCH_MOTION_OPTIONS = [
+  { label: '滑动', value: 'slide' },
+  { label: '直接切换', value: 'instant' },
+];

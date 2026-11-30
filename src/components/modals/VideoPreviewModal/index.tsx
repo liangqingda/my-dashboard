@@ -20,6 +20,7 @@ import {
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import FreeModal, { MODAL_HEADER_SELECTOR } from '@/components/modals/FreeModal';
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
+import PreviewSwitch from '@/components/modals/PreviewSwitch';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
@@ -415,70 +416,76 @@ const VideoPreviewModal = ({
       trapFocus={!interactionBlocked}
     >
       <div className={styles.stage}>
-        {/*
-          锚点那支（自己那条）：翻走时只藏起来——`<video>` 留在 DOM 里，已解出的元数据与缓冲
-          都还在，切回来直接接着看，不再「正在读取视频…」。藏起来的那支暂停、不出控制栏、不挂探针。
-        */}
-        {anchorItem === null ? null : (
-          <div
-            className={cx(
-              styles.playerLayer,
-              !anchor.visible && styles.playerLayerHidden,
-            )}
-          >
-            <FreeVideo
-              actions={anchor.visible ? footerActions : undefined}
-              detached={!anchor.visible}
-              expanded={fullscreen || viewportFullscreen}
-              hideControlsOnSelector={MODAL_HEADER_SELECTOR}
-              key={anchorItem.id}
-              nav={anchor.visible ? playerNav : undefined}
-              onAspectChange={setAnchorAspect}
-              onCloseOverlay={closeOverlay}
-              onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
-              onHoverFrameGrabberReady={
-                anchor.visible ? handleHoverFrameGrabberReady : undefined
-              }
-              onMediaReady={() => onMediaReady?.('own')}
-              /* 露出来的那一支才报播放态：藏着的那支停住时不该把别人的状态改掉 */
-              onPlayingChange={anchor.visible ? reportPlaying : undefined}
-              onProgress={anchorResume.reportProgress}
-              overlayOpen={overlayOpen}
-              poster={anchorItem.poster}
-              previewScale={settings.previewScale / 100}
-              resume={anchorResume.resume}
-              src={anchorItem.src}
-              tipDark
-              videoRef={anchor.visible ? videoRef : undefined}
-            />
-          </div>
-        )}
-        {/* 翻到的别的视频：每次换一支新的（这片本来就要读一遍），锚点那支原地留着 */}
-        {anchorItem !== null && anchor.visible ? null : (
-          <div className={styles.playerLayer}>
-            <FreeVideo
-              actions={footerActions}
-              expanded={fullscreen || viewportFullscreen}
-              hideControlsOnSelector={MODAL_HEADER_SELECTOR}
-              key={activeItem.id}
-              nav={playerNav}
-              onAspectChange={setVideoAspect}
-              onCloseOverlay={closeOverlay}
-              onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
-              onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
-              onMediaReady={() => onMediaReady?.('other')}
-              onPlayingChange={reportPlaying}
-              onProgress={reportProgress}
-              overlayOpen={overlayOpen}
-              poster={activeItem.poster}
-              previewScale={settings.previewScale / 100}
-              resume={resume}
-              src={activeItem.src}
-              tipDark
-              videoRef={videoRef}
-            />
-          </div>
-        )}
+        <PreviewSwitch
+          enabled={opened}
+          index={index}
+          switchKey={activeItem.id}
+        >
+          {/*
+            锚点那支（自己那条）：翻走时只藏起来——`<video>` 留在 DOM 里，已解出的元数据与缓冲
+            都还在，切回来直接接着看，不再「正在读取视频…」。藏起来的那支暂停、不出控制栏、不挂探针。
+          */}
+          {anchorItem === null ? null : (
+            <div
+              className={cx(
+                styles.playerLayer,
+                !anchor.visible && styles.playerLayerHidden,
+              )}
+            >
+              <FreeVideo
+                actions={anchor.visible ? footerActions : undefined}
+                detached={!anchor.visible}
+                expanded={fullscreen || viewportFullscreen}
+                hideControlsOnSelector={MODAL_HEADER_SELECTOR}
+                key={anchorItem.id}
+                nav={anchor.visible ? playerNav : undefined}
+                onAspectChange={setAnchorAspect}
+                onCloseOverlay={closeOverlay}
+                onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
+                onHoverFrameGrabberReady={
+                  anchor.visible ? handleHoverFrameGrabberReady : undefined
+                }
+                onMediaReady={() => onMediaReady?.('own')}
+                /* 露出来的那一支才报播放态：藏着的那支停住时不该把别人的状态改掉 */
+                onPlayingChange={anchor.visible ? reportPlaying : undefined}
+                onProgress={anchorResume.reportProgress}
+                overlayOpen={overlayOpen}
+                poster={anchorItem.poster}
+                previewScale={settings.previewScale / 100}
+                resume={anchorResume.resume}
+                src={anchorItem.src}
+                tipDark
+                videoRef={anchor.visible ? videoRef : undefined}
+              />
+            </div>
+          )}
+          {/* 翻到的别的视频：每次换一支新的（这片本来就要读一遍），锚点那支原地留着 */}
+          {anchorItem !== null && anchor.visible ? null : (
+            <div className={styles.playerLayer}>
+              <FreeVideo
+                actions={footerActions}
+                expanded={fullscreen || viewportFullscreen}
+                hideControlsOnSelector={MODAL_HEADER_SELECTOR}
+                key={activeItem.id}
+                nav={playerNav}
+                onAspectChange={setVideoAspect}
+                onCloseOverlay={closeOverlay}
+                onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
+                onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
+                onMediaReady={() => onMediaReady?.('other')}
+                onPlayingChange={reportPlaying}
+                onProgress={reportProgress}
+                overlayOpen={overlayOpen}
+                poster={activeItem.poster}
+                previewScale={settings.previewScale / 100}
+                resume={resume}
+                src={activeItem.src}
+                tipDark
+                videoRef={videoRef}
+              />
+            </div>
+          )}
+        </PreviewSwitch>
         <PreviewCounter index={index + 1} tick={switchTick} total={items.length} />
       </div>
     </FreeModal>

@@ -15,6 +15,7 @@ import type { CSSProperties } from 'react';
 import { Loader, Text } from '@mantine/core';
 
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
+import PreviewSwitch from '@/components/modals/PreviewSwitch';
 import { cx } from '@/utils/cx';
 import { extractMarkdownOutline } from '@/utils/markdown-outline';
 
@@ -43,6 +44,8 @@ const PreviewWorkspace = ({
   opened,
   scrollMemoryKey,
   storageKey,
+  switchIndex,
+  switchKey,
 }: PreviewWorkspaceProps) => {
   /** 正文节点：滚动跟踪、阅读位置与点目录定位都读它 */
   const bodyRef = useRef<HTMLElement | null>(null);
@@ -171,7 +174,12 @@ const PreviewWorkspace = ({
         onSelect={jumpToHeading}
         storageKey={storageKey}
       />
-      <div className={styles.pane}>
+      <PreviewSwitch
+        className={styles.pane}
+        enabled={opened}
+        index={switchIndex}
+        switchKey={switchKey}
+      >
         {/*
          * 编辑插槽在预览草稿时只隐藏、不卸载：草稿、撤销栈和光标位置都留在编辑器里，
          * 点「取消」回到编辑模式时接着改，不用把草稿重新解析一遍。
@@ -210,7 +218,7 @@ const PreviewWorkspace = ({
             <FreeMarkdown markdown={visibleMarkdown} />
           </article>
         ) : null}
-      </div>
+      </PreviewSwitch>
 
       {/* 正文还在取：盖一层遮罩压住目录列与正文区，中间一枚转圈，不铺骨架行 */}
       {loading ? (

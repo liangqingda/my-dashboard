@@ -1,0 +1,39 @@
+import type { ReactNode } from 'react';
+
+import type { SlideDirection } from '@/utils/motion-slide';
+
+import type { PreviewContentSnapshot } from './utils/snapshot';
+
+/** 换块舞台的入参 */
+export type PreviewSwitchProps = {
+  /** 这一块内容的稳定 id：只有它变了才播切换 */
+  switchKey: string;
+  /**
+   * 当前序号（从 0 开始）：用来判方向——变大即「往后翻」，旧块向左、新块从右进。
+   * 拿不到序号时按「往后翻」处理。
+   */
+  index?: number;
+  /**
+   * 是否允许播切换：弹窗关着 / 这一层还没亮出来时传 `false`，
+   * 否则「从关到开」会被当成换了一块、在隐藏的框里白跑一趟。
+   */
+  enabled?: boolean;
+  /** 舞台自己的布局类（撑满 / 比例框由调用方给） */
+  className?: string;
+  /** 当前这一块内容 */
+  children: ReactNode;
+};
+
+/** 舞台往下传的那一份：`motion` 由外壳读设置后算好 */
+export type PreviewSwitchStageProps = PreviewSwitchProps & {
+  /** 这一趟要不要真的播（设置选了滑动、且没要求减少动效） */
+  motion: boolean;
+};
+
+/** 一趟换块：方向 + 提交前拍下的内容快照 */
+export type PreviewSwitchSlide = {
+  /** 滑动方向 */
+  direction: SlideDirection;
+  /** 上一块的静态快照 */
+  snapshot: PreviewContentSnapshot;
+};

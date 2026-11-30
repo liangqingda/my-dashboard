@@ -12,6 +12,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 
+import { useSettings } from '@/settings/hooks/useSettings';
+
 import { PARKED_WINDOW_LIMIT, PARKED_WINDOW_TTL_MS } from '../../constants';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry } from '../../types';
@@ -76,6 +78,8 @@ export const useDockWindowParking = ({
   writeEntry,
   writeOwner,
 }: UseDockWindowParkingParams): UseDockWindowParkingResult => {
+  /* 接回停泊实例也算换窗：跟系统设置同源，`instant` 时旧窗不滑、新窗原地亮出来 */
+  const slidesOnSwitch = useSettings().settings.switchMotion === 'slide';
   const [parkedSlots, setParkedSlots] = useState<readonly ParkedWindow[]>([]);
   /** 点图标、过期清理都发生在事件 / 定时器里，读到的最新一份只能走 ref */
   const parkedRef = useRef<readonly ParkedWindow[]>(parkedSlots);
@@ -212,11 +216,18 @@ export const useDockWindowParking = ({
       current !== null && current.entry.id !== id
         ? slideDirectionOf(entriesRef.current, current.entry.id, id)
         : undefined;
+    /* 没方向就是空场长大；有方向则按设置：滑动换窗，或直接在原位亮出来 */
+    let resumeMotion: DockWindowSlot['animate'] = 'genie';
+
+    if (direction !== undefined) {
+      resumeMotion = slidesOnSwitch ? 'slide' : 'none';
+    }
+
     const resumed: DockWindowSlot = {
       ...parked.slot,
-      animate: direction === undefined ? 'genie' : 'slide',
+      animate: resumeMotion,
       contentEntry: entry,
-      direction,
+      direction: slidesOnSwitch ? direction : undefined,
       entry,
       phase: 'opening',
       removeOnExit: false,
@@ -237,7 +248,7 @@ export const useDockWindowParking = ({
      * 当前开着另一扇：克隆左右滑出离场。旧窗能不能停进表里由 `parkCurrent` 按种类判，
      * 接回的这份停泊实例不因为旧窗不可保活而丢掉——丢掉它就只能全新挂载，缓冲全没。
      */
-    if (current !== null && current.entry.id !== id) {
+    if (current !== null && current.entry.id !== id && slidesOnSwitch) {
       slideWindowOut(findDockSurface(current.entry.id), direction ?? 'next');
     }
 

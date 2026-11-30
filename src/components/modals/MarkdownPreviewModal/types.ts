@@ -436,6 +436,10 @@ export type PreviewWorkspaceProps = {
    * 由弹窗给程序坞描述符的那条 id 派生；只进内存，刷新即丢。
    */
   scrollMemoryKey: string;
+  /** 这一篇的换块键：与 `scrollMemoryKey` 同源，换一篇时正文按滑动换过去 */
+  switchKey: string;
+  /** 这一篇在来源列表里的序号：只用来判换块方向（变大即往后翻） */
+  switchIndex?: number;
   /** 全屏预览：目录全展开、正文放大 */
   fullscreen: boolean;
   /** 这层预览的偏好命名空间：目录宽度与收起状态存在里面 */

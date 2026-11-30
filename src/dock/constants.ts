@@ -49,12 +49,6 @@ export const DOCK_EDGE_GAP = 10;
 /** 收回到图标中心的时长（毫秒）：比展开快一档，收起不拖泥带水 */
 export const DOCK_SHRINK_DURATION = 220;
 
-/** 程序坞里换窗：新窗滑入的时长（毫秒） */
-export const DOCK_SLIDE_DURATION = 360;
-
-/** 换窗时旧窗滑出的时长（毫秒）：必须短于新窗，下一扇完全就位前旧窗先离场 */
-export const DOCK_SLIDE_OUT_DURATION = 240;
-
 /** 从程序坞移除当前窗口走默认淡出：时长与 FreeModal 的一致 */
 export const DOCK_DISMISS_DURATION = 140;
 

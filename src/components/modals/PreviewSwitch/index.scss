@@ -1,0 +1,30 @@
+/* 预览换块舞台：当前内容 + 旧内容快照叠在一起，靠两个类把层次固定住 */
+
+/*
+ * 舞台：撑满调用方给的那一格，裁掉滑出画面的部分。
+ * `isolate` 让内部的合成层不与外层弹窗的浮层抢层级（快照的 z-index 只在本舞台内算）。
+ */
+.frame {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/*
+ * 当前内容层：自带不透明底色——旧快照从下面滑走时，新块得能盖住它，
+ * 不能透出底下那份内容（Markdown 正文本身没有铺底色，靠这一层）。
+ */
+.layer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--preview-paper, var(--app-bg));
+}
