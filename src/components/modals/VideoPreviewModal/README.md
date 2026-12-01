@@ -15,7 +15,8 @@
 - **再次打开接着上次**：关窗、收进程序坞、**刷新页面**后再打开同一条视频，从上次离开的位置继续，不再是 0。
   续播位置存在 localStorage 的 `app:video-progress`（`utils/video-progress.ts`，按条目 id 记「时间 + 那一次时长」，
   上限 64 条、一天过期：一天没再更新过的进度在下次读取时连数据一起删掉，过期与淘汰交给 `@/utils/stored-table`），
-  **不写进程序坞快照**。
+  **不写进程序坞快照**。**只在离开时落盘一次**（关窗 / 收进程序坞 / 坞里删窗）：
+  播放中 `timeupdate` 的回报只更新内存快照，不逐帧写 localStorage。
   页面窗与程序坞恢复窗共用这一份（同一条目 id 是同一路径）；
   片头 3 秒内 / 片尾 5 秒内不记，时长对不上（同路径换了另一个文件）不续播。
 - **关掉续播 = 每次从头**：系统设置里把「视频预览」设为「从头播」后，除了不读、不记续播点，
@@ -192,7 +193,8 @@
 - `FreeVideo` 只认 `src` / `videoRef` / `nav` / `previewScale` / `actions` / `resume` / `onProgress` /
   `onAspectChange` / `onHoverFrameGrabberReady` / `detached` / `tipDark` / `className`；视频元素引用交给弹窗复用（截图、空格播放、
   静音与方向键快进都读它），悬停帧的抓取函数由 `useFrameCapture` 收着，截图时先试它、拿不到再退回视频元素当前画面。
-  续播点与进度回报由 `useVideoResume` 接进播放器，弹窗本身不读写任何存储。
+  续播点与进度回报由 `useVideoResume` 接进播放器：播放期间只更新内存快照，弹窗关窗 / 收坞时
+  才用 `useSaveProgressOnClose` 落盘一次，弹窗本身不碰存储细节。
 - **编辑 / 删除收在同一组**：两颗按顺序排进 `headerActions`（编辑在删除左边），整组落在 header、
   由外壳排在整屏全屏之前；两颗都不可用时整组不传。顺序与文案锁在 `VideoHeaderActions/`
   （与 `VideoFooterActions/` 同一层级的业务操作组）。删除前先暂停片子（`useDeletePause`），

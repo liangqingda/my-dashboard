@@ -1,8 +1,12 @@
 /**
- * 正文阅读位置的会话记忆：整篇预览与区块预览共用一套。
+ * 正文阅读位置的本地记忆：整篇预览与区块预览共用一套。
  *
  * 同一篇（或同一块）再次打开回到上次读到的地方，没记过才回顶部；
- * 位置要跨收起、跨页面、跨关窗重开记住，所以键由调用方给「哪一篇 / 哪一块」。
+ * 位置要跨收起、跨页面、跨关窗重开、刷新页面记住，所以键由调用方给「哪一篇 / 哪一块」，
+ * 存在 localStorage（一天没更新即失效，见 `utils/scroll-progress`）。
+ *
+ * **写入只在离开时发生一次**：滚动过程只把位置留在内存里，关窗 / 收坞 / 换篇 / 换页时才落盘，
+ * 不跟着滚动事件逐帧写 localStorage。
  */
 
 import { useEffect, useRef } from 'react';
@@ -26,7 +30,7 @@ type UseDocumentScrollMemoryParams = {
 };
 
 /**
- * 正文挂载 / 换篇 / 重开时跳到这一篇上次的位置；预览态滚动时把位置写回会话内存。
+ * 正文挂载 / 换篇 / 重开时跳到这一篇上次的位置；离开时把位置写回 localStorage 一次。
  *
  * @param params 容器、内容身份、弹窗开合与是否启用（见类型注释）
  */
@@ -40,9 +44,9 @@ export const useDocumentScrollMemory = ({
   const { resumeReading } = useSettings().settings;
 
   /**
-   * 最近一次由这里写下的位置：它自己触发的 `scroll` 不能反写回内存——
+   * 最近一次由这里写下的位置：它自己触发的 `scroll` 不能算「用户读到的位置」——
    * 内容还没排完时 `scrollTop` 会被高度夹住，反写就会把真正的续读点覆盖成一个更小的值。
-   * 用户一旦滚到别的位置，这个守卫就撤掉，之后按真实位置记。
+   * 用户一旦滚到别的位置，这个守卫就撤掉。
    */
   const restoredTopRef = useRef<number | null>(null);
 
@@ -83,6 +87,10 @@ export const useDocumentScrollMemory = ({
     }
 
     const scroller = container;
+    /** 用户读到的位置：只在内存里跟着滚动更新，离开时写一次存储 */
+    let latestTop = scroller.scrollTop;
+    /** 用户真的滚过没有：只还原没滚过就不写，免得把「内容还没排完被夹住」的高度盖掉旧位置 */
+    let dirty = false;
 
     const onScroll = () => {
       const top = scroller.scrollTop;
@@ -92,11 +100,19 @@ export const useDocumentScrollMemory = ({
       }
 
       restoredTopRef.current = null;
-      writeScrollProgress(memoryKey, top);
+      latestTop = top;
+      dirty = true;
     };
 
     scroller.addEventListener('scroll', onScroll, { passive: true });
 
-    return () => scroller.removeEventListener('scroll', onScroll);
+    return () => {
+      scroller.removeEventListener('scroll', onScroll);
+
+      // 关窗 / 收坞 / 换篇 / 换页：到这里才写一次存储
+      if (dirty) {
+        writeScrollProgress(memoryKey, latestTop);
+      }
+    };
   }, [container, enabled, memoryKey, opened]);
 };

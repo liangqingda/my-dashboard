@@ -50,6 +50,7 @@
 | 单击 / 双击的区分（单击延后一个双击窗口，第二下到来就作废） | `@/hooks/useSingleOrDoubleClick` |
 | 界面状态的本地持久化（展开 / 收起、全屏、视图形态） | `@/hooks/useStoredState` + `@/utils/local-storage` 的 `FLAG_CODEC` / `STRING_CODEC` / `createChoiceCodec(choices, fallback)` / `createRangedNumberCodec(min, max, fallback)`（滑块这类固定档位，脏值与越界回落默认）；不在组件里直接读写 `localStorage`，也不自己 try/catch |
 | 一个弹窗的整组偏好（同一次阅读的全屏 / 字号 / 目录宽度…） | `@/hooks/useStoredField(key, field, codec)` + `FLAG_FIELD_CODEC` / `createChoiceFieldCodec(choices, fallback)` |
+| 「id → 一条带保存时刻的记录」的本地记忆（阅读位置、视频续播点：过期自动删、超条数丢最久没更新） | `@/utils/stored-table` 的 `createStoredTable({ storageKey, maxEntries, maxAgeMs, isValid })`（存 localStorage 的一个键；读写失败静默降级，过期项在读取时顺手删掉） |
 | 面板右边缘拖拽改宽 / 点边缘对切（宽度与存储归调用方，外观配套 `@/components/panels/PanelResizeHandle`） | `@/hooks/usePanelResize` 的 `usePanelResize` / `clampPanelMaxWidth` |
 | 存储键的拼法（不知道键该怎么起名） | `@/utils/page-storage` 的 `pageStorageScope` / `pageStorageKey` / `scopedStorageKey`；细则见下面「存储键的命名」，不要手拼字符串 |
 
@@ -74,7 +75,7 @@
   `files:video-preview`（视频预览的一组偏好）、`files:video-open-mode`、`files:video-app`、
   `files:image-preview-fullscreen`、`files:video-preview-fullscreen`。
 - **应用级偏好**（整个工作台共用、不属于某一页，如主导航宽度、程序坞）用 `app:<能力>`：
-  `app:dock`、`app:dock-open`、`app:sidebar`。
+  `app:dock`、`app:dock-open`、`app:sidebar`、`app:markdown-scroll`、`app:video-progress`。
 - **同一个公共组件挂在不同页面必须各记一套**：页面把标识传给组件（如 `MarkdownPreviewModal` 的
   `storageScope`），组件内部再拼 `<标识>:<组件>`；组件不许自己写死页面标识，否则两页会共用同一份
   全屏 / 字号。

@@ -31,6 +31,7 @@ import { useCaptureDock } from './hooks/useCaptureDock';
 import { useDeletePause } from './hooks/useDeletePause';
 import { useParkedMediaLoad } from './hooks/useParkedMediaLoad';
 import { useRestartOnOpen } from './hooks/useRestartOnOpen';
+import { useSaveProgressOnClose } from './hooks/useSaveProgressOnClose';
 import { useFrameCapture } from './hooks/useFrameCapture';
 import { useVideoResume } from './hooks/useVideoResume';
 import { useVideoSettings } from './hooks/useVideoSettings';
@@ -139,7 +140,12 @@ const VideoPreviewModal = ({
    * 续播点存在 localStorage 里：同一条关窗 / 收进程序坞 / 刷新页面后再打开，从上次离开的位置继续；
    * 不进程序坞快照，一天没更新即失效，换过同名文件或落在片头片尾时播放器会放弃。
    */
-  const { reportProgress, resume } = useVideoResume(activeItemId);
+  const { reportProgress, resume, saveProgress } = useVideoResume(activeItemId);
+  /** 锚点那支的落盘：与可见那支同一时刻各存一条 */
+  const saveAnchorProgress = anchorResume.saveProgress;
+
+  /** 关窗 / 收进程序坞 / 坞里删窗时各落盘一次（播放期间只在内存里更新） */
+  useSaveProgressOnClose(opened, saveProgress, saveAnchorProgress);
 
   /**
    * 网页全屏：页面窗沿用设置里记住的偏好；程序坞窗固定普通尺寸，

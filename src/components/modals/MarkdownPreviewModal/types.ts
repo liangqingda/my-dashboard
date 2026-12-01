@@ -385,7 +385,8 @@ export type SectionPreviewProps = {
   storageScope: string;
   /**
    * 阅读位置的记忆域：`markdown-section:<页面标识>:<笔记名>`，同一篇的各区块共用这一层前缀。
-   * 位置按「记忆域 + 区块 key」记，页面弹窗与程序坞恢复窗共用；只进内存，刷新即丢。
+   * 位置按「记忆域 + 区块 key」记，页面弹窗与程序坞恢复窗共用；存在 localStorage，
+   * 跨刷新沿用（一天没更新即失效）。
    */
   memoryScope: string;
   /** 可切换的全部区块（锚点区块 / 折叠块），按正文顺序 */
@@ -436,8 +437,8 @@ export type PreviewWorkspaceProps = {
   /** 弹窗是否打开（没开就不跟踪滚动、也不复位） */
   opened: boolean;
   /**
-   * 这一篇的会话记忆键：正文阅读位置按它记，页面窗与程序坞恢复窗共用一份。
-   * 由弹窗给程序坞描述符的那条 id 派生；只进内存，刷新即丢。
+   * 这一篇的记忆键：正文阅读位置按它记，页面窗与程序坞恢复窗共用一份。
+   * 由弹窗给程序坞描述符的那条 id 派生；存在 localStorage（一天没更新即失效），不进程序坞快照。
    */
   scrollMemoryKey: string;
   /** 这一篇的换块键：与 `scrollMemoryKey` 同源，换一篇时正文按滑动换过去 */

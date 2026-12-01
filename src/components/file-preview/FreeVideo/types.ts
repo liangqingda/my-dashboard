@@ -24,7 +24,7 @@ export type FreeVideoNav = {
 export type HoverFrameGrabber = () => Promise<string | null>;
 
 /**
- * 上次离开时的续播点：由调用方从自己的会话记忆里读出来交给播放器。
+ * 上次离开时的续播点：由调用方从自己的存储里读出来交给播放器。
  * 时间与**那一次的片源时长**一起给——本次解出的时长对不上，就是同一路径换了另一个文件，
  * 播放器据此放弃续播，不把旧进度套到新片子上。
  */
@@ -48,7 +48,7 @@ export type FreeVideoProps = {
   videoRef?: RefObject<HTMLVideoElement | null>;
   /**
    * 续播点：解出元数据后跳到这一处，只在这一次挂载里生效一次。
-   * 存哪儿归调用方（本项目的视频预览只记在会话内存里，刷新即丢）；播放器不写任何存储。
+   * 存哪儿归调用方（本项目的视频预览记在 localStorage，一天没更新即失效）；播放器不写任何存储。
    */
   resume?: FreeVideoResume;
   /**

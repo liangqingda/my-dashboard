@@ -45,7 +45,7 @@ export const sectionPreviewStorageKey = (
  * 区块预览阅读位置的记忆域：同一篇的各区块共用一个前缀，具体位置再拼区块 key。
  *
  * 只标识「哪一篇」——页面标识 + 笔记名，与收坞快照的口径一致：页面弹窗和程序坞恢复窗
- * 拼出来的是同一个串，所以借同一份位置；只进内存，刷新即丢。
+ * 拼出来的是同一个串，所以借同一份位置；存在 localStorage，跨刷新沿用（一天没更新即失效）。
  */
 export const sectionReadMemoryScope = (
   storageScope: string,
@@ -150,13 +150,13 @@ export const DETAILS_NAV_SCOPES: readonly DetailsNavScope[] = [
 export const DEFAULT_DETAILS_NAV_SCOPE: DetailsNavScope = 'section';
 
 /**
- * 阅读位置记忆的容量：最多同时记这么多篇（只在会话内存里，刷新即清空）。
- * 一篇只占一个数字，容量按「一次会话正常打开过的篇数」给，不跟程序坞条目上限绑在一起。
+ * 阅读位置记忆的容量：最多同时记这么多篇（存在 localStorage，超了丢最久没更新的那篇）。
+ * 一篇只占一个数字，容量按「正常打开过的篇数」给，不跟程序坞条目上限绑在一起。
  */
 export const SCROLL_MEMORY_MAX_ENTRIES = 64;
 
-/** 阅读位置记忆的有效期：隔了半天的位置没有续读价值，也免得不再打开的笔记一直留一条记录 */
-export const SCROLL_MEMORY_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+/** 阅读位置记忆的有效期：一天没再更新过就作废删掉，免得不再打开的笔记一直留一条记录 */
+export const SCROLL_MEMORY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 /**
  * 离顶部这么近不算「读到一半」：下次打开仍从顶部开始。
