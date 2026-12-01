@@ -178,28 +178,6 @@ export const useFilesPageState = () => {
     [pending.entries],
   );
 
-  /** 视频弹窗现在开着哪一条（关着是 null）：两处判定共用，免得各拍一份 */
-  const { activeId: videoActiveId } = videoPreview;
-
-  /** 两扇预览里「当前这一条是否已在待拖拽区」：各自那颗按钮据此亮成强调色 */
-  const imageStaged =
-    imagePreview.activeItem !== null && pending.has(imagePreview.activeItem.id);
-  const videoStaged = videoActiveId !== null && pending.has(videoActiveId);
-
-  /**
-   * 预览里的「加入 / 移出待拖拽区」：这里只把当前这一条的路径交出去，
-   * 认条目、加成还是移出、那条提示都在 `usePendingDrag.handleTogglePendingPreview`。
-   */
-  const { handleTogglePendingPreview } = drag;
-  const toggleImage = useCallback(
-    (id: string) => handleTogglePendingPreview(id),
-    [handleTogglePendingPreview],
-  );
-  const toggleVideo = useCallback(
-    (id: string) => handleTogglePendingPreview(id),
-    [handleTogglePendingPreview],
-  );
-
   /** 切换某块弹层：再点一次同一块则收起 */
   const togglePanel = useCallback(
     (panel: FilesActionsPanel) =>
@@ -271,7 +249,6 @@ export const useFilesPageState = () => {
     handlePickDir,
     handleSelectAll,
     imagePreview,
-    imageStaged,
     isFavorite,
     isGridView,
     keyword,
@@ -308,15 +285,12 @@ export const useFilesPageState = () => {
     setView,
     toggleFavorite,
     toggleGroup,
-    toggleImage,
     togglePinnedFavorite,
     togglePanel,
-    toggleVideo,
     entryActions,
     entryDelete,
     unlock,
     videoPreview,
-    videoStaged,
     videoApp: settings.videoApp,
     videoOpenMode: settings.videoOpenMode,
     videoThumbStyle: settings.videoThumbStyle,

@@ -53,8 +53,12 @@ export const useFilesDrag = ({
   });
 
   /** 弹窗模式下的起拖与收件：列表不立即开弹窗，先把条目往侧栏待拖拽区拖 */
-  const { handleDragStartEntry, handleTogglePendingPreview, handleTrayDrop } =
-    usePendingDrag(pending, entryActions, folders, files);
+  const { handleDragStartEntry, handleTrayDrop } = usePendingDrag(
+    pending,
+    entryActions,
+    folders,
+    files,
+  );
 
   const isDirect = moveMode === 'direct';
 
@@ -183,7 +187,6 @@ export const useFilesDrag = ({
     handleDragOverFolder,
     handleListDragStart,
     handleDropFolder,
-    handleTogglePendingPreview,
     handleTrayDrop,
     isDirect,
   };

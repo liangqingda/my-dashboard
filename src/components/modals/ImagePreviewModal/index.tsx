@@ -9,6 +9,8 @@
  *   所以双击即刻换尺寸，不隔一个 300ms 的单击等待窗口；
  * - 图片列表不常驻：header 里的图标按钮点开一层（按钮正下方），列当前目录的全部图片，
  *   点一张切过去并收起；弹层开着时 header 恒可见，此时点图片只收弹层，不再切 header 的显隐；
+ * - header 的业务操作从右往左是「设为桌面墙纸 / 设为网站背景」（同一组换背景动作）、
+ *   删除与编辑（同一组，编辑在删除左边）；去掉待拖拽区那颗，预览里不再攒批量批次；
  * - 换图（按钮 / 列表 / 键盘翻篇，以及删掉当前这张后顺位切到下一条都算）后左上角浮出一下「3 / 12」，
  *   1 秒后自己收掉（`PreviewCounter`）；
  * - **可放大、可平移**：捏合（Safari 的 `gesture*` 与其余浏览器的 `ctrlKey` + `wheel` 都接）缩放到
@@ -27,9 +29,7 @@
 
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { IconTrash } from '@tabler/icons-react';
 
-import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeImage from '@/components/file-preview/FreeImage';
 import FreeImageSelection from '@/components/file-preview/FreeImageSelection';
 import PreviewCounter from '@/components/feedback/PreviewCounter';
@@ -53,13 +53,8 @@ import type { ImagePreviewModalProps } from './types';
 
 import styles from './index.scss';
 
-/** header 图标的尺寸与线宽：与外壳那排图标同一档 */
-const ICON_SIZE = 15;
-const ICON_STROKE = 1.8;
-
 const ImagePreviewModal = ({
   activeId,
-  batched = false,
   blocked = false,
   defaultFullscreen = false,
   dockId,
@@ -68,10 +63,10 @@ const ImagePreviewModal = ({
   onClose,
   onCrop,
   onRequestDelete,
+  onRequestEdit,
   onRequestSiteBackground,
   onRequestWallpaper,
   onSelect,
-  onToggleBatch,
   opened,
   storageScope,
   switchTick,
@@ -208,13 +203,22 @@ const ImagePreviewModal = ({
       headerActions={
         <ImageHeaderActions
           activeId={activeItem.id}
-          batched={batched}
           canCrop={onCrop !== undefined}
           crop={crop}
           cropMode={cropMode}
           items={items}
           onCropModeChange={setCropMode}
           onOverlayChange={setActionsOpen}
+          onRequestDelete={
+            onRequestDelete
+              ? () => onRequestDelete(activeItem.id)
+              : undefined
+          }
+          onRequestEdit={
+            onRequestEdit
+              ? () => onRequestEdit(activeItem.id, activeItem.name)
+              : undefined
+          }
           onRequestSiteBackground={
             onRequestSiteBackground
               ? () => onRequestSiteBackground(activeItem.id, activeItem.name)
@@ -227,9 +231,6 @@ const ImagePreviewModal = ({
           }
           onSaveCrop={saveCrop}
           onSelect={onSelect}
-          onToggleBatch={
-            onToggleBatch ? () => onToggleBatch(activeItem.id) : undefined
-          }
           popoverZIndex={popoverZIndex}
           tipDark
         />
@@ -241,18 +242,6 @@ const ImagePreviewModal = ({
       headerOverlay={{
         suspended: actionsOpen || blocked || cropping,
       }}
-      headerTail={
-        cropping || !onRequestDelete ? undefined : (
-          <FreeIconAction
-            label="删除这张图片（Delete）"
-            onClick={() => onRequestDelete(activeItem.id)}
-            tipDark
-            tone="danger"
-          >
-            <IconTrash size={ICON_SIZE} stroke={ICON_STROKE} />
-          </FreeIconAction>
-        )
-      }
       nav={{
         disabled: cropping,
         index: index + 1,

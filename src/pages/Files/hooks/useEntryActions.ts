@@ -184,6 +184,16 @@ export const useEntryActions = ({
     [],
   );
 
+  /**
+   * 按路径与名称打开文件改名弹窗：预览弹窗只认得这两项（图片 / 视频都是文件），
+   * 不必为了补 `kind` 拼一个残缺的条目对象。
+   */
+  const editFileEntry = useCallback(
+    (path: string, name: string) =>
+      setRenamingEntry({ path, name, kind: 'file' }),
+    [],
+  );
+
   /** 关掉改名弹窗，不提交 */
   const closeRename = useCallback(() => setRenamingEntry(null), []);
 
@@ -248,6 +258,7 @@ export const useEntryActions = ({
     dropFolder,
     dropTarget,
     editEntry,
+    editFileEntry,
     endDrag,
     moveEntryTo,
     renameCommit,

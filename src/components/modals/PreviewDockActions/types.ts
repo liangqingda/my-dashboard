@@ -25,12 +25,10 @@ export type VideoDockActions = {
   onPickDir: () => Promise<string | null>;
   /** 用外部播放器打开某一条 */
   onOpenExternal: (id: string) => void;
+  /** 请求编辑（重命名）某一条（页面负责打开重命名弹窗） */
+  onRequestEdit: (id: string, name: string) => void;
   /** 请求删除某一条（页面负责二次确认） */
   onRequestDelete: (id: string) => void;
-  /** 把某一条加入 / 移出待拖拽区 */
-  onToggleBatch: (id: string) => void;
-  /** 某一条是否已在待拖拽区 */
-  isBatched: (id: string) => boolean;
 };
 
 /** 图片预览在程序坞里可用的页面能力 */
@@ -39,14 +37,12 @@ export type ImageDockActions = {
   onCrop: (request: ImageCropRequest) => Promise<ImageCropResult>;
   /** 请求删除某一张 */
   onRequestDelete: (id: string) => void;
+  /** 请求编辑（重命名）某一张（页面负责打开重命名弹窗） */
+  onRequestEdit: (id: string, name: string) => void;
   /** 请求把某一张设为桌面墙纸 */
   onRequestWallpaper: (id: string, name: string) => void;
   /** 请求把某一张设为网站背景 */
   onRequestSiteBackground: (id: string, name: string) => void;
-  /** 把某一张加入 / 移出待拖拽区 */
-  onToggleBatch: (id: string) => void;
-  /** 某一张是否已在待拖拽区 */
-  isBatched: (id: string) => boolean;
 };
 
 /** 页面挂载期间登记的一整套预览能力 */

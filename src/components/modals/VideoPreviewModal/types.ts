@@ -71,15 +71,13 @@ export type VideoPreviewModalProps = {
   /** 设置里选定的外部播放器名称（IINA / TV 等），只用于按钮提示 */
   externalApp?: string;
   /**
-   * 把当前视频加入 / 移出调用方的待拖拽区；不传则控制栏没有那颗按钮。
-   * 传入的是当前条目 id：程序坞里翻篇后，动作要落在当前这一条而不是页面原来那条。
+   * 编辑（重命名）当前视频的请求：只应打开页面的重命名弹窗，不在这里改文件名；
+   * 与删除同一组放进 header、排在整屏全屏左边，不传则没有这颗按钮。
    */
-  onToggleBatch?: (id: string) => void;
-  /** 当前这一条已在待拖拽区：那颗按钮亮成强调色、文案改成「移出」 */
-  batched?: boolean;
+  onRequestEdit?: ((id: string, name: string) => void) | null;
   /**
    * 删除当前视频的请求：只应打开二次确认层，不在这里直接删；
-   * 不传则 header 没有删除按钮，`Delete` 键也不触发。
+   * 与编辑同一组放进 header，不传则 header 没有删除按钮，`Delete` 键也不触发。
    */
   onRequestDelete?: ((id: string) => void) | null;
   /**

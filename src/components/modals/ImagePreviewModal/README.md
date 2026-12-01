@@ -7,9 +7,13 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
 
 ## 它锁了什么
 
-- 结构：header（标题 + 张数 / 翻篇 + 图片列表 + 设为桌面墙纸 / 设为网站背景（两面背景按钮相邻成一组）
-  + 加入 / 移出待拖拽区 + 裁剪 + 设置 + 全屏 + 删除）浮在整图之上，
-  正文只有一张黑底舞台；已收录到程序坞时点遮罩改成收进程序坞（窗口刚拿回焦点的 400ms 内除外），关闭按钮与 `Esc` 也按收录口径走；
+- 结构：header（标题 + 张数 / 翻篇 + 业务操作 + 外壳固定操作）浮在整图之上，正文只有一张黑底舞台。
+  业务操作从左到右是图片列表 → 裁剪 → 裁剪设置 → 编辑（重命名）→ 删除 → 设为桌面墙纸 → 设为网站背景：
+  **编辑与删除同组**（编辑在删除左边），**两颗背景按钮挨在一起成一组、排在删除右边**；
+  再往右是外壳的全屏 / 收起到程序坞 / 关闭。
+  已收录到程序坞时点遮罩改成收进程序坞（窗口刚拿回焦点的 400ms 内除外），关闭按钮与 `Esc` 也按收录口径走；
+  header 里**没有**「加入 / 移出待拖拽区」那颗按钮——批量只从列表瓦片攒，预览里不动那一批；
+
 - `defaultFullscreen` 为真时打开就尝试进整屏（文件页设置里的「图片预览打开即全屏」），
   浏览器不给手势就静默停在这个尺寸；
 - **header 是毛玻璃浮层**（`FreeModal` 的 `headerOverlay`）：打开即是收起态，
@@ -38,6 +42,8 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
   统一产出，弹窗不在自己的 handler 里另数一份；
   header 默认藏着，用户只需要知道「现在第几个」，不必把整条 header 带出来；刚打开时（还没换过）不出现；
 - 删除只开二次确认层（`onRequestDelete(id)` → 页面的 `DeleteEntryConfirm`），不在弹窗里直接删；
+  编辑（重命名）同样只开页面已有的那扇重命名弹窗（`onRequestEdit(id, name)` → `RenameEntryModal`），
+  弹窗不改文件名、改名后的列表刷新也归页面；
   设为桌面墙纸同理（`onRequestWallpaper(id, name)` → 页面的 `WallpaperConfirm`），弹窗不碰系统设置；
   设为网站背景（`onRequestSiteBackground(id, name)` → 页面的 `SiteBackgroundConfirm`）只改本站背景，
   与桌面墙纸紧挨着排、是同一组「换背景」动作，但确认层与提示各走各的；
@@ -103,19 +109,19 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
 ## props
 
 见 `types.ts`：`opened` / `items` / `activeId` / `blocked` / `storageScope` / `switchTick` / `onClose` /
-`onSelect` / `onRequestDelete(id)`（不传则没有删除按钮与删除键）/ `onRequestWallpaper(id, name)`（不传则 header 没有那颗按钮）/
-`onRequestSiteBackground(id, name)`（不传则没有网站背景那颗按钮）/
-`onToggleBatch(id)` + `batched`（不传则没有「加入 / 移出待拖拽区」那颗按钮）/ `onCrop`
+`onSelect` / `onRequestDelete(id)`（不传则没有删除按钮与删除键）/
+`onRequestEdit(id, name)`（不传则没有编辑按钮）/
+`onRequestWallpaper(id, name)`（不传则 header 没有那颗按钮）/
+`onRequestSiteBackground(id, name)`（不传则没有网站背景那颗按钮）/ `onCrop`
 （不传则没有裁剪与设置按钮）。
 
 - `switchTick` 由持有 `activeId` 的那一层给（文件页是 `usePreviewList`）：翻篇、列表点选，
   以及**删掉当前这张后顺位切到下一条**都会加一，弹窗只把它转给 `PreviewCounter`；
   打开与关窗归零，所以刚打开不闪；
 
-- `onToggleBatch(id)` 只报「动一下当前这张」：自增还是移出由调用方按 id 查自己那份状态决定（弹窗把
-  `batched` 原样给它，调用方据此走加入或移出），攒起来的那批归调用方（文件页是 `useDragPending`），
-  弹窗不存列表，翻篇 / 关窗都不动它；`batched` 为真时那颗按钮亮成强调色、文案换成
-  「从待拖拽区移出」，再点一次就是取消；
+- `onRequestEdit(id, name)` 只把「要改哪一条」交回去：重命名弹窗、提交与列表刷新都归调用方
+  （文件页走 `editFileEntry`），弹窗不碰文件名；改完名路径就变了，预览按「当前这张已不在
+  `items` 里」收起——与删掉当前这张同一套判定；
 - `storageScope` 必填：保存口径偏好记在 `<scope>:image-preview` 的 `cropSaveMode`，同一份弹窗挂到
   第二页时由那一页传自己的标识；
 - `onCrop` 收 `(request: ImageCropRequest) => Promise<ImageCropResult>`：弹窗只产 data URL 与
@@ -131,11 +137,11 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
   规格写在那份 README 与 `hooks/use-image-zoom-pan/README.md`，弹窗这里只管什么时候开裁剪。
 - `ImageListMenu/`：header 的「图片列表」按钮 + 点击弹层，开合状态由弹窗持有（弹层开着时
   header 要恒可见），条目排布走公共的 [`PreviewItemList`](../PreviewItemList/README.md)。
-- `ImageHeaderActions/`：header 右侧那组图标（列表 / 墙纸 / 网站背景 / 加入 / 移出待拖拽区 / 裁剪 / 设置），同时持有两层弹层的开合
-  与互斥、裁剪入口、裁剪态的「取消 / 保存」。抽出来是为了让弹窗本体只编排舞台与键位，不因按钮与
-  弹层开关撑破行数上限。墙纸排在裁剪左边，网站背景紧挨墙纸右边（两面背景按钮同组），
-  待拖拽区那颗排在这一组之后，已在里面时亮成强调色、
-  文案改成「从待拖拽区移出」；格式不支持的图，裁剪按钮禁用、tip 说明原因。
+- `ImageHeaderActions/`：header 的业务操作组（图片列表 / 裁剪 / 裁剪设置 / 编辑 / 删除 /
+  设为桌面墙纸 / 设为网站背景），同时持有两层弹层的开合与互斥、裁剪入口、裁剪态的「取消 / 保存」。
+  抽出来是为了让弹窗本体只编排舞台与键位，不因按钮与弹层开关撑破行数上限。
+  顺序锁在这一组里：编辑与删除相邻（编辑在删除左边），两颗背景按钮相邻、排在删除右边；
+  格式不支持的图，裁剪按钮禁用、tip 说明原因。
 - `FreeImageSelection`（公共件，`src/components/file-preview/FreeImageSelection/`）：裁剪选框
   （遮罩 + 选框 + 8 个手柄），由弹窗经 `FreeImage` 的 `overlay` 挂进舞台；比例一律按舞台给来的
   图片盒子算，`transform: scale()` 不会把坐标算歪，叠层自己也不量 DOM。进裁剪时 `FreeImage` 传
@@ -153,8 +159,7 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
 描述符快照存整个目录的最小字段（`id / name / src`）与当前条目，恢复后照常翻篇、计数与全屏；
 裁剪、删除、墙纸 / 网站背景与页面弹窗逐项对齐：页面还挂载时用登记的页面回调，
 页面不在时由窗口用同一份页面 hook 的后备实例完成（动作不复写，只换数据源）。
-**「加入 / 移出待拖拽区」例外**：待拖拽区是文件页的设施，文件页不在时窗口不传这颗按钮
-（不另攒一份看不见的批次）；页面在时那颗照常出现、动的是页面那一批。
+编辑（重命名）要页面那扇重命名弹窗，页面不在时窗口就不传这颗（与删除同一套能力桥）；
 裁剪或上层确认开着时不可收起；
 整屏全屏开着可以收起，收起前先退出，恢复窗默认普通尺寸。契约见 `docs/dock.md`。
 

@@ -2,9 +2,9 @@
  * 程序坞里的视频预览窗：快照只带这一组视频的路径，名称、播放地址与封面在窗口里按路径补，
  * 恢复后照常播放与翻篇。
  *
- * 页面还挂着时优先用页面登记的回调，保留页面对待拖拽区的真实状态；
+ * 页面还挂着时优先用页面登记的回调，保留页面对删除的真实状态与重命名能力；
  * 页面不在时由窗口自己的后备能力接管截图、选目录与删除。
- * 待拖拽区是文件页的东西：那一页不在就没有可攒的一批，这颗按钮跟着不出现。
+ * 编辑（重命名）要页面那扇弹窗，页面不在时这颗按钮跟着不出现。
  * 外部打开始终有接口兜底（应用名随快照存），所以换页后仍能直接交给本地播放器。
  */
 
@@ -106,7 +106,6 @@ const VideoWindowBody = ({
     <>
       <VideoPreviewModal
         activeId={activeId}
-        batched={pageActions?.isBatched(activeId) ?? false}
         blocked={blocked}
         dockId={entry.id}
         dockOrigin="dock"
@@ -129,6 +128,7 @@ const VideoWindowBody = ({
         onOpenExternal={pageActions?.onOpenExternal ?? fallback.onOpenExternal}
         onPickDir={pageActions?.onPickDir ?? fallback.onPickDir}
         onRequestDelete={pageActions?.onRequestDelete ?? fallback.onRequestDelete}
+        onRequestEdit={pageActions?.onRequestEdit}
         onSelect={(id) => {
           setActiveId(id);
           setSwitchTick((tick) => tick + 1);
@@ -137,7 +137,6 @@ const VideoWindowBody = ({
             reportMediaReady?.(entry.id);
           }
         }}
-        onToggleBatch={pageActions?.onToggleBatch}
         opened={!parked}
         storageScope={storageScope}
         switchTick={switchTick}

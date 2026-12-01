@@ -2,9 +2,9 @@
  * 程序坞里的图片预览窗：快照只带这一组图的路径，名称与取图地址在窗口里按路径补，
  * 恢复后仍可翻篇、看计数、切全屏。
  *
- * 页面还挂着时优先用页面登记的 `PreviewDockActions`，保留页面对待拖拽区的真实状态；
+ * 页面还挂着时优先用页面登记的 `PreviewDockActions`，保留页面对删除 / 重命名 / 墙纸的真实状态；
  * 页面不在时由窗口自己的后备能力接管裁剪、删除、墙纸 / 网站背景，header 不会因为换页少这几颗按钮。
- * 待拖拽区是文件页的东西：那一页不在就没有可攒的一批，这颗按钮跟着不出现。
+ * 重命名要页面那扇弹窗，页面不在时这颗按钮跟着不出现（与删除同一套能力桥）。
  * 当前张与切换序号是本窗口自己的状态，切图不会改快照。
  */
 
@@ -65,7 +65,6 @@ const ImageWindowBody = ({
     <>
       <ImagePreviewModal
         activeId={activeId}
-        batched={pageActions?.isBatched(activeId) ?? false}
         blocked={blocked}
         dockId={entry.id}
         dockOrigin="dock"
@@ -73,6 +72,7 @@ const ImageWindowBody = ({
         onClose={onRequestClose}
         onCrop={pageActions?.onCrop ?? fallback.onCrop}
         onRequestDelete={pageActions?.onRequestDelete ?? fallback.onRequestDelete}
+        onRequestEdit={pageActions?.onRequestEdit}
         onRequestSiteBackground={
           pageActions?.onRequestSiteBackground ?? fallback.onRequestSiteBackground
         }
@@ -83,7 +83,6 @@ const ImageWindowBody = ({
           setActiveId(id);
           setSwitchTick((tick) => tick + 1);
         }}
-        onToggleBatch={pageActions?.onToggleBatch}
         opened
         storageScope={storageScope}
         switchTick={switchTick}

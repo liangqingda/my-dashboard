@@ -52,8 +52,6 @@ export type FilesPreviewLayersProps = {
   imageItems: ImagePreviewItem[];
   /** Markdown 内置预览：列表、当前这一篇、正文与翻篇 */
   markdown: ReturnType<typeof useMarkdownPreview>;
-  /** 预览中的这张图是否已在待拖拽区（header 那颗按钮的「已加入」态） */
-  imageStaged: boolean;
   /** 两扇预览是否打开即全屏（来自文件页设置） */
   defaultFullscreen: { image: boolean; video: boolean };
   /** 正在看的图片；null 表示图片弹窗关着 */
@@ -66,20 +64,14 @@ export type FilesPreviewLayersProps = {
   onCloseImage: () => void;
   /** 保存图片裁剪结果（覆盖源文件 / 另存到「- 裁剪」目录） */
   onCropImage: (request: ImageCropRequest) => Promise<ImageCropResult>;
+  /** 请求编辑（重命名）某个条目（按路径与名称，两扇弹窗共用页面那扇重命名弹窗） */
+  onRequestEdit: (path: string, name: string) => void;
   /** 请求删除某个条目（按路径，两扇弹窗共用同一套二次确认） */
   onRequestDelete: (path: string) => void;
   /** 请求把某张图片设为桌面墙纸（只打开二次确认层，真正设置归确认层） */
   onRequestWallpaper: (id: string, name: string) => void;
   /** 请求把某张图片设为网站背景（同上，只写本站设置、不碰系统桌面） */
   onRequestSiteBackground: (id: string, name: string) => void;
-  /** 把某张图片加入 / 移出待拖拽区 */
-  onToggleImage: (id: string) => void;
-  /** 把某条视频加入 / 移出待拖拽区 */
-  onToggleVideo: (id: string) => void;
-  /** 待拖拽区里的路径：程序坞窗口据此判断当前条目是否已加入 */
-  pendingPaths: readonly string[];
-  /** 预览中的这条视频是否已在待拖拽区（控制栏那颗按钮的「已加入」态） */
-  videoStaged: boolean;
   /** 删除确认开着：两扇弹窗都收掉快捷键与焦点陷阱 */
   blocked: boolean;
   /** 视频预览的切换序号（删掉当前这条后顺位切换也会加一） */
@@ -92,7 +84,6 @@ const FilesPreviewLayers = ({
   externalApp,
   imageActiveId,
   imageItems,
-  imageStaged,
   imageSwitchTick,
   markdown,
   onCaptureVideo,
@@ -102,37 +93,32 @@ const FilesPreviewLayers = ({
   onOpenExternal,
   onPickDir,
   onRequestDelete,
+  onRequestEdit,
   onRequestSiteBackground,
   onRequestWallpaper,
   onSelectImage,
   onSelectVideo,
-  onToggleImage,
-  onToggleVideo,
-  pendingPaths,
   videoActiveId,
   videoItems,
-  videoStaged,
   videoSwitchTick,
 }: FilesPreviewLayersProps) => {
   const actions = useMemo<PreviewDockActions>(
     () => ({
       blocked,
       image: {
-        isBatched: (id) => pendingPaths.includes(id),
         onCrop: onCropImage,
         onRequestDelete,
+        onRequestEdit,
         onRequestSiteBackground,
         onRequestWallpaper,
-        onToggleBatch: onToggleImage,
       },
       video: {
         externalApp,
-        isBatched: (id) => pendingPaths.includes(id),
         onCapture: onCaptureVideo,
         onOpenExternal,
         onPickDir,
         onRequestDelete,
-        onToggleBatch: onToggleVideo,
+        onRequestEdit,
       },
     }),
     [
@@ -143,11 +129,9 @@ const FilesPreviewLayers = ({
       onOpenExternal,
       onPickDir,
       onRequestDelete,
+      onRequestEdit,
       onRequestSiteBackground,
       onRequestWallpaper,
-      onToggleImage,
-      onToggleVideo,
-      pendingPaths,
     ],
   );
 
@@ -176,7 +160,6 @@ const FilesPreviewLayers = ({
   <div className={styles.layers}>
     <VideoPreviewModal
       activeId={videoActiveId}
-      batched={videoStaged}
       blocked={blocked}
       defaultFullscreen={defaultFullscreen.video}
       externalApp={externalApp}
@@ -186,8 +169,8 @@ const FilesPreviewLayers = ({
       onOpenExternal={onOpenExternal}
       onPickDir={onPickDir}
       onRequestDelete={onRequestDelete}
+      onRequestEdit={onRequestEdit}
       onSelect={onSelectVideo}
-      onToggleBatch={onToggleVideo}
       opened={videoActiveId !== null}
       storageScope={FILES_STORAGE_SCOPE}
       switchTick={videoSwitchTick}
@@ -195,17 +178,16 @@ const FilesPreviewLayers = ({
 
     <ImagePreviewModal
       activeId={imageActiveId}
-      batched={imageStaged}
       blocked={blocked}
       defaultFullscreen={defaultFullscreen.image}
       items={imageItems}
       onClose={onCloseImage}
       onCrop={onCropImage}
       onRequestDelete={onRequestDelete}
+      onRequestEdit={onRequestEdit}
       onRequestSiteBackground={onRequestSiteBackground}
       onRequestWallpaper={onRequestWallpaper}
       onSelect={onSelectImage}
-      onToggleBatch={onToggleImage}
       opened={imageActiveId !== null}
       storageScope={FILES_STORAGE_SCOPE}
       switchTick={imageSwitchTick}

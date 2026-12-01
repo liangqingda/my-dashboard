@@ -35,6 +35,12 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
     },
     [requestSiteBackground],
   );
+  /** 预览里的编辑（重命名）：只打开页面那扇重命名弹窗，文件名改完仍归页面刷新列表 */
+  const { editFileEntry } = entryActions;
+  const handleRequestEdit = useCallback(
+    (path: string, name: string) => editFileEntry(path, name),
+    [editFileEntry],
+  );
 
   return (
     <div className={styles.layers}>
@@ -67,6 +73,7 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
       <FilesPreviewLayers
         blocked={
           previewRest.blocked ||
+          entryActions.renamingEntry !== null ||
           wallpaper.request !== null ||
           siteBackground.request !== null
         }
@@ -74,7 +81,6 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
         externalApp={videoApp}
         imageActiveId={image.activeId}
         imageItems={image.items}
-        imageStaged={previewRest.imageStaged}
         imageSwitchTick={image.switchTick}
         markdown={markdown}
         onCaptureVideo={video.captureFrame}
@@ -84,16 +90,13 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
         onOpenExternal={video.openExternal}
         onPickDir={video.pickMediaDir}
         onRequestDelete={previewRest.onRequestDelete}
+        onRequestEdit={handleRequestEdit}
         onRequestSiteBackground={handleRequestSiteBackground}
         onRequestWallpaper={handleRequestWallpaper}
         onSelectImage={image.selectImage}
         onSelectVideo={video.selectVideo}
-        onToggleImage={previewRest.onToggleImage}
-        onToggleVideo={previewRest.onToggleVideo}
-        pendingPaths={previewRest.pendingPaths}
         videoActiveId={video.activeId}
         videoItems={video.items}
-        videoStaged={previewRest.videoStaged}
         videoSwitchTick={video.switchTick}
       />
     </div>

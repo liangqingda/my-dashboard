@@ -43,16 +43,6 @@ export type FilesOverlaysProps = {
     image: ReturnType<typeof useImagePreview>;
     /** Markdown 内置预览：当前目录的列表、正在看哪一篇、正文与翻篇 */
     markdown: ReturnType<typeof useMarkdownPreview>;
-    /** 预览中的这张图是否已在待拖拽区（header 那颗按钮的「已加入」态） */
-    imageStaged: boolean;
-    /** 预览中的这条视频是否已在待拖拽区（控制栏那颗按钮的「已加入」态） */
-    videoStaged: boolean;
-    /** 把某张图片加入 / 移出待拖拽区 */
-    onToggleImage: (id: string) => void;
-    /** 把某条视频加入 / 移出待拖拽区 */
-    onToggleVideo: (id: string) => void;
-    /** 待拖拽区路径：程序坞窗口据此判断当前条目是否已加入 */
-    pendingPaths: readonly string[];
     /** 设置里选定的外部播放器名称（跟设置列表走） */
     videoApp: string;
     video: ReturnType<typeof useVideoPreview>;

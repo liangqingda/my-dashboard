@@ -1,6 +1,6 @@
 /**
- * 播放器控制栏右侧操作组的契约：选集、删除、截图、外部打开、加入 / 移出待拖拽区、设置、
- * 网页全屏。整屏全屏排在 header（与收坞按钮同一组），不在这组里。
+ * 播放器控制栏右侧操作组的契约：选集、截图、外部打开、设置、网页全屏。
+ * 编辑与删除排在 header（与整屏全屏同一行，删除已从控制栏移走），不在这组里。
  * 动作与弹层归属都在弹窗这一层，这里只把按钮按固定顺序排好。
  */
 
@@ -38,8 +38,6 @@ export type VideoFooterActionsProps = {
   activeId: string;
   /** 点选某一条（选集） */
   onSelect: (id: string) => void;
-  /** 删除请求：只打开二次确认层；不传则没有删除按钮 */
-  onRequestDelete?: (() => void) | null;
   /** 截图正在落盘：相机按钮转圈 */
   capturing: boolean;
   /** 截当前一帧（与 `Enter` 同一口径）；不传则没有相机按钮（程序坞窗口里不能落盘） */
@@ -50,10 +48,6 @@ export type VideoFooterActionsProps = {
   externalApp?: string;
   /** 弹层层级：程序坞窗口里把设置 / 选集弹层抬到窗口之上 */
   popoverZIndex?: number;
-  /** 把当前视频加入 / 移出待拖拽区；不传则没有这颗按钮 */
-  onToggleBatch?: () => void;
-  /** 当前这一条已在待拖拽区：那颗按钮亮成强调色、文案改成「移出」 */
-  batched?: boolean;
   /** 设置面板是否展开 */
   settingsOpen: boolean;
   /** 设置面板开合回调 */

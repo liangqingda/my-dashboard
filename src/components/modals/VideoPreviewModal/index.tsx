@@ -1,5 +1,7 @@
 /**
- * 视频预览弹窗：`FreeModal` + `FreeVideo` 的 B 站式布局，操作全部收进底部控制栏。
+ * 视频预览弹窗：`FreeModal` + `FreeVideo` 的 B 站式布局，播放操作收进底部控制栏，
+ * 业务操作分两处：编辑（重命名）与删除在 header（同一组，排在整屏全屏左边），
+ * 选集 / 截图 / 外部打开 / 设置 / 网页全屏在控制栏右侧。
  * 键盘：空格按设置（播放 / 暂停、收进程序坞、关闭弹窗），`Enter` 截图，`m` 静音，
  * `[` `]` 翻篇（仅页面窗），`←` `→` 快进 / 后退（页面窗可按设置改为翻篇，
  * 程序坞窗只在播放中或全屏时快进、暂停时切坞窗口），
@@ -8,8 +10,8 @@
  * （方向键去向只在页面窗出现，程序坞窗按播放 / 全屏与否自动换去向）。
  */
 
-import type { CSSProperties } from 'react';
 import { useCallback, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 
 import PreviewCounter from '@/components/feedback/PreviewCounter';
 import FreeVideo from '@/components/file-preview/FreeVideo';
@@ -37,12 +39,12 @@ import type { VideoPreviewModalProps } from './types';
 import { createVideoDock } from './utils/dock';
 import { seekTargetTime } from './utils/seek';
 import VideoFooterActions from './VideoFooterActions';
+import VideoHeaderActions from './VideoHeaderActions';
 
 import styles from './index.scss';
 
 const VideoPreviewModal = ({
   activeId,
-  batched = false,
   blocked = false,
   defaultFullscreen = false,
   dockId,
@@ -56,8 +58,8 @@ const VideoPreviewModal = ({
   onOpenExternal,
   onPickDir,
   onRequestDelete,
+  onRequestEdit,
   onSelect,
-  onToggleBatch,
   opened,
   storageScope,
   switchTick,
@@ -134,8 +136,8 @@ const VideoPreviewModal = ({
   useParkedMediaLoad({ opened, videoRef });
   useRestartOnOpen({ opened, resumePlayback, videoRef });
   /**
-   * 续播点只在会话内存里：同一条关窗 / 收进程序坞后再打开，从上次离开的位置继续；
-   * 刷新页面即丢（不写 localStorage、不进程序坞快照），换过同名文件或落在片头片尾时播放器会放弃。
+   * 续播点存在 localStorage 里：同一条关窗 / 收进程序坞 / 刷新页面后再打开，从上次离开的位置继续；
+   * 不进程序坞快照，一天没更新即失效，换过同名文件或落在片头片尾时播放器会放弃。
    */
   const { reportProgress, resume } = useVideoResume(activeItemId);
 
@@ -236,6 +238,22 @@ const VideoPreviewModal = ({
   /** 二次确认层与上层的删除确认同一口径：任一层开着，底下整组键位与焦点都收掉 */
   const interactionBlocked = blocked;
 
+  /**
+   * header 的业务操作：编辑（重命名）与删除交给 `VideoHeaderActions` 排成一组，
+   * 外壳再把这组排在全屏 / 收坞 / X 之前，于是它自然落在「整屏全屏」左边。
+   */
+  const headerActions = (
+    <VideoHeaderActions
+      onRequestDelete={onRequestDelete ? requestDelete : null}
+      onRequestEdit={
+        onRequestEdit
+          ? () => onRequestEdit(activeItem.id, activeItem.name)
+          : null
+      }
+    />
+  );
+  const hasHeaderActions = Boolean(onRequestEdit || onRequestDelete);
+
   const previousItem = index > 0 ? items[index - 1] : null;
   const nextItem = index < items.length - 1 ? items[index + 1] : null;
   /**
@@ -279,7 +297,6 @@ const VideoPreviewModal = ({
   const footerActions = (
     <VideoFooterActions
       activeId={activeItem.id}
-      batched={batched}
       capturing={capturing}
       externalApp={externalApp}
       items={items}
@@ -290,14 +307,8 @@ const VideoPreviewModal = ({
       onOpenExternal={
         onOpenExternal ? () => onOpenExternal(activeItem.id) : undefined
       }
-      onRequestDelete={onRequestDelete ? requestDelete : null}
       onSelect={onSelect}
       onSettingsChangeOpened={setSettingsOpen}
-      onToggleBatch={
-        onToggleBatch
-          ? () => onToggleBatch(activeItem.id)
-          : undefined
-      }
       onToggleViewportFullscreen={toggleViewportFullscreen}
       popoverZIndex={popoverZIndex}
       settings={{
@@ -373,6 +384,7 @@ const VideoPreviewModal = ({
         onToggle: toggleBrowserFullscreen,
         reportActive: fullscreen || viewportFullscreen,
       }}
+      headerActions={hasHeaderActions ? headerActions : undefined}
       headerOverlay={{
         ignoreSelector: VIDEO_CONTROLS_SELECTOR,
         suspended: settingsOpen || blocked,

@@ -1,6 +1,7 @@
 /**
- * 图片预览 header 的操作组：图片列表、设为桌面墙纸 + 设为网站背景（两颗同为一组背景动作）、
- * 加入 / 移出待拖拽区、裁剪、裁剪设置；进入裁剪后只剩取消 / 保存。
+ * 图片预览 header 的操作组：图片列表、裁剪与裁剪设置、编辑（重命名）、删除，
+ * 最后一组是设为桌面墙纸 + 设为网站背景（两颗同为一组背景动作，排在删除右边）；
+ * 进入裁剪后只剩取消 / 保存。
  *
  * 两层弹层的开合归这里持有（列表与设置互斥，开一层就收另一层），再向上报一个
  * 「有没有弹层开着」——弹窗据此让 header 恒可见、并决定遮罩点击的语义。
@@ -12,7 +13,8 @@ import {
   IconBackground,
   IconCheck,
   IconCrop,
-  IconDragDrop,
+  IconPencil,
+  IconTrash,
   IconWallpaper,
   IconX,
 } from '@tabler/icons-react';
@@ -49,14 +51,14 @@ export type ImageHeaderActionsProps = {
   onCropModeChange: (mode: ImageCropMode) => void;
   /** 保存裁剪（真正编码与写盘在弹窗） */
   onSaveCrop: () => void;
-  /** 设为桌面墙纸：排在裁剪左边，不传则没有这颗按钮 */
+  /** 编辑（重命名）这一张：与删除同一组，排在删除左边；不传则没有这颗按钮 */
+  onRequestEdit?: () => void;
+  /** 删除这一张：与编辑同一组；不传则没有这颗按钮 */
+  onRequestDelete?: () => void;
+  /** 设为桌面墙纸：排在删除右边，不传则没有这颗按钮 */
   onRequestWallpaper?: () => void;
-  /** 设为网站背景：紧挨桌面墙纸右边，两面背景按钮自成一组；不传则没有这颗按钮 */
+  /** 设为网站背景：紧挨桌面墙纸右边，两面背景按钮自成一组、排在最右；不传则没有这颗按钮 */
   onRequestSiteBackground?: () => void;
-  /** 加入 / 移出待拖拽区：紧挨这组背景按钮右边，再点一次就是移出；不传则没有这颗按钮 */
-  onToggleBatch?: () => void;
-  /** 当前这张已经在待拖拽区：按钮亮成强调色，提示改成「从待拖拽区移出」 */
-  batched?: boolean;
   /** 弹层层级：程序坞窗口里抬到窗口之上 */
   popoverZIndex?: number;
   /** 任一弹层开合：弹窗据此让 header 恒可见 */
@@ -67,18 +69,18 @@ export type ImageHeaderActionsProps = {
 
 export const ImageHeaderActions = ({
   activeId,
-  batched = false,
   canCrop,
   crop,
   cropMode,
   items,
   onCropModeChange,
   onOverlayChange,
+  onRequestDelete,
+  onRequestEdit,
   onRequestSiteBackground,
   onRequestWallpaper,
   onSaveCrop,
   onSelect,
-  onToggleBatch,
   popoverZIndex,
   tipDark = false,
 }: ImageHeaderActionsProps) => {
@@ -149,34 +151,6 @@ export const ImageHeaderActions = ({
         tipDark={tipDark}
         zIndex={popoverZIndex}
       />
-      {onRequestWallpaper ? (
-        <FreeIconAction
-          label="设为桌面墙纸"
-          onClick={onRequestWallpaper}
-          tipDark={tipDark}
-        >
-          <IconWallpaper size={ICON_SIZE} stroke={ICON_STROKE} />
-        </FreeIconAction>
-      ) : null}
-      {onRequestSiteBackground ? (
-        <FreeIconAction
-          label="设为网站背景"
-          onClick={onRequestSiteBackground}
-          tipDark={tipDark}
-        >
-          <IconBackground size={ICON_SIZE} stroke={ICON_STROKE} />
-        </FreeIconAction>
-      ) : null}
-      {onToggleBatch ? (
-        <FreeIconAction
-          label={batched ? '从待拖拽区移出' : '加入待拖拽区（随后可整批拖走）'}
-          onClick={onToggleBatch}
-          tipDark={tipDark}
-          tone={batched ? 'accent' : 'normal'}
-        >
-          <IconDragDrop size={ICON_SIZE} stroke={ICON_STROKE} />
-        </FreeIconAction>
-      ) : null}
       {canCrop ? (
         <>
           <FreeIconAction
@@ -201,6 +175,44 @@ export const ImageHeaderActions = ({
             zIndex={popoverZIndex}
           />
         </>
+      ) : null}
+      {onRequestEdit ? (
+        <FreeIconAction
+          label="重命名这张图片"
+          onClick={onRequestEdit}
+          tipDark={tipDark}
+          tooltipLabel="重命名"
+        >
+          <IconPencil size={ICON_SIZE} stroke={ICON_STROKE} />
+        </FreeIconAction>
+      ) : null}
+      {onRequestDelete ? (
+        <FreeIconAction
+          label="删除这张图片（Delete）"
+          onClick={onRequestDelete}
+          tipDark={tipDark}
+          tone="danger"
+        >
+          <IconTrash size={ICON_SIZE} stroke={ICON_STROKE} />
+        </FreeIconAction>
+      ) : null}
+      {onRequestWallpaper ? (
+        <FreeIconAction
+          label="设为桌面墙纸"
+          onClick={onRequestWallpaper}
+          tipDark={tipDark}
+        >
+          <IconWallpaper size={ICON_SIZE} stroke={ICON_STROKE} />
+        </FreeIconAction>
+      ) : null}
+      {onRequestSiteBackground ? (
+        <FreeIconAction
+          label="设为网站背景"
+          onClick={onRequestSiteBackground}
+          tipDark={tipDark}
+        >
+          <IconBackground size={ICON_SIZE} stroke={ICON_STROKE} />
+        </FreeIconAction>
       ) : null}
     </>
   );

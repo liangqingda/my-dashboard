@@ -5,7 +5,7 @@
  * 删除 / 墙纸 / 网站背景 / 裁剪落盘不在坞窗重写：直接用文件页同一套 `useEntryDelete`、
  * `useWallpaper`、`useSiteBackground`、`useImageCropSave`，这里只补一份「快照列表」与其本地刷新。
  *
- * 待拖拽区不在这里：它属于文件页，页面不在就没有可攒的一批，所以也不留一份窗口内的假标记。
+ * 重命名不在这里：改名弹窗是页面那一扇，页面不在就没有这颗按钮，也不留一份窗口内的假实现。
  */
 
 import { useCallback, useState } from 'react';
