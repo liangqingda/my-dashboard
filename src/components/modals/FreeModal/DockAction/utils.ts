@@ -6,7 +6,7 @@
 export type DockActionText = {
   /** aria-label 与按钮含义 */
   label: string;
-  /** 悬停提示（只有「加入程序坞」这一档挂 `⌘M`） */
+  /** 悬停提示（只有「加入程序坞」这一档挂键位 `M`） */
   tooltipLabel: string;
 };
 
@@ -31,7 +31,7 @@ export const dockActionTextOf = ({
   if (collectOnly) {
     return {
       label: '加入程序坞',
-      tooltipLabel: '加入程序坞（⌘M）',
+      tooltipLabel: '加入程序坞（M）',
     };
   }
 

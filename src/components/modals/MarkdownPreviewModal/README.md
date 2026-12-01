@@ -593,7 +593,7 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 `dockId` 同时作为 `surfaceId` 单独交给外壳：正文还在加载、`dock` 描述符暂时给不出时，
 恢复的开合动画照样量得到窗自身的根节点。`dockable={false}` 时整条链都不挂：
 `FreeModal` 没有 dock 描述符、`useDockPreviewActions` 拿到的 id 是 `undefined`、子区域预览也不派生 dock，
-按下 `⌘M` 不会收进程序坞。
+按下 `M` 不会收进程序坞。
 
 **程序坞内外同一套 header 操作**：页面侧通过 `useDockPreviewActions` 把 Markdown 文件列表 / 复制路径 / 筛选 / 字号 /
 刷新 / 编辑 / 删除 / 全屏等能力按 dock id 登记到 `DockActions/Registry`（模块级 store，用
@@ -605,7 +605,7 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 恢复正文并完成翻篇 / 保存 / 刷新 / 删除，动作与提示和页面同一份；筛选改用窗口自己的本地筛选状态，
 编辑沿用同一套 `Editor`，删除仍由窗口内的确认层完成。换页、刷新后打开坞窗，header 与翻篇
 都不会退回只读或指向已卸载页面的旧闭包。
-`⌘M` 与层级见 `docs/dock.md`。
+`M` 与层级见 `docs/dock.md`。
 
 ## 换篇动效
 

@@ -105,7 +105,7 @@ export type DockEntry = DockWindowPayload & {
 export type DockDescriptor = DockWindowPayload & {
   /**
    * 当前显示内容对应的条目 id（由内容派生）：决定程序坞里哪颗图标算「正在显示」、
-   * X / Esc / 空格在未收录时退回普通关闭、header 计数报哪一格、`⌘M` 登记在谁身上。
+   * X / Esc / 空格在未收录时退回普通关闭、header 计数报哪一格、单键 `M` 作用在谁身上。
    */
   id: string;
   /**
@@ -208,11 +208,6 @@ export type DockContextValue = {
    */
   openIfDocked: (draft: DockEntryDraft) => boolean;
   /**
-   * `⌘M`：把当前最上层弹窗的内容加入程序坞（条目前进、窗不关）。返回是否处理了一扇——
-   * 布局层据此决定要不要 `preventDefault`，没有弹窗时别抢浏览器的键。
-   */
-  addTopToDock: () => boolean;
-  /**
    * 点程序坞里的项目：正显示这一条就收回程序坞；窗是这颗图标开的内容却翻走了，
    * 就把这一条装回那扇窗；其它条目则切过去。同一时刻只留一扇，
    * 切窗整屏左右滑动，不再回坞绕一圈。
@@ -245,7 +240,7 @@ export type DockContextValue = {
   /** 按程序坞顺序切上一个 / 下一个（`-1` / `1`）；返回是否真的切了 */
   stepWindow: (delta: -1 | 1) => boolean;
   /**
-   * 弹窗把自己登记进「当前打开着的窗口栈」：`⌘M` 收起最后登记且可收起的那一扇。
+   * 弹窗把自己登记进「当前打开着的窗口栈」：点图标恢复时按它找回同一扇页面弹窗。
    * 返回注销函数，弹窗关闭时调用。
    */
   registerModal: (registration: DockModalRegistration) => () => void;
@@ -257,8 +252,6 @@ export type DockModalRegistration = {
   id: string;
   /** 点图标 / 同 id 恢复：把这一扇收回程序坞（条目保留） */
   minimize: () => void;
-  /** `⌘M` 对这一扇执行的动作：把当前内容加入程序坞，窗留在原地（不收起） */
-  addToDock: () => void;
 };
 
 /** 由业务侧直接交给程序坞的一条：`page` / `createdAt` 由程序坞补 */

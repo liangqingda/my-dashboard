@@ -1,8 +1,8 @@
 /**
- * 弹窗的「收起到程序坞」动作与 `⌘M` 登记。
+ * 弹窗的「收起到程序坞」动作与弹窗登记。
  *
- * `⌘M` 固定是「加入程序坞」：条目先进坞、窗留在原地（与 header 横线按钮未收录那一档同口径），
- * 再按一次也只是刷新条目，不会把窗收起。
+ * 登记只服务点图标恢复：同一内容已开着页面弹窗时，点图标要收回这一扇，而不是再装一扇坞窗。
+ * 切程序坞的键位（单键 `m`）与 header 横线在 `FreeModal` 里共用一份动作，不在这里登记。
  *
  * 收起这个动作必须对页面弹窗与程序坞自己恢复出来的窗口是同一套：
  * - 页面弹窗收起后要关掉页面状态（origin = page），否则再打开时宿主状态会打架；
@@ -172,12 +172,8 @@ export const useDockMinimize = ({
       return undefined;
     }
 
-    return context.registerModal({
-      addToDock: collect,
-      id: dockId,
-      minimize,
-    });
-  }, [collect, dockDisabled, dockId, minimize, opened]);
+    return context.registerModal({ id: dockId, minimize });
+  }, [dockDisabled, dockId, minimize, opened]);
 
   /*
    * 已收录：页面弹窗看内容那条，程序坞窗口看它挂着的图标那条（`windowOwnerId`，

@@ -44,8 +44,8 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
   }, [dock]);
 
   /*
-   * Esc 收起移动端侧栏；⌘M 把当前最上层弹窗的内容加入程序坞（窗不关）；
-   * ⌘← / ⌘→ 按程序坞顺序切上一条 / 下一条（键位统一挂在外壳上）。
+   * Esc 收起移动端侧栏；⌘← / ⌘→ 按程序坞顺序切上一条 / 下一条
+   * （切程序坞的另一套键位在 `FreeModal`，单键 m 归外壳的弹窗快捷键）。
    */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -55,14 +55,6 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
       }
 
       if (!event.metaKey || event.repeat) {
-        return;
-      }
-
-      if (event.key.toLowerCase() === 'm') {
-        if (dockRef.current.addTopToDock()) {
-          event.preventDefault();
-        }
-
         return;
       }
 

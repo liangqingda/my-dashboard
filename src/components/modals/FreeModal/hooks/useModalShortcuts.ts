@@ -4,7 +4,7 @@
  * - `Esc`：默认关窗（由 Mantine `Modal` 的 `closeOnEscape` 负责）；业务接管时
  *   （`onRequestEscape`，如裁剪先退模式）改在这里执行、这一下不关窗；
  * - **空格**：关窗；弹窗能收起到程序坞时改走 `onDismiss`（最小化，不关条目），
- *   给了 `onSpaceClose` 时改走它（与行尾 X 同一口径，真关、连条目一起移除），
+ *   给了 `onSpaceClose` 时改走它（与行尾 X 同一口径：关窗、条目留着），
  *   给了媒体能力时改为播放 / 暂停。并 `preventDefault` 掉浏览器
  *   「空格 = 点击当前焦点按钮」的默认行为——焦点常留在 header 图标上，不拦的话按空格会莫名
  *   翻到下一条 / 切了全屏；
@@ -13,7 +13,9 @@
  *   翻篇只剩方括号，切坞条目改走 `⌘←` / `⌘→`）；程序坞视频窗只在播放中或全屏时给，
  *   暂停时没给，落到下面那支用 `arrowNav` 切程序坞条目；普通弹窗默认同方括号翻篇；
  * - **`F` 全屏开关**（有全屏按钮时）；
- * - **`M` 静音开关**、**`S` 显隐面板**（视频预览的目录列）、**`Enter` 截图**：都是调用方给了动作才生效；
+ * - **`M` 切程序坞**（能收坞的窗）：已收录 -> 从程序坞移除，未收录 -> 加入（按系统设置那一档），
+ *   与 header 那颗横线按钮同一动作；媒体窗自带静音时 `M` 先归静音，**`S` 显隐面板**（视频预览的
+ *   目录列）、**`Enter` 截图**都是调用方给了动作才生效；
  * - **`C` 复制**（调用方给了复制文本时）：与 header 的复制按钮同一口径，写进剪贴板并给一条提示；
  * - **`Delete` / `Backspace` 删除**（调用方给了删除请求时）：只触发确认，不直接删。
  *   两个键都认：`Delete` 是键盘右侧的 Forward Delete，macOS 键盘上印着「delete」的那一颗
@@ -101,6 +103,11 @@ type ModalShortcutsParams = {
   onTogglePlay?: () => void;
   /** 切换静音（`m` / `M`）；不传则该键不动作 */
   onToggleMute?: () => void;
+  /**
+   * `m` 切程序坞：已收录 -> 从程序坞移除，未收录 -> 加入（按系统设置那一档）。
+   * 媒体窗自带静音时 `m` 先归静音；业务 `extraKeys` 里也写了 `m` 时更优先。
+   */
+  onToggleDock?: () => void;
   /** 截当前画面（`Enter`，视频预览用来存帧）；不传则该键不动作 */
   onCapture?: () => void;
   /** 方向键快进 / 后退：传了之后 ← / → 一律归它，翻篇与切坞条目都不再吃方向键 */
@@ -139,6 +146,7 @@ export const useModalShortcuts = ({
   onSpaceClose,
   onToggleFullscreen,
   onCapture,
+  onToggleDock,
   onToggleMute,
   onTogglePlay,
 }: ModalShortcutsParams): void => {
@@ -242,11 +250,24 @@ export const useModalShortcuts = ({
         return;
       }
 
-      if (event.key.toLowerCase() === MUTE_KEY && onToggleMute) {
-        event.preventDefault();
-        onToggleMute();
+      /*
+       * `m` 一键切程序坞：已收录摘图标、未收录加入。媒体窗的静音先吃这个键，
+       * 业务 `extraKeys` 里也定义时更优先（见上面的分支顺序）。
+       */
+      if (event.key.toLowerCase() === MUTE_KEY) {
+        if (onToggleMute) {
+          event.preventDefault();
+          onToggleMute();
 
-        return;
+          return;
+        }
+
+        if (onToggleDock) {
+          event.preventDefault();
+          onToggleDock();
+
+          return;
+        }
       }
 
       if (event.key === CAPTURE_KEY && onCapture) {
@@ -337,6 +358,7 @@ export const useModalShortcuts = ({
     onRequestEscape,
     onSeek,
     onSpaceClose,
+    onToggleDock,
     onToggleFullscreen,
     onToggleMute,
     onTogglePlay,

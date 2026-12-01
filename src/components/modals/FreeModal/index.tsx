@@ -4,6 +4,7 @@
  */
 
 import { FocusTrap, Modal } from '@mantine/core';
+import { useCallback } from 'react';
 import {
   IconMaximize,
   IconMinimize,
@@ -113,7 +114,7 @@ const FreeModal = ({
   const fullscreenToggleVisible = fullscreen?.showToggle !== false;
   const onToggleFullscreen = fullscreen?.onToggle;
 
-  /** 收坞 / 移除 / 关闭三件事的入口：header 按钮、`⌘M`、行尾 X 各取一份 */
+  /** 收坞 / 移除 / 关闭三件事的入口：header 按钮、`M`、行尾 X 各取一份 */
   const {
     canMinimize,
     canRemove,
@@ -164,14 +165,15 @@ const FreeModal = ({
   /**
    * 收坞按钮的口径：判据是**窗里正在显示的那一条在不在坞里**（`contentDocked`），
    * 与窗挂在哪颗图标上无关。
-   * - 已收录：接约定「从程序坞移除」——只摘这颗图标，窗留在原地继续用（`⌘M` 只加入、不关窗）；
+   * - 已收录：接约定「从程序坞移除」——只摘这颗图标，窗留在原地继续用（单键 `M` 与它同档）；
    * - 未收录且设置选「只加入」：加条目、窗留在原地；
    * - 未收录、设置选「加入并关闭」：收进去的同时收起这一窗。
    */
   const collectOnly =
     canMinimize && appSettings.dockButton === 'collect' && !contentDocked;
 
-  const handleDockAction = () => {
+  /** header 横线与单键 `m` 共用：已收录 -> 移除，未收录 -> 加入 / 收进并关闭 */
+  const handleDockAction = useCallback(() => {
     if (contentDocked) {
       removeFromDock();
 
@@ -185,7 +187,10 @@ const FreeModal = ({
     }
 
     minimizeToDock();
-  };
+  }, [collectOnly, collectToDock, contentDocked, minimizeToDock, removeFromDock]);
+
+  const dockShortcut =
+    canMinimize && dock?.disabled !== true ? handleDockAction : undefined;
 
   /*
    * 空格在「窗内翻到程序坞外」（图标上是「恢复到它自己那条」的 hover 态）时改走装回：
@@ -250,6 +255,7 @@ const FreeModal = ({
     onRequestDelete,
     onRequestEscape,
     onSeek,
+    onToggleDock: dockShortcut,
     onToggleFullscreen,
     onToggleMute: media?.onToggleMute,
     onTogglePlay: media?.onTogglePlay,

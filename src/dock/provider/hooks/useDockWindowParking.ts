@@ -140,7 +140,7 @@ export const useDockWindowParking = ({
   const goneFromDock = (slot: DockWindowSlot): boolean =>
     !entriesRef.current.some((entry) => entry.id === slot.entry.id);
 
-  /** 收起动画走完（Esc / ⌘M / header 收坞按钮）：实例留下，窗框藏起来 */
+  /** 收起动画走完（Esc / header 收坞按钮 / 点图标收起）：实例留下，窗框藏起来 */
   const parkClosing = () => {
     const closing = windowRef.current;
 

@@ -181,7 +181,7 @@ export type FreeModalProps = {
   shortcutsEnabled?: boolean;
   /**
    * 收起到程序坞：给了它，header 关闭按钮左边固定多一颗最小化按钮，
-   * 点它 / 按 `⌘M` 把这一窗收进程序坞（条目与快照由调用方给，见 `@/dock/types`）。
+   * 点它 / 按单键 `M` 切它的收录状态：已收录移除、未收录加入（条目与快照由调用方给，见 `@/dock/types`）。
    * 编辑中、上层确认开着时用 `disabled` 保留按钮位置但不让收。
    */
   dock?: FreeModalDock;

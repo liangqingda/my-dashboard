@@ -225,7 +225,7 @@
 
 通用判据（同一交互只落一处、键位与 tooltip 标注一起上提）见 skill《UI 分层与唯一入口》。
 
-本项目落在 `FreeModal` 目录下的 hooks：`Esc` / 空格 / 翻篇 / 全屏 / `⌘M` 只在那里挂；业务组件只传
+本项目落在 `FreeModal` 目录下的 hooks：`Esc` / 空格 / 翻篇 / 全屏 / `M` 只在那里挂；业务组件只传
 `nav` / `headerActions` / `onClose` / `shortcutsEnabled` 这类中性参数，自己不 `addEventListener`。
 给已有弹窗新增 header 操作也按这条判：先问另一扇弹窗有没有这个操作、它是哪个键；有就一次上提，
 键位、通知与 tooltip 键位标注一起搬。`check-structure` 拦业务层自己监听 `keydown`，但「只加按钮

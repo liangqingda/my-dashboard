@@ -1,4 +1,4 @@
-/** 程序坞应用级容器：条目存储、窗口控制器与 `⌘M` 栈；挂在 App 层，切页 / 刷新仍在 */
+/** 程序坞应用级容器：条目存储、窗口控制器与弹窗登记栈；挂在 App 层，切页 / 刷新仍在 */
 
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -36,12 +36,8 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   const [deletedMedia, setDeletedMedia] = useState<DockMediaDeletion | null>(null);
   const { fullscreenCount, nativeFullscreen, reportFullscreen } =
     useDockFullscreen();
-  const {
-    activeEntryId: modalEntryId,
-    addTopToDock,
-    modalStack,
-    registerModal,
-  } = useDockModalStack(entries);
+  const { activeEntryId: modalEntryId, modalStack, registerModal } =
+    useDockModalStack(entries);
 
   const entriesRef = useRef(entries);
 
@@ -176,7 +172,6 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
   const contextValue: DockContextValue = {
     activeEntryId,
-    addTopToDock,
     clear,
     collect,
     deletedMedia,
