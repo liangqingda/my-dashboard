@@ -13,6 +13,14 @@
 .nav {
   --outline-shrink: 2px;
 
+  /*
+   * 目录列压在正文之上：右侧 pane（`PreviewSwitch` 的舞台）自带不透明纸面底、又是独立的
+   * 层叠上下文，排在目录列之后，不抬这一层的话，收起后伸进正文左内边距的箭头窄轨
+   * 与展开态压在分界线上的拖动热区都会被它整条盖住（看得见轮廓、点不到）。
+   * 只在两列相邻的这一条窄带上叠；加载遮罩的 z-index 更高，仍盖得住这一列。
+   */
+  z-index: 1;
+
   position: relative;
   display: flex;
   flex: 0 0 var(--outline-width, 184px);
