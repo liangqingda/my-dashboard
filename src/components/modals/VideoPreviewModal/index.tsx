@@ -86,9 +86,12 @@ const VideoPreviewModal = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   /** 全站设置里的「续播」：关掉时程序坞窗接回来也要回片头（见 `useRestartOnOpen`） */
   const { resumePlayback } = useSettings().settings;
-  /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕 */
+  /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕；停泊（框体藏着）时不认领会话 */
   const { active: fullscreen, exit, toggle: toggleBrowserFullscreen } =
-    useBrowserFullscreen({ autoEnter: opened && defaultFullscreen });
+    useBrowserFullscreen({
+      autoEnter: opened && defaultFullscreen,
+      claim: opened,
+    });
 
   const {
     setArrowMode,

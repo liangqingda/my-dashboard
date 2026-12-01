@@ -9,12 +9,14 @@
 import { useRef } from 'react';
 import type { MutableRefObject } from 'react';
 
+import { handOffBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import type { PointerOrigin } from '@/utils/pointer-origin';
 
 import type { UseDockModalStackResult } from '../../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry, DockWindowOpenedFrom } from '../../types';
 import { dockStepIndex } from '../../utils/dock-window-target';
+import { usesBrowserFullscreen } from '../../windows/registry';
 import { restoreDockWindow } from '../restore-dock-window';
 
 type Params = {
@@ -67,6 +69,29 @@ export const useDockWindowRestore = ({
     openedFrom: DockWindowOpenedFrom = 'dock',
     anchor: PointerOrigin | null = null,
   ) => {
+    /*
+     * 坞窗之间换内容（切下一条、装回自己那条）时，整屏会话归下一扇：
+     * 目标也用浏览器整屏就交接（旧窗卸载不退出，新窗挂载时认领）；
+     * 换成阅读类窗则把页面整屏退掉，别留一屏「全屏底 + 普通窗」。
+     * 同一扇窗继续显示同一条（再点它的图标是收起）不动会话。
+     */
+    const { current } = windowRef;
+    const target = entriesRef.current.find((entry) => entry.id === id);
+
+    if (
+      target !== undefined &&
+      current !== null &&
+      current.phase !== 'closing' &&
+      current.contentEntry.id !== id &&
+      document.fullscreenElement !== null
+    ) {
+      if (usesBrowserFullscreen(target.kind)) {
+        handOffBrowserFullscreen();
+      } else {
+        void document.exitFullscreen().catch(() => undefined);
+      }
+    }
+
     seqRef.current += 1;
 
     // 停泊表里还有这条实例：直接接回来，不按快照重开

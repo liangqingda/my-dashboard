@@ -126,7 +126,10 @@ const FreeModal = ({
   } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
   /** 全站设置：收坞按钮点一下是「只加入程序坞」还是「收进并关闭」 */
   const { settings: appSettings } = useSettings();
-  /** 整屏 / 网页全屏都算展开：全屏期间不再用方向键切程序坞条目（媒体自己的去向压过它） */
+  /**
+   * 整屏 / 网页全屏都算展开：只用来告诉程序坞「这一扇正占着整屏」，
+   * 方向键不再因为全屏整组收掉——交给媒体的窗（视频）仍由 `useModalShortcuts` 先吃方向键。
+   */
   const fullscreenActive = fullscreen?.reportActive ?? (fullscreen?.active === true);
   /**
    * 这扇坞窗是被页面里点开接管的：窗内上一个 / 下一个跟着页面这份列表（与页面弹窗同口径），
@@ -207,7 +210,7 @@ const FreeModal = ({
   const { arrowNav: dockArrowNav, headerNav } = useDockNav(
     dock,
     nav,
-    !arrowsOwnedByMedia && !fullscreenActive,
+    !arrowsOwnedByMedia,
     fromIcon,
   );
   const effectiveZIndex =
@@ -238,8 +241,11 @@ const FreeModal = ({
     copyMessage: copy?.message,
     disabled: shortcutsEnabled === false || backgroundDockWindow,
     enabled: opened,
-    /* 全屏时不切程序坞条目：方向键归媒体自己的去向（视频快进 / 后退） */
-    arrowNav: fullscreenActive || !fromIcon ? undefined : dockArrowNav,
+    /*
+     * 全屏里方向键照旧切程序坞条目；交给媒体的窗（视频）由 `useModalShortcuts` 的
+     * 快进 / 后退分支先吃，轮不到这里。页面里点开接管的窗仍然把方向键留给内容。
+     */
+    arrowNav: fromIcon ? dockArrowNav : undefined,
     extraKeys,
     nav,
     /*

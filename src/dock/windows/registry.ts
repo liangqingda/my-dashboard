@@ -41,6 +41,21 @@ const RESET_IN_PLACE_KINDS = new Set<DockWindowKind>(['video-preview']);
 export const resetsContentInPlace = (kind: DockWindowKind): boolean =>
   RESET_IN_PLACE_KINDS.has(kind);
 
+/**
+ * 用**浏览器 Fullscreen API** 整屏的种类（图片 / 视频预览，见 `useBrowserFullscreen`）。
+ *
+ * 坞内换窗时据此决定整屏会话的去向：目标也是这一类就把会话交给新窗（切过去仍全屏）；
+ * 换成阅读类窗（全屏是框体铺满视口、不是页面级会话）则先退回普通尺寸，别把整屏留在页面上。
+ */
+const BROWSER_FULLSCREEN_KINDS = new Set<DockWindowKind>([
+  'image-preview',
+  'video-preview',
+]);
+
+/** 这一类窗是否用浏览器整屏 */
+export const usesBrowserFullscreen = (kind: DockWindowKind): boolean =>
+  BROWSER_FULLSCREEN_KINDS.has(kind);
+
 const DOCK_WINDOW_LOADERS: Record<
   DockWindowKind,
   () => Promise<DockWindowModule>

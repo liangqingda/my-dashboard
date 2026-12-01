@@ -127,10 +127,12 @@ export const restoreDockWindow = ({
   }
 
   /*
-   * 程序坞窗口永远以普通尺寸恢复：旧页面弹窗若还占着浏览器整屏，先退出，
+   * 空场开窗按普通尺寸：旧页面弹窗若还占着浏览器整屏，先退出，
    * 避免新窗挂载时误判成全屏、两边同时请求 Fullscreen API。
+   * 已有坞窗之间的换窗不在这里退：整屏会话交给谁由 `useDockWindowRestore` 判，
+   * 目标也是图片 / 视频时整屏要跟着新窗走。
    */
-  if (document.fullscreenElement !== null) {
+  if (current === null && document.fullscreenElement !== null) {
     void document.exitFullscreen().catch(() => undefined);
   }
 
