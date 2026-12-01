@@ -1,6 +1,0 @@
-/* 设置面板：只排分组块，间距由 --app-space-sm 统一控制 */
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-sm);
-}

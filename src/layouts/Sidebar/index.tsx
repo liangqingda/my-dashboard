@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { AppShell, NavLink, ScrollArea } from '@mantine/core';
-import { IconFolder, IconLanguage, IconNotes, IconPhoto, IconRepeat, IconServer } from '@tabler/icons-react';
+import { IconFolder, IconLanguage, IconNotes, IconRepeat, IconServer } from '@tabler/icons-react';
 
 import { cx } from '@/utils/cx';
 
@@ -18,7 +18,6 @@ import styles from './index.scss';
 const navItems: NavItem[] = [
   { key: 'services', label: '服务', to: '/services', icon: IconServer },
   { key: 'files', label: '文件', to: '/files', icon: IconFolder },
-  { key: 'album', label: '相册', to: '/album', icon: IconPhoto },
   {
     key: 'english',
     label: '英语',

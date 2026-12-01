@@ -45,6 +45,6 @@ export const formatTime = (value: string | number | Date): string =>
 export const formatDateTime = (value: string | number | Date): string =>
   DATE_TIME_FORMATTER.format(toDate(value));
 
-/** 只到日期，如 2026/11/08（用于相册瓦片这类不需要时刻的位置） */
+/** 只到日期，如 2026/11/08（用于不需要时刻的位置） */
 export const formatDate = (value: string | number | Date): string =>
   DATE_FORMATTER.format(toDate(value));

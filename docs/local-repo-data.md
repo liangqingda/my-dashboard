@@ -378,21 +378,6 @@ cwd 是记录仓库根目录；`mode=markdown` 加 `--keep-record`、`mode=recor
 判据：把那段 md 改成正确形态后现象是否消失，消失即修数据。通用原则见 `best-react-code` 的
 《先判根因归属》。
 
-- **相册清单**：`GET /api/photos` 拼出 `~/Pictures` 下「照片」图库包（第一个 `.photoslibrary`）的全部资产。
-  三个来源分工，缺一不可：
-  - 资产清单（有哪些、拍于何时、原名）问「照片」App 要（`photos-metadata.ts` 用 JXA 批量取
-    `id / filename / date / size`，2000 多条约 3 秒）；**不能靠扫文件**：iCloud「优化存储」下
-    `originals` 只有已下载的少数原片，扫它会把云端资产全漏掉（实测只出 12 条 / 全库 2198 条）；
-  - 原片路径：`originals/<X>/<UUID>.<ext>`，对上就有全清图与可播放的视频（`local: true`）；
-  - 派生图路径：`resources/derivatives` 里的预览 JPEG / 视频封面 `.THM`，云端资产靠它出图；
-    同一 UUID 有多份时优先 `_102_o`（较大的预览）而不是 `_105_c`（缩略图）。
-  资产 id 形如 `UUID/L0/001`，取第一段当文件名前缀；对不上任何文件的资产跳过。
-  `.THM` 实为 JPEG，因此在图片扩展名白名单里，三个媒体接口都能直接读。
-  条目只给摘要（路径 / 类型 / 体积 / 时间 / 是否已下载原片），媒体字节仍走上面的
-  `thumb` / `image` / `content`。条目数 4000、深度 8 层封顶。
-  图库包受 TCC 保护：进程没拿到「完全磁盘访问权限」时读盘报 `Operation not permitted`，
-  接口回 403 + `code: photos-permission`，并带上拉起 dev server 的应用名（`server-app.ts`：先认
-  宿主注入的环境标识，再沿进程链找 `.app`），页面据此点名授权对象而不是空相册。
 - **云端视频的原片拉取**：`POST /api/photos/export` 收 `{ id }`（条目上的资产全 id `UUID/L0/001`），
   由 `photos-export.ts` 借「照片」App 的 `export`（`usingOriginals`）把原片写进
   `node_modules/.cache/my-dashboard-photos/<id>/`，返回 `{ path }`；同一资产并发请求单飞、

@@ -194,6 +194,7 @@ const FilesTable = memo(
             receivingProgress !== null && styles.receiving,
             pendingSet.has(entry.path) && styles.pending,
           )}
+          data-content-anchor={isApp ? undefined : entry.path}
           data-entry-path={isApp ? undefined : entry.path}
           draggable={!isApp}
           key={entry.path}

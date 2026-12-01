@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode, TransitionEvent } from 'react';
 import { useMemo } from 'react';
 
 import { cx } from '@/utils/cx';
+import { thumbSizeFor } from '@/utils/thumb-size';
 import GroupHeader from '@/components/panels/GroupHeader';
 
 import { useBlankDrop } from '../hooks/useBlankDrop';
@@ -105,6 +106,8 @@ const DirectoryGrid = ({
   videoOpenMode,
   videoThumbStyle,
 }: DirectoryGridProps) => {
+  /** 缩略图取哪一档跟着瓦片宽度走：小瓦片不按 512 取图，少解像素就是少占解码内存 */
+  const thumbSize = thumbSizeFor(tileWidth);
   /** 选中框要按路径查，列表转 Set 一次，免得每个瓦片都 `includes` 一遍 */
   const pendingSet = useMemo(() => new Set(pendingPaths), [pendingPaths]);
   /** 点条目时按路径反查条目本体：多选语义要的是完整条目，不是路径 */
@@ -231,6 +234,7 @@ const DirectoryGrid = ({
         file.category === 'image' ? () => onSetWallpaper(file) : undefined
       }
       pending={pendingSet.has(file.path)}
+      thumbSize={thumbSize}
       tipOff={tipsOff}
       veilOpacity={veilOpacity}
       videoApp={videoApp}

@@ -46,10 +46,10 @@ AppShell 根元素的 `--app-shell-navbar-width` / `--app-shell-navbar-offset`�
 | --- | --- |
 | 分组段与侧栏分组同名 | `English` ↔「英语」，脱离侧栏看目录也知道归哪一组 |
 | 角色段是页面职责的名词 | `EnglishNotes`（笔记）、`EnglishKnowledgeBase`（知识库）；不用动词、不写缩写 |
-| 分组只有一页时省掉分组段 | `Services`、`Album`（相册，菜单排在「文件」下边）这类单页分组不硬加前缀 |
+| 分组只有一页时省掉分组段 | `Services` 这类单页分组不硬加前缀 |
 | 泛名不许单独用 | `Notes`、`Review`、`Detail` 在 `pages/` 平铺里看不出归属和职责；一个分组从第二页起必须带分组段 |
 | 一个目录只服务一个菜单页 | 不拿分组名占坑（`English` 不是「英语笔记」的合法目录名），第二个页面另开目录 |
-| 页面之间可以共用视觉件，但不能互相 import | 分组标题、悬浮玻璃层这类跨页件上提到 `src/components`；相册与文件页都只从公共层取 |
+| 页面之间可以共用视觉件，但不能互相 import | 分组标题、悬浮玻璃层这类跨页件上提到 `src/components`；调用方只从公共层取 |
 
 **路由 = `/<分组 kebab-case>/<角色 kebab-case>`，角色段与目录的角色段同词根。**
 `EnglishNotes` ↔ `/english/notes`，`EnglishKnowledgeBase` ↔ `/english/knowledge-base`。
