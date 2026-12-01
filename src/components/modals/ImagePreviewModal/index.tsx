@@ -9,8 +9,9 @@
  *   所以双击即刻换尺寸，不隔一个 300ms 的单击等待窗口；
  * - 图片列表不常驻：header 里的图标按钮点开一层（按钮正下方），列当前目录的全部图片，
  *   点一张切过去并收起；弹层开着时 header 恒可见，此时点图片只收弹层，不再切 header 的显隐；
- * - header 的业务操作从右往左是「设为桌面墙纸 / 设为网站背景」（同一组换背景动作）、
- *   删除与编辑（同一组，编辑在删除左边）；去掉待拖拽区那颗，预览里不再攒批量批次；
+ * - header 的业务操作排成三组、组间竖线：图片列表 / 裁剪 / 裁剪设置 →（线）→ 编辑 + 删除
+ *   →（线）→ 设为桌面墙纸 / 设为网站背景；再往右才是外壳的全屏 / 收起到程序坞 / 关闭。
+ *   预览里不再有「加入 / 移出待拖拽区」——批量只从列表瓦片攒；
  * - 换图（按钮 / 列表 / 键盘翻篇，以及删掉当前这张后顺位切到下一条都算）后左上角浮出一下「3 / 12」，
  *   1 秒后自己收掉（`PreviewCounter`）；
  * - **可放大、可平移**：捏合（Safari 的 `gesture*` 与其余浏览器的 `ctrlKey` + `wheel` 都接）缩放到
@@ -34,6 +35,7 @@ import FreeImage from '@/components/file-preview/FreeImage';
 import FreeImageSelection from '@/components/file-preview/FreeImageSelection';
 import PreviewCounter from '@/components/feedback/PreviewCounter';
 import FreeModal from '@/components/modals/FreeModal';
+import HeaderDivider from '@/components/modals/FreeModal/HeaderDivider';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import PreviewSwitch from '@/components/modals/PreviewSwitch';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
@@ -48,6 +50,8 @@ import {
   IMAGE_PREVIEW_CAPABILITY,
 } from './constants';
 import { useImageCrop } from './hooks/use-image-crop';
+import ImageBackgroundActions from './ImageBackgroundActions';
+import ImageEntryActions from './ImageEntryActions';
 import { ImageHeaderActions } from './ImageHeaderActions';
 import type { ImagePreviewModalProps } from './types';
 
@@ -180,6 +184,52 @@ const ImagePreviewModal = ({
     title: activeItem.name,
   };
 
+  /**
+   * header 的自定义操作分三簇，簇间竖线用外壳的 `HeaderDivider`（几何与外壳自己那条同一份）：
+   * 主组（图片列表 / 裁剪 / 裁剪设置）→ 编辑 + 删除 → 背景两颗。
+   * 后两簇整簇输出（含它前头那条线），某簇不在时连那条线一起不画，不留孤线；
+   * 裁剪态只留主组里的取消 / 保存，后两簇整组收起。
+   */
+  const entryActions =
+    !cropping && (onRequestEdit || onRequestDelete) ? (
+      <>
+        <HeaderDivider />
+        <ImageEntryActions
+          onRequestDelete={
+            onRequestDelete
+              ? () => onRequestDelete(activeItem.id)
+              : null
+          }
+          onRequestEdit={
+            onRequestEdit
+              ? () => onRequestEdit(activeItem.id, activeItem.name)
+              : null
+          }
+          tipDark
+        />
+      </>
+    ) : null;
+
+  const backgroundActions =
+    !cropping && (onRequestWallpaper || onRequestSiteBackground) ? (
+      <>
+        <HeaderDivider />
+        <ImageBackgroundActions
+          onRequestSiteBackground={
+            onRequestSiteBackground
+              ? () => onRequestSiteBackground(activeItem.id, activeItem.name)
+              : null
+          }
+          onRequestWallpaper={
+            onRequestWallpaper
+              ? () => onRequestWallpaper(activeItem.id, activeItem.name)
+              : null
+          }
+          tipDark
+        />
+      </>
+    ) : null;
+
   return (
     <FreeModal
       beforeMinimize={exit}
@@ -201,39 +251,23 @@ const ImagePreviewModal = ({
         showToggle: !cropping,
       }}
       headerActions={
-        <ImageHeaderActions
-          activeId={activeItem.id}
-          canCrop={onCrop !== undefined}
-          crop={crop}
-          cropMode={cropMode}
-          items={items}
-          onCropModeChange={setCropMode}
-          onOverlayChange={setActionsOpen}
-          onRequestDelete={
-            onRequestDelete
-              ? () => onRequestDelete(activeItem.id)
-              : undefined
-          }
-          onRequestEdit={
-            onRequestEdit
-              ? () => onRequestEdit(activeItem.id, activeItem.name)
-              : undefined
-          }
-          onRequestSiteBackground={
-            onRequestSiteBackground
-              ? () => onRequestSiteBackground(activeItem.id, activeItem.name)
-              : undefined
-          }
-          onRequestWallpaper={
-            onRequestWallpaper
-              ? () => onRequestWallpaper(activeItem.id, activeItem.name)
-              : undefined
-          }
-          onSaveCrop={saveCrop}
-          onSelect={onSelect}
-          popoverZIndex={popoverZIndex}
-          tipDark
-        />
+        <>
+          <ImageHeaderActions
+            activeId={activeItem.id}
+            canCrop={onCrop !== undefined}
+            crop={crop}
+            cropMode={cropMode}
+            items={items}
+            onCropModeChange={setCropMode}
+            onOverlayChange={setActionsOpen}
+            onSaveCrop={saveCrop}
+            onSelect={onSelect}
+            popoverZIndex={popoverZIndex}
+            tipDark
+          />
+          {entryActions}
+          {backgroundActions}
+        </>
       }
       /*
        * header 是浮层：鼠标一动浮出、静止 1s 收起，与视频预览同一套节奏；
