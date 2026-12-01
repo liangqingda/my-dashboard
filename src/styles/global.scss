@@ -228,6 +228,12 @@
   /* layout：顶栏高度（与 BasicLayout 的 AppShell header 高度保持一改俱改），全屏模式下被内容区置为 0 */
   --app-header-height: 44px;
 
+  /*
+   * 内容与滚动条之间统一让出的空隙：滚动条本身贴在容器右缘 / 下缘，只把内容退开这一段。
+   * 页面内容区的 `ScrollArea` 与原生 `overflow: auto` 容器都按这个值让位，页面不再各写一档。
+   */
+  --app-scroll-gap: 16px;
+
   /* 词典体：英文标题与例句用衬线，中文自动回落到宋体 */
   --app-serif:
     'Iowan Old Style', Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia,
@@ -408,6 +414,45 @@ a {
 
 *::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/*
+ * 整页滚动的窗口滚动条（服务页这类不传 `fill` 的页面）：滚动条在窗口右缘，
+ * 页面本身已有 12px 内边距，轨道再让出 `--app-scroll-gap - 12px`（16-12=4），
+ * 内容与滑块之间凑齐统一的 16px。只作用于 document 那一档，不动各页内部的滚动条。
+ */
+html::-webkit-scrollbar {
+  width: calc(8px + var(--app-scroll-gap) - 12px);
+}
+
+html::-webkit-scrollbar-thumb {
+  border-left: calc(var(--app-scroll-gap) - 12px) solid transparent;
+  background-clip: padding-box;
+}
+
+/*
+ * `ScrollArea` 的滚动条让位统一按 `--app-scroll-gap`：
+ * 组件库自己的 offset 规则写的是 `scrollbarSize` 那一档（这里是 6px），
+ * 而且特异性高过页面通过 `styles` 传进来的内边距——页面写了 16px 也不生效，
+ * 内容仍然贴在滑块边上。这里用更高的特异性把让位宽度统一回来，页面不再各自补。
+ * 纵向让右侧、横向让底部：滚动条本身贴住容器边缘，不动它的位置。
+ */
+[data-scrollarea-viewport][data-offset-scrollbars='y']:not(
+  [data-vertical-hidden]
+),
+[data-scrollarea-viewport][data-offset-scrollbars='xy']:not(
+  [data-vertical-hidden]
+) {
+  padding-inline-end: var(--app-scroll-gap);
+}
+
+[data-scrollarea-viewport][data-offset-scrollbars='x']:not(
+  [data-horizontal-hidden]
+),
+[data-scrollarea-viewport][data-offset-scrollbars='xy']:not(
+  [data-horizontal-hidden]
+) {
+  padding-bottom: var(--app-scroll-gap);
 }
 
 /*

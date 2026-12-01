@@ -46,12 +46,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 列内滚动条贴到列的右边缘；负外边距抵掉列右内边距，内容仍保持 14px 内缩 */
+/* 列内滚动条贴到列的右边缘；负外边距抵掉列右内边距，内容仍保持统一让位宽度
+   （`--app-scroll-gap`，与文件页 / 表格同一档） */
 .columnBody {
   flex: 1 1 auto;
   min-height: 0;
-  margin-right: -14px;
-  padding-right: 14px;
+  margin-right: calc(-1 * var(--app-scroll-gap));
+  padding-right: var(--app-scroll-gap);
   overflow-y: auto;
   overscroll-behavior: contain;
 }

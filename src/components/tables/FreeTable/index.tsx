@@ -51,8 +51,7 @@ const FreeTableBase = ({
         offsetScrollbars="y"
         scrollbarSize={6}
         scrollbars="y"
-        /* 右侧留出与文件页同档的 16px：滚动条贴住列内容时，操作列图标会被压到边缘 */
-        styles={{ viewport: { paddingInlineEnd: 16 } }}
+        /* 右侧让位由全局的 `--app-scroll-gap` 统一给，这里不再写一档 */
         type="auto"
         viewportRef={viewportRef}
       >

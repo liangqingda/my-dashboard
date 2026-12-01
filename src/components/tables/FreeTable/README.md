@@ -6,7 +6,7 @@
 
 | 项 | 约定 |
 | --- | --- |
-| 区域 | 默认自带圆角外框（`--mantine-radius-md`）+ 内部 `ScrollArea`：滚动条 6px、右侧留 16px，页面只负责把组件放进一个能撑满高度的容器（flex 列 / `flex: 1` 的父级）；要重置滚动位置时传 `viewportRef` |
+| 区域 | 默认自带圆角外框（`--mantine-radius-md`）+ 内部 `ScrollArea`：滚动条 6px，右侧让位 `--app-scroll-gap`（16px，由 `global.scss` 统一给，组件与页面不再自己写），页面只负责把组件放进一个能撑满高度的容器（flex 列 / `flex: 1` 的父级）；要重置滚动位置时传 `viewportRef` |
 | 嵌入 | `embedded`：编辑器 / 详情正文里的表格用，不套外框与内部滚动，表头、行、表头下沿仍与独立表格同一套 |
 | 外观 | 列间无竖线，单元格只有下边线；表头小字号 + 字段色（`--app-ink-soft`）+ 略重于数据行的下边线（`--app-table-head-line`，不取 chrome 描线那一档），上方留 10px 内边距；表头上沿两角同取 `--mantine-radius-md`（外框未裁时由它自己圆） |
 | 吸顶 | 默认开（`stickyHeader`）：表头用 `--app-table-head-bg` 盖住滚上去的行，`z-index: 1`；吸顶基准是组件内部那个滚动视口 |

@@ -1,7 +1,7 @@
 /**
  * 列表区：按当前展示形式把筛选后的文件夹 / 应用 / 文件铺成网格或表格，两种形态共用
  * 同一套拖拽与打开回调。滚动只发生在这一块里，纵向滚动条浮在内容之上；
- * 右侧固定留出一段比常规内边距更宽的空白，别让滚动条贴住列表内容。
+ * 右侧让位（`--app-scroll-gap` 16px）由全局规则统一给，别让滚动条贴住列表内容。
  * 切换目录取数期间给整块蒙一层轻量 loading（旧内容留在下面，不清空闪烁）。
  */
 
@@ -110,7 +110,6 @@ const FilesEntries = ({
           styles={{
             viewport: {
               paddingBottom: 12,
-              paddingInlineEnd: 16,
               paddingInlineStart: 12,
               paddingTop: 12,
             },
