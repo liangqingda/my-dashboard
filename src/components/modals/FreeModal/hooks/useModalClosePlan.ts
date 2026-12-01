@@ -6,7 +6,9 @@
  *   查不到仍退回打开点。坞里已有同一条时只刷新条目（`sourceEl` 传 null，
  *   不飞到图标——飞向图标属于 header 那颗「收起到程序坞」按钮），`onMinimize` 给了就按收起
  *   口径收场（页面状态留着），否则照常关页；
- * - X（`closeAndRemove`）：先从坞里删掉这条，删完不能再刷新条目（否则又给加回去）。
+ * - X（`closeAndRemove`）：先从坞里删掉这条，删完不能再刷新条目（否则又给加回去）；
+ *   窗不跟着关——页面弹窗收录后也一样，再点一次 X 才普通关闭；
+ * - 真要关的入口（空格 `spaceAction: 'close'`）：`closeAfterRemove`，摘条目之外再把页面弹窗关掉。
  */
 
 import { useCallback } from 'react';
@@ -32,8 +34,10 @@ type UseModalClosePlanParams = {
 type UseModalClosePlanResult = {
   /** 所有「关闭」入口（X 以外）共用的动作 */
   close: () => void;
-  /** X：连坞里那条一起删 */
+  /** X：只把坞里那条摘掉，窗不跟着关 */
   closeAndRemove: () => void;
+  /** 摘条目后真要关窗（空格 quit 这类入口）：页面弹窗关页，坞窗交给宿主收尾 */
+  closeAfterRemove: () => void;
 };
 
 export const useModalClosePlan = ({
@@ -64,7 +68,12 @@ export const useModalClosePlan = ({
     requestClose(onMinimize);
   }, [dockOrigin, docked, minimize, onMinimize, refreshEntry, requestClose]);
 
+  /** X：只摘图标，窗不跟着关——页面弹窗收录后也一样，再点一次才普通关闭 */
   const closeAndRemove = useCallback(() => {
+    remove();
+  }, [remove]);
+
+  const closeAfterRemove = useCallback(() => {
     remove();
 
     if (dockOrigin === 'page') {
@@ -72,5 +81,5 @@ export const useModalClosePlan = ({
     }
   }, [dockOrigin, remove, requestClose]);
 
-  return { close, closeAndRemove };
+  return { close, closeAndRemove, closeAfterRemove };
 };

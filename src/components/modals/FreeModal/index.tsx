@@ -150,8 +150,11 @@ const FreeModal = ({
   });
 
   /** 关闭编排：坞窗回图标，页面弹窗回打开点（坞里已有那条时只刷新条目不飞） */
-  const { close: closeAction, closeAndRemove: closeAndRemoveFromDock } =
-    useModalClosePlan({
+  const {
+    close: closeAction,
+    closeAndRemove: closeAndRemoveFromDock,
+    closeAfterRemove,
+  } = useModalClosePlan({
       dock,
       docked,
       minimize: minimizeToDock,
@@ -162,7 +165,7 @@ const FreeModal = ({
     });
 
   const systemCloseAction = docked ? closeAndRemoveFromDock : closeAction;
-  /** 坞窗摘一颗图标后窗还留着时不写「关闭」：那一下只是把这一颗从坞里移除、窗切到下一条 */
+  /** 摘掉一颗图标后窗还留着（页面弹窗收录后 / 坞窗还有别的条目）时不写「关闭」：那一下只是移除 */
   const systemCloseLabel = closeActionLabelOf({
     docked,
     fallback: closeLabel,
@@ -197,7 +200,7 @@ const FreeModal = ({
   const spaceDismiss = spaceFallback ?? (docked ? closeAction : undefined);
   const spaceClose =
     spaceAction === 'close'
-      ? spaceFallback ?? systemCloseAction
+      ? spaceFallback ?? (docked ? closeAfterRemove : closeAction)
       : undefined;
   /** 方向键交给媒体（视频播放中 / 全屏的快进后退）时，header 的翻页提示不能再挂 `← / →` */
   const arrowsOwnedByMedia = onSeek !== undefined;

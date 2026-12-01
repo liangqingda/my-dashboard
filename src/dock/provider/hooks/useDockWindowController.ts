@@ -301,7 +301,7 @@ export const useDockWindowController = ({
     writeEntries,
   });
 
-  /** 从程序坞移除 / 内容已删：先释放停着的实例；内容删掉时窗自己收尾，不按坞顺序切 */
+  /** 从程序坞移除 / 内容已删：先释放停着的实例；`deleted: 'content'` 只摘条目不换窗 */
   const removeFromDock = (id: string, deleted?: 'content') => {
     releaseParked(id);
     (deleted === 'content' ? removeDeleted : remove)(id);

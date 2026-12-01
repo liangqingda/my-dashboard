@@ -57,7 +57,7 @@ export const useRecordDelete = ({ onAfterDelete, onDeleted }: Params = {}) => {
       const { id } = pendingDelete;
       const { commit } = await deleteReviewRecord(id);
 
-      // 记录已经没了：坞里指向它的条目一起摘掉，正在展开的那条按淡出收尾
+      // 记录已经没了：坞里指向它的条目一起摘掉；展开的坞窗切到坞里下一项，页面窗自己收尾
       dock?.removeDeletedContent({ kind: 'record', recordId: id });
 
       onDeleted?.(id);

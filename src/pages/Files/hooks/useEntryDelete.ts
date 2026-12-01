@@ -72,7 +72,7 @@ export const useEntryDelete = ({
 
     try {
       await deleteEntry(deletingPath);
-      // 源头已经没了：坞里指向它的条目先摘掉，正在展开的那条按淡出收尾
+      // 源头已经没了：坞里指向它的条目先摘掉；展开的坞窗切到坞里下一项，页面窗自己顺位收尾
       dock?.removeDeletedContent({ kind: 'media', path: deletingPath });
       // 先按旧顺序把预览挪到下一条，再重读：那时列表里还有这一条，位置一定找得到
       onDeleted?.(deletingPath);

@@ -74,14 +74,13 @@ export const useModalDockState = ({
     !dockContext.entries.some((entry) => entry.id === dock.id);
 
   /**
-   * X 摘掉这一颗图标之后窗还留着（坞窗、且坞里还有别的条目可切）：那一手已经不等于「关窗」，
-   * header 的提示与文案按「只移除」口径走（见 `CloseAction/utils.ts`）。
+   * X 摘掉这一颗图标之后窗还留着：页面弹窗收录后也一样（X 只移除，不关窗），
+   * 坞窗则看坞里还有没有别的条目可切。
    */
   const removeKeepsWindow =
     docked &&
-    dock.origin === 'dock' &&
     dockContext !== null &&
-    dockContext.entries.length > 1;
+    (dock.origin === 'page' || dockContext.entries.length > 1);
 
   const dockRef = useRef(dock);
   const dockContextRef = useRef(dockContext);

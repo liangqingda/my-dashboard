@@ -146,8 +146,10 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
   /*
    * 内容被删掉：坞里指向它的条目一起消失（笔记可能连着它的子区块）。
-   * 条目一律直接摘掉，**不按坞顺序换窗**——正在显示的那一扇自己收尾
-   * （媒体窗按自己的列表顺位切下一张，笔记 / 记录窗关窗）；坞条目这时已经指向别的内容了。
+   * 正在显示的那一条之后去哪，看这扇窗从哪来：
+   * - 从列表点开接管（`openedFrom: 'page'`）：只摘条目，窗自己按内容列表收尾
+   *   （媒体顺位切下一张，笔记 / 记录窗关窗）；
+   * - 点程序坞图标打开：按程序坞顺序切到下一项，只剩这一条才淡出关窗。
    * 媒体还多做两件事：把这条路径广播给开着的坞窗（列表跟手去掉这一条），
    * 并把同一条从条目快照的列表里也摘掉——重开窗口时列表不能又冒出已删文件。
    */
@@ -165,8 +167,10 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
       }
     }
 
+    const openedFromPage = windowSlot?.openedFrom === 'page';
+
     for (const id of dockEntryIdsOfDeletedContent(entriesRef.current, content)) {
-      remove(id, 'content');
+      remove(id, openedFromPage ? 'content' : undefined);
     }
   };
 
