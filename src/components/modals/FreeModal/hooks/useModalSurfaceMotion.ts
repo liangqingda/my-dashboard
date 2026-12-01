@@ -10,6 +10,7 @@
 
 import { useId } from 'react';
 
+import { useDockWindowHosted } from '@/dock/dock-window/host-context';
 import { useDockWindowMotion } from '@/dock/dock-window/motion-context';
 import type { DockDescriptor } from '@/dock/types';
 import { dockContentKey } from '@/dock/utils/dock-content';
@@ -57,12 +58,19 @@ export const useModalSurfaceMotion = ({
    * 开窗动画归谁看宿主：坞窗冷唤起（从图标长出来）也走这一层——和页面里打开的弹窗
    * 同一套动画，取数慢只是这一趟内部骨架换正文；宿主自己滑窗换窗 / 原地换内容时传 `host`，
    * 这里就完全让位，不叠第二趟。
+   *
+   * `host` 接管只针对顶层坞窗自己的框体；挂在宿主子树里的二层弹窗（整篇预览里点开的子区块
+   * 预览等）宿主从不摆它的几何，必须始终自播，否则换窗 / 接管那一趟上下文是 `host`，
+   * 二层弹窗关闭会整段跳过缩回动画。判顶层只认 `origin: 'dock'`。
    */
   const dockMotion = useDockWindowMotion();
+  const hostedInDockWindow = useDockWindowHosted();
+  const selfMotion =
+    dockMotion === 'self' || (hostedInDockWindow && dock?.origin !== 'dock');
 
   const { isClosing, requestClose } = useModalMotion({
     contentKey: dock === undefined ? undefined : dockContentKey(dock.id),
-    enabled: dockMotion === 'self',
+    enabled: selfMotion,
     geometryEnabled: !fullscreenActive,
     onClose,
     opened,

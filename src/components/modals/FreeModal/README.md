@@ -146,6 +146,8 @@
   落点编排在 `hooks/useModalClosePlan.ts`。
 - **程序坞窗也走这一层**：坞窗（`DockWindowMotionContext` 为 `self`）与页面弹窗跑的是同一趟动画，
   从点击的图标长出来；宿主只在坞内换窗（整屏滑动）与收起回图标时接管，这时 context 传 `host`。
+  `host` 接管只针对顶层坞窗自己的框体（`origin: 'dock'`）：挂在宿主子树里的二层弹窗（子区块预览等）
+  宿主从不摆它的几何，上下文是 `host` 也始终自播，否则换窗 / 接管那趟关闭会整段跳过缩回动画。
   全屏（`fullscreen.active`，含浏览器整屏）不做几何位移、只淡入淡出；
   `prefers-reduced-motion: reduce` 全部即时。
 - **第一帧就打开的窗也要动画**：坞窗冷唤起时整扇窗是「挂着就开着」的，组件库把内容框装进 DOM
