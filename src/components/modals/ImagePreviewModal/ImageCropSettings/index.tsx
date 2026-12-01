@@ -50,7 +50,7 @@ const ImageCropSettings = ({
 }: ImageCropSettingsProps) => (
   <IconPopoverButton
     active={opened}
-    hint="裁剪设置"
+    hint="设置"
     icon={<IconSettings size={ICON_SIZE} stroke={ICON_STROKE} />}
     label="裁剪设置"
     offset={4}
