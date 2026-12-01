@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useId, useRef } from 'react';
 
+import { useDockWindowHosted } from '@/dock/dock-window/host-context';
 import { useDockOptional } from '@/dock/hooks/useDock';
 import type { DockDescriptor } from '@/dock/types';
 
@@ -32,6 +33,7 @@ export const useModalDockState = ({
   opened,
 }: UseModalDockStateParams) => {
   const dockContext = useDockOptional();
+  const hostedInDockWindow = useDockWindowHosted();
   const fallbackModalId = useId();
   const modalFullscreenId = dock?.id ?? fallbackModalId;
 
@@ -49,9 +51,11 @@ export const useModalDockState = ({
    * 页面弹窗背后的程序坞窗口还开着时，这一层退成只读背景：
    * 快捷键与焦点都让给顶层，避免两个 F 同时触发全屏请求。
    * 按「有没有坞窗」判，而不是按激活的条目 id —— 坞窗翻到别的内容时图标归属会变，
-   * 但那一层仍然是顶层。
+   * 但那一层仍然是顶层。挂在坞窗宿主子树里的二层弹窗例外：它是前台坞窗自己的上层，
+   * 不是浮在坞窗背后的页面弹窗。
    */
   const backgroundDockWindow =
+    !hostedInDockWindow &&
     dock?.origin === 'page' &&
     dockContext !== null &&
     dockContext.windowOwnerId !== null;

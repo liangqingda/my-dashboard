@@ -39,6 +39,7 @@ import { clearDockOverlay, fadeDockOverlay, findDockOverlay } from '../utils/doc
 import type { DockEntry, DockWindowOpenedFrom, DockWindowProps } from '../types';
 import { keepsInstanceWhenParked } from '../windows/registry';
 
+import { DockWindowHostContext } from './host-context';
 import {
   DockWindowMotionContext,
   DockWindowParkedContext,
@@ -118,6 +119,8 @@ const DockWindowHost = ({
   } = slot;
   const onExitedRef = useRef(onExited);
   const onParkedRef = useRef(onParked);
+  /* 宿主子树内的弹窗都属于前台坞窗：二层弹窗不被「退居背景」口径压成只读 */
+  const hostedInDockWindow = true;
   /** 上一次跑开合 effect 时是哪一扇窗（`entry.id` + `revision`）、窗里显示哪一条 */
   const windowKeysRef = useRef<{ content: string; open: string } | null>(null);
 
@@ -343,12 +346,14 @@ const DockWindowHost = ({
     <DockWindowMotionContext.Provider value={animate === 'genie' ? 'self' : 'host'}>
       <DockWindowParkedContext.Provider value={phase === 'parked'}>
         <DockWindowOpenedFromContext.Provider value={slot.openedFrom}>
-          <Component
-            entry={entry}
-            key={`${entry.id}#${revision}`}
-            onRequestClose={onRequestClose}
-            resetSeq={resetSeq}
-          />
+          <DockWindowHostContext.Provider value={hostedInDockWindow}>
+            <Component
+              entry={entry}
+              key={`${entry.id}#${revision}`}
+              onRequestClose={onRequestClose}
+              resetSeq={resetSeq}
+            />
+          </DockWindowHostContext.Provider>
         </DockWindowOpenedFromContext.Provider>
       </DockWindowParkedContext.Provider>
     </DockWindowMotionContext.Provider>
