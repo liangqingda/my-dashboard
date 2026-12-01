@@ -11,7 +11,7 @@
  */
 export const SETTINGS_PANEL_WIDTH = 'min(360px, calc(100vw - 16px))';
 
-/** 弹层最大高度：快捷键清单之外只有几组字段，封顶在视口八成以内 */
+/** 弹层最大高度：外观 / 弹窗 / 快捷键三组，超出在弹层内部滚动，封顶在视口八成以内 */
 export const SETTINGS_PANEL_MAX_HEIGHT = 'min(76vh, 640px)';
 
 /** 毛玻璃浓度的滑块档距（%）：5% 一档，拖一下就看得出深浅变化 */

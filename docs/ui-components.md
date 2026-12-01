@@ -138,7 +138,7 @@
 | `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton` |
 | `tables` | 表格基线 | `FreeTable` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput` |
-| `panels` | 面板级排布件（底栏、分组、字段、边缘拖动条、分组标题） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`PanelResizeHandle`、`GroupHeader` |
+| `panels` | 面板级排布件（底栏、分组、字段、边缘拖动条、分组标题、快捷键清单） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelResizeHandle`、`GroupHeader` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
 | `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter`、`TileVeil` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |
@@ -205,6 +205,7 @@
 | `FreePanelFooter` | `Free` | `src/components/panels/FreePanelFooter/README.md` |
 | `FreePanelGroup` | `Free` | `src/components/panels/FreePanelGroup/README.md` |
 | `FreePanelField` | `Free` | `src/components/panels/FreePanelField/README.md` |
+| `FreeShortcutList` | `Free` | `src/components/panels/FreeShortcutList/README.md` |
 | `PanelResizeHandle` | 能力件 | `src/components/panels/PanelResizeHandle/README.md` |
 | `GroupHeader` | 能力件 | `src/components/panels/GroupHeader/README.md` |
 | `TileVeil` | 能力件 | `src/components/feedback/TileVeil/README.md` |
@@ -230,6 +231,10 @@
 给已有弹窗新增 header 操作也按这条判：先问另一扇弹窗有没有这个操作、它是哪个键；有就一次上提，
 键位、通知与 tooltip 键位标注一起搬。`check-structure` 拦业务层自己监听 `keydown`，但「只加按钮
 没挂键」看不出来，仍需手动对。
+
+**全站快捷键**（不归属某一扇弹窗、页面与弹窗里都生效）归 `layouts/BasicLayout`：键位常量与
+顶栏设置里的速查表都读 `@/utils/global-shortcuts`，监听与展示同一次改动、同一份来源；
+弹窗内的键位仍归 `FreeModal`，页面级键位归 `MenuContentLayout`，三处不互相登记。
 
 ## 焦点环
 

@@ -19,14 +19,7 @@
   transform: translate(-50%, calc(100% + var(--dock-gap) + 14px));
 }
 
-/* 原生全屏：连已经展开的程序坞也整条让开 */
-.dock[data-dock-hidden='true'] {
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, calc(100% + var(--dock-gap) + 14px));
-}
-
-/* 全屏弹窗但仍展示着程序坞：先减淡让出内容，指针回到程序坞再恢复 */
+/* 全屏（含浏览器原生全屏）但仍展示着程序坞：先减淡让出内容，指针回到程序坞再恢复 */
 .dock[data-dock-dim='true'] .dockBox {
   opacity: 0.38;
 }

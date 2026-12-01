@@ -17,7 +17,6 @@
 
 import {
   Group,
-  Kbd,
   Loader,
   SegmentedControl,
   Select,
@@ -30,7 +29,7 @@ import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/const
 import FreeInput from '@/components/fields/FreeInput';
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
-import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import FreeShortcutList from '@/components/panels/FreeShortcutList';
 
 import { FILES_SHORTCUTS } from '../../constants';
 import { useVideoApps } from '../../hooks/useVideoApps';
@@ -234,31 +233,7 @@ const SettingsPanel = ({
       </FreePanelGroup>
 
       <FreePanelGroup layout="stack" title="快捷键">
-        <div className={styles.shortcuts}>
-          {FILES_SHORTCUTS.map((row) => (
-            <Group
-              className={styles.shortcut}
-              gap="sm"
-              justify="space-between"
-              key={row.action}
-              wrap="nowrap"
-            >
-              <FreeTruncatedText
-                className={styles.shortcutAction}
-                ellipsis="end"
-                position="top"
-                text={row.action}
-              />
-              <Group className={styles.keys} gap={4} wrap="nowrap">
-                {row.keys.map((key) => (
-                  <Kbd className={styles.key} key={key} size="xs">
-                    {key}
-                  </Kbd>
-                ))}
-              </Group>
-            </Group>
-          ))}
-        </div>
+        <FreeShortcutList rows={FILES_SHORTCUTS} />
       </FreePanelGroup>
 
     </Stack>

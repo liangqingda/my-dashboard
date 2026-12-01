@@ -29,21 +29,3 @@
   background-color: var(--app-tip-dark-bg);
   color: var(--app-tip-dark-color);
 }
-
-/* 快捷键区：双列排，一屏看完；长文案在这一列里省略 */
-.shortcuts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 16px;
-}
-
-/* 单条快捷键：动作在左、键位在右 */
-.shortcut {
-  min-width: 0;
-}
-
-/* 动作文案：放不下时省略，不把键位挤出去 */
-.shortcutAction {
-  min-width: 0;
-  flex: 1 1 auto;
-}

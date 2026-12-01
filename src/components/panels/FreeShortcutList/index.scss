@@ -1,0 +1,38 @@
+/* 快捷键清单：动作在左、键帽在右；两列铺开，窄面板走单列 */
+.list {
+  display: grid;
+  gap: 6px 16px;
+}
+
+/* 双列：一屏能多看几条，文件页 / 视频设置这类宽面板用 */
+.twoColumns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 单列：顶栏设置这类窄面板，一行一条，长文案才有地方放 */
+.singleColumn {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 单条：动作与键帽只占自己这一格 */
+.row {
+  min-width: 0;
+}
+
+/* 动作文案：放不下时尾部省略，hover 弹 tip 看全文（不挤走右边的键帽） */
+.action {
+  flex: 1 1 auto;
+  color: var(--app-ink-faint);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* 键帽那一组：宽度按内容，宁可挤左边文案也不缩自己 */
+.keys {
+  flex: 0 0 auto;
+}
+
+/* 单枚键帽：一字不换行 */
+.key {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}

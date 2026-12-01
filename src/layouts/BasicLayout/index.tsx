@@ -7,6 +7,7 @@ import Header from '@/layouts/Header';
 import Sidebar from '@/layouts/Sidebar';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
+import { DOCK_TOGGLE_KEY } from '@/utils/global-shortcuts';
 import { isTypingTarget } from '@/utils/typing-target';
 import { imageContentUrl } from '@/utils/media-urls';
 
@@ -44,13 +45,31 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
   }, [dock]);
 
   /*
-   * Esc 收起移动端侧栏；⌘← / ⌘→ 按程序坞顺序切上一条 / 下一条
+   * Esc 收起移动端侧栏；`D` 开合程序坞（弹窗开着、含全屏时也生效）；
+   * ⌘← / ⌘→ 按程序坞顺序切上一条 / 下一条
    * （切程序坞的另一套键位在 `FreeModal`，单键 m 归外壳的弹窗快捷键）。
    */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpened(false);
+        return;
+      }
+
+      /*
+       * 单键开合程序坞：带修饰键不算，正在输入时字符归输入框，按住连发只当一次。
+       * 坞里一条都没有时 `toggleDockOpen` 返回 false，这一下放行。
+       */
+      if (
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.repeat &&
+        event.key.toLowerCase() === DOCK_TOGGLE_KEY &&
+        !isTypingTarget(event.target) &&
+        dockRef.current.toggleDockOpen()
+      ) {
+        event.preventDefault();
         return;
       }
 

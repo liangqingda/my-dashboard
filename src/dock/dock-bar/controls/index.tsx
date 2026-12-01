@@ -89,11 +89,14 @@ const DockControls = ({
   };
 
   let toggleLabel = '展开程序坞';
+  let toggleTip = '展开程序坞（D）';
 
   if (empty) {
     toggleLabel = '还没有收起的窗口';
+    toggleTip = toggleLabel;
   } else if (open) {
     toggleLabel = '收起程序坞';
+    toggleTip = '收起程序坞（D）';
   }
 
   const ToggleIcon = open ? IconChevronDown : IconApps;
@@ -176,7 +179,7 @@ const DockControls = ({
         </Tooltip>
       ) : null}
       <Tooltip
-        label={toggleLabel}
+        label={toggleTip}
         position="left"
         transitionProps={{ duration: 80 }}
         withArrow

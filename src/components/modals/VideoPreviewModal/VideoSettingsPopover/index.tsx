@@ -17,7 +17,6 @@ import { useState } from 'react';
 import {
   Button,
   Group,
-  Kbd,
   NumberInput,
   SegmentedControl,
   Slider,
@@ -29,6 +28,8 @@ import { IconSettings } from '@tabler/icons-react';
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
+import FreeShortcutList from '@/components/panels/FreeShortcutList';
+import type { ShortcutRow } from '@/components/panels/FreeShortcutList/types';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { cx } from '@/utils/cx';
 import { getErrorMessage } from '@/utils/error';
@@ -80,9 +81,6 @@ const SPACE_ACTION_LABEL: Record<VideoSpaceMode, string> = {
   play: '播放 / 暂停',
   quit: '关闭弹窗',
 };
-
-/** 快捷键速查的一行 */
-type ShortcutRow = { action: string; keys: readonly string[] };
 
 /** 正在选截图目录：选择框开着时按钮转圈 */
 type PickingTarget = 'capture';
@@ -347,28 +345,7 @@ const VideoSettingsPopover = ({
         </FreePanelGroup>
 
         <FreePanelGroup layout="stack" title="快捷键">
-          <div className={styles.shortcuts}>
-            {shortcutRows.map((row) => (
-              <Group
-                className={styles.shortcut}
-                gap="sm"
-                justify="space-between"
-                key={row.action}
-                wrap="nowrap"
-              >
-                <Text c="dimmed" className={styles.shortcutAction} size="xs" truncate>
-                  {row.action}
-                </Text>
-                <Group gap={4} wrap="nowrap">
-                  {row.keys.map((key) => (
-                    <Kbd key={key} size="xs">
-                      {key}
-                    </Kbd>
-                  ))}
-                </Group>
-              </Group>
-            ))}
-          </div>
+          <FreeShortcutList rows={shortcutRows} />
         </FreePanelGroup>
       </div>
     </IconPopoverButton>

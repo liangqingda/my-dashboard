@@ -179,8 +179,18 @@ export type DockContextValue = {
   windowOwnerId: string | null;
   /** 当前打开的全屏弹窗数量：CSS 全屏与浏览器全屏都算 */
   fullscreenCount: number;
-  /** 浏览器是否处于原生全屏：程序坞条与右下角控件整个让开 */
+  /** 浏览器是否处于原生全屏：右下角控件整个让开（程序坞条按需露出时减淡） */
   nativeFullscreen: boolean;
+  /**
+   * 程序坞条当前是否展开（与 `app:dock-open` 同步）：收进新窗口、进入全屏与快捷键
+   * 都改这一份状态，坞条只按它渲染。
+   */
+  dockOpen: boolean;
+  /**
+   * 开合程序坞条，供右下角开关与全站快捷键 `D` 共用。
+   * 返回是否真的动作了：坞里一条都没有时返回 `false`（没有可展开的条目，不写状态）。
+   */
+  toggleDockOpen: () => boolean;
   /**
    * 程序坞窗口上报「当前正在展示哪一条」：
    * 翻篇 / 列表切换后，哪颗图标亮主标记、哪颗画成 hover 态跟着它走；

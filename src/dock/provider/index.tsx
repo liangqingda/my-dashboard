@@ -1,13 +1,14 @@
 /** 程序坞应用级容器：条目存储、窗口控制器与弹窗登记栈；挂在 App 层，切页 / 刷新仍在 */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { useStoredState } from '@/hooks/useStoredState';
+import { FLAG_CODEC } from '@/utils/local-storage';
 
 import DockBar from '../dock-bar';
 import DockWindowHost from '../dock-window';
-import { DOCK_ENTRIES_STORAGE_KEY } from '../constants';
+import { DOCK_ENTRIES_STORAGE_KEY, DOCK_OPEN_STORAGE_KEY } from '../constants';
 import { DockContext } from '../context';
 import { useDockFullscreen } from '../hooks/useDockFullscreen';
 import { useDockModalStack } from '../hooks/useDockModalStack';
@@ -31,6 +32,11 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   const [entries, setStoredEntries] = useStoredState(
     DOCK_ENTRIES_STORAGE_KEY,
     DOCK_ENTRIES_CODEC,
+  );
+  /** 程序坞条展开态：坞条只按它渲染，快捷键 / 收进新窗口 / 进全屏都改这一份 */
+  const [dockOpen, setDockOpen] = useStoredState(
+    DOCK_OPEN_STORAGE_KEY,
+    FLAG_CODEC,
   );
   /** 最近一次媒体删除（带序号）：开着的坞窗按它把自己列表里的这一条去掉 */
   const [deletedMedia, setDeletedMedia] = useState<DockMediaDeletion | null>(null);
@@ -90,6 +96,67 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     modalStack,
     writeEntries,
   });
+
+  /*
+   * 收进新窗口时要先看得见虚位：下一帧自动展开，收进期间（`data-instant`）只留透明度过渡，
+   * 位移不过渡，虚位先稳稳落在最终位置，再让克隆飞过去。
+   * 坞里一条都没有时整条按 0 透明度藏着（见 `index.scss` 的 `data-empty`）：
+   * 第一个条目到达、收起态展开时从 0 淡到 1，不在最终位置「啪」地出现。
+   * 延后一帧是为了不把「渲染中同步改状态」当成一条连锁更新。
+   */
+  useEffect(() => {
+    if (receivingIds.length === 0) {
+      return undefined;
+    }
+
+    const frame = window.requestAnimationFrame(() => setDockOpen(true));
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [receivingIds.length, setDockOpen]);
+
+  /** 进全屏前的展开态：退出后要恢复，而不是把程序坞一直收着 */
+  const fullscreenRef = useRef(false);
+  const openBeforeFullscreenRef = useRef(false);
+
+  /*
+   * 进入全屏先收起程序坞，退出时恢复进全屏前的展开态。
+   * 原生全屏也算：虽然图片 / 视频预览会把浏览器全屏上报进 `fullscreenCount`，
+   * 但别的入口直接进原生全屏时也得先收起，不能只靠减淡。
+   * 全屏期间用户手动开合（快捷键 `D`）以最后一次为准：`toggleDockOpen` 会把那个值写进恢复位，
+   * 退出全屏不会再把它按回进全屏前的样子。
+   */
+  useEffect(() => {
+    const inside = fullscreenCount > 0 || nativeFullscreen;
+
+    if (inside && !fullscreenRef.current) {
+      openBeforeFullscreenRef.current = dockOpen;
+      setDockOpen(false);
+    } else if (!inside && fullscreenRef.current) {
+      setDockOpen(openBeforeFullscreenRef.current);
+    }
+
+    fullscreenRef.current = inside;
+  }, [dockOpen, fullscreenCount, nativeFullscreen, setDockOpen]);
+
+  /**
+   * 开合程序坞条：右下角开关与全站快捷键 `D` 共用。
+   * 坞里一条都没有时没有可展开的条目，返回 `false` 让快捷键放行、不写存储。
+   */
+  const toggleDockOpen = useCallback((): boolean => {
+    if (entriesRef.current.length === 0) {
+      return false;
+    }
+
+    const next = !dockOpen;
+
+    if (fullscreenCount > 0 || nativeFullscreen) {
+      openBeforeFullscreenRef.current = next;
+    }
+
+    setDockOpen(next);
+
+    return true;
+  }, [dockOpen, fullscreenCount, nativeFullscreen, setDockOpen]);
 
   /*
    * 页面里浮着的同一扇弹窗也算激活：没有程序坞窗口时落到弹窗登记栈；
@@ -175,6 +242,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     clear,
     collect,
     deletedMedia,
+    dockOpen,
     entries,
     fullscreenCount,
     hoverEntryId,
@@ -192,6 +260,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     requestCloseWindow,
     restore,
     stepWindow,
+    toggleDockOpen,
     warmEntryIds,
     windowOwnerId,
   };

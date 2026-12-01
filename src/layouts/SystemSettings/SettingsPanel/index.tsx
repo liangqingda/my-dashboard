@@ -1,8 +1,10 @@
 /**
- * 系统设置面板：外观（毛玻璃浓度与网站背景）、弹窗（收坞按钮口径与预览续读 / 续播）。
+ * 系统设置面板：外观（毛玻璃浓度与网站背景）、弹窗（收坞按钮口径与预览续读 / 续播）、
+ * 全站快捷键速查。
  *
  * 字段外观与分组走 `FreePanelGroup` / `FreePanelField`，这里只排字段与取值范围；
  * 「网站背景」这一项只给入口（打开背景选择弹窗）与「恢复背景」，选哪张归弹窗。
+ * 快捷键是只读速查：键位与文案来自 `@/utils/global-shortcuts`，布局层的监听也读那一份。
  */
 
 import { Button, Group, SegmentedControl, Slider, Stack } from '@mantine/core';
@@ -10,12 +12,14 @@ import { IconRestore, IconWallpaper } from '@tabler/icons-react';
 
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
+import FreeShortcutList from '@/components/panels/FreeShortcutList';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import {
   GLASS_STRENGTH_MAX,
   GLASS_STRENGTH_MIN,
 } from '@/settings/constants';
 import type { SwitchMotionMode } from '@/settings/types';
+import { GLOBAL_SHORTCUTS } from '@/utils/global-shortcuts';
 
 import { baseNameOfPath } from '@/pages/Files/utils/files';
 
@@ -135,6 +139,11 @@ const SettingsPanel = ({
             value={settings.resumePlayback ? 'on' : 'off'}
           />
         </FreePanelField>
+      </FreePanelGroup>
+
+      {/* 只读速查：弹窗内的键位归各自弹窗，这里只列全站都生效的那几条 */}
+      <FreePanelGroup layout="stack" title="快捷键">
+        <FreeShortcutList columns={1} rows={GLOBAL_SHORTCUTS} />
       </FreePanelGroup>
     </Stack>
   );

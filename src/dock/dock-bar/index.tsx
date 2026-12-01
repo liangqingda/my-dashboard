@@ -1,9 +1,9 @@
 /**
  * 程序坞条：底部悬浮的亮色毛玻璃盒子，macOS 式指针距离放大。
  *
- * 展开 / 收起记在 localStorage（`DOCK_OPEN_STORAGE_KEY`），刷新后按上次的展开态出现，
- * 没写过时仍是默认收起；收进新窗口自动展开、进出全屏临时收起 / 恢复也照常写回，
- * 所以存储里的值就是刷新前那一刻的展开态。
+ * 展开 / 收起记在 localStorage（`DOCK_OPEN_STORAGE_KEY`），状态住在 `DockProvider`：
+ * 刷新后按上次的展开态出现，没写过时仍是默认收起；收进新窗口自动展开、进出全屏临时收起 / 恢复、
+ * 全站快捷键 `D` 开合都改 provider 那一份，坞条自己只按 `dockOpen` 渲染、不读写存储。
  * 由右下角那颗 `IconApps` 按钮从下方滑出 / 收起，收进新窗口时自动展开一次。
  * 展开后右下角多出编辑与清空两颗按钮：编辑模式点图标不再打开，而是直接从程序坞移除；
  * 清空按钮先弹二次确认（`ClearConfirm`），确认后才一次删掉全部条目。
@@ -15,14 +15,10 @@ import type { CSSProperties, PointerEvent } from 'react';
 import { Tooltip, UnstyledButton } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 
-import { useStoredState } from '@/hooks/useStoredState';
-import { FLAG_CODEC } from '@/utils/local-storage';
-
 import {
   DOCK_EDGE_GAP,
   DOCK_ITEM_SIZE,
   DOCK_MAGNIFICATION,
-  DOCK_OPEN_STORAGE_KEY,
   DOCK_Z_INDEX,
 } from '../constants';
 import { useDock } from '../hooks/useDock';
@@ -67,6 +63,7 @@ const DockBar = () => {
   const {
     activeEntryId,
     clear,
+    dockOpen,
     entries,
     fullscreenCount,
     hoverEntryId,
@@ -75,9 +72,9 @@ const DockBar = () => {
     receivingIds,
     remove,
     restore,
+    toggleDockOpen,
     warmEntryIds,
   } = useDock();
-  const [open, setOpen] = useStoredState(DOCK_OPEN_STORAGE_KEY, FLAG_CODEC);
   const [editing, setEditing] = useState(false);
   /**
    * 清空确认窗开着：垃圾桶点下去先问一句，确认后才走 `clear`。
@@ -86,15 +83,11 @@ const DockBar = () => {
    */
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
-  const fullscreenRef = useRef(false);
-  /** 进全屏前的展开态：退出后要恢复，而不是把程序坞一直收着 */
-  const openBeforeFullscreenRef = useRef(false);
   const empty = entries.length === 0;
-  const showing = open && !empty;
+  const showing = dockOpen && !empty;
   const editActive = editing && showing;
-  /** 原生全屏时整条让开；CSS 全屏进入时由下方 effect 自动收起，之后被收进新窗口再弹出时减淡 */
-  const hidden = nativeFullscreen;
-  const dimmed = !hidden && fullscreenCount > 0 && showing;
+  /** 全屏期间露出来的坞条先减淡让出内容，指针回到条上再恢复；右下角控件仍然整个让开 */
+  const dimmed = showing && (fullscreenCount > 0 || nativeFullscreen);
   const controlsHidden = nativeFullscreen || fullscreenCount > 0;
   const groups = groupDockEntries(entries);
   const reach = DOCK_ITEM_SIZE * MAGNIFY_REACH_RATIO;
@@ -107,40 +100,22 @@ const DockBar = () => {
   } as CSSProperties;
 
   /*
-   * 收进新窗口时要先看得见虚位：下一帧自动展开，收进期间（`data-instant`）只留透明度过渡，
-   * 位移不过渡，虚位先稳稳落在最终位置，再让克隆飞过去。
-   * 坞里一条都没有时整条按 0 透明度藏着（见 `index.scss` 的 `data-empty`）：
-   * 第一个条目到达、收起态展开时从 0 淡到 1，不在最终位置「啪」地出现。
-   * 延后一帧是为了不把「渲染中同步改状态」当成一条连锁更新。
+   * 收起、或往坞里收进新窗口时退出编辑模式：按钮、快捷键 `D`、进入全屏都会把坞条收起，
+   * 收进的图标也不该带着「点一下即移除」的遮罩飞进来。
+   * 这一次 setState 只收在这一类切换点上，不会自我循环。
    */
   useEffect(() => {
-    if (receivingIds.length === 0) {
-      return undefined;
+    if (dockOpen && receivingIds.length === 0) {
+      return;
     }
 
-    const frame = window.requestAnimationFrame(() => {
-      setEditing(false);
-      setOpen(true);
-    });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 收起或开始收进时编辑模式必须失效，否则下次展开仍停在「点一下即移除」
+    setEditing(false);
 
-    return () => window.cancelAnimationFrame(frame);
-  }, [receivingIds.length, setOpen]);
-
-  /** 进入全屏先收掉程序坞与控件；退出时恢复进全屏前的展开态 */
-  useEffect(() => {
-    const inside = fullscreenCount > 0;
-
-    if (inside && !fullscreenRef.current) {
-      openBeforeFullscreenRef.current = open;
-      setOpen(false);
-      setEditing(false);
+    if (!dockOpen) {
       resetMagnification(boxRef.current);
-    } else if (!inside && fullscreenRef.current) {
-      setOpen(openBeforeFullscreenRef.current);
     }
-
-    fullscreenRef.current = inside;
-  }, [fullscreenCount, open, setOpen]);
+  }, [dockOpen, receivingIds.length]);
 
   /**
    * 指针距离放大：只沿底部横轴算距离，越近越大；位置固定不躲指针，重叠交给 z-index。
@@ -176,15 +151,9 @@ const DockBar = () => {
     });
   };
 
+  /** 展开 / 收起走 provider 那一份状态：收起时退出编辑模式由上面的 effect 收口 */
   const handleToggle = () => {
-    const next = !open;
-
-    setOpen(next);
-
-    if (!next) {
-      setEditing(false);
-      resetMagnification(boxRef.current);
-    }
+    toggleDockOpen();
   };
 
   const handleEditToggle = () => {
@@ -227,11 +196,10 @@ const DockBar = () => {
   return (
     <>
       <aside
-        aria-hidden={showing && !hidden ? undefined : 'true'}
+        aria-hidden={showing ? undefined : 'true'}
         aria-label="已收起的窗口"
         className={styles.dock}
         data-dock-dim={dimmed ? 'true' : undefined}
-        data-dock-hidden={hidden ? 'true' : undefined}
         data-dock-open={showing ? 'true' : 'false'}
         data-editing={editActive ? 'true' : undefined}
         data-empty={empty ? 'true' : undefined}

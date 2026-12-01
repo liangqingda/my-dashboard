@@ -24,6 +24,7 @@
 | 时间格式化 | `@/utils/format` 的 `formatClock` / `formatTime` / `formatDateTime` / `formatDate`（不要在调用方就地 `new Intl.DateTimeFormat`） |
 | 多 class 拼接 | `@/utils/cx` 的 `cx(...)`（不要手写模板串拼 class） |
 | 键盘事件落点是不是输入框 / 可编辑区 | `@/utils/typing-target` 的 `isTypingTarget(target)`（全局快捷键先问它） |
+| 全站快捷键的键位与速查文案 | `@/utils/global-shortcuts` 的 `DOCK_TOGGLE_KEY` / `GLOBAL_SHORTCUTS`（布局监听与顶栏设置同读一份；弹窗内键位不登记在这里） |
 | 剪贴板复制 | `@/utils/clipboard` 的 `copyText(text)` 与 `COPY_FEEDBACK_DURATION` |
 | 一次性提示（toast） | `@/utils/notify` 的 `notify(data)`（包住 Mantine 的 `notifications.show`：会自动收起的提示点整条即关，`autoClose: false` 的常驻提示只走关闭按钮） |
 | 复制图标按钮 | `@/components/buttons/CopyIconButton` |
@@ -43,6 +44,7 @@
 | 关窗时「缩回落点」的曲线（回弹 → 收到目标 → 透明度退；弹窗与程序坞共用） | `@/utils/motion-shrink` 的 `shrinkToRectAnimation(content, target, { duration, minScale? })`（时长与收尾归调用方） |
 | 关窗落点（没换过内容 → 打开点；换过内容 → 页面上标了 `data-content-anchor` 的瓦片 / 行） | `@/utils/content-anchor` 的 `resolveCloseAnchorRect(origin, switchedContentKey?)`（两个关窗路径共用；内容键由 `@/dock/utils/dock-content` 的 `dockContentKey(id)` 取） |
 | 单行 / 两行省略文本（默认中间省略，尾部省略传 `ellipsis="end"`）、截断才提示 | `@/components/texts/FreeTruncatedText` |
+| 设置面板里的快捷键清单（动作在左、键帽在右，双列 / 单列） | `@/components/panels/FreeShortcutList`（顶栏 360px 窄面板传 `columns={1}`） |
 | 可折叠的分组标题（网格段 / 表格分组行） | `@/components/panels/GroupHeader`（文件页用，段容器与底色归调用方） |
 | 瓦片 hover 的玻璃遮罩 | `@/components/feedback/TileVeil`（透明度由调用方透传，显隐挂调用方的 `:hover`） |
 | 悬停 / 聚焦意图 | `@/hooks/useHoverIntent` |

@@ -1,31 +1,5 @@
 /* 文件页设置面板：分组与字段的版式走 Free 层，这里只留错误文案 */
 
-/* 快捷键清单：两列铺开，动作在左、键帽在右 */
-.shortcuts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 16px;
-}
-
-/* 动作文案：放不下时尾部省略，hover 弹 tip 看全文（不挤走右边的键帽） */
-.shortcutAction {
-  min-width: 0;
-  flex: 1 1 auto;
-  color: var(--app-ink-faint);
-  font-size: var(--mantine-font-size-xs);
-}
-
-/* 键帽那一组：宽度按内容，宁可挤左边文案也不缩自己（缩了「点击」会折成两行） */
-.keys {
-  flex: 0 0 auto;
-}
-
-/* 单枚键帽：一字不换行 */
-.key {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
 /* 错误文案：只在读播放器列表失败时出现 */
 .hint {
   color: var(--app-ink-faint);
