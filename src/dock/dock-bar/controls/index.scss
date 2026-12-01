@@ -9,17 +9,30 @@
   --dock-control-size: 34px;
   --dock-control-gap: 8px;
   --dock-control-rise: calc(var(--dock-control-size) + var(--dock-control-gap));
+  /* 虚化乘子的默认值挂在这里、由按钮继承：按钮自己声明就会盖掉整组下发的值 */
+  --dock-control-dim: 1;
   position: fixed;
   right: 14px;
   bottom: 12px;
   display: flex;
   flex-direction: column;
   gap: var(--dock-control-gap);
+  /* 这一列贴着屏幕底，多出来的高度只能往上长，按钮就守住各自离底的高度 */
+  justify-content: flex-end;
   align-items: center;
   pointer-events: auto;
   transition:
     opacity 220ms var(--app-ease-standard),
     transform 220ms var(--app-ease-standard);
+}
+
+/*
+ * 展开时这一列要把弹出后的位置也算进高度：回到顶部被顶上去时仍在列内，
+ * 指针从弹出的按钮一路往上移到它身上，中途不会离开这一列。
+ * 四格 = 开关 + 回到顶部 + 收起的两颗；以后收起按钮多一颗，这里和 `--dock-control-push` 一起加一格。
+ */
+.dockControls[data-controls-open='true'] {
+  min-height: calc(4 * var(--dock-control-size) + 3 * var(--dock-control-gap));
 }
 
 /* 全屏弹窗 / 原生全屏：右下角控件让开内容 */
@@ -30,19 +43,18 @@
 }
 
 /*
- * 仍有程序坞展示时控件也先虚化，指针回到这一列再实体化。
- * 虚化走一颗按钮自己的乘子（不是给整组压一层 opacity），这样「回到顶部」这种常驻实体
- * 才能整颗提回来——整组压 opacity 时子级再怎么设都压不过去。
+ * 仍有程序坞展示时控件也先虚化，指针落进这一列、真在挑按钮了才实体化。
+ * 不按 :hover 判：命中区包含「回到顶部」，落在它身上不该把整组提亮。
  */
-.dockControls[data-dock-dim='true']:not(:hover) {
+.dockControls[data-dock-dim='true']:not([data-controls-revealed='true']):not(
+  [data-controls-pinned='true']
+) {
   --dock-control-dim: 0.46;
 }
 
 /* 单个控制按钮：最下面的开关收起时是程序坞图标，展开后变成向下收起的箭头 */
 .dockControl {
   --dock-control-alpha: 0.42;
-  /* 程序坞展示时的整体虚化乘子：由整组下发，这一颗按需把它提回 1 */
-  --dock-control-dim: 1;
   position: relative;
   display: grid;
   width: var(--dock-control-size);
@@ -56,6 +68,7 @@
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 20%),
     0 4px 14px rgb(0 0 0 / 14%);
+  /* 虚化靠整组下发的乘子，不是给整组压 opacity：压在上面，子级再怎么设都提不回来 */
   opacity: calc(var(--dock-control-alpha) * var(--dock-control-dim));
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
@@ -74,24 +87,28 @@
 }
 
 /*
- * 回到顶部：这一列里的常驻实体——不压常态透明度、不跟整组虚化走，也不收进开关背后。
- * 它没有「收起 / 虚化」两个形态，只在页面滚过一段后从这里淡进来，消失时直接摘掉、不做退场。
+ * 回到顶部：这一列里的常驻实体——不压常态透明度、不跟整组虚化走，也从不收进开关背后。
+ * 它下沿始终对着「开关正上方第一格」，弹出的按钮往上钻时按格数把它顶上去；
+ * 它不参与这一列的排版高度，所以收起按钮不在场时它就紧贴开关，不会先空出两格。
+ * 只在页面滚过一段后淡进来，消失时直接摘掉、不做退场。
  */
 .dockControl[data-dock-solid='true'] {
   --dock-control-alpha: 1;
   --dock-control-dim: 1;
+  position: absolute;
+  right: 0;
+  bottom: var(--dock-control-rise);
+  translate: 0 calc(-1 * var(--dock-control-push, 0) * var(--dock-control-rise));
   animation: dock-control-appear 160ms var(--app-ease-standard);
 }
 
 @keyframes dock-control-appear {
   from {
     opacity: 0;
-    translate: 0 6px;
   }
 
   to {
     opacity: 1;
-    translate: 0 0;
   }
 }
 
@@ -104,8 +121,11 @@
   translate: 0 calc(var(--dock-control-slot) * var(--dock-control-rise));
 }
 
-/* 指针进到控制列 / 编辑模式钉住：回到自己的槽位，从开关背后弹出来 */
-.dockControls:hover .dockControl[data-stacked='true'],
+/*
+ * 指针落进这一列 / 编辑模式钉住：回到自己的槽位，从开关背后弹出来。
+ * 指针落在「回到顶部」上不算（由 JS 判落点），它常驻，不该顺手把别的按钮叫出来。
+ */
+.dockControls[data-controls-revealed='true'] .dockControl[data-stacked='true'],
 .dockControls[data-controls-pinned='true'] .dockControl[data-stacked='true'] {
   --dock-control-alpha: 0.42;
   pointer-events: auto;

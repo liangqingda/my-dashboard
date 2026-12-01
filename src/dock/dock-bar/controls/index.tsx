@@ -1,12 +1,15 @@
 /**
  * 右下角控制组：最下永远是展开 / 收起开关。
- * 其余按钮平时整颗压在开关正后方，指针进到这一列或聚焦到它，才沿槽位从开关背后弹出来。
+ * 其余按钮平时整颗压在开关正后方，指针落进这一列，才沿槽位从开关背后弹出来。
  * 以后再加控件只往这一列里塞，槽位按距离开关从下往上排。
  *
  * 「回到顶部」是这一列里唯一的例外：页面内容滚过一段距离才出现，出现后常驻实体——
- * 不压成常态低透明度（不随程序坞一起虚化），也不收进开关背后；它在场时其余按钮整体上移一格。
+ * 不压成常态低透明度（不随程序坞一起虚化），也从不收进开关背后；弹出的按钮从开关背后
+ * 往上钻时把它顶上去。指针落在它自己身上不算「要弹出收起的按钮」，不触发那一下。
  */
 
+import { useState } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import { Tooltip, UnstyledButton } from '@mantine/core';
 import {
   IconApps,
@@ -30,12 +33,12 @@ const EDIT_ICON_SIZE = 17;
 const CLEAR_ICON_SIZE = 17;
 const BACK_TO_TOP_ICON_SIZE = 17;
 
-/**
- * 槽位按距离开关从下往上排：回到顶部常驻贴开关（不收），清空在它上面，编辑再上。
- * 回到顶部随滚动才出现，它不在场时后两颗整体下移一格，仍贴着开关收进去。
- */
-const CLEAR_BASE_SLOT = 1;
-const EDIT_BASE_SLOT = 2;
+/** 常驻实体的标记：样式上不虚化，指针判定上也把它的落点排除在「弹出」之外 */
+const SOLID_CONTROL_SELECTOR = '[data-dock-solid="true"]';
+
+/** 槽位按距离开关从下往上排：清空贴着开关，编辑在它上面 */
+const CLEAR_SLOT = 1;
+const EDIT_SLOT = 2;
 
 const DockControls = ({
   count,
@@ -49,8 +52,35 @@ const DockControls = ({
   onToggle,
 }: DockControlsProps) => {
   const { backToTop, visible: backToTopVisible } = usePageBackToTop();
-  /** 回到顶部占一格：它在场时，展开后的两颗按钮整体上移一格，仍贴着开关收起 */
-  const slotShift = backToTopVisible ? 1 : 0;
+  /** 收起的按钮是否弹出：由指针落点决定，整列离开才收回 */
+  const [revealed, setRevealed] = useState(false);
+  /** 弹出时把回到顶部顶上去：弹出的按钮有几颗就顶几格（编辑在最上面，正好顶到它之上） */
+  const pushSlots = open && (revealed || editing) ? EDIT_SLOT : 0;
+
+  /**
+   * 指针落进这一列就弹出收起的按钮；落在「回到顶部」自己身上不算——
+   * 它常驻，不该顺手把别的按钮叫出来（真要弹，指针往开关那边移一下就行）。
+   * 这一列收起着时也照样记：点开关展开的那一刻，指针本来就在这一列里，按钮直接跟着出来。
+   */
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (revealed || editing) {
+      return;
+    }
+
+    if (
+      event.target instanceof Element &&
+      event.target.closest(SOLID_CONTROL_SELECTOR) !== null
+    ) {
+      return;
+    }
+
+    setRevealed(true);
+  };
+
+  /** 整列离开才收回：指针在按钮之间的空隙里移动时不断，才能从开关一路滑到弹出的按钮上 */
+  const handlePointerLeave = () => {
+    setRevealed(false);
+  };
 
   let toggleLabel = '展开程序坞';
 
@@ -66,9 +96,18 @@ const DockControls = ({
     <div
       className={styles.dockControls}
       data-controls-hidden={hidden ? 'true' : undefined}
+      data-controls-open={open ? 'true' : undefined}
       data-controls-pinned={editing ? 'true' : undefined}
+      data-controls-revealed={revealed ? 'true' : undefined}
       data-dock-dim={dim ? 'true' : undefined}
-      style={{ zIndex: DOCK_Z_INDEX }}
+      onPointerLeave={handlePointerLeave}
+      onPointerMove={handlePointerMove}
+      style={
+        {
+          '--dock-control-push': String(pushSlots),
+          zIndex: DOCK_Z_INDEX,
+        } as CSSProperties
+      }
     >
       {open ? (
         <>
@@ -85,7 +124,7 @@ const DockControls = ({
               data-active={editing ? 'true' : undefined}
               data-stacked="true"
               onClick={onEditToggle}
-              style={{ '--dock-control-slot': EDIT_BASE_SLOT + slotShift }}
+              style={{ '--dock-control-slot': EDIT_SLOT }}
             >
               {editing ? (
                 <IconCheck size={EDIT_ICON_SIZE} stroke={1.8} />
@@ -105,7 +144,7 @@ const DockControls = ({
               className={styles.dockControl}
               data-stacked="true"
               onClick={onClear}
-              style={{ '--dock-control-slot': CLEAR_BASE_SLOT + slotShift }}
+              style={{ '--dock-control-slot': CLEAR_SLOT }}
             >
               <IconTrash size={CLEAR_ICON_SIZE} stroke={1.8} />
             </UnstyledButton>
