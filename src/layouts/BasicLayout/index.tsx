@@ -132,7 +132,13 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
         />
       </AppShell.Navbar>
       <AppShell.Main className={styles.main}>
-        <div className={styles.content}>{children}</div>
+        {/*
+          页面内容根：右下角「回到顶部」只认这块里面的滚动（见 `@/hooks/usePageBackToTop`）。
+          弹窗、程序坞窗口都经 portal 挂在文档级，滚动它们不该把按钮叫出来。
+        */}
+        <div className={styles.content} data-page-scroll-root="true">
+          {children}
+        </div>
       </AppShell.Main>
     </AppShell>
   );
