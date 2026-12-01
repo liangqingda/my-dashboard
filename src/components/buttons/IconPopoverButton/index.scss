@@ -1,6 +1,7 @@
 /* 带弹层的图标按钮：按钮外观全在 FreeIconAction（含 flex 不缩），弹层内边距由 `padding` 入参给 */
 
-/* 固定深底浅字 tip：口径同 FreeIconAction，压在媒体画面上不随主题反转 */
+/* 固定深底浅字 tip：口径同 FreeIconAction，压在媒体画面上不随主题反转；
+   玻璃底与虚化由全站 `.app-tip` 给，这里只钉死色调 */
 .tipDark {
   --tooltip-bg: var(--app-tip-dark-bg);
   --tooltip-color: var(--app-tip-dark-color);

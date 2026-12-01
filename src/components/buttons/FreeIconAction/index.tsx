@@ -125,7 +125,7 @@ const FreeIconAction = ({
   const tip =
     hovered && !tipExpired ? (
       <Tooltip
-        classNames={{ tooltip: cx(tipDark && styles.tipDark) }}
+        classNames={{ tooltip: cx('app-tip', tipDark && styles.tipDark) }}
         label={tooltipLabel ?? label}
         opened
         target={disabledTip ? disabledWrapRef : buttonRef}

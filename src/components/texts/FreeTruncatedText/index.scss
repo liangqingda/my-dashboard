@@ -39,26 +39,21 @@
 }
 
 /*
- * tip 走 portal，拿不到弹窗内容上那层配色变量（`--preview-paper` / `--preview-chrome`），直接用全局令牌。
+ * tip 走 portal，拿不到弹窗内容上那层配色变量（`--preview-paper` / `--preview-chrome`）；
+ * 底色 / 字色 / 虚化由全站 `.app-tip` 一份配方给（见 `src/styles/global.scss`），这里只管排版。
  * 刻意做成深底浅字（暗色模式自动反转）：浅底卡片上必须靠明暗反差一眼跳出来。
- * 同时写 --tooltip-bg / --tooltip-color，Mantine 取色读的就是这两个变量，
- * 样式顺序变了底色也不会退回默认灰。
  */
 .tooltip {
-  --tooltip-bg: var(--app-ink);
-  --tooltip-color: var(--app-surface);
-
   max-width: 320px;
   padding: 7px 10px;
-  background: var(--app-ink);
-  color: var(--app-surface);
   font-family: var(--app-serif);
   font-size: 0.8rem;
   line-height: 1.55;
   box-shadow: 0 10px 28px rgb(23 37 34 / 26%);
 }
 
-/* 固定深底浅字：压在媒体画面上的 tip，不跟着主题反转；其余排版沿用 `.tooltip` */
+/* 固定深底浅字：压在媒体画面上的 tip，不跟着主题反转；排版与虚化沿用 `.tooltip` / `.app-tip`，
+   这里只钉死色调（88% 深墨，与全站同一档底色） */
 .tooltipDark {
   --tooltip-bg: var(--app-tip-dark-bg);
   --tooltip-color: var(--app-tip-dark-color);

@@ -212,6 +212,15 @@
    */
   --app-tip-dark-bg: rgb(17 24 22 / 88%);
   --app-tip-dark-color: rgb(255 255 255 / 92%);
+  /*
+   * tip 的玻璃底（配方见下方 `.app-tip`）：普通卡片上的提示取 ink / surface 自适应反转，
+   * 压到 88% 只留一档透光，虚化半径取浮层那一档、只当纹理——不是真·透明玻璃。
+   * 再透明下去，缩略图与底图的颜色就透到 0.8rem 的小字底下，对比度掉得比省这一层更亏。
+   * 不乘 `--app-glass-strength`：提示的第一职责是任意底色上都读得出来，浓度调到 0 也不能退成透明。
+   */
+  --app-tip-bg: color-mix(in srgb, var(--app-ink) 88%, transparent);
+  --app-tip-color: var(--app-surface);
+  --app-tip-backdrop: blur(var(--app-glass-blur-panel));
 
   /* code：Markdown 行内代码 / 代码块的底色与字色。
      底色与 header / 侧栏同一档 chrome（--app-surface-subtle），不取纯白卡片
@@ -462,6 +471,25 @@ html::-webkit-scrollbar-thumb {
  */
 :focus-visible {
   outline: none;
+}
+
+/*
+ * 悬停提示（`Tooltip`）的全站玻璃配方：色调由 `--tooltip-bg` / `--tooltip-color` 给
+ * （组件库取色读的就是这两个变量），虚化只当纹理，不在各业务组件里另起一套。
+ * 挂载口在 `src/main.tsx` 的 Tooltip 默认 `classNames`；`FreeIconAction` / `IconPopoverButton` /
+ * `FreeTruncatedText` 传了自己的 `classNames`（组件库是浅合并，会整块替换默认项），各自把它带上。
+ *
+ * - 用 `:where()` 把默认色调放到零特异性：`tipDark` 这类 tone 类特异性更高，
+ *   无论打包顺序都能盖掉色调；虚化没被 tone 类声明，照样生效。
+ * - 只给「指到才挂」的单实例 tip 用（见 `@/hooks/useHoverIntent`）：同一时刻只有一层合成层。
+ *   不要改成常驻 + `opacity` 进出场——那是每条一份，几百个条目就是几百层（`docs/memory.md`）。
+ */
+:where(.app-tip) {
+  --tooltip-bg: var(--app-tip-bg);
+  --tooltip-color: var(--app-tip-color);
+
+  -webkit-backdrop-filter: var(--app-tip-backdrop);
+  backdrop-filter: var(--app-tip-backdrop);
 }
 
 /*

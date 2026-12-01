@@ -171,7 +171,7 @@ const FreeTruncatedText = ({
         <Tooltip
           arrowSize={5}
           classNames={{
-            tooltip: cx(styles.tooltip, tipDark && styles.tooltipDark),
+            tooltip: cx('app-tip', styles.tooltip, tipDark && styles.tooltipDark),
           }}
           label={text}
           multiline
