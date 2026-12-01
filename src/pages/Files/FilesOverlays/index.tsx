@@ -77,7 +77,6 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
           wallpaper.request !== null ||
           siteBackground.request !== null
         }
-        defaultFullscreen={previewRest.defaultFullscreen}
         externalApp={videoApp}
         imageActiveId={image.activeId}
         imageItems={image.items}

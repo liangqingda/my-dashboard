@@ -74,8 +74,7 @@
   `english-notes:markdown-preview`、`english-notes:anchor-section-preview`、
   `english-knowledge-base:record-detail`、`english-notes:fullscreen`、
   `files:current-dir`、`files:favorites`、`files:type-filter`、`files:view-mode`、
-  `files:video-preview`（视频预览的一组偏好）、`files:video-open-mode`、`files:video-app`、
-  `files:image-preview-fullscreen`、`files:video-preview-fullscreen`。
+  `files:video-preview`（视频预览的一组偏好）、`files:video-open-mode`、`files:video-app`。
 - **应用级偏好**（整个工作台共用、不属于某一页，如主导航宽度、程序坞）用 `app:<能力>`：
   `app:dock`、`app:dock-open`、`app:sidebar`、`app:markdown-scroll`、`app:video-progress`。
 - **同一个公共组件挂在不同页面必须各记一套**：页面把标识传给组件（如 `MarkdownPreviewModal` 的

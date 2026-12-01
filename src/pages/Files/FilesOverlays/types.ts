@@ -36,10 +36,9 @@ export type FilesOverlaysProps = {
     /** 设为网站背景：待确认图片与确认动作 */
     siteBackground: ReturnType<typeof useSiteBackground>;
   };
-  /** 预览层：两套预览 hook、删除请求（预览里也能删）与各预览默认是否全屏 */
+  /** 预览层：两套预览 hook、删除请求（预览里也能删） */
   preview: {
     blocked: boolean;
-    defaultFullscreen: { image: boolean; video: boolean };
     image: ReturnType<typeof useImagePreview>;
     /** Markdown 内置预览：当前目录的列表、正在看哪一篇、正文与翻篇 */
     markdown: ReturnType<typeof useMarkdownPreview>;

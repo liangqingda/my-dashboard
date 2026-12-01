@@ -47,7 +47,6 @@ import styles from './index.scss';
 const VideoPreviewModal = ({
   activeId,
   blocked = false,
-  defaultFullscreen = false,
   dockId,
   dockOrigin = 'page',
   externalApp,
@@ -85,11 +84,12 @@ const VideoPreviewModal = ({
   /** 当前可见那一支的元素：可见的那支才挂上来，键盘、截图、静音、停泊暂停都读它 */
   const videoRef = useRef<HTMLVideoElement | null>(null);
   /** 全站设置里的「续播」：关掉时程序坞窗接回来也要回片头（见 `useRestartOnOpen`） */
-  const { resumePlayback } = useSettings().settings;
+  const { resumePlayback, videoFullscreen } = useSettings().settings;
   /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕；停泊（框体藏着）时不认领会话 */
   const { active: fullscreen, exit, toggle: toggleBrowserFullscreen } =
     useBrowserFullscreen({
-      autoEnter: opened && defaultFullscreen,
+      /* 程序坞窗始终从普通尺寸出来：全局「打开即全屏」只认页面里的预览 */
+      autoEnter: opened && dockOrigin !== 'dock' && videoFullscreen,
       claim: opened,
     });
 

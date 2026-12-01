@@ -40,6 +40,7 @@ import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import PreviewSwitch from '@/components/modals/PreviewSwitch';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import { useStoredField } from '@/hooks/useStoredField';
+import { useSettings } from '@/settings/hooks/useSettings';
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { scopedStorageKey } from '@/utils/page-storage';
 import { imageDockId } from '@/dock/utils/dock-content';
@@ -60,7 +61,6 @@ import styles from './index.scss';
 const ImagePreviewModal = ({
   activeId,
   blocked = false,
-  defaultFullscreen = false,
   dockId,
   dockOrigin = 'page',
   items,
@@ -75,8 +75,10 @@ const ImagePreviewModal = ({
   storageScope,
   switchTick,
 }: ImagePreviewModalProps) => {
+  const { settings } = useSettings();
   const { active: fullscreen, exit, toggle } = useBrowserFullscreen({
-    autoEnter: opened && defaultFullscreen,
+    /* 程序坞窗始终从普通尺寸出来：全局「打开即全屏」只认页面里的预览 */
+    autoEnter: opened && dockOrigin !== 'dock' && settings.imageFullscreen,
   });
 
   /** 程序坞窗口层级 1000，图片列表 / 裁剪设置弹层要抬到它上面 */

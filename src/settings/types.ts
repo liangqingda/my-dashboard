@@ -23,6 +23,12 @@ export type AppSettings = {
   resumeReading: boolean;
   /** 重新打开视频预览时从上次的播放位置继续 */
   resumePlayback: boolean;
+  /** 打开 Markdown 预览时默认全屏（程序坞恢复窗不跟，始终从普通尺寸出来） */
+  markdownFullscreen: boolean;
+  /** 打开图片预览时默认全屏（程序坞恢复窗不跟） */
+  imageFullscreen: boolean;
+  /** 打开视频预览时默认全屏（程序坞恢复窗不跟） */
+  videoFullscreen: boolean;
   /** 全站背景图的绝对路径；`null` 表示不设，跟主题底色。仅在暗色主题下铺，亮色回默认底色 */
   wallpaper: string | null;
 };

@@ -75,8 +75,6 @@ export type ImagePreviewModalProps = {
   onRequestWallpaper?: ((id: string, name: string) => void) | null;
   /** 请求把当前图片设为网站背景：紧挨桌面墙纸右边，只应打开二次确认层；不传则没有这颗按钮 */
   onRequestSiteBackground?: ((id: string, name: string) => void) | null;
-  /** 打开时直接进整屏全屏（文件页设置项）；拿不到用户手势时静默停在这个尺寸 */
-  defaultFullscreen?: boolean;
   /** 页面标识（对应路由）：裁剪保存方式存在 `<标识>:image-preview` 里，组件不写死是哪一页 */
   storageScope: string;
   /**

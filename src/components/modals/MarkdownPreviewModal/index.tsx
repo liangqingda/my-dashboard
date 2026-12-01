@@ -22,6 +22,7 @@ import FreeModal from '@/components/modals/FreeModal';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import { markdownDockId } from '@/dock/utils/dock-content';
+import { useSettings } from '@/settings/hooks/useSettings';
 
 import type { MarkdownPreviewModalProps, PreviewPanel } from './types';
 import DocumentActions from './DocumentActions';
@@ -74,11 +75,16 @@ const MarkdownPreviewModal = ({
   /** 这一页的偏好命名空间：同一个弹窗挂在不同页面时各记各的（页面标识由调用方给） */
   const storageKey = mainPreviewStorageKey(storageScope);
 
+  /** 全站设置里的「Markdown 打开即全屏」：只给页面里的预览，程序坞窗始终从普通尺寸出来 */
+  const { markdownFullscreen } = useSettings().settings;
   /**
-   * 全屏开关：页面弹窗把它当记住的展示偏好；程序坞恢复窗只当这一扇窗的会话态，
-   * 不写存储（收起 / 关掉重开回到普通尺寸），窗内换一篇也照样铺满。
+   * 全屏开关：页面弹窗按全站设置决定每次打开是否铺满（手动改只属于这一次）；
+   * 程序坞恢复窗只当这一扇窗的会话态，不写存储（收起 / 关掉重开回到普通尺寸），
+   * 窗内换一篇也照样铺满。
    */
   const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen(storageKey, {
+    defaultActive: dockOrigin === 'dock' ? undefined : markdownFullscreen,
+    opened,
     session: dockOrigin === 'dock',
   });
   /** 正文字号的用户偏移：跨篇、跨会话记住，叠在常规 / 全屏各自的默认字号上 */

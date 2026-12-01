@@ -341,10 +341,6 @@ const Files = () => {
         }}
         preview={{
           blocked: deletingEntry !== null,
-          defaultFullscreen: {
-            image: settings.imageFullscreen,
-            video: settings.videoFullscreen,
-          },
           image: imagePreview,
           markdown: markdownPreview,
           onRequestDelete: requestDelete,

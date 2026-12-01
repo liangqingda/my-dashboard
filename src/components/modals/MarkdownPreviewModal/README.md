@@ -29,7 +29,7 @@
 | `filter` | `MarkdownPreviewFilter`（可选） | 预览态的内容筛选槽：传了才出现 header 的筛选图标按钮与就近弹层；筛什么、怎么持久化由调用方给。编辑态与保存始终用未筛选的原文 |
 | `documents` | `MarkdownPreviewDocuments`（可选） | 打开这篇的那个页面本来有的那几篇 Markdown：传了才出现 header 的列表图标按钮与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
-| `storageScope` | `string` | 这一页在 localStorage 里的页面标识（路由，如 `english-notes`，见 `@/utils/page-storage`）。全屏 / 字号 / 目录宽度这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存：**同一个弹窗挂在不同页面时由页面传各自的标识**，组件不写死页面，否则两页会共用同一份偏好 |
+| `storageScope` | `string` | 这一页在 localStorage 里的页面标识（路由，如 `english-notes`，见 `@/utils/page-storage`）。字号 / 目录宽度这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存：**同一个弹窗挂在不同页面时由页面传各自的标识**，组件不写死页面，否则两页会共用同一份偏好。全屏不在这里记，见下面的「全屏预览」 |
 | `dockable` | `boolean`（可选，默认 `true`） | 是否允许收起到程序坞。传 `false` 时主预览与子区域预览都不出收坞按钮、也不登记坞窗动作，阅读偏好仍按 `storageScope` 记。给正文没有对应坞窗后备能力的调用方用（如文件页的内置 Markdown 预览），避免收进去的窗恢复成读不到正文的空壳 |
 
 ## 行为细节
@@ -460,11 +460,12 @@ header 右侧的图标按钮（排在刷新之后、编辑操作之前；编辑�
   header 固定原尺寸，放大只发生在正文区；
 - **Esc 不退出全屏，永远关掉弹窗**（全屏只是「框体铺满视口」这一层外观，不是另一种模式；
   同一个键在两种状态下干不同的事，用户只会记住那一次「按了没关掉」）。要回常规大小只有一条路：
-  再点一次这个图标；页面弹窗关掉后再打开仍是全屏（见下一条），程序坞窗重新打开则是普通尺寸。
-- **页面弹窗的全屏是记住的偏好**（`<页面标识>:markdown-preview` 对象里的 `fullscreen` 字段）：换篇、关掉重开、
-  刷新页面后再打开都还是上次的样子，关闭弹窗不会把它重置成常规大小。
-  **程序坞恢复窗不记**（`useModalFullscreen(..., { session: true })`）：收起 / 关窗后重新打开都是普通尺寸，
-  但窗内换一篇内容时由程序坞把这一扇的铺满会话带过去。
+  再点一次这个图标。
+- **页面弹窗每次打开按全站设置 `markdownFullscreen` 决定是否铺满**（顶栏「设置 → 预览 → Markdown」）：
+  打开时铺满就铺满、设置关着就从常规大小开始；在窗里手动点全屏只属于这一次，关掉重开回到设置口径，
+  不再写 `<页面标识>:markdown-preview` 的 `fullscreen` 字段。
+  **程序坞恢复窗始终从常规大小开始**（`useModalFullscreen(..., { session: true })`）：窗内换一篇内容时
+  由程序坞把这一扇的铺满会话带过去，收起 / 关窗后重开不带全屏。
 - **编辑态不退出全屏**：进编辑（含草稿预览）只收掉切换入口（header 按钮与 `F` 键），框体仍是铺满的
   ——「怎么看」不随「是不是在编辑」变，编辑器也不会因为点了一下铅笔就缩回阅读窗大小。
   实现靠 `FreeModal` 的 `fullscreen.showToggle`（尺寸由 `active` 单独决定），不要把整个 `fullscreen` 传成空。

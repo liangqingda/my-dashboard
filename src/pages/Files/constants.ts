@@ -67,18 +67,6 @@ export const VIDEO_APP_STORAGE_KEY = scopedStorageKey(
   'video-app',
 );
 
-/** 图片预览弹窗打开时是否直接进全屏 */
-export const IMAGE_PREVIEW_FULLSCREEN_STORAGE_KEY = scopedStorageKey(
-  FILES_STORAGE_SCOPE,
-  'image-preview-fullscreen',
-);
-
-/** 视频预览弹窗打开时是否直接进全屏 */
-export const VIDEO_PREVIEW_FULLSCREEN_STORAGE_KEY = scopedStorageKey(
-  FILES_STORAGE_SCOPE,
-  'video-preview-fullscreen',
-);
-
 /**
  * 瓦片宽度的存储键：语义是「网格一列的宽度基准」，键名沿用早期「列宽下限」的叫法，
  * 不为了改名把用户已经调好的档位清掉。

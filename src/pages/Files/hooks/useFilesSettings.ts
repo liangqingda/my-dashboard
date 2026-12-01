@@ -1,6 +1,6 @@
 /**
  * 文件页的设置项（持久化到 localStorage）：视频点击后去哪儿（弹窗预览 / 外部应用）、
- * 外部打开时瓦片大图摆视频帧还是播放器图标、hover 玻璃层透明度、预览默认全屏，
+ * 外部打开时瓦片大图摆视频帧还是播放器图标、hover 玻璃层透明度，
  * 以及类型筛选用多选还是单选。
  *
  * 后续再添设置项时按同样的形状加一对 codec + 键，不要在页面里各写一份存储逻辑。
@@ -23,7 +23,6 @@ import {
 import {
   DEFAULT_VIDEO_APP,
   GROUPED_DISPLAY_STORAGE_KEY,
-  IMAGE_PREVIEW_FULLSCREEN_STORAGE_KEY,
   LOCK_ENABLED_STORAGE_KEY,
   LOCK_PASSWORD_STORAGE_KEY,
   MOVE_MODE_STORAGE_KEY,
@@ -31,7 +30,6 @@ import {
   TYPE_FILTER_MODE_STORAGE_KEY,
   VIDEO_APP_STORAGE_KEY,
   VIDEO_OPEN_MODE_STORAGE_KEY,
-  VIDEO_PREVIEW_FULLSCREEN_STORAGE_KEY,
   VIDEO_THUMB_STYLE_STORAGE_KEY,
 } from '../constants';
 import type {
@@ -82,14 +80,6 @@ export type UseFilesSettingsResult = {
   setVideoOpenMode: (mode: VideoOpenMode) => void;
   /** 改外部打开用的应用 */
   setVideoApp: (app: string) => void;
-  /** 图片预览弹窗默认是否全屏 */
-  imageFullscreen: boolean;
-  /** 视频预览弹窗默认是否全屏 */
-  videoFullscreen: boolean;
-  /** 改图片预览的默认全屏 */
-  setImageFullscreen: (enabled: boolean) => void;
-  /** 改视频预览的默认全屏 */
-  setVideoFullscreen: (enabled: boolean) => void;
   /** 网格瓦片宽度（px）：只会是 `TILE_WIDTHS` 里的一档，是列宽基准（实际列宽由列数均分铺满） */
   tileWidth: number;
   /** 改网格瓦片宽度 */
@@ -130,14 +120,6 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
     VIDEO_APP_STORAGE_KEY,
     STRING_CODEC,
   );
-  const [imageFullscreen, setImageFullscreen] = useStoredState(
-    IMAGE_PREVIEW_FULLSCREEN_STORAGE_KEY,
-    FLAG_CODEC,
-  );
-  const [videoFullscreen, setVideoFullscreen] = useStoredState(
-    VIDEO_PREVIEW_FULLSCREEN_STORAGE_KEY,
-    FLAG_CODEC,
-  );
   const [storedTileWidth, setStoredTileWidth] = useStoredState(
     TILE_WIDTH_STORAGE_KEY,
     TILE_WIDTH_CODEC,
@@ -169,7 +151,6 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
   return {
     filterMode,
     grouped,
-    imageFullscreen,
     lockEnabled,
     lockPassword,
     moveMode,
@@ -177,16 +158,13 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
     setGrouped,
     setLockEnabled,
     setLockPassword,
-    setImageFullscreen,
     setMoveMode,
     setTileWidth: (width: number) => setStoredTileWidth(snapTileWidth(width)),
     setVideoApp,
-    setVideoFullscreen,
     setVideoOpenMode,
     setVideoThumbStyle,
     tileWidth,
     videoApp: storedApp.trim() || DEFAULT_VIDEO_APP,
-    videoFullscreen,
     videoOpenMode,
     videoThumbStyle,
   };

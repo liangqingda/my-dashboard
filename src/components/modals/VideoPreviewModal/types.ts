@@ -86,11 +86,6 @@ export type VideoPreviewModalProps = {
    */
   blocked?: boolean;
   /**
-   * 打开时直接进整屏全屏（文件页设置项）。需要浏览器还在用户的这次点击激活窗口内，
-   * 拿不到手势时静默停在这个尺寸，不弹失败提示。
-   */
-  defaultFullscreen?: boolean;
-  /**
    * 这一窗是谁：页面打开的（默认）收起时要关掉页面状态；
    * 程序坞自己恢复出来的窗口传 `dock`，再收起只是回到图标。
    */

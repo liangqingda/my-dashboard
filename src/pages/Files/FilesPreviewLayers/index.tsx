@@ -52,8 +52,6 @@ export type FilesPreviewLayersProps = {
   imageItems: ImagePreviewItem[];
   /** Markdown 内置预览：列表、当前这一篇、正文与翻篇 */
   markdown: ReturnType<typeof useMarkdownPreview>;
-  /** 两扇预览是否打开即全屏（来自文件页设置） */
-  defaultFullscreen: { image: boolean; video: boolean };
   /** 正在看的图片；null 表示图片弹窗关着 */
   imageActiveId: string | null;
   /** 图片预览的切换序号（删掉当前这张后顺位切换也会加一） */
@@ -80,7 +78,6 @@ export type FilesPreviewLayersProps = {
 
 const FilesPreviewLayers = ({
   blocked,
-  defaultFullscreen,
   externalApp,
   imageActiveId,
   imageItems,
@@ -161,7 +158,6 @@ const FilesPreviewLayers = ({
     <VideoPreviewModal
       activeId={videoActiveId}
       blocked={blocked}
-      defaultFullscreen={defaultFullscreen.video}
       externalApp={externalApp}
       items={videoItems}
       onCapture={onCaptureVideo}
@@ -179,7 +175,6 @@ const FilesPreviewLayers = ({
     <ImagePreviewModal
       activeId={imageActiveId}
       blocked={blocked}
-      defaultFullscreen={defaultFullscreen.image}
       items={imageItems}
       onClose={onCloseImage}
       onCrop={onCropImage}

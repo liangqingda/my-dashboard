@@ -1,5 +1,5 @@
 /**
- * 设置面板的入参：视频去向 / 瓦片尺寸 / 预览全屏 / 筛选用多选还是单选 / 页面安全锁，
+ * 设置面板的入参：视频去向 / 瓦片尺寸 / 筛选用多选还是单选 / 页面安全锁，
  * 值都由页面持有并持久化，面板只负责改。
  */
 
@@ -25,14 +25,6 @@ export type SettingsPanelProps = {
   onVideoOpenModeChange: (mode: VideoOpenMode) => void;
   /** 改外部打开的应用 */
   onVideoAppChange: (app: string) => void;
-  /** 图片预览弹窗默认是否全屏 */
-  imageFullscreen: boolean;
-  /** 视频预览弹窗默认是否全屏 */
-  videoFullscreen: boolean;
-  /** 改图片预览的默认全屏 */
-  onImageFullscreenChange: (enabled: boolean) => void;
-  /** 改视频预览的默认全屏 */
-  onVideoFullscreenChange: (enabled: boolean) => void;
   /** hover 玻璃层透明度（0–100） */
   /** 改 hover 玻璃层透明度 */
   /** 网格瓦片宽度（px） */

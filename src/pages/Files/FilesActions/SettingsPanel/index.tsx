@@ -1,6 +1,6 @@
 /**
  * 文件页设置面板：外观（视图形态、分组展示、瓦片宽度）、拖拽移动的走法（弹窗挑目标 / 直接拖）、筛选方式、视频点击后与外部应用、
- * 视频封面、预览默认全屏、页面安全锁（密码 + 开关）。
+ * 视频封面、页面安全锁（密码 + 开关）。
  * 密码不做任何强度 / 格式限制：原样存进 localStorage，这里只保证「没密码时开关不可开」。
  * 设置项会越加越多，所以按主题分组（每组一块浅底色、不描边），组内字段横向排、放不下自动换行；
  * 外观组单独拆在 `AppearanceGroup`，本文件只排其余主题。
@@ -72,25 +72,21 @@ const VIDEO_OPEN_MODE_OPTIONS = [
 const SettingsPanel = ({
   filterMode,
   grouped,
-  imageFullscreen,
   lockEnabled,
   lockPassword,
   moveMode,
   onFilterModeChange,
   onGroupedChange,
-  onImageFullscreenChange,
   onLockEnabledChange,
   onLockPasswordChange,
   onMoveModeChange,
   onTileWidthChange,
   onVideoAppChange,
-  onVideoFullscreenChange,
   onVideoOpenModeChange,
   onVideoThumbStyleChange,
   onViewModeChange,
   tileWidth,
   videoApp,
-  videoFullscreen,
   videoOpenMode,
   videoThumbStyle,
   view,
@@ -204,29 +200,6 @@ const SettingsPanel = ({
             disabled={lockPassword === ''}
             label={lockPassword === '' ? '先设置密码' : '进入前需要输入密码'}
             onChange={(event) => onLockEnabledChange(event.currentTarget.checked)}
-            size="xs"
-          />
-        </FreePanelField>
-      </FreePanelGroup>
-
-      <FreePanelGroup title="预览">
-        <FreePanelField label="图片">
-          <Switch
-            checked={imageFullscreen}
-            label="打开即全屏"
-            onChange={(event) =>
-              onImageFullscreenChange(event.currentTarget.checked)
-            }
-            size="xs"
-          />
-        </FreePanelField>
-        <FreePanelField label="视频">
-          <Switch
-            checked={videoFullscreen}
-            label="打开即全屏"
-            onChange={(event) =>
-              onVideoFullscreenChange(event.currentTarget.checked)
-            }
             size="xs"
           />
         </FreePanelField>

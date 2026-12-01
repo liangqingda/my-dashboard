@@ -64,6 +64,14 @@ export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
     return {
       dockButton: readDockButton(parsed.dockButton),
       glassStrength: readGlassStrength(parsed.glassStrength),
+      imageFullscreen: readFlag(
+        parsed.imageFullscreen,
+        DEFAULT_APP_SETTINGS.imageFullscreen,
+      ),
+      markdownFullscreen: readFlag(
+        parsed.markdownFullscreen,
+        DEFAULT_APP_SETTINGS.markdownFullscreen,
+      ),
       resumePlayback: readFlag(
         parsed.resumePlayback,
         DEFAULT_APP_SETTINGS.resumePlayback,
@@ -73,6 +81,10 @@ export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
         DEFAULT_APP_SETTINGS.resumeReading,
       ),
       switchMotion: readSwitchMotion(parsed.switchMotion),
+      videoFullscreen: readFlag(
+        parsed.videoFullscreen,
+        DEFAULT_APP_SETTINGS.videoFullscreen,
+      ),
       wallpaper: readWallpaper(parsed.wallpaper),
     };
   },
