@@ -43,8 +43,8 @@
 }
 
 /*
- * 仍有程序坞展示时控件也先虚化，指针落进这一列、真在挑按钮了才实体化。
- * 不按 :hover 判：命中区包含「回到顶部」，落在它身上不该把整组提亮。
+ * 仍有程序坞展示时控件也先虚化，指针落到开关上、真在挑按钮了才实体化。
+ * 不按 :hover 判：`:hover` 命中的是整列，连常驻的回到顶部、按钮之间的间隙一起算。
  */
 .dockControls[data-dock-dim='true']:not([data-controls-revealed='true']):not(
   [data-controls-pinned='true']
@@ -122,8 +122,8 @@
 }
 
 /*
- * 指针落进这一列 / 编辑模式钉住：回到自己的槽位，从开关背后弹出来。
- * 指针落在「回到顶部」上不算（由 JS 判落点），它常驻，不该顺手把别的按钮叫出来。
+ * 弹出：指针落在开关那颗上、或编辑模式钉住，收起的按钮才回到自己的槽位、从开关背后弹出来。
+ * 触发只认开关自己（由 JS 判落点）：这一列的间隙、常驻的回到顶部都不弹。
  */
 .dockControls[data-controls-revealed='true'] .dockControl[data-stacked='true'],
 .dockControls[data-controls-pinned='true'] .dockControl[data-stacked='true'] {

@@ -1,6 +1,6 @@
 /**
  * 右下角控制组：最下永远是展开 / 收起开关。
- * 其余按钮平时整颗压在开关正后方，指针落进这一列，才沿槽位从开关背后弹出来。
+ * 其余按钮平时整颗压在开关正后方，指针落到开关那颗上，才沿槽位从开关背后弹出来。
  * 以后再加控件只往这一列里塞，槽位按距离开关从下往上排。
  *
  * 「回到顶部」是这一列里唯一的例外：页面内容滚过一段距离才出现，出现后常驻实体——
@@ -33,8 +33,11 @@ const EDIT_ICON_SIZE = 17;
 const CLEAR_ICON_SIZE = 17;
 const BACK_TO_TOP_ICON_SIZE = 17;
 
-/** 常驻实体的标记：样式上不虚化，指针判定上也把它的落点排除在「弹出」之外 */
-const SOLID_CONTROL_SELECTOR = '[data-dock-solid="true"]';
+/**
+ * 唯一的弹出入口：最下面那颗开关自己。这一列的间隙、常驻的回到顶部都不算，
+ * 它们各有自己的事，落上去不该顺手把收起的按钮叫出来。
+ */
+const REVEAL_TRIGGER_SELECTOR = '[data-dock-toggle="true"]';
 
 /** 槽位按距离开关从下往上排：清空贴着开关，编辑在它上面 */
 const CLEAR_SLOT = 1;
@@ -58,18 +61,21 @@ const DockControls = ({
   const pushSlots = open && (revealed || editing) ? EDIT_SLOT : 0;
 
   /**
-   * 指针落进这一列就弹出收起的按钮；落在「回到顶部」自己身上不算——
-   * 它常驻，不该顺手把别的按钮叫出来（真要弹，指针往开关那边移一下就行）。
-   * 这一列收起着时也照样记：点开关展开的那一刻，指针本来就在这一列里，按钮直接跟着出来。
+   * 只有最下面那颗开关算弹出入口：指针落在这一列的其它任何地方（间隙、常驻的回到顶部、
+   * 已经弹出的按钮）都不弹。弹出来以后就不再看来路，指针移到弹出的按钮上也得留着，
+   * 整列离开才收回。
+   * 这一列收起着时也照样记：点开关展开的那一刻指针就在开关上，按钮直接跟着出来。
    */
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (revealed || editing) {
       return;
     }
 
+    const { target } = event;
+
     if (
-      event.target instanceof Element &&
-      event.target.closest(SOLID_CONTROL_SELECTOR) !== null
+      !(target instanceof Element) ||
+      target.closest(REVEAL_TRIGGER_SELECTOR) === null
     ) {
       return;
     }
