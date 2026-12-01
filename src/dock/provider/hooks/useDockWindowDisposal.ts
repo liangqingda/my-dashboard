@@ -102,6 +102,16 @@ export const useDockWindowDisposal = ({
       return;
     }
 
+    /*
+     * 页面里点开接管的窗：X 只是把这颗图标从坞里摘掉——窗继续按页面口径开着、
+     * 内容不换，不按程序坞顺序切到下一项，也不关窗。
+     */
+    if (current.openedFrom === 'page') {
+      removeDeleted(id);
+
+      return;
+    }
+
     const nextId = dockNeighborId(entriesRef.current, id);
 
     if (nextId === null) {

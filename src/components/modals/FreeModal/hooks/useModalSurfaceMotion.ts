@@ -8,7 +8,7 @@
  *   「当前内容那条」的 id 走（翻篇重播开窗动画就出在这）。
  */
 
-import { useId } from 'react';
+import { useCallback, useEffect, useId, useRef } from 'react';
 
 import { useDockWindowHosted } from '@/dock/dock-window/host-context';
 import { useDockWindowMotion } from '@/dock/dock-window/motion-context';
@@ -68,7 +68,7 @@ export const useModalSurfaceMotion = ({
   const selfMotion =
     dockMotion === 'self' || (hostedInDockWindow && dock?.origin !== 'dock');
 
-  const { isClosing, requestClose } = useModalMotion({
+  const { isClosing, requestClose: playClose } = useModalMotion({
     contentKey: dock === undefined ? undefined : dockContentKey(dock.id),
     enabled: selfMotion,
     geometryEnabled: !fullscreenActive,
@@ -76,6 +76,31 @@ export const useModalSurfaceMotion = ({
     opened,
     surfaceId: motionSurfaceId,
   });
+
+  const onCloseRef = useRef(onClose);
+  const dockOrigin = dock?.origin;
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  /**
+   * 坞窗（`origin: 'dock'`）的关闭动画归宿主：收起回图标、淡出关窗都由它按框体播，
+   * 这里再跑一遍 `playExit` 就是两段收场（先缩回点击点，再被宿主缩一次）。
+   * 只有页面弹窗才在这一层播关闭；坞窗只保留开窗（从图标长出来）那一趟。
+   */
+  const requestClose = useCallback(
+    (after?: () => void) => {
+      if (dockOrigin === 'dock') {
+        (after ?? onCloseRef.current)();
+
+        return;
+      }
+
+      playClose(after);
+    },
+    [dockOrigin, playClose],
+  );
 
   /*
    * 宿主按这个属性找框体（收起回图标、坞内滑窗）。加载期 `dock` 还没给，
