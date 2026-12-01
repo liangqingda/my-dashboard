@@ -18,11 +18,9 @@ import {
 } from '../../utils/dock-entries';
 import { findDockSurface, prepareWindowOutgoing } from '../../utils/dock-motion';
 import { notifyDockFull, notifyDockKindFull } from '../../utils/dock-notice';
-import { slideDirectionOf } from '../../utils/dock-slide';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
-import { resetsContentInPlace } from '../../windows/registry';
 import { adoptDockWindow } from '../adopt-dock-window';
-import { openWindowSlot } from '../open-window-slot';
+import { openWindowSlot, resetContentSlot, switchWindowSlot } from '../open-window-slot';
 
 import { useDockWindowDisposal } from './useDockWindowDisposal';
 import { useDockWindowOpenIfDocked } from './useDockWindowOpenIfDocked';
@@ -184,12 +182,13 @@ export const useDockWindowController = ({
     setWindow({ ...slot, exit, phase: 'closing', removeOnExit });
   };
 
-  /** 新窗：空场从图标中心长出；已有窗则按程序坞顺序整屏滑动切换，旧窗同时离场 */
+  /** 新窗：空场从图标中心长出；已有窗则按程序坞顺序切换，整屏中原地换、不跑滑动 */
   const activateEntry = (
     entry: DockEntry,
     Component: DockWindowSlot['Component'],
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null = null,
+    inPlace = false,
   ) => {
     const { current } = windowRef;
 
@@ -199,21 +198,27 @@ export const useDockWindowController = ({
       }
 
       /*
-       * 可保活的旧窗（视频这类）：离场层照常造出来给新窗推，真实实例直接停进停泊表藏起来——
-       * 不跟着新窗一起被卸载，来回点两个视频都拿到原实例；新窗仍按左右滑入压着它进来。
+       * 可保活的旧窗（视频这类）：真实实例直接停进停泊表藏起来，不跟着新窗一起被卸载。
+       * 普通切换再造一份旧窗离场层给新窗推出去；全屏中原地换内容不跑滑动，也就没有离场层。
        */
       parkImmediate(current);
-      prepareWindowOutgoing(findDockSurface(current.entry.id));
+      // 原地切换只清上一趟可能留下的离场层，不再给这一趟造克隆
+      prepareWindowOutgoing(inPlace ? null : findDockSurface(current.entry.id));
+
       writeWindowEntry(entry.id);
       writeWindowOwner(entry.id);
-      setWindow({
-        ...openWindowSlot(Component, entry, openedFrom, anchor, 'slide'),
-        direction: slideDirectionOf(
-          entriesRef.current,
-          current.entry.id,
-          entry.id,
-        ),
-      });
+
+      setWindow(
+        switchWindowSlot({
+          Component,
+          entry,
+          openedFrom,
+          anchor,
+          inPlace,
+          entries: entriesRef.current,
+          fromId: current.entry.id,
+        }),
+      );
 
       return;
     }
@@ -243,22 +248,7 @@ export const useDockWindowController = ({
     // 先把「当前显示」改回它自己：图标那圈 hover 态当场消掉，等窗里重新上报同一条
     writeWindowEntry(entry.id);
     writeWindowOwner(entry.id);
-
-    const revision = current.revision ?? 0;
-
-    setWindow({
-      ...current,
-      animate: 'none',
-      contentEntry: entry,
-      entry,
-      /* 不传就沿用这一窗原来的唤起方式；页面唤起的窗点图标「装回」时改按坞口径 */
-      openedFrom: openedFrom ?? current.openedFrom,
-      mediaReady: false,
-      phase: 'opening',
-      removeOnExit: false,
-      resetSeq: (current.resetSeq ?? 0) + 1,
-      revision: resetsContentInPlace(entry.kind) ? revision : revision + 1,
-    });
+    setWindow(resetContentSlot(current, entry, openedFrom));
   };
 
   const { restore, stepWindow } = useDockWindowRestore({

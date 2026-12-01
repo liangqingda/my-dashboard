@@ -21,6 +21,7 @@ type RestoreDockWindowParams = {
     Component: DockWindowSlot['Component'],
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null,
+    inPlace?: boolean,
   ) => void;
   beginClosing: (
     slot: DockWindowSlot,
@@ -43,6 +44,8 @@ type RestoreDockWindowParams = {
   /** 本次恢复的序号：后续恢复会把旧序号顶掉 */
   seq: number;
   currentSeq: () => number;
+  /** 已有坞窗之间换内容时原地切换（全屏中不跑整屏滑动） */
+  switchInPlace: boolean;
   windowRef: MutableRefObject<DockWindowSlot | null>;
 };
 
@@ -59,6 +62,7 @@ export const restoreDockWindow = ({
   resetContent,
   currentSeq,
   seq,
+  switchInPlace,
   windowRef,
 }: RestoreDockWindowParams): void => {
   const entry = entriesRef.current.find((candidate) => candidate.id === id);
@@ -141,6 +145,6 @@ export const restoreDockWindow = ({
       return;
     }
 
-    activateEntry(entry, Component, openedFrom, anchor);
+    activateEntry(entry, Component, openedFrom, anchor, switchInPlace);
   });
 };

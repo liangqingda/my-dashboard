@@ -43,6 +43,18 @@ type UseDockWindowParkingParams = {
   writeOwner: (id: string | null) => void;
 };
 
+/** 接回槽位的入场动画：原地切换不跑位移，普通换窗按有方向才滑、否则从图标长出 */
+const resumeAnimate = (
+  direction: DockWindowSlot['direction'],
+  inPlace: boolean,
+): DockWindowSlot['animate'] => {
+  if (inPlace) {
+    return 'none';
+  }
+
+  return direction === undefined ? 'genie' : 'slide';
+};
+
 type UseDockWindowParkingResult = {
   /** 停着的全部窗（按最后停进去的顺序，越靠后越新） */
   parkedSlots: readonly ParkedWindow[];
@@ -58,6 +70,7 @@ type UseDockWindowParkingResult = {
     id: string,
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null,
+    inPlace?: boolean,
   ) => boolean;
   /** 停着的那份媒体就绪了：只改槽位上的标记，不动实例 */
   markReady: (id: string) => void;
@@ -213,6 +226,7 @@ export const useDockWindowParking = ({
     id: string,
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null,
+    inPlace = false,
   ) => {
     const parked = parkedRef.current.find((item) => item.slot.entry.id === id);
 
@@ -237,13 +251,13 @@ export const useDockWindowParking = ({
     const entry =
       entriesRef.current.find((item) => item.id === id) ?? parked.slot.entry;
     const direction =
-      current !== null && current.entry.id !== id
+      !inPlace && current !== null && current.entry.id !== id
         ? slideDirectionOf(entriesRef.current, current.entry.id, id)
         : undefined;
     const resumed: DockWindowSlot = {
       ...parked.slot,
       anchor,
-      animate: direction === undefined ? 'genie' : 'slide',
+      animate: resumeAnimate(direction, inPlace),
       contentEntry: entry,
       direction,
       entry,
@@ -265,12 +279,13 @@ export const useDockWindowParking = ({
     };
 
     /*
-     * 当前开着另一扇：先放下它的离场层（原样停住），交给接回的这一扇压着推出去。
-     * 旧窗能不能停进表里由 `parkCurrent` 按种类判，接回的这份停泊实例不因为旧窗
-     * 不可保活而丢掉——丢掉它就只能全新挂载，缓冲全没。
+     * 当前开着另一扇：普通切换先放下它的离场层（原样停住），交给接回的这一扇压着推出去；
+     * 全屏中原地切换只清掉上一趟残留，不造离场层。
      */
     if (current !== null && current.entry.id !== id) {
-      prepareWindowOutgoing(findDockSurface(current.entry.id));
+      prepareWindowOutgoing(
+        inPlace ? null : findDockSurface(current.entry.id),
+      );
     }
 
     commit(parkedRef.current.filter((item) => item.slot.entry.id !== id));

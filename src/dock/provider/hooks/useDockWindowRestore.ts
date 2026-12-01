@@ -42,6 +42,7 @@ type Params = {
     id: string,
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null,
+    inPlace?: boolean,
   ) => boolean;
   setWindowFullscreen: (active: boolean) => void;
   windowEntryIdRef: MutableRefObject<string | null>;
@@ -94,12 +95,15 @@ export const useDockWindowRestore = ({
       current !== null &&
       current.phase !== 'closing' &&
       current.contentEntry.id !== id;
+    /** 全屏中换内容一律原地切换，不跑整屏滑动 */
+    let switchInPlace = false;
 
     if (switching) {
       const wasFullscreen =
         windowFullscreenRef.current || document.fullscreenElement !== null;
       const carry = wasFullscreen && supportsWindowFullscreen(target.kind);
 
+      switchInPlace = wasFullscreen;
       setWindowFullscreen(carry);
 
       if (usesBrowserFullscreen(target.kind)) {
@@ -133,7 +137,7 @@ export const useDockWindowRestore = ({
     }
 
     // 停泊表里还有这条实例：直接接回来，不按快照重开
-    if (resume(id, openedFrom, anchor)) {
+    if (resume(id, openedFrom, anchor, switchInPlace)) {
       return;
     }
 
@@ -150,6 +154,7 @@ export const useDockWindowRestore = ({
       ownerIdRef: windowOwnerIdRef,
       resetContent,
       seq: seqRef.current,
+      switchInPlace,
       windowRef,
     });
   };
