@@ -144,11 +144,12 @@
     transparent
   );
   /*
-   * 逐条渲染的小底片（瓦片右上角操作条）：固定深色、**不乘浓度**——它不是装饰，
+   * 逐条渲染的小底片（瓦片右上角操作条）：固定半透明深色、**不乘浓度**——它不是装饰，
    * 是「保证图标压在任意照片上都可读」的底，浓度调到 0 也不能退成透明。
+   * 只压到「图标读得出来」这一档：再黑就成了压在缩略图上的一条黑条（78% 即此）。
    * 两种主题同值，与媒体浮层的深底同一套口径。
    */
-  --app-glass-chip-media: rgb(10 13 12 / 78%);
+  --app-glass-chip-media: rgb(16 20 19 / 55%);
   --app-glass-panel: color-mix(
     in srgb,
     color-mix(in srgb, var(--app-surface) 62%, transparent)
