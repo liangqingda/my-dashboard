@@ -16,7 +16,10 @@ import type { UseDockModalStackResult } from '../../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry, DockWindowOpenedFrom } from '../../types';
 import { dockStepIndex } from '../../utils/dock-window-target';
-import { usesBrowserFullscreen } from '../../windows/registry';
+import {
+  supportsWindowFullscreen,
+  usesBrowserFullscreen,
+} from '../../windows/registry';
 import { restoreDockWindow } from '../restore-dock-window';
 
 type Params = {
@@ -40,7 +43,10 @@ type Params = {
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null,
   ) => boolean;
+  setWindowFullscreen: (active: boolean) => void;
   windowEntryIdRef: MutableRefObject<string | null>;
+  /** 这一扇窗此刻铺满没有（CSS 铺满与浏览器整屏都算） */
+  windowFullscreenRef: MutableRefObject<boolean>;
   windowOwnerIdRef: MutableRefObject<string | null>;
   windowRef: MutableRefObject<DockWindowSlot | null>;
 };
@@ -52,7 +58,9 @@ export const useDockWindowRestore = ({
   modalStack,
   resetContent,
   resume,
+  setWindowFullscreen,
   windowEntryIdRef,
+  windowFullscreenRef,
   windowOwnerIdRef,
   windowRef,
 }: Params) => {
@@ -69,30 +77,60 @@ export const useDockWindowRestore = ({
     openedFrom: DockWindowOpenedFrom = 'dock',
     anchor: PointerOrigin | null = null,
   ) => {
+    /** 这一次恢复的序号：后面还有一次恢复时，这次发出去的整屏请求不能留在屏上 */
+    const token = (seqRef.current += 1);
+
     /*
-     * 坞窗之间换内容（切下一条、装回自己那条）时，整屏会话归下一扇：
-     * 目标也用浏览器整屏就交接（旧窗卸载不退出，新窗挂载时认领）；
-     * 换成阅读类窗则把页面整屏退掉，别留一屏「全屏底 + 普通窗」。
+     * 坞窗之间换内容（切下一条、装回自己那条）时，铺满会话跟着新内容走：
+     * - 当前这扇正铺满（阅读类 CSS 铺满、或图片 / 视频的浏览器整屏）就带过去；
+     * - 新内容是图片 / 视频时还要让浏览器真的进整屏，否则只剩「整屏底 + 普通窗」；
+     * - 新内容没有铺满形态（快捷命令）则退回普通尺寸。
      * 同一扇窗继续显示同一条（再点它的图标是收起）不动会话。
      */
     const { current } = windowRef;
     const target = entriesRef.current.find((entry) => entry.id === id);
-
-    if (
+    const switching =
       target !== undefined &&
       current !== null &&
       current.phase !== 'closing' &&
-      current.contentEntry.id !== id &&
-      document.fullscreenElement !== null
-    ) {
+      current.contentEntry.id !== id;
+
+    if (switching) {
+      const wasFullscreen =
+        windowFullscreenRef.current || document.fullscreenElement !== null;
+      const carry = wasFullscreen && supportsWindowFullscreen(target.kind);
+
+      setWindowFullscreen(carry);
+
       if (usesBrowserFullscreen(target.kind)) {
-        handOffBrowserFullscreen();
-      } else {
+        if (document.fullscreenElement !== null) {
+          handOffBrowserFullscreen();
+        } else if (carry) {
+          /*
+           * 阅读类窗铺满着切到图片 / 视频：这里仍在按键 / 点击的手势里，
+           * 直接请求整屏；浏览器不给、或这期间已经又切走了，就别把会话留在屏上。
+           */
+          void document.documentElement
+            .requestFullscreen()
+            .then(() => {
+              if (
+                seqRef.current !== token ||
+                windowRef.current?.contentEntry.id !== id ||
+                !windowFullscreenRef.current
+              ) {
+                void document.exitFullscreen().catch(() => undefined);
+              }
+            })
+            .catch(() => {
+              if (seqRef.current === token) {
+                setWindowFullscreen(false);
+              }
+            });
+        }
+      } else if (document.fullscreenElement !== null) {
         void document.exitFullscreen().catch(() => undefined);
       }
     }
-
-    seqRef.current += 1;
 
     // 停泊表里还有这条实例：直接接回来，不按快照重开
     if (resume(id, openedFrom, anchor)) {

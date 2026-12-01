@@ -56,6 +56,21 @@ const BROWSER_FULLSCREEN_KINDS = new Set<DockWindowKind>([
 export const usesBrowserFullscreen = (kind: DockWindowKind): boolean =>
   BROWSER_FULLSCREEN_KINDS.has(kind);
 
+/**
+ * 有「铺满」形态的种类：浏览器整屏之外，阅读类窗把框体铺满视口（CSS 全屏）。
+ * 坞内换内容时，当前这一扇正铺满就把会话带过去；换成这一类以外的窗（如快捷命令）才退回普通尺寸。
+ */
+const WINDOW_FULLSCREEN_KINDS = new Set<DockWindowKind>([
+  ...BROWSER_FULLSCREEN_KINDS,
+  'markdown-preview',
+  'markdown-section',
+  'record-detail',
+]);
+
+/** 这一类窗有没有铺满形态（CSS 铺满或浏览器整屏） */
+export const supportsWindowFullscreen = (kind: DockWindowKind): boolean =>
+  WINDOW_FULLSCREEN_KINDS.has(kind);
+
 const DOCK_WINDOW_LOADERS: Record<
   DockWindowKind,
   () => Promise<DockWindowModule>

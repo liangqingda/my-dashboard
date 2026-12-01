@@ -182,6 +182,13 @@ export type DockContextValue = {
   /** 浏览器是否处于原生全屏：右下角控件整个让开（程序坞条按需露出时减淡） */
   nativeFullscreen: boolean;
   /**
+   * 当前这扇坞窗是不是铺满着（CSS 铺满与浏览器整屏都算）：
+   * 这是**这一扇窗的会话**，不写存储；窗内换内容时跟着新内容走，收起 / 关窗 / 重新打开都回到非全屏。
+   */
+  windowFullscreen: boolean;
+  /** 改当前坞窗的铺满态（坞窗里的全屏开关与整屏同步都落这一份） */
+  setWindowFullscreen: (active: boolean) => void;
+  /**
    * 程序坞条当前是否展开（与 `app:dock-open` 同步）：收进新窗口、进入全屏与快捷键
    * 都改这一份状态，坞条只按它渲染。
    */

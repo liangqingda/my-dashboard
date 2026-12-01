@@ -373,7 +373,8 @@ export type InteractionControlProps = {
 
 /**
  * 子区域预览的入口：同文档锚点指向的一节 / 折叠块里的正文。
- * 两种入口共用同一个组件，但各自记住自己的全屏、字号与目录宽度。
+ * 两种入口共用同一个组件，但各自记住自己的全屏、字号与目录宽度；
+ * 从程序坞恢复窗打开时全屏改走坞窗会话（不写存储），字号与目录宽度照旧各记一套。
  */
 export type SectionPreviewVariant = 'anchor' | 'details';
 

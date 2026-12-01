@@ -74,11 +74,13 @@ const MarkdownPreviewModal = ({
   /** 这一页的偏好命名空间：同一个弹窗挂在不同页面时各记各的（页面标识由调用方给） */
   const storageKey = mainPreviewStorageKey(storageScope);
 
-  /** 全屏开关：记住的展示偏好，关闭弹窗也不重置；Esc 不归它管，永远是关弹窗 */
-  const { fullscreen: storedFullscreen, toggle: toggleFullscreen } =
-    useModalFullscreen(storageKey);
-  /** 页面弹窗与程序坞窗共用同一份全屏偏好：两边只差「收起到程序坞」那颗按钮 */
-  const fullscreen = storedFullscreen;
+  /**
+   * 全屏开关：页面弹窗把它当记住的展示偏好；程序坞恢复窗只当这一扇窗的会话态，
+   * 不写存储（收起 / 关掉重开回到普通尺寸），窗内换一篇也照样铺满。
+   */
+  const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen(storageKey, {
+    session: dockOrigin === 'dock',
+  });
   /** 正文字号的用户偏移：跨篇、跨会话记住，叠在常规 / 全屏各自的默认字号上 */
   const proseFont = useProseFontScale(storageKey);
   /** 刷新按钮的 loading 与失败提示都在这个 hook 里 */

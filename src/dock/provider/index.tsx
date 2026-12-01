@@ -38,6 +38,17 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     DOCK_OPEN_STORAGE_KEY,
     FLAG_CODEC,
   );
+  /**
+   * 当前这扇坞窗的铺满会话（不写存储）：窗内换内容时跟着新内容走，
+   * 收起 / 关窗 / 重新打开回到非全屏。CSS 铺满与浏览器整屏都算。
+   */
+  const [windowFullscreen, setWindowFullscreenState] = useState(false);
+  const windowFullscreenRef = useRef(false);
+
+  const setWindowFullscreen = useCallback((active: boolean) => {
+    windowFullscreenRef.current = active;
+    setWindowFullscreenState(active);
+  }, []);
   /** 最近一次媒体删除（带序号）：开着的坞窗按它把自己列表里的这一条去掉 */
   const [deletedMedia, setDeletedMedia] = useState<DockMediaDeletion | null>(null);
   const { fullscreenCount, nativeFullscreen, reportFullscreen } =
@@ -88,14 +99,33 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     restore,
     stepWindow,
     windowEntryId,
+    windowEntryIdRef,
     windowOwnerId,
     windowSlot,
   } = useDockWindowController({
     entries,
     entriesRef,
     modalStack,
+    setWindowFullscreen,
+    windowFullscreenRef,
     writeEntries,
   });
+
+  /*
+   * 坞窗自己的全屏上报：除了记进 `fullscreenCount`（坞条减淡 / 收起），
+   * 还要写这一扇窗的铺满会话——只有当前这一条的上报算数，
+   * 页面弹窗、坞窗里点开的二层弹层上报的是它们自己的全屏，不能改这一扇的口径。
+   */
+  const reportDockFullscreen = useCallback(
+    (id: string, active: boolean) => {
+      reportFullscreen(id, active);
+
+      if (windowEntryIdRef.current !== null && id === windowEntryIdRef.current) {
+        setWindowFullscreen(active);
+      }
+    },
+    [reportFullscreen, setWindowFullscreen, windowEntryIdRef],
+  );
 
   /*
    * 收进新窗口时要先看得见虚位：下一帧自动展开，收进期间（`data-instant`）只留透明度过渡，
@@ -126,7 +156,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
    * 退出全屏不会再把它按回进全屏前的样子。
    */
   useEffect(() => {
-    const inside = fullscreenCount > 0 || nativeFullscreen;
+    const inside = windowFullscreen || fullscreenCount > 0 || nativeFullscreen;
 
     if (inside && !fullscreenRef.current) {
       openBeforeFullscreenRef.current = dockOpen;
@@ -136,7 +166,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     }
 
     fullscreenRef.current = inside;
-  }, [dockOpen, fullscreenCount, nativeFullscreen, setDockOpen]);
+  }, [dockOpen, fullscreenCount, nativeFullscreen, setDockOpen, windowFullscreen]);
 
   /**
    * 开合程序坞条：右下角开关与全站快捷键 `D` 共用。
@@ -149,14 +179,20 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
     const next = !dockOpen;
 
-    if (fullscreenCount > 0 || nativeFullscreen) {
+    if (fullscreenCount > 0 || nativeFullscreen || windowFullscreen) {
       openBeforeFullscreenRef.current = next;
     }
 
     setDockOpen(next);
 
     return true;
-  }, [dockOpen, fullscreenCount, nativeFullscreen, setDockOpen]);
+  }, [
+    dockOpen,
+    fullscreenCount,
+    nativeFullscreen,
+    setDockOpen,
+    windowFullscreen,
+  ]);
 
   /*
    * 页面里浮着的同一扇弹窗也算激活：没有程序坞窗口时落到弹窗登记栈；
@@ -254,14 +290,16 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     registerModal,
     remove,
     removeDeletedContent,
-    reportFullscreen,
+    reportFullscreen: reportDockFullscreen,
     reportMediaReady,
     reportWindowEntry,
     requestCloseWindow,
     restore,
+    setWindowFullscreen,
     stepWindow,
     toggleDockOpen,
     warmEntryIds,
+    windowFullscreen,
     windowOwnerId,
   };
 

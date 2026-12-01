@@ -98,9 +98,14 @@ const SectionPreview = ({
     ? peers[cursor === peers.length - 1 ? 0 : cursor + 1]
     : null;
 
-  /** 全屏与字号都是「怎么看」的偏好：按入口各记一套，换一段也不重置 */
+  /**
+   * 全屏与字号都是「怎么看」的偏好：页面弹窗按入口各记一套；
+   * 程序坞恢复窗（`dockOrigin: 'dock'`）只当这一扇窗的会话态，不写存储，换一段也照样铺满。
+   */
   const storageKey = sectionPreviewStorageKey(storageScope, variant);
-  const { fullscreen, toggle } = useModalFullscreen(storageKey);
+  const { fullscreen, toggle } = useModalFullscreen(storageKey, {
+    session: dockOrigin === 'dock',
+  });
   const proseFont = useProseFontScale(storageKey);
   const proseStyle = { '--prose-extra': `${proseFont.offset}px` } as CSSProperties;
 

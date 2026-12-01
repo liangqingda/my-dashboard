@@ -36,18 +36,16 @@ const RecordDetailModal = ({
   recordId,
   title,
 }: RecordDetailModalProps) => {
-  /** 页面弹窗的全屏是记住的阅读偏好：关掉重开、换一条记录都不重置 */
-  const { fullscreen: storedFullscreen, toggle: toggleStored } =
-    useModalFullscreen(RECORD_DETAIL_STORAGE_KEY);
-  /** 程序坞恢复窗从普通尺寸出来，不继承页面偏好；但窗口里照样可以切全屏 */
-  const [dockFullscreen, setDockFullscreen] = useState(false);
+  /**
+   * 页面弹窗的全屏是记住的阅读偏好：关掉重开、换一条记录都不重置。
+   * 程序坞恢复窗只当这一扇窗的会话态：从普通尺寸出来，不写存储，切到下一条记录也照样铺满。
+   */
+  const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen(
+    RECORD_DETAIL_STORAGE_KEY,
+    { session: dockOrigin === 'dock' },
+  );
   /** 换块滑动是否进行中：进行中先压住正文的取数转圈，滑完再放出来 */
   const [switching, setSwitching] = useState(false);
-  const fullscreen = dockOrigin === 'dock' ? dockFullscreen : storedFullscreen;
-  const toggleFullscreen =
-    dockOrigin === 'dock'
-      ? () => setDockFullscreen((current) => !current)
-      : toggleStored;
 
   /**
    * 程序坞描述：只存 ID 与标题，正文由恢复窗口按 ID 自取（列表摘要里的标题够撑起 header）；

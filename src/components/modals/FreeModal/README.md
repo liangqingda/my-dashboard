@@ -222,6 +222,8 @@
 
 ```ts
 const { fullscreen, toggle } = useModalFullscreen(storageKey);
+// 坞窗里只当一次打开会话，不写存储：
+const { fullscreen, toggle } = useModalFullscreen(storageKey, { session: true });
 ```
 
 - 每个业务弹窗**一个自己的命名空间**（localStorage 里的一个 JSON 对象，全屏存在它的 `fullscreen` 字段）：
@@ -229,6 +231,8 @@ const { fullscreen, toggle } = useModalFullscreen(storageKey);
   如 `english-notes:markdown-preview`、`english-notes:anchor-section-preview`、
   `english-notes:details-section-preview`、`english-knowledge-base:record-detail`——
   md 预览的三层与记录详情各记各的；同一个弹窗挂到第二页时由那一页传自己的标识，不能沿用第一页的；
+- **程序坞恢复窗传 `session: true`**：全屏改读程序坞这一扇窗的会话态 `windowFullscreen`，
+  不读也不写上面的存储；收起 / 关窗后重新打开从普通尺寸开始，窗内换一条内容时由程序坞把会话带过去；
 - 状态由调用方持有，用来参与正文排版；`Esc` 永远关弹窗（连带退出全屏），不是切全屏。
 
 ## 两种高度模式

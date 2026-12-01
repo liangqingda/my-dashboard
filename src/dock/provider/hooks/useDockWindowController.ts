@@ -22,6 +22,7 @@ import { slideDirectionOf } from '../../utils/dock-slide';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
 import { resetsContentInPlace } from '../../windows/registry';
 import { adoptDockWindow } from '../adopt-dock-window';
+import { openWindowSlot } from '../open-window-slot';
 
 import { useDockWindowDisposal } from './useDockWindowDisposal';
 import { useDockWindowOpenIfDocked } from './useDockWindowOpenIfDocked';
@@ -34,6 +35,10 @@ type Params = {
   entries: readonly DockEntry[];
   entriesRef: MutableRefObject<DockEntry[]>;
   modalStack: UseDockModalStackResult['modalStack'];
+  /** 改这一扇坞窗的铺满会话态：空场开窗 / 窗收没时回到非全屏 */
+  setWindowFullscreen: (active: boolean) => void;
+  /** 这一扇窗此刻铺满没有：窗内换内容时据此决定会话带不带过去 */
+  windowFullscreenRef: MutableRefObject<boolean>;
   writeEntries: (next: DockEntry[]) => void;
 };
 
@@ -41,6 +46,8 @@ export const useDockWindowController = ({
   entries,
   entriesRef,
   modalStack,
+  setWindowFullscreen,
+  windowFullscreenRef,
   writeEntries,
 }: Params) => {
   const [windowSlot, setWindowSlotState] = useState<DockWindowSlot | null>(null);
@@ -79,6 +86,8 @@ export const useDockWindowController = ({
     if (next === null) {
       writeWindowEntry(null);
       writeWindowOwner(null);
+      // 这一扇窗收没了：铺满会话跟着结束，下次点图标按普通尺寸重开
+      setWindowFullscreen(false);
     }
   };
 
@@ -175,24 +184,6 @@ export const useDockWindowController = ({
     setWindow({ ...slot, exit, phase: 'closing', removeOnExit });
   };
 
-  /** 开窗槽位：空场从图标长出、坞内滑动换窗只差 `animate` / `direction` */
-  const openWindowSlot = (
-    Component: DockWindowSlot['Component'],
-    entry: DockEntry,
-    openedFrom: DockWindowOpenedFrom,
-    anchor: PointerOrigin | null,
-    animate: DockWindowSlot['animate'],
-  ): DockWindowSlot => ({
-    Component,
-    animate,
-    anchor,
-    contentEntry: entry,
-    entry,
-    openedFrom,
-    phase: 'opening',
-    removeOnExit: false,
-  });
-
   /** 新窗：空场从图标中心长出；已有窗则按程序坞顺序整屏滑动切换，旧窗同时离场 */
   const activateEntry = (
     entry: DockEntry,
@@ -229,6 +220,8 @@ export const useDockWindowController = ({
 
     writeWindowEntry(entry.id);
     writeWindowOwner(entry.id);
+    // 空场开窗：这一扇从普通尺寸开始，不继承上一次的铺满
+    setWindowFullscreen(false);
     setWindow(openWindowSlot(Component, entry, openedFrom, anchor, 'genie'));
   };
 
@@ -275,7 +268,9 @@ export const useDockWindowController = ({
     modalStack,
     resetContent,
     resume: takeBack,
+    setWindowFullscreen,
     windowEntryIdRef,
+    windowFullscreenRef,
     windowOwnerIdRef,
     windowRef,
   });
@@ -327,6 +322,7 @@ export const useDockWindowController = ({
     parkWindow,
     parkedSlots,
     windowEntryId,
+    windowEntryIdRef,
     windowOwnerId,
     windowSlot,
   };
