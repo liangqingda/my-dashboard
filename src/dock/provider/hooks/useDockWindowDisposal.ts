@@ -1,7 +1,8 @@
 /**
- * 从程序坞图标 / header 发起的「收」与「关」：收起回坞、X 移除、点正在显示的图标收起。
+ * 从程序坞图标 / header / 右下角控制组发起的「收」与「关」：收起回坞、X 移除、
+ * 点正在显示的图标收起、一次清空。
  *
- * 写成 hook 只是为了守住「渲染期不直接读 ref」的口径：返回的三个动作都在事件里跑。
+ * 写成 hook 只是为了守住「渲染期不直接读 ref」的口径：返回的动作都在事件里跑。
  *
  * 与 `restore-dock-window` 分开：那边是「点图标要打开哪扇」，这边是「这扇窗怎么离场」，
  * 两边都只读窗口槽与条目引用，动画仍由 `beginClosing` 统一编排。
@@ -10,9 +11,11 @@
 import type { MutableRefObject } from 'react';
 
 import type { DockWindowSlot } from '../../dock-window';
-import type { DockDescriptor, DockEntry } from '../../types';
+import type { DockDescriptor, DockEntry, DockWindowOpenedFrom } from '../../types';
 import { removeDockEntry } from '../../utils/dock-entries';
+import { closeExitOf } from '../../utils/dock-exit';
 import { minimizeDockWindow } from '../../utils/dock-minimize';
+import { dockNeighborId } from '../../utils/dock-window-target';
 
 type DisposalParams = {
   beginClosing: (
@@ -24,10 +27,14 @@ type DisposalParams = {
   /** 窗挂着的那颗图标条目：收起落点按它 */
   ownerEntryOf: (slot: DockWindowSlot) => DockEntry;
   receiveEntry: (entry: DockEntry, sourceEl: HTMLElement | null) => void;
+  /** 清空程序坞时一次性释放全部停泊实例 */
+  releaseAllParked: () => void;
   /** 窗里正在显示的内容 id（`X` 删的是这条时也要收场） */
   contentIdRef: MutableRefObject<string | null>;
   /** 窗挂着的图标 id */
   ownerIdRef: MutableRefObject<string | null>;
+  /** 摘掉一条之后切到坞里下一项：与 `⌘←` / `⌘→` 同一条路 */
+  restore: (id: string, openedFrom?: DockWindowOpenedFrom) => void;
   windowRef: MutableRefObject<DockWindowSlot | null>;
   writeEntries: (next: DockEntry[]) => void;
 };
@@ -39,10 +46,16 @@ export const useDockWindowDisposal = ({
   ownerEntryOf,
   ownerIdRef,
   receiveEntry,
+  releaseAllParked,
+  restore,
   windowRef,
   writeEntries,
 }: DisposalParams) => {
-  /** 窗里的收起（Esc / 空格 / 遮罩）：坞窗只回挂着的图标，条目与快照都不动 */
+  /**
+   * 窗里的收起（Esc / 空格 / 遮罩）与点它正在显示的那颗图标：坞窗只回挂着的图标，
+   * 条目与快照都不动。**页面里点开接管的窗按页面口径关掉**——淡出收场、实例卸载、
+   * 落点回到列表，而不是收进程序坞（它本来就是从页面唤起的）。
+   */
   const requestCloseWindow = () => {
     const { current } = windowRef;
 
@@ -50,33 +63,76 @@ export const useDockWindowDisposal = ({
       return;
     }
 
+    const exit = closeExitOf(current.openedFrom);
+
+    /*
+     * 收进图标才把 `contentEntry` 换成「挂着的那个图标」；按页面口径淡出收场时必须留着
+     * 真实显示的那一条——关窗落点靠它判「有没有换过篇」，换了就不该缩回最初点开的那一格。
+     */
     beginClosing(
-      { ...current, contentEntry: ownerEntryOf(current) },
+      exit === 'minimize' ? { ...current, contentEntry: ownerEntryOf(current) } : current,
       false,
-      'minimize',
+      exit,
     );
   };
 
-  /** X / 编辑模式移除 / 瓦片上的「从程序坞移除」：移除正在展开的那条时先淡出再删 */
+  /**
+   * X / 编辑模式移除 / 瓦片上的「从程序坞移除」：摘掉这一颗图标。
+   *
+   * 正开着的那扇窗挂着它（或正显示着它）时，窗不跟着关——坞里还有别的条目就按顺序切到下一项，
+   * 删一条只让窗换一条接着看；坞里只剩这一条时没有可切的，才按原来的淡出收场、连条目一起删。
+   * 窗没挂着的条目（别的图标）照旧直接删，窗不动。
+   */
   const remove = (id: string) => {
     const { current } = windowRef;
 
-    if (
+    const attached =
       current !== null &&
       (current.entry.id === id ||
         ownerIdRef.current === id ||
-        contentIdRef.current === id)
-    ) {
-      if (current.phase === 'closing') {
-        return;
-      }
+        contentIdRef.current === id);
 
+    if (current === null || !attached) {
+      writeEntries(removeDockEntry(entriesRef.current, id));
+
+      return;
+    }
+
+    if (current.phase === 'closing') {
+      return;
+    }
+
+    const nextId = dockNeighborId(entriesRef.current, id);
+
+    if (nextId === null) {
       beginClosing({ ...current, removeId: id }, true, 'dismiss');
 
       return;
     }
 
     writeEntries(removeDockEntry(entriesRef.current, id));
+    restore(nextId, current.openedFrom);
+  };
+
+  /**
+   * 清空程序坞（右下角控制组那颗垃圾桶确认之后）：条目整份删掉，停着的实例一起释放。
+   * 正展开的那扇按弹窗默认淡出收场——条目已经先清空，淡出结束时 `finishClosing`
+   * 写回的仍是空列表；收起动画进行中不接受清空，与其它程序坞点击同一口径。
+   * 二次确认在入口那一层（`ClearConfirm`），这里只执行不再问。
+   */
+  const clear = () => {
+    const { current } = windowRef;
+
+    if (current !== null && current.phase === 'closing') {
+      return;
+    }
+
+    releaseAllParked();
+    writeEntries([]);
+
+    if (current !== null) {
+      beginClosing({ ...current, removeOnExit: true }, true, 'dismiss');
+    }
   };
 
   /**
@@ -94,12 +150,11 @@ export const useDockWindowDisposal = ({
       current,
       descriptor,
       entries: entriesRef.current,
-      ownerEntry: current === null ? null : ownerEntryOf(current),
       receiveEntry,
       sourceEl,
       writeEntries,
     });
   };
 
-  return { minimize, remove, requestCloseWindow };
+  return { clear, minimize, remove, requestCloseWindow };
 };

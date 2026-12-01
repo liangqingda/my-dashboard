@@ -13,7 +13,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { ComponentType } from 'react';
 
+import { resolveCloseAnchorRect } from '@/utils/content-anchor';
 import { SLIDE_IN_DURATION } from '@/utils/motion-slide';
+import type { PointerOrigin } from '@/utils/pointer-origin';
 
 import {
   DOCK_DISMISS_DURATION,
@@ -26,19 +28,22 @@ import {
   clearSurfaceMotion,
   pushWindowIn,
   shrinkWindowToDock,
+  shrinkWindowToPoint,
   slideOffset,
   takeWindowOutgoing,
   waitForFrames,
 } from '../utils/dock-motion';
 import type { DockSlideDirection } from '../utils/dock-motion';
+import { dockContentKey } from '../utils/dock-content';
 import { clearDockOverlay, fadeDockOverlay, findDockOverlay } from '../utils/dock-overlay';
-import type { DockEntry, DockWindowProps } from '../types';
+import type { DockEntry, DockWindowOpenedFrom, DockWindowProps } from '../types';
 import { keepsInstanceWhenParked } from '../windows/registry';
 
 import {
   DockWindowMotionContext,
   DockWindowParkedContext,
 } from './motion-context';
+import { DockWindowOpenedFromContext } from './opened-from-context';
 
 /** 已加载好的窗口渲染器 + 它的编排状态 */
 export type DockWindowSlot = {
@@ -57,6 +62,16 @@ export type DockWindowSlot = {
   phase: 'opening' | 'closing' | 'parked';
   /** 这一份实例里的媒体已经就绪（能直接播）：停泊时图标据此点亮「点开即播」的标记 */
   mediaReady?: boolean;
+  /**
+   * 这扇窗是被页面里点开接管的，还是点了程序坞图标打开的：窗内翻篇口径按它分
+   * （见 `DockWindowOpenedFrom`）。窗内翻篇 / 装回内容都不改它，重新打开时由那次打开的方式定。
+   */
+  openedFrom: DockWindowOpenedFrom;
+  /**
+   * 页面唤起那一下的指针来源：关窗落点的兜底——落点先按窗里此刻这一条查页面那一格，
+   * 而不是缩进程序坞图标。点图标打开的窗没有它，按坞口径收进图标。
+   */
+  anchor?: PointerOrigin | null;
   /** 重装次数：点回自己那颗图标时 +1，让窗口体按条目快照重新挂一次（窗本身不动） */
   revision?: number;
   /**
@@ -89,11 +104,13 @@ const DockWindowHost = ({
 }: DockWindowHostProps) => {
   const {
     Component,
+    anchor,
     animate,
     contentEntry,
     direction = 'next',
     entry,
     exit = 'minimize',
+    openedFrom,
     phase,
     removeOnExit,
     resetSeq = 0,
@@ -101,6 +118,8 @@ const DockWindowHost = ({
   } = slot;
   const onExitedRef = useRef(onExited);
   const onParkedRef = useRef(onParked);
+  /** 上一次跑开合 effect 时是哪一扇窗（`entry.id` + `revision`）、窗里显示哪一条 */
+  const windowKeysRef = useRef<{ content: string; open: string } | null>(null);
 
   useEffect(() => {
     onExitedRef.current = onExited;
@@ -121,12 +140,38 @@ const DockWindowHost = ({
       return undefined;
     }
 
+    /*
+     * 窗里换了一条内容（`contentEntry.id` 变了、窗没换）也会把这条 effect 重跑一遍：
+     * 那不该再摆一次滑动起点、再滑进来一次。只有「窗换了」（`entry.id`）或「装回快照」
+     * （`revision`）才算新开一扇；只换内容不算。按上一趟的两个键比，别用「播过了」的标记——
+     * 那会把 StrictMode 的二次挂载也当成换条，开发时开窗动画直接被吞掉。
+     */
+    const openKey = `${entry.id}:${revision}`;
+    const contentKey = contentEntry.id;
+    const previousKeys = windowKeysRef.current;
+    const contentOnlyChange =
+      previousKeys !== null &&
+      previousKeys.open === openKey &&
+      previousKeys.content !== contentKey;
+
+    windowKeysRef.current = { content: contentKey, open: openKey };
+
+    if (phase === 'opening' && contentOnlyChange) {
+      return undefined;
+    }
+
     const controller = new AbortController();
     const isCancelled = () => controller.signal.aborted;
     const entryId = entry.id;
-    /* 收进程序坞（不是移除）且这一类窗要保活：动画结束后停在原地，等再次点开 */
+    /*
+     * 收进程序坞（不是移除）且这一类窗要保活：动画结束后停在原地，等再次点开。
+     * 页面里点开接管的窗（`openedFrom: 'page'`）按页面口径关掉：实例随之卸载，
+     * 直接回到页面——那扇窗是从列表唤起的，留着停泊表等于「关完又回到程序坞」。
+     */
     const parkAfterClosing =
-      !removeOnExit && keepsInstanceWhenParked(entry.kind);
+      !removeOnExit &&
+      openedFrom === 'dock' &&
+      keepsInstanceWhenParked(entry.kind);
 
     /*
      * 换窗滑动：新框体先摆到屏外、遮罩直接到位，动画起来之前不露出终态。
@@ -232,8 +277,25 @@ const DockWindowHost = ({
       content.style.pointerEvents = 'none';
 
       if (exit === 'dismiss') {
-        fadeDockOverlay(root, 'out', DOCK_DISMISS_DURATION);
-        await dismissWindow(content);
+        /*
+         * 页面里接管的窗：没换过篇就精确缩回**点下去的那一点**（原来是按钮就还是按钮）；
+         * 窗里翻过篇再关，才按「现在这一条」现查页面上那一格——缩回最初点的那一格是错的。
+         * 那一格查不到时仍退回打开点。
+         */
+        const switched = contentEntry.id !== entry.id;
+        const anchorRect = resolveCloseAnchorRect(
+          anchor ?? null,
+          switched ? dockContentKey(contentEntry.id) : undefined,
+        );
+
+        // 页面里点开的窗：缩回列表上那颗瓦片 / 点击处，与页面弹窗同一趟回落
+        if (anchorRect !== null) {
+          fadeDockOverlay(root, 'out', DOCK_SHRINK_DURATION);
+          await shrinkWindowToPoint(content, anchorRect);
+        } else {
+          fadeDockOverlay(root, 'out', DOCK_DISMISS_DURATION);
+          await dismissWindow(content);
+        }
       } else {
         fadeDockOverlay(root, 'out', DOCK_SHRINK_DURATION);
         await shrinkWindowToDock(content, contentEntry.id);
@@ -260,12 +322,14 @@ const DockWindowHost = ({
       }
     };
   }, [
+    anchor,
     animate,
     contentEntry.id,
     direction,
     entry.id,
     entry.kind,
     exit,
+    openedFrom,
     phase,
     removeOnExit,
     revision,
@@ -278,12 +342,14 @@ const DockWindowHost = ({
   return (
     <DockWindowMotionContext.Provider value={animate === 'genie' ? 'self' : 'host'}>
       <DockWindowParkedContext.Provider value={phase === 'parked'}>
-        <Component
-          entry={entry}
-          key={`${entry.id}#${revision}`}
-          onRequestClose={onRequestClose}
-          resetSeq={resetSeq}
-        />
+        <DockWindowOpenedFromContext.Provider value={slot.openedFrom}>
+          <Component
+            entry={entry}
+            key={`${entry.id}#${revision}`}
+            onRequestClose={onRequestClose}
+            resetSeq={resetSeq}
+          />
+        </DockWindowOpenedFromContext.Provider>
       </DockWindowParkedContext.Provider>
     </DockWindowMotionContext.Provider>
   );

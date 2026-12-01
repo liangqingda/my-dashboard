@@ -79,12 +79,6 @@ export const VIDEO_PREVIEW_FULLSCREEN_STORAGE_KEY = scopedStorageKey(
   'video-preview-fullscreen',
 );
 
-/** hover 玻璃层的透明度（0–100）：设置里用滑块调，默认 100 */
-export const VEIL_OPACITY_STORAGE_KEY = scopedStorageKey(
-  FILES_STORAGE_SCOPE,
-  'veil-opacity',
-);
-
 /**
  * 瓦片宽度的存储键：语义是「网格一列的宽度基准」，键名沿用早期「列宽下限」的叫法，
  * 不为了改名把用户已经调好的档位清掉。

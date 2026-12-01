@@ -6,9 +6,11 @@
 import { useCallback, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 
+import type { PointerOrigin } from '@/utils/pointer-origin';
+
 import type { UseDockModalStackResult } from '../../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../../dock-window';
-import type { DockEntry, DockEntryDraft } from '../../types';
+import type { DockEntry, DockEntryDraft, DockWindowOpenedFrom } from '../../types';
 import {
   createDockEntry,
   removeDockEntry,
@@ -19,6 +21,7 @@ import { notifyDockFull, notifyDockKindFull } from '../../utils/dock-notice';
 import { slideDirectionOf } from '../../utils/dock-slide';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
 import { resetsContentInPlace } from '../../windows/registry';
+import { adoptDockWindow } from '../adopt-dock-window';
 
 import { useDockWindowDisposal } from './useDockWindowDisposal';
 import { useDockWindowOpenIfDocked } from './useDockWindowOpenIfDocked';
@@ -112,6 +115,7 @@ export const useDockWindowController = ({
     parkClosing: parkWindow,
     parkImmediate,
     release: releaseParked,
+    releaseAll: releaseAllParked,
     reportMediaReady,
     takeBack,
   } = useDockWindowParking({
@@ -171,10 +175,30 @@ export const useDockWindowController = ({
     setWindow({ ...slot, exit, phase: 'closing', removeOnExit });
   };
 
+  /** 开窗槽位：空场从图标长出、坞内滑动换窗只差 `animate` / `direction` */
+  const openWindowSlot = (
+    Component: DockWindowSlot['Component'],
+    entry: DockEntry,
+    openedFrom: DockWindowOpenedFrom,
+    anchor: PointerOrigin | null,
+    animate: DockWindowSlot['animate'],
+  ): DockWindowSlot => ({
+    Component,
+    animate,
+    anchor,
+    contentEntry: entry,
+    entry,
+    openedFrom,
+    phase: 'opening',
+    removeOnExit: false,
+  });
+
   /** 新窗：空场从图标中心长出；已有窗则按程序坞顺序整屏滑动切换，旧窗同时离场 */
   const activateEntry = (
     entry: DockEntry,
     Component: DockWindowSlot['Component'],
+    openedFrom: DockWindowOpenedFrom,
+    anchor: PointerOrigin | null = null,
   ) => {
     const { current } = windowRef;
 
@@ -182,21 +206,6 @@ export const useDockWindowController = ({
       if (current.phase === 'closing' || current.entry.id === entry.id) {
         return;
       }
-
-      const openAsGenie: DockWindowSlot = {
-        Component,
-        animate: 'genie',
-        contentEntry: entry,
-        entry,
-        phase: 'opening',
-        removeOnExit: false,
-      };
-
-      const direction = slideDirectionOf(
-        entriesRef.current,
-        current.entry.id,
-        entry.id,
-      );
 
       /*
        * 可保活的旧窗（视频这类）：离场层照常造出来给新窗推，真实实例直接停进停泊表藏起来——
@@ -206,21 +215,21 @@ export const useDockWindowController = ({
       prepareWindowOutgoing(findDockSurface(current.entry.id));
       writeWindowEntry(entry.id);
       writeWindowOwner(entry.id);
-      setWindow({ ...openAsGenie, animate: 'slide', direction });
+      setWindow({
+        ...openWindowSlot(Component, entry, openedFrom, anchor, 'slide'),
+        direction: slideDirectionOf(
+          entriesRef.current,
+          current.entry.id,
+          entry.id,
+        ),
+      });
 
       return;
     }
 
     writeWindowEntry(entry.id);
     writeWindowOwner(entry.id);
-    setWindow({
-      Component,
-      animate: 'genie',
-      contentEntry: entry,
-      entry,
-      phase: 'opening',
-      removeOnExit: false,
-    });
+    setWindow(openWindowSlot(Component, entry, openedFrom, anchor, 'genie'));
   };
 
   /**
@@ -231,7 +240,7 @@ export const useDockWindowController = ({
    * 只 +1 `resetSeq`，由窗自己把内容装回快照——重挂就得新挂一支 `<video>`，文件从头再读一遍，
    * 点回自己那颗图标时不该有这个代价。
    */
-  const resetContent = (entry: DockEntry) => {
+  const resetContent = (entry: DockEntry, openedFrom?: DockWindowOpenedFrom) => {
     const { current } = windowRef;
 
     if (current === null || current.phase === 'closing') {
@@ -249,6 +258,8 @@ export const useDockWindowController = ({
       animate: 'none',
       contentEntry: entry,
       entry,
+      /* 不传就沿用这一窗原来的唤起方式；页面唤起的窗点图标「装回」时改按坞口径 */
+      openedFrom: openedFrom ?? current.openedFrom,
       mediaReady: false,
       phase: 'opening',
       removeOnExit: false,
@@ -269,25 +280,22 @@ export const useDockWindowController = ({
     windowRef,
   });
 
-  /*
-   * 页面里点开的那一条如果已经收在坞里：由这一扇窗接回来，不再开第二扇
-   * （三条例外交回页面，见 `useDockWindowOpenIfDocked`）。
-   */
+  /** 页面点开的那条已收在坞里：由那一扇窗接回来，不再开第二扇（例外见 hook）。 */
   const { openIfDocked } = useDockWindowOpenIfDocked({
-    entriesRef,
-    modalStack,
-    restore,
-    windowRef,
-    writeEntries,
+    adopt: (entry, from, anchor) =>
+      adoptDockWindow({ anchor, entry, openedFrom: from, setWindow, windowRef }),
+    entriesRef, modalStack, restore, windowRef, writeEntries,
   });
 
-  const { minimize, remove, requestCloseWindow } = useDockWindowDisposal({
+  const { clear, minimize, remove, requestCloseWindow } = useDockWindowDisposal({
     beginClosing,
     contentIdRef: windowEntryIdRef,
     entriesRef,
     ownerEntryOf,
     ownerIdRef: windowOwnerIdRef,
     receiveEntry,
+    releaseAllParked,
+    restore,
     windowRef,
     writeEntries,
   });
@@ -303,6 +311,7 @@ export const useDockWindowController = ({
       windowEntryId !== null && entries.some((entry) => entry.id === windowEntryId)
         ? windowEntryId
         : null,
+    clear,
     collect,
     finishClosing,
     minimize,

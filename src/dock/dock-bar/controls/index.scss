@@ -107,7 +107,7 @@
   --dock-control-alpha: 0.46;
 }
 
-/* 收起状态下给一个数量角标：条目都藏在下面，也能一眼知道存了几条 */
+/* 开关上常驻数量角标：条目都藏在下面，展开 / 收起都能一眼知道存了几条 */
 .dockToggleCount {
   position: absolute;
   top: -5px;

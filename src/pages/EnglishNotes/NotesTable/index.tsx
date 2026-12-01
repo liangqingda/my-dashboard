@@ -95,6 +95,7 @@ const NotesTable = memo(({
             return (
               <FreeTable.Tr
                 className={styles.row}
+                data-content-anchor={getNoteRelativePath(row.note.name)}
                 key={row.note.name}
                 onClick={open}
               >

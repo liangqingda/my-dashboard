@@ -9,9 +9,11 @@
 import { useRef } from 'react';
 import type { MutableRefObject } from 'react';
 
+import type { PointerOrigin } from '@/utils/pointer-origin';
+
 import type { UseDockModalStackResult } from '../../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../../dock-window';
-import type { DockEntry } from '../../types';
+import type { DockEntry, DockWindowOpenedFrom } from '../../types';
 import { dockStepIndex } from '../../utils/dock-window-target';
 import { restoreDockWindow } from '../restore-dock-window';
 
@@ -19,6 +21,8 @@ type Params = {
   activateEntry: (
     entry: DockEntry,
     Component: DockWindowSlot['Component'],
+    openedFrom: DockWindowOpenedFrom,
+    anchor: PointerOrigin | null,
   ) => void;
   beginClosing: (
     slot: DockWindowSlot,
@@ -29,7 +33,11 @@ type Params = {
   modalStack: UseDockModalStackResult['modalStack'];
   resetContent: (entry: DockEntry) => void;
   /** 停泊表里有这一条就把实例接回「开着」并返回 true；没有返回 false 交给快照恢复 */
-  resume: (id: string) => boolean;
+  resume: (
+    id: string,
+    openedFrom: DockWindowOpenedFrom,
+    anchor: PointerOrigin | null,
+  ) => boolean;
   windowEntryIdRef: MutableRefObject<string | null>;
   windowOwnerIdRef: MutableRefObject<string | null>;
   windowRef: MutableRefObject<DockWindowSlot | null>;
@@ -49,11 +57,20 @@ export const useDockWindowRestore = ({
   /** 每次恢复 +1：后一次恢复顶掉前一次还没落地的异步结果 */
   const seqRef = useRef(0);
 
-  const restore = (id: string) => {
+  /**
+   * 打开 / 切到一条条目。`openedFrom` 跟着这一次打开的方式走（页面点开接管 / 点图标），
+   * 决定接回来的这一扇窗内翻篇切哪份列表；不传按「点图标」算。
+   * `anchor` 是页面唤起那一下的指针来源：没换过篇就缩回它，换过篇才按现在这一条查页面那一格。
+   */
+  const restore = (
+    id: string,
+    openedFrom: DockWindowOpenedFrom = 'dock',
+    anchor: PointerOrigin | null = null,
+  ) => {
     seqRef.current += 1;
 
     // 停泊表里还有这条实例：直接接回来，不按快照重开
-    if (resume(id)) {
+    if (resume(id, openedFrom, anchor)) {
       return;
     }
 
@@ -62,9 +79,11 @@ export const useDockWindowRestore = ({
       beginClosing,
       contentIdRef: windowEntryIdRef,
       entriesRef,
+      anchor,
       id,
       currentSeq: () => seqRef.current,
       modalStack,
+      openedFrom,
       ownerIdRef: windowOwnerIdRef,
       resetContent,
       seq: seqRef.current,
@@ -85,7 +104,7 @@ export const useDockWindowRestore = ({
       return false;
     }
 
-    restore(list[(index + delta + list.length) % list.length].id);
+    restore(list[(index + delta + list.length) % list.length].id, 'dock');
 
     return true;
   };

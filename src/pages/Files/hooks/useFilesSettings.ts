@@ -32,7 +32,6 @@ import {
   VIDEO_APP_STORAGE_KEY,
   VIDEO_OPEN_MODE_STORAGE_KEY,
   VIDEO_PREVIEW_FULLSCREEN_STORAGE_KEY,
-  VEIL_OPACITY_STORAGE_KEY,
   VIDEO_THUMB_STYLE_STORAGE_KEY,
 } from '../constants';
 import type {
@@ -61,9 +60,6 @@ const VIDEO_OPEN_MODE_CODEC = createChoiceCodec<VideoOpenMode>(
 
 /** 拖拽移动的走法：只有「弹窗」「直接拖」两档，脏值回落弹窗 */
 const MOVE_MODE_CODEC = createChoiceCodec<MoveMode>(['modal', 'direct'], 'modal');
-
-/** hover 玻璃层透明度：0–100 的百分比，脏值回落 100（完全不透明） */
-const VEIL_OPACITY_CODEC = createRangedNumberCodec(0, 100, 100);
 
 /** 网格瓦片宽度：120–300 的像素值，读出来吸到 `TILE_WIDTHS` 里最近的一档（老存储值不在当前档位上） */
 const TILE_WIDTH_CODEC = createRangedNumberCodec(
@@ -98,10 +94,6 @@ export type UseFilesSettingsResult = {
   tileWidth: number;
   /** 改网格瓦片宽度 */
   setTileWidth: (width: number) => void;
-  /** hover 玻璃层的透明度（0–100） */
-  veilOpacity: number;
-  /** 改 hover 玻璃层的透明度 */
-  setVeilOpacity: (opacity: number) => void;
   /** 类型筛选：多选 / 单选 */
   filterMode: TypeFilterMode;
   /** 改类型筛选的操作方式 */
@@ -145,10 +137,6 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
   const [videoFullscreen, setVideoFullscreen] = useStoredState(
     VIDEO_PREVIEW_FULLSCREEN_STORAGE_KEY,
     FLAG_CODEC,
-  );
-  const [veilOpacity, setVeilOpacity] = useStoredState(
-    VEIL_OPACITY_STORAGE_KEY,
-    VEIL_OPACITY_CODEC,
   );
   const [storedTileWidth, setStoredTileWidth] = useStoredState(
     TILE_WIDTH_STORAGE_KEY,
@@ -195,10 +183,8 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
     setVideoApp,
     setVideoFullscreen,
     setVideoOpenMode,
-    setVeilOpacity,
     setVideoThumbStyle,
     tileWidth,
-    veilOpacity,
     videoApp: storedApp.trim() || DEFAULT_VIDEO_APP,
     videoFullscreen,
     videoOpenMode,

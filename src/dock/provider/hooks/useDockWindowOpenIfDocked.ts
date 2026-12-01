@@ -8,22 +8,42 @@
 
 import type { MutableRefObject } from 'react';
 
+import { readPointerOrigin } from '@/utils/pointer-origin';
+import type { PointerOrigin } from '@/utils/pointer-origin';
+
 import type { UseDockModalStackResult } from '../../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../../dock-window';
-import type { DockEntry, DockEntryDraft } from '../../types';
+import type { DockEntry, DockEntryDraft, DockWindowOpenedFrom } from '../../types';
 import { createDockEntry, upsertDockEntry } from '../../utils/dock-entries';
 
 type Params = {
+  /**
+   * 坞窗本来就开着、正显示这一条：只把口径换成「从列表打开」（窗内翻篇按页面列表、
+   * 关窗回到点的那一格），不重开也不收起。
+   */
+  adopt: (
+    entry: DockEntry,
+    openedFrom: DockWindowOpenedFrom,
+    anchor: PointerOrigin | null,
+  ) => void;
   entriesRef: MutableRefObject<DockEntry[]>;
   /** 页面弹窗登记栈：有条目在，说明那扇弹窗本来就开着，装回隐藏态归页面自己 */
   modalStack: UseDockModalStackResult['modalStack'];
-  /** 点图标同一套口径的恢复 */
-  restore: (id: string) => void;
+  /**
+   * 点图标同一套口径的恢复；这一次是页面点开，所以按 `page` 唤起，
+   * 并把那一下的指针来源一起交出去（关窗落点的兜底，见 `@/utils/content-anchor`）。
+   */
+  restore: (
+    id: string,
+    openedFrom: DockWindowOpenedFrom,
+    anchor?: PointerOrigin | null,
+  ) => void;
   windowRef: MutableRefObject<DockWindowSlot | null>;
   writeEntries: (next: DockEntry[]) => void;
 };
 
 export const useDockWindowOpenIfDocked = ({
+  adopt,
   entriesRef,
   modalStack,
   restore,
@@ -49,7 +69,7 @@ export const useDockWindowOpenIfDocked = ({
 
     if (current === null) {
       writeEntries(upsertDockEntry(entriesRef.current, target).entries);
-      restore(target.id);
+      restore(target.id, 'page', readPointerOrigin());
 
       return true;
     }
@@ -59,13 +79,19 @@ export const useDockWindowOpenIfDocked = ({
       return false;
     }
 
-    // 坞窗正显示这一条：已经看得见，不重开也不收起
+    /*
+     * 坞窗正显示这一条：已经看得见，不重开也不收起，但换口径——
+     * 这一次是从列表里点开的，窗内翻篇就该按页面列表、关窗回到点的那一格，
+     * 不能沿用「点了图标打开」的那一套（那扇窗的落点还是上一次的指针）。
+     */
     if (current.contentEntry.id === target.id) {
+      adopt(target, 'page', readPointerOrigin());
+
       return true;
     }
 
     writeEntries(upsertDockEntry(entriesRef.current, target).entries);
-    restore(target.id);
+    restore(target.id, 'page', readPointerOrigin());
 
     return true;
   };

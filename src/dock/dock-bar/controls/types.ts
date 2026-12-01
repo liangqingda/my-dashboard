@@ -2,7 +2,7 @@
  * 右下角控制组的渲染参数：坞条只给状态与动作，布局、收起与弹出都留在控制组自己。
  */
 export type DockControlsProps = {
-  /** 程序坞里的条目数：收起时画在开关角标上 */
+  /** 程序坞里的条目数：开关角标上画一份，展开 / 收起都显示 */
   count: number;
   /** 全屏期间程序坞仍展示：整组先虚化让出内容 */
   dim: boolean;
@@ -14,6 +14,8 @@ export type DockControlsProps = {
   hidden: boolean;
   /** 程序坞条当前展开 */
   open: boolean;
+  /** 点清空按钮：先弹二次确认，确认后才把条目全部移除 */
+  onClear: () => void;
   /** 点编辑按钮：进入 / 退出编辑模式 */
   onEditToggle: () => void;
   /** 点最下面开关：展开 / 收起程序坞 */

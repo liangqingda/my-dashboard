@@ -5,7 +5,6 @@
  * 不再做贴边漏斗，避免视觉上落到程序坞外面。
  */
 
-/* eslint-disable no-param-reassign -- 动画函数收到的参数就是待改写的 DOM 框体，直接写它的 style 是这套工具的唯一职责 */
 import { MOTION_EASING } from '@/utils/motion-easing';
 import {
   clearSlideStyles,
@@ -19,7 +18,9 @@ import {
 } from '@/utils/motion-slide';
 import type { SlideDirection } from '@/utils/motion-slide';
 import { settleAnimation } from '@/utils/motion-settle';
-import { prefersReducedMotion, shiftBetweenRects } from '@/utils/motion-geometry';
+import { shrinkToRectAnimation } from '@/utils/motion-shrink';
+import { prefersReducedMotion } from '@/utils/motion-geometry';
+import type { MotionRect } from '@/utils/motion-geometry';
 
 import {
   DOCK_DISMISS_DURATION,
@@ -112,8 +113,18 @@ export const clearSurfaceMotion = (content: HTMLElement): void => {
 };
 
 /**
- * 窗口 → 程序坞：真实框体由大缩到图标正中心。
- * 只作用于框体；遮罩由调用方同时淡出。
+ * 框体缩向一个矩形：曲线是公共那份（`@/utils/motion-shrink`，与页面弹窗关窗同一段动效），
+ * 这里只补坞窗自己的时长与「留终态」的收尾。只作用于框体；遮罩由调用方同时淡出。
+ */
+const shrinkWindowTo = (content: HTMLElement, target: MotionRect): Promise<void> =>
+  settleAnimation(
+    shrinkToRectAnimation(content, target, { duration: DOCK_SHRINK_DURATION }),
+    DOCK_SHRINK_DURATION,
+    true,
+  );
+
+/**
+ * 窗口 → 程序坞：真实框体由大缩到图标正中心（等图标真正露出来再量落点）。
  */
 export const shrinkWindowToDock = async (
   content: HTMLElement,
@@ -133,38 +144,25 @@ export const shrinkWindowToDock = async (
       : null;
   });
 
-  if (item === null) {
+  if (item !== null) {
+    await shrinkWindowTo(content, item.getBoundingClientRect());
+  }
+};
+
+/**
+ * 窗口 → 页面上那一格（页面里点开的条目的当前一条）：框体缩回列表上那颗瓦片 / 点击处。
+ * 页面唤起的坞窗关掉时走这一条，而不是缩回程序坞图标（那是「收进坞里」的说法），
+ * 也不是 `dismissWindow` 那样原地淡出——那看着就是「关掉时没有回去的动画」。
+ */
+export const shrinkWindowToPoint = async (
+  content: HTMLElement,
+  target: MotionRect,
+): Promise<void> => {
+  if (prefersReducedMotion()) {
     return;
   }
 
-  const contentRect = content.getBoundingClientRect();
-  const itemRect = item.getBoundingClientRect();
-  const { dx, dy, scale } = shiftBetweenRects(contentRect, itemRect);
-
-  content.style.transformOrigin = 'center';
-  content.style.willChange = 'transform, opacity';
-
-  const animation = content.animate(
-    [
-      { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-      {
-        offset: 0.72,
-        opacity: 0.82,
-        transform: `translate3d(${dx * 0.9}px, ${dy * 0.9}px, 0) scale(${scale * 1.12})`,
-      },
-      {
-        opacity: 0.28,
-        transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`,
-      },
-    ],
-    {
-      duration: DOCK_SHRINK_DURATION,
-      easing: MOTION_EASING.exit,
-      fill: 'both',
-    },
-  );
-
-  await settleAnimation(animation, DOCK_SHRINK_DURATION, true);
+  await shrinkWindowTo(content, target);
 };
 
 /** 从程序坞移除当前窗：按弹窗默认的淡出，不做收坞位移 */
@@ -333,4 +331,3 @@ export const pushWindowIn = async (
   await settleSlide(outgoingAnimation, duration);
   outgoing.remove();
 };
-/* eslint-enable no-param-reassign -- 文件结束，恢复默认规则 */

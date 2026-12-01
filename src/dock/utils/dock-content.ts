@@ -23,6 +23,25 @@ export const markdownDockId = (storageScope: string, key: string): string =>
 export const recordDockId = (recordId: string): string =>
   `record-detail:${recordId}`;
 
+/**
+ * 条目 id 里的内容键（末段）：`<kind>:<页面标识>:<键>` 与 `<kind>:<键>` 都只取 `<键>`，
+ * 因此**键里不能再带 `:`**（现在喂的都是路径 / 相对路径 / 记录 id，都不会带）。
+ * 页面在瓦片上标 `data-content-anchor` 用的是它——**瓦片只需自己那条的路径 / id**，
+ * 不必为了标一格把整条 id 再拼一遍（关窗落点见 `@/utils/content-anchor`）。
+ */
+export const dockContentKey = (id: string): string => {
+  const head = id.indexOf(':');
+
+  if (head === -1) {
+    return id;
+  }
+
+  const rest = id.slice(head + 1);
+  const scope = rest.indexOf(':');
+
+  return scope === -1 ? rest : rest.slice(scope + 1);
+};
+
 /** 只留路径：名称、取图地址、播放地址都在渲染时按路径推导 */
 const toMediaItems = (items: readonly { id: string }[]) =>
   items.map((item) => ({ id: item.id }));

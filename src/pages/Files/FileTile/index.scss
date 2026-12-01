@@ -33,7 +33,7 @@
 
 /* hover 时玻璃层与操作按钮一起浮出：玻璃层本体在 TileVeil，这里只挂显隐 */
 .wrapper:hover [data-tile-veil] {
-  opacity: var(--veil-opacity, 1);
+  opacity: 1;
 }
 
 /* 正在被拖拽的文件：整块缩一档、压暗、套一圈虚线，像被拎离了原位 */

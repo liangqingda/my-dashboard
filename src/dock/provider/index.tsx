@@ -71,6 +71,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
   const {
     activeEntryId: windowActiveEntryId,
+    clear,
     collect,
     finishClosing,
     minimize,
@@ -96,20 +97,23 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
   /*
    * 页面里浮着的同一扇弹窗也算激活：没有程序坞窗口时落到弹窗登记栈；
-   * 有窗口时看窗口当前条目，翻到程序坞外的一条内容时退成窗挂着的那颗图标——
-   * 窗还挂在它这儿，只是内容暂时不是它的。
+   * 有窗口时看窗口当前条目，**点图标打开的**窗翻到程序坞外的一条内容时退成窗挂着的那颗图标——
+   * 窗还挂在它这儿，只是内容暂时不是它的。页面里点开接管的窗不属于任何图标（`openedFrom: 'page'`），
+   * 翻到坞外内容时哪颗都不亮。
    */
+  const iconOwned = windowSlot?.openedFrom === 'dock';
   const activeEntryId =
     windowSlot === null
       ? modalEntryId
-      : windowActiveEntryId ?? windowOwnerId;
+      : windowActiveEntryId ?? (iconOwned ? windowOwnerId : null);
   /*
    * 窗里翻到一条程序坞里没有的内容：窗挂着的那颗图标在激活之上再叠一层 hover 态
    * （放大 + 图标阴影 + 「点击恢复」的 tip），提示点它能装回自己的内容；
    * 翻到的内容本身在程序坞时不算，那时它自己那颗图标是亮实心主标记。
+   * 同样只属于点图标打开的窗：页面唤起的窗没有「挂着哪颗图标」这回事。
    */
   const hoverEntryId =
-    windowSlot !== null && windowEntryId !== null && windowActiveEntryId === null
+    iconOwned && windowEntryId !== null && windowActiveEntryId === null
       ? windowOwnerId
       : null;
 
@@ -167,6 +171,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
   const contextValue: DockContextValue = {
     activeEntryId,
+    clear,
     collect,
     deletedMedia,
     entries,

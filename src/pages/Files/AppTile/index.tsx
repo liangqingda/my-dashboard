@@ -36,10 +36,9 @@ const AppTile = memo(
     onOpen,
     onRequestUninstall,
     tipOff = false,
-    veilOpacity,
   }: AppTileProps) => (
     <div className={styles.wrapper}>
-      <TileVeil opacity={veilOpacity} />
+      <TileVeil />
     <UnstyledButton
       aria-label={`打开 ${app.name}`}
       className={styles.tile}

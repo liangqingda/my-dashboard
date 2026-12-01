@@ -2,8 +2,10 @@
  * 瓦片右上角浮出的操作按钮组：文件夹 / 文件是重命名 + 删除（图片另加「设为桌面墙纸」
  * 与「设为网站背景」两颗），应用只有卸载一项。图片 / 视频的程序坞按钮只有一颗，按条目状态换去向：
  * 未收录是「收起到程序坞」，已收录换成「从程序坞移除」——对着同一条内容，「收起」已经没有事可做。
- * 用图标按钮（`sm` 档 + 16px 图标，与标题栏同档，压在缩略图上不必抢占视野），整组坐在一层玻璃底片上：
- * 缩略图有亮有暗，图标直接压上去会飘，垫一层随主题变的半透明底片才稳。
+ * 用图标按钮（`sm` 档 + 16px 图标，与标题栏同档，压在缩略图上不必抢占视野），整组坐在一层固定深色底片上
+ * （`--app-glass-chip-media` + `tipDark` 浅图标，不随主题与浓度变）：缩略图明暗不可控，固定深底浅字才能让按钮
+ * 对任何照片都保持同一份对比。这层不挂 `backdrop-filter`——瓦片几百片，逐片一层模糊会把合成层
+ * 按条目拖上去（`opacity: 0` 的模糊元素也建层），用描边 + 轻阴影顶替原来的分离感。
  * 按钮不挂悬停提示（`tooltip="none"`）：压在缩略图上，浮出的 tip 比按钮本身还抢眼，
  * 含义仍留在 `aria-label` 里给读屏。点击各自吞掉冒泡，避免触发瓦片本体的打开行为。
  * 显隐由瓦片外壳 hover 控制，本组件只负责按钮与定位排布（表格视图传自己的定位类，让按钮常态可见）。
@@ -57,6 +59,7 @@ const EntryTileActions = memo(
             onRemoveFromDock();
           }}
           size="sm"
+          tipDark
           tooltip="none"
         >
           <IconWindowOff size={ACTION_ICON_SIZE} />
@@ -73,6 +76,7 @@ const EntryTileActions = memo(
             );
           }}
           size="sm"
+          tipDark
           tooltip="none"
         >
           <IconWindowMinimize size={ACTION_ICON_SIZE} />
@@ -91,6 +95,7 @@ const EntryTileActions = memo(
               onSetWallpaper();
             }}
             size="sm"
+            tipDark
             tooltip="none"
           >
             <IconWallpaper size={ACTION_ICON_SIZE} />
@@ -104,6 +109,7 @@ const EntryTileActions = memo(
               onSetSiteBackground();
             }}
             size="sm"
+            tipDark
             tooltip="none"
           >
             <IconBackground size={ACTION_ICON_SIZE} />
@@ -117,6 +123,7 @@ const EntryTileActions = memo(
               onEdit();
             }}
             size="sm"
+            tipDark
             tooltip="none"
           >
             <IconPencil size={ACTION_ICON_SIZE} />
@@ -129,6 +136,7 @@ const EntryTileActions = memo(
             onRequestDelete();
           }}
           size="sm"
+          tipDark
           tone="danger"
           tooltip="none"
         >

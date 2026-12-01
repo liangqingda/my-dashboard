@@ -64,7 +64,6 @@ const FilesEntries = ({
   rows,
   tileWidth,
   tipsOff,
-  veilOpacity,
   videoApp,
   videoOpenMode,
   videoThumbStyle,
@@ -161,7 +160,6 @@ const FilesEntries = ({
             selectOrder={selectOrder}
             tileWidth={tileWidth}
             tipsOff={tipsOff}
-            veilOpacity={veilOpacity}
             videoApp={videoApp}
             videoOpenMode={videoOpenMode}
             videoThumbStyle={videoThumbStyle}

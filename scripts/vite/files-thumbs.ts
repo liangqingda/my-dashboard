@@ -3,7 +3,10 @@
  *
  * 图片走 `sips` 缩放并转 JPEG；视频走 `qlmanage` 的 QuickLook 缩略图（系统自带，
  * 用什么编码由 AVFoundation 决定，比在前端起 `video + canvas` 稳）。两者都按
- * 「真实路径 + 体积 + 修改时间」缓存在临时目录，只有列表第一次需要时才生成。
+ * 「真实路径 + 体积 + 修改时间 + 档位」缓存在临时目录，只有列表第一次需要时才生成。
+ *
+ * 档位由前端按瓦片宽度 × 设备像素比选（见 `src/utils/thumb-size.ts`）：小瓦片不按 512 取图，
+ * 少解的像素就是少占的解码内存。
  *
  * 与 `files-images.ts` 同一层定位：只做路径校验与转码，路由壳只拼响应；
  * 转不出来（格式不支持、`qlmanage` 被系统挡住）返回 null，前端回落分类图标。
@@ -26,8 +29,15 @@ const execFileAsync = promisify(execFile);
 /** 缩略图缓存目录：临时目录下的固定子目录，按路径 + 体积 + 修改时间作键 */
 const THUMB_CACHE_DIR = path.join(tmpdir(), 'my-dashboard-thumbs');
 
-/** 输出边长：瓦片最宽 248px、按 2 倍图取需要 496，512 正好覆盖；显示时再缩 */
-const THUMB_SIZE = 512;
+/**
+ * 缩略图档位（长边像素，升序）：与 `src/utils/thumb-size.ts` 的 `THUMB_SIZE_TIERS` 同值，
+ * 前端按瓦片宽度 × 设备像素比选档；这里只认这几档，别的值落回缺省档，
+ * 免得任意尺寸各生成一份缓存。两处由 `tests/unit/thumb-size.test.mts` 锁住。
+ */
+export const THUMB_SIZE_TIERS: readonly number[] = [128, 256, 384, 512];
+
+/** 缺省档：不传 size 时按它出图（预览弹窗 poster、程序坞快照这类大图） */
+export const DEFAULT_THUMB_SIZE = 512;
 
 /** 转码超时：`qlmanage` 起 QuickLook 比 `sips` 慢，给到 30s 免得大视频卡死请求 */
 const IMAGE_TIMEOUT_MS = 15_000;
@@ -72,12 +82,16 @@ const statOrNull = async (target: string): Promise<Stats | null> => {
   }
 };
 
-/** 图片：`sips` 等比缩到长边 256 并转 JPEG，带 alpha 的图会铺白底 */
-const thumbForImage = async (source: string, out: string): Promise<FileThumb | null> => {
+/** 图片：`sips` 等比缩到目标档位并转 JPEG，带 alpha 的图会铺白底 */
+const thumbForImage = async (
+  source: string,
+  out: string,
+  size: number,
+): Promise<FileThumb | null> => {
   try {
     await execFileAsync(
       'sips',
-      ['-s', 'format', 'jpeg', '-Z', String(THUMB_SIZE), source, '--out', out],
+      ['-s', 'format', 'jpeg', '-Z', String(size), source, '--out', out],
       { timeout: IMAGE_TIMEOUT_MS },
     );
   } catch {
@@ -93,14 +107,18 @@ const thumbForImage = async (source: string, out: string): Promise<FileThumb | n
  * 视频：让 `qlmanage` 把 QuickLook 缩略图写进一个临时目录，再用 `sips` 转成 JPEG 搬到缓存位置。
  * QuickLook 只出 PNG，同尺寸下比 JPEG 大几倍；帧图要按 2 倍图取，不转一道缓存盘会很快堆起来。
  */
-const thumbForVideo = async (source: string, out: string): Promise<FileThumb | null> => {
+const thumbForVideo = async (
+  source: string,
+  out: string,
+  size: number,
+): Promise<FileThumb | null> => {
   const staging = path.join(THUMB_CACHE_DIR, `src-${path.basename(out, '.jpg')}`);
 
   try {
     await mkdir(staging, { recursive: true });
     await execFileAsync(
       'qlmanage',
-      ['-t', '-s', String(THUMB_SIZE), '-o', staging, source],
+      ['-t', '-s', String(size), '-o', staging, source],
       { timeout: VIDEO_TIMEOUT_MS },
     );
 
@@ -114,7 +132,7 @@ const thumbForVideo = async (source: string, out: string): Promise<FileThumb | n
 
     await execFileAsync(
       'sips',
-      ['-s', 'format', 'jpeg', '-Z', String(THUMB_SIZE), path.join(staging, produced), '--out', out],
+      ['-s', 'format', 'jpeg', '-Z', String(size), path.join(staging, produced), '--out', out],
       { timeout: IMAGE_TIMEOUT_MS },
     );
 
@@ -129,10 +147,22 @@ const thumbForVideo = async (source: string, out: string): Promise<FileThumb | n
 };
 
 /**
- * 取一张文件的缩略图；只认图片 / 视频分类里的扩展名，其它文件与不存在的路径一律 null。
- * 同一份文件只转一次，之后直接复用缓存。
+ * 把请求的尺寸吸到档位上：不是整数或不在名单里就落回缺省档，
+ * 免得任意尺寸各生成一份缓存。
  */
-export const fileThumb = async (input: string): Promise<FileThumb | null> => {
+export const normalizeThumbSize = (size?: number): number =>
+  size !== undefined && THUMB_SIZE_TIERS.includes(size)
+    ? size
+    : DEFAULT_THUMB_SIZE;
+
+/**
+ * 取一张文件的缩略图；只认图片 / 视频分类里的扩展名，其它文件与不存在的路径一律 null。
+ * 同一份文件同一档只转一次，之后直接复用缓存。
+ */
+export const fileThumb = async (
+  input: string,
+  size = DEFAULT_THUMB_SIZE,
+): Promise<FileThumb | null> => {
   if (!path.isAbsolute(input)) {
     return null;
   }
@@ -150,8 +180,9 @@ export const fileThumb = async (input: string): Promise<FileThumb | null> => {
     return null;
   }
 
+  const thumbSize = normalizeThumbSize(size);
   const key = createHash('sha1')
-    .update(`${input}:${info.size}:${Math.round(info.mtimeMs)}:${THUMB_SIZE}:${kind}`)
+    .update(`${input}:${info.size}:${Math.round(info.mtimeMs)}:${thumbSize}:${kind}`)
     .digest('hex')
     .slice(0, 16);
   /* 两种分类都出 JPEG：视频帧也先转一道，尺寸与体积都按缩略图口径 */
@@ -169,6 +200,8 @@ export const fileThumb = async (input: string): Promise<FileThumb | null> => {
     // iCloud 占位文件：先落地再转码，否则 sips / qlmanage 拿到空壳转不出帧
     await ensureLocalDownloaded(input);
 
-    return kind === 'image' ? thumbForImage(input, out) : thumbForVideo(input, out);
+    return kind === 'image'
+      ? thumbForImage(input, out, thumbSize)
+      : thumbForVideo(input, out, thumbSize);
   });
 };

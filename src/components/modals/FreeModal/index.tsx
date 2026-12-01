@@ -12,10 +12,12 @@ import {
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { DOCK_WINDOW_Z_INDEX } from '@/dock/constants';
+import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
 import CloseAction from './CloseAction';
+import { closeActionLabelOf } from './CloseAction/utils';
 import DockAction from './DockAction';
 import HeaderNav from './HeaderNav';
 import { useAutoHideHeader } from './hooks/useAutoHideHeader';
@@ -46,6 +48,20 @@ export const MODAL_HEADER_SELECTOR = `.${styles.header}`;
  * 弹窗外面那层遮罩不属于内容——预览弹窗非全屏时四周都是遮罩，在遮罩上挪指针不该唤出 header。
  */
 export const MODAL_CONTENT_SELECTOR = `.${styles.content}`;
+
+/**
+ * 这扇窗是不是「某颗图标的窗」：只有点图标打开（`origin: 'dock'` 且 `dock` 唤起）才算。
+ * 页面里点开、由坞窗接管的窗虽然也是 `origin: 'dock'`，但它从页面唤起——上一个 / 下一个跟着
+ * 内容这份列表、方括号照常，也不占任何图标的「挂着 / hover」位。视频预览要拿同一份判据决定
+ * 方向键去向与提示，所以判据从外壳导出，两边不各写一份。
+ */
+export const useDockWindowFromIcon = (
+  origin: 'page' | 'dock' | undefined,
+): boolean => {
+  const openedFrom = useDockWindowOpenedFrom();
+
+  return origin === 'dock' && openedFrom === 'dock';
+};
 
 /** 弹窗外壳：业务侧只管标题、右侧操作与正文，header 排布与固定按钮都在这里 */
 const FreeModal = ({
@@ -104,16 +120,27 @@ const FreeModal = ({
   const { settings: appSettings } = useSettings();
   /** 整屏 / 网页全屏都算展开：全屏期间不再用方向键切程序坞条目（媒体自己的去向压过它） */
   const fullscreenActive = fullscreen?.reportActive ?? (fullscreen?.active === true);
-  /** 「是不是已收录」与背景坞窗态：关闭动作怎么编排由 `useModalClosePlan` 判 */
-  const { backgroundDockWindow, docked, offDock, restoreOwnerEntry } =
-    useModalDockState({
-      canRemove,
-      dock,
-      fullscreenActive,
-      opened,
-    });
+  /**
+   * 这扇坞窗是被页面里点开接管的：窗内上一个 / 下一个跟着页面这份列表（与页面弹窗同口径），
+   * 方括号照常翻篇、header 报内容的计数；只有点图标打开的窗才按程序坞条目排，
+   * 「挂着哪颗图标」那套（hover 态、空格装回）也只属于后者。
+   */
+  const fromIcon = useDockWindowFromIcon(dock?.origin);
+  const {
+    backgroundDockWindow,
+    docked,
+    offDock,
+    removeKeepsWindow,
+    restoreOwnerEntry,
+  } = useModalDockState({
+    canRemove,
+    dock,
+    fromIcon,
+    fullscreenActive,
+    opened,
+  });
 
-  /** 从打开点长出来、关闭缩回同一点；坞窗交 Provider，这里只管页面弹窗；全屏不做几何位移，只淡入淡出 */
+  /** 从打开点长出来、关闭缩回同一个打开点（换过篇才按现在这一条那一格）；坞窗交 Provider，这里只管页面弹窗；全屏不做几何位移，只淡入淡出 */
   const { isClosing, requestClose, surfaceProps } = useModalSurfaceMotion({
     dock,
     fullscreenActive: fullscreen?.active === true,
@@ -135,7 +162,12 @@ const FreeModal = ({
     });
 
   const systemCloseAction = docked ? closeAndRemoveFromDock : closeAction;
-  const systemCloseLabel = docked ? '关闭并从程序坞移除' : closeLabel;
+  /** 坞窗摘一颗图标后窗还留着时不写「关闭」：那一下只是把这一颗从坞里移除、窗切到下一条 */
+  const systemCloseLabel = closeActionLabelOf({
+    docked,
+    fallback: closeLabel,
+    keepsWindow: removeKeepsWindow,
+  });
 
   /**
    * 收坞按钮的口径：判据是**窗里正在显示的那一条在不在坞里**（`contentDocked`），
@@ -173,6 +205,7 @@ const FreeModal = ({
     dock,
     nav,
     !arrowsOwnedByMedia && !fullscreenActive,
+    fromIcon,
   );
   const effectiveZIndex =
     zIndex ?? (dock?.origin === 'dock' ? DOCK_WINDOW_Z_INDEX : undefined);
@@ -203,11 +236,14 @@ const FreeModal = ({
     disabled: shortcutsEnabled === false || backgroundDockWindow,
     enabled: opened,
     /* 全屏时不切程序坞条目：方向键归媒体自己的去向（视频快进 / 后退） */
-    arrowNav: fullscreenActive ? undefined : dockArrowNav,
+    arrowNav: fullscreenActive || !fromIcon ? undefined : dockArrowNav,
     extraKeys,
     nav,
-    /* 程序坞窗口不认方括号翻篇：那套键位在坞窗里只会和「切程序坞条目」搅在一起 */
-    navKeys: dock?.origin !== 'dock',
+    /*
+     * 程序坞窗口不认方括号翻篇：那套键位在坞窗里只会和「切程序坞条目」搅在一起。
+     * 例外是页面里点开接管的那一扇——它本来就从页面唤起，方括号照常翻页面这份内容。
+     */
+    navKeys: dock?.origin !== 'dock' || !fromIcon,
     onCapture,
     onClose: closeAction,
     onDismiss: spaceDismiss,

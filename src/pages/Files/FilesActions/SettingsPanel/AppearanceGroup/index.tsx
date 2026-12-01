@@ -1,5 +1,5 @@
 /**
- * 设置面板的外观组：视图形态、分组展示、瓦片宽度（仅网格）、悬浮玻璃透明度。
+ * 设置面板的外观组：视图形态、分组展示、瓦片宽度（仅网格）。
  * 字段外观走 `FreePanelGroup` / `FreePanelField`，本组件只排字段与取值范围。
  *
  * 「瓦片宽度」只在网格形态下露出：表格视图没有瓦片，改了当场看不到效果。
@@ -7,10 +7,9 @@
  * 随档位放宽（见 `@/utils/tile-width` 的 `TILE_WIDTHS`），点一下就看得到瓦片变大 / 变小；
  * 连续滑块与等距细档都会有一段「拖了 / 点了没变化」的区间。
  * 档位值只写在按钮上、靠选中态表示当前档，标题行不再重复一遍当前值。
- * 悬浮玻璃透明度仍是连续值，继续用滑块，数值只放在字段标题行（`label={null}`），气泡不挡手。
  */
 
-import { SegmentedControl, Slider } from '@mantine/core';
+import { SegmentedControl } from '@mantine/core';
 
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
@@ -42,10 +41,8 @@ const AppearanceGroup = ({
   grouped,
   onGroupedChange,
   onTileWidthChange,
-  onVeilOpacityChange,
   onViewModeChange,
   tileWidth,
-  veilOpacity,
   view,
 }: AppearanceGroupProps) => (
   <FreePanelGroup title="外观">
@@ -78,18 +75,6 @@ const AppearanceGroup = ({
         />
       </FreePanelField>
     ) : null}
-    <FreePanelField label="悬浮玻璃透明度" value={`${veilOpacity}%`} wide>
-      {/* 数值只在标题行里给：气泡一拖就浮出来会挡手，这里彻底关掉（传 null 后 hover / 拖拽 / 聚焦都不渲染） */}
-      <Slider
-        label={null}
-        max={100}
-        min={0}
-        onChange={onVeilOpacityChange}
-        size="xs"
-        step={5}
-        value={veilOpacity}
-      />
-    </FreePanelField>
   </FreePanelGroup>
 );
 

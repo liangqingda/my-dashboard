@@ -1,5 +1,7 @@
 /**
- * 弹窗开合动画的时序：打开时从「用户点的那一点」长出来，关闭时缩回同一点。
+ * 弹窗开合动画的时序：打开时从「用户点的那一点」长出来，关闭时缩回「窗里现在这一条」那一格。
+ * 起点只能是点开那一下（内容还没有），落点不能定格在同一个点——窗里翻过篇，落点得跟着当前内容走
+ * （`utils/content-anchor`）。
  *
  * 关闭不立刻卸载：先播一段反向动画，结束才调 `onClose`。这样业务侧「关窗即清数据、
  * 组件直接 `return null`」的写法不用改——动画期间框体与内容都还活着（视频也还是活画面），
@@ -28,6 +30,11 @@ type UseModalMotionParams = {
   opened: boolean;
   /** 找框体用的根节点 id（与根节点上的 `data-motion-surface` 同值） */
   surfaceId: string;
+  /**
+   * 窗里此刻显示的那一条的内容键（`dockContentKey`）：关窗落点按它现查页面里那一格。
+   * 不参与开窗动画的 id——翻篇换内容不该把开窗动画重播一遍。
+   */
+  contentKey?: string;
 };
 
 type UseModalMotionResult = {
@@ -41,6 +48,7 @@ type UseModalMotionResult = {
 };
 
 export const useModalMotion = ({
+  contentKey,
   enabled,
   geometryEnabled,
   onClose,
@@ -48,6 +56,9 @@ export const useModalMotion = ({
   surfaceId,
 }: UseModalMotionParams): UseModalMotionResult => {
   const originRef = useRef<PointerOrigin | null>(null);
+  const contentKeyRef = useRef(contentKey);
+  /** 打开那一刻显示的是哪一条：没换过篇，落点就还按「点下去的那一点」 */
+  const openedContentKeyRef = useRef(contentKey);
   const closingRef = useRef(false);
   const openedRef = useRef(opened);
   const onCloseRef = useRef(onClose);
@@ -62,6 +73,15 @@ export const useModalMotion = ({
     openedRef.current = opened;
   }, [opened]);
 
+  /*
+   * 最新内容键：用 **layout effect** 同步，且必须声明在开窗那个 layout effect 之前——
+   * 被动 effect 跑在 layout effect 之后，开窗那一刻会读到上一趟（常常是 `undefined`）的值，
+   * 一关窗就被判成「换过篇」，落点就跟着跑去查页面那一格而不是点下去的那一点。
+   */
+  useLayoutEffect(() => {
+    contentKeyRef.current = contentKey;
+  }, [contentKey]);
+
   useLayoutEffect(() => {
     if (!opened || !enabled) {
       return undefined;
@@ -74,6 +94,8 @@ export const useModalMotion = ({
     const origin = geometryEnabled ? readPointerOrigin() : null;
 
     originRef.current = origin;
+    // 走 ref 读：内容键不能进 effect 依赖，否则翻篇会把开窗动画重播一遍
+    openedContentKeyRef.current = contentKeyRef.current;
 
     const animation = animateEnter(surfaceId, origin);
 
@@ -125,7 +147,16 @@ export const useModalMotion = ({
         }
       };
 
-      void playExit(surfaceId, originRef.current).then(finish, finish);
+      /*
+       * 没换过篇：落点还是点下去的那一点（原来精确到按钮 / 指针）；
+       * 换过篇才按「现在这一条」在页面上找那一格。
+       */
+      const switchedFrom =
+        contentKeyRef.current === openedContentKeyRef.current
+          ? undefined
+          : contentKeyRef.current;
+
+      void playExit(surfaceId, originRef.current, switchedFrom).then(finish, finish);
     },
     [enabled, surfaceId],
   );

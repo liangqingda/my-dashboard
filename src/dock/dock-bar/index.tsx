@@ -5,7 +5,8 @@
  * 没写过时仍是默认收起；收进新窗口自动展开、进出全屏临时收起 / 恢复也照常写回，
  * 所以存储里的值就是刷新前那一刻的展开态。
  * 由右下角那颗 `IconApps` 按钮从下方滑出 / 收起，收进新窗口时自动展开一次。
- * 展开后右下角多一颗编辑按钮：编辑模式点图标不再打开，而是直接从程序坞移除。
+ * 展开后右下角多出编辑与清空两颗按钮：编辑模式点图标不再打开，而是直接从程序坞移除；
+ * 清空按钮先弹二次确认（`ClearConfirm`），确认后才一次删掉全部条目。
  * 同一类窗口按种类分组摆在一起，组间画一道细线。打开 / 收起窗口的编排仍在 Provider 里。
  */
 
@@ -27,6 +28,7 @@ import {
 import { useDock } from '../hooks/useDock';
 import { groupDockEntries } from '../utils/dock-groups';
 
+import ClearConfirm from './clear-confirm';
 import { DOCK_KIND_ICON } from './constants';
 import Controls from './controls';
 import { resetMagnification } from './reset-magnification';
@@ -64,6 +66,7 @@ const resolveEntryLabel = ({
 const DockBar = () => {
   const {
     activeEntryId,
+    clear,
     entries,
     fullscreenCount,
     hoverEntryId,
@@ -76,6 +79,12 @@ const DockBar = () => {
   } = useDock();
   const [open, setOpen] = useStoredState(DOCK_OPEN_STORAGE_KEY, FLAG_CODEC);
   const [editing, setEditing] = useState(false);
+  /**
+   * 清空确认窗开着：垃圾桶点下去先问一句，确认后才走 `clear`。
+   * 开着时遮罩（1040）压住坞条与坞窗，别的移除入口点不到，所以坞变空只有本窗确认这一条路，
+   * 开合就由它自己收口，不必再监听条目数。
+   */
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const fullscreenRef = useRef(false);
   /** 进全屏前的展开态：退出后要恢复，而不是把程序坞一直收着 */
@@ -183,6 +192,22 @@ const DockBar = () => {
 
     setEditing(next);
     resetMagnification(boxRef.current);
+  };
+
+  /**
+   * 清空：桶是「问一句」的入口，只开确认窗；编辑模式与展开态先不动，
+   * 取消关掉这扇就回到原来的样子，用户接着编辑也行。
+   */
+  const handleClearRequest = () => {
+    setClearConfirmOpen(true);
+  };
+
+  /** 确认清空：条目全走，编辑模式跟着退出（没有可编辑的格子了） */
+  const handleClearConfirm = () => {
+    setClearConfirmOpen(false);
+    setEditing(false);
+    resetMagnification(boxRef.current);
+    clear();
   };
 
   const handleItemClick = (id: string) => {
@@ -311,9 +336,17 @@ const DockBar = () => {
         editing={editActive}
         empty={empty}
         hidden={controlsHidden}
+        onClear={handleClearRequest}
         onEditToggle={handleEditToggle}
         onToggle={handleToggle}
         open={showing}
+      />
+
+      <ClearConfirm
+        count={entries.length}
+        onCancel={() => setClearConfirmOpen(false)}
+        onConfirm={handleClearConfirm}
+        opened={clearConfirmOpen}
       />
     </>
   );

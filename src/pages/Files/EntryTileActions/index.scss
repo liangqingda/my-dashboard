@@ -7,19 +7,26 @@
   right: 4px;
   display: flex;
   /* 图片瓦片最多五颗按钮（收坞 / 桌面墙纸 / 网站背景 / 改名 / 删除）：
-     最窄档 120px 放不下一排时折成两排，避免玻璃条伸出瓦片压到隔壁 */
+     最窄档 120px 放不下一排时折成两排，避免底片伸出瓦片压到隔壁 */
   max-width: calc(100% - 8px);
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 2px;
   padding: 2px;
+  border: 1px solid var(--app-glass-edge);
   border-radius: 8px;
-  /* 浮在瓦片缩略图上的玻璃条：底色取 `--app-glass-panel`（跟着 surface 走），与全站浮层同一套 */
-  background: var(--app-glass-panel);
-  -webkit-backdrop-filter: blur(var(--app-glass-blur-panel))
-    saturate(var(--app-glass-saturate));
-  backdrop-filter: blur(var(--app-glass-blur-panel))
-    saturate(var(--app-glass-saturate));
+  /*
+   * 瓦片有几百片，这里**不挂 `backdrop-filter`**：每片一层合成层，条目越多层树越重
+   * （`opacity: 0` 也不会少，层照样建）。
+   * 底色取 `--app-glass-chip-media`：固定深色、不随主题反转、也不乘毛玻璃浓度——
+   * 它是可读性底片，缩略图明暗不可控，只有固定深底 + `tipDark` 浅图标才能让按钮
+   * 对任何照片都保持同一份对比。顶部一道极淡高光替代原来靠模糊做的玻璃感；
+   * 描边与轻阴影让底片从画面里浮出来。
+   */
+  box-shadow: 0 2px 8px rgb(0 0 0 / 22%);
+  background:
+    linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 0%) 65%),
+    var(--app-glass-chip-media);
   opacity: 0;
   transition: opacity 120ms var(--app-ease-standard);
 }

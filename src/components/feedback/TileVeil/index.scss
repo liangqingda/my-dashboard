@@ -1,7 +1,11 @@
 /*
  * hover 玻璃层：盖住整块瓦片，文字与操作按钮压在它上面（各瓦片各自给内容抬 z-index）。
- * 观感对齐 macOS 的 vibrancy——模糊底层画面 + 极淡冷色 + 一圈细高光；
- * 虚化、提饱和、底色与高光边都取 `--app-glass-*`，与全站浮层同一套配方。
+ * 观感对齐 macOS 的 vibrancy：极淡冷色 + 一圈细高光，而不是压一块黑。
+ * 底色与高光边取 `--app-glass-*`，与全站浮层同一套配方。
+ *
+ * 这里**不挂 `backdrop-filter`**：一层 blur 就是一张按瓦片尺寸分配的合成层纹理，
+ * 一格几百片，GPU 内存跟着条目数线性涨；而背后就是这张缩略图本身，
+ * 虚化带来的观感差几乎看不出来。全站要虚化的只有弹窗遮罩、顶栏这类少量浮层。
  * 显隐由所在瓦片的 `.wrapper:hover [data-tile-veil]` 控制，这里只描述长相。
  */
 .veil {
@@ -13,10 +17,6 @@
   border: 1px solid var(--app-glass-edge);
   border-radius: 8px;
   background: var(--app-glass-float);
-  -webkit-backdrop-filter: blur(var(--app-glass-blur-panel))
-    saturate(var(--app-glass-saturate));
-  backdrop-filter: blur(var(--app-glass-blur-panel))
-    saturate(var(--app-glass-saturate));
   opacity: 0;
   pointer-events: none;
   transition: opacity 140ms var(--app-ease-standard);

@@ -5,7 +5,13 @@
  */
 
 import { Tooltip, UnstyledButton } from '@mantine/core';
-import { IconApps, IconCheck, IconChevronDown, IconPencil } from '@tabler/icons-react';
+import {
+  IconApps,
+  IconCheck,
+  IconChevronDown,
+  IconPencil,
+  IconTrash,
+} from '@tabler/icons-react';
 
 import { DOCK_Z_INDEX } from '../../constants';
 
@@ -15,9 +21,11 @@ import styles from './index.scss';
 
 const TOGGLE_ICON_SIZE = 18;
 const EDIT_ICON_SIZE = 17;
+const CLEAR_ICON_SIZE = 17;
 
-/** 编辑按钮的槽位：开关之外的第一颗，再往上加就是 2、3 */
-const EDIT_SLOT = 1;
+/** 槽位按距离开关从下往上排：清空贴着开关，编辑在它上面 */
+const CLEAR_SLOT = 1;
+const EDIT_SLOT = 2;
 
 const DockControls = ({
   count,
@@ -26,6 +34,7 @@ const DockControls = ({
   empty,
   hidden,
   open,
+  onClear,
   onEditToggle,
   onToggle,
 }: DockControlsProps) => {
@@ -48,28 +57,46 @@ const DockControls = ({
       style={{ zIndex: DOCK_Z_INDEX }}
     >
       {open ? (
-        <Tooltip
-          label={editing ? '完成编辑' : '编辑程序坞'}
-          position="left"
-          transitionProps={{ duration: 80 }}
-          withArrow
-        >
-          <UnstyledButton
-            aria-label={editing ? '完成编辑' : '编辑程序坞'}
-            aria-pressed={editing}
-            className={styles.dockControl}
-            data-active={editing ? 'true' : undefined}
-            data-stacked="true"
-            onClick={onEditToggle}
-            style={{ '--dock-control-slot': EDIT_SLOT }}
+        <>
+          <Tooltip
+            label={editing ? '完成编辑' : '编辑程序坞'}
+            position="left"
+            transitionProps={{ duration: 80 }}
+            withArrow
           >
-            {editing ? (
-              <IconCheck size={EDIT_ICON_SIZE} stroke={1.8} />
-            ) : (
-              <IconPencil size={EDIT_ICON_SIZE} stroke={1.8} />
-            )}
-          </UnstyledButton>
-        </Tooltip>
+            <UnstyledButton
+              aria-label={editing ? '完成编辑' : '编辑程序坞'}
+              aria-pressed={editing}
+              className={styles.dockControl}
+              data-active={editing ? 'true' : undefined}
+              data-stacked="true"
+              onClick={onEditToggle}
+              style={{ '--dock-control-slot': EDIT_SLOT }}
+            >
+              {editing ? (
+                <IconCheck size={EDIT_ICON_SIZE} stroke={1.8} />
+              ) : (
+                <IconPencil size={EDIT_ICON_SIZE} stroke={1.8} />
+              )}
+            </UnstyledButton>
+          </Tooltip>
+          <Tooltip
+            label="清空程序坞"
+            position="left"
+            transitionProps={{ duration: 80 }}
+            withArrow
+          >
+            <UnstyledButton
+              aria-label="清空程序坞"
+              className={styles.dockControl}
+              data-stacked="true"
+              onClick={onClear}
+              style={{ '--dock-control-slot': CLEAR_SLOT }}
+            >
+              <IconTrash size={CLEAR_ICON_SIZE} stroke={1.8} />
+            </UnstyledButton>
+          </Tooltip>
+        </>
       ) : null}
       <Tooltip
         label={toggleLabel}
@@ -87,7 +114,7 @@ const DockControls = ({
           onClick={onToggle}
         >
           <ToggleIcon size={TOGGLE_ICON_SIZE} stroke={1.8} />
-          {!open && !empty ? (
+          {!empty ? (
             <span aria-hidden="true" className={styles.dockToggleCount}>
               {count}
             </span>

@@ -3,8 +3,8 @@
  *
  * 两套口径：
  * - 页面弹窗：按当前内容的 id 找条目，有就更新快照，没有就新收一条（下次打开停在这一条）；
- * - 程序坞窗口：窗挂在哪颗图标上就回到哪颗；窗里正显示的那条还没收录时，先按当前内容的 id
- *   收一条再回图标，收录后条目快照不动——图标对应的始终是它自己那份内容。
+ * - 程序坞窗口：窗里正显示的那条在坞里就缩回它的图标，不在就先把它收成条目再缩回去；
+ *   窗的归属（挂在哪颗图标上）不改挂，图标对应的始终是它自己那份内容。
  *
  * 返回是否真的收进去了：满员拒收时返回 false 并给提示，调用方据此**不关窗**、
  * 不跑收起动画——页面弹窗必须留在原地，不能「没进程序坞却先关掉了」。
@@ -14,6 +14,7 @@ import type { DockWindowSlot } from '../dock-window';
 import type { DockDescriptor, DockEntry } from '../types';
 
 import { toDockEntry, upsertDockEntry } from './dock-entries';
+import { closeExitOf } from './dock-exit';
 import { notifyDockFull, notifyDockKindFull } from './dock-notice';
 
 type MinimizeDockWindowArgs = {
@@ -25,8 +26,6 @@ type MinimizeDockWindowArgs = {
   current: DockWindowSlot | null;
   descriptor: DockDescriptor;
   entries: DockEntry[];
-  /** 这扇窗现在挂着的图标条目（收起落点）；没有窗时传 null */
-  ownerEntry: DockEntry | null;
   receiveEntry: (entry: DockEntry, sourceEl: HTMLElement | null) => void;
   sourceEl: HTMLElement | null;
   writeEntries: (next: DockEntry[]) => void;
@@ -37,7 +36,6 @@ export const minimizeDockWindow = ({
   current,
   descriptor,
   entries,
-  ownerEntry,
   receiveEntry,
   sourceEl,
   writeEntries,
@@ -47,16 +45,22 @@ export const minimizeDockWindow = ({
   }
 
   /*
-   * 程序坞窗口收起只回它挂着的图标：**窗里正显示的那条**已经在坞里时，翻篇换来的内容不写回条目，
-   * 下次点这颗图标仍然装出它自己那份内容（点它也是「装回」而不是「收起」）。
+   * 程序坞窗口的收起落点按**窗里正显示的那条**算：
    *
-   * 翻到坞外的一条时先把这一条收成条目、再回图标：header 那颗按钮这时写的是
-   * 「加入 / 关闭并收起到程序坞」，只回图标不落条目就是把人正在看的内容收没了。
-   * 不跑飞入动画——这一窗自己还要缩回它的图标，两颗一起飞谁也看不清。
-   * 条目满员（整坞 / 该类格位）时按收不进去处理：条目不写、窗也不收。
+   * - 它在坞里（翻到了另一条、或刚落进坞）：缩回它自己的图标。图标上亮着的是这一条，
+   *   动画却飞向窗挂着的另一颗，就是两处对不上（归属不改挂，见 `docs/dock.md`）；
+   * - 它不在坞里：先把它收成条目、再缩回新长出来的这颗——header 那颗按钮这时写的是
+   *   「加入 / 关闭并收起到程序坞」，只回原图标不落条目，人正在看的内容就一条不留；
+   *   不跑飞入动画：这一窗自己还要缩进图标，两颗一起飞谁也看不清。
+   * - 条目满员（整坞 / 该类格位）时按收不进去处理：条目不写、窗也不收。
+   *
+   * 页面里点开接管的窗（`openedFrom: 'page'`）例外：它从列表唤起，收起就按页面弹窗的
+   * 口径关掉——淡出收场、实例卸载、落点回到列表，条目照旧留在坞里（不收进停泊表）。
    */
   if (current !== null && descriptor.origin === 'dock') {
-    if (!entries.some((entry) => entry.id === descriptor.id)) {
+    let shownEntry = entries.find((entry) => entry.id === descriptor.id);
+
+    if (shownEntry === undefined) {
       const created = toDockEntry(
         descriptor,
         window.location.pathname,
@@ -78,12 +82,13 @@ export const minimizeDockWindow = ({
       }
 
       writeEntries(next);
+      shownEntry = created;
     }
 
     beginClosing(
-      { ...current, contentEntry: ownerEntry ?? current.entry },
+      { ...current, contentEntry: shownEntry },
       false,
-      'minimize',
+      closeExitOf(current.openedFrom),
     );
 
     return true;

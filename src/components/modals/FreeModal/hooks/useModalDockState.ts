@@ -15,6 +15,8 @@ type UseModalDockStateParams = {
   dock?: DockDescriptor;
   /** 程序坞里是否已有同 id 条目 */
   canRemove: boolean;
+  /** 这一窗是不是某颗图标的窗（点图标打开的坞窗）：页面唤起的窗不占图标归属 */
+  fromIcon: boolean;
   /** 当前是否处于全屏（CSS / 浏览器都算） */
   fullscreenActive: boolean;
   /** 弹窗是否打开 */
@@ -25,6 +27,7 @@ type UseModalDockStateParams = {
 export const useModalDockState = ({
   canRemove,
   dock,
+  fromIcon,
   fullscreenActive,
   opened,
 }: UseModalDockStateParams) => {
@@ -57,11 +60,24 @@ export const useModalDockState = ({
    * 窗开着、内容却翻到程序坞外：这一窗此刻不代表任何一颗图标，
    * 图标上叠的是「恢复到它自己那条」的 hover 态（见 `DockProvider` 的 `hoverEntryId`）。
    * 空格这时与点窗外那颗图标同口径——装回自己的内容，而不是把窗收起来 / 关掉。
+   * 只属于点图标打开的窗：页面里点开接管的窗没有「挂着哪颗图标」这回事，
+   * 翻到坞外内容就是普通翻篇，空格照它自己的去向走。
    */
   const offDock =
     dock?.origin === 'dock' &&
+    fromIcon &&
     dockContext !== null &&
     !dockContext.entries.some((entry) => entry.id === dock.id);
+
+  /**
+   * X 摘掉这一颗图标之后窗还留着（坞窗、且坞里还有别的条目可切）：那一手已经不等于「关窗」，
+   * header 的提示与文案按「只移除」口径走（见 `CloseAction/utils.ts`）。
+   */
+  const removeKeepsWindow =
+    docked &&
+    dock.origin === 'dock' &&
+    dockContext !== null &&
+    dockContext.entries.length > 1;
 
   const dockRef = useRef(dock);
   const dockContextRef = useRef(dockContext);
@@ -116,5 +132,11 @@ export const useModalDockState = ({
     return () => reportFullscreen(modalFullscreenId, false);
   }, [fullscreenActive, modalFullscreenId, opened, reportFullscreen]);
 
-  return { backgroundDockWindow, docked, offDock, restoreOwnerEntry };
+  return {
+    backgroundDockWindow,
+    docked,
+    offDock,
+    removeKeepsWindow,
+    restoreOwnerEntry,
+  };
 };

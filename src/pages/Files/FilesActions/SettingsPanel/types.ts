@@ -34,9 +34,7 @@ export type SettingsPanelProps = {
   /** 改视频预览的默认全屏 */
   onVideoFullscreenChange: (enabled: boolean) => void;
   /** hover 玻璃层透明度（0–100） */
-  veilOpacity: number;
   /** 改 hover 玻璃层透明度 */
-  onVeilOpacityChange: (opacity: number) => void;
   /** 网格瓦片宽度（px） */
   tileWidth: number;
   /** 改网格瓦片宽度 */

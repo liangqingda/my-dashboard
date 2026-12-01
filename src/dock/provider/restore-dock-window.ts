@@ -7,15 +7,20 @@
 
 import type { MutableRefObject } from 'react';
 
+import type { PointerOrigin } from '@/utils/pointer-origin';
+
 import type { UseDockModalStackResult } from '../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../dock-window';
 import { loadDockWindow } from '../windows/registry';
-import type { DockEntry } from '../types';
+import type { DockEntry, DockWindowOpenedFrom } from '../types';
+import { closeExitOf } from '../utils/dock-exit';
 
 type RestoreDockWindowParams = {
   activateEntry: (
     entry: DockEntry,
     Component: DockWindowSlot['Component'],
+    openedFrom: DockWindowOpenedFrom,
+    anchor: PointerOrigin | null,
   ) => void;
   beginClosing: (
     slot: DockWindowSlot,
@@ -27,8 +32,12 @@ type RestoreDockWindowParams = {
   entriesRef: MutableRefObject<DockEntry[]>;
   id: string;
   modalStack: UseDockModalStackResult['modalStack'];
-  /** 把窗重新装回某一条的快照（不收起） */
-  resetContent: (entry: DockEntry) => void;
+  /** 这一次打开的方式：页面点开接管 / 点图标（只定窗内翻篇切哪份列表） */
+  openedFrom: DockWindowOpenedFrom;
+  /** 页面唤起时那一下的指针来源：没换过篇就是关窗落点，换过篇才拿它当兜底；点图标打开的窗传 null */
+  anchor: PointerOrigin | null;
+  /** 把窗重新装回某一条的快照（不收起）；`openedFrom` 不传沿用这一窗原来的唤起方式 */
+  resetContent: (entry: DockEntry, openedFrom?: DockWindowOpenedFrom) => void;
   /** 这扇窗现在挂着的图标 id（窗内翻到程序坞里另一条时会改挂） */
   ownerIdRef: MutableRefObject<string | null>;
   /** 本次恢复的序号：后续恢复会把旧序号顶掉 */
@@ -39,11 +48,13 @@ type RestoreDockWindowParams = {
 
 export const restoreDockWindow = ({
   activateEntry,
+  anchor,
   beginClosing,
   contentIdRef,
   entriesRef,
   id,
   modalStack,
+  openedFrom,
   ownerIdRef,
   resetContent,
   currentSeq,
@@ -89,7 +100,12 @@ export const restoreDockWindow = ({
       if (registration !== undefined) {
         registration.minimize();
       } else {
-        beginClosing(current, false, 'minimize');
+        /* 没登记收起动作时按这一窗怎么唤起的收场：页面唤起的按页面口径关掉，别收进停泊表 */
+        beginClosing(
+          current,
+          false,
+          closeExitOf(current.openedFrom),
+        );
       }
 
       return;
@@ -100,9 +116,11 @@ export const restoreDockWindow = ({
      * 不能收起——收起会让它看起来像这一条自己开着。
      * 窗自己那条（打开它的图标）同理：内容翻到别的条目去了，点它也是装回快照，
      * 不滑切——窗的根节点就是这一条，滑切只会原地换状态、画面还停在新内容上。
+     * 页面里点开接管的窗不是任何图标的窗：点图标就是「从坞打开这一条」，
+     * 装回内容的同时把归属切回坞口径（窗内翻篇从此切坞条目）。
      */
     if (ownerIdRef.current === id || current.entry.id === id) {
-      resetContent(entry);
+      resetContent(entry, current.openedFrom === 'page' ? 'dock' : undefined);
 
       return;
     }
@@ -121,6 +139,6 @@ export const restoreDockWindow = ({
       return;
     }
 
-    activateEntry(entry, Component);
+    activateEntry(entry, Component, openedFrom, anchor);
   });
 };

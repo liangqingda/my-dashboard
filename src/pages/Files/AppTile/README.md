@@ -15,7 +15,7 @@
 | `launching` | 正在启动：按钮暂不可点，副文案换成「正在打开…」 |
 | `onOpen` | 点瓦片交给系统打开这个应用 |
 | `onRequestUninstall` | 请求卸载（先弹二次确认并列出残留；系统自带应用不会走到这里） |
-| `tipOff` / `veilOpacity` | 拖拽中不弹名称 tooltip；遮罩透明度，与其它瓦片同一档设置 |
+| `tipOff` | 拖拽中不弹名称 tooltip |
 
 ## 坑
 

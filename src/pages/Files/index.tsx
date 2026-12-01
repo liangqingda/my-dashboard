@@ -320,7 +320,6 @@ const Files = () => {
               rows={list.rows}
               tileWidth={settings.tileWidth}
               tipsOff={entryActions.dragMove.dragActive}
-              veilOpacity={settings.veilOpacity}
               videoApp={videoApp}
               videoOpenMode={videoOpenMode}
               videoThumbStyle={videoThumbStyle}

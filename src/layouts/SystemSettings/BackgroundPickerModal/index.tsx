@@ -183,7 +183,6 @@ const BackgroundPickerModal = ({
                 key={folder.path}
                 metaCount={folder.imageCount}
                 onOpen={openDir}
-                veilOpacity={100}
               />
             ))}
             {images.map((file) => (
@@ -193,7 +192,6 @@ const BackgroundPickerModal = ({
                 key={file.path}
                 onOpen={() => selectImage(file.path)}
                 pending={file.path === value}
-                veilOpacity={100}
               />
             ))}
           </div>

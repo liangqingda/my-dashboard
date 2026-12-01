@@ -14,7 +14,7 @@
 | 打开 | `loading` / `onOpen` | 正在打开时按钮不可点、计数位置显示进度 |
 | 拖拽 | `onDragStartEntry` / `onDragEnd` / `onDragOver` / `onDragLeave` / `onDrop` | 起拖、结束、经过、离开、松手放入 |
 | 落点态 | `dropActive` / `progress` / `dropBlocked` | 悬停目标；直接拖模式下接着画 `done/total` 进度；禁用落点（自己在待拖拽区）画虚线圈并压暗指针 |
-| 选中态 | `dragging` / `pending` / `hideActions` / `tipOff` / `veilOpacity` / `iconSize` | 与文件瓦片同口径；`iconSize` 在应用目录里与应用图标同尺寸，不传按瓦片宽度自适应 |
+| 选中态 | `dragging` / `pending` / `hideActions` / `tipOff` / `iconSize` | 与文件瓦片同口径；`iconSize` 在应用目录里与应用图标同尺寸，不传按瓦片宽度自适应 |
 | 条目动作 | `onEdit` / `onRequestDelete` | 改名、删除（先弹二次确认） |
 
 ## 计数

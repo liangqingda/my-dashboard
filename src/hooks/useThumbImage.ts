@@ -6,18 +6,27 @@
  * 这里只负责「什么时候给 `src`、什么时候还槽位」。
  *
  * 卸载时也要还：瓦片滑出屏幕、换目录、切筛选都会卸载，槽位不能跟着漏。
+ *
+ * 离屏不止还槽位：`<img>` 上的 `src` 也要撤掉。网格不虚拟滚动，滚过一遍相册 / 大目录，
+ * 每张缩略图的解码位图都还挂在 DOM 上——512 档一张约 0.7 MB，上千张就是几百 MB。
+ * 撤 `src` 后浏览器可以回收位图，滚回来再拿槽位重新挂（HTTP 缓存里还有，不会再转码）；
+ * 留一小段延迟，来回扫视时不会刚挂上又立刻撤掉。
  */
 
 import { useEffect, useRef, useState } from 'react';
 
 import { takeThumbSlot } from '../utils/thumb-slots';
 
+/** 离屏多久后撤掉图源（毫秒）：来回扫视时先留着，停稳了才回收 */
+const OFFSCREEN_UNLOAD_DELAY_MS = 3000;
+
 /** 入参 */
 export type UseThumbImageOptions = {
   /**
    * 是否允许现在去排队要槽位，调用方给「瓦片是否进了视口」。
    * 网格不虚拟滚动，几百片一次挂载：不让离屏瓦片先占住槽位，否则槽位被它们攥着、
-   * 屏幕上那几片反而排在后面。离屏时干脆不申请，滚到了再申请。
+   * 屏幕上那几片反而排在后面。离屏时干脆不申请，滚到了再申请；
+   * 已经挂上的图源也在离屏 `OFFSCREEN_UNLOAD_DELAY_MS` 后撤掉，别把整册缩略图常驻在内存里。
    */
   enabled?: boolean;
   /** 图源地址；`null` 表示这一类不摆缩略图（视频摆播放器图标、取不到图回落分类图标） */
@@ -46,7 +55,17 @@ export const useThumbImage = ({
   useEffect(() => {
     /** 不摆图源（分类图标）就不必占槽位；离屏瓦片同理，滚到了再申请 */
     if (url === null || !enabled) {
-      return;
+      /** 不摆了就尽早撤：`undefined` 的图源要立刻清，离屏的留一段扫视宽限 */
+      const timer = window.setTimeout(
+        () => {
+          setGranted(null);
+        },
+        url === null ? 0 : OFFSCREEN_UNLOAD_DELAY_MS,
+      );
+
+      return () => {
+        window.clearTimeout(timer);
+      };
     }
 
     let cancelled = false;

@@ -18,7 +18,7 @@ import {
   VIDEO_FALLBACK_ASPECT,
 } from '@/components/file-preview/FreeVideo/constants';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
-import FreeModal, { MODAL_HEADER_SELECTOR } from '@/components/modals/FreeModal';
+import FreeModal, { MODAL_HEADER_SELECTOR, useDockWindowFromIcon } from '@/components/modals/FreeModal';
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
 import PreviewSwitch from '@/components/modals/PreviewSwitch';
 import { useSettings } from '@/settings/hooks/useSettings';
@@ -217,6 +217,8 @@ const VideoPreviewModal = ({
 
   /** 删除确认开着期间先暂停；取消后按原来的状态恢复：之前就在放才继续放 */
   const { pauseForDelete } = useDeletePause({ blocked, videoRef });
+  /** 只有点图标打开的才是坞窗口径；页面点开接管的按页面窗算（翻篇切页面列表、方括号照常） */
+  const dockWindow = useDockWindowFromIcon(dockOrigin);
 
   /** 关窗：先退出整屏全屏，再真正关闭，避免弹窗没了页面还停在全屏 */
   const requestClose = () => {
@@ -247,8 +249,6 @@ const VideoPreviewModal = ({
 
   const previousItem = index > 0 ? items[index - 1] : null;
   const nextItem = index < items.length - 1 ? items[index + 1] : null;
-  /** 程序坞窗口不认方括号；那扇窗的 header 箭头按坞条目走，提示跟着改口径 */
-  const dockWindow = dockOrigin === 'dock';
   /**
    * `←` / `→` 归谁：程序坞窗只在播放中或全屏时归媒体，暂停且非全屏时让回切坞窗口；
    * 页面窗仍按设置。

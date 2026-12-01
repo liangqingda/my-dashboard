@@ -12,9 +12,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 
+import type { PointerOrigin } from '@/utils/pointer-origin';
+
 import { PARKED_WINDOW_LIMIT, PARKED_WINDOW_TTL_MS } from '../../constants';
 import type { DockWindowSlot } from '../../dock-window';
-import type { DockEntry } from '../../types';
+import type { DockEntry, DockWindowOpenedFrom } from '../../types';
 import { findDockSurface, prepareWindowOutgoing } from '../../utils/dock-motion';
 import { slideDirectionOf } from '../../utils/dock-slide';
 import { isDockSurfacePlayable } from '../../utils/dock-surface-media';
@@ -52,7 +54,11 @@ type UseDockWindowParkingResult = {
    */
   parkImmediate: (current: DockWindowSlot | null) => boolean;
   /** 点停着的那颗图标：接回原实例（当前若有别的窗，一并让位）；没停过返回 false */
-  takeBack: (id: string) => boolean;
+  takeBack: (
+    id: string,
+    openedFrom: DockWindowOpenedFrom,
+    anchor: PointerOrigin | null,
+  ) => boolean;
   /** 停着的那份媒体就绪了：只改槽位上的标记，不动实例 */
   markReady: (id: string) => void;
   /**
@@ -62,6 +68,8 @@ type UseDockWindowParkingResult = {
   reportMediaReady: (id: string) => void;
   /** 条目被移出程序坞 / 停着那条要腾位置时释放 */
   release: (id: string) => void;
+  /** 清空程序坞时一次性释放全部停泊实例 */
+  releaseAll: () => void;
 };
 
 const isExpired = (window: ParkedWindow): boolean =>
@@ -119,6 +127,19 @@ export const useDockWindowParking = ({
     commit(list.filter((item) => item.slot.entry.id !== id));
   };
 
+  /** 清空程序坞：停着的实例全部释放（条目都没了，留着只会占着解码器） */
+  const releaseAll = () => {
+    if (parkedRef.current.length === 0) {
+      return;
+    }
+
+    commit([]);
+  };
+
+  /** 条目已经不在坞里就不再停：没有图标可点，停着只会一直占着一路解码 */
+  const goneFromDock = (slot: DockWindowSlot): boolean =>
+    !entriesRef.current.some((entry) => entry.id === slot.entry.id);
+
   /** 收起动画走完（Esc / ⌘M / header 收坞按钮）：实例留下，窗框藏起来 */
   const parkClosing = () => {
     const closing = windowRef.current;
@@ -127,7 +148,7 @@ export const useDockWindowParking = ({
       return false;
     }
 
-    if (!keepsInstanceWhenParked(closing.entry.kind)) {
+    if (!keepsInstanceWhenParked(closing.entry.kind) || goneFromDock(closing)) {
       return false;
     }
 
@@ -143,7 +164,10 @@ export const useDockWindowParking = ({
       return false;
     }
 
-    if (!keepsInstanceWhenParked(current.entry.kind)) {
+    if (
+      !keepsInstanceWhenParked(current.entry.kind) ||
+      goneFromDock(current)
+    ) {
       return false;
     }
 
@@ -185,7 +209,11 @@ export const useDockWindowParking = ({
     markReady(id);
   };
 
-  const takeBack = (id: string) => {
+  const takeBack = (
+    id: string,
+    openedFrom: DockWindowOpenedFrom,
+    anchor: PointerOrigin | null,
+  ) => {
     const parked = parkedRef.current.find((item) => item.slot.entry.id === id);
 
     if (parked === undefined) {
@@ -214,10 +242,12 @@ export const useDockWindowParking = ({
         : undefined;
     const resumed: DockWindowSlot = {
       ...parked.slot,
+      anchor,
       animate: direction === undefined ? 'genie' : 'slide',
       contentEntry: entry,
       direction,
       entry,
+      openedFrom,
       phase: 'opening',
       removeOnExit: false,
     };
@@ -227,7 +257,8 @@ export const useDockWindowParking = ({
         current !== null &&
         current.phase !== 'closing' &&
         current.entry.id !== id &&
-        keepsInstanceWhenParked(current.entry.kind)
+        keepsInstanceWhenParked(current.entry.kind) &&
+        !goneFromDock(current)
       ) {
         commit(insert(parkedRef.current, makeParked(current)));
       }
@@ -278,6 +309,7 @@ export const useDockWindowParking = ({
     parkedSlots,
     parkImmediate,
     release,
+    releaseAll,
     reportMediaReady,
     takeBack,
   };

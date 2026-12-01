@@ -12,6 +12,7 @@ import { useId } from 'react';
 
 import { useDockWindowMotion } from '@/dock/dock-window/motion-context';
 import type { DockDescriptor } from '@/dock/types';
+import { dockContentKey } from '@/dock/utils/dock-content';
 
 import { useModalMotion } from './useModalMotion';
 
@@ -48,6 +49,7 @@ export const useModalSurfaceMotion = ({
   /*
    * 开合动画的 id 只认「窗自己」：业务给的 `surfaceId` → 程序坞窗口自己的条目 → 实例 id。
    * 不跟 `dock.id`（当前内容那条）走：翻篇一换内容，id 就换，开窗动画会被重播一遍。
+   * `dock.id` 只交给关窗落点用（`contentId`）——同一扇窗里换条，落点要跟着换。
    */
   const motionSurfaceId = surfaceId ?? dock?.surfaceId ?? fallbackId;
 
@@ -59,6 +61,7 @@ export const useModalSurfaceMotion = ({
   const dockMotion = useDockWindowMotion();
 
   const { isClosing, requestClose } = useModalMotion({
+    contentKey: dock === undefined ? undefined : dockContentKey(dock.id),
     enabled: dockMotion === 'self',
     geometryEnabled: !fullscreenActive,
     onClose,

@@ -1,16 +1,17 @@
 /**
- * 弹窗开合动画的 WAAPI 实现：找框体、从打开点长大、缩回打开点、遮罩同步淡出。
+ * 弹窗开合动画的 WAAPI 实现：找框体、从打开点长大、缩回「现在显示的那一条」、遮罩同步淡出。
  *
  * 与「什么时候播」分开：时序（打开、关闭、第一帧就打开时等框体出现）在 `useModalMotion.ts`，
  * 这里只负责对框体动 transform / opacity，不动布局。
  */
 
 /* eslint-disable no-param-reassign -- 这里收到的参数就是待改写的弹窗框体，直接写它的 style 是这套动画的唯一职责 */
+import { resolveCloseAnchorRect } from '@/utils/content-anchor';
 import { MOTION_EASING } from '@/utils/motion-easing';
-import { settleAnimation } from '@/utils/motion-settle';
+import { shrinkToRectAnimation } from '@/utils/motion-shrink';
 import { prefersReducedMotion, shiftBetweenRects } from '@/utils/motion-geometry';
 import type { MotionRect } from '@/utils/motion-geometry';
-import { resolveOriginRect } from '@/utils/pointer-origin';
+import { settleAnimation } from '@/utils/motion-settle';
 import type { PointerOrigin } from '@/utils/pointer-origin';
 
 import {
@@ -172,39 +173,20 @@ const fadeOut = (content: HTMLElement): Animation => {
   );
 };
 
-/** 缩回打开点：反向走「长大」的三段，落点按目标此刻的位置算 */
-const shrinkToOrigin = (content: HTMLElement, origin: MotionRect): Animation => {
-  const contentRect = content.getBoundingClientRect();
-  const { dx, dy, scale } = shiftBetweenRects(contentRect, origin);
-  const endScale = Math.max(scale, MODAL_MIN_ORIGIN_SCALE);
-
-  content.style.transformOrigin = 'center';
-  content.style.willChange = 'transform, opacity';
-
-  return content.animate(
-    [
-      { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-      {
-        offset: 0.72,
-        opacity: 0.82,
-        transform: `translate3d(${dx * 0.9}px, ${dy * 0.9}px, 0) scale(${endScale * 1.12})`,
-      },
-      {
-        opacity: 0.28,
-        transform: `translate3d(${dx}px, ${dy}px, 0) scale(${endScale})`,
-      },
-    ],
-    {
-      duration: MODAL_EXIT_DURATION,
-      easing: MOTION_EASING.exit,
-      fill: 'both',
-    },
-  );
-};
+/**
+ * 缩回落点：曲线是公共那份（`@/utils/motion-shrink`，与程序坞窗口收起 / 回列表同一段动效），
+ * 这里只补弹窗自己的时长与最小缩放。
+ */
+const shrinkToOrigin = (content: HTMLElement, origin: MotionRect): Animation =>
+  shrinkToRectAnimation(content, origin, {
+    duration: MODAL_EXIT_DURATION,
+    minScale: MODAL_MIN_ORIGIN_SCALE,
+  });
 
 export const playExit = async (
   surfaceId: string,
   origin: PointerOrigin | null,
+  contentKey?: string,
 ): Promise<void> => {
   if (prefersReducedMotion()) {
     return;
@@ -222,7 +204,8 @@ export const playExit = async (
   content.style.pointerEvents = 'none';
   fadeOverlay(root);
 
-  const target = resolveOriginRect(origin);
+  // 没换过篇就回打开点；翻过篇才按「窗里此刻这一条」现查——不能缩回最初点开的那一格
+  const target = resolveCloseAnchorRect(origin, contentKey);
   const animation =
     target === null ? fadeOut(content) : shrinkToOrigin(content, target);
 

@@ -57,8 +57,14 @@
 
 - 遮罩按背后的内容分三档：普通弹窗 `--app-glass-overlay`、列表加载 `--app-glass-overlay-soft`、
   媒体预览 `--app-glass-overlay-media`（图片 / 视频的 `FreeModal` 传 `overlayTone="dark"`）；
-- 浮层（浮动 header、播放器控制栏、瓦片 veil、操作组、进度预览）用 `--app-glass-panel` 或
+- 浮层（浮动 header、播放器控制栏、进度预览）用 `--app-glass-panel` 或
   `--app-glass-float`，虚化与饱和都取 `--app-glass-blur-*` / `--app-glass-saturate`；
+- 瓦片 veil 只做半透明底 + 高光边，**不挂 `backdrop-filter`**：它逐条渲染、数量随条目线性涨，
+  每层都是一张合成层纹理，而背后就是这张缩略图（见 `docs/memory.md`）；
+- 同样逐条渲染的小底片（瓦片右上角操作条）用固定深底 `--app-glass-chip-media` + `tipDark` 浅图标，
+  加描边 / 轻阴影，**也不挂 `backdrop-filter`**；这一档是「可读性底」，**不乘毛玻璃浓度**：
+  缩略图明暗不可控，固定深底浅字才让按钮对任何照片都有同一份对比；
+  `opacity: 0` 的模糊元素照样会被提升成合成层，几百片就是几百层（实测 300 片 → 249 层 vs 4 层）；
 - 压在媒体画面上的常驻 chrome（预览 header、播放器控制栏）固定浅字，取 `--app-glass-on-*`
   一组，渐变收边走 `--app-glass-fade-media-*`；亮色下 chrome 偏浅，叠一层半透明墨色压住画面，
   浅色图标才压得住，普通弹窗仍走 ink / chrome 自适应，不套这一组；

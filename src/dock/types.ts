@@ -162,14 +162,14 @@ export type DockContextValue = {
   /** 坞窗上报「这一条已经能播」：幂等，容器只按条目 id 记一次 */
   reportMediaReady: (id: string) => void;
   /**
-   * 程序坞里画最亮实心白点的那条条目 id：窗里正显示这一条；内容翻到程序坞外时退成
-   * 窗挂着的那颗图标（见 `windowOwnerId` 与 `hoverEntryId`）
+   * 程序坞里画最亮实心白点的那条条目 id：窗里正显示这一条；**点图标打开的**窗内容翻到程序坞外时
+   * 退成窗挂着的那颗图标（见 `windowOwnerId` 与 `hoverEntryId`），页面里点开接管的窗不退。
    */
   activeEntryId: string | null;
   /**
    * 「窗挂在它上面，但窗内已经翻到一条不在程序坞的内容」的那条条目 id：
    * 这颗图标除了算激活，还强行画成 hover 态（放大 + 图标阴影 + 恢复 tip），
-   * 点它会装回它自己的内容。
+   * 点它会装回它自己的内容。只属于点图标打开的窗，页面唤起的窗没有图标归属。
    */
   hoverEntryId: string | null;
   /**
@@ -220,8 +220,17 @@ export type DockContextValue = {
   restore: (id: string) => void;
   /** 关闭当前恢复出来的窗口：按统一口径收回到程序坞，条目保留 */
   requestCloseWindow: () => void;
-  /** 从程序坞移除一条；如果它正展开着，窗口按弹窗默认淡出后删除 */
+  /**
+   * 从程序坞移除一条。它正展开着时窗不跟着关：坞里还有别的条目就切到下一项，
+   * 只剩这一条才按弹窗默认淡出后删除。
+   */
   remove: (id: string) => void;
+  /**
+   * 清空程序坞：条目全删、停着的实例一并释放；正展开的那扇按弹窗默认淡出后收场。
+   * 右下角控制组的清空按钮先经 `ClearConfirm` 二次确认，确认后才走它；
+   * 动作本身不重复问，别的入口（将来的批量清理）要问也只在自己那层问。
+   */
+  clear: () => void;
   /**
    * 内容源头被删掉（删笔记 / 记录 / 文件）后摘掉指向它的条目：笔记连同它的子区块、
    * 记录、图片 / 视频；删除文件夹按路径前缀带走整棵子树里的条目。
@@ -255,6 +264,15 @@ export type DockEntryDraft = DockWindowPayload & {
   id: string;
   title: string;
 };
+
+/**
+ * 这扇坞窗是被谁唤起来的：`page` 是页面里点开、程序坞里正收着同一条时由坞窗接管；
+ * `dock` 是点了程序坞里的那颗图标。
+ *
+ * 只定窗内「上一个 / 下一个」切哪一份列表——页面唤起的切页面这份（与页面弹窗同口径），
+ * 图标唤起的切程序坞条目。关窗 / 收起 / 图标归属都还是坞窗口那一套，不跟它变。
+ */
+export type DockWindowOpenedFrom = 'page' | 'dock';
 
 /** 恢复出来的窗口渲染器的入参 */
 export type DockWindowProps = {

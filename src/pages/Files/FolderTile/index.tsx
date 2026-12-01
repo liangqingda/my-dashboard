@@ -86,7 +86,6 @@ const FolderTile = memo(
     onRequestDelete,
     pending = false,
     tipOff = false,
-    veilOpacity,
   }: FolderTileProps) => (
     <div
       className={cx(
@@ -108,7 +107,7 @@ const FolderTile = memo(
       }}
       onDrop={onDrop}
     >
-      <TileVeil opacity={veilOpacity} />
+      <TileVeil />
       {dropActive ? <span className={styles.dropHint}>松开即移入</span> : null}
       <UnstyledButton
         aria-label={`打开文件夹 ${folder.name}`}

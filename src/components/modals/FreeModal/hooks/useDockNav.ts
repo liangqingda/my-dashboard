@@ -1,7 +1,11 @@
 /**
- * 程序坞恢复出来的窗口：header 计数与 ← / → 一律报程序坞条目，而不是窗内内容的翻篇。
+ * 程序坞窗口的 header 计数与 ← / →：默认报程序坞条目，而不是窗内内容的翻篇。
  * 方括号那套内容翻篇在这类窗里由外壳按 `navKeys: false` 整组收掉（见 `useModalShortcuts`）。
  * 方向键被媒体占去时（视频里的快进 / 后退），header 照样按坞条目排，tip 改挂 `⌘←` / `⌘→`。
+ *
+ * **页面里点开、由坞窗接管的这一扇例外**（`usesDockNav: false`）：它是从页面唤起的，
+ * 上一个 / 下一个就该切页面这份列表——header 报内容自己的计数与箭头，与页面弹窗同口径；
+ * 切程序坞条目仍走图标点击与 `⌘←` / `⌘→`。只有点图标打开的窗才按程序坞条目排。
  *
  * 位置取值优先「窗里正在显示的那一条」，它没收录时退回「这扇窗挂着的图标」——
  * 窗内翻篇是这扇窗临时换了内容，计数仍要报它挂在哪颗图标上。
@@ -23,10 +27,17 @@ export const useDockNav = (
   nav: FreeModalNav | undefined,
   /** 方向键是否真的切坞条目：视频这类把 ← / → 交给了媒体，tip 要改挂 `⌘←` / `⌘→` */
   arrowSteps = true,
+  /** 这扇坞窗的翻篇是否按程序坞条目切（页面里点开接管的窗传 false，跟着内容列表） */
+  usesDockNav = true,
 ): DockNav => {
   const context = useDockOptional();
 
   if (dock?.origin !== 'dock' || context === null || context.entries.length === 0) {
+    return { arrowNav: undefined, headerNav: nav };
+  }
+
+  /* 页面唤起的窗：与页面弹窗同一套计数与箭头，方向键也留给内容 */
+  if (!usesDockNav) {
     return { arrowNav: undefined, headerNav: nav };
   }
 
