@@ -214,13 +214,15 @@
   --app-tip-dark-color: rgb(255 255 255 / 92%);
   /*
    * tip 的玻璃底（配方见下方 `.app-tip`）：普通卡片上的提示取 ink / surface 自适应反转，
-   * 压到 88% 只留一档透光，虚化半径取浮层那一档、只当纹理——不是真·透明玻璃。
-   * 再透明下去，缩略图与底图的颜色就透到 0.8rem 的小字底下，对比度掉得比省这一层更亏。
+   * 压到 68%——再实就看不出是玻璃，再透白字压在纯白缩略图上只剩 5 倍左右的对比。
+   * 虚化取「浮层」那一档并带饱和：压在缩略图上时颜色跟着透上来，才有毛玻璃的样子；
+   * 压在纯色空白上本来就没有可虚化的东西，看不出来是正常的。
    * 不乘 `--app-glass-strength`：提示的第一职责是任意底色上都读得出来，浓度调到 0 也不能退成透明。
    */
-  --app-tip-bg: color-mix(in srgb, var(--app-ink) 88%, transparent);
+  --app-tip-bg: color-mix(in srgb, var(--app-ink) 68%, transparent);
   --app-tip-color: var(--app-surface);
-  --app-tip-backdrop: blur(var(--app-glass-blur-panel));
+  --app-tip-backdrop: blur(var(--app-glass-blur))
+    saturate(var(--app-glass-saturate));
 
   /* code：Markdown 行内代码 / 代码块的底色与字色。
      底色与 header / 侧栏同一档 chrome（--app-surface-subtle），不取纯白卡片
@@ -475,10 +477,12 @@ html::-webkit-scrollbar-thumb {
 
 /*
  * 悬停提示（`Tooltip`）的全站玻璃配方：色调由 `--tooltip-bg` / `--tooltip-color` 给
- * （组件库取色读的就是这两个变量），虚化只当纹理，不在各业务组件里另起一套。
+ * （组件库取色读的就是这两个变量），虚化与饱和取浮层那一档，不在各业务组件里另起一套。
  * 挂载口在 `src/main.tsx` 的 Tooltip 默认 `classNames`；`FreeIconAction` / `IconPopoverButton` /
  * `FreeTruncatedText` 传了自己的 `classNames`（组件库是浅合并，会整块替换默认项），各自把它带上。
  *
+ * - 68% 底色 + 24px 虚化 + 饱和：压在缩略图上时底下颜色透上来又被抹开，才看得出是毛玻璃；
+ *   压在纯色的页面空白上本来就没有可虚化的细节，看着「没变化」属正常，别拿它当标准。
  * - 用 `:where()` 把默认色调放到零特异性：`tipDark` 这类 tone 类特异性更高，
  *   无论打包顺序都能盖掉色调；虚化没被 tone 类声明，照样生效。
  * - 只给「指到才挂」的单实例 tip 用（见 `@/hooks/useHoverIntent`）：同一时刻只有一层合成层。

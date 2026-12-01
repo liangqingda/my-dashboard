@@ -25,7 +25,7 @@ const theme = createTheme({
     Tooltip: {
       defaultProps: {
         /*
-         * 玻璃底走全局 `.app-tip`（`src/styles/global.scss`）：深墨 88% + 一档虚化。
+         * 玻璃底走全局 `.app-tip`（`src/styles/global.scss`）：68% 墨色底 + 24px 虚化与饱和。
          * 传了自己 `classNames` 的组件（FreeIconAction / IconPopoverButton / FreeTruncatedText）
          * 会整块替换掉这一项，那三处各自带上同名类，别在这里追加第二套色调。
          */

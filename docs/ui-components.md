@@ -38,7 +38,7 @@
 | 弹层面板底部（一句边界说明 + 重置） | `FreePanelFooter` |
 | 日期选择 | `@mantine/dates` 的 `DatePicker`（内联日历）/ `DatePickerInput`（带弹层的日期输入）；全站日历口径（中文、周一为第一天）由 `src/main.tsx` 的 `DatesProvider` 统一给，不要自己拼日历或改用原生 `type="date"` |
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
-| 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 88% 墨色底 + 一档虚化，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
+| 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
 | 加载中 | `Loader`（占位骨架 `Skeleton`） |
 | 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示点整条即关，hover 给 pointer 与浅底；`autoClose: false` 的常驻提示不接这一手 |
 | 折叠 / 展开 | `Collapse`、`Accordion` |
@@ -69,9 +69,10 @@
 - 压在媒体画面上的常驻 chrome（预览 header、播放器控制栏）固定浅字，取 `--app-glass-on-*`
   一组，渐变收边走 `--app-glass-fade-media-*`；亮色下 chrome 偏浅，叠一层半透明墨色压住画面，
   浅色图标才压得住，普通弹窗仍走 ink / chrome 自适应，不套这一组；
-- 悬停提示（`Tooltip`）也是这套玻璃的成员，但**只给单实例浮层用**：底色压到 88%
-  （`--app-tip-bg` / `--app-tip-dark-bg`，暗色自动反转）、虚化半径取 `--app-glass-blur-panel`，
-  只当纹理——再透明下去，缩略图与底图的颜色就透到小字底下。前提是它「指到才挂」
+- 悬停提示（`Tooltip`）也是这套玻璃的成员，但**只给单实例浮层用**：底色压到 68%
+  （`--app-tip-bg`，暗色自动反转）、虚化与饱和取 `--app-glass-blur` / `--app-glass-saturate`；
+  压在媒体画面上的那档（`tipDark`）仍留 88% 深底，白字要压得住任意画面。毛玻璃要**背后有细节**
+  才看得出来——压在纯色空白上就是「没变化」，验收时看压在缩略图上的 tip。前提是它「指到才挂」
   （`useHoverIntent`），同一时刻只有一层合成层；**改成常驻 + `opacity` 进出场就又变成每条一份**，
   几百个条目就是几百层（见 `docs/memory.md`）；
 - 业务侧不写裸的 `blur(12px)` / `saturate(1.3)` 这类数值，一律取 `--app-glass-*`；现有档位不够时
