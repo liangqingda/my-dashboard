@@ -9,12 +9,13 @@ import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 import { DOCK_TOGGLE_KEY } from '@/utils/global-shortcuts';
 import { isTypingTarget } from '@/utils/typing-target';
-import { imageContentUrl } from '@/utils/media-urls';
+import { fileThumbUrl } from '@/utils/media-urls';
 
 import type { BasicLayoutProps } from './types';
 import {
   LAYOUT_TRANSITION_DURATION,
   SIDEBAR_DEFAULT_WIDTH,
+  WALLPAPER_THUMB_SIZE,
 } from './constants';
 import { useSidebarWidth } from './hooks/useSidebarWidth';
 
@@ -112,12 +113,16 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
         整站背景：固定铺在 AppShell 之下（`z-index: -1`），本身做一层虚化——
         「背景有毛玻璃效果」就落在这一层，上面的顶栏 / 侧栏 / 内容区再各取半透明面。
         用行内 `backgroundImage` 而不是 class：路径每用户不同，拼在 URL 里统一走中间件取图。
+        取 512 档缩略图而不是原图：原图解码约 60 MB，铺满全屏再叠 blur 就是整屏合成层，
+        而这里只会虚化到看不出细节（档位口径见 `WALLPAPER_THUMB_SIZE`）。
       */}
       {wallpaperActive === false ? null : (
         <div
           aria-hidden="true"
           className={styles.wallpaper}
-          style={{ backgroundImage: `url("${imageContentUrl(wallpaper)}")` }}
+          style={{
+            backgroundImage: `url("${fileThumbUrl(wallpaper, WALLPAPER_THUMB_SIZE)}")`,
+          }}
         />
       )}
       <AppShell.Header className={styles.header}>

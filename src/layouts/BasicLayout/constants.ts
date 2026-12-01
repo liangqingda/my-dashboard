@@ -37,6 +37,15 @@ export const SIDEBAR_KEYBOARD_STEP = 16;
 /** 布局位移的过渡时长（ms），走 200–260ms 那一档（见 `docs/motion.md`） */
 export const LAYOUT_TRANSITION_DURATION = 220;
 
+/**
+ * 网站背景取图的档位：走缩略图接口的 512 档，不取原图。
+ *
+ * 原图长边最多 4096，一次解码约 60 MB，再叠一层整屏 `filter: blur(8px)` 就是整屏尺寸的
+ * 合成层；背景本来就要虚化到看不出细节，512 档（约 0.7 MB）铺满全屏后观感几乎一致
+ * （见 `docs/memory.md`「背景 / 壁纸按显示尺寸取图」）。
+ */
+export const WALLPAPER_THUMB_SIZE = 512;
+
 /** 侧栏宽度偏好默认值：没存过时按 CSS 默认宽度、展开 */
 export const DEFAULT_SIDEBAR_PREFERENCE: PanelWidthPreference = {
   collapsed: false,
