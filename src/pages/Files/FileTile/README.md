@@ -16,7 +16,7 @@
   批量状态（`hideActions`）下只留待拖拽那一颗——那时整块瓦片是选中的点击区，别的动作会误伤。
 - 待拖拽那颗按条目状态换去向：`pending` 时是「从待拖拽区移出」并亮成强调色，否则是「加入待拖拽区」；
   点击把整张瓦片当 `sourceEl` 交给 `onTogglePending`，加入那一趟从瓦片原位飞进待拖拽区。
-- 程序坞按钮按条目状态换去向：未收录「收起到程序坞」、已收录「从程序坞移除」；
+- 程序坞按钮按条目状态换去向：未收录「加入程序坞」、已收录「从程序坞移除」；
   状态由 `docked` 传入，瓦片只负责转给按钮组，不自己判程序坞条目。
 
 ## Props 要点
@@ -27,7 +27,7 @@
 | 待拖拽 | `onTogglePending` | 把这一条加入 / 移出待拖拽区；整张瓦片作为 `sourceEl` 交给回调，不传就没有那颗按钮 |
 | 打开 | `onOpen` / `onOpenInEditor` / `onOpenExternal` | 整点开预览（视频 / 图片 / Markdown）；文本类文件整点交给 VSCode 并 hover 提示；小图标走外部播放器 |
 | 条目动作 | `onEdit` / `onRequestDelete` / `onSetWallpaper` | 改名、删除、设墙纸（仅图片传） |
-| 程序坞 | `docked` / `onMinimizeToDock` / `onRemoveFromDock` | 仅图片 / 视频传：已收录时按钮走移除，未收录时走收起；只有收起带 `sourceEl`（整张瓦片），用作飞入动画源 |
+| 程序坞 | `docked` / `onMinimizeToDock` / `onRemoveFromDock` | 仅图片 / 视频传：已收录时按钮走移除，未收录时走加入；只有加入带 `sourceEl`（整张瓦片），用作飞入动画源 |
 | 设置 | `videoApp` / `videoOpenMode` / `videoThumbStyle` | 外部模式下视频大图摆播放器图标还是帧 |
 
 ## 坑

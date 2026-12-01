@@ -132,7 +132,7 @@ const Files = () => {
 
   /**
    * 预览已经收在程序坞里的媒体路径：瓦片 hover 时那颗按钮据此换成「从程序坞移除」，
-   * 不再对着同一条重复「收起到程序坞」。
+   * 不再对着同一条重复「加入程序坞」。
    */
   const dockedMediaPaths = useMemo(
     () => collectDockedMediaPaths(dock.entries),
@@ -140,7 +140,7 @@ const Files = () => {
   );
 
   /**
-   * 瓦片上的「收起到程序坞」：不打开预览，直接把当前目录的同类文件路径与这一条的快照
+   * 瓦片上的「加入程序坞」：不打开预览，直接把当前目录的同类文件路径与这一条的快照
    * 交给程序坞；恢复出来仍是完整预览，能继续翻篇（名称与地址由坞窗按路径重建）。
    */
   const sendFileToDock = (file: FileEntry, sourceEl: HTMLElement | null) => {

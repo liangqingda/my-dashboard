@@ -203,7 +203,7 @@ X 在所有弹窗里固定在最右。Mantine 原生关闭按钮一律不画。
   只认**页面内容根**（`BasicLayout` 内容容器的 `data-page-scroll-root`）内的滚动：菜单页多数是 `fill`，
   真正在滚的是页内的 `ScrollArea` / `FreeTable`，document 自己不动，所以判断走在 `scroll` 的捕获阶段
   （`@/hooks/usePageBackToTop`）；弹窗与程序坞窗口经 portal 挂在文档级，滚它们不算页面滚动。
-- 文件页图片 / 视频瓦片 hover 时可直接「收起到程序坞」：不打开预览，用 `collect` 把当前目录的
+- 文件页图片 / 视频瓦片 hover 时可直接「加入程序坞」：不打开预览，用 `collect` 把当前目录的
   同类列表与这一条交给程序坞，恢复后仍是完整预览；源元素也是瓦片本体，飞入动画照常。
   **这一条已经在坞里时（同一条目 id），那颗按钮换成「从程序坞移除」**（`IconWindowOff`），
   点它删掉条目、不再收一遍，按钮位置与尺寸不变，只换去向；移除不做回飞动画。判断按快照里的页面标识与路径
@@ -400,8 +400,8 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 ## 计数与快捷键
 
 单键 `M` 与 header 横线同一动作：**已收录 -> 从程序坞移除，未收录 -> 加入（按设置那一档）**；
-键位挂在 `FreeModal` 的弹窗快捷键里（`hooks/useModalShortcuts`），媒体窗的 `M` 仍归静音，
-业务 `extraKeys` 里写了 `M` 时更优先。
+键位挂在 `FreeModal` 的弹窗快捷键里（`hooks/useModalShortcuts`），音视频窗也一样吃这个键
+（静音只走播放器控制栏的音量按钮）；业务 `extraKeys` 里写了 `M` 时更优先。
 
 上限对这里同样生效：坞已满（整坞 16 条，或视频已占满 2 个格位）时 `collect` 返回 `false`，
 条目加不进去、窗留在原地，只给一条「已满 / 最多两个视频」提示；

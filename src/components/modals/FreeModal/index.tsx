@@ -257,7 +257,6 @@ const FreeModal = ({
     onSeek,
     onToggleDock: dockShortcut,
     onToggleFullscreen,
-    onToggleMute: media?.onToggleMute,
     onTogglePlay: media?.onTogglePlay,
   });
 

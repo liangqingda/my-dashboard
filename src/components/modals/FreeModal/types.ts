@@ -62,8 +62,6 @@ export type FreeModalCopy = {
 export type FreeModalMedia = {
   /** 切换播放 / 暂停；不传则空格仍按 `closeOnSpace` 处理 */
   onTogglePlay?: () => void;
-  /** 切换静音；不传则 `m` / `M` 不动作 */
-  onToggleMute?: () => void;
 };
 
 /** 方向键的两种去向：回到调用方当快进 / 后退，或留在外壳里翻篇 */
@@ -111,7 +109,7 @@ export type FreeModalProps = {
    * 显隐由外壳跟指针接管：鼠标一动浮出、静止 1s 收起；`suspended` 暂停唤出。
    */
   headerOverlay?: FreeModalHeaderOverlay;
-  /** 媒体快捷键：传了 `media`，空格切播放 / 暂停而不是关窗，`m` / `M` 切静音 */
+  /** 媒体快捷键：传了 `media`，空格切播放 / 暂停而不是关窗；`m` 仍归程序坞，静音走播放器控制栏的音量按钮 */
   media?: FreeModalMedia;
   /** header 内所有 tip 固定深底浅字、不随主题反转：媒体预览压在画面上的提示用 */
   tipDark?: boolean;

@@ -19,7 +19,7 @@ export type EntryTileActionsProps = {
   onSetWallpaper?: () => void;
   /** 请求把这张图片设为网站背景（先弹二次确认）；只有图片条目会传，不传就不画 */
   onSetSiteBackground?: () => void;
-  /** 直接把这条媒体收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */
+  /** 直接把这条媒体加入程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */
   onMinimizeToDock?: (sourceEl: HTMLElement | null) => void;
   /** 把这条媒体从程序坞移除 */
   onRemoveFromDock?: () => void;

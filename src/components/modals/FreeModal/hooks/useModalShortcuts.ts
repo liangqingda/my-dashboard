@@ -14,8 +14,8 @@
  *   暂停时没给，落到下面那支用 `arrowNav` 切程序坞条目；普通弹窗默认同方括号翻篇；
  * - **`F` 全屏开关**（有全屏按钮时）；
  * - **`M` 切程序坞**（能收坞的窗）：已收录 -> 从程序坞移除，未收录 -> 加入（按系统设置那一档），
- *   与 header 那颗横线按钮同一动作；媒体窗自带静音时 `M` 先归静音，**`S` 显隐面板**（视频预览的
- *   目录列）、**`Enter` 截图**都是调用方给了动作才生效；
+ *   与 header 那颗横线按钮同一动作；媒体窗（视频预览）也一样——静音只有播放器控制栏的音量按钮，
+ *   外壳不占这个键。**`S` 显隐面板**（视频预览的目录列）、**`Enter` 截图**都是调用方给了动作才生效；
  * - **`C` 复制**（调用方给了复制文本时）：与 header 的复制按钮同一口径，写进剪贴板并给一条提示；
  * - **`Delete` / `Backspace` 删除**（调用方给了删除请求时）：只触发确认，不直接删。
  *   两个键都认：`Delete` 是键盘右侧的 Forward Delete，macOS 键盘上印着「delete」的那一颗
@@ -58,7 +58,7 @@ const ARROW_SEEK_DIRECTION: Record<string, FreeModalSeekDirection | undefined> =
 const COPY_KEY = 'c';
 
 /** 静音键 */
-const MUTE_KEY = 'm';
+const DOCK_KEY = 'm';
 
 /** 截图键：回车 */
 const CAPTURE_KEY = 'Enter';
@@ -101,11 +101,9 @@ type ModalShortcutsParams = {
   onToggleFullscreen?: () => void;
   /** 切换播放 / 暂停；传了之后空格归媒体，不再关窗 */
   onTogglePlay?: () => void;
-  /** 切换静音（`m` / `M`）；不传则该键不动作 */
-  onToggleMute?: () => void;
   /**
    * `m` 切程序坞：已收录 -> 从程序坞移除，未收录 -> 加入（按系统设置那一档）。
-   * 媒体窗自带静音时 `m` 先归静音；业务 `extraKeys` 里也写了 `m` 时更优先。
+   * 音视频窗也吃这个键（静音只走播放器控制栏的音量按钮）；业务 `extraKeys` 里也写了 `m` 时更优先。
    */
   onToggleDock?: () => void;
   /** 截当前画面（`Enter`，视频预览用来存帧）；不传则该键不动作 */
@@ -147,7 +145,6 @@ export const useModalShortcuts = ({
   onToggleFullscreen,
   onCapture,
   onToggleDock,
-  onToggleMute,
   onTogglePlay,
 }: ModalShortcutsParams): void => {
   useEffect(() => {
@@ -251,23 +248,14 @@ export const useModalShortcuts = ({
       }
 
       /*
-       * `m` 一键切程序坞：已收录摘图标、未收录加入。媒体窗的静音先吃这个键，
+       * `m` 一键切程序坞：已收录摘图标、未收录加入。音视频窗同样吃这个键，
        * 业务 `extraKeys` 里也定义时更优先（见上面的分支顺序）。
        */
-      if (event.key.toLowerCase() === MUTE_KEY) {
-        if (onToggleMute) {
-          event.preventDefault();
-          onToggleMute();
+      if (event.key.toLowerCase() === DOCK_KEY && onToggleDock) {
+        event.preventDefault();
+        onToggleDock();
 
-          return;
-        }
-
-        if (onToggleDock) {
-          event.preventDefault();
-          onToggleDock();
-
-          return;
-        }
+        return;
       }
 
       if (event.key === CAPTURE_KEY && onCapture) {
@@ -360,7 +348,6 @@ export const useModalShortcuts = ({
     onSpaceClose,
     onToggleDock,
     onToggleFullscreen,
-    onToggleMute,
     onTogglePlay,
   ]);
 };

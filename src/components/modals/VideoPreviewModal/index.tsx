@@ -204,17 +204,6 @@ const VideoPreviewModal = ({
     element.pause();
   }, []);
 
-  /** `m` / `M`：直接翻 `<video>` 的静音位，图标与音量条由元素自己的 `volumechange` 同步 */
-  const toggleMute = () => {
-    const element = videoRef.current;
-
-    if (element === null) {
-      return;
-    }
-
-    element.muted = !element.muted;
-  };
-
   /** 删除确认开着期间先暂停；取消后按原来的状态恢复：之前就在放才继续放 */
   const { pauseForDelete } = useDeletePause({ blocked, videoRef });
   /** 只有点图标打开的才是坞窗口径；页面点开接管的按页面窗算（翻篇切页面列表、方括号照常） */
@@ -391,7 +380,6 @@ const VideoPreviewModal = ({
       innerClassName={viewportFullscreen ? styles.innerFullscreen : undefined}
       keepMounted={keepMounted}
       media={{
-        onToggleMute: toggleMute,
         onTogglePlay: settings.spaceMode === 'play' ? togglePlay : undefined,
       }}
       nav={{
