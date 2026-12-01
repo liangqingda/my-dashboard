@@ -269,8 +269,8 @@ const Files = () => {
             tileWidth={settings.tileWidth}
           />
 
-          {/* 两种形态都自己滚：纵向滚动条浮在内容之上，右侧固定留出一段比
-              常规内边距更宽的空白（滚动条 6px + 呼吸空间），别让滚动条贴住列表内容 */}
+          {/* 两种形态都自己滚：纵向滚动条浮在内容之上，右侧只让出滚动条窄轨——
+              滚动条贴着窗口右缘，列表右缘与标题栏按钮对齐（见 `docs/pages.md`） */}
           {listing !== null && !list.showSkeleton ? (
             <FilesEntries
               apps={list.visibleApps}

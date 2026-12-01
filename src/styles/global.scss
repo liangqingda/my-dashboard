@@ -240,10 +240,22 @@
   --app-header-height: 44px;
 
   /*
-   * 内容与滚动条之间统一让出的空隙：滚动条本身贴在容器右缘 / 下缘，只把内容退开这一段。
-   * 页面内容区的 `ScrollArea` 与原生 `overflow: auto` 容器都按这个值让位，页面不再各写一档。
+   * 整页滚动的滚动条让位：滚动条本身贴在窗口右缘 / 下缘，只把内容退开这一段。
+   * 只管**整页滚动**（不传 `fill` 的页面）与弹窗里的滚动区；`fill` 页面内部滚动的列表 / 表格
+   * 不再按这一档让位——它们把页面右内边距当滚动条窄轨（`--app-scroll-rail`），
+   * 内容右缘与标题栏按钮对齐（见 `docs/pages.md`「MenuContentLayout 负责什么」）。
    */
   --app-scroll-gap: 16px;
+
+  /*
+   * 滚动条窄轨：`fill` 页面内部滚动的容器把这一档让给滚动条，内容右缘留在页面右内边距这条线上。
+   * 默认 0：不在菜单页里（弹窗、编辑器内部）仍是「内容吃满、滚动条浮在内容上」的老口径；
+   * `MenuContentLayout` 在各菜单页把它设成 `--page-pad-x`，滚动容器再按这个值吃掉窄轨。
+   */
+  --app-scroll-rail: 0px;
+
+  /* 全站细滚动条的宽度：`::-webkit-scrollbar` 与「原生滚动容器里给滚动条留几格」的算式共用这一档 */
+  --app-scrollbar-size: 8px;
 
   /* 词典体：英文标题与例句用衬线，中文自动回落到宋体 */
   --app-serif:
@@ -410,8 +422,8 @@ a {
 }
 
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: var(--app-scrollbar-size);
+  height: var(--app-scrollbar-size);
 }
 
 *::-webkit-scrollbar-thumb {
@@ -433,7 +445,7 @@ a {
  * 内容与滑块之间凑齐统一的 16px。只作用于 document 那一档，不动各页内部的滚动条。
  */
 html::-webkit-scrollbar {
-  width: calc(8px + var(--app-scroll-gap) - 12px);
+  width: calc(var(--app-scrollbar-size) + var(--app-scroll-gap) - 12px);
 }
 
 html::-webkit-scrollbar-thumb {
@@ -442,11 +454,15 @@ html::-webkit-scrollbar-thumb {
 }
 
 /*
- * `ScrollArea` 的滚动条让位统一按 `--app-scroll-gap`：
+ * `ScrollArea` 的 offset 让位统一按 `--app-scroll-gap`（弹窗、编辑器这类不在菜单页里的滚动区）：
  * 组件库自己的 offset 规则写的是 `scrollbarSize` 那一档（这里是 6px），
- * 而且特异性高过页面通过 `styles` 传进来的内边距——页面写了 16px 也不生效，
- * 内容仍然贴在滑块边上。这里用更高的特异性把让位宽度统一回来，页面不再各自补。
+ * 而且特异性高过调用方通过 `styles` 传进来的内边距——写了 16px 也不生效，
+ * 内容仍然贴在滑块边上。这里用更高的特异性把让位宽度统一回来，调用方不再各自补。
  * 纵向让右侧、横向让底部：滚动条本身贴住容器边缘，不动它的位置。
+ *
+ * **`fill` 页面内容区的滚动容器不要传 `offsetScrollbars`**：它们按 `--app-scroll-rail` 把滚动条
+ * 挪到页面右内边距里、内容右缘与标题栏按钮对齐（见 `docs/pages.md`「MenuContentLayout 负责什么」）。
+ * 一旦带上 offset，这条规则会把它按 16px 又推回去，内容右缘就比按钮缩进一截。
  */
 [data-scrollarea-viewport][data-offset-scrollbars='y']:not(
   [data-vertical-hidden]

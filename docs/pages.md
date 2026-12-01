@@ -72,13 +72,24 @@ library），定一个就一直用它，别两套并存。
    页面里要贴到页面边缘的部分用自己的负外边距抵掉它，别在页面里再抄一遍这两个值），标题与内容的
    间距、纵向排列由组件负责。页面 `index.scss`
    **不得**定义 `.page` 选择器，也不得设置页面级 `padding` / `height`。
-   内部滚动的容器与内容之间统一让出 `--app-scroll-gap`（16px）：`ScrollArea` 的让位由
-   `global.scss` 按这个值统一给，页面不要再传 `paddingInlineEnd`；原生 `overflow: auto` 容器把
-   内容侧右内边距按这个值给（正文排版本身更宽时保持排版值，示例：英语看板的列内滚动、
-   笔记编辑器）。
+
+   **内容区内部滚动的右缘与标题栏右侧按钮对齐**：`fill` 页面里滚的列表 / 表格 / 看板，右侧只让出
+   一道**滚动条窄轨**（`--app-scroll-rail`，外壳按 `--page-pad-x` 递给内容区），滚动条浮在这道窄轨上、
+   贴着窗口右缘。内容右缘因此落在页面右内边距那条竖线上，与标题栏按钮同一条边；滚动条不占内容宽度，
+   也不再出现「内容比按钮缩进 16px」。
+   - `ScrollArea`：根节点用自己的负右边距吃掉窄轨（`margin-inline-end: calc(-1 * var(--app-scroll-rail))`），
+     再给 `styles.viewport` 的 `paddingInlineEnd` 同一档；**不要传 `offsetScrollbars`**（它按 `scrollbarSize`
+     写死的让位会压过这个内边距，把内容推回 16px 外）。
+   - 原生 `overflow` 容器：同样负右边距吃掉窄轨，`padding-right` 给
+     `calc(var(--app-scroll-rail) - var(--app-scrollbar-size))`（窄轨里减掉滚动条那一格，内容才停在
+     对齐线上），再用 `scrollbar-gutter: stable` 把这一格常留着，行分隔线不随滚动条忽隐忽现左右抖
+     （示例：英语看板的列内滚动）。
+   - 弹窗 / 编辑器内部的滚动区不在菜单页里，`--app-scroll-rail` 为 `0`，仍按 `--app-scroll-gap`（16px）
+     让位，由 `global.scss` 的 `[data-offset-scrollbars]` 规则统一给；整页滚动（不传 `fill` 的页面）的
+     窗口滚动条让位是同一档 `--app-scroll-gap`。
 3. **整页高度固定占满视口、只有内部子区域滚动**的页面传 `fill`，高度由组件按
    `calc(100dvh - var(--app-header-height))` 计算，页面不要自己写高度或 `100dvh`。
-   判断只看这一条；只是内容偏多、页面本身要随内容滚动的，不传 `fill`（示例：英语看板）。
+   判断只看这一条；只是内容偏多、页面本身要随内容滚动的，不传 `fill`（示例：服务页）。
 4. 标题右侧固定内置两个图标按钮：「刷新当前页面」（点下图标原地旋转并置 `aria-busy`，等页面通过
    `onPageRefresh` 订阅的取数结束再提示：成功「已刷新」、失败「刷新失败」、页面没有订阅刷新则「无需刷新」；
    **不要给这个按钮加 `loading`**——Mantine 会把图标换成小 Loader 并把按钮按 disabled 压暗，看起来像按钮没了）与「全屏 / 退出全屏」。

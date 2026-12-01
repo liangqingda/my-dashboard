@@ -1,8 +1,11 @@
 /* 笔记看板：一列一类（列数与列标题来自记录仓库的分类清单），列内独立滚动；
-   hover 到某一列时这一列变宽，把条目名喂到能整行展示（各列等分，不是网格轨道，才好过渡） */
+   hover 到某一列时这一列变宽，把条目名喂到能整行展示（各列等分，不是网格轨道，才好过渡）。
+   右缘与标题栏按钮对齐：看板自己吃掉滚动条窄轨（页面右内边距），最后一列的内容因此停在
+   那条竖线上，列内滚动条再往右一档浮在窄轨上（见 `docs/pages.md`「MenuContentLayout 负责什么」） */
 .board {
   display: flex;
   flex: 1 1 auto;
+  margin-inline-end: calc(-1 * var(--app-scroll-rail));
   min-height: 0;
 }
 
@@ -28,6 +31,12 @@
   border-left: 0;
 }
 
+/* 最后一列的右内边距改成一档窄轨：看板已经吃掉这一档宽度，内容右缘因此仍停在
+   页面右内边距那条线上（与上面几列的 14px 列间距无关，那一段由前几列的 padding 给） */
+.column:last-child {
+  padding-right: var(--app-scroll-rail);
+}
+
 .columnTitle {
   flex: 0 0 auto;
   margin: 0;
@@ -46,15 +55,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 列内滚动条贴到列的右边缘；负外边距抵掉列右内边距，内容仍保持统一让位宽度
-   （`--app-scroll-gap`，与文件页 / 表格同一档） */
+/* 列内滚动：滚动条贴着列的右边缘、只占窄轨那么宽，内容右缘不随滚动条出现而回缩。
+   `scrollbar-gutter: stable` 把滚动条那一格常留着（列表行数少、还没溢出时也留着），
+   行分隔线才不会因为滚动条忽隐忽现左右抖一下；右侧负边距吃掉这一档，
+   内容仍停在列的右内边距上。 */
 .columnBody {
   flex: 1 1 auto;
   min-height: 0;
-  margin-right: calc(-1 * var(--app-scroll-gap));
-  padding-right: var(--app-scroll-gap);
+  margin-right: calc(-1 * var(--app-scroll-rail));
+  padding-right: calc(var(--app-scroll-rail) - var(--app-scrollbar-size));
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 .list {

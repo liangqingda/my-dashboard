@@ -3,11 +3,15 @@
 /*
  * 独立表格区域：圆角外框 + 内部滚动由这里统一给，业务不再自己包 `ScrollArea` /
  * `overflow` / 圆角容器。外框只裁四角、不铺底色，浅底 / 卡片仍由页面决定。
+ *
+ * 右侧负边距吃掉滚动条窄轨（菜单页里等于页面右内边距，页面外为 0）：滚动条因此浮在
+ * 页面右内边距上、贴着窗口右缘，表格右缘与标题栏右侧按钮对齐，不再被滚动条挤掉一截。
  */
 .frame {
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
+  margin-inline-end: calc(-1 * var(--app-scroll-rail));
   overflow: hidden;
   border-radius: var(--mantine-radius-md);
 }

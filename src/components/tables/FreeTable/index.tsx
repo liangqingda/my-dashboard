@@ -48,10 +48,14 @@ const FreeTableBase = ({
     <div className={styles.frame}>
       <ScrollArea
         className={styles.scroll}
-        offsetScrollbars="y"
         scrollbarSize={6}
         scrollbars="y"
-        /* 右侧让位由全局的 `--app-scroll-gap` 统一给，这里不再写一档 */
+        /*
+         * 右侧让出一档滚动条窄轨（菜单页里就是页面右内边距）：滚动条浮在这道轨上、
+         * 贴着窗口右缘，表格线因此与标题栏右侧按钮落在同一条竖线上。
+         * 不传 `offsetScrollbars`——它会把让位按 `scrollbarSize` 写死并压过这里的内边距。
+         */
+        styles={{ viewport: { paddingInlineEnd: 'var(--app-scroll-rail)' } }}
         type="auto"
         viewportRef={viewportRef}
       >

@@ -2,10 +2,16 @@
  * 菜单内容页统一外壳：内边距、标题行间距、纵向排列都在这里定死。
  * 内边距的两个值同时留成自定义属性：页面里要贴到页面边缘的部分（如全屏时待拖拽区那一列）
  * 用自己的负外边距抵掉它，别在页面里再抄一遍 14 / 12。
+ *
+ * 另递一个 `--app-scroll-rail` 给内容区：页面内部滚动的容器把这道窄轨让给滚动条，
+ * 内容右缘就落在页面右内边距这条线上、与标题栏右侧按钮同一条边（见 `docs/pages.md`
+ * 的「MenuContentLayout 负责什么」）。宽度取右内边距本身——滚动条贴着窗口右缘，
+ * 正好占满外壳已经让出的那一段。
  */
 .page {
   --page-pad-x: 12px;
   --page-pad-y: 14px;
+  --app-scroll-rail: var(--page-pad-x);
   display: flex;
   flex-direction: column;
   gap: var(--app-space-md);
