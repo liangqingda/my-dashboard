@@ -32,6 +32,8 @@ export type PreviewOverlaysProps = {
   storageScope: string;
   /** 是否允许子区域预览收进程序坞；主预览传 false 时这里一并关掉 */
   dockable: boolean;
+  /** 主预览是不是程序坞恢复窗：是则两层子预览抬到二层弹窗档，压过所属坞窗 */
+  dockOrigin?: 'page' | 'dock';
   /** 删除配置：不传就没有删除确认层 */
   remove?: MarkdownPreviewRemove;
   /** 删除确认层的状态 */

@@ -415,7 +415,11 @@ export type SectionPreviewProps = {
   dockOrigin?: 'page' | 'dock';
   /** 程序坞窗口根节点 id：恢复窗传收坞条目 id，窗内换段不换根节点 */
   dockId?: string;
-  /** 正文就位上报：程序坞窗据此推迟开窗几何动画；页面弹窗不传 */
+  /**
+   * 层级：父窗是程序坞恢复窗时由调用方抬到二层弹窗档，压过所属坞窗；
+   * 不传走组件库弹窗档（页面弹窗之间按挂载顺序叠放）。
+   */
+  zIndex?: number;
 };
 
 /**

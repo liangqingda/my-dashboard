@@ -24,6 +24,7 @@ import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
 import FreeModal from '@/components/modals/FreeModal';
 import PreviewSwitch from '@/components/modals/PreviewSwitch';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
+import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { cx } from '@/utils/cx';
 import type { MarkdownOutlineHeading } from '@/utils/markdown-outline';
 
@@ -76,7 +77,11 @@ const SectionPreview = ({
   index,
   storageScope,
   variant,
+  zIndex,
 }: SectionPreviewProps) => {
+  /* 挂在坞窗里（恢复窗本体，或坞窗内点开的二层预览）：header 就近弹层抬到 1020，不被所属坞窗压住 */
+  const inDockWindow = dockOrigin === 'dock' || zIndex !== undefined;
+  const popoverZIndex = inDockWindow ? DOCK_POPOVER_Z_INDEX : undefined;
   const section =
     index !== null && index < sections.length ? sections[index] : null;
   /** 这一段自己的阅读位置键：同一篇的各区块各记一套，换块 / 重开不互相串 */
@@ -210,6 +215,7 @@ const SectionPreview = ({
           opened={fontOpened}
           scale={proseFont}
           shortcut="A"
+          zIndex={popoverZIndex}
         />
       }
       nav={
@@ -229,6 +235,7 @@ const SectionPreview = ({
       size="min(880px, 88vw)"
       surfaceId={dockOrigin === 'dock' ? dockId : undefined}
       title={heading}
+      zIndex={zIndex}
     >
       {/* 工作区与主预览同一套：左侧目录占一列、右侧正文各自滚动 */}
       <div className={previewStyles.workspace}>

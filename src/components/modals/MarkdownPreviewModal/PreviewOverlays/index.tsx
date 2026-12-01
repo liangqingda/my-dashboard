@@ -14,6 +14,7 @@
  */
 
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import { DOCK_NESTED_MODAL_Z_INDEX } from '@/dock/constants';
 
 import { sectionReadMemoryScope } from '../constants';
 import DeleteConfirm from '../DeleteConfirm';
@@ -32,11 +33,15 @@ const PreviewOverlays = ({
   detailBlocks,
   detailsScope,
   dockable,
+  dockOrigin = 'page',
   remove,
   removal,
   storageScope,
   title,
 }: PreviewOverlaysProps) => {
+  /* 父窗是坞窗时，子预览压过它（1000）；页面弹窗之间仍按挂载顺序叠放 */
+  const nestedModalZIndex =
+    dockOrigin === 'dock' ? DOCK_NESTED_MODAL_Z_INDEX : undefined;
   /** 当前打开的那一节锚点区块；关着时为 null */
   const anchorSection =
     anchorBlock.index === null ? null : anchorBlocks[anchorBlock.index];
@@ -118,6 +123,7 @@ const PreviewOverlays = ({
         sections={anchorBlocks}
         storageScope={storageScope}
         variant="anchor"
+        zIndex={nestedModalZIndex}
       />
 
       {/* 折叠块预览：summary 点出来的那一段，样式 / 键位与上一份同一套，阅读偏好各记一套 */}
@@ -133,6 +139,7 @@ const PreviewOverlays = ({
         sections={detailBlocks}
         storageScope={storageScope}
         variant="details"
+        zIndex={nestedModalZIndex}
       />
     </>
   );

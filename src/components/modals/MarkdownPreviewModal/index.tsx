@@ -336,6 +336,7 @@ const MarkdownPreviewModal = ({
         detailBlock={interactions.detailBlock}
         detailBlocks={interactions.detailBlocks}
         detailsScope={interactions.detailsScope.scope}
+        dockOrigin={dockOrigin}
         dockable={dockable}
         removal={removal}
         remove={remove}

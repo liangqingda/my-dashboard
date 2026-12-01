@@ -270,8 +270,9 @@ header 文档操作组里的「文档内交互方式」图标按钮（`Interacti
   （`0 0 95vw`），只改 `width` 会被 Mantine 全屏的 flex-basis 压回满宽；
 - **嵌套浮层的边界**：子预览开着时主预览 `closeOnEscape={false}`、`trapFocus={false}`，
   让 Esc 与 Tab 先落在子预览上（子预览自己响应 Esc 关闭）；主预览的翻篇快捷键同时停用——
-  那时的 `]` / → 归子预览用来切块，不该把底下那一篇偷偷换掉。两层都用默认 `zIndex`，**不要给子预览设 400**：
-  会把门户里 `Popover`（300）压住。
+  那时的 `]` / → 归子预览用来切块，不该把底下那一篇偷偷换掉。页面弹窗两层都走默认 `zIndex`，
+  按挂载顺序叠放；主预览是坞窗时，子预览由 `PreviewOverlays` 抬到 `DOCK_NESTED_MODAL_Z_INDEX`
+  （1001），它自己的字号弹层走 `DOCK_POPOVER_Z_INDEX`（1020），这一层不另写层级数字。
 
 ### 导航
 
