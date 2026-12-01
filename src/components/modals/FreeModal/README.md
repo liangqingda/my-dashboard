@@ -213,7 +213,8 @@
 ## 全屏偏好：`hooks/useModalFullscreen`
 
 这里管的是「框体放大到视口」的阅读全屏；视频预览的**整块屏幕全屏**走浏览器 Fullscreen API，
-不用这个 hook（见 `VideoPreviewModal/README.md`）。
+状态来自 `@/hooks/useBrowserFullscreen`，但**按钮仍用本组件的 `fullscreen` 插槽**（header 里
+与收坞同一组那颗，`F` 同一档），控制栏只留网页全屏——两种全屏各一颗入口，位置全站统一。
 
 
 ```ts

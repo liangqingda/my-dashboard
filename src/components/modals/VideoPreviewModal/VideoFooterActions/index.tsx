@@ -1,14 +1,13 @@
 /**
  * 控制栏下层右侧的操作组：选集（点击弹层）→ 删除 → 截图 → 外部打开 →
- * 加入 / 移出待拖拽区 → 设置 → 网页全屏 → 整屏全屏，顺序固定在这里；
- * 按钮外观与弹窗其余图标同一档。
+ * 加入 / 移出待拖拽区 → 设置 → 网页全屏，顺序固定在这里；
+ * 按钮外观与弹窗其余图标同一档。整屏全屏不在这组里——它和别的弹窗一样放在 header，
+ * 与收坞按钮同一组（图标也取外壳那一套）。
  *
  * 设置面板的取值与回调仍由弹窗持有，这里只把它的入口按钮排进这一组。
  */
 
 import {
-  IconArrowsDiagonal,
-  IconArrowsDiagonalMinimize,
   IconCamera,
   IconDragDrop,
   IconExternalLink,
@@ -30,7 +29,6 @@ const ICON_STROKE = 1.8;
 const VideoFooterActions = ({
   activeId,
   batched = false,
-  browserFullscreen,
   capturing,
   externalApp,
   items,
@@ -41,7 +39,6 @@ const VideoFooterActions = ({
   onSelect,
   onSettingsChangeOpened,
   onToggleBatch,
-  onToggleBrowserFullscreen,
   onToggleViewportFullscreen,
   popoverZIndex,
   settings,
@@ -127,18 +124,6 @@ const VideoFooterActions = ({
           size={ICON_SIZE}
           stroke={ICON_STROKE}
         />
-      </FreeIconAction>
-
-      <FreeIconAction
-        label={browserFullscreen ? '退出整屏全屏（F）' : '整屏全屏（F）'}
-        onClick={onToggleBrowserFullscreen}
-        tipDark={tipDark}
-      >
-        {browserFullscreen ? (
-          <IconArrowsDiagonalMinimize size={ICON_SIZE} stroke={ICON_STROKE} />
-        ) : (
-          <IconArrowsDiagonal size={ICON_SIZE} stroke={ICON_STROKE} />
-        )}
       </FreeIconAction>
     </>
   );

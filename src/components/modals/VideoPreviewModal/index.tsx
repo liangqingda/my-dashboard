@@ -291,7 +291,6 @@ const VideoPreviewModal = ({
     <VideoFooterActions
       activeId={activeItem.id}
       batched={batched}
-      browserFullscreen={fullscreen}
       capturing={capturing}
       externalApp={externalApp}
       items={items}
@@ -310,7 +309,6 @@ const VideoPreviewModal = ({
           ? () => onToggleBatch(activeItem.id)
           : undefined
       }
-      onToggleBrowserFullscreen={toggleBrowserFullscreen}
       onToggleViewportFullscreen={toggleViewportFullscreen}
       popoverZIndex={popoverZIndex}
       settings={{
@@ -376,11 +374,15 @@ const VideoPreviewModal = ({
       )}
       contentStyle={{ '--video-aspect': String(frameAspect) } as CSSProperties}
       dock={dock}
+      /*
+       * 整屏全屏与其它弹窗同一套位置：外壳 header 那颗图标按钮（`FreeModal` 画，与收坞按钮同一组），
+       * 控制栏不再另画一颗——两处各画一颗时图标与落点都不一致。`F` 与双击画面仍走这一份状态；
+       * 网页全屏是「框体铺满视口」，留在控制栏。
+       */
       fullscreen={{
         active: fullscreen,
         onToggle: toggleBrowserFullscreen,
         reportActive: fullscreen || viewportFullscreen,
-        showToggle: false,
       }}
       headerOverlay={{
         ignoreSelector: VIDEO_CONTROLS_SELECTOR,

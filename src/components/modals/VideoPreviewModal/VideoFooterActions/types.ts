@@ -1,6 +1,6 @@
 /**
  * 播放器控制栏右侧操作组的契约：选集、删除、截图、外部打开、加入 / 移出待拖拽区、设置、
- * 网页全屏、整屏全屏。
+ * 网页全屏。整屏全屏排在 header（与收坞按钮同一组），不在这组里。
  * 动作与弹层归属都在弹窗这一层，这里只把按钮按固定顺序排好。
  */
 
@@ -64,10 +64,6 @@ export type VideoFooterActionsProps = {
   viewportFullscreen: boolean;
   /** 切网页全屏 */
   onToggleViewportFullscreen: () => void;
-  /** 整屏全屏（浏览器 Fullscreen API）是否开启 */
-  browserFullscreen: boolean;
-  /** 切整屏全屏 */
-  onToggleBrowserFullscreen: () => void;
   /** 设置弹层的取值与改法绑定 */
   settings: FooterSettingsBinding;
   /** 本组按钮与弹层内所有 tip 固定深底浅字、不随主题反转 */

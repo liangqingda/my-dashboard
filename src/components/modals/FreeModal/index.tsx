@@ -108,7 +108,7 @@ const FreeModal = ({
   zIndex,
 }: FreeModalProps) => {
   /**
-   * 全屏切换入口：`showToggle: false` 时不画按钮（业务把全屏入口放在自己的控制栏里），
+   * 全屏切换入口：`showToggle: false` 时不画按钮（切换入口暂时该收掉时用，如编辑态），
    * 但只要给了 `onToggle`，`F` 快捷键照常生效；尺寸由 `active` 单独决定，两件事分开。
    */
   const fullscreenToggleVisible = fullscreen?.showToggle !== false;
