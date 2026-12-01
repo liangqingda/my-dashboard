@@ -18,7 +18,3 @@ export const formatDuration = (value: number): string => {
     ? `${hours}:${pad(minutes)}:${pad(seconds)}`
     : `${pad(minutes)}:${pad(seconds)}`;
 };
-
-/** 进度条的 label 文案：拖到某一秒时显示该位置的时间 */
-export const formatProgressLabel = (value: number): string =>
-  formatDuration(value);

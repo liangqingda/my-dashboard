@@ -8,6 +8,7 @@
  * 进度条拖到哪就 seek 到哪（拖动过程连续 seek，松手不额外跳一次）；
  * 时长还没解出来时进度条禁用，避免 0 上限的滑块把当前时间压成 0。
  *
+ * 进度条本身不挂数字浮标：悬停落点的时间由帧预览浮层给出，滑块上不再另起一套浮层叠着。
  * 进度条悬停预览：指针停在进度条上，上方浮出「那一秒的画面 + 时间」。
  * 浮出（在一处停住 300ms）与换帧（停稳 150ms）的时序、手抖容差都收在
  * `hooks/use-seek-preview`：划过进度条不出现，移动中保留上一张帧。这里只管把指针位置
@@ -18,14 +19,13 @@ import { type PointerEvent as ReactPointerEvent } from 'react';
 import { Slider } from '@mantine/core';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
-import { cx } from '@/utils/cx';
 
 import PlayerPauseIcon from '../PlayerIcons/PlayerPauseIcon';
 import PlayerPlayIcon from '../PlayerIcons/PlayerPlayIcon';
 import PlayerStepBackwardIcon from '../PlayerIcons/PlayerStepBackwardIcon';
 import PlayerStepForwardIcon from '../PlayerIcons/PlayerStepForwardIcon';
 import { useSeekPreview } from '../hooks/use-seek-preview';
-import { formatDuration, formatProgressLabel } from '../utils/format-duration';
+import { formatDuration } from '../utils/format-duration';
 
 import SeekPreview from './SeekPreview';
 import type { VideoControlsProps } from './types';
@@ -133,13 +133,12 @@ const VideoControls = ({
           className={styles.progress}
           classNames={{
             bar: styles.bar,
-            label: cx(tipDark && styles.labelDark),
             thumb: styles.thumb,
             track: styles.track,
           }}
           disabled={!enabled || duration <= 0}
-          /* 浮层出现时数字浮标让位，免两套浮层叠在一起（帧还没到就先在浮层里转圈） */
-          label={preview !== null ? null : formatProgressLabel}
+          /* 悬停帧预览浮层已给出落点时间，滑块不再另挂数字浮标，免两套浮层叠在一起 */
+          label={null}
           max={duration > 0 ? duration : 1}
           onChange={onSeek}
           size="md"

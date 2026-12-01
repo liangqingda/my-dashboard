@@ -16,8 +16,11 @@ import type { VideoVolumeControlProps } from './types';
 
 import styles from './index.scss';
 
-/** 图标尺寸与控制栏其它按钮同档 */
-const ICON_SIZE = 15;
+/**
+ * 图标尺寸：右侧描边图标（截图 / 外链 / 设置等）走 15；喇叭壶身是填充形，
+ * 在 24 网格里占的笔画更窄，放大一档到 16，视觉大小才和旁边那排对齐。
+ */
+const ICON_SIZE = 16;
 const ICON_STROKE = 1.8;
 
 /** 竖向音量条高度：只够看刻度与拖动，不占横向宽度 */
