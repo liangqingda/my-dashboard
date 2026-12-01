@@ -48,7 +48,6 @@ const RecordsTable = memo(
         {records.map((record) => (
           <FreeTable.Tr
             className={styles.row}
-            data-content-anchor={record.id}
             key={record.id}
             onClick={() => onOpen(record)}
           >

@@ -7,8 +7,7 @@
  * - `GET /api/files/content?path=<绝对路径>`：按 HTTP Range 流式读一个视频文件（只在开发模式）；
  * - `GET /api/files/image?path=<绝对路径>`：整份返回一张图片（只在开发模式，给图片预览用；
  *   浏览器解不了的 HEIC / HEIF / TIFF 先转一份 JPEG）；
- * - `GET /api/files/thumb?path=<绝对路径>&size=<128|256|384|512>`：图片缩略图 / 视频抽帧缩略图
- *   （带缓存，给网格用；`size` 按瓦片宽度 × 设备像素比取档，缺省 512）；
+ * - `GET /api/files/thumb?path=<绝对路径>`：图片缩略图 / 视频抽帧缩略图（带缓存，给网格用）；
  * - `GET /api/files/app-icon?path=<.app 路径>`：把应用包里的 `.icns` 转成 PNG 返回（带缓存）；
  *   也可用 `?app=<应用名>` 按播放器名取图标（网格在「外部应用」模式下就是这么用的）；
  * - `GET /api/files/app-residue?path=<.app 路径>`：列卸载会一并删掉的残留（应用数据 / 缓存 / 偏好设置等）；
@@ -365,11 +364,8 @@ const serveThumb = async (
     return;
   }
 
-  const params = new URL(req.url ?? '', 'http://localhost').searchParams;
-  const requested = Number(params.get('size') ?? '');
   const thumb = await fileThumb(
-    params.get('path') ?? '',
-    Number.isInteger(requested) && requested > 0 ? requested : undefined,
+    new URL(req.url ?? '', 'http://localhost').searchParams.get('path') ?? '',
   );
 
   if (thumb === null) {

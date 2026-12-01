@@ -30,10 +30,7 @@ const NoteItem = memo(({ note, category, onOpen }: NoteItemProps) => {
   const label = `${display}${extension}`;
 
   return (
-    <li
-      className={styles.row}
-      data-content-anchor={getNoteRelativePath(note.name)}
-    >
+    <li className={styles.row}>
       <UnstyledButton
         aria-label={`预览 ${note.name}`}
         className={styles.item}

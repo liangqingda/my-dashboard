@@ -9,7 +9,6 @@ import { cx } from '@/utils/cx';
 import TileVeil from '@/components/feedback/TileVeil';
 import { useThumbImage } from '@/hooks/useThumbImage';
 import { fileThumbUrl, videoAppIconUrl } from '@/utils/media-urls';
-import { DEFAULT_THUMB_SIZE } from '@/utils/thumb-size';
 
 import EntryTileActions from '../EntryTileActions';
 import {
@@ -63,7 +62,6 @@ const FileTile = memo(
     onSetSiteBackground,
     onSetWallpaper,
     pending = false,
-    thumbSize = DEFAULT_THUMB_SIZE,
     tipOff = false,
     veilOpacity = 100,
     videoApp,
@@ -105,9 +103,7 @@ const FileTile = memo(
     const { cloudPlaceholder } = file;
 
     if (isMedia && !thumbFailed && !cloudPlaceholder) {
-      thumbSrc = usesAppIcon
-        ? videoAppIconUrl(videoApp)
-        : fileThumbUrl(file.path, thumbSize);
+      thumbSrc = usesAppIcon ? videoAppIconUrl(videoApp) : fileThumbUrl(file.path);
     }
 
     /**
@@ -226,7 +222,6 @@ const FileTile = memo(
           dragging && styles.dragging,
           pending && styles.pending,
         )}
-        data-content-anchor={file.path}
         data-entry-path={file.path}
         draggable
         onDragEnd={onDragEnd}

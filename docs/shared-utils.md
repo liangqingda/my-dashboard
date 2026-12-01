@@ -28,10 +28,10 @@
 | 一次性提示（toast） | `@/utils/notify` 的 `notify(data)`（包住 Mantine 的 `notifications.show`：会自动收起的提示点整条即关，`autoClose: false` 的常驻提示只走关闭按钮） |
 | 复制图标按钮 | `@/components/buttons/CopyIconButton` |
 | 页面级刷新 | `@/utils/page-refresh` 的 `requestPageRefresh()` / `onPageRefresh(handler)` |
-| 本机媒体的取用地址（缩略图 / 图片 / 视频 / 播放器图标） | `@/utils/media-urls` 的 `fileThumbUrl` / `imageContentUrl` / `videoContentUrl` / `videoAppIconUrl`（路径整段编码，别在页面里手拼查询串）；网格缩略图要传第二参 `size`，取 `@/utils/thumb-size` 的 `thumbSizeFor(tileWidth)` |
+| 本机媒体的取用地址（缩略图 / 图片 / 视频 / 播放器图标） | `@/utils/media-urls` 的 `fileThumbUrl` / `imageContentUrl` / `videoContentUrl` / `videoAppIconUrl`（路径整段编码，别在页面里手拼查询串） |
 | 调起系统目录选择框 | `@/utils/pick-directory` 的 `pickDirectory`（只要路径，取消给 null）/ `pickPickedDir`（要区分「取消」时用） |
 | 网格瓦片宽度的档位与吸附 | `@/utils/tile-width` 的 `TILE_WIDTHS` / `DEFAULT_TILE_WIDTH` / `snapTileWidth`（文件页用的名单） |
-| 缩略图请求限流与离屏卸载（进视口才申请槽位，离屏 3 秒撤 `src`） | `@/hooks/useThumbImage`（配 `@/utils/thumb-slots`，同时最多 2 条在途） |
+| 缩略图请求限流（进视口才申请槽位） | `@/hooks/useThumbImage`（配 `@/utils/thumb-slots`，同时最多 2 条在途） |
 | Markdown 标题目录 | `@/utils/markdown-outline` 的 `extractMarkdownOutline` |
 | 把本机文件交给外部应用打开 | `@/utils/open-file` 的 `openFileExternally(path, appName?)`（页面与程序坞窗口共用） |
 | 开合动画的几何算式（`from` / `to` 两个矩形 → 平移 + 等比缩放）、是否要减少动效 | `@/utils/motion-geometry` 的 `shiftBetweenRects(from, to)` / `prefersReducedMotion()`（程序坞与弹窗共用） |
@@ -39,8 +39,6 @@
 | 过渡 / 动画的缓动曲线（Web Animations 用） | `@/utils/motion-easing` 的 `MOTION_EASING`（与 `--app-ease-*` 同值；新写动画不许裸写 `cubic-bezier`，选档见 `docs/motion.md`） |
 | 左右换位滑动的时长、起步遮挡、方向几何与动画（程序坞换窗与预览换块同一份） | `@/utils/motion-slide` 的 `playSlideIn` / `playSlideOut` / `settleSlide` / `slideEnterOffset` / `slideExitOffset` / `clearSlideStyles`，常量 `SLIDE_IN_DURATION` · `SLIDE_OUT_DURATION` · `SLIDE_EDGE` · `SLIDE_EXIT_PAD` · `SLIDE_IN_EASING`（起步遮挡可按调用方给，程序坞压得更宽） |
 | 「用户从哪一点打开的」记录（`pointerdown` / 键盘回退、过期判定） | `@/utils/pointer-origin` 的 `readPointerOrigin()` / `resolveOriginRect(origin)` |
-| 关窗时「缩回落点」的曲线（回弹 → 收到目标 → 透明度退；弹窗与程序坞共用） | `@/utils/motion-shrink` 的 `shrinkToRectAnimation(content, target, { duration, minScale? })`（时长与收尾归调用方） |
-| 关窗落点（没换过内容 → 打开点；换过内容 → 页面上标了 `data-content-anchor` 的瓦片 / 行） | `@/utils/content-anchor` 的 `resolveCloseAnchorRect(origin, switchedContentKey?)`（两个关窗路径共用；内容键由 `@/dock/utils/dock-content` 的 `dockContentKey(id)` 取） |
 | 单行 / 两行省略文本（默认中间省略，尾部省略传 `ellipsis="end"`）、截断才提示 | `@/components/texts/FreeTruncatedText` |
 | 可折叠的分组标题（网格段 / 表格分组行） | `@/components/panels/GroupHeader`（文件页用，段容器与底色归调用方） |
 | 瓦片 hover 的玻璃遮罩 | `@/components/feedback/TileVeil`（透明度由调用方透传，显隐挂调用方的 `:hover`） |
