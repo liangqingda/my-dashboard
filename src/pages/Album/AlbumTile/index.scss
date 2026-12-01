@@ -1,4 +1,7 @@
-/* 一块相册瓦片：方形画面在上，文件名与日期在下；宽度由网格列宽决定 */
+/*
+ * 一块相册瓦片：方形画面在上，文件名与日期在下；宽度由网格列宽决定。
+ * hover 观感与文件页同一套：整格亮一点、图源在盒内放大一档、玻璃层按设置档浮出。
+ */
 .tile {
   display: flex;
   flex-direction: column;
@@ -9,6 +12,11 @@
   border-radius: 8px;
   color: inherit;
   text-align: left;
+  transition: background 120ms var(--app-ease-standard);
+
+  &:hover {
+    background: var(--app-surface-hover);
+  }
 }
 
 /* 画面：方形、裁边填满；取不到图时摆占位图标 */
@@ -24,14 +32,27 @@
   background: var(--app-content-well-bg);
 }
 
+/* hover 时图源放大一档：放大在 media 盒内进行（`overflow: hidden`），多出来的边被裁掉 */
 .thumb {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 180ms var(--app-ease-standard);
 }
 
 .placeholder {
   color: var(--app-ink-faint);
+  transition: transform 180ms var(--app-ease-standard);
+}
+
+.tile:hover .thumb,
+.tile:hover .placeholder {
+  transform: scale(1.06);
+}
+
+/* 玻璃层本体在 TileVeil（默认 opacity 0）：hover 才按设置档浮出 */
+.tile:hover [data-tile-veil] {
+  opacity: var(--veil-opacity, 1);
 }
 
 /* 视频角标：压在画面右下角，玻璃底上放播放符号 */

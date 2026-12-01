@@ -4,21 +4,21 @@
  * 弹窗本身归 `ImagePreviewModal` / `VideoPreviewModal`；相册不接删除、裁剪、墙纸、截图这些
  * 文件页动作，列表重读后当前条目消失时直接把弹窗关掉。
  *
- * 云端资产（`local: false`）只在盘上留了低清派生图：图片能看，视频播不了，
- * 所以视频清单只收已下载原片的条目，点到云端视频改成一条提示。
+ * 云端资产（`local: false`）只在盘上留了低清派生图：图片能看，视频播不了。
+ * 点云端视频不直接弹「下载」，而是先记成 `prompt`，由页面开一层下载确认；
+ * 下载成功后把这一条换成本机原片路径（`promoted`），再进播放器——
+ * 视频弹窗的翻篇清单也只收已下载（含刚下好）的条目。
  */
 
 import { useCallback, useMemo, useState } from 'react';
 
 import type { ImagePreviewItem } from '@/components/modals/ImagePreviewModal/types';
 import type { VideoPreviewItem } from '@/components/modals/VideoPreviewModal/types';
-import { notify } from '@/utils/notify';
+import { getErrorMessage } from '@/utils/error';
 import { fileThumbUrl, imageContentUrl, videoContentUrl } from '@/utils/media-urls';
 
 import type { AlbumItem } from '../types';
-
-/** 云端视频的提示文案：原片没下载，播放器拿不到能播的文件 */
-const CLOUD_VIDEO_MESSAGE = '这个视频的原片还在 iCloud，先在「照片」里下载再回来播放';
+import { exportPhotoAsset } from '../utils/album-api';
 
 /** 相册预览的返回 */
 export type UseAlbumPreviewResult = {
@@ -34,7 +34,7 @@ export type UseAlbumPreviewResult = {
   imageTick: number;
   /** 视频切换序号 */
   videoTick: number;
-  /** 打开某一条媒体：按类型进对应的弹窗 */
+  /** 打开某一条媒体：图片直接看，视频先看本地有没有原片 */
   open: (item: AlbumItem) => void;
   /** 切到某一张图片 */
   selectImage: (id: string) => void;
@@ -44,6 +44,16 @@ export type UseAlbumPreviewResult = {
   closeImage: () => void;
   /** 关视频弹窗 */
   closeVideo: () => void;
+  /** 等着下载原片的云端视频；null 表示下载确认关着 */
+  prompt: AlbumItem | null;
+  /** 正在从 iCloud 拉原片 */
+  exporting: boolean;
+  /** 拉取失败原因 */
+  exportError: string | null;
+  /** 开始拉取并播放 */
+  download: () => void;
+  /** 关掉下载确认（已下好的条目保留在清单里） */
+  cancelDownload: () => void;
 };
 
 /**
@@ -54,20 +64,32 @@ export type UseAlbumPreviewResult = {
 export const useAlbumPreview = (
   items: readonly AlbumItem[],
 ): UseAlbumPreviewResult => {
+  /** 已从 iCloud 拉到本机的条目：按原派生图路径做键，覆盖成原片路径 */
+  const [promoted, setPromoted] = useState<Record<string, AlbumItem>>({});
+  const [prompt, setPrompt] = useState<AlbumItem | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  /** 生效清单：下好的条目用原片路径顶替，顺序与分组都不动 */
+  const effective = useMemo(
+    () => items.map((item) => promoted[item.path] ?? item),
+    [items, promoted],
+  );
+
   const imageItems = useMemo<ImagePreviewItem[]>(
     () =>
-      items
+      effective
         .filter((item) => item.kind === 'image')
         .map((item) => ({
           id: item.path,
           name: item.name,
           src: imageContentUrl(item.path),
         })),
-    [items],
+    [effective],
   );
   const videoItems = useMemo<VideoPreviewItem[]>(
     () =>
-      items
+      effective
         .filter((item) => item.kind === 'video' && item.local)
         .map((item) => ({
           id: item.path,
@@ -75,7 +97,7 @@ export const useAlbumPreview = (
           poster: fileThumbUrl(item.path),
           src: videoContentUrl(item.path),
         })),
-    [items],
+    [effective],
   );
 
   const [activeImageId, setActiveImageId] = useState<string | null>(null);
@@ -92,7 +114,8 @@ export const useAlbumPreview = (
     }
 
     if (!item.local) {
-      notify({ message: CLOUD_VIDEO_MESSAGE });
+      setExportError(null);
+      setPrompt(item);
 
       return;
     }
@@ -114,6 +137,42 @@ export const useAlbumPreview = (
   const closeImage = useCallback(() => setActiveImageId(null), []);
   const closeVideo = useCallback(() => setActiveVideoId(null), []);
 
+  const cancelDownload = useCallback(() => {
+    setPrompt(null);
+    setExportError(null);
+  }, []);
+
+  const download = useCallback(async () => {
+    const target = prompt;
+
+    if (target === null) {
+      return;
+    }
+
+    if (target.id === '') {
+      setExportError('这条资产没有可用的图库 ID，先在「照片」里打开它再回来试');
+
+      return;
+    }
+
+    setExporting(true);
+    setExportError(null);
+
+    try {
+      const filePath = await exportPhotoAsset(target.id);
+      const local: AlbumItem = { ...target, local: true, path: filePath };
+
+      setPromoted((previous) => ({ ...previous, [target.path]: local }));
+      setPrompt(null);
+      setActiveVideoId(filePath);
+      setVideoTick((tick) => tick + 1);
+    } catch (error) {
+      setExportError(getErrorMessage(error, '从 iCloud 下载原片失败'));
+    } finally {
+      setExporting(false);
+    }
+  }, [prompt]);
+
   /** 列表重读后当前这一条可能已被移走 / 删掉：拿不到可渲染的条目就当弹窗关着 */
   const visibleImageId =
     activeImageId !== null &&
@@ -129,11 +188,16 @@ export const useAlbumPreview = (
   return {
     activeImageId: visibleImageId,
     activeVideoId: visibleVideoId,
+    cancelDownload,
     closeImage,
     closeVideo,
+    download,
+    exportError,
+    exporting,
     imageItems,
     imageTick,
     open,
+    prompt,
     selectImage,
     selectVideo,
     videoItems,

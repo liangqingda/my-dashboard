@@ -14,6 +14,7 @@ import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import AlbumActions from './AlbumActions';
+import AlbumDownloadPrompt from './AlbumDownloadPrompt';
 import AlbumGrid from './AlbumGrid';
 import AlbumPreviewLayers from './AlbumPreviewLayers';
 import AlbumStates from './AlbumStates';
@@ -104,6 +105,15 @@ const Album = () => {
           </Text>
         ) : null}
       </div>
+
+      <AlbumDownloadPrompt
+        error={preview.exportError}
+        exporting={preview.exporting}
+        itemName={preview.prompt?.name ?? ''}
+        onCancel={preview.cancelDownload}
+        onDownload={preview.download}
+        opened={preview.prompt !== null}
+      />
 
       <AlbumPreviewLayers
         activeImageId={preview.activeImageId}

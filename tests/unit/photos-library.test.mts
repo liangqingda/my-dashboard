@@ -56,8 +56,20 @@ describe('photos-library', () => {
 
   it('按 App 元数据出全库清单：原片优先，云端用派生图', async () => {
     const listing = await scanPhotosLibrary(library, [
-      { name: 'IMG_9167.HEIC', size: 2_100_000, takenMs: 1_790_000_000_000, uuid: LOCAL_ID },
-      { name: 'IMG_0092.MOV', size: 53_000_000, takenMs: 1_650_000_000_000, uuid: CLOUD_ID },
+      {
+        id: `${LOCAL_ID}/L0/001`,
+        name: 'IMG_9167.HEIC',
+        size: 2_100_000,
+        takenMs: 1_790_000_000_000,
+        uuid: LOCAL_ID,
+      },
+      {
+        id: `${CLOUD_ID}/L0/001`,
+        name: 'IMG_0092.MOV',
+        size: 53_000_000,
+        takenMs: 1_650_000_000_000,
+        uuid: CLOUD_ID,
+      },
     ]);
 
     assert.equal(listing.truncated, false);
@@ -76,6 +88,8 @@ describe('photos-library', () => {
       path.join(library, 'resources', 'derivatives', '8', `${CLOUD_ID}.THM`),
     );
     assert.ok(listing.items.every((item) => item.takenAt.includes('T')));
+    /** 资产全 id 原样带到条目上，页面下载云端原片时按它定位 */
+    assert.equal(listing.items[0]?.id, `${LOCAL_ID}/L0/001`);
   });
 
   it('同一 UUID 有多份派生图时优先较大的预览', async () => {
@@ -88,7 +102,7 @@ describe('photos-library', () => {
     await writeFile(path.join(shard, `${CLOUD_ID}_1_102_o.jpeg`), 'bigger');
 
     const listing = await scanPhotosLibrary(onlyDerivatives, [
-      { name: 'IMG_0001.HEIC', size: 1, takenMs: 1, uuid: CLOUD_ID },
+      { id: `${CLOUD_ID}/L0/001`, name: 'IMG_0001.HEIC', size: 1, takenMs: 1, uuid: CLOUD_ID },
     ]);
 
     assert.equal(

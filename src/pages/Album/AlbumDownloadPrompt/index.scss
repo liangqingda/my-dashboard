@@ -1,0 +1,9 @@
+/* 下载确认正文：文案、状态与按钮竖排，左右留一点呼吸 */
+.body {
+  padding: 14px 18px 16px;
+}
+
+/* 失败原因：站点危险色，比 dimmed 更醒目 */
+.error {
+  color: var(--app-status-danger);
+}

@@ -18,8 +18,12 @@
 
 ## 云端资产
 
-- `local: false` 表示原片只在 iCloud：`path` 是低清派生图。瓦片左上角挂云朵角标（tip 说明），图片照常预览（低清），
-  视频点开给一条「先在『照片』里下载」的提示，不进播放器（`videoItems` 也只收已下载的视频）。
+- `local: false` 表示原片只在 iCloud：`path` 是低清派生图。瓦片左上角挂云朵角标（tip 说明），图片照常预览（低清）。
+- 云端**视频**点开先弹一层下载确认（`AlbumDownloadPrompt`）：「下载并播放」→ `POST /api/photos/export`
+  （`scripts/vite/photos-export.ts` 借「照片」App 的 `export` 把原片拉回本机，按资产 id 放在
+  `node_modules/.cache/my-dashboard-photos/`，缓存 24 小时）→ 拿到本机路径后把这一条换成原片
+  （`useAlbumPreview` 的 `promoted`），再进播放器。过程里按钮 loading、失败原因原地显示。
+- 视频弹窗的翻篇清单只收已下载（含刚下好）的条目；没下过、也还没点下载的不进队列。
 
 ## 形态与设置
 
@@ -30,10 +34,15 @@
   - 悬浮玻璃透明度：0–100，透传给 `@/components/feedback/TileVeil`；
   - 预览：图片 / 视频打开时是否直接整屏。
 - 分组段标题可折叠；换分组方式后旧折叠键自然失效，不额外迁移。
+- 瓦片 hover 与文件页同一套：整格亮一点、图源在盒内放大 6%（被 `media` 的 `overflow` 裁掉）、
+  `TileVeil` 按设置档浮出。
+- 上千条时的渲染：`AlbumGrid` 与 `AlbumTile` 都 `memo`，预览开关只改本页状态，不重跑每一条；
+  缩略图仍按视口申请、离屏 3 秒撤图源（口径见 `docs/memory.md`）。
 
 ## 目录
 
 - `AlbumActions`：标题栏「设置」按钮与设置弹层。
+- `AlbumDownloadPrompt`：云端视频的下载确认（说明、loading、失败原因都在这一层）。
 - `AlbumGrid`：分组段 + 瓦片网格；`none` 模式不画段标题。
 - `AlbumTile`：单块瓦片（缩略图、视频角标、文件名、日期）。
 - `AlbumStates`：骨架 / 未授权指引 / 错误 / 图库为空。

@@ -30,8 +30,10 @@ export class PhotosLibraryMissingError extends Error {
   }
 }
 
-/** 一条用于拼装清单的素材：UUID 对上资产 */
+/** 一条用于拼装清单的素材：UUID 对上资产，`id` 用来回问「照片」App 要原片 */
 export type PhotosLibraryAsset = {
+  /** 资产全 id（`UUID/L0/001`）；回落盘上文件时为空串（那时没有可导出的资产 id） */
+  id: string;
   uuid: string;
   name: string;
   takenMs: number;
@@ -245,6 +247,7 @@ export const fallbackAssets = async (
       const info = await stat(filePath);
 
       byUuid.set(uuid, {
+        id: '',
         name: path.basename(filePath),
         size: info.size,
         takenMs: takenTimeOf(info),

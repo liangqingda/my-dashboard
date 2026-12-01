@@ -1,8 +1,8 @@
 /**
  * 相册接口的调用与归一化。
  *
- * 清单由 `GET /api/photos` 给（后端扫「照片」图库的原片）；媒体字节仍走文件页已有的
- * 缩略图 / 图片 / 视频地址，这里只负责清单：取数、校验字段、把不认识的值挡在外面。
+ * 清单由 `GET /api/photos` 给（后端拼「照片」App 的资产清单与本地文件）；媒体字节仍走文件页已有的
+ * 缩略图 / 图片 / 视频地址。云端视频的原片由 `POST /api/photos/export` 拉回本机，返回本机路径。
  *
  * 图库受系统隐私保护：权限不足时后端回 403 + `code: "photos-permission"`，
  * 这里翻成 `PhotosPermissionError`，页面据此画授权指引而不是普通错误。
@@ -12,6 +12,9 @@ import type { AlbumItem, AlbumListing, AlbumMediaKind } from '../types';
 
 /** 图库清单接口 */
 const ALBUM_ENDPOINT = '/api/photos';
+
+/** 云端资产拉回本机：请求一个资产 id，拿回本机路径 */
+const EXPORT_ENDPOINT = '/api/photos/export';
 
 /** 开发态必须实时；静态构建不读这个接口 */
 const REQUEST_INIT: RequestInit = import.meta.env.DEV
@@ -59,6 +62,7 @@ const normalizeItem = (raw: unknown): AlbumItem | null => {
   }
 
   return {
+    id: asString(record.id),
     kind,
     local: record.local === true,
     name,
@@ -95,12 +99,15 @@ const normalizeListing = (payload: unknown): AlbumListing | null => {
 };
 
 /** 失败响应：先看是不是权限问题，再回落通用错误文案 */
-const readFailure = async (response: Response): Promise<Error> => {
-  const fallback = `读取照片图库失败（HTTP ${response.status}）`;
+const readFailure = async (
+  response: Response,
+  fallback: string,
+): Promise<Error> => {
   let message = fallback;
   let app: string | null = null;
+  let code = '';
 
-  /** 权限响应比通用 `{ message }` 多一个 `app`，要读完整份 body，不能再走只取文案的工具 */
+  /** 权限响应比通用 `{ message }` 多 `code` 与 `app`，要读完整份 body */
   try {
     const payload: unknown = await response.json();
 
@@ -109,12 +116,13 @@ const readFailure = async (response: Response): Promise<Error> => {
 
       message = asString(record.message) || fallback;
       app = asString(record.app) || null;
+      code = asString(record.code);
     }
   } catch {
     // 响应不是 JSON 时保留默认文案
   }
 
-  return response.status === 403
+  return code === 'photos-permission'
     ? new PhotosPermissionError(message, app)
     : new Error(message);
 };
@@ -135,7 +143,7 @@ export const fetchAlbum = async (
   const response = await fetch(ALBUM_ENDPOINT, { ...REQUEST_INIT, signal });
 
   if (!response.ok) {
-    throw await readFailure(response);
+    throw await readFailure(response, `读取照片图库失败（HTTP ${response.status}）`);
   }
 
   let payload: unknown = null;
@@ -153,4 +161,49 @@ export const fetchAlbum = async (
   }
 
   return listing;
+};
+
+/**
+ * 把一条云端资产的原片拉到本机（云端视频播放前用）。
+ *
+ * @param id 「照片」App 的资产全 id（条目上的 `id`）
+ * @returns 本机可播放的绝对路径
+ * @throws 静态构建、资产不存在或导出失败时抛出可展示原因
+ */
+export const exportPhotoAsset = async (id: string): Promise<string> => {
+  if (!import.meta.env.DEV) {
+    throw new Error('静态构建不支持从 iCloud 拉取原片，请在开发模式下打开');
+  }
+
+  const response = await fetch(EXPORT_ENDPOINT, {
+    body: JSON.stringify({ id }),
+    headers: { 'Content-Type': 'application/json' },
+    method: 'POST',
+  });
+
+  if (!response.ok) {
+    throw await readFailure(
+      response,
+      `从 iCloud 拉取原片失败（HTTP ${response.status}）`,
+    );
+  }
+
+  let payload: unknown = null;
+
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error('导出结果不是有效的 JSON');
+  }
+
+  const filePath =
+    payload !== null && typeof payload === 'object'
+      ? asString((payload as Record<string, unknown>).path)
+      : '';
+
+  if (filePath === '') {
+    throw new Error('导出结果里没有本机路径');
+  }
+
+  return filePath;
 };

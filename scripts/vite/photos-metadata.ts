@@ -6,7 +6,8 @@
  * 只能问「照片」App 自己。
  *
  * 口径：
- * - 用 JXA（`osascript -l JavaScript`）批量取字段：`id / filename / date / size` 各一次批量调用，
+ * - 用 JXA（`osascript -l JavaScript`）批量取字段：`id / filename / date / size` 各一次批量调用
+ *   （id 取全 id：第一段是 UUID，整条用来回问「照片」App 要原片），
  *   2198 条实测 3 秒内回来；逐条调用会慢到分钟级；
  * - 一次取完直接拼成 JSON 回传，不让 AppleScript 逐条转字符串；
  * - 认不出 / 脚本失败（「照片」没开、自动化权限没给）返回 null，调用方回落本地文件扫描。
@@ -20,8 +21,15 @@ const execFileAsync = promisify(execFile);
 /** 脚本超时：整库 2000 多条实测 3 秒，给足 30 秒防卡死 */
 const SCRIPT_TIMEOUT_MS = 30_000;
 
-/** 一条资产元数据 */
+/**
+ * 一条资产元数据。
+ *
+ * `id` 是「照片」App 自己认的全 id（`UUID/L0/001`），导出原片时按它定位资产；
+ * `uuid` 只是第一段，用来与图库文件名对上。
+ */
 export type PhotosAssetMetadata = {
+  /** 资产全 id（导出时按它定位） */
+  id: string;
   /** 资产 UUID（与图库文件名前缀一致） */
   uuid: string;
   /** 原始文件名（含扩展名，视频是 `.MOV` 这类） */
@@ -54,6 +62,7 @@ function run() {
 
     rows.push([
       id.split('/')[0],
+      id,
       String(names[index] || ''),
       Number.isFinite(takenMs) ? takenMs : 0,
       Number(sizes[index]) || 0,
@@ -65,16 +74,18 @@ function run() {
 `;
 
 /** 一条原始行是不是像样的资产：UUID 与文件名都得有 */
-const isRow = (row: unknown): row is [string, string, number, number] =>
+const isRow = (row: unknown): row is [string, string, string, number, number] =>
   Array.isArray(row) &&
-  row.length === 4 &&
+  row.length === 5 &&
   typeof row[0] === 'string' &&
   row[0] !== '' &&
   typeof row[1] === 'string' &&
   row[1] !== '' &&
-  typeof row[2] === 'number' &&
-  Number.isFinite(row[2]) &&
-  typeof row[3] === 'number';
+  typeof row[2] === 'string' &&
+  row[2] !== '' &&
+  typeof row[3] === 'number' &&
+  Number.isFinite(row[3]) &&
+  typeof row[4] === 'number';
 
 /** 解析脚本输出：JSON 不对就返回 null，不把半份元数据混进清单 */
 const parseRows = (stdout: string): PhotosAssetMetadata[] | null => {
@@ -90,7 +101,8 @@ const parseRows = (stdout: string): PhotosAssetMetadata[] | null => {
     return null;
   }
 
-  return payload.filter(isRow).map(([uuid, name, takenMs, size]) => ({
+  return payload.filter(isRow).map(([uuid, id, name, takenMs, size]) => ({
+    id,
     name,
     size,
     takenMs,

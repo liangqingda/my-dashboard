@@ -7,6 +7,8 @@ export type AlbumMediaKind = 'image' | 'video';
 
 /** 相册里的一条媒体（与 `/api/photos` 的条目一致） */
 export type AlbumItem = {
+  /** 「照片」App 的资产全 id（`UUID/L0/001`）：云端视频下载原片时按它定位；回落路径下为空串 */
+  id: string;
   /** 文件名（含扩展名） */
   name: string;
   /** 文件绝对路径 */

@@ -29,6 +29,8 @@ export type PhotosLibraryKind = 'image' | 'video';
 
 /** 图库里的一条媒体摘要 */
 export type PhotosLibraryItem = {
+  /** 「照片」App 的资产全 id（`UUID/L0/001`），用来回问它要原片；回落路径下为空串 */
+  id: string;
   /** 原始文件名（含扩展名；云端资产来自「照片」App） */
   name: string;
   /** 预览 / 播放用的本地文件：有原片用原片，否则用派生图 */
@@ -101,6 +103,7 @@ const buildItems = (
     const takenMs = asset.takenMs > 0 ? asset.takenMs : 0;
 
     items.push({
+      id: asset.id,
       kind,
       local: original !== undefined,
       name: asset.name,

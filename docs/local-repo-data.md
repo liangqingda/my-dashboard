@@ -392,5 +392,10 @@ cwd 是记录仓库根目录；`mode=markdown` 加 `--keep-record`、`mode=recor
   `thumb` / `image` / `content`。条目数 4000、深度 8 层封顶。
   图库包受 TCC 保护：进程没拿到「完全磁盘访问权限」时读盘报 `Operation not permitted`，
   接口回 403 + `code: photos-permission`，并带上拉起 dev server 的应用名（`server-app.ts`：先认
-  宿主注入的环境标识，再沿进程链找 `.app`），页面据此点名授权对象而不是空相册。相册页的形态与设置见
-  `src/pages/Album/README.md`。
+  宿主注入的环境标识，再沿进程链找 `.app`），页面据此点名授权对象而不是空相册。
+- **云端视频的原片拉取**：`POST /api/photos/export` 收 `{ id }`（条目上的资产全 id `UUID/L0/001`），
+  由 `photos-export.ts` 借「照片」App 的 `export`（`usingOriginals`）把原片写进
+  `node_modules/.cache/my-dashboard-photos/<id>/`，返回 `{ path }`；同一资产并发请求单飞、
+  已导出的直接复用、超过 24 小时的目录在下次请求时清掉。拿到路径后媒体仍走
+  `/api/files/content`（导出的文件是视频，接口只认扩展名与绝对路径）。
+  相册页的形态与设置见 `src/pages/Album/README.md`。
