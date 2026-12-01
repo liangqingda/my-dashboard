@@ -173,7 +173,7 @@ const Files = () => {
 
   /**
    * 瓦片上的「从程序坞移除」：这条的预览已经在坞里，点它就是删掉对应条目；
-   * 条目 id 与收起时同一套拼法，不另写一份。
+   * 条目 id 与加入时同一套拼法，不另写一份。
    */
   const removeFileFromDock = (file: FileEntry) => {
     if (file.category === 'image') {
