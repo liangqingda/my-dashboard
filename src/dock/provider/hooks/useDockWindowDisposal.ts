@@ -115,6 +115,16 @@ export const useDockWindowDisposal = ({
   };
 
   /**
+   * 内容源头被删掉（`removeDeletedContent` 走到这里）：条目跟着内容一起摘，
+   * 但**窗不按程序坞顺序换一条**——坞序列这时是别的内容的列表，切过去与「从哪份列表打开的」相背。
+   * 正在显示的窗自己按自己的列表收尾：媒体窗顺位切下一张（列表空了才关窗），
+   * 笔记 / 记录窗关窗。这里只摘条目，不动窗口。
+   */
+  const removeDeleted = (id: string) => {
+    writeEntries(removeDockEntry(entriesRef.current, id));
+  };
+
+  /**
    * 清空程序坞（右下角控制组那颗垃圾桶确认之后）：条目整份删掉，停着的实例一起释放。
    * 正展开的那扇按弹窗默认淡出收场——条目已经先清空，淡出结束时 `finishClosing`
    * 写回的仍是空列表；收起动画进行中不接受清空，与其它程序坞点击同一口径。
@@ -156,5 +166,5 @@ export const useDockWindowDisposal = ({
     });
   };
 
-  return { clear, minimize, remove, requestCloseWindow };
+  return { clear, minimize, remove, removeDeleted, requestCloseWindow };
 };

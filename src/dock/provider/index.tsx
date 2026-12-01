@@ -146,7 +146,8 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
   /*
    * 内容被删掉：坞里指向它的条目一起消失（笔记可能连着它的子区块）。
-   * 正在展开的那条走 `remove` 的淡出收尾，其余直接从存储里摘掉。
+   * 条目一律直接摘掉，**不按坞顺序换窗**——正在显示的那一扇自己收尾
+   * （媒体窗按自己的列表顺位切下一张，笔记 / 记录窗关窗）；坞条目这时已经指向别的内容了。
    * 媒体还多做两件事：把这条路径广播给开着的坞窗（列表跟手去掉这一条），
    * 并把同一条从条目快照的列表里也摘掉——重开窗口时列表不能又冒出已删文件。
    */
@@ -165,7 +166,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     }
 
     for (const id of dockEntryIdsOfDeletedContent(entriesRef.current, content)) {
-      remove(id);
+      remove(id, 'content');
     }
   };
 

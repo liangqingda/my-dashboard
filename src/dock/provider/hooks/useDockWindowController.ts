@@ -287,7 +287,8 @@ export const useDockWindowController = ({
     entriesRef, modalStack, restore, windowRef, writeEntries,
   });
 
-  const { clear, minimize, remove, requestCloseWindow } = useDockWindowDisposal({
+  const { clear, minimize, remove, removeDeleted, requestCloseWindow } =
+    useDockWindowDisposal({
     beginClosing,
     contentIdRef: windowEntryIdRef,
     entriesRef,
@@ -300,10 +301,10 @@ export const useDockWindowController = ({
     writeEntries,
   });
 
-  /** 从程序坞移除：停着的那条要一起释放实例（没有图标可点，留着只会一直占着一路解码） */
-  const removeFromDock = (id: string) => {
+  /** 从程序坞移除 / 内容已删：先释放停着的实例；内容删掉时窗自己收尾，不按坞顺序切 */
+  const removeFromDock = (id: string, deleted?: 'content') => {
     releaseParked(id);
-    remove(id);
+    (deleted === 'content' ? removeDeleted : remove)(id);
   };
 
   return {
