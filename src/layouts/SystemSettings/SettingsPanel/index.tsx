@@ -1,5 +1,5 @@
 /**
- * 系统设置面板：外观（毛玻璃浓度）、弹窗（收坞按钮口径与预览续读 / 续播）、网站背景。
+ * 系统设置面板：外观（毛玻璃浓度与网站背景）、弹窗（收坞按钮口径与预览续读 / 续播）。
  *
  * 字段外观与分组走 `FreePanelGroup` / `FreePanelField`，这里只排字段与取值范围；
  * 「网站背景」这一项只给入口（打开背景选择弹窗）与「恢复背景」，选哪张归弹窗。
@@ -63,6 +63,35 @@ const SettingsPanel = ({
             value={settings.glassStrength}
           />
         </FreePanelField>
+        <FreePanelField label="背景图" wide>
+          <Group gap={8} wrap="nowrap">
+            <Button
+              className={styles.actionButton}
+              leftSection={<IconWallpaper size={14} stroke={ICON_STROKE} />}
+              onClick={onOpenBackgroundPicker}
+              size="xs"
+              variant="default"
+            >
+              选择背景
+            </Button>
+            {/* 只在设了背景时出现：没设时「恢复」没有对象，按钮留着只会让人以为点错了 */}
+            {settings.wallpaper === null ? null : (
+              <Button
+                className={styles.actionButton}
+                leftSection={<IconRestore size={14} stroke={ICON_STROKE} />}
+                onClick={onRestoreWallpaper}
+                size="xs"
+                variant="default"
+              >
+                恢复背景
+              </Button>
+            )}
+          </Group>
+          <FreeTruncatedText
+            className={styles.wallpaperName}
+            text={`当前：${wallpaperName}`}
+          />
+        </FreePanelField>
       </FreePanelGroup>
 
       <FreePanelGroup title="弹窗">
@@ -104,38 +133,6 @@ const SettingsPanel = ({
             onChange={(value) => onChange({ resumePlayback: value === 'on' })}
             size="xs"
             value={settings.resumePlayback ? 'on' : 'off'}
-          />
-        </FreePanelField>
-      </FreePanelGroup>
-
-      <FreePanelGroup title="网站背景">
-        <FreePanelField label="背景图" wide>
-          <Group gap={8} wrap="nowrap">
-            <Button
-              className={styles.actionButton}
-              leftSection={<IconWallpaper size={14} stroke={ICON_STROKE} />}
-              onClick={onOpenBackgroundPicker}
-              size="xs"
-              variant="default"
-            >
-              选择背景
-            </Button>
-            {/* 只在设了背景时出现：没设时「恢复」没有对象，按钮留着只会让人以为点错了 */}
-            {settings.wallpaper === null ? null : (
-              <Button
-                className={styles.actionButton}
-                leftSection={<IconRestore size={14} stroke={ICON_STROKE} />}
-                onClick={onRestoreWallpaper}
-                size="xs"
-                variant="default"
-              >
-                恢复背景
-              </Button>
-            )}
-          </Group>
-          <FreeTruncatedText
-            className={styles.wallpaperName}
-            text={`当前：${wallpaperName}`}
           />
         </FreePanelField>
       </FreePanelGroup>
