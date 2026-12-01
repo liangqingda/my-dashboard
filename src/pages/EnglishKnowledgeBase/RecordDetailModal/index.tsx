@@ -92,6 +92,7 @@ const RecordDetailModal = ({
           <FreeIconAction
             label="删除这条记录（Delete）"
             onClick={onRequestDelete}
+            tone="danger"
           >
             <IconTrash size={ICON_SIZE} stroke={ICON_STROKE} />
           </FreeIconAction>

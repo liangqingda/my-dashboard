@@ -148,6 +148,7 @@ const DockControls = ({
             <UnstyledButton
               aria-label="清空程序坞"
               className={styles.dockControl}
+              data-danger="true"
               data-stacked="true"
               onClick={onClear}
               style={{ '--dock-control-slot': CLEAR_SLOT }}

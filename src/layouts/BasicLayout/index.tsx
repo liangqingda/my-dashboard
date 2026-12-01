@@ -44,7 +44,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
   }, [dock]);
 
   /*
-   * Esc 收起移动端侧栏；⌘M 收起当前最上层可收起的弹窗；
+   * Esc 收起移动端侧栏；⌘M 把当前最上层弹窗的内容加入程序坞（窗不关）；
    * ⌘← / ⌘→ 按程序坞顺序切上一条 / 下一条（键位统一挂在外壳上）。
    */
   useEffect(() => {
@@ -59,7 +59,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
       }
 
       if (event.key.toLowerCase() === 'm') {
-        if (dockRef.current.minimizeTop()) {
+        if (dockRef.current.addTopToDock()) {
           event.preventDefault();
         }
 

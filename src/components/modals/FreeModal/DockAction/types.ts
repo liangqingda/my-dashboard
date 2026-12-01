@@ -4,7 +4,7 @@
 
 /** header 收坞按钮：动作与提示文案由 `collected` / `collectOnly` 两档状态推出 */
 export type DockActionProps = {
-  /** 窗里**正在显示的内容**已在程序坞里：再点就是把它最小化到程序坞 */
+  /** 窗里**正在显示的内容**已在程序坞里：再点就是把它从程序坞移除（只摘图标、窗不动） */
   collected: boolean;
   /** 当前内容未收录且设置选了「只加入程序坞」：动作只加条目、不关窗 */
   collectOnly: boolean;

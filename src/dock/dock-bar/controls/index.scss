@@ -81,6 +81,11 @@
     opacity 160ms var(--app-ease-standard);
 }
 
+/* 清空程序坞是删除类动作：图标走危险色，形状与玻璃底仍和其它控制钮一致 */
+.dockControl[data-danger='true'] {
+  color: var(--app-status-danger);
+}
+
 /* 最下面那颗：永远压在弹出来的按钮之上，弹出才有「从它里面长出来」的观感 */
 .dockControl[data-dock-anchor='true'] {
   z-index: 1;

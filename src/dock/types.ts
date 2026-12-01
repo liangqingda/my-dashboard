@@ -208,10 +208,10 @@ export type DockContextValue = {
    */
   openIfDocked: (draft: DockEntryDraft) => boolean;
   /**
-   * `⌘M`：收起当前最上层、可收起的弹窗。返回是否真的收到了一扇——
+   * `⌘M`：把当前最上层弹窗的内容加入程序坞（条目前进、窗不关）。返回是否处理了一扇——
    * 布局层据此决定要不要 `preventDefault`，没有弹窗时别抢浏览器的键。
    */
-  minimizeTop: () => boolean;
+  addTopToDock: () => boolean;
   /**
    * 点程序坞里的项目：正显示这一条就收回程序坞；窗是这颗图标开的内容却翻走了，
    * 就把这一条装回那扇窗；其它条目则切过去。同一时刻只留一扇，
@@ -255,8 +255,10 @@ export type DockContextValue = {
 export type DockModalRegistration = {
   /** 与程序坞条目同源的稳定 id */
   id: string;
-  /** 收起这一扇（与 header 上的最小化按钮同一个动作） */
+  /** 点图标 / 同 id 恢复：把这一扇收回程序坞（条目保留） */
   minimize: () => void;
+  /** `⌘M` 对这一扇执行的动作：把当前内容加入程序坞，窗留在原地（不收起） */
+  addToDock: () => void;
 };
 
 /** 由业务侧直接交给程序坞的一条：`page` / `createdAt` 由程序坞补 */

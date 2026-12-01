@@ -93,7 +93,7 @@ const ServiceLogPanel = ({ offline, service }: ServiceLogPanelProps) => {
             )}
             <Button
               aria-label={`清空 ${service.name} ${kindLabel}日志`}
-              color="gray"
+              color="red"
               disabled={offline || service.build === 'starting'}
               leftSection={<IconTrash size={13} />}
               loading={clearing}

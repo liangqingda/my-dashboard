@@ -38,8 +38,8 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     useDockFullscreen();
   const {
     activeEntryId: modalEntryId,
+    addTopToDock,
     modalStack,
-    minimizeTop,
     registerModal,
   } = useDockModalStack(entries);
 
@@ -176,6 +176,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
   const contextValue: DockContextValue = {
     activeEntryId,
+    addTopToDock,
     clear,
     collect,
     deletedMedia,
@@ -183,9 +184,8 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     fullscreenCount,
     hoverEntryId,
     minimize,
-    minimizeTop,
-    openIfDocked,
     nativeFullscreen,
+    openIfDocked,
     parkedEntryIds: liveParked.map((slot) => slot.entry.id),
     receivingIds,
     registerModal,

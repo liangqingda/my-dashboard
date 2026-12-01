@@ -275,6 +275,7 @@ const MarkdownPreviewModal = ({
             <FreeIconAction
               label="删除这篇文档（Delete）"
               onClick={withPanelsClosed(removal.request) ?? undefined}
+              tone="danger"
             >
               <IconTrash size={15} stroke={1.9} />
             </FreeIconAction>

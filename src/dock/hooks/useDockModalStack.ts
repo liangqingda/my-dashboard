@@ -1,6 +1,6 @@
 /**
- * 弹窗登记栈：记录当前打开着的可收起弹窗，供 `⌘M` 与「图标是否激活」使用。
- * 页面弹窗与程序坞窗口都登记；最后一个是最上层。
+ * 弹窗登记栈：记录当前打开着的可收坞弹窗，供 `⌘M` 与「图标是否激活」使用。
+ * 页面弹窗与程序坞窗口都登记；最后一个是最上层，`⌘M` 把它的内容加入程序坞。
  */
 
 import { useRef, useState } from 'react';
@@ -16,8 +16,8 @@ export type UseDockModalStackResult = {
   modalStack: RefObject<DockModalRegistration[]>;
   /** 登记一扇弹窗，返回注销函数 */
   registerModal: (registration: DockModalRegistration) => () => void;
-  /** 收起最上层弹窗；栈空返回 false */
-  minimizeTop: () => boolean;
+  /** 把最上层弹窗的内容加入程序坞（窗不关）；栈空返回 false */
+  addTopToDock: () => boolean;
 };
 
 export const useDockModalStack = (
@@ -45,14 +45,14 @@ export const useDockModalStack = (
     };
   };
 
-  const minimizeTop = () => {
+  const addTopToDock = () => {
     const last = modalStack.current.at(-1);
 
     if (last === undefined) {
       return false;
     }
 
-    last.minimize();
+    last.addToDock();
 
     return true;
   };
@@ -65,5 +65,5 @@ export const useDockModalStack = (
       null,
     );
 
-  return { activeEntryId, modalStack, minimizeTop, registerModal };
+  return { activeEntryId, addTopToDock, modalStack, registerModal };
 };

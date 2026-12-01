@@ -1,7 +1,10 @@
 /**
  * 弹窗的「收起到程序坞」动作与 `⌘M` 登记。
  *
- * 这个动作必须对页面弹窗与程序坞自己恢复出来的窗口是同一套：
+ * `⌘M` 固定是「加入程序坞」：条目先进坞、窗留在原地（与 header 横线按钮未收录那一档同口径），
+ * 再按一次也只是刷新条目，不会把窗收起。
+ *
+ * 收起这个动作必须对页面弹窗与程序坞自己恢复出来的窗口是同一套：
  * - 页面弹窗收起后要关掉页面状态（origin = page），否则再打开时宿主状态会打架；
  * - 程序坞窗口收起只是回到图标（origin = dock），页面状态本来就没有，不能再关。
  * 差异只在 `origin` 一处，其余（量框体、交给 Provider 编排动画）两条路径共用。
@@ -169,12 +172,16 @@ export const useDockMinimize = ({
       return undefined;
     }
 
-    return context.registerModal({ id: dockId, minimize });
-  }, [dockDisabled, dockId, minimize, opened]);
+    return context.registerModal({
+      addToDock: collect,
+      id: dockId,
+      minimize,
+    });
+  }, [collect, dockDisabled, dockId, minimize, opened]);
 
   /*
    * 已收录：页面弹窗看内容那条，程序坞窗口看它挂着的图标那条（`windowOwnerId`，
-   * 窗内翻到别的内容也仍算收录），否则 Esc / 遮罩 / X 会退回「关闭」口径，和图标状态对不上。
+   * 窗内翻到别的内容也仍算收录），否则 Esc / 遮罩 / 空格会退回「关闭」口径，和图标状态对不上。
    * 这一档只管**关闭口径**，header 那颗收坞按钮另按 `contentDocked` 判。
    */
   const canRemove =
@@ -198,7 +205,7 @@ export const useDockMinimize = ({
     dockContext !== null &&
     dockContext.entries.some((entry) => entry.id === dock.id);
 
-  /** X 移除的是这一窗挂着的图标（程序坞窗口），页面弹窗移除当前内容那条 */
+  /** header 横线移除的是这一窗挂着的图标（程序坞窗口），页面弹窗移除当前内容那条 */
   const remove = useCallback(() => {
     const descriptor = dockRef.current;
     const context = dockContextRef.current;

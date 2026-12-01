@@ -71,6 +71,7 @@ const VideoFooterActions = ({
           label="删除这个视频（Delete）"
           onClick={onRequestDelete}
           tipDark={tipDark}
+          tone="danger"
         >
           <IconTrash size={ICON_SIZE} stroke={ICON_STROKE} />
         </FreeIconAction>

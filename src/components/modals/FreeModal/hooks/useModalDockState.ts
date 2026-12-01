@@ -73,15 +73,6 @@ export const useModalDockState = ({
     dockContext !== null &&
     !dockContext.entries.some((entry) => entry.id === dock.id);
 
-  /**
-   * X 摘掉这一颗图标之后窗还留着：页面弹窗收录后也一样（X 只移除，不关窗），
-   * 坞窗则看坞里还有没有别的条目可切。
-   */
-  const removeKeepsWindow =
-    docked &&
-    dockContext !== null &&
-    (dock.origin === 'page' || dockContext.entries.length > 1);
-
   const dockRef = useRef(dock);
   const dockContextRef = useRef(dockContext);
 
@@ -139,7 +130,6 @@ export const useModalDockState = ({
     backgroundDockWindow,
     docked,
     offDock,
-    removeKeepsWindow,
     restoreOwnerEntry,
   };
 };

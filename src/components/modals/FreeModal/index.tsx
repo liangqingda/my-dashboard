@@ -17,7 +17,6 @@ import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
 import CloseAction from './CloseAction';
-import { closeActionLabelOf } from './CloseAction/utils';
 import DockAction from './DockAction';
 import HeaderNav from './HeaderNav';
 import { useAutoHideHeader } from './hooks/useAutoHideHeader';
@@ -114,8 +113,16 @@ const FreeModal = ({
   const fullscreenToggleVisible = fullscreen?.showToggle !== false;
   const onToggleFullscreen = fullscreen?.onToggle;
 
-  /** 收起到程序坞：按钮位置固定在关闭按钮左边，动作与 `⌘M` 登记共用一份 */
-  const { canMinimize, canRemove, collect: collectToDock, contentDocked, minimize: minimizeToDock, refreshEntry, remove: removeFromDock } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
+  /** 收坞 / 移除 / 关闭三件事的入口：header 按钮、`⌘M`、行尾 X 各取一份 */
+  const {
+    canMinimize,
+    canRemove,
+    collect: collectToDock,
+    contentDocked,
+    minimize: minimizeToDock,
+    refreshEntry,
+    remove: removeFromDock,
+  } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
   /** 全站设置：收坞按钮点一下是「只加入程序坞」还是「收进并关闭」 */
   const { settings: appSettings } = useSettings();
   /** 整屏 / 网页全屏都算展开：全屏期间不再用方向键切程序坞条目（媒体自己的去向压过它） */
@@ -126,19 +133,14 @@ const FreeModal = ({
    * 「挂着哪颗图标」那套（hover 态、空格装回）也只属于后者。
    */
   const fromIcon = useDockWindowFromIcon(dock?.origin);
-  const {
-    backgroundDockWindow,
-    docked,
-    offDock,
-    removeKeepsWindow,
-    restoreOwnerEntry,
-  } = useModalDockState({
-    canRemove,
-    dock,
-    fromIcon,
-    fullscreenActive,
-    opened,
-  });
+  const { backgroundDockWindow, docked, offDock, restoreOwnerEntry } =
+    useModalDockState({
+      canRemove,
+      dock,
+      fromIcon,
+      fullscreenActive,
+      opened,
+    });
 
   /** 从打开点长出来、关闭缩回同一个打开点（换过篇才按现在这一条那一格）；坞窗交 Provider，这里只管页面弹窗；全屏不做几何位移，只淡入淡出 */
   const { isClosing, requestClose, surfaceProps } = useModalSurfaceMotion({
@@ -150,38 +152,32 @@ const FreeModal = ({
   });
 
   /** 关闭编排：坞窗回图标，页面弹窗回打开点（坞里已有那条时只刷新条目不飞） */
-  const {
-    close: closeAction,
-    closeAndRemove: closeAndRemoveFromDock,
-    closeAfterRemove,
-  } = useModalClosePlan({
-      dock,
-      docked,
-      minimize: minimizeToDock,
-      onMinimize,
-      refreshEntry,
-      remove: removeFromDock,
-      requestClose,
-    });
-
-  const systemCloseAction = docked ? closeAndRemoveFromDock : closeAction;
-  /** 摘掉一颗图标后窗还留着（页面弹窗收录后 / 坞窗还有别的条目）时不写「关闭」：那一下只是移除 */
-  const systemCloseLabel = closeActionLabelOf({
+  const closeAction = useModalClosePlan({
+    dock,
     docked,
-    fallback: closeLabel,
-    keepsWindow: removeKeepsWindow,
+    minimize: minimizeToDock,
+    onMinimize,
+    refreshEntry,
+    requestClose,
   });
 
   /**
    * 收坞按钮的口径：判据是**窗里正在显示的那一条在不在坞里**（`contentDocked`），
-   * 与窗挂在哪颗图标上无关——程序坞窗口翻到坞外内容时，那颗按钮也该是「加入程序坞」。
-   * 已收录后仍是「最小化到程序坞」，`⌘M` 也始终走真正的收起。
-   * 设置选「只加入」且当前内容还没收录时，只把条目收进去、窗留在原地。
+   * 与窗挂在哪颗图标上无关。
+   * - 已收录：接约定「从程序坞移除」——只摘这颗图标，窗留在原地继续用（`⌘M` 只加入、不关窗）；
+   * - 未收录且设置选「只加入」：加条目、窗留在原地；
+   * - 未收录、设置选「加入并关闭」：收进去的同时收起这一窗。
    */
   const collectOnly =
     canMinimize && appSettings.dockButton === 'collect' && !contentDocked;
 
   const handleDockAction = () => {
+    if (contentDocked) {
+      removeFromDock();
+
+      return;
+    }
+
     if (collectOnly) {
       collectToDock();
 
@@ -198,10 +194,9 @@ const FreeModal = ({
   const spaceFallback =
     offDock && restoreOwnerOnSpace ? restoreOwnerEntry : undefined;
   const spaceDismiss = spaceFallback ?? (docked ? closeAction : undefined);
+  /** 空格 quit 与行尾 X 同一口径：都是关闭（已收录时条目留着，移除归横线按钮） */
   const spaceClose =
-    spaceAction === 'close'
-      ? spaceFallback ?? (docked ? closeAfterRemove : closeAction)
-      : undefined;
+    spaceAction === 'close' ? spaceFallback ?? closeAction : undefined;
   /** 方向键交给媒体（视频播放中 / 全屏的快进后退）时，header 的翻页提示不能再挂 `← / →` */
   const arrowsOwnedByMedia = onSeek !== undefined;
   const { arrowNav: dockArrowNav, headerNav } = useDockNav(
@@ -406,11 +401,9 @@ const FreeModal = ({
             <CloseAction
               iconSize={ICON_SIZE}
               iconStroke={ICON_STROKE}
-              label={systemCloseLabel}
-              onClick={systemCloseAction}
+              label={closeLabel}
+              onClick={closeAction}
               tipDark={tipDark}
-              /* 已收录时 Esc 是「收回程序坞」而不是关掉，X 的提示就不能再挂 Esc */
-              tooltipLabel={docked ? systemCloseLabel : undefined}
             />
           ) : null}
         </div>
