@@ -180,6 +180,9 @@ const DirectoryGrid = ({
         onEdit={() => onEditEntry(folder)}
         onOpen={onOpenFolder}
         onRequestDelete={() => onRequestDeleteEntry(folder.path)}
+        onTogglePending={(sourceEl) =>
+          onTogglePending(folder, sourceEl?.getBoundingClientRect())
+        }
         pending={pendingSet.has(folder.path)}
         progress={moveProgressByDir.get(folder.path) ?? null}
         tipOff={tipsOff}
@@ -229,6 +232,9 @@ const DirectoryGrid = ({
       }
       onSetWallpaper={
         file.category === 'image' ? () => onSetWallpaper(file) : undefined
+      }
+      onTogglePending={(sourceEl) =>
+        onTogglePending(file, sourceEl?.getBoundingClientRect())
       }
       pending={pendingSet.has(file.path)}
       thumbSize={thumbSize}

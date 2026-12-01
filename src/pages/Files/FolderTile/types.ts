@@ -24,7 +24,7 @@ export type FolderTileProps = {
   dragging?: boolean;
   /** 已在待拖拽区里：画一圈选中框，再点一下是移除 */
   pending?: boolean;
-  /** 待拖拽模式：hover 不再浮出重命名 / 删除 */
+  /** 待拖拽模式：hover 只留「加入 / 移出待拖拽区」，重命名 / 删除不浮出 */
   hideActions?: boolean;
   /**
    * 图标的固定边长（px）：应用目录里给与应用图标同一个尺寸，别让文件夹按瓦片宽度铺满；
@@ -57,6 +57,11 @@ export type FolderTileProps = {
   onDrop?: () => void;
   /** 重命名这个文件夹 */
   onEdit?: () => void;
+  /**
+   * 把这一条加入 / 移出待拖拽区；`sourceEl` 是整张瓦片，加入时用作飞入动画的起点。
+   * 不传就没有那颗按钮。
+   */
+  onTogglePending?: (sourceEl: HTMLElement | null) => void;
   /** 请求删除这个文件夹（先弹二次确认） */
   onRequestDelete?: () => void;
 };

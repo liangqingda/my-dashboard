@@ -33,7 +33,7 @@ import styles from './index.scss';
  * 视频大图默认换那个播放器的图标，也可切成仍摆视频帧——这时播放器图标缩到体积右侧，
  * 用一条竖线隔开，既保留识别也还能看见画面。取不到图源回落分类图标。
  * hover 时右上角浮出重命名 / 删除按钮（图片另有一颗「设为桌面墙纸」，图片 / 视频另有
- * 「收起到程序坞」），同时盖一层暗色遮罩：缩略图与视频帧都偏亮，
+ * 「收起到程序坞」，另有一颗「加入 / 移出待拖拽区」），同时盖一层暗色遮罩：缩略图与视频帧都偏亮，
  * 不压一层按钮和文字都看不清。遮罩盖住图源、文字与按钮浮在它上面。
  * 视频 / 图片 / Markdown（调用方传了 `onOpen`）整块可点，交给对应的预览弹窗；
  * 文本类文件（传了 `onOpenInEditor`）整块可点，交给 VSCode，hover 时补一句「点击通过 VSCode 打开」；
@@ -62,6 +62,7 @@ const FileTile = memo(
     onRequestDelete,
     onSetSiteBackground,
     onSetWallpaper,
+    onTogglePending,
     pending = false,
     thumbSize = DEFAULT_THUMB_SIZE,
     tipOff = false,
@@ -269,29 +270,30 @@ const FileTile = memo(
           />
         ) : null}
 
-        {hideActions ? null : (
-          <EntryTileActions
-            className={styles.actions}
-            docked={docked}
-            kind="file"
-            onEdit={() => onEdit?.()}
-            onMinimizeToDock={
-              isMedia && onMinimizeToDock
-                ? (sourceEl) => onMinimizeToDock(sourceEl)
-                : undefined
-            }
-            onRemoveFromDock={
-              docked && isMedia && onRemoveFromDock
-                ? () => onRemoveFromDock()
-                : undefined
-            }
-            onRequestDelete={() => onRequestDelete?.()}
-            onSetSiteBackground={
-              onSetSiteBackground ? () => onSetSiteBackground() : undefined
-            }
-            onSetWallpaper={onSetWallpaper ? () => onSetWallpaper() : undefined}
-          />
-        )}
+        <EntryTileActions
+          className={styles.actions}
+          docked={docked}
+          kind="file"
+          onEdit={() => onEdit?.()}
+          onMinimizeToDock={
+            isMedia && onMinimizeToDock
+              ? (sourceEl) => onMinimizeToDock(sourceEl)
+              : undefined
+          }
+          onRemoveFromDock={
+            docked && isMedia && onRemoveFromDock
+              ? () => onRemoveFromDock()
+              : undefined
+          }
+          onRequestDelete={() => onRequestDelete?.()}
+          onSetSiteBackground={
+            onSetSiteBackground ? () => onSetSiteBackground() : undefined
+          }
+          onSetWallpaper={onSetWallpaper ? () => onSetWallpaper() : undefined}
+          onTogglePending={onTogglePending}
+          onlyPending={hideActions}
+          pending={pending}
+        />
       </div>
     );
   },

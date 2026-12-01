@@ -1,6 +1,7 @@
 /**
  * 瓦片右上角浮出的操作按钮组：文件夹 / 文件是重命名 + 删除（图片另加「设为桌面墙纸」
- * 与「设为网站背景」两颗），应用只有卸载一项。图片 / 视频的程序坞按钮只有一颗，按条目状态换去向：
+ * 与「设为网站背景」两颗），应用只有卸载一项；文件夹 / 文件另有一颗「加入 / 移出待拖拽区」。
+ * 图片 / 视频的程序坞按钮只有一颗，按条目状态换去向：
  * 未收录是「收起到程序坞」，已收录换成「从程序坞移除」——对着同一条内容，「收起」已经没有事可做。
  * 用图标按钮（`sm` 档 + 16px 图标，与标题栏同档，压在缩略图上不必抢占视野），整组坐在一层半透明深底片上
  * （`--app-glass-chip-media` + `tipDark` 浅图标，不随主题与浓度变）：缩略图明暗不可控，深底浅字才能让按钮
@@ -17,6 +18,7 @@ import { memo } from 'react';
 import type { ReactNode } from 'react';
 import {
   IconBackground,
+  IconDragDrop,
   IconPencil,
   IconTrash,
   IconWallpaper,
@@ -46,6 +48,9 @@ const EntryTileActions = memo(
     onRequestDelete,
     onSetSiteBackground,
     onSetWallpaper,
+    onTogglePending,
+    onlyPending = false,
+    pending = false,
     className,
   }: EntryTileActionsProps) => {
     const label = ENTRY_KIND_LABELS[kind];
@@ -84,8 +89,41 @@ const EntryTileActions = memo(
       );
     }
 
-    return (
+    /**
+     * 待拖拽区那一颗：不在批次里是「加入」，已在里面换成「移出」并亮成强调色——
+     * 与两扇预览里的同一颗同一口径；瓦片这一侧不必再按修饰键才能攒批。
+     */
+    const pendingAction =
+      onTogglePending === undefined ? null : (
+        <FreeIconAction
+          label={pending ? '从待拖拽区移出' : '加入待拖拽区'}
+          onClick={(event) => {
+            event.stopPropagation();
+            onTogglePending(
+              event.currentTarget.closest<HTMLElement>('[data-entry-path]'),
+            );
+          }}
+          size="sm"
+          tipDark
+          tone={pending ? 'accent' : 'normal'}
+        >
+          <IconDragDrop size={ACTION_ICON_SIZE} />
+        </FreeIconAction>
+      );
+
+    /** 两种形态共用同一块底片：整组按钮，或待拖拽模式下只剩的这一颗 */
+    const shell = (content: ReactNode) => (
       <div className={cx(styles.actions, className)} data-tile-actions="true">
+        {content}
+      </div>
+    );
+
+    if (onlyPending) {
+      return pendingAction === null ? null : shell(pendingAction);
+    }
+
+    return shell(
+      <>
         {dockAction}
         {onSetWallpaper ? (
           <FreeIconAction
@@ -113,6 +151,7 @@ const EntryTileActions = memo(
             <IconBackground size={ACTION_ICON_SIZE} />
           </FreeIconAction>
         ) : null}
+        {pendingAction}
         {onEdit ? (
           <FreeIconAction
             label={`重命名${label}`}
@@ -140,7 +179,7 @@ const EntryTileActions = memo(
         >
           <IconTrash size={ACTION_ICON_SIZE} />
         </FreeIconAction>
-      </div>
+      </>,
     );
   },
 );

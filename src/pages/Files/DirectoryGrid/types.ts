@@ -58,8 +58,9 @@ export type DirectoryGridProps = {
   /**
    * 把某条目加入 / 移出待拖拽区（点击语义，含 ⌘ / Shift + 点击）；
    * `from` 是点选那一刻瓦片的屏幕矩形，加入时用来播「飞进待拖拽区」的动画。
+   * 瓦片右上角那颗「加入 / 移出待拖拽区」也走这条，量不到整张瓦片时 `from` 缺省、不播动画。
    */
-  onTogglePending: (entry: FolderEntry | FileEntry, from: DOMRect) => void;
+  onTogglePending: (entry: FolderEntry | FileEntry, from?: DOMRect) => void;
   /**
    * `Shift` + 点击的连选：把锚点到这一条之间整段收进待拖拽区。
    * `ordered` 是列表当前的显示顺序（文件夹在前、文件在后），锚点由 `useDragPending` 记着。

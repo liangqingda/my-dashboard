@@ -57,7 +57,8 @@ const renderFolderMeta = (
 
 /**
  * 网格里的一条子文件夹：蓝色文件夹图标居上，名称与直属条目数纵向排在图标下方并居中，
- * 点击进入下一层目录；hover 时盖上与文件瓦片同一份玻璃层，右上角浮出重命名 / 删除两个操作按钮。
+ * 点击进入下一层目录；hover 时盖上与文件瓦片同一份玻璃层，右上角浮出重命名 / 删除
+ * 与「加入 / 移出待拖拽区」三个操作按钮（批量状态下只留后者）。
  * 图标随瓦片宽度自适应，高度与缩略图对齐（样式里定比例），不比图片 / 视频的图源小一圈。
  * 同时可作为拖拽源，也可作为其它条目拖入的目标。
  * 点开后到新目录回来之前本条目不可再点，计数位置显示「正在打开…」；
@@ -84,6 +85,7 @@ const FolderTile = memo(
     onEdit,
     onOpen,
     onRequestDelete,
+    onTogglePending,
     pending = false,
     tipOff = false,
   }: FolderTileProps) => (
@@ -158,14 +160,15 @@ const FolderTile = memo(
         />
       )}
 
-      {hideActions ? null : (
-        <EntryTileActions
-          className={styles.actions}
-          kind="folder"
-          onEdit={() => onEdit?.()}
-          onRequestDelete={() => onRequestDelete?.()}
-        />
-      )}
+      <EntryTileActions
+        className={styles.actions}
+        kind="folder"
+        onEdit={() => onEdit?.()}
+        onRequestDelete={() => onRequestDelete?.()}
+        onTogglePending={onTogglePending}
+        onlyPending={hideActions}
+        pending={pending}
+      />
     </div>
   ),
 );

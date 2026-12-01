@@ -58,8 +58,8 @@ export type FilesEntriesProps = {
   pendingPaths: string[];
   /** 待拖拽区非空：网格里点条目变成加入 / 移除 */
   pendingActive: boolean;
-  /** 把某条目加入 / 移出待拖拽区；`from` 是瓦片矩形，加入时用来播飞入动画 */
-  onTogglePending: (entry: FolderEntry | FileEntry, from: DOMRect) => void;
+  /** 把某条目加入 / 移出待拖拽区；`from` 是瓦片矩形，加入时用来播飞入动画（瓦片按钮给不出就缺省） */
+  onTogglePending: (entry: FolderEntry | FileEntry, from?: DOMRect) => void;
   /** `Shift` + 点击的连选（网格 / 表格各自按自己的显示顺序拼 `ordered`） */
   onSelectRange: (ordered: DraggableEntry[], path: string) => void;
   /** 拖拽进行中：文件名不弹 hover 提示（表格与网格同口径） */

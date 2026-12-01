@@ -23,6 +23,18 @@ export type EntryTileActionsProps = {
   onMinimizeToDock?: (sourceEl: HTMLElement | null) => void;
   /** 把这条媒体从程序坞移除 */
   onRemoveFromDock?: () => void;
+  /** 这条已在待拖拽区里：那一颗按钮换成「从待拖拽区移出」并亮成强调色 */
+  pending?: boolean;
+  /**
+   * 把这一条加入 / 移出待拖拽区；`sourceEl` 是整张瓦片，加入时用作飞入动画的起点。
+   * 不传就不画这颗按钮。
+   */
+  onTogglePending?: (sourceEl: HTMLElement | null) => void;
+  /**
+   * 只留「加入 / 移出待拖拽区」这一颗（待拖拽模式用）：那时整块瓦片是选中的点击区，
+   * 重命名 / 删除这类会误伤的动作不该跟着浮出来。
+   */
+  onlyPending?: boolean;
   /** 外壳追加的 class，用于挂瓦片自己的 hover 显隐规则 */
   className?: string;
 };

@@ -12,7 +12,7 @@ export type FileTileProps = {
   dragging?: boolean;
   /** 已在待拖拽区里：画一圈选中框，再点一下是移除 */
   pending?: boolean;
-  /** 待拖拽模式：hover 不再浮出重命名 / 删除 */
+  /** 待拖拽模式：hover 只留「加入 / 移出待拖拽区」，重命名 / 删除不浮出 */
   hideActions?: boolean;
   /** 拖拽进行中：文件名不弹 hover 提示（提示会挡在拖拽物上） */
   tipOff?: boolean;
@@ -28,6 +28,11 @@ export type FileTileProps = {
   onOpenExternal?: (path: string) => void;
   /** 重命名这个文件 */
   onEdit?: () => void;
+  /**
+   * 把这一条加入 / 移出待拖拽区；`sourceEl` 是整张瓦片，加入时用作飞入动画的起点。
+   * 不传就没有那颗按钮。
+   */
+  onTogglePending?: (sourceEl: HTMLElement | null) => void;
   /** 请求删除这个文件（先弹二次确认） */
   onRequestDelete?: () => void;
   /** 请求把这张图片设为桌面墙纸（先弹二次确认）；只有图片条目会传 */
