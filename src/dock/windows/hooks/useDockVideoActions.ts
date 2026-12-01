@@ -1,9 +1,11 @@
 /**
- * 视频坞窗的后备能力：页面卸载后仍能截图、选目录、删除、外部打开与待拖拽。
+ * 视频坞窗的后备能力：页面卸载后仍能截图、选目录、删除与外部打开。
  *
  * 页面还在时窗口优先用页面登记的回调；这份 hook 只在页面不在时接管。
  * 截图 / 选目录 / 外部打开 / 删除都直接用文件页同一套 `useVideoCapture`、`useOpenExternal`、
  * `useEntryDelete`，这里只补一份「快照列表」与其本地刷新。
+ *
+ * 待拖拽区不在这里：它属于文件页，页面不在就没有可攒的一批，所以也不留一份窗口内的假标记。
  */
 
 import { useCallback, useMemo, useState } from 'react';
@@ -48,8 +50,6 @@ export const useDockVideoActions = ({
   setSwitchTick,
 }: Params) => {
   const [items, setItems] = useState(() => initialItems.map((item) => ({ ...item })));
-  /** 页面不在时，待拖拽区只在本窗口内攒；页面回来后再由页面状态接管 */
-  const [batchedIds, setBatchedIds] = useState<readonly string[]>([]);
   /** 截图目录的默认定位：当前快照第一条所在目录 */
   const defaultDir = useMemo(() => {
     const [first] = items;
@@ -116,31 +116,16 @@ export const useDockVideoActions = ({
    */
   useDockDeletedMedia(dropDeleted);
 
-  const onToggleBatch = useCallback((id: string) => {
-    setBatchedIds((current) =>
-      current.includes(id)
-        ? current.filter((candidate) => candidate !== id)
-        : [...current, id],
-    );
-  }, []);
-
-  const isBatched = useCallback(
-    (id: string) => batchedIds.includes(id),
-    [batchedIds],
-  );
-
   return {
     cancelDelete: removal.cancelDelete,
     confirmDelete: removal.confirmDelete,
     deleteConfirmOpen: removal.deletingEntry !== null,
     deleteEntry: removal.deletingEntry,
     deleteLoading: removal.deleteLoading,
-    isBatched,
     items,
     onCapture: captureFrame,
     onOpenExternal,
     onPickDir: pickMediaDir,
     onRequestDelete: removal.requestDelete,
-    onToggleBatch,
   };
 };

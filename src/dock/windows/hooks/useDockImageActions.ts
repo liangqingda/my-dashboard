@@ -1,9 +1,11 @@
 /**
- * 图片坞窗的后备能力：页面卸载后仍按快照里的条目完成裁剪、删除、墙纸 / 网站背景与待拖拽。
+ * 图片坞窗的后备能力：页面卸载后仍按快照里的条目完成裁剪、删除与墙纸 / 网站背景。
  *
  * 页面还挂载时窗口优先用 `PreviewDockActions` 的页面回调；这份 hook 只在页面不在时接管。
  * 删除 / 墙纸 / 网站背景 / 裁剪落盘不在坞窗重写：直接用文件页同一套 `useEntryDelete`、
  * `useWallpaper`、`useSiteBackground`、`useImageCropSave`，这里只补一份「快照列表」与其本地刷新。
+ *
+ * 待拖拽区不在这里：它属于文件页，页面不在就没有可攒的一批，所以也不留一份窗口内的假标记。
  */
 
 import { useCallback, useState } from 'react';
@@ -44,8 +46,6 @@ export const useDockImageActions = ({
   setSwitchTick,
 }: Params) => {
   const [items, setItems] = useState(() => initialItems.map((item) => ({ ...item })));
-  /** 页面不在时，待拖拽区只在本窗口内攒；页面回来后再由页面状态接管 */
-  const [batchedIds, setBatchedIds] = useState<readonly string[]>([]);
   /** 裁剪落盘与地址版本和文件页共用同一份动作 */
   const { cropImage, version } = useImageCropSave();
 
@@ -118,19 +118,6 @@ export const useDockImageActions = ({
     [requestSiteBackground],
   );
 
-  const onToggleBatch = useCallback((id: string) => {
-    setBatchedIds((current) =>
-      current.includes(id)
-        ? current.filter((candidate) => candidate !== id)
-        : [...current, id],
-    );
-  }, []);
-
-  const isBatched = useCallback(
-    (id: string) => batchedIds.includes(id),
-    [batchedIds],
-  );
-
   /** 覆盖源文件后让当前张重新取图；列表本身不变 */
   const displayItems = version === 0
     ? items
@@ -147,12 +134,10 @@ export const useDockImageActions = ({
     deleteEntry: removal.deletingEntry,
     deleteLoading: removal.deleteLoading,
     displayItems,
-    isBatched,
     onCrop: cropImage,
     onRequestDelete: removal.requestDelete,
     onRequestSiteBackground,
     onRequestWallpaper,
-    onToggleBatch,
     siteBackgroundConfirmOpen: siteBackground.request !== null,
     siteBackgroundRequest: siteBackground.request,
     wallpaperConfirmOpen: wallpaper.request !== null,

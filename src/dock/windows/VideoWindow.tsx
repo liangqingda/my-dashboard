@@ -3,7 +3,8 @@
  * 恢复后照常播放与翻篇。
  *
  * 页面还挂着时优先用页面登记的回调，保留页面对待拖拽区的真实状态；
- * 页面不在时由窗口自己的后备能力接管截图、选目录、删除与待拖拽。
+ * 页面不在时由窗口自己的后备能力接管截图、选目录与删除。
+ * 待拖拽区是文件页的东西：那一页不在就没有可攒的一批，这颗按钮跟着不出现。
  * 外部打开始终有接口兜底（应用名随快照存），所以换页后仍能直接交给本地播放器。
  */
 
@@ -105,7 +106,7 @@ const VideoWindowBody = ({
     <>
       <VideoPreviewModal
         activeId={activeId}
-        batched={pageActions?.isBatched(activeId) ?? fallback.isBatched(activeId)}
+        batched={pageActions?.isBatched(activeId) ?? false}
         blocked={blocked}
         dockId={entry.id}
         dockOrigin="dock"
@@ -136,7 +137,7 @@ const VideoWindowBody = ({
             reportMediaReady?.(entry.id);
           }
         }}
-        onToggleBatch={pageActions?.onToggleBatch ?? fallback.onToggleBatch}
+        onToggleBatch={pageActions?.onToggleBatch}
         opened={!parked}
         storageScope={storageScope}
         switchTick={switchTick}
