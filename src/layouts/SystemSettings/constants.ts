@@ -2,16 +2,17 @@
  * 顶栏系统设置面板的常量：弹层尺寸与各档文案。
  *
  * 文案直接写全（「只加入程序坞」这类），不靠图标猜：一档两三个字的选择项
- * 在 360px 弹层里排得开，读者不用点开才知道选的是哪一档。
+ * 在 560px 弹层里排得开，读者不用点开才知道选的是哪一档。
  */
 
 import { DOCK_VIDEO_LIMIT_MAX, DOCK_VIDEO_LIMIT_MIN } from '@/settings/constants';
 
 /**
- * 弹层宽度：一行两档分段控件正好排开；窄屏上按视口留 16px 边距，
+ * 弹层宽度：与文件页设置同宽（560），「收起到程序坞按钮」与「切换动效」、
+ * 以及预览组的三项开关都能各排一行；窄屏上按视口留 24px 边距，
  * 不把弹层顶出屏幕（`min()` 直接交给 Popover 的 width）。
  */
-export const SETTINGS_PANEL_WIDTH = 'min(360px, calc(100vw - 16px))';
+export const SETTINGS_PANEL_WIDTH = 'min(560px, calc(100vw - 24px))';
 
 /** 弹层最大高度：外观 / 程序坞 / 弹窗 / 预览 / 快捷键五组，超出在弹层内部滚动，封顶在视口八成以内 */
 export const SETTINGS_PANEL_MAX_HEIGHT = 'min(76vh, 640px)';

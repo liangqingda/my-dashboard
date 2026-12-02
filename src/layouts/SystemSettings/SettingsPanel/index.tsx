@@ -100,7 +100,7 @@ const SettingsPanel = ({
       </FreePanelGroup>
 
       <FreePanelGroup title="程序坞">
-        <FreePanelField label="收起到程序坞按钮" wide>
+        <FreePanelField label="收起到程序坞按钮">
           <SegmentedControl
             data={DOCK_BUTTON_OPTIONS}
             fullWidth
@@ -109,6 +109,17 @@ const SettingsPanel = ({
             }
             size="xs"
             value={settings.dockButton}
+          />
+        </FreePanelField>
+        <FreePanelField label="切换动效">
+          <SegmentedControl
+            data={SWITCH_MOTION_OPTIONS}
+            fullWidth
+            onChange={(value) =>
+              onChange({ switchMotion: value as SwitchMotionMode })
+            }
+            size="xs"
+            value={settings.switchMotion}
           />
         </FreePanelField>
         {/* 选几个就留几个：坞里的视频图标格位与停泊保活份数是同一个数 */}
@@ -128,17 +139,6 @@ const SettingsPanel = ({
       </FreePanelGroup>
 
       <FreePanelGroup title="弹窗">
-        <FreePanelField label="切换动效" wide>
-          <SegmentedControl
-            data={SWITCH_MOTION_OPTIONS}
-            fullWidth
-            onChange={(value) =>
-              onChange({ switchMotion: value as SwitchMotionMode })
-            }
-            size="xs"
-            value={settings.switchMotion}
-          />
-        </FreePanelField>
         <FreePanelField label="Markdown 预览">
           <SegmentedControl
             data={READING_RESUME_OPTIONS}
