@@ -22,8 +22,15 @@
    * 不取 `--app-surface-hover`：那是行 / 块的悬停抬亮交互态，静态分组块要与外壳拉开
    * 固定一档色差；外壳亮色是白底、暗色是 `--app-surface-subtle` 那一档，两档分别在
    * 下面浅色 / 暗色块给值。
+   *
+   * 亮色凹槽只比白底深 6 级明度、绿相压到 s10 以内：早先那档 l83 / s15 的灰绿压在
+   * 白底上发闷发旧，与组件库控件的暖灰还冷暖对撞。描线另走 `--app-panel-group-line`，
+   * 比凹槽底深 9 级，1px 描线不被抗锯齿摊薄。
    */
-  --app-panel-group-bg: #ccd9d2;
+  --app-panel-group-bg: #edf0ee;
+  --app-panel-group-line: #d4dcd6;
+  /* 分组内开关 / 滑块的凹槽面：对齐墨绿中性面，不吃组件库默认蓝灰（暗色沿用组件库默认） */
+  --app-panel-control-bg: #dde4df;
   /*
    * 设了网站背景时的两道面：
    * 1）画布雾面 `--app-bg-veil`——叠在背景图之上、随背景图一起虚化，全站只出现这一次
@@ -295,6 +302,8 @@ html[data-mantine-color-scheme='dark'] {
   --app-surface-hover: #2e3130;
   /* 暗色分组凹槽：比外壳 subtle 深一档，与 Mantine dark-7 对 dark-6 的台阶同口径 */
   --app-panel-group-bg: #1e2120;
+  /* 暗色描线沿用全站 line 档：凹槽底 l12 上 line l22 已是亮 10 级，无需另挑 */
+  --app-panel-group-line: var(--app-line);
   /* 暗色版网站背景的两道面：画布雾面与顶栏 / 侧栏的浅着色，与浅色块同一份口径 */
   --app-bg-veil: color-mix(
     in srgb,
@@ -547,6 +556,17 @@ html::-webkit-scrollbar-thumb {
 
 .app-notifications [data-dismiss-on-click]:hover {
   background-color: var(--mantine-color-default-hover);
+}
+
+/*
+ * 分组块内的开关 / 滑块凹槽面：组件库默认取蓝灰阶（gray-3 / gray-2），压在墨绿中性的
+ * 分组底上冷暖对撞。这里只改未选中 / 未填充段的底色变量，勾选态仍走主色 `--switch-color`、
+ * 滑块填充段仍走 `--slider-color`；变量在元素自身规则上被重设，不会被这层祖先声明盖掉。
+ * 只覆盖亮色：暗色分组与组件库 dark 阶本就是中性炭灰，不动。
+ */
+:root[data-mantine-color-scheme='light'] .app-panel-group {
+  --switch-bg: var(--app-panel-control-bg);
+  --slider-track-bg: var(--app-panel-control-bg);
 }
 
 @media (prefers-reduced-motion: reduce) {
