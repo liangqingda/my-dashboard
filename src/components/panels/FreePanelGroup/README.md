@@ -6,12 +6,12 @@
 | 项 | 约定 |
 | --- | --- |
 | 结构 | `<section>` 一块：`padding: 10px 12px`、圆角 10、`1px solid var(--app-line)` 描边、底色 `var(--app-panel-group-bg)`，块内标题 + 内容上下排 |
-| 悬停态 | 指针进到这一块、或键盘焦点落进组内字段（`:focus-within`）时，描线换 `var(--app-line-strong)`、底色往 `var(--app-ink)` 掺 6% 抬一档，120ms 过渡；只改这两项，不加阴影、不改光标、不动内边距——分组块不可点，不能做得像按钮 |
+| 悬停态 | 指针进到这一块、或键盘焦点落进组内字段（`:focus-within`）时，只把描线从 `var(--app-line)` 换成 `var(--app-line-strong)`，120ms 过渡；底色不动，也不加阴影、不改光标、不动内边距——分组块不可点，不能做得像按钮 |
 | `layout` | `'fields'`（默认）：内容横向排、放不下自动换行（间距 `10px 12px`），配 `FreePanelField` 使用；`'stack'`：内容竖向排（间距 6px），给快捷键清单这类非字段内容 |
 | props | `title`、`children`、`layout` |
 | 不负责 | 组内放什么字段、文案、顺序 |
 
-`prefers-reduced-motion: reduce` 时去掉过渡，描线与底色仍照换。
+`prefers-reduced-motion: reduce` 时去掉过渡，描线仍照换。
 
 ## 它锁住什么
 

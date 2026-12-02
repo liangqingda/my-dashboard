@@ -7,20 +7,17 @@
   border: 1px solid var(--app-line);
   border-radius: 10px;
   background: var(--app-panel-group-bg);
-  transition:
-    border-color 120ms var(--app-ease-standard),
-    background-color 120ms var(--app-ease-standard);
+  transition: border-color 120ms var(--app-ease-standard);
 }
 
 /*
- * 指针进到这一组、或键盘焦点落进组内字段：描线加深一档、底色往 ink 掺 6% 抬一档。
+ * 指针进到这一组、或键盘焦点落进组内字段：只把描线加深一档，底色一概不动。
  * 只作「正在动的是哪一组」的位置提示——分组块本身不可点，所以不加阴影、不改光标、
- * 也不动内边距，避免看起来像一个能点的按钮。
+ * 不动内边距，也不换底色，避免看起来像一个能点的按钮。
  */
 .group:hover,
 .group:focus-within {
   border-color: var(--app-line-strong);
-  background: color-mix(in srgb, var(--app-panel-group-bg), var(--app-ink) 6%);
 }
 
 /* 分组标题：比字段标题重一档 */
@@ -44,7 +41,7 @@
   gap: 6px;
 }
 
-/* 系统要求减少动效：明暗与描线直接换，不做过渡 */
+/* 系统要求减少动效：描线直接换，不做过渡 */
 @media (prefers-reduced-motion: reduce) {
   .group {
     transition: none;
