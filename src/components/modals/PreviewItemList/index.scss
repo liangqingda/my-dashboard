@@ -11,7 +11,7 @@
   overscroll-behavior: contain;
 }
 
-/* 条目：整行可点，长文件名中间省略 */
+/* 条目：整行可点，长文件名中间省略；hover 给中性可点浅底，不染主色 */
 .item {
   display: flex;
   align-items: center;
@@ -23,11 +23,11 @@
   transition: background var(--app-nav-row-transition);
 
   &:hover {
-    background: var(--app-nav-row-hover);
+    background: var(--app-panel-row-hover);
   }
 }
 
-/* 正在预览的一条：与侧栏菜单同一档选中底色 */
+/* 正在预览的一条：选中态走导航行主色重底 */
 .itemActive {
   background: var(--app-nav-row-active);
   color: var(--app-ink);

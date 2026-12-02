@@ -18,6 +18,13 @@
   /* hover 要同时压过内容区与纯白卡片：跟着内容区一起调深，否则落在画布上几乎看不出来 */
   --app-surface-hover: #ccd9d2;
   /*
+   * 浮层内选项 / 条目行 hover（筛选、收藏、弹窗条目列表）：行上没有导航标线，选中态由
+   * 勾选框 / 当前项自己表达，底色只做「可点」的中性暗示，不染主色。
+   * 区别于 `--app-nav-row-hover`（导航行主色浅底 + 左侧标线）与 `--app-surface-hover`
+   * （内容区瓦片 / 表格行的抬亮态）；浮层外壳比内容区亮一档，后两者落上去都不够拉开。
+   */
+  --app-panel-row-hover: #eceeed;
+  /*
    * 弹层下拉里的分组块（FreePanelGroup）：压在组件库外壳上的一档凹槽底。
    * 不取 `--app-surface-hover`：那是行 / 块的悬停抬亮交互态，静态分组块要与外壳拉开
    * 固定一档色差；外壳亮色是白底、暗色是 `--app-surface-subtle` 那一档，两档分别在
@@ -309,6 +316,8 @@ html[data-mantine-color-scheme='dark'] {
   --app-surface: #222524;
   --app-surface-subtle: #282b2a;
   --app-surface-hover: #2e3130;
+  /* 浮层行 hover：比外壳 dark-6 亮 4 级的中性炭灰，绿相压到 4%，不靠主色染色 */
+  --app-panel-row-hover: #363a38;
   /* 暗色分组凹槽：比外壳 subtle 深一档，与 Mantine dark-7 对 dark-6 的台阶同口径 */
   --app-panel-group-bg: #1e2120;
   /* 暗色描线沿用全站 line 档：凹槽底 l12 上 line l22 已是亮 10 级，无需另挑 */
