@@ -13,7 +13,8 @@ export const SIDEBAR_DEFAULT_WIDTH = 184;
 
 /**
  * 收起后正文让出来的第一条窄轨：侧栏宽度归零，但正文不能真的顶到视口左边，
- * 否则 13px 的箭头窄轨会压在第一行文字上。这一段就是窄轨自己的落脚带。
+ * 否则 13px 的箭头窄轨会压在第一行文字上。这一段就是窄轨自己的落脚带；
+ * 收起时正文右侧由 `index.scss` 的 `.collapsed .main` 补同宽，内容在整窗里保持居中。
  */
 export const SIDEBAR_COLLAPSED_OFFSET = 14;
 

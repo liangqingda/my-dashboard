@@ -2,6 +2,16 @@
   min-height: 100vh;
 }
 
+/*
+ * 收起时正文右侧补一条与左侧窄轨同宽的内边距：AppShell 只按 `--app-shell-navbar-offset`
+ * 让出左边 14px，右侧没有对应留白，居中的 `max-width` 内容在整窗里就会偏右（左窄右宽）。
+ * 右侧补同宽后两侧对齐；展开态不加——左侧列宽是真实占位，不需要镜像。
+ * Mantine 的 `.main` 自带 `transition-property: padding`，补上的这一段会跟收起动画一起走。
+ */
+.collapsed .main {
+  padding-inline-end: var(--app-shell-navbar-offset, 0rem);
+}
+
 .header {
   border-bottom: 1px solid var(--app-line);
   /* 顶栏与侧栏共用同一个底色，避免出现一条更亮的白条 */

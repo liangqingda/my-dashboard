@@ -91,7 +91,11 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
 
   return (
     <AppShell
-      className={cx(styles.app, wallpaperActive && styles.glass)}
+      className={cx(
+        styles.app,
+        wallpaperActive && styles.glass,
+        collapsed && styles.collapsed,
+      )}
       header={{ height: 44 }}
       navbar={{
         breakpoint: 'sm',
