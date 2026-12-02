@@ -6,7 +6,8 @@
 ## 它锁了什么
 
 - **框体**：`radius="md"`、`padding={0}`、遮罩走全站毛玻璃（`--app-glass-*` 令牌，
-  `overlayTone` 分浅 / 深两档）、140ms fade；
+  `overlayTone` 分浅 / 深两档）、140ms fade；框体压一圈 `--app-line-strong` 细边与一道墨色软阴影，
+  把窗从遮罩上托起来（全屏态清零边与阴影）；
   正文阅读窗高度 `min(82dvh, 720px)`，可用高度上限为「视口高 − 上下留白」再压到 720px 硬上限：
   上下同一档留白（`DOCK_WINDOW_GAP`，见 `@/dock/constants`，取值让底边避开程序坞条），
   框体居中后外边距上下一致、都不贴边；全屏时铺满 `100vw / 100dvh`。

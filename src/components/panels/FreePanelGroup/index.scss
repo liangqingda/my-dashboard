@@ -1,9 +1,10 @@
-/* 分组：一块浅底色把同类设置圈在一起，不描边 */
+/* 分组：一档凹槽底 + 一圈细描边，把同类设置圈在一起 */
 .group {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px;
+  border: 1px solid var(--app-line);
   border-radius: 10px;
   background: var(--app-panel-group-bg);
 }

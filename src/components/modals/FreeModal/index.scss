@@ -68,6 +68,8 @@
   overflow: hidden;
   border: 1px solid var(--app-line-strong);
   background: var(--preview-paper);
+  /* 浮层阴影：墨色软阴影把框体从遮罩上托起来，与拖拽浮层同一套墨色口径，不用扁平黑 */
+  box-shadow: 0 20px 48px -16px rgb(23 37 34 / 32%);
 }
 
 /*
@@ -93,6 +95,7 @@
   margin: 0;
   border: 0;
   border-radius: 0;
+  box-shadow: none;
 }
 
 /*

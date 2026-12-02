@@ -20,7 +20,8 @@
   /*
    * 弹层下拉里的分组块（FreePanelGroup）：压在组件库外壳上的一档凹槽底。
    * 不取 `--app-surface-hover`：那是行 / 块的悬停抬亮交互态，静态分组块要与外壳拉开
-   * 固定一档色差；外壳亮色是白底、暗色是 `#2e2e2e`，两档分别在下面浅色 / 暗色块给值。
+   * 固定一档色差；外壳亮色是白底、暗色是 `--app-surface-subtle` 那一档，两档分别在
+   * 下面浅色 / 暗色块给值。
    */
   --app-panel-group-bg: #d6e3dd;
   /*
@@ -281,27 +282,28 @@
 
 html[data-mantine-color-scheme='dark'] {
   /*
-   * 暗色下三层的关系：chrome（--app-surface-subtle）比内容区（--app-bg）亮一档（约 6），
-   * 卡片（surface）也比内容区亮（约 6），于是「外壳」与「卡片」同档、画布最暗。
-   * 暗色里「越亮越靠前」：内容区这档别压回 #0f1513 那种近乎纯黑，读起来会闷。
+   * 暗色下五层的亮度台阶（HSL 亮度从低到高）：画布 `bg` 最暗 → 分组凹槽 `panel-group`
+   * → 卡片 `surface` → 外壳 chrome `subtle`（顶栏 / 侧栏 / 弹窗 header / 文件凹槽）→
+   * `hover` 最亮；暗色里「越亮越靠前」，画布与卡片 / 外壳之间拉开明显亮度台阶，避免
+   * 外壳、卡片、凹槽糊成一片。内容区这档别压回 #0f1513 那种近乎纯黑，读起来会闷。
    * 中性面（底色 / 描线 / 灰字）取接近中性的炭灰，绿相只留给 teal 主色与其浅底状态，
    * 否则大面积外壳会整片发绿。
    */
-  --app-bg: #1c1e1d;
-  --app-surface: #232625;
-  --app-surface-subtle: #242726;
-  --app-surface-hover: #2b2e2d;
-  /* 暗色分组凹槽：比下拉外壳 `#2e2e2e` 深一档，与 Mantine dark-7 对 dark-6 的台阶同口径 */
-  --app-panel-group-bg: #242726;
+  --app-bg: #171918;
+  --app-surface: #222524;
+  --app-surface-subtle: #282b2a;
+  --app-surface-hover: #2e3130;
+  /* 暗色分组凹槽：比外壳 subtle 深一档，与 Mantine dark-7 对 dark-6 的台阶同口径 */
+  --app-panel-group-bg: #1e2120;
   /* 暗色版网站背景的两道面：画布雾面与顶栏 / 侧栏的浅着色，与浅色块同一份口径 */
   --app-bg-veil: color-mix(
     in srgb,
-    rgb(28 30 29 / 72%) var(--app-glass-strength),
+    rgb(23 25 24 / 72%) var(--app-glass-strength),
     transparent
   );
   --app-chrome-veil: color-mix(
     in srgb,
-    rgb(36 39 38 / 22%) var(--app-glass-strength),
+    rgb(40 43 42 / 22%) var(--app-glass-strength),
     transparent
   );
 
@@ -310,8 +312,8 @@ html[data-mantine-color-scheme='dark'] {
   --app-ink-soft: #a2a6a5;
   --app-ink-faint: #a2a6a5;
 
-  --app-line: #333635;
-  --app-line-strong: #444746;
+  --app-line: #373a39;
+  --app-line-strong: #4a4d4c;
 
   --app-accent: #3bc0a0;
   --app-accent-strong: #5fd6b6;
@@ -329,7 +331,7 @@ html[data-mantine-color-scheme='dark'] {
   --app-status-danger-fill: #b2413a;
   --app-status-danger-fill-hover: #9c342d;
   --app-status-muted: #a2a6a5;
-  --app-status-muted-soft: #242726;
+  --app-status-muted-soft: #1e2120;
 
   /*
    * 暗色玻璃：提饱和收一档，免得彩色内容溢出；遮罩底色跟着翻成深色。
