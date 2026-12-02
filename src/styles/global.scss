@@ -9,21 +9,21 @@
    * 暗色下反过来比内容区亮一档（见下面暗色块）——两边都是「外壳从画布上浮出来」，
    * 只是浅色靠暗一点、暗色靠亮一点。卡片（--app-surface）永远比内容区更靠前。
    * 浅色这组整体压得比早先那版（#f3f6f4 / #eef2f0）暗一档：白底满屏时太晃眼。
-   * chrome 与内容区要隔开约 11 级（#d6ded9 ↔ #e3e8e5），只差三四级时整条顶栏 / 侧栏
+   * chrome 与内容区要隔开约 11 级（#ccd4cf ↔ #d9dfdb），只差三四级时整条顶栏 / 侧栏
    * 会和画布糊成一片；描线（--app-line）跟着最深的那档 chrome 走，否则边框落在外壳上会看不见。
    */
-  --app-bg: #e3e8e5;
+  --app-bg: #d9dfdb;
   --app-surface: #ffffff;
-  --app-surface-subtle: #d6ded9;
+  --app-surface-subtle: #ccd4cf;
   /* hover 要同时压过内容区与纯白卡片：跟着内容区一起调深，否则落在画布上几乎看不出来 */
-  --app-surface-hover: #d6e3dd;
+  --app-surface-hover: #ccd9d2;
   /*
    * 弹层下拉里的分组块（FreePanelGroup）：压在组件库外壳上的一档凹槽底。
    * 不取 `--app-surface-hover`：那是行 / 块的悬停抬亮交互态，静态分组块要与外壳拉开
    * 固定一档色差；外壳亮色是白底、暗色是 `--app-surface-subtle` 那一档，两档分别在
    * 下面浅色 / 暗色块给值。
    */
-  --app-panel-group-bg: #d6e3dd;
+  --app-panel-group-bg: #ccd9d2;
   /*
    * 设了网站背景时的两道面：
    * 1）画布雾面 `--app-bg-veil`——叠在背景图之上、随背景图一起虚化，全站只出现这一次
@@ -38,12 +38,12 @@
    */
   --app-bg-veil: color-mix(
     in srgb,
-    rgb(227 232 229 / 72%) var(--app-glass-strength),
+    rgb(217 223 219 / 72%) var(--app-glass-strength),
     transparent
   );
   --app-chrome-veil: color-mix(
     in srgb,
-    rgb(214 222 217 / 22%) var(--app-glass-strength),
+    rgb(204 212 207 / 22%) var(--app-glass-strength),
     transparent
   );
   /* 顶栏 / 侧栏底色：平时就是 chrome 实色，有背景时换成上面那道浅着色 */
@@ -75,15 +75,15 @@
   /* ink：strong 夹在正文（ink-soft）与标题（ink）之间，比正文重、比标题轻，让加粗不与标题同亮度 */
   --app-ink-strong: #2a3b35;
   --app-ink: #172522;
-  --app-ink-soft: #5b6b66;
-  --app-ink-faint: #64766e;
+  --app-ink-soft: #556560;
+  --app-ink-faint: #5b6d66;
 
   /*
    * lines：要同时压过内容区与 chrome（顶栏 / 侧栏 / 弹窗外壳）：比最深的那档 chrome
    * （--app-surface-subtle）再深一档才看得见，压在画布上也不会糊。
    */
-  --app-line: #ccd6d1;
-  --app-line-strong: #bcc8c2;
+  --app-line: #c0cac4;
+  --app-line-strong: #aebbb3;
 
   /* accent (teal / verdigris) */
   --app-accent: #0e7a64;
@@ -137,12 +137,12 @@
   --app-glass-saturate: 180%;
   --app-glass-overlay: color-mix(
     in srgb,
-    rgb(233 237 235 / 42%) var(--app-glass-strength),
+    rgb(222 227 224 / 42%) var(--app-glass-strength),
     transparent
   );
   --app-glass-overlay-soft: color-mix(
     in srgb,
-    rgb(240 243 241 / 28%) var(--app-glass-strength),
+    rgb(231 235 233 / 28%) var(--app-glass-strength),
     transparent
   );
   --app-glass-overlay-media: color-mix(
@@ -210,8 +210,8 @@
   /* 实底危险操作（确认删除这类）：底色与 hover 两档，白字压在上面可读 */
   --app-status-danger-fill: #b53228;
   --app-status-danger-fill-hover: #9c2a21;
-  --app-status-muted: #64766e;
-  --app-status-muted-soft: #dfe5e2;
+  --app-status-muted: #5b6d66;
+  --app-status-muted-soft: #d4dbd7;
 
   /*
    * tip：固定深底浅字的提示（媒体预览这类 tip 压在画面上，不跟着主题反转）。
