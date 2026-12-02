@@ -76,7 +76,7 @@ const ImagePreviewModal = ({
   switchTick,
 }: ImagePreviewModalProps) => {
   const { settings } = useSettings();
-  const { active: fullscreen, exit, toggle } = useBrowserFullscreen({
+  const { active: fullscreen, exit, toggle, userExitTick } = useBrowserFullscreen({
     /* 程序坞窗始终从普通尺寸出来：全局「打开即全屏」只认页面里的预览 */
     autoEnter: opened && dockOrigin !== 'dock' && settings.imageFullscreen,
   });
@@ -237,7 +237,7 @@ const ImagePreviewModal = ({
       beforeMinimize={exit}
       closeButton={!cropping}
       closeOnClickOutside={!cropping}
-      closeOnEscape={!fullscreen && !blocked && !cropping}
+      closeOnEscape={!blocked && !cropping}
       closeOnSpace={!blocked && !cropping}
       contentClassName={aspectFrame ? styles.contentAspect : undefined}
       contentStyle={
@@ -251,6 +251,8 @@ const ImagePreviewModal = ({
         active: fullscreen,
         onToggle: cropping ? undefined : toggle,
         showToggle: !cropping,
+        /* 整屏里 Esc 被浏览器吃掉：外壳按这个计数按 Esc 口径收场（裁剪态先退裁剪） */
+        userExitTick,
       }}
       headerActions={
         <>

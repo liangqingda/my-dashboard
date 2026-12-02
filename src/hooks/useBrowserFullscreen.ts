@@ -6,6 +6,12 @@
  * 记下来只会得到一个「明明记着却进不去」的偏好。退出（Esc / 再点一次）都由
  * `fullscreenchange` 同步，调用方不自己猜状态。
  *
+ * **整屏里的 Esc 是反推出来的**：浏览器把整屏里的 Esc 自己吃掉（页面收不到 keydown，
+ * 只有 Keyboard Lock 才拿得回来），直接退出全屏。所以「用户自己退的」只能看
+ * `fullscreenchange`：仍归这一扇窗的会话、又不是我们主动 `exit`（按钮 / `F` / 收起 /
+ * 关窗）——就算一次用户按 Esc，记进 `userExitTick` 交给外壳按 Esc 口径收场。
+ * 主动退出、会话交接与卸载都不计数。
+ *
  * 整屏是**页面级会话**，不属于某一扇弹窗：坞窗之间切换时，同一个会话要交给新窗。
  * 否则旧窗卸载的兜底退出、或恢复动作里的「先退出整屏」会把全屏一起退掉——切过去就掉全屏。
  * 会话归属见下面的 `fullscreenOwner`，切坞时由 `handOffBrowserFullscreen` 主动交接。
@@ -20,6 +26,12 @@ import { notify } from '@/utils/notify';
 export type UseBrowserFullscreenResult = {
   /** 当前是否处于整屏全屏 */
   active: boolean;
+  /**
+   * 用户自己退出整屏的次数（整屏里 Esc 被浏览器吞掉，页面收不到 keydown）。
+   * 我们主动 `exit`（按钮 / `F` / 收起 / 关窗）、会话交接与卸载都不增加；
+   * 调用方原样交给 `FreeModal` 的 `fullscreen.userExitTick`，外壳按 Esc 同一口径收场。
+   */
+  userExitTick: number;
   /** 直接进入全屏；`silent` 为真时失败不弹通知（默认全屏用，浏览器不给手势就静默放弃） */
   enter: (options?: { silent?: boolean }) => Promise<void>;
   /** 切换全屏；浏览器拒绝时给一条红色通知 */
@@ -69,20 +81,48 @@ export const useBrowserFullscreen = (
   const [active, setActive] = useState(
     () => document.fullscreenElement !== null,
   );
+  /** 用户自己退出整屏的次数：外壳按 Esc 口径收场（整屏里 Esc 被浏览器吞掉） */
+  const [userExitTick, setUserExitTick] = useState(0);
   /** 这一次会话的认领凭证：卸载时只退出自己认领的那一次 */
   const ownerRef = useRef<object>({});
+  /** 上一帧还在不在整屏：只有「本来在、现在不在」才可能是用户按 Esc 退的 */
+  const wasActiveRef = useRef(document.fullscreenElement !== null);
+  /** 这一趟退出是不是我们自己调的（按钮 / `F` / 收起 / 关窗） */
+  const scriptExitRef = useRef(false);
+  /** 整屏会话是不是归这一扇窗：交接出去、别人接手后不再算 */
+  const ownsSessionRef = useRef(false);
   /** 认不认领现有会话（停泊的坞窗不认） */
   const claim = options.claim !== false;
 
   useEffect(() => {
     const sync = () => {
       const inFullscreen = document.fullscreenElement !== null;
+      const wasActive = wasActiveRef.current;
 
-      if (!inFullscreen) {
-        fullscreenOwner = null;
+      wasActiveRef.current = inFullscreen;
+
+      if (inFullscreen) {
+        scriptExitRef.current = false;
+        setActive(true);
+
+        return;
       }
 
-      setActive(inFullscreen);
+      /*
+       * 整屏里的 Esc 被浏览器自己吃掉（页面收不到 keydown），
+       * 只能从这里反推：仍在自己的会话里、又不是主动 exit，就算一次用户按 Esc。
+       */
+      const userExit =
+        wasActive && ownsSessionRef.current && !scriptExitRef.current;
+
+      scriptExitRef.current = false;
+      ownsSessionRef.current = false;
+      fullscreenOwner = null;
+      setActive(false);
+
+      if (userExit) {
+        setUserExitTick((tick) => tick + 1);
+      }
     };
 
     document.addEventListener('fullscreenchange', sync);
@@ -99,12 +139,16 @@ export const useBrowserFullscreen = (
    */
   useEffect(() => {
     if (!claim) {
+      ownsSessionRef.current = false;
+
       return;
     }
 
     if (document.fullscreenElement !== null && fullscreenOwner === null) {
       fullscreenOwner = ownerRef.current;
     }
+
+    ownsSessionRef.current = fullscreenOwner === ownerRef.current;
   });
 
   /** 关窗 / 卸载时兜底退出：浏览器还在全屏就把它退掉，失败说明本来就不在全屏 */
@@ -139,11 +183,15 @@ export const useBrowserFullscreen = (
       return;
     }
 
+    /* 这一趟是我们自己要退（按钮 / `F` / 收起 / 关窗）：`fullscreenchange` 不算用户按 Esc */
+    scriptExitRef.current = true;
+
     try {
       await document.exitFullscreen();
       fullscreenOwner = null;
     } catch {
       // 退出失败说明浏览器已经不在全屏，没有需要补救的状态
+      scriptExitRef.current = false;
     }
   }, []);
 
@@ -161,6 +209,7 @@ export const useBrowserFullscreen = (
       try {
         await document.documentElement.requestFullscreen();
         fullscreenOwner = ownerRef.current;
+        ownsSessionRef.current = true;
       } catch (error) {
         if (options.silent) {
           return;
@@ -196,5 +245,5 @@ export const useBrowserFullscreen = (
     }
   }, [enter, options.autoEnter]);
 
-  return { active, enter, exit, toggle };
+  return { active, enter, exit, toggle, userExitTick };
 };

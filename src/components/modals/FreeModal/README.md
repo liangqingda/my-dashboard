@@ -82,7 +82,11 @@
 
 - **键盘口径统一在这里**（`hooks/useModalShortcuts`），业务弹窗不各自补快捷键：
   - `Esc`：与最小化图标同一口径——已收录的弹窗先收回程序坞，未收录的 X / `onClose`；传了 `onRequestEscape`
-    就改走这一套监听——先执行它、这一下不关窗（窗内还有一层模式时先退模式，如图片预览的裁剪态）；
+    就改走这一套监听——先执行它、这一下不关窗（窗内还有一层模式时先退模式，如图片预览的裁剪态）。
+    **浏览器整屏里这一下 Esc 收不到 keydown**（被浏览器拿去退整屏了），所以业务把
+    `useBrowserFullscreen` 的 `userExitTick` 交给 `fullscreen.userExitTick`，外壳按同一个 Esc 口径收场：
+    有 `onRequestEscape` 先执行它，否则 `closeOnEscape` 时关窗；按钮 / `F` / 收起 / 关窗这些主动退出不进计数。
+    整屏因此不再单独改变 Esc 的意思：有内层模式 / 浮层在吃 Esc 时让位，其余一样按上面的口径收场；
   - **空格**：已收录时**收回程序坞**（`onDismiss`，条目保留），否则按 `closeOnSpace` 关窗；传了
     `media.onTogglePlay` 时改为播放 / 暂停，不关窗；传了 `spaceAction: 'close'` 时改走 `onSpaceClose`
     （与行尾 X 同一口径：关闭这一窗，条目留着）。**窗内翻到程序坞外时例外**：先装回这一窗自己的
@@ -201,7 +205,7 @@
 | `surfaceId` | 开合动画找框体用的根节点 id（程序坞与弹窗动画共用一份）：正文还在加载、还不能收进程序坞时也要让开合动画认得到窗的根节点；给了 `dock` 就默认沿用 `dock.surfaceId`（窗自己的条目）/ `dock.id`（当前内容那条） |
 | `onCapture` | `Enter` 的动作（视频预览截当前帧）；不传则该键不动作 |
 | `onSeek` | `(direction: 'backward' \| 'forward') => void`；传了之后 `←` / `→` 一律交给它（视频快进 / 后退），压过翻篇与切程序坞条目；普通窗的翻篇只剩 `[` / `]`，点图标打开的 `origin: 'dock'` 窗连 `[` / `]` 也收掉（`navKeys` 由外壳按 `origin: 'dock'` 且不是页面唤起传 `false`）。按当下状态给 / 不给即可（视频预览只在播放中或全屏时给），切坞窗口另有 `⌘←` / `⌘→` |
-| `fullscreen` | `{ active, onToggle?, showToggle?, reportActive? }`；不传则没有全屏外观与按钮。`showToggle` 默认 `true`，传 `false` 只收掉 header 按钮；`onToggle` 给了的话 `F` 键照常生效（进编辑这类不该换尺寸的场景，回调与按钮都不给）。`reportActive` 单独上报程序坞全屏态，默认跟随 `active`，业务自管铺满时用 |
+| `fullscreen` | `{ active, onToggle?, showToggle?, reportActive?, userExitTick? }`；不传则没有全屏外观与按钮。`showToggle` 默认 `true`，传 `false` 只收掉 header 按钮；`onToggle` 给了的话 `F` 键照常生效（进编辑这类不该换尺寸的场景，回调与按钮都不给）。`reportActive` 单独上报程序坞全屏态，默认跟随 `active`，业务自管铺满时用。`userExitTick` 给浏览器整屏用：整屏里 Esc 被浏览器吞掉，业务把 `useBrowserFullscreen` 的计数原样交进来，外壳按 Esc 同一口径收场（见上面键盘那节） |
 | `copy` | `{ text, message }`；传了就有 `C` 复制键（`text` 进剪贴板，`message` 是成功提示），与 header 的复制按钮同一口径 |
 | `onRequestDelete` | 传了就有 `Delete` / `Backspace` 删除键；只应打开二次确认层，不直接删 |
 | `onRequestEscape` | 传了就把 `Esc` 交给它（只执行动作、这一下不关窗）：窗内还有一层模式时用，如图片预览先退裁剪 |
@@ -241,6 +245,8 @@ const { fullscreen, toggle } = useModalFullscreen(storageKey, {
 - **传 `defaultActive` + `opened`**：页面预览按全站「打开即全屏」在每次打开时重置，不读也不写上面的
   存储（手动切换只属于这一次）；目前主 Markdown 预览走这条，区块预览与记录详情仍按命名空间记住；
 - 状态由调用方持有，用来参与正文排版；`Esc` 永远关弹窗（连带退出全屏），不是切全屏。
+  浏览器整屏（`useBrowserFullscreen`）里这一下 Esc 被浏览器自己拿去退整屏、页面收不到 keydown，
+  所以那两种预览把 `userExitTick` 交回外壳，退掉整屏后仍按 Esc 口径收场。
 
 ## 两种高度模式
 

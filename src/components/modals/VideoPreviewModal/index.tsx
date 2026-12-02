@@ -86,12 +86,13 @@ const VideoPreviewModal = ({
   /** 全站设置里的「续播」：关掉时程序坞窗接回来也要回片头（见 `useRestartOnOpen`） */
   const { resumePlayback, videoFullscreen } = useSettings().settings;
   /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕；停泊（框体藏着）时不认领会话 */
-  const { active: fullscreen, exit, toggle: toggleBrowserFullscreen } =
-    useBrowserFullscreen({
-      /* 程序坞窗始终从普通尺寸出来：全局「打开即全屏」只认页面里的预览 */
-      autoEnter: opened && dockOrigin !== 'dock' && videoFullscreen,
-      claim: opened,
-    });
+  const {
+    active: fullscreen, exit, toggle: toggleBrowserFullscreen, userExitTick,
+  } = useBrowserFullscreen({
+    /* 程序坞窗始终从普通尺寸出来：全局「打开即全屏」只认页面里的预览 */
+    autoEnter: opened && dockOrigin !== 'dock' && videoFullscreen,
+    claim: opened,
+  });
 
   const {
     setArrowMode,
@@ -373,7 +374,7 @@ const VideoPreviewModal = ({
   return (
     <FreeModal
       beforeMinimize={beforeMinimize}
-      closeOnEscape={!fullscreen && !settingsOpen && !interactionBlocked}
+      closeOnEscape={!settingsOpen && !interactionBlocked}
       closeOnSpace={
         settings.spaceMode !== 'play' && !settingsOpen && !interactionBlocked
       }
@@ -392,6 +393,8 @@ const VideoPreviewModal = ({
         active: fullscreen,
         onToggle: toggleBrowserFullscreen,
         reportActive: fullscreen || viewportFullscreen,
+        /* 整屏里 Esc 被浏览器吃掉：外壳按这个计数按 Esc 口径收场（设置面板开着时这一下不关窗） */
+        userExitTick,
       }}
       headerActions={hasHeaderActions ? headerActions : undefined}
       headerOverlay={{

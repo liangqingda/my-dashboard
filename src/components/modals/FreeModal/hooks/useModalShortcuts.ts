@@ -2,7 +2,9 @@
  * 阅读类弹窗的整套键盘口径，只在这里定义一次：业务弹窗不各自补快捷键。
  *
  * - `Esc`：默认关窗（由 Mantine `Modal` 的 `closeOnEscape` 负责）；业务接管时
- *   （`onRequestEscape`，如裁剪先退模式）改在这里执行、这一下不关窗；
+ *   （`onRequestEscape`，如裁剪先退模式）改在这里执行、这一下不关窗。
+ *   浏览器整屏里的 Esc 被浏览器吞掉、页面收不到 keydown，由 `useEscapeOnFullscreenExit`
+ *   按 `fullscreenchange` 反推后走同一口径，不在这套监听里；
  * - **空格**：关窗；弹窗能收起到程序坞时改走 `onDismiss`（最小化，不关条目），
  *   给了 `onSpaceClose` 时改走它（与行尾 X 同一口径：关窗、条目留着），
  *   给了媒体能力时改为播放 / 暂停。并 `preventDefault` 掉浏览器

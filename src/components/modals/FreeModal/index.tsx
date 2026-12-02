@@ -23,6 +23,7 @@ import HeaderNav from './HeaderNav';
 import { useAutoHideHeader } from './hooks/useAutoHideHeader';
 import { useDockNav } from './hooks/useDockNav';
 import { useDockMinimize } from './hooks/useDockMinimize';
+import { useEscapeOnFullscreenExit } from './hooks/useEscapeOnFullscreenExit';
 import { useModalClosePlan } from './hooks/useModalClosePlan';
 import { useModalDockState } from './hooks/useModalDockState';
 import { useModalSurfaceMotion } from './hooks/useModalSurfaceMotion';
@@ -216,6 +217,16 @@ const FreeModal = ({
   const effectiveZIndex =
     zIndex ?? (dock?.origin === 'dock' ? DOCK_WINDOW_Z_INDEX : undefined);
   const escapeOverridden = Boolean(onRequestEscape);
+
+  /** 整屏里的 Esc 被浏览器吞掉：业务按 `fullscreenchange` 反推上来，仍按 Esc 同一口径收场 */
+  useEscapeOnFullscreenExit({
+    close: closeAction,
+    closeOnEscape,
+    escapeOverridden,
+    onRequestEscape,
+    opened,
+    tick: fullscreen?.userExitTick,
+  });
 
   /**
    * header 浮层：只有媒体预览这类「打开先看画面」的弹窗会传 `headerOverlay`。

@@ -41,6 +41,13 @@ export type FreeModalFullscreen = {
    * 业务自己实现铺满（如视频的网页全屏）但不想让外壳也切成 Mantine 全屏时，用它单独上报。
    */
   reportActive?: boolean;
+  /**
+   * 用户自己退出整屏的次数：整屏里 Esc 被浏览器吞掉（页面收不到 keydown），
+   * 业务把 `useBrowserFullscreen` 的 `userExitTick` 原样传进来，外壳按 Esc 同一口径收场
+   * （`onRequestEscape` 有就执行它，否则 `closeOnEscape` 时关窗）。
+   * 我们主动 `exit`（按钮 / `F` / 收起 / 关窗）不算，不进这个计数。
+   */
+  userExitTick?: number;
 };
 
 /**
