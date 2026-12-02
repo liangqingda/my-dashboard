@@ -18,6 +18,12 @@
   /* hover 要同时压过内容区与纯白卡片：跟着内容区一起调深，否则落在画布上几乎看不出来 */
   --app-surface-hover: #d6e3dd;
   /*
+   * 弹层下拉里的分组块（FreePanelGroup）：压在组件库外壳上的一档凹槽底。
+   * 不取 `--app-surface-hover`：那是行 / 块的悬停抬亮交互态，静态分组块要与外壳拉开
+   * 固定一档色差；外壳亮色是白底、暗色是 `#2e2e2e`，两档分别在下面浅色 / 暗色块给值。
+   */
+  --app-panel-group-bg: #d6e3dd;
+  /*
    * 设了网站背景时的两道面：
    * 1）画布雾面 `--app-bg-veil`——叠在背景图之上、随背景图一起虚化，全站只出现这一次
    *    （见 `BasicLayout` 的 `.wallpaper`）；
@@ -285,6 +291,8 @@ html[data-mantine-color-scheme='dark'] {
   --app-surface: #232625;
   --app-surface-subtle: #242726;
   --app-surface-hover: #2b2e2d;
+  /* 暗色分组凹槽：比下拉外壳 `#2e2e2e` 深一档，与 Mantine dark-7 对 dark-6 的台阶同口径 */
+  --app-panel-group-bg: #242726;
   /* 暗色版网站背景的两道面：画布雾面与顶栏 / 侧栏的浅着色，与浅色块同一份口径 */
   --app-bg-veil: color-mix(
     in srgb,

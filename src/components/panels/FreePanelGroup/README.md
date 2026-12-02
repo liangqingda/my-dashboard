@@ -5,7 +5,7 @@
 
 | 项 | 约定 |
 | --- | --- |
-| 结构 | `<section>` 一块：`padding: 10px 12px`、圆角 10、底色 `var(--app-surface-hover)`，块内标题 + 内容上下排 |
+| 结构 | `<section>` 一块：`padding: 10px 12px`、圆角 10、底色 `var(--app-panel-group-bg)`，块内标题 + 内容上下排 |
 | `layout` | `'fields'`（默认）：内容横向排、放不下自动换行（间距 `10px 12px`），配 `FreePanelField` 使用；`'stack'`：内容竖向排（间距 6px），给快捷键清单这类非字段内容 |
 | props | `title`、`children`、`layout` |
 | 不负责 | 组内放什么字段、文案、顺序 |
