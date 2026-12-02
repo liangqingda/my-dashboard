@@ -51,7 +51,6 @@ const IconPopoverButton = ({
       onChange={onChange}
       opened={opened}
       position={position}
-      shadow="md"
       width={width}
       withArrow
       withinPortal
@@ -78,7 +77,10 @@ const IconPopoverButton = ({
         </Tooltip>
       </Popover.Target>
       <Popover.Dropdown
-        className={cx(maxHeight !== undefined && styles.scrollable)}
+        className={cx(
+          styles.dropdown,
+          maxHeight !== undefined && styles.scrollable,
+        )}
         /* 百分比 / dvh 不是间距档：走 style 落 max-height，避免被 spacing 换算成 rem */
         style={{ maxHeight, padding }}
       >

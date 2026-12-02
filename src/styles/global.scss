@@ -207,6 +207,15 @@
   --app-glass-scrim-chrome: rgb(0 0 0 / 0%);
   --app-glass-scrim-chrome-hover: rgb(0 0 0 / 24%);
 
+  /*
+   * 浮层阴影：墨色软影把浮层从底面上托起来，不用组件库默认的扁平中性黑。
+   * 就近弹层（Popover 面板）离触发点近、尺寸小，比居中 Modal 的重影轻一档：近距一层
+   * 压边、远距一层托层。阴影色沿用墨色 ink，不跟主题反转，与 FreeModal 同一口径。
+   */
+  --app-float-shadow-popover:
+    0 2px 8px rgb(23 37 34 / 10%),
+    0 12px 28px -12px rgb(23 37 34 / 22%);
+
   /* status */
   --app-status-ok: #0e7a3d;
   --app-status-ok-soft: #e2f2e7;
