@@ -7,9 +7,9 @@
 
 - **框体**：`radius="md"`、`padding={0}`、遮罩走全站毛玻璃（`--app-glass-*` 令牌，
   `overlayTone` 分浅 / 深两档）、140ms fade；
-  正文阅读窗固定 `82dvh`，高度上限为「视口高 − 上下留白」：上下同一档留白（`DOCK_WINDOW_GAP`，
-  见 `@/dock/constants`，取值让底边避开程序坞条），框体居中后上下外边距一致、都不贴边；
-  全屏时铺满 `100vw / 100dvh`。
+  正文阅读窗高度 `min(82dvh, 720px)`，可用高度上限为「视口高 − 上下留白」再压到 720px 硬上限：
+  上下同一档留白（`DOCK_WINDOW_GAP`，见 `@/dock/constants`，取值让底边避开程序坞条），
+  框体居中后外边距上下一致、都不贴边；全屏时铺满 `100vw / 100dvh`。
 - **配色分两层**（与页面外壳 `BasicLayout` 同一条口径，两个变量都在 `.content` 上打包下发）：
   header 与侧栏（业务侧的目录列）共用软底 `--preview-chrome`（`--app-surface-subtle`），
   正文区是画布纸 `--preview-paper`（`--app-bg`）；两层之间靠一条 `--app-line` 细线分界，

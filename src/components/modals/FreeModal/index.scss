@@ -22,17 +22,22 @@
 }
 
 /*
- * 非全屏框体的上下留白令牌：
- * - 上下同一档 `--modal-gap`，框体居中后外边距上下一致；
- * - 这一档的取值要让底边避开程序坞条（坞条顶边距屏幕底 ≈ 68px），具体值由外壳从
- *   `@/dock/constants` 的 `DOCK_WINDOW_GAP` 注入，这里只给兜底值；
- * - `--modal-available-height` 是框体高度上限：视口高减去上下两档留白，媒体窗按它反算宽度。
+ * 非全屏框体的高度令牌：
+ * - 上下同一档 `--modal-gap`，框体居中后外边距上下一致；这一档的取值要让底边避开程序坞条
+ *   （坞条顶边距屏幕底 ≈ 68px），具体值由外壳从 `@/dock/constants` 的 `DOCK_WINDOW_GAP` 注入，
+ *   这里只给兜底值；
+ * - `--modal-height-cap` 是非全屏框体的 px 硬上限：dvh 比例在高分辨率大屏上会跟着视口长高，
+ *   到这一档就封顶，不让窗撑得过高；
+ * - `--modal-available-height` 是框体高度上限：视口高减去上下两档留白，再压到硬上限以内，
+ *   媒体窗按它反算宽度。
  * 全屏（含视频网页全屏）不走这一档，框体由各自的全屏类铺满。
  */
 .root {
   --modal-gap: 80px;
-  --modal-available-height: calc(
-    100dvh - var(--modal-gap) * 2
+  --modal-height-cap: 720px;
+  --modal-available-height: min(
+    calc(100dvh - var(--modal-gap) * 2),
+    var(--modal-height-cap)
   );
 }
 
@@ -58,7 +63,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 82dvh;
+  height: min(82dvh, var(--modal-height-cap));
   max-height: var(--modal-available-height);
   overflow: hidden;
   border: 1px solid var(--app-line-strong);
@@ -67,7 +72,7 @@
 
 /*
  * 高度随内容的普通弹窗（确认 / 说明 / 短表单）：不占固定高度，上限同非全屏可用高度，
- * 正文自己滚。两条类名一起写是为了压过上面 `.content` 的 `82dvh`。
+ * 正文自己滚。两条类名一起写是为了压过上面 `.content` 的阅读档高度。
  */
 .content.contentAuto {
   height: auto;
