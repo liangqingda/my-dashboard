@@ -22,6 +22,31 @@
 }
 
 /*
+ * 非全屏框体的上下留白令牌：
+ * - 顶部沿用组件库 5dvh 的常规观感，短屏再兜底 16px，不贴视口上沿；
+ * - 底部避让程序坞条，具体值由外壳从 `@/dock/constants` 的 `DOCK_WINDOW_BOTTOM_INSET`
+ *   注入 `--modal-gap-bottom`，这里只给兜底值；
+ * - `--modal-available-height` 是框体高度上限：视口高减去上下两档留白，媒体窗按它反算宽度。
+ * 全屏（含视频网页全屏）不走这一档，框体由各自的全屏类铺满。
+ */
+.root {
+  --modal-gap-top: max(16px, 5dvh);
+  --modal-gap-bottom: 80px;
+  --modal-available-height: calc(
+    100dvh - var(--modal-gap-top) - var(--modal-gap-bottom)
+  );
+}
+
+/*
+ * 非全屏：内层定位容器的上下内边距按这两档，框体居中后上下留白都不小于它们；
+ * 整屏 / 网页全屏不挂这个类（挂 `.innerFullscreen` 清零内边距），不走这里。
+ */
+.root .inner {
+  padding-top: var(--modal-gap-top);
+  padding-bottom: var(--modal-gap-bottom);
+}
+
+/*
  * 配色与页面外壳（`BasicLayout`）同一条口径：header 取软底那一档（`--preview-chrome`），
  * 正文区是另一档画布纸（`--preview-paper`）。两层都从这里下发，业务弹窗不再各自挑底色；
  * 业务侧要换 chrome 质感时覆写这两个变量即可，不用复制框体 / header 选择器。
@@ -35,19 +60,19 @@
   display: flex;
   flex-direction: column;
   height: 82dvh;
-  max-height: 88dvh;
+  max-height: var(--modal-available-height);
   overflow: hidden;
   border: 1px solid var(--app-line-strong);
   background: var(--preview-paper);
 }
 
 /*
- * 高度随内容的普通弹窗（确认 / 说明 / 短表单）：不占固定高度，上限 88dvh，
+ * 高度随内容的普通弹窗（确认 / 说明 / 短表单）：不占固定高度，上限同非全屏可用高度，
  * 正文自己滚。两条类名一起写是为了压过上面 `.content` 的 `82dvh`。
  */
 .content.contentAuto {
   height: auto;
-  max-height: 88dvh;
+  max-height: var(--modal-available-height);
 }
 
 /*
@@ -67,11 +92,13 @@
 }
 
 /*
- * 全屏时清掉 Mantine 内层容器两侧 5vw 的内边距：框体要顶到视口两边，
- * 不然宽度被内边距挤掉，两侧留出一条遮罩。
+ * 整屏 / 网页全屏：清掉 Mantine 内层容器四周内边距，框体顶到视口四边，
+ * 不然宽度被两侧 5vw、高度被上下偏移挤掉，边上留出一条遮罩。
  */
 .innerFullscreen {
   padding-inline: 0;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 /*

@@ -12,7 +12,10 @@ import {
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
-import { DOCK_WINDOW_Z_INDEX } from '@/dock/constants';
+import {
+  DOCK_WINDOW_BOTTOM_INSET,
+  DOCK_WINDOW_Z_INDEX,
+} from '@/dock/constants';
 import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
@@ -312,6 +315,7 @@ const FreeModal = ({
     <Modal
       centered={centered}
       classNames={{
+        root: styles.root,
         body: cx(
           styles.body,
           height === 'auto' && styles.bodyAuto,
@@ -323,7 +327,10 @@ const FreeModal = ({
           fullscreen?.active && styles.contentFullscreen,
           contentClassName,
         ),
-        inner: innerClassName,
+        inner: cx(
+          fullscreenActive ? styles.innerFullscreen : styles.inner,
+          innerClassName,
+        ),
         header: cx(
           styles.header,
           headerIsOverlay && styles.headerOverlay,
@@ -358,6 +365,9 @@ const FreeModal = ({
       padding={0}
       radius="md"
       size={size}
+      style={{
+        '--modal-gap-bottom': `${DOCK_WINDOW_BOTTOM_INSET}px`,
+      }}
       styles={{ content: contentStyle }}
       title={
         <div className={styles.titleRow}>
