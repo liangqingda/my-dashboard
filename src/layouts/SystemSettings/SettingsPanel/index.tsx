@@ -123,11 +123,7 @@ const SettingsPanel = ({
           />
         </FreePanelField>
         {/* 选几个就留几个：坞里的视频图标格位与停泊保活份数是同一个数 */}
-        <FreePanelField
-          label="视频缓存上限"
-          value={`${settings.dockVideoLimit} 个`}
-          wide
-        >
+        <FreePanelField label="视频缓存上限" wide>
           <SegmentedControl
             data={DOCK_VIDEO_LIMIT_OPTIONS}
             fullWidth
