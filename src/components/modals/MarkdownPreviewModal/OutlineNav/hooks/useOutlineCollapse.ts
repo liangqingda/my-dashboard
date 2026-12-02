@@ -1,5 +1,5 @@
 /**
- * 标题目录 sidebar 的收起状态：列宽固定（常规 184px、全屏 300px，由 CSS 定），
+ * 标题目录 sidebar 的收起状态：列宽固定（常规 184px、全屏 232px，由 CSS 定），
  * 点右边缘的按钮在展开 / 收起之间对切。
  *
  * 收起状态记在 localStorage 的偏好对象里（字段名见 `../constants` 的 `OUTLINE_COLLAPSED_FIELD`，
