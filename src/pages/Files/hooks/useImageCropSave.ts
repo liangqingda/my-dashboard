@@ -11,6 +11,7 @@ import type {
   ImageCropRequest,
   ImageCropResult,
 } from '@/components/modals/ImagePreviewModal/types';
+import { pickPickedDir } from '@/utils/pick-directory';
 
 import { cropImage as requestCrop } from '../utils/files-api';
 
@@ -46,4 +47,13 @@ export const useImageCropSave = ({
   );
 
   return { cropImage, version };
+};
+
+/** 选另存父目录：默认定位到当前图片所在目录，取消返回 null；与视频截图选目录同一份选择器 */
+export const pickCropDir = async (
+  defaultDir: string | null,
+): Promise<string | null> => {
+  const picked = await pickPickedDir(defaultDir);
+
+  return 'path' in picked ? picked.path : null;
 };

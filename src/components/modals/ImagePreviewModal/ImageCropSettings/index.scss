@@ -1,1 +1,7 @@
-/* 裁剪设置弹层：只有标题、字段名与两档分段控件，说明文字已去掉，不再需要额外排版 */
+/* 目录路径：占满剩余宽度，放不下时省略、hover 看全 */
+.directoryPath {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--app-ink-soft);
+  font-size: 0.72rem;
+}

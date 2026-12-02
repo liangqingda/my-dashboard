@@ -8,13 +8,13 @@
  * 重命名不在这里：改名弹窗是页面那一扇，页面不在就没有这颗按钮，也不留一份窗口内的假实现。
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import type { ImagePreviewItem } from '@/components/modals/ImagePreviewModal/types';
 import { useDockDeletedMedia } from '@/dock/hooks/useDockDeletedMedia';
 import { isAtOrUnderPath } from '@/dock/utils/dock-deletion';
 
-import { useImageCropSave } from '@/pages/Files/hooks/useImageCropSave';
+import { pickCropDir, useImageCropSave } from '@/pages/Files/hooks/useImageCropSave';
 import { useEntryDelete } from '@/pages/Files/hooks/useEntryDelete';
 import { useSiteBackground } from '@/pages/Files/hooks/useSiteBackground';
 import { useWallpaper } from '@/pages/Files/hooks/useWallpaper';
@@ -48,6 +48,18 @@ export const useDockImageActions = ({
   const [items, setItems] = useState(() => initialItems.map((item) => ({ ...item })));
   /** 裁剪落盘与地址版本和文件页共用同一份动作 */
   const { cropImage, version } = useImageCropSave();
+  /** 另存目录的默认定位：当前快照第一条所在目录 */
+  const defaultDir = useMemo(() => {
+    const [first] = items;
+    const slash = first.id.lastIndexOf('/');
+
+    return slash > 0 ? first.id.slice(0, slash) : null;
+  }, [items]);
+  /** 选另存父目录：取消返回 null */
+  const pickCropDirectory = useCallback(
+    () => pickCropDir(defaultDir),
+    [defaultDir],
+  );
 
   /**
    * 把这一条从本地快照列表里去掉（删文件，或删掉包含它的整个文件夹）：
@@ -135,6 +147,7 @@ export const useDockImageActions = ({
     deleteLoading: removal.deleteLoading,
     displayItems,
     onCrop: cropImage,
+    onPickDir: pickCropDirectory,
     onRequestDelete: removal.requestDelete,
     onRequestSiteBackground,
     onRequestWallpaper,

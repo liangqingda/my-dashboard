@@ -60,8 +60,10 @@ export type FilesPreviewLayersProps = {
   onSelectImage: (id: string) => void;
   /** 关图片弹窗 */
   onCloseImage: () => void;
-  /** 保存图片裁剪结果（覆盖源文件 / 另存到「- 裁剪」目录） */
+  /** 保存图片裁剪结果（覆盖源文件 / 另存到所选目录下的「- 裁剪」目录） */
   onCropImage: (request: ImageCropRequest) => Promise<ImageCropResult>;
+  /** 选图片裁剪另存父目录；取消返回 null */
+  onPickCropDir: () => Promise<string | null>;
   /** 请求编辑（重命名）某个条目（按路径与名称，两扇弹窗共用页面那扇重命名弹窗） */
   onRequestEdit: (path: string, name: string) => void;
   /** 请求删除某个条目（按路径，两扇弹窗共用同一套二次确认） */
@@ -88,6 +90,7 @@ const FilesPreviewLayers = ({
   onCloseVideo,
   onCropImage,
   onOpenExternal,
+  onPickCropDir,
   onPickDir,
   onRequestDelete,
   onRequestEdit,
@@ -104,6 +107,7 @@ const FilesPreviewLayers = ({
       blocked,
       image: {
         onCrop: onCropImage,
+        onPickDir: onPickCropDir,
         onRequestDelete,
         onRequestEdit,
         onRequestSiteBackground,
@@ -124,6 +128,7 @@ const FilesPreviewLayers = ({
       onCaptureVideo,
       onCropImage,
       onOpenExternal,
+      onPickCropDir,
       onPickDir,
       onRequestDelete,
       onRequestEdit,
@@ -178,6 +183,7 @@ const FilesPreviewLayers = ({
       items={imageItems}
       onClose={onCloseImage}
       onCrop={onCropImage}
+      onPickCropDir={onPickCropDir}
       onRequestDelete={onRequestDelete}
       onRequestEdit={onRequestEdit}
       onRequestSiteBackground={onRequestSiteBackground}

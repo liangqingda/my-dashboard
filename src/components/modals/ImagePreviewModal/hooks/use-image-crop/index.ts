@@ -23,6 +23,8 @@ export type UseImageCropOptions = {
   name: string;
   /** 设置里的保存方式 */
   mode: ImageCropMode;
+  /** `copy` 模式的另存父目录；空串回落源文件同级 */
+  dir: string;
   /** 写盘实现；不传则裁剪入口不出现（弹窗按它判有无） */
   onCrop?: (request: ImageCropRequest) => Promise<ImageCropResult>;
 };
@@ -52,6 +54,7 @@ const failTitleFor = (mode: ImageCropMode): string =>
   mode === 'replace' ? '替换源文件失败' : '保存裁剪图片失败';
 
 export const useImageCrop = ({
+  dir,
   mode,
   name,
   onCrop,
@@ -102,7 +105,7 @@ export const useImageCrop = ({
     setSaving(true);
 
     try {
-      const result = await onCrop({ dataUrl, mode, path });
+      const result = await onCrop({ dataUrl, dir, mode, path });
 
       if (!mounted.current) {
         return;

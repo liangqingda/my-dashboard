@@ -1,7 +1,7 @@
 /**
  * 图片预览弹窗的契约：与视频预览同形——当前目录的图片列表 + 当前一张的整图，另加裁剪。
  *
- * 弹窗只负责「裁哪一块、怎么编码」；把结果写到哪（替换源文件 / 另存到新目录）由调用方实现，
+ * 弹窗只负责「裁哪一块、怎么编码」；把结果写到哪（替换源文件 / 另存到所选目录）由调用方实现，
  * 本组件不知道文件系统长什么样。
  */
 
@@ -20,10 +20,10 @@ export type ImagePreviewItem = PreviewItem & {
   loadingHint?: string;
 };
 
-/** 裁剪的保存方式：覆盖源文件 / 另存到同级的「- 裁剪」目录 */
+/** 裁剪的保存方式：覆盖源文件 / 另存到所选目录下的「- 裁剪」目录 */
 export type ImageCropMode = 'replace' | 'copy';
 
-/** 保存一张裁剪结果：路径、编码后的图与保存方式 */
+/** 保存一张裁剪结果：路径、编码后的图、保存方式与另存父目录 */
 export type ImageCropRequest = {
   /** 源文件绝对路径（`items` 里的 id） */
   path: string;
@@ -31,6 +31,8 @@ export type ImageCropRequest = {
   dataUrl: string;
   /** 保存方式 */
   mode: ImageCropMode;
+  /** `copy` 模式的另存父目录；空串回落源文件同级 */
+  dir?: string;
 };
 
 /** 裁剪落盘后的回执：调用方按它拼提示，弹窗不碰存储细节 */
@@ -64,6 +66,11 @@ export type ImagePreviewModalProps = {
    * 真正写盘归调用方，抛错由弹窗提示「保存失败」。
    */
   onCrop?: (request: ImageCropRequest) => Promise<ImageCropResult>;
+  /**
+   * 调系统目录选择框选另存父目录；返回 null 表示用户取消。
+   * 不传则设置面板里的目录没有「选择目录」。
+   */
+  onPickCropDir?: () => Promise<string | null>;
   /** 请求删除当前图片：只应打开二次确认层；不传则没有删除按钮与删除键 */
   onRequestDelete?: ((id: string) => void) | null;
   /**

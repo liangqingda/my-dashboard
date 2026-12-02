@@ -3,8 +3,9 @@
  *
  * - `replace`：先写同目录的临时文件，再原子替换源文件——不是「先删源文件再写新的」，
  *   中间不留源文件不存在的空窗，替换失败时源文件仍是原样；
- * - `copy`：写进源文件同级的 `<文件名> - 裁剪/` 目录，文件名 `<文件名> - N.<扩展名>`，
- *   N 取目录里已有编号的最大值 +1（删过旧的也不复用编号），写入用 `wx` 不覆盖已有文件。
+ * - `copy`：写进目标目录下的 `<文件名> - 裁剪/` 子目录（没传目录时回落源文件同级），
+ *   文件名 `<文件名> - N.<扩展名>`，N 取目录里已有编号的最大值 +1（删过旧的也不复用编号），
+ *   写入用 `wx` 不覆盖已有文件。
  *
  * 只收 PNG / JPEG / WebP——浏览器 canvas 能编码的这三种，也正好是扩展名可以原样保留的三种。
  * 其它图片格式换格式保存会让扩展名与内容对不上（GIF 还会丢掉动画），一律拒绝。
@@ -16,6 +17,7 @@ import path from 'node:path';
 
 // 显式 `.ts`：单测用 Node 原生类型剥离直接跑这一层，不经过 Vite 的 `.js → .ts` 解析
 import { openImageFile } from './files-images.ts';
+import { resolveDir } from './files-store.ts';
 
 /** 裁剪的保存方式：覆盖源文件 / 另存到新目录 */
 export type CropMode = 'replace' | 'copy';
@@ -118,11 +120,13 @@ const nextCopyIndex = async (
  * @param sourceInput 源图片绝对路径；必须是已存在的图片文件
  * @param dataUrl 裁剪结果的 data URL（格式必须与源文件扩展名一致）
  * @param modeInput `replace` / `copy`
+ * @param targetDirInput `copy` 模式的目标父目录；空串回落源文件同级，传了就按绝对路径校验
  */
 export const cropImageFile = async (
   sourceInput: string,
   dataUrl: string,
   modeInput: string,
+  targetDirInput = '',
 ): Promise<CropReceipt> => {
   const image = await openImageFile(sourceInput);
   const extension = path.extname(image.path).toLowerCase();
@@ -159,7 +163,10 @@ export const cropImageFile = async (
   }
 
   const stem = name.slice(0, -extension.length);
-  const targetDir = path.join(dir, `${stem}${CROP_DIR_SUFFIX}`);
+  const parentDir = targetDirInput.trim()
+    ? resolveDir(targetDirInput)
+    : dir;
+  const targetDir = path.join(parentDir, `${stem}${CROP_DIR_SUFFIX}`);
 
   await mkdir(targetDir, { recursive: true });
 

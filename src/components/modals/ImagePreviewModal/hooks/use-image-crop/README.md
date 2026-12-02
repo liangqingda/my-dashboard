@@ -21,6 +21,7 @@ const crop = useImageCrop({ path, name, mode, onCrop });
 - `path`：当前图片绝对路径，保存时原样交给 `onCrop`；
 - `name`：文件名，既决定**能不能裁**（`cropMimeForName` 只认 PNG / JPEG / WebP），也决定编码格式；
 - `mode`：设置里的保存口径（`replace` / `copy`），由 header 的设置弹层写入偏好；
+- `dir`：`copy` 模式的另存父目录，空串回落源文件同级；
 - `onCrop`：不传则裁剪入口整块不出现（弹窗按它判有无）。
 
 出口 `{ active, rect, saving, supported, start, cancel, setRect, save }`：

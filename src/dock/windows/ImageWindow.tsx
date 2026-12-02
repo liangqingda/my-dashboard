@@ -71,6 +71,7 @@ const ImageWindowBody = ({
         items={fallback.displayItems}
         onClose={onRequestClose}
         onCrop={pageActions?.onCrop ?? fallback.onCrop}
+        onPickCropDir={pageActions?.onPickDir ?? fallback.onPickDir}
         onRequestDelete={pageActions?.onRequestDelete ?? fallback.onRequestDelete}
         onRequestEdit={pageActions?.onRequestEdit}
         onRequestSiteBackground={

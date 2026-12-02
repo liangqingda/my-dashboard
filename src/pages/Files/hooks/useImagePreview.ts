@@ -4,7 +4,7 @@
  * 「列表 + 选中项」的通用部分走 `usePreviewList`。
  */
 
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import type {
   ImageCropRequest,
@@ -18,7 +18,7 @@ import { imageContentUrl } from '@/utils/media-urls';
 import { FILES_STORAGE_SCOPE } from '../constants';
 import type { DirListing, FileEntry } from '../types';
 
-import { useImageCropSave } from './useImageCropSave';
+import { pickCropDir, useImageCropSave } from './useImageCropSave';
 import { usePreviewList } from './usePreviewList';
 
 /** 图片预览 hook 的入参 */
@@ -50,6 +50,8 @@ export type UseImagePreviewResult = {
   skipDeletedImage: (path: string) => void;
   /** 保存裁剪结果：覆盖源文件时换一个地址版本让 `<img>` 重新取图，另存时刷新目录 */
   cropImage: (request: ImageCropRequest) => Promise<ImageCropResult>;
+  /** 选另存父目录（系统目录选择框，默认定位当前目录）；取消返回 null */
+  pickCropDirectory: () => Promise<string | null>;
 };
 
 /**
@@ -66,6 +68,11 @@ export const useImagePreview = (
   const list = usePreviewList(listing, 'image');
   /** 裁剪落盘与地址版本和坞窗共用同一份动作 */
   const { cropImage: saveCrop, version } = useImageCropSave({ onSaved });
+  /** 选另存目录：默认定位到当前目录；取消返回 null */
+  const pickCropDirectory = useCallback(
+    () => pickCropDir(listing?.path ?? null),
+    [listing?.path],
+  );
 
   /** 条目只在图片列表或地址版本变化时重算 */
   const items = useMemo(
@@ -107,6 +114,7 @@ export const useImagePreview = (
     cropImage: saveCrop,
     items,
     openImage,
+    pickCropDirectory,
     selectImage: list.select,
     skipDeletedImage: list.skipDeleted,
     switchTick: list.switchTick,

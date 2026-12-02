@@ -35,6 +35,8 @@ export type VideoDockActions = {
 export type ImageDockActions = {
   /** 保存裁剪结果 */
   onCrop: (request: ImageCropRequest) => Promise<ImageCropResult>;
+  /** 选裁剪另存父目录；取消返回 null */
+  onPickDir: () => Promise<string | null>;
   /** 请求删除某一张 */
   onRequestDelete: (id: string) => void;
   /** 请求编辑（重命名）某一张（页面负责打开重命名弹窗） */

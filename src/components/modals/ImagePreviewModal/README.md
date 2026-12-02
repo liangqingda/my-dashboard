@@ -32,9 +32,11 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
 - **裁剪是一档模态**：header 的裁剪图标把画面换成裁剪层，不进裁剪就仍是原来的整图翻篇。
   裁剪态里翻篇 / 全屏 / 删除 / 空格 / 点遮罩 / 关闭按钮全部让位，`Esc` 先退裁剪（由外壳的
   `onRequestEscape` 接管），`Enter` 保存；保存与取消都只经 header 里那一组按钮，失败给提示、状态不丢；
-- **保存口径收在 header 的设置弹层**：替换源文件（默认）或另存到同级的「`<文件名> - 裁剪`」目录
-  （文件名为 `<文件名> - N.<扩展名>`，N 递增）；偏好按 `storageScope` 记在 `<scope>:image-preview`
-  的 `cropSaveMode`，下次打开沿用。设置弹层与图片列表弹层互斥，任一层开着 header 都恒可见；
+- **保存口径收在 header 的设置弹层**：替换源文件（默认）或另存到所选目录下的
+  `<文件名> - 裁剪` 目录（未选目录时回落源文件同级；文件名为 `<文件名> - N.<扩展名>`，
+  N 递增）；另存父目录与保存方式都按 `storageScope` 记在 `<scope>:image-preview`
+  的 `cropSaveMode` / `cropDir`，下次打开沿用。设置弹层与图片列表弹层互斥，任一层开着
+  header 都恒可见；
 - **只裁 PNG / JPEG / WebP**：编码保持源扩展名（选框按图片显示区域的比例记录，保存时按
   `naturalWidth / naturalHeight` 换算像素）；其它格式的图，裁剪按钮直接置灰，指针停上去的 tip
   说明「只支持 PNG / JPEG / WebP」——换格式会让扩展名与内容对不上，GIF 还会丢动画；
@@ -87,7 +89,7 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
 | header 裁剪图标 | 进裁剪态：先缩放回 1 倍、放大 / 平移关掉；选框默认居中 80%，8 个手柄改尺寸（最小 32px），框内拖动平移 |
 | `Enter` / header「保存」 | 按选框重编码并写盘；保存中按钮转 loader，成功后退出裁剪并刷新画面 |
 | `Esc` / header「取消」 | 退出裁剪，原图不动（裁剪态的 `Esc` 只退这一层，不关弹窗） |
-| header 设置图标 | 弹层里选「替换源文件 / 另存新目录」，改完即写进偏好，下次沿用 |
+| header 设置图标 | 弹层里选「替换源文件 / 另存新目录」；另存时可点「选择目录」挑父目录，改完即写进偏好，下次沿用 |
 
 - 选框存的是**相对图片显示区域的比例（0–1）**，窗口缩放 / 窗口改尺寸都不改变已选的范围；
 - 保存成功后按收口模式刷新：`replace` 给 `<img>` 的地址加版本参数重取（地址不变时浏览器可能复用旧帧），
@@ -125,8 +127,11 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
   `items` 里」收起——与删掉当前这张同一套判定；
 - `storageScope` 必填：保存口径偏好记在 `<scope>:image-preview` 的 `cropSaveMode`，同一份弹窗挂到
   第二页时由那一页传自己的标识；
-- `onCrop` 收 `(request: ImageCropRequest) => Promise<ImageCropResult>`：弹窗只产 data URL 与
-  `mode`，写盘、刷新目录、决定怎么重取画面都归调用方（`useImagePreview` → `cropImage`）；
+- `onCrop` 收 `(request: ImageCropRequest) => Promise<ImageCropResult>`：弹窗只产 data URL、
+  `mode` 与另存父目录 `dir`，写盘、刷新目录、决定怎么重取画面都归调用方（`useImagePreview` →
+  `cropImage`）；
+- `onPickCropDir` 调系统目录选择框挑另存父目录（返回 `null` 表示取消）；不传则设置面板里的
+  路径没有「选择目录」，另存回落源文件同级；
 - `items` 的 `id` 用文件路径，与页面的删除、选中状态同一套标识；
 - `src` 由页面用 `imageContentUrl` 拼（`/api/files/image?path=`），弹窗只负责显示；
 - `activeId` 不在 `items` 里时组件整块不渲染（条目被删或换了目录）。
@@ -150,8 +155,8 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
   图片盒子算，`transform: scale()` 不会把坐标算歪，叠层自己也不量 DOM。进裁剪时 `FreeImage` 传
   `interactive={false}`，先把倍率回 1；规格写在那份 README。
 - `ImageCropSettings/`：保存口径弹层（`IconPopoverButton` + `FreePanelGroup` + 分段选择：
-  替换源文件 / 另存新目录），只出 `mode`；两种落点的规则写在本 README 与
-  `docs/local-repo-data.md`，面板里不再铺说明文字。
+  替换源文件 / 另存新目录；`copy` 档下补一行「路径 + 选择目录」），只出 `mode` 与 `cropDir`；
+  两种落点的规则写在本 README 与 `docs/local-repo-data.md`，面板里不再铺说明文字。
 - `hooks/use-image-crop/`：裁剪会话状态（`active` / `rect` / `saving` / `supported` 与
   `start` / `cancel` / `setRect` / `save`），失败提示与「保存后通知页面」也在这里，规格见目录内 README。
 - `utils.ts` / `constants.ts`：裁剪纯函数（比例 → 像素、canvas 重编码、扩展名 → MIME）与偏好键

@@ -21,8 +21,9 @@
  * - `POST /api/files/uninstall-app`：body `{ path }` 卸载应用包并清理残留，权限不足时弹一次授权窗补删；
  * - `POST /api/files/eject`：body `{ dir }` 推出当前目录所在的外接盘（`diskutil eject`），返回挂载点；
  * - `POST /api/files/capture`：body `{ dataUrl, dir? }` 把一帧 PNG 截图写进 `dir`（缺省用户桌面），返回文件名与绝对路径；
- * - `POST /api/files/crop`：body `{ path, dataUrl, mode }` 保存一张图片的裁剪结果：`replace` 原子替换源文件，
- *   `copy` 另存到 `<文件名> - 裁剪/` 下（`<文件名> - N.<扩展名>` 递增），返回落盘路径；
+ * - `POST /api/files/crop`：body `{ path, dataUrl, mode, dir? }` 保存一张图片的裁剪结果：
+ *   `replace` 原子替换源文件，`copy` 另存到 `dir`（缺省源文件同级）下的 `<文件名> - 裁剪/`
+ *   （`<文件名> - N.<扩展名>` 递增），返回落盘路径；
  * - `POST /api/files/wallpaper`：body `{ path }` 把一张本机图片设为桌面墙纸（所有屏幕与空间）；
  * - `GET /api/files/video-apps`：列出能播放视频的本机应用（`open -a` 用应用名），供设置里选外部播放器；
  * - `GET /api/files/markdown?path=<绝对路径>`：读一篇 Markdown 的正文，供文件页的内置预览；
@@ -689,6 +690,7 @@ export const files = (): Plugin => ({
               bodyString(body, 'path'),
               bodyString(body, 'dataUrl'),
               bodyString(body, 'mode'),
+              bodyString(body, 'dir'),
             );
 
             res.end(JSON.stringify({ crop }));

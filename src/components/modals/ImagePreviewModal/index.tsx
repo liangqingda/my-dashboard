@@ -20,8 +20,8 @@
  *   只认 `wheel` 一族手势，不做指针拖拽；双击只切全屏，不兼做缩放开关；
  * - **裁剪**：header 的裁剪图标进入裁剪态——画面回 1 倍、叠一层可拖动的选框，header 只留「取消 / 保存」，
  *   翻篇 / 全屏 / 删除 / 空格 / 点遮罩全部让位；`Esc` 先退裁剪（由外壳 `onRequestEscape` 接管）、
- *   `Enter` 保存。真正写盘（覆盖源文件 / 另存到「- 裁剪」目录）归调用方 `onCrop`；
- * - 裁剪设置：header 的设置图标开一层，只有一档选择「保存方式」，偏好按页面存进 localStorage；
+ *   `Enter` 保存。真正写盘（覆盖源文件 / 另存到所选目录下的「- 裁剪」目录）归调用方 `onCrop`；
+ * - 裁剪设置：header 的设置图标开一层，选「保存方式」与另存父目录，偏好按页面存进 localStorage；
  * - 键盘：`[` / `]` 与 `←` / `→` 都翻篇，`F` 全屏，`Esc` 退出 / 关窗，`Delete` 触发删除确认，
  *   空格关窗（与其它弹窗一致，只有视频弹窗把空格让给了播放）；删除确认开着时整组快捷键收掉；
  * - header 的「设为桌面墙纸」「设为网站背景」只打开二次确认层，真正改系统桌面 / 站点背景归页面的确认层，
@@ -46,6 +46,8 @@ import { scopedStorageKey } from '@/utils/page-storage';
 import { imageDockId } from '@/dock/utils/dock-content';
 
 import {
+  CROP_DIR_CODEC,
+  CROP_DIR_FIELD,
   CROP_MODE_CODEC,
   CROP_MODE_FIELD,
   IMAGE_PREVIEW_CAPABILITY,
@@ -66,6 +68,7 @@ const ImagePreviewModal = ({
   items,
   onClose,
   onCrop,
+  onPickCropDir,
   onRequestDelete,
   onRequestEdit,
   onRequestSiteBackground,
@@ -103,11 +106,18 @@ const ImagePreviewModal = ({
     CROP_MODE_FIELD,
     CROP_MODE_CODEC,
   );
+  /** 另存父目录：空串表示回落源文件同级，随页面持久化 */
+  const [cropDir, setCropDir] = useStoredField(
+    scopedStorageKey(storageScope, IMAGE_PREVIEW_CAPABILITY),
+    CROP_DIR_FIELD,
+    CROP_DIR_CODEC,
+  );
 
   const index = items.findIndex((item) => item.id === activeId);
   const activeItem = index >= 0 ? items[index] : null;
 
   const crop = useImageCrop({
+    dir: cropDir,
     mode: cropMode,
     name: activeItem?.name ?? '',
     onCrop,
@@ -260,10 +270,13 @@ const ImagePreviewModal = ({
             activeId={activeItem.id}
             canCrop={onCrop !== undefined}
             crop={crop}
+            cropDir={cropDir}
             cropMode={cropMode}
             items={items}
+            onCropDirChange={setCropDir}
             onCropModeChange={setCropMode}
             onOverlayChange={setActionsOpen}
+            onPickCropDir={onPickCropDir}
             onSaveCrop={saveCrop}
             onSelect={onSelect}
             popoverZIndex={popoverZIndex}

@@ -74,6 +74,38 @@ describe('files-crop 的裁剪落盘', () => {
     assert.equal(receipt.dir, join(dir, `view${CROP_DIR_SUFFIX}`));
   });
 
+  it('copy 指定父目录：裁剪子目录落在所选目录下，编号在所选目录里递增', async () => {
+    const targetRoot = join(root, '导出');
+    await mkdir(targetRoot, { recursive: true });
+    const source = join(dir, 'sunset.png');
+    await writeFile(source, '原图');
+
+    const receipt = await cropImageFile(
+      source,
+      pngDataUrl('第一张'),
+      'copy',
+      targetRoot,
+    );
+
+    assert.equal(receipt.dir, join(targetRoot, `sunset${CROP_DIR_SUFFIX}`));
+    assert.equal(receipt.name, 'sunset - 1.png');
+    assert.equal(
+      await readFile(join(receipt.dir, receipt.name), 'utf8'),
+      '第一张',
+    );
+  });
+
+  it('copy 的父目录必须是绝对路径：相对路径拒收', async () => {
+    const source = join(dir, 'note.png');
+    await writeFile(source, '原图');
+
+    await assert.rejects(
+      () =>
+        cropImageFile(source, pngDataUrl('x'), 'copy', 'relative/dir'),
+      /绝对路径/,
+    );
+  });
+
   it('不收 GIF / HEIC 这类换格式就会名不副实的图片', async () => {
     const source = join(dir, 'loop.gif');
     await writeFile(source, 'gif');

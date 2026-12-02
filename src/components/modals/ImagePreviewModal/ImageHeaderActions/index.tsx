@@ -43,8 +43,14 @@ export type ImageHeaderActionsProps = {
   >;
   /** 当前保存方式 */
   cropMode: ImageCropMode;
+  /** `copy` 模式的另存父目录；空串表示回落源文件同级 */
+  cropDir: string;
   /** 改保存方式 */
   onCropModeChange: (mode: ImageCropMode) => void;
+  /** 改另存父目录；空串表示恢复默认 */
+  onCropDirChange: (dir: string) => void;
+  /** 调系统目录选择框选另存父目录；取消返回 null */
+  onPickCropDir?: () => Promise<string | null>;
   /** 保存裁剪（真正编码与写盘在弹窗） */
   onSaveCrop: () => void;
   /** 弹层层级：程序坞窗口里抬到窗口之上 */
@@ -59,14 +65,17 @@ export const ImageHeaderActions = ({
   activeId,
   canCrop,
   crop,
+  cropDir,
   cropMode,
-  items,
+  onCropDirChange,
   onCropModeChange,
   onOverlayChange,
+  onPickCropDir,
   onSaveCrop,
   onSelect,
   popoverZIndex,
   tipDark = false,
+  items,
 }: ImageHeaderActionsProps) => {
   const [listOpen, setListOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -151,9 +160,12 @@ export const ImageHeaderActions = ({
             <IconCrop size={ICON_SIZE} stroke={ICON_STROKE} />
           </FreeIconAction>
           <ImageCropSettings
+            cropDir={cropDir}
             mode={cropMode}
+            onChangeCropDir={onCropDirChange}
             onChangeMode={onCropModeChange}
             onChangeOpened={changeSettingsOpen}
+            onPickDir={onPickCropDir}
             opened={settingsOpen}
             tipDark={tipDark}
             zIndex={popoverZIndex}
