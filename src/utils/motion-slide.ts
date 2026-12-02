@@ -67,10 +67,14 @@ export const slideExitOffset = (
 /**
  * 新块从「只露出 `edge`」的位置滑到原位；不带淡入淡出。
  *
+ * 时长默认 `SLIDE_IN_DURATION`。程序坞换窗要按「两块同速」给时长：新窗只走
+ * `width - edge` 这一段，和旧窗的行程不是同一个长度，固定时长就会让两块在半程换档。
+ *
  * @param element 新块框体
  * @param direction 滑动方向
  * @param width 框体宽度（像素）
  * @param edge 起步时压住旧块的宽度（像素），默认 `SLIDE_EDGE`
+ * @param duration 这一趟滑入的时长（毫秒），默认 `SLIDE_IN_DURATION`
  * @returns 动画句柄；要减少动效时返回 `null`（调用方按「没有动画」收场）
  */
 export const playSlideIn = (
@@ -78,6 +82,7 @@ export const playSlideIn = (
   direction: SlideDirection,
   width: number,
   edge = SLIDE_EDGE,
+  duration = SLIDE_IN_DURATION,
 ): Animation | null => {
   if (prefersReducedMotion()) {
     return null;
@@ -94,7 +99,7 @@ export const playSlideIn = (
       { transform: 'translate3d(0, 0, 0)' },
     ],
     {
-      duration: SLIDE_IN_DURATION,
+      duration,
       easing: SLIDE_IN_EASING,
       fill: 'both',
     },

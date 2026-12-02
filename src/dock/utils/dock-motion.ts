@@ -24,8 +24,8 @@ import type { MotionRect } from '@/utils/motion-geometry';
 
 import {
   DOCK_DISMISS_DURATION,
+  DOCK_PUSH_DURATION,
   DOCK_PUSH_PRESS,
-  DOCK_PUSH_TAIL_DURATION,
   DOCK_SHRINK_DURATION,
   DOCK_WINDOW_Z_INDEX,
 } from '../constants';
@@ -263,8 +263,10 @@ export const takeWindowOutgoing = (): HTMLElement | null => {
  * 前段位移完全一致（新窗的左 / 右边就是推旧窗的那条边），旧窗整块被顶出去，
  * 新窗自己的位移就是旧窗的位移。
  *
- * 新窗只需要走到正中，旧窗却要滑到屏幕外，多出来的那一截屏幕边距放在新窗落定之后补完：
- * 前段两块同速，这一段是旧窗被推开后自己滑走的余程。
+ * 新窗只需要走到正中，旧窗却要滑到屏幕外，多出来的那一截屏幕边距放在新窗落定之后补完。
+ * **两块必须自始至终同速**：两截时长按同一个速度算，速度由「这一趟最长的行程」
+ * 与 `DOCK_PUSH_DURATION` 定。等宽的两个窗（视频 / 阅读窗都是 980）算出来几乎就是
+ * 原来的 360 + 160；宽度不同时，旧窗也不再在末段突然加速或变慢。
  *
  * @param incoming 新窗框体（调用方已把它摆到滑动起点）
  * @param outgoing 旧窗离场层；没造出来 / 减少动效时为 `null`
@@ -275,29 +277,44 @@ export const pushWindowIn = async (
   direction: DockSlideDirection,
 ): Promise<void> => {
   const { width } = incoming.getBoundingClientRect();
-  const incomingAnimation = playSlideIn(
-    incoming,
-    direction,
-    width,
-    DOCK_PUSH_PRESS,
-  );
 
   if (outgoing === null) {
-    await settleSlide(incomingAnimation, SLIDE_IN_DURATION);
+    const alone = playSlideIn(incoming, direction, width, DOCK_PUSH_PRESS);
+
+    await settleSlide(alone, SLIDE_IN_DURATION);
     clearSlideStyles(incoming);
 
     return;
   }
 
+  /** 新窗要走的路：从压进旧窗边缘的那一条走到正中 */
+  const front = Math.abs(slideEnterOffset(width, direction, DOCK_PUSH_PRESS));
   // 旧窗跟着新窗走的这一段：位移与新窗完全一致，方向相反
-  const contact = -slideEnterOffset(width, direction, DOCK_PUSH_PRESS);
+  const contact = direction === 'next' ? -front : front;
   const rect = outgoing.getBoundingClientRect();
+  /** 旧窗要整块出屏还得走多远：屏幕边距 + 自身宽度 + 出屏余量 */
   const exit =
     direction === 'next'
       ? rect.right + SLIDE_EXIT_PAD
       : window.innerWidth - rect.left + SLIDE_EXIT_PAD;
-  const tail = Math.max(exit - Math.abs(contact), 0);
-  const duration = SLIDE_IN_DURATION + (tail > 0 ? DOCK_PUSH_TAIL_DURATION : 0);
+  /*
+   * 一趟里最长的是谁就走谁的行程：短视频这种窄新窗走 347px、宽旧窗要走 1262px 时，
+   * 速度按 1262px 定，新窗于是先落定（143ms）、旧窗再匀速走完——不是前半段快、末段被甩。
+   */
+  const speed = Math.max(front, exit) / DOCK_PUSH_DURATION;
+  const incomingDuration = front / speed;
+  const outgoingDuration = exit / speed;
+  /** 旧窗是不是在新窗落定后还有余程要补 */
+  const trailing = outgoingDuration > incomingDuration;
+
+  const incomingAnimation = playSlideIn(
+    incoming,
+    direction,
+    width,
+    DOCK_PUSH_PRESS,
+    incomingDuration,
+  );
+
   // 前段到「新窗落定」为止：旧窗的位移与新窗同一条曲线、同一段时长，两块才是压着走
   const outgoingKeyframes: Keyframe[] = [
     {
@@ -305,10 +322,10 @@ export const pushWindowIn = async (
       easing: SLIDE_IN_EASING,
       transform: 'translate3d(0px, 0, 0)',
     },
-    ...(tail > 0
+    ...(trailing
       ? [
           {
-            offset: SLIDE_IN_DURATION / duration,
+            offset: incomingDuration / outgoingDuration,
             easing: SLIDE_IN_EASING,
             transform: `translate3d(${contact}px, 0, 0)`,
           },
@@ -316,18 +333,18 @@ export const pushWindowIn = async (
       : []),
     {
       offset: 1,
-      transform: `translate3d(${slideExitOffset(Math.abs(contact) + tail, direction)}px, 0, 0)`,
+      transform: `translate3d(${slideExitOffset(exit, direction)}px, 0, 0)`,
     },
   ];
 
   const outgoingAnimation = outgoing.animate(outgoingKeyframes, {
-    duration,
+    duration: outgoingDuration,
     fill: 'both',
   });
 
   // 新窗先收场：它的动画一取消就会弹回起手几何，紧接着就在同一个微任务里把内联值剥掉
-  await settleSlide(incomingAnimation, SLIDE_IN_DURATION);
+  await settleSlide(incomingAnimation, incomingDuration);
   clearSlideStyles(incoming);
-  await settleSlide(outgoingAnimation, duration);
+  await settleSlide(outgoingAnimation, outgoingDuration);
   outgoing.remove();
 };

@@ -62,12 +62,14 @@ export const DOCK_DISMISS_DURATION = 140;
 export const DOCK_PUSH_PRESS = 96;
 
 /**
- * 换窗时旧窗被顶出去、把余程补完的那一段（毫秒）。
+ * 换窗时两块一起走的整段时长（毫秒）：按「这一趟最长的那个行程」定速，
+ * 新窗的滑入时长与旧窗的余程都由同一个速度推出来。
  *
- * 旧窗要滑到屏幕外，比新窗多走一截屏幕边距；这一截放在新窗落定之后再补，
- * 前段两块才是同一个速度（新窗的那条边就是推旧窗的那条边）。
+ * 不能用「前段固定 + 余程固定」两截时长：两个框体宽度不同时，两截速度会一个
+ * 2 px/ms、一个 5 px/ms，旧窗在末段突然被甩出去。等宽时这么算出来仍是
+ * 364ms 落定 / 全程 520ms，与原来 360 + 160 的手感一致。
  */
-export const DOCK_PUSH_TAIL_DURATION = 160;
+export const DOCK_PUSH_DURATION = 520;
 
 /** 页面弹窗 / 瓦片收进程序坞时，飞行克隆的时长（毫秒） */
 export const DOCK_FLY_DURATION = 520;
