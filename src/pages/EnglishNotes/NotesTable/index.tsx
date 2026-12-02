@@ -1,11 +1,11 @@
 import { memo } from 'react';
 import { UnstyledButton } from '@mantine/core';
 
-import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FreeTable from '@/components/tables/FreeTable';
 import { cx } from '@/utils/cx';
 
 import { EMPTY_CELL } from '../constants';
+import NoteRowActions from '../NoteRowActions';
 import NotesPlaceholder from '../NotesPlaceholder';
 import type { NoteSortKey, NotesSort } from '../types';
 import { getNoteRelativePath } from '../utils/notes';
@@ -37,8 +37,10 @@ const NotesTable = memo(({
   loading,
   error,
   filtered,
+  dockedNoteKeys,
   onOpen,
   onSort,
+  onToggleDock,
   sort,
 }: NotesTableProps) => {
   /** 首次读取还没有行，先不报 0，避免「笔记 (0)」这种误导 */
@@ -92,10 +94,13 @@ const NotesTable = memo(({
               void onOpen(row.note.name);
             };
 
+            /** 这一篇在仓库里的相对路径：行锚点、复制与程序坞条目都用它 */
+            const relativePath = getNoteRelativePath(row.note.name);
+
             return (
               <FreeTable.Tr
                 className={styles.row}
-                data-content-anchor={getNoteRelativePath(row.note.name)}
+                data-content-anchor={relativePath}
                 key={row.note.name}
                 onClick={open}
               >
@@ -122,9 +127,13 @@ const NotesTable = memo(({
                   {row.updatedLabel || EMPTY_CELL}
                 </FreeTable.Td>
                 <FreeTable.Td className={styles.actionWidth}>
-                  <CopyIconButton
-                    label="复制相对路径"
-                    text={getNoteRelativePath(row.note.name)}
+                  <NoteRowActions
+                    className={styles.rowActions}
+                    docked={dockedNoteKeys.has(relativePath)}
+                    onToggleDock={(sourceEl) =>
+                      onToggleDock(row.note.name, sourceEl)
+                    }
+                    relativePath={relativePath}
                   />
                 </FreeTable.Td>
               </FreeTable.Tr>

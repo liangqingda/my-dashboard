@@ -2,9 +2,9 @@ import { memo } from 'react';
 import { UnstyledButton } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 
-import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 
+import NoteRowActions from '../../NoteRowActions';
 import {
   getNoteRelativePath,
   splitNoteName,
@@ -18,53 +18,56 @@ import styles from './index.scss';
 /**
  * 列表里的一行：只露文件名（去掉重复的分类前缀），点击打开预览。
  * 放不下时 `FreeTruncatedText` 收成省略号，悬停 / 聚焦时在行上方弹完整文件名。
- * 行右侧的复制图标与表格形式一致，复制的是同一条相对路径；只在悬停 / 聚焦这一行时浮现。
+ * 行右侧是程序坞与复制两颗图标（与表格形式同一份操作组）：复制的是同一条相对路径；
+ * 程序坞那颗按这一篇在不在坞里换去向，加入后不必打开预览就能从程序坞恢复。只在悬停 / 聚焦这一行时浮现。
  *
  * 用 memo 兜住：一列可能有 200+ 行，打开弹窗只是 `active` 变了，
  * 列表数据没变就不该让这一列每行都重跑一次 render（那是点开变卡的主因）。
  */
-const NoteItem = memo(({ note, category, onOpen }: NoteItemProps) => {
-  const { base, extension } = splitNoteName(note.name);
-  const display = stripCategoryPrefix(base, category);
-  /** 列表里露出的完整文件名（不含列标题已经写明的分类前缀） */
-  const label = `${display}${extension}`;
+const NoteItem = memo(
+  ({ note, category, docked, onOpen, onToggleDock }: NoteItemProps) => {
+    const { base, extension } = splitNoteName(note.name);
+    const display = stripCategoryPrefix(base, category);
+    /** 列表里露出的完整文件名（不含列标题已经写明的分类前缀） */
+    const label = `${display}${extension}`;
+    /** 这一篇在仓库里的相对路径：行锚点、复制与程序坞条目都用它 */
+    const relativePath = getNoteRelativePath(note.name);
 
-  return (
-    <li
-      className={styles.row}
-      data-content-anchor={getNoteRelativePath(note.name)}
-    >
-      <UnstyledButton
-        aria-label={`预览 ${note.name}`}
-        className={styles.item}
-        onClick={() => {
-          void onOpen(note.name);
-        }}
-        type="button"
-      >
-        {/* 列 hover 时抢份额变宽、窄屏又改成固定宽：宽度会变，走尾部省略 */}
-        <FreeTruncatedText
-          className={styles.name}
-          ellipsis="end"
-          position="top"
-          text={label}
+    return (
+      <li className={styles.row} data-content-anchor={relativePath}>
+        <UnstyledButton
+          aria-label={`预览 ${note.name}`}
+          className={styles.item}
+          onClick={() => {
+            void onOpen(note.name);
+          }}
+          type="button"
+        >
+          {/* 列 hover 时抢份额变宽、窄屏又改成固定宽：宽度会变，走尾部省略 */}
+          <FreeTruncatedText
+            className={styles.name}
+            ellipsis="end"
+            position="top"
+            text={label}
+          />
+          <IconChevronRight
+            aria-hidden="true"
+            className={styles.chevron}
+            size={14}
+            stroke={1.8}
+          />
+        </UnstyledButton>
+        {/* 操作按钮是打开按钮的兄弟节点：按钮不能嵌套按钮，点击也不会冒泡去开预览 */}
+        <NoteRowActions
+          className={styles.rowActions}
+          docked={docked}
+          iconSize={14}
+          onToggleDock={(sourceEl) => onToggleDock(note.name, sourceEl)}
+          relativePath={relativePath}
         />
-        <IconChevronRight
-          aria-hidden="true"
-          className={styles.chevron}
-          size={14}
-          stroke={1.8}
-        />
-      </UnstyledButton>
-      {/* 复制按钮是打开按钮的兄弟节点：按钮不能嵌套按钮，点击也不会冒泡去开预览 */}
-      <CopyIconButton
-        className={styles.copy}
-        iconSize={14}
-        label="复制相对路径"
-        text={getNoteRelativePath(note.name)}
-      />
-    </li>
-  );
-});
+      </li>
+    );
+  },
+);
 
 export default NoteItem;

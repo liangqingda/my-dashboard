@@ -4,7 +4,7 @@ import { IconLayoutGrid, IconLayoutList } from '@tabler/icons-react';
 
 import FilterButton from '@/components/buttons/FilterButton';
 import { useDock } from '@/dock/hooks/useDock';
-import { markdownDockDraft } from '@/dock/utils/dock-content';
+import { markdownDockDraft, markdownDockId } from '@/dock/utils/dock-content';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
@@ -22,6 +22,7 @@ import NotesFilter from './NotesFilter';
 import NotesTable from './NotesTable';
 import NotePreviewModal from './NotePreviewModal';
 import { buildCategoryPlan } from './utils/category';
+import { collectDockedNoteKeys } from './utils/dock';
 import { clearNoteCache } from './utils/note-cache';
 import {
   getNoteRelativePath,
@@ -169,6 +170,42 @@ const English = () => {
   const dock = useDock();
   const previewFilter = useNotePreviewFilter();
 
+  /**
+   * 整篇预览已经收在程序坞里的笔记键：列表行据此把那颗按钮换成「从程序坞移除」。
+   * 与预览弹窗 header 同一份判据——条目 id 一律由 `dock-content` 拼，页面不另写一套。
+   */
+  const dockedNoteKeys = useMemo(
+    () => collectDockedNoteKeys(dock.entries),
+    [dock.entries],
+  );
+
+  /**
+   * 列表行上的「加入 / 移出程序坞」：不打开预览，只按这一篇的整篇预览条目收进去，
+   * 恢复出来仍是完整预览；已在坞里就只删条目（窗不跟着关，与 header 那颗同一口径）。
+   * `sourceEl` 是被点的那颗图标，用作飞入程序坞的起点。
+   */
+  const toggleNoteDock = useCallback(
+    (name: string, sourceEl: HTMLElement | null) => {
+      const relativePath = getNoteRelativePath(name);
+
+      if (dockedNoteKeys.has(relativePath)) {
+        dock.remove(markdownDockId(NOTES_STORAGE_SCOPE, relativePath));
+
+        return;
+      }
+
+      dock.collect(
+        markdownDockDraft({
+          relativePath,
+          storageScope: NOTES_STORAGE_SCOPE,
+          title: name,
+        }),
+        sourceEl,
+      );
+    },
+    [dock, dockedNoteKeys],
+  );
+
   // 页面头部「刷新当前页面」按钮：重新读取仓库里的笔记
   useEffect(() => onPageRefresh(reload), [reload]);
 
@@ -301,10 +338,12 @@ const English = () => {
           <div className={cx(styles.pane, !isBoardView && styles.hiddenPane)}>
             <NotesBoard
               columns={visibleColumns}
+              dockedNoteKeys={dockedNoteKeys}
               error={error}
               filtered={notesFilterActive}
               loading={loading}
               onOpen={openPreview}
+              onToggleDock={toggleNoteDock}
             />
           </div>
         ) : null}
@@ -312,11 +351,13 @@ const English = () => {
         {mounted.table ? (
           <div className={cx(styles.pane, isBoardView && styles.hiddenPane)}>
             <NotesTable
+              dockedNoteKeys={dockedNoteKeys}
               error={error}
               filtered={notesFilterActive}
               loading={loading}
               onOpen={openPreview}
               onSort={sortBy}
+              onToggleDock={toggleNoteDock}
               rows={rows}
               sort={sort}
             />
