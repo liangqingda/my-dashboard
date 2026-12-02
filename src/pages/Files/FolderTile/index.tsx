@@ -30,7 +30,6 @@ const renderFolderMeta = (
   folder: FolderTileProps['folder'],
   loading: boolean,
   progress: FolderTileProps['progress'],
-  metaCount?: number,
 ) => {
   if (progress !== undefined && progress !== null) {
     return (
@@ -50,7 +49,7 @@ const renderFolderMeta = (
     );
   }
 
-  const count = metaCount ?? folder.itemCount;
+  const count = folder.itemCount;
 
   return count > 0 ? `${count} 个项目` : '空文件夹';
 };
@@ -73,7 +72,6 @@ const FolderTile = memo(
     dragging = false,
     folder,
     loading = false,
-    metaCount,
     progress = null,
     onDragEnd,
     onDragLeave,
@@ -140,7 +138,7 @@ const FolderTile = memo(
             text={folder.name}
           />
           <span className={styles.count}>
-            {dropBlocked ? HINT_BLOCKED : renderFolderMeta(folder, loading, progress, metaCount)}
+            {dropBlocked ? HINT_BLOCKED : renderFolderMeta(folder, loading, progress)}
           </span>
         </span>
       </UnstyledButton>

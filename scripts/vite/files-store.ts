@@ -109,8 +109,6 @@ export type FolderEntry = {
   path: string;
   /** 该文件夹直属的条目数（文件夹 + 文件，不递归子目录） */
   itemCount: number;
-  /** 直属的图片文件数（不含子文件夹 / 其它类型文件）：背景选择弹窗只挑图片，条目计数按它来 */
-  imageCount: number;
   /** 文件夹内出现过的文件分类（含深层，按扫描预算收口）；按类型筛选时用它决定要不要露出这个文件夹 */
   categories: FileCategory[];
   /** 直属子项里有没有应用包（`.app`，含符号链接）：只勾「App」时据此露出真正的应用目录 */
@@ -379,7 +377,6 @@ const scanFolder = async (
   dir: string,
 ): Promise<{
   itemCount: number;
-  imageCount: number;
   categories: FileCategory[];
   hasApps: boolean;
   updatedMs: number;
@@ -391,7 +388,6 @@ const scanFolder = async (
   const found = new Set<FileCategory>();
   const folders: string[] = [];
   let itemCount = 0;
-  let imageCount = 0;
   let hasApps = false;
 
   for (const entry of entries) {
@@ -418,9 +414,6 @@ const scanFolder = async (
 
     if (entry.isFile()) {
       itemCount += 1;
-      if (categoryForName(entry.name) === 'image') {
-        imageCount += 1;
-      }
       found.add(categoryForName(entry.name));
     }
   }
@@ -479,7 +472,6 @@ const scanFolder = async (
     categories: CATEGORY_ORDER.filter((category) => found.has(category)),
     hasApps,
     itemCount,
-    imageCount,
     updatedMs,
   };
 };
@@ -716,7 +708,6 @@ export const createFolder = async (dirInput: string): Promise<FolderEntry> => {
 
   return {
     categories: [],
-    imageCount: 0,
     hasApps: false,
     itemCount: 0,
     name,

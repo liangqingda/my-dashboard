@@ -72,18 +72,10 @@ describe('files-store', () => {
     assert.equal(listing.parent, path.dirname(root));
     assert.deepEqual(
       listing.folders.map((folder) => [folder.name, folder.itemCount]),
+      // itemCount 数直属条目：folder-a 两张视频 + 一张 txt + 一张 png 共 4；sub 含 folder-c；folder-b 为空
       [
         ['folder-a', 4],
         ['sub', 1],
-        ['folder-b', 0],
-      ],
-    );
-    // imageCount 只数直属图片：folder-a 一张 cover.png，两张视频与 txt 不算；sub / folder-b 为空
-    assert.deepEqual(
-      listing.folders.map((folder) => [folder.name, folder.imageCount]),
-      [
-        ['folder-a', 1],
-        ['sub', 0],
         ['folder-b', 0],
       ],
     );
@@ -252,7 +244,6 @@ describe('files-store', () => {
 
     assert.equal(first.name, '未命名文件夹');
     assert.equal(first.itemCount, 0);
-    assert.equal(first.imageCount, 0);
 
     const second = await createFolder(root);
 

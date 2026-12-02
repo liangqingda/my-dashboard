@@ -10,11 +10,6 @@ import type { FolderEntry } from '../types';
 export type FolderTileProps = {
   /** 文件夹摘要 */
   folder: FolderEntry;
-  /**
-   * 覆盖副文案的条目数：不传按 `folder.itemCount`（直属条目总数）显示。
-   * 只挑一类文件的列表（如背景选择弹窗只列图片）传入该类的可见计数，文案才对得上实际展示。
-   */
-  metaCount?: number;
   /** 正在打开这个文件夹：按钮暂不可点，计数位置显示进度 */
   loading?: boolean;
   /** 打开这个文件夹 */
