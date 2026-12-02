@@ -14,6 +14,8 @@ export type FolderEntry = {
   updatedMs: number;
   /** 直属条目数（文件夹 + 文件，不递归子目录） */
   itemCount: number;
+  /** 背景弹窗可见条目数：直属图片 + 含图直属子目录；弹窗只列图片，按这一层会展示的条目计数 */
+  imageEntryCount: number;
   /** 文件夹内出现过的文件分类（含深层，按中间件的扫描预算收口） */
   categories: FileCategory[];
   /** 直属子项里有没有应用包：只勾「App」时据此露出真正的应用目录 */

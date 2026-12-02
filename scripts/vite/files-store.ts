@@ -109,6 +109,11 @@ export type FolderEntry = {
   path: string;
   /** 该文件夹直属的条目数（文件夹 + 文件，不递归子目录） */
   itemCount: number;
+  /**
+   * 背景选择弹窗里可见的条目数：直属图片文件 + 内含图片的直属子目录。
+   * 弹窗只列图片，深层才有的图片按所属子目录露出，点开该目录才看得到；只统计这一层会被展示的条目。
+   */
+  imageEntryCount: number;
   /** 文件夹内出现过的文件分类（含深层，按扫描预算收口）；按类型筛选时用它决定要不要露出这个文件夹 */
   categories: FileCategory[];
   /** 直属子项里有没有应用包（`.app`，含符号链接）：只勾「App」时据此露出真正的应用目录 */
@@ -377,6 +382,7 @@ const scanFolder = async (
   dir: string,
 ): Promise<{
   itemCount: number;
+  imageEntryCount: number;
   categories: FileCategory[];
   hasApps: boolean;
   updatedMs: number;
@@ -387,7 +393,10 @@ const scanFolder = async (
   );
   const found = new Set<FileCategory>();
   const folders: string[] = [];
+  /** 直属子目录名 → 深层是否扫到过图片：背景弹窗按它决定子目录露不露出 */
+  const folderHasImage = new Map<string, boolean>();
   let itemCount = 0;
+  let directImages = 0;
   let hasApps = false;
 
   for (const entry of entries) {
@@ -406,7 +415,9 @@ const scanFolder = async (
       }
 
       if (entry.isDirectory()) {
-        folders.push(path.join(dir, entry.name));
+        const subPath = path.join(dir, entry.name);
+        folders.push(subPath);
+        folderHasImage.set(subPath, false);
       }
 
       continue;
@@ -414,12 +425,20 @@ const scanFolder = async (
 
     if (entry.isFile()) {
       itemCount += 1;
-      found.add(categoryForName(entry.name));
+      const category = categoryForName(entry.name);
+      found.add(category);
+      if (category === 'image') {
+        directImages += 1;
+      }
     }
   }
 
   let frontier = folders;
   let budget = FOLDER_CATEGORY_BUDGET;
+
+  /** 深层子目录 → 直属子目录的归属：扫到图片时向上回写到直属那一层 */
+  const ownerOf = new Map<string, string>();
+  folders.forEach((subPath) => ownerOf.set(subPath, subPath));
 
   for (
     let depth = 1;
@@ -444,13 +463,22 @@ const scanFolder = async (
         budget -= 1;
 
         if (entry.isFile()) {
-          found.add(categoryForName(entry.name));
+          const category = categoryForName(entry.name);
+          found.add(category);
+          if (category === 'image') {
+            const owner = ownerOf.get(current);
+            if (owner !== undefined) {
+              folderHasImage.set(owner, true);
+            }
+          }
         } else if (entry.isDirectory()) {
           // 深层遇到的 .app 同样只算一档分类，不再往里扫
           if (isAppBundleName(entry.name)) {
             found.add('app');
           } else {
-            next.push(path.join(current, entry.name));
+            const subPath = path.join(current, entry.name);
+            next.push(subPath);
+            ownerOf.set(subPath, ownerOf.get(current) ?? current);
           }
         }
       }
@@ -468,9 +496,13 @@ const scanFolder = async (
     () => 0,
   );
 
+  const imageEntryCount =
+    directImages + [...folderHasImage.values()].filter(Boolean).length;
+
   return {
     categories: CATEGORY_ORDER.filter((category) => found.has(category)),
     hasApps,
+    imageEntryCount,
     itemCount,
     updatedMs,
   };
@@ -709,6 +741,7 @@ export const createFolder = async (dirInput: string): Promise<FolderEntry> => {
   return {
     categories: [],
     hasApps: false,
+    imageEntryCount: 0,
     itemCount: 0,
     name,
     path: target,

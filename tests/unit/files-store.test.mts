@@ -40,6 +40,7 @@ describe('files-store', () => {
     await writeFile(path.join(root, 'folder-a', 'note.txt'), 'c');
     await writeFile(path.join(root, 'folder-a', 'cover.png'), 'f');
     await writeFile(path.join(root, 'sub', 'folder-c', 'clip.mp4'), 'd');
+    await writeFile(path.join(root, 'sub', 'folder-c', 'deep.png'), 'g');
     await writeFile(path.join(root, 'clip.webm'), 'e');
     await writeFile(path.join(root, 'poster.png'), 'f');
     await writeFile(path.join(root, 'guide.pdf'), 'h');
@@ -75,6 +76,17 @@ describe('files-store', () => {
       // itemCount 数直属条目：folder-a 两张视频 + 一张 txt + 一张 png 共 4；sub 含 folder-c；folder-b 为空
       [
         ['folder-a', 4],
+        ['sub', 1],
+        ['folder-b', 0],
+      ],
+    );
+    // imageEntryCount 数弹窗可见条目：直属图片 + 含图直属子目录；深层图片回写到直属子目录
+    assert.deepEqual(
+      listing.folders.map((folder) => [folder.name, folder.imageEntryCount]),
+      [
+        // folder-a 直属 cover.png 一张
+        ['folder-a', 1],
+        // sub 直属无图片，深层 folder-c/deep.png 回写到 sub 这一条子目录
         ['sub', 1],
         ['folder-b', 0],
       ],
@@ -115,7 +127,7 @@ describe('files-store', () => {
       listing.folders.map((folder) => [folder.name, folder.categories]),
       [
         ['folder-a', ['video', 'image', 'other']],
-        ['sub', ['video']],
+        ['sub', ['video', 'image']],
         ['folder-b', []],
       ],
     );
@@ -244,6 +256,7 @@ describe('files-store', () => {
 
     assert.equal(first.name, '未命名文件夹');
     assert.equal(first.itemCount, 0);
+    assert.equal(first.imageEntryCount, 0);
 
     const second = await createFolder(root);
 
