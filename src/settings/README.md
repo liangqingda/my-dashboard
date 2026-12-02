@@ -15,6 +15,7 @@
 | --- | --- | --- |
 | `glassStrength` | `100` | 全局毛玻璃浓度（0–100），100 是配方原样 |
 | `dockButton` | `collect` | 弹窗 header 收坞按钮点一下：只加入程序坞（弹窗留着）/ 收进并关闭 |
+| `dockVideoLimit` | `1` | 程序坞里最多留几个视频（1–4）：视频图标的格位与停泊保活的份数是同一个数，选几个就留几个缓存 |
 | `switchMotion` | `slide` | 预览换内容（上一条 / 下一条）的动效：`slide` 左右滑动 / `instant` 直接换；程序坞换窗不跟它走 |
 | `resumeReading` | `true` | 重开 Markdown 预览回到上次读到的位置 |
 | `resumePlayback` | `true` | 重开视频预览从上次的播放位置继续 |
@@ -25,6 +26,7 @@
 
 默认值除 `switchMotion` 外刻意与「加设置之前的行为」对齐（续读 / 续播默认开、收坞默认不关窗），
 用户不动设置就不会觉得哪儿变了；换内容的滑动是后加的统一口径，按用户要求直接作为默认。
+**例外是 `dockVideoLimit`**：以前固定保活 2 个视频，按用户要求把默认收成 1，上限改由设置决定。
 
 ## 谁在读
 
@@ -33,6 +35,7 @@
 | `provider/index.tsx` | `glassStrength` / `wallpaper` | 浓度写到 `documentElement` 的 `--app-glass-strength`；设了背景且当前是暗色再给根节点打 `data-wallpaper`（亮色主题不挂，存的路径保留、切回暗色再生效）。两项都挂根节点：弹窗走 portal，挂在 body 下，只挂布局节点就调不动 |
 | `layouts/BasicLayout` | `wallpaper` | 铺整站背景层（按缩略图 512 档取图 `WALLPAPER_THUMB_SIZE`，不取原图——原图解码与整屏 blur 的合成层见 `docs/memory.md`）并给 AppShell 挂 `.glass`（仅暗色主题；亮色回默认底色）：背景层上叠一道画布雾面 `--app-bg-veil`（内容区 72%），雾面全站只出现这一次；顶栏 / 侧栏只再加 22% 的浅着色 `--app-chrome-veil`，内容区不铺底色；表格表头由根节点的 `[data-wallpaper]` 切到同一道浅着色并在本行虚化（`--app-table-head-*`），不叠第二层雾面，弹窗 portal 里的嵌入表格也跟着换；服务列表 / 文件网格这两块盖住画布的内容容器换 `--app-content-panel-bg` / `--app-content-well-bg` 那档浅玻璃，底图从下面透出来（不另挂 `backdrop-filter`，背景层已经整张虚化）。背景层用负层级压在内容面之下，所以 `global.scss` 把 `body` 底色清成透明——Mantine 默认那层白底会把负层级整个盖住（设了背景也看不见） |
 | `FreeModal` 的 `DockAction` | `dockButton` | 未收录时按档位选「只 collect」或「收进并关闭」；单键 `M` 与这颗按钮同档（已收录移除、未收录加入） |
+| `dock/provider/hooks/useDockWindowController` | `dockVideoLimit` | 视频条目的格位（`upsertDockEntry` 的第三个参数）与停泊表保活份数（`parkedLimit`）同取这一项；上限调小时停泊表当场释放多出来的实例，坞里已有的视频图标不被删（只拦新收的） |
 | `PreviewSwitch`（图片 / 视频 / Markdown / 区块 / 记录详情都是它） | `switchMotion` | `slide` 时换块走左右滑动（`@/utils/motion-slide`），`instant` 或系统要求减少动效时内容原地换掉。程序坞换窗不读这项，始终滑 |
 | `MarkdownPreviewModal/useDocumentScrollMemory` | `resumeReading` | 只挡「还原来位置」，位置照常记着 |
 | `MarkdownPreviewModal` | `markdownFullscreen` | 页面预览每次打开按它决定是否铺满（手动切换只属于这一次）；`dockOrigin="dock"` 的恢复窗不跟 |

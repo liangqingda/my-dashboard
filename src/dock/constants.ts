@@ -73,20 +73,27 @@ export const DOCK_PUSH_TAIL_DURATION = 160;
 export const DOCK_FLY_DURATION = 520;
 
 /**
- * 收进程序坞后仍保留实例的窗口上限：每份都带着自己的媒体缓冲（几十 MB 级），
- * 两份够「两个视频来回看」，再多就按「最久没点开」淘汰。
- */
-export const PARKED_WINDOW_LIMIT = 2;
-
-/**
  * 每类窗口在程序坞里最多留几条：视频这类收进去一定会在停泊表里占一份保活，
- * 所以条目上限直接取保活份数——坞里最多几个，就保得住几个，不会出现
- * 「图标在坞里、实例早被挤掉」的冷图标。
+ * 所以它的图标格位与保活份数同取系统设置里的「视频缓存上限」（`dockVideoLimit`）；
  * 没登记的类别只受 `MAX_DOCK_ENTRIES` 约束。
  */
-export const MAX_DOCK_ENTRIES_BY_KIND: Partial<Record<DockWindowKind, number>> = {
-  'video-preview': PARKED_WINDOW_LIMIT,
+const KIND_ENTRY_LIMITS: Partial<
+  Record<DockWindowKind, (videoLimit: number) => number>
+> = {
+  'video-preview': (videoLimit) => videoLimit,
 };
 
-/** 停泊的窗多久没再点开就释放实例（毫秒）：超过这条只留条目，再打开按快照重取 */
+/** 这一类窗口在程序坞里的格位上限；`null` 表示只受整坞条数约束 */
+export const dockKindEntryLimit = (
+  kind: DockWindowKind,
+  videoLimit: number,
+): number | null => KIND_ENTRY_LIMITS[kind]?.(videoLimit) ?? null;
+
+/**
+ * 停泊的窗多久没再点开就释放实例（毫秒）：超过这条只留条目，再打开按快照重取。
+ *
+ * 留几份不写在这里：视频的图标格位与保活份数都取系统设置里的「程序坞视频上限」
+ * （`dockVideoLimit`，默认 1），坞里有几个视频图标就保得住几个，不会出现
+ * 「图标在坞里、实例早被挤掉」的冷图标。
+ */
 export const PARKED_WINDOW_TTL_MS = 10 * 60 * 1000;

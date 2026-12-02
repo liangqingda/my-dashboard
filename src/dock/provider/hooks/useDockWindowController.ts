@@ -6,6 +6,7 @@
 import { useCallback, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 
+import { useSettings } from '@/settings/hooks/useSettings';
 import type { PointerOrigin } from '@/utils/pointer-origin';
 
 import type { UseDockModalStackResult } from '../../hooks/useDockModalStack';
@@ -49,6 +50,9 @@ export const useDockWindowController = ({
   writeEntries,
 }: Params) => {
   const [windowSlot, setWindowSlotState] = useState<DockWindowSlot | null>(null);
+  /** 视频的图标格位与保活份数同取这一项（系统设置里的「视频缓存上限」） */
+  const { settings } = useSettings();
+  const videoLimit = settings.dockVideoLimit;
   /** 窗口当前展示的条目 id；翻篇后可能已不在程序坞里 */
   const [windowEntryId, setWindowEntryIdState] = useState<string | null>(null);
   const windowRef = useRef<DockWindowSlot | null>(windowSlot);
@@ -130,6 +134,7 @@ export const useDockWindowController = ({
     entriesRef,
     openSlot: setWindow,
     ownerEntryOf,
+    parkedLimit: videoLimit,
     windowRef,
     writeEntry: writeWindowEntry,
     writeOwner: writeWindowOwner,
@@ -147,6 +152,7 @@ export const useDockWindowController = ({
     const { accepted, entries: next, kindFull } = upsertDockEntry(
       entriesRef.current,
       entry,
+      videoLimit,
     );
 
     if (!accepted) {
@@ -269,7 +275,7 @@ export const useDockWindowController = ({
   const { openIfDocked } = useDockWindowOpenIfDocked({
     adopt: (entry, from, anchor) =>
       adoptDockWindow({ anchor, entry, openedFrom: from, setWindow, windowRef }),
-    entriesRef, modalStack, restore, windowRef, writeEntries,
+    entriesRef, modalStack, restore, videoLimit, windowRef, writeEntries,
   });
 
   const { clear, minimize, remove, removeDeleted, requestCloseWindow } =
@@ -282,6 +288,7 @@ export const useDockWindowController = ({
     receiveEntry,
     releaseAllParked,
     restore,
+    videoLimit,
     windowRef,
     writeEntries,
   });

@@ -9,6 +9,8 @@ import type { StoredCodec } from '@/utils/local-storage';
 
 import {
   DEFAULT_APP_SETTINGS,
+  DOCK_VIDEO_LIMIT_MAX,
+  DOCK_VIDEO_LIMIT_MIN,
   GLASS_STRENGTH_MAX,
   GLASS_STRENGTH_MIN,
 } from '../constants';
@@ -42,6 +44,15 @@ const readGlassStrength = (value: unknown): number =>
 const readWallpaper = (value: unknown): string | null =>
   typeof value === 'string' && value !== '' ? value : null;
 
+/** 程序坞视频上限：1–4 的整数，越界 / 小数 / 非数字回落默认（1） */
+const readDockVideoLimit = (value: unknown): number =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= DOCK_VIDEO_LIMIT_MIN &&
+  value <= DOCK_VIDEO_LIMIT_MAX
+    ? value
+    : DEFAULT_APP_SETTINGS.dockVideoLimit;
+
 /** `app:settings` 的编解码：JSON 进、逐字段校验后出整组设置 */
 export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
   decode: (raw) => {
@@ -63,6 +74,7 @@ export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
 
     return {
       dockButton: readDockButton(parsed.dockButton),
+      dockVideoLimit: readDockVideoLimit(parsed.dockVideoLimit),
       glassStrength: readGlassStrength(parsed.glassStrength),
       imageFullscreen: readFlag(
         parsed.imageFullscreen,

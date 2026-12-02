@@ -8,7 +8,7 @@
 
 import type { StoredCodec } from '@/utils/local-storage';
 
-import { MAX_DOCK_ENTRIES, MAX_DOCK_ENTRIES_BY_KIND } from '../constants';
+import { MAX_DOCK_ENTRIES, dockKindEntryLimit } from '../constants';
 import type {
   DockDescriptor,
   DockEntry,
@@ -207,6 +207,7 @@ export type DockUpsertResult = {
 export const upsertDockEntry = (
   entries: readonly DockEntry[],
   entry: DockEntry,
+  videoLimit: number,
 ): DockUpsertResult => {
   const index = entries.findIndex((candidate) => candidate.id === entry.id);
 
@@ -223,15 +224,16 @@ export const upsertDockEntry = (
   }
 
   /*
-   * 同类窗自己的格位：视频这类收进来一定占一份停泊保活，条目上限与保活份数同值，
-   * 占满就拒收——否则坞里会多出一颗「图标在、实例早被挤掉」的冷图标。
+   * 视频这类收进来一定占一份停泊保活：格位与保活份数同取系统设置的「视频缓存上限」
+   * （`dockVideoLimit`），占满就拒收——否则坞里会多出一颗「图标在、实例早被挤掉」的冷图标。
+   * 别的类别只受整坞条数约束。
    */
-  const kindLimit = MAX_DOCK_ENTRIES_BY_KIND[entry.kind];
+  const kindLimit = dockKindEntryLimit(entry.kind, videoLimit);
   const sameKindCount = entries.filter(
     (candidate) => candidate.kind === entry.kind,
   ).length;
 
-  if (kindLimit !== undefined && sameKindCount >= kindLimit) {
+  if (kindLimit !== null && sameKindCount >= kindLimit) {
     return {
       entries: [...entries],
       accepted: false,

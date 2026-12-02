@@ -40,6 +40,8 @@ type Params = {
   ) => void;
   windowRef: MutableRefObject<DockWindowSlot | null>;
   writeEntries: (next: DockEntry[]) => void;
+  /** 视频一类的格位上限（系统设置里的「视频缓存上限」） */
+  videoLimit: number;
 };
 
 export const useDockWindowOpenIfDocked = ({
@@ -47,6 +49,7 @@ export const useDockWindowOpenIfDocked = ({
   entriesRef,
   modalStack,
   restore,
+  videoLimit,
   windowRef,
   writeEntries,
 }: Params) => {
@@ -68,7 +71,9 @@ export const useDockWindowOpenIfDocked = ({
     const { current } = windowRef;
 
     if (current === null) {
-      writeEntries(upsertDockEntry(entriesRef.current, target).entries);
+      writeEntries(
+        upsertDockEntry(entriesRef.current, target, videoLimit).entries,
+      );
       restore(target.id, 'page', readPointerOrigin());
 
       return true;
@@ -90,7 +95,9 @@ export const useDockWindowOpenIfDocked = ({
       return true;
     }
 
-    writeEntries(upsertDockEntry(entriesRef.current, target).entries);
+    writeEntries(
+      upsertDockEntry(entriesRef.current, target, videoLimit).entries,
+    );
     restore(target.id, 'page', readPointerOrigin());
 
     return true;

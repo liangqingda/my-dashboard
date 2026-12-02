@@ -1,6 +1,6 @@
 /**
- * 系统设置面板：外观（毛玻璃浓度与网站背景）、弹窗（收坞按钮口径与预览续读 / 续播）、
- * 预览（Markdown / 图片 / 视频打开即全屏）、全站快捷键速查。
+ * 系统设置面板：外观（毛玻璃浓度与网站背景）、程序坞（收坞按钮口径与视频缓存上限）、
+ * 弹窗（预览续读 / 续播）、预览（Markdown / 图片 / 视频打开即全屏）、全站快捷键速查。
  *
  * 字段外观与分组走 `FreePanelGroup` / `FreePanelField`，这里只排字段与取值范围；
  * 「网站背景」这一项只给入口（打开背景选择弹窗）与「恢复背景」，选哪张归弹窗。
@@ -25,6 +25,7 @@ import { baseNameOfPath } from '@/pages/Files/utils/files';
 
 import {
   DOCK_BUTTON_OPTIONS,
+  DOCK_VIDEO_LIMIT_OPTIONS,
   GLASS_STRENGTH_STEP,
   PLAYBACK_RESUME_OPTIONS,
   READING_RESUME_OPTIONS,
@@ -98,7 +99,7 @@ const SettingsPanel = ({
         </FreePanelField>
       </FreePanelGroup>
 
-      <FreePanelGroup title="弹窗">
+      <FreePanelGroup title="程序坞">
         <FreePanelField label="收起到程序坞按钮" wide>
           <SegmentedControl
             data={DOCK_BUTTON_OPTIONS}
@@ -110,6 +111,23 @@ const SettingsPanel = ({
             value={settings.dockButton}
           />
         </FreePanelField>
+        {/* 选几个就留几个：坞里的视频图标格位与停泊保活份数是同一个数 */}
+        <FreePanelField
+          label="视频缓存上限"
+          value={`${settings.dockVideoLimit} 个`}
+          wide
+        >
+          <SegmentedControl
+            data={DOCK_VIDEO_LIMIT_OPTIONS}
+            fullWidth
+            onChange={(value) => onChange({ dockVideoLimit: Number(value) })}
+            size="xs"
+            value={String(settings.dockVideoLimit)}
+          />
+        </FreePanelField>
+      </FreePanelGroup>
+
+      <FreePanelGroup title="弹窗">
         <FreePanelField label="切换动效" wide>
           <SegmentedControl
             data={SWITCH_MOTION_OPTIONS}

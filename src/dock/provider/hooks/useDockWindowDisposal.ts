@@ -35,6 +35,8 @@ type DisposalParams = {
   ownerIdRef: MutableRefObject<string | null>;
   /** 摘掉一条之后切到坞里下一项：与 `⌘←` / `⌘→` 同一条路 */
   restore: (id: string, openedFrom?: DockWindowOpenedFrom) => void;
+  /** 视频一类的格位上限（系统设置里的「视频缓存上限」） */
+  videoLimit: number;
   windowRef: MutableRefObject<DockWindowSlot | null>;
   writeEntries: (next: DockEntry[]) => void;
 };
@@ -48,6 +50,7 @@ export const useDockWindowDisposal = ({
   receiveEntry,
   releaseAllParked,
   restore,
+  videoLimit,
   windowRef,
   writeEntries,
 }: DisposalParams) => {
@@ -172,6 +175,7 @@ export const useDockWindowDisposal = ({
       entries: entriesRef.current,
       receiveEntry,
       sourceEl,
+      videoLimit,
       writeEntries,
     });
   };

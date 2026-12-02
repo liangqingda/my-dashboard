@@ -5,13 +5,15 @@
  * 在 360px 弹层里排得开，读者不用点开才知道选的是哪一档。
  */
 
+import { DOCK_VIDEO_LIMIT_MAX, DOCK_VIDEO_LIMIT_MIN } from '@/settings/constants';
+
 /**
  * 弹层宽度：一行两档分段控件正好排开；窄屏上按视口留 16px 边距，
  * 不把弹层顶出屏幕（`min()` 直接交给 Popover 的 width）。
  */
 export const SETTINGS_PANEL_WIDTH = 'min(360px, calc(100vw - 16px))';
 
-/** 弹层最大高度：外观 / 弹窗 / 快捷键三组，超出在弹层内部滚动，封顶在视口八成以内 */
+/** 弹层最大高度：外观 / 程序坞 / 弹窗 / 预览 / 快捷键五组，超出在弹层内部滚动，封顶在视口八成以内 */
 export const SETTINGS_PANEL_MAX_HEIGHT = 'min(76vh, 640px)';
 
 /** 毛玻璃浓度的滑块档距（%）：5% 一档，拖一下就看得出深浅变化 */
@@ -22,6 +24,15 @@ export const DOCK_BUTTON_OPTIONS = [
   { label: '只加入程序坞', value: 'collect' },
   { label: '加入并关闭弹窗', value: 'minimize' },
 ];
+
+/** 程序坞视频上限的档位：取值范围与设置里的校验同一份，选几个就留几个缓存 */
+export const DOCK_VIDEO_LIMIT_OPTIONS = Array.from(
+  { length: DOCK_VIDEO_LIMIT_MAX - DOCK_VIDEO_LIMIT_MIN + 1 },
+  (_, index) => ({
+    label: `${DOCK_VIDEO_LIMIT_MIN + index} 个`,
+    value: String(DOCK_VIDEO_LIMIT_MIN + index),
+  }),
+);
 
 /** Markdown 预览续读的两档文案 */
 export const READING_RESUME_OPTIONS = [

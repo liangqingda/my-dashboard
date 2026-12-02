@@ -28,6 +28,8 @@ type MinimizeDockWindowArgs = {
   entries: DockEntry[];
   receiveEntry: (entry: DockEntry, sourceEl: HTMLElement | null) => void;
   sourceEl: HTMLElement | null;
+  /** 视频一类的格位上限（系统设置里的「视频缓存上限」） */
+  videoLimit: number;
   writeEntries: (next: DockEntry[]) => void;
 };
 
@@ -38,6 +40,7 @@ export const minimizeDockWindow = ({
   entries,
   receiveEntry,
   sourceEl,
+  videoLimit,
   writeEntries,
 }: MinimizeDockWindowArgs): boolean => {
   if (current?.phase === 'closing') {
@@ -69,6 +72,7 @@ export const minimizeDockWindow = ({
       const { accepted, entries: next, kindFull } = upsertDockEntry(
         entries,
         created,
+        videoLimit,
       );
 
       if (!accepted) {
@@ -100,7 +104,11 @@ export const minimizeDockWindow = ({
     existing === undefined
       ? created
       : { ...created, createdAt: existing.createdAt, page: existing.page };
-  const { accepted, entries: next, kindFull } = upsertDockEntry(entries, target);
+  const { accepted, entries: next, kindFull } = upsertDockEntry(
+    entries,
+    target,
+    videoLimit,
+  );
 
   if (!accepted) {
     if (kindFull === undefined) {

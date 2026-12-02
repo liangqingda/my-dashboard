@@ -4,7 +4,7 @@
  * 同一个条目最多留一份实例：收起的窗停在这里，再点图标把同一份槽接回「开着」——
  * 组件 key 与条目都不变，窗里的媒体实例与播放位置因此不重建。
  *
- * 数量与时长都有上限（`PARKED_WINDOW_LIMIT` / `PARKED_WINDOW_TTL_MS`）：
+ * 数量与时长都有上限（`parkedLimit` 来自系统设置里的「视频缓存上限」、`PARKED_WINDOW_TTL_MS`）：
  * 每份都带着自己的媒体缓冲，留着是为了「来回点开」，不是「永远常驻」。
  * 哪些种类值得保活由 `windows/registry` 判，这里只负责记账与腾位置。
  */
@@ -14,7 +14,7 @@ import type { MutableRefObject } from 'react';
 
 import type { PointerOrigin } from '@/utils/pointer-origin';
 
-import { PARKED_WINDOW_LIMIT, PARKED_WINDOW_TTL_MS } from '../../constants';
+import { PARKED_WINDOW_TTL_MS } from '../../constants';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry, DockWindowOpenedFrom } from '../../types';
 import { findDockSurface, prepareWindowOutgoing } from '../../utils/dock-motion';
@@ -37,6 +37,8 @@ type UseDockWindowParkingParams = {
   ownerEntryOf: (slot: DockWindowSlot) => DockEntry;
   /** 写「当前开着的那扇窗」：给 `null` 就是收起来 */
   openSlot: (slot: DockWindowSlot | null) => void;
+  /** 最多留几份实例：系统设置里的「视频缓存上限」，与坞里视频图标的格位同值 */
+  parkedLimit: number;
   windowRef: MutableRefObject<DockWindowSlot | null>;
   /** 停泊期间图标要认得出它，条目与归属仍跟着窗走 */
   writeEntry: (id: string | null) => void;
@@ -93,6 +95,7 @@ export const useDockWindowParking = ({
   entriesRef,
   ownerEntryOf,
   openSlot,
+  parkedLimit,
   windowRef,
   writeEntry,
   writeOwner,
@@ -127,7 +130,7 @@ export const useDockWindowParking = ({
       (item) => item.slot.entry.id !== window.slot.entry.id,
     );
 
-    return [...kept, window].slice(-PARKED_WINDOW_LIMIT);
+    return [...kept, window].slice(-parkedLimit);
   };
 
   const release = (id: string) => {
@@ -297,6 +300,21 @@ export const useDockWindowParking = ({
 
     return true;
   };
+
+  /*
+   * 上限刚被调小：多出来的那份立刻释放，缓存份数当场与新设置同值。
+   * 丢的是「最久没点开」的那头（列表按停进去的顺序，越靠后越新），与收满时挤人的口径一致。
+   * 只动运行期实例，不动程序坞条目——坞里的图标是用户自己收的，改设置不替他删。
+   */
+  useEffect(() => {
+    const list = parkedRef.current;
+
+    if (list.length <= parkedLimit) {
+      return;
+    }
+
+    commit(list.slice(-parkedLimit));
+  }, [commit, parkedLimit, parkedSlots]);
 
   /*
    * 停泊到期就释放：定时器一次只等到最近的一份到期，列表变了就重排。

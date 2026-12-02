@@ -15,13 +15,19 @@ export const GLASS_STRENGTH_MIN = 0;
 
 export const GLASS_STRENGTH_MAX = 100;
 
+/** 程序坞里留几个视频的档位：1 个够「收起再点开」，每多一份就多留一路解码与缓冲 */
+export const DOCK_VIDEO_LIMIT_MIN = 1;
+
+export const DOCK_VIDEO_LIMIT_MAX = 4;
+
 /**
  * 默认设置：毛玻璃按配方原样、收坞按钮只加入程序坞（不关窗）、
  * 预览默认续读 / 续播、换块走程序坞那套滑动（与加设置之前的口径对齐：之前是直接换，
- * 这里按用户要求默认改成滑动），不设背景、预览默认不全屏。
+ * 这里按用户要求默认改成滑动），程序坞只保活一个视频、不设背景、预览默认不全屏。
  */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   dockButton: 'collect',
+  dockVideoLimit: DOCK_VIDEO_LIMIT_MIN,
   glassStrength: GLASS_STRENGTH_MAX,
   imageFullscreen: false,
   markdownFullscreen: false,

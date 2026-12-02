@@ -17,6 +17,11 @@ export type AppSettings = {
   glassStrength: number;
   /** header 收坞按钮点一下：`collect` 只加入程序坞、`minimize` 收进并关闭弹窗 */
   dockButton: DockButtonMode;
+  /**
+   * 程序坞里最多留几个视频：图标格位与停泊保活份数是同一个数，
+   * 坞里有几个视频图标，就有几份内容保得住（见 `docs/dock.md`）
+   */
+  dockVideoLimit: number;
   /** 预览换块的动效：`slide` 与程序坞换窗同一套左右滑动，`instant` 直接换内容 */
   switchMotion: SwitchMotionMode;
   /** 重新打开 Markdown 预览时回到上次读到的位置 */
