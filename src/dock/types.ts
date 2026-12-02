@@ -62,7 +62,7 @@ export type CliCommandsDockSnapshot = Record<string, never>;
 export type MarkdownSectionDockSnapshot = {
   /** 来源笔记标题：后备路径按它取回整篇 */
   noteTitle: string;
-  /** 页面偏好命名空间（路由标识）：子预览的全屏 / 字号 / 目录宽度按它分组 */
+  /** 页面偏好命名空间（路由标识）：子预览的全屏 / 字号 / 目录收起按它分组 */
   storageScope: string;
   /** 子预览入口：锚点区块 / 折叠块正文 */
   variant: 'anchor' | 'details';

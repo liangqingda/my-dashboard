@@ -20,14 +20,13 @@
 `--app-nav-row-*`，两处只消费、不各写一份底色与阴影。分组子项内缩一段并带一条 `--app-line`
 引导线；分组行渲染成真实按钮（不是无 `href` 的锚点），键盘可以 Tab 到并展开。
 
-侧栏列本身也能拖宽，手势与目录列完全同一套（`@/hooks/usePanelResize` + `PanelResizeHandle`）：
-拖右边缘改宽、点一下边缘在展开 / 收起之间对切、拖到 72px 以下松手就收起成贴边窄轨；`←` / `→`
-每次 16px，`Enter` / `空格` 对切。宽度夹在 140–480px 且不超过视口宽的 45%，宽度与收起状态存
+侧栏列宽固定为 184px（`SIDEBAR_DEFAULT_WIDTH`，与 AppShell `navbar.width` 同一档），**不支持拖拽改宽**。
+右边缘保留一个收起 / 展开按钮（公共件 `PanelCollapseHandle`）：展开态点一下收起，收起后列宽归零、
+只留一条贴边窄轨与向右箭头，再点一下还原；`Enter` / `空格` 走原生按钮行为。收起状态存
 `app:sidebar`（应用级、不分页面，常量见 `src/layouts/BasicLayout/constants.ts`）。收起时侧栏列宽归零，
-正文左内边距留 14px 给箭头窄轨落脚（不会压住第一行文字）。窄屏（< `sm`）
-侧栏是抽屉：拖动条隐藏、收起偏好不生效，宽度交还 AppShell 的抽屉规则。拖动期间宽度直接写
-AppShell 根元素的 `--app-shell-navbar-width` / `--app-shell-navbar-offset`（正文左内边距跟着走），
-松手才落偏好，不逐帧重渲染整个外壳。
+正文左内边距留 14px 给箭头窄轨落脚（不会压住第一行文字）。窄屏（< `sm`）侧栏是抽屉：收起按钮隐藏、
+收起偏好不生效，宽度交还 AppShell 的抽屉规则。展开 / 收起时固定宽度直接写 AppShell 根元素的
+`--app-shell-navbar-width` / `--app-shell-navbar-offset`（正文左内边距跟着走）。
 
 ## 页面目录、路由与菜单标题
 

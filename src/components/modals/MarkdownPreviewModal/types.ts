@@ -93,7 +93,7 @@ export type MarkdownPreviewModalProps = {
   onMinimize?: () => void;
   /**
    * 这一页在 localStorage 里的页面标识（路由，如 `english-notes`，见 `@/utils/page-storage`）。
-   * 全屏 / 字号 / 目录宽度这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存——
+   * 全屏 / 字号 / 目录收起这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存——
    * 同一个预览弹窗挂在不同页面各记各的，所以标识由页面传，组件不写死。
    */
   storageScope: string;
@@ -373,8 +373,8 @@ export type InteractionControlProps = {
 
 /**
  * 子区域预览的入口：同文档锚点指向的一节 / 折叠块里的正文。
- * 两种入口共用同一个组件，但各自记住自己的全屏、字号与目录宽度；
- * 从程序坞恢复窗打开时全屏改走坞窗会话（不写存储），字号与目录宽度照旧各记一套。
+ * 两种入口共用同一个组件，但各自记住自己的全屏、字号与目录收起；
+ * 从程序坞恢复窗打开时全屏改走坞窗会话（不写存储），字号与目录收起照旧各记一套。
  */
 export type SectionPreviewVariant = 'anchor' | 'details';
 
@@ -448,7 +448,7 @@ export type PreviewWorkspaceProps = {
   switchIndex?: number;
   /** 全屏预览：目录全展开、正文放大 */
   fullscreen: boolean;
-  /** 这层预览的偏好命名空间：目录宽度与收起状态存在里面 */
+  /** 这层预览的偏好命名空间：目录收起状态存在里面 */
   storageKey: string;
   /** 关键词匹配导航就绪后回传给弹窗层；卸载 / 无导航时回传 null */
   onHighlightNavigation?: (navigation: MarkdownFilterNavigation | null) => void;
@@ -515,7 +515,7 @@ export type OutlineNavProps = {
   fullscreen: boolean;
   /** 点击第几条标题 */
   onSelect: (index: number) => void;
-  /** 这层预览的偏好命名空间：目录宽度与收起状态各层各记一份 */
+  /** 这层预览的偏好命名空间：目录收起状态各层各记一份 */
   storageKey: string;
 };
 

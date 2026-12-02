@@ -4,15 +4,14 @@
  * 目录自己占一列、自身滚动，不跟正文一起滚走，也不需要外部拿正文高度来封顶。
  * 有子标题的节点在标题右侧带折叠图标：常规只展开第一个节点和它下面的第一个子级，
  * 全屏预览时默认全部展开（列也放宽）；点标题只会「展开」不会「收起」，收起只能由右侧图标触发。
- * 列宽可以拖右边缘调整；点一下边缘在展开 / 收起之间对切，拖到接近左边也收起成一条窄轨
- * （见 `hooks/useOutlineWidth`）。
+ * 列宽固定（常规 184px、全屏 300px）；点右边缘的按钮在展开 / 收起之间对切，收起成一条窄轨
+ * （见 `hooks/useOutlineCollapse`）。
  */
 
-import { useMemo, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { useMediaQuery } from '@mantine/hooks';
 
-import PanelResizeHandle from '@/components/panels/PanelResizeHandle';
+import PanelCollapseHandle from '@/components/panels/PanelCollapseHandle';
 import { cx } from '@/utils/cx';
 import { buildMarkdownOutlineTree } from '@/utils/markdown-outline';
 import type { MarkdownOutlineNode } from '@/utils/markdown-outline';
@@ -21,7 +20,7 @@ import type { OutlineNavProps } from '../types';
 
 import OutlineNavList from './List';
 import { OUTLINE_STACK_MAX_WIDTH } from './constants';
-import { useOutlineWidth } from './hooks/useOutlineWidth';
+import { useOutlineCollapse } from './hooks/useOutlineCollapse';
 import { findOutlineKeyPath } from './utils';
 
 import styles from './index.scss';
@@ -95,12 +94,8 @@ const OutlineNav = ({
   storageKey,
 }: OutlineNavProps) => {
   const tree = useMemo(() => buildMarkdownOutlineTree(headings), [headings]);
-  const navRef = useRef<HTMLDivElement | null>(null);
-  const { width, collapsed, dragging, handleProps } = useOutlineWidth(
-    navRef,
-    storageKey,
-  );
-  /** 窄屏时目录是正文上方的横带：拖动条整条隐藏（宽度吃 CSS 默认，不跟偏好） */
+  const { collapsed, toggle: toggleCollapsed } = useOutlineCollapse(storageKey);
+  /** 窄屏时目录是正文上方的横带：收起按钮整条隐藏（宽度吃 CSS 默认，不跟偏好） */
   const narrow = useMediaQuery(
     `(max-width: ${OUTLINE_STACK_MAX_WIDTH}px)`,
     undefined,
@@ -192,15 +187,8 @@ const OutlineNav = ({
         styles.nav,
         fullscreen && styles.navFullscreen,
         collapsed && styles.navCollapsed,
-        dragging && styles.navDragging,
         disabled && styles.disabled,
       )}
-      ref={navRef}
-      style={
-        width === null
-          ? undefined
-          : ({ '--outline-width': `${width}px` } as CSSProperties)
-      }
     >
       <div className={styles.inner}>
         <span className={styles.label}>目录</span>
@@ -215,11 +203,11 @@ const OutlineNav = ({
           onToggle={toggle}
         />
       </div>
-      <PanelResizeHandle
+      <PanelCollapseHandle
         collapsed={collapsed}
-        handleProps={handleProps}
         hidden={narrow}
         name="标题目录"
+        onToggle={toggleCollapsed}
       />
     </div>
   );

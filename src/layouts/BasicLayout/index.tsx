@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppShell, useComputedColorScheme } from '@mantine/core';
 
-import PanelResizeHandle from '@/components/panels/PanelResizeHandle';
+import PanelCollapseHandle from '@/components/panels/PanelCollapseHandle';
 import { useDock } from '@/dock/hooks/useDock';
 import Header from '@/layouts/Header';
 import Sidebar from '@/layouts/Sidebar';
@@ -17,7 +17,7 @@ import {
   SIDEBAR_DEFAULT_WIDTH,
   WALLPAPER_THUMB_SIZE,
 } from './constants';
-import { useSidebarWidth } from './hooks/useSidebarWidth';
+import { useSidebarCollapse } from './hooks/useSidebarCollapse';
 
 import styles from './index.scss';
 
@@ -33,12 +33,8 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
   const dockRef = useRef(dock);
   /** AppShell 根节点：侧栏宽度的两个 CSS 变量挂在它身上 */
   const shellRef = useRef<HTMLDivElement>(null);
-  /** 侧栏列本身：拖拽时量当前宽度 */
-  const navbarRef = useRef<HTMLDivElement>(null);
-  const { collapsed, dragging, handleProps, isDesktop } = useSidebarWidth(
-    shellRef,
-    navbarRef,
-  );
+  const { collapsed, isDesktop, toggle: toggleSidebar } =
+    useSidebarCollapse(shellRef);
 
   // 键位在 window 上只挂一次，回调里读最新程序坞状态；渲染阶段不写 ref
   useEffect(() => {
@@ -97,7 +93,6 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
     <AppShell
       className={cx(styles.app, wallpaperActive && styles.glass)}
       header={{ height: 44 }}
-      mod={{ resizing: dragging }}
       navbar={{
         breakpoint: 'sm',
         width: SIDEBAR_DEFAULT_WIDTH,
@@ -131,20 +126,16 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
           onToggleMenu={() => setOpened((current) => !current)}
         />
       </AppShell.Header>
-      <AppShell.Navbar
-        className={styles.navbar}
-        id="main-navigation"
-        ref={navbarRef}
-      >
+      <AppShell.Navbar className={styles.navbar} id="main-navigation">
         <Sidebar
           collapsed={collapsed}
           onNavigate={() => setOpened(false)}
         />
-        <PanelResizeHandle
+        <PanelCollapseHandle
           collapsed={collapsed}
-          handleProps={handleProps}
           hidden={!isDesktop}
           name="主导航"
+          onToggle={toggleSidebar}
         />
       </AppShell.Navbar>
       <AppShell.Main className={styles.main}>

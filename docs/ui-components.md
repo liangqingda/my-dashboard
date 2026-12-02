@@ -42,7 +42,7 @@
 | 加载中 | `Loader`（占位骨架 `Skeleton`） |
 | 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示点整条即关，hover 给 pointer 与浅底；`autoClose: false` 的常驻提示不接这一手 |
 | 折叠 / 展开 | `Collapse`、`Accordion` |
-| 面板右边缘拖拽改宽 / 点边缘对切收起 | `PanelResizeHandle` + `@/hooks/usePanelResize`（手势与提交口径在 hook，外观 / 键位 / a11y 在组件） |
+| 面板右边缘收起 / 展开对切 | `PanelCollapseHandle`（外观 / 键位 / a11y 在组件，收起状态与存储归调用方） |
 | 布局排布 | `Stack`、`Group`、`Box`、`AppShell` 等布局组件，不堆自定义 flex 容器 |
 | 徽标 / 状态标记 | `Badge` |
 | 进度 | `Progress`、`RingProgress` |
@@ -138,7 +138,7 @@
 | `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton` |
 | `tables` | 表格基线 | `FreeTable` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput` |
-| `panels` | 面板级排布件（底栏、分组、字段、边缘拖动条、分组标题、快捷键清单） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelResizeHandle`、`GroupHeader` |
+| `panels` | 面板级排布件（底栏、分组、字段、边缘收起按钮、分组标题、快捷键清单） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
 | `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter`、`TileVeil` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |
@@ -206,7 +206,7 @@
 | `FreePanelGroup` | `Free` | `src/components/panels/FreePanelGroup/README.md` |
 | `FreePanelField` | `Free` | `src/components/panels/FreePanelField/README.md` |
 | `FreeShortcutList` | `Free` | `src/components/panels/FreeShortcutList/README.md` |
-| `PanelResizeHandle` | 能力件 | `src/components/panels/PanelResizeHandle/README.md` |
+| `PanelCollapseHandle` | 能力件 | `src/components/panels/PanelCollapseHandle/README.md` |
 | `GroupHeader` | 能力件 | `src/components/panels/GroupHeader/README.md` |
 | `TileVeil` | 能力件 | `src/components/feedback/TileVeil/README.md` |
 | `FreeModal` | `Free` | `src/components/modals/FreeModal/README.md` |

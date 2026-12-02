@@ -1,9 +1,8 @@
 /* 标题目录：弹窗左侧固定的 sidebar，占一列、自身滚动；单条的样式在 Item 目录 */
 
 /*
- * 目录列：宽度可拖（`--outline-width` 由组件按偏好写在行内，没拖过时用各模式的默认），
- * 高度跟着工作区走（父级 flex 给的），只用右侧一条细线与正文分开——
- * 目录是阅读辅助，不做成带阴影的浮层。
+ * 目录列：宽度固定（常规 184px、全屏 300px），高度跟着工作区走（父级 flex 给的），
+ * 只用右侧一条细线与正文分开——目录是阅读辅助，不做成带阴影的浮层。
  * 底色与 header 同一档实色（`--preview-chrome` 由弹窗 `.content` 下发）：外壳（头部 + 侧栏）
  * 是一层软底，正文是另一档画布纸，与页面外壳同一条分色口径；
  * 不要用纯白把这一列抬起来——浅色主题下白底一侧比纸面亮一档，看着像另开的一块面板。
@@ -16,21 +15,21 @@
   /*
    * 目录列压在正文之上：右侧 pane（`PreviewSwitch` 的舞台）自带不透明纸面底、又是独立的
    * 层叠上下文，排在目录列之后，不抬这一层的话，收起后伸进正文左内边距的箭头窄轨
-   * 与展开态压在分界线上的拖动热区都会被它整条盖住（看得见轮廓、点不到）。
+   * 与展开态压在分界线上的按钮热区都会被它整条盖住（看得见轮廓、点不到）。
    * 只在两列相邻的这一条窄带上叠；加载遮罩的 z-index 更高，仍盖得住这一列。
    */
   z-index: 1;
 
   position: relative;
   display: flex;
-  flex: 0 0 var(--outline-width, 184px);
+  flex: 0 0 184px;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
   padding: 14px 4px 14px 14px;
   border-right: 1px solid var(--app-line);
   background: var(--preview-chrome, var(--app-surface-subtle));
-  /* 收起 / 展开平滑过渡；拖拽中由 .navDragging 关掉，宽度直接跟指针 */
+  /* 收起 / 展开平滑过渡：列宽与内边距一起走 */
   transition:
     flex-basis 220ms var(--app-ease-layout),
     width 220ms var(--app-ease-layout),
@@ -55,12 +54,12 @@
 .navFullscreen {
   --outline-shrink: 0px;
 
-  flex: 0 0 var(--outline-width, 300px);
+  flex: 0 0 300px;
 }
 
 /*
  * 收起：宽度归零、内容整块淡出隐藏，只剩右边缘那条 1px 分界线当窄轨的视觉提示。
- * 拖动条是绝对定位在列边缘外的，这里不能用 overflow: hidden 把它一起裁掉。
+ * 收起按钮是绝对定位在列边缘外的，这里不能用 overflow: hidden 把它一起裁掉。
  */
 .navCollapsed {
   flex-basis: 0;
@@ -71,11 +70,6 @@
 .navCollapsed .inner {
   opacity: 0;
   visibility: hidden;
-}
-
-/* 拖拽中关掉过渡：列宽逐帧跟指针，动画会把宽度拖出一截滞后 */
-.navDragging {
-  transition: none;
 }
 
 /* 列的标题：说明这一列是什么，不参与跳转 */
@@ -128,7 +122,7 @@
  * 窄屏：父级 .workspace 在同一断点改成纵向，目录挪到正文上方的一条横带，
  * 最多占三成高度，剩下的高度留给正文。全屏在这里也要收掉固定宽度，
  * 否则 flex-basis 会变成这一横带的高度。
- * 横带没有「拖窄」这回事，拖动条由 `OutlineNav` 按同一断点整条不渲染；收起偏好也不生效，横带照常显示。
+ * 横带没有「收起」这回事，收起按钮由 `OutlineNav` 按同一断点整条不渲染；收起偏好也不生效，横带照常显示。
  */
 @media (max-width: 720px) {
   .nav,
