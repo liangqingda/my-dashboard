@@ -278,30 +278,32 @@ html[data-mantine-color-scheme='dark'] {
    * 暗色下三层的关系：chrome（--app-surface-subtle）比内容区（--app-bg）亮一档（约 6），
    * 卡片（surface）也比内容区亮（约 6），于是「外壳」与「卡片」同档、画布最暗。
    * 暗色里「越亮越靠前」：内容区这档别压回 #0f1513 那种近乎纯黑，读起来会闷。
+   * 中性面（底色 / 描线 / 灰字）取接近中性的炭灰，绿相只留给 teal 主色与其浅底状态，
+   * 否则大面积外壳会整片发绿。
    */
-  --app-bg: #18211f;
-  --app-surface: #1e2724;
-  --app-surface-subtle: #1e2825;
-  --app-surface-hover: #22302c;
+  --app-bg: #1c1e1d;
+  --app-surface: #232625;
+  --app-surface-subtle: #242726;
+  --app-surface-hover: #2b2e2d;
   /* 暗色版网站背景的两道面：画布雾面与顶栏 / 侧栏的浅着色，与浅色块同一份口径 */
   --app-bg-veil: color-mix(
     in srgb,
-    rgb(24 33 31 / 72%) var(--app-glass-strength),
+    rgb(28 30 29 / 72%) var(--app-glass-strength),
     transparent
   );
   --app-chrome-veil: color-mix(
     in srgb,
-    rgb(30 40 37 / 22%) var(--app-glass-strength),
+    rgb(36 39 38 / 22%) var(--app-glass-strength),
     transparent
   );
 
-  --app-ink-strong: #bccac4;
-  --app-ink: #e6eee9;
-  --app-ink-soft: #9aa9a3;
-  --app-ink-faint: #9aa9a3;
+  --app-ink-strong: #c5c8c7;
+  --app-ink: #ebeeee;
+  --app-ink-soft: #a2a6a5;
+  --app-ink-faint: #a2a6a5;
 
-  --app-line: #2b3733;
-  --app-line-strong: #3a4742;
+  --app-line: #333635;
+  --app-line-strong: #444746;
 
   --app-accent: #3bc0a0;
   --app-accent-strong: #5fd6b6;
@@ -318,8 +320,8 @@ html[data-mantine-color-scheme='dark'] {
   /* 暗色下实底不能直接用那档浅红：白字压上去只有 3:1 左右，按深一档做底 */
   --app-status-danger-fill: #b2413a;
   --app-status-danger-fill-hover: #9c342d;
-  --app-status-muted: #9aa9a3;
-  --app-status-muted-soft: #1e2825;
+  --app-status-muted: #a2a6a5;
+  --app-status-muted-soft: #242726;
 
   /*
    * 暗色玻璃：提饱和收一档，免得彩色内容溢出；遮罩底色跟着翻成深色。
@@ -328,24 +330,24 @@ html[data-mantine-color-scheme='dark'] {
   --app-glass-saturate: 150%;
   --app-glass-overlay: color-mix(
     in srgb,
-    rgb(9 13 12 / 56%) var(--app-glass-strength),
+    rgb(11 12 12 / 56%) var(--app-glass-strength),
     transparent
   );
   --app-glass-overlay-soft: color-mix(
     in srgb,
-    rgb(9 13 12 / 40%) var(--app-glass-strength),
+    rgb(11 12 12 / 40%) var(--app-glass-strength),
     transparent
   );
   --app-glass-overlay-media: color-mix(
     in srgb,
-    rgb(3 5 5 / 68%) var(--app-glass-strength),
+    rgb(4 5 5 / 68%) var(--app-glass-strength),
     transparent
   );
   --app-glass-float: rgb(255 255 255 / 9%);
   --app-glass-edge: rgb(255 255 255 / 10%);
   /* 压在媒体画面上的渐变两种主题固定、不乘浓度：浅字要靠这层深底才压得住画面 */
-  --app-glass-fade-media-strong: rgb(30 40 37 / 72%);
-  --app-glass-fade-media-weak: rgb(30 40 37 / 28%);
+  --app-glass-fade-media-strong: rgb(36 39 38 / 72%);
+  --app-glass-fade-media-weak: rgb(36 39 38 / 28%);
   /* 暗色那层墨不用压那么重：本来就深，再加 24% 就成了实心条 */
   --app-glass-blur-panel-hover: 26px;
   --app-glass-scrim-chrome-hover: rgb(0 0 0 / 14%);
