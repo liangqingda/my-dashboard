@@ -8,6 +8,7 @@
 import { useState } from 'react';
 
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
+import { useDockOptional } from '@/dock/hooks/useDock';
 
 import type { VideoPreviewSettings } from './useVideoSettings';
 
@@ -32,9 +33,20 @@ export const useVideoViewport = ({
   settings,
   setViewportFullscreen,
 }: UseVideoViewportParams) => {
+  const dockContext = useDockOptional();
   const [dockViewportFullscreen, setDockViewportFullscreen] = useState(false);
   const viewportFullscreen =
     dockOrigin === 'dock' ? dockViewportFullscreen : settings.viewportFullscreen;
+  /**
+   * 坞窗铺满会话已经从阅读类带过来、浏览器整屏还没落地：这一帧也按铺满排。
+   * 不带上就会出现「普通尺寸的视频窗闪一下再撑满」。
+   */
+  const pendingNativeFullscreen =
+    dockOrigin === 'dock' &&
+    dockContext?.windowFullscreen === true &&
+    !fullscreen;
+  const paintedFullscreen =
+    fullscreen || viewportFullscreen || pendingNativeFullscreen;
 
   const toggleViewportFullscreen = () => {
     if (dockOrigin === 'dock') {
@@ -64,6 +76,7 @@ export const useVideoViewport = ({
 
   return {
     beforeMinimize,
+    paintedFullscreen,
     popoverZIndex,
     toggleViewportFullscreen,
     viewportFullscreen,

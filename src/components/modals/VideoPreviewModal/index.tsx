@@ -155,7 +155,7 @@ const VideoPreviewModal = ({
    * 窗内可临时铺满，收起前复位（见 `useVideoViewport`）。
    */
   const {
-    beforeMinimize, popoverZIndex, toggleViewportFullscreen, viewportFullscreen,
+    beforeMinimize, paintedFullscreen, popoverZIndex, toggleViewportFullscreen, viewportFullscreen,
   } = useVideoViewport({
     dockOrigin, exit, fullscreen, settings, setViewportFullscreen,
   });
@@ -270,7 +270,7 @@ const VideoPreviewModal = ({
    * 页面窗仍按设置。
    */
   const seekEnabled = dockWindow
-    ? playing || fullscreen || viewportFullscreen
+    ? playing || paintedFullscreen
     : settings.arrowMode === 'seek';
   /** 方括号键位提示：坞窗里没有这套键，返回空串 */
   const bracketHint = (keys: string) => (dockWindow ? '' : `（${keys}）`);
@@ -297,7 +297,7 @@ const VideoPreviewModal = ({
    * 只有普通窗才按片源比例收框：网页全屏 / 整屏全屏要的就是铺满屏幕，
    * 屏幕比例由设备定，收框反而在屏幕边上留一圈弹窗底。
    */
-  const aspectFrame = !fullscreen && !viewportFullscreen;
+  const aspectFrame = !paintedFullscreen;
   /** 框按哪一支的比例收：可见的是锚点就用它自己记着的那个 */
   const frameAspect =
     anchor.visible && anchorAspect !== null ? anchorAspect : videoAspect;
@@ -378,7 +378,7 @@ const VideoPreviewModal = ({
         settings.spaceMode !== 'play' && !settingsOpen && !interactionBlocked
       }
       contentClassName={cx(
-        viewportFullscreen && styles.viewportFullscreen,
+        paintedFullscreen && styles.viewportFullscreen,
         aspectFrame && styles.contentAspect,
       )}
       contentStyle={{ '--video-aspect': String(frameAspect) } as CSSProperties}
@@ -398,7 +398,7 @@ const VideoPreviewModal = ({
         ignoreSelector: VIDEO_CONTROLS_SELECTOR,
         suspended: settingsOpen || blocked,
       }}
-      innerClassName={viewportFullscreen ? styles.innerFullscreen : undefined}
+      innerClassName={paintedFullscreen ? styles.innerFullscreen : undefined}
       keepMounted={keepMounted}
       media={{
         onTogglePlay: settings.spaceMode === 'play' ? togglePlay : undefined,
@@ -449,7 +449,7 @@ const VideoPreviewModal = ({
               <FreeVideo
                 actions={anchor.visible ? footerActions : undefined}
                 detached={!anchor.visible}
-                expanded={fullscreen || viewportFullscreen}
+                expanded={paintedFullscreen}
                 hideControlsOnSelector={MODAL_HEADER_SELECTOR}
                 key={anchorItem.id}
                 nav={anchor.visible ? playerNav : undefined}
@@ -479,7 +479,7 @@ const VideoPreviewModal = ({
               <FreeVideo
                 actions={footerActions}
                 deferLoading={switching}
-                expanded={fullscreen || viewportFullscreen}
+                expanded={paintedFullscreen}
                 hideControlsOnSelector={MODAL_HEADER_SELECTOR}
                 key={activeItem.id}
                 nav={playerNav}
