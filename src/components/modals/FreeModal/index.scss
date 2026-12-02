@@ -23,27 +23,26 @@
 
 /*
  * 非全屏框体的上下留白令牌：
- * - 顶部沿用组件库 5dvh 的常规观感，短屏再兜底 16px，不贴视口上沿；
- * - 底部避让程序坞条，具体值由外壳从 `@/dock/constants` 的 `DOCK_WINDOW_BOTTOM_INSET`
- *   注入 `--modal-gap-bottom`，这里只给兜底值；
+ * - 上下同一档 `--modal-gap`，框体居中后外边距上下一致；
+ * - 这一档的取值要让底边避开程序坞条（坞条顶边距屏幕底 ≈ 68px），具体值由外壳从
+ *   `@/dock/constants` 的 `DOCK_WINDOW_GAP` 注入，这里只给兜底值；
  * - `--modal-available-height` 是框体高度上限：视口高减去上下两档留白，媒体窗按它反算宽度。
  * 全屏（含视频网页全屏）不走这一档，框体由各自的全屏类铺满。
  */
 .root {
-  --modal-gap-top: max(16px, 5dvh);
-  --modal-gap-bottom: 80px;
+  --modal-gap: 80px;
   --modal-available-height: calc(
-    100dvh - var(--modal-gap-top) - var(--modal-gap-bottom)
+    100dvh - var(--modal-gap) * 2
   );
 }
 
 /*
- * 非全屏：内层定位容器的上下内边距按这两档，框体居中后上下留白都不小于它们；
+ * 非全屏：内层定位容器的上下内边距取同一档，框体居中后上下留白一致；
  * 整屏 / 网页全屏不挂这个类（挂 `.innerFullscreen` 清零内边距），不走这里。
  */
 .root .inner {
-  padding-top: var(--modal-gap-top);
-  padding-bottom: var(--modal-gap-bottom);
+  padding-top: var(--modal-gap);
+  padding-bottom: var(--modal-gap);
 }
 
 /*

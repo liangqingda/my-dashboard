@@ -7,8 +7,8 @@
 
 - **框体**：`radius="md"`、`padding={0}`、遮罩走全站毛玻璃（`--app-glass-*` 令牌，
   `overlayTone` 分浅 / 深两档）、140ms fade；
-  正文阅读窗固定 `82dvh`，高度上限为「视口高 − 上下留白」：顶部沿用 `5dvh`（短屏兜底 `16px`），
-  底部避让程序坞条（`DOCK_WINDOW_BOTTOM_INSET`，见 `@/dock/constants`），框体居中后上下都不贴边；
+  正文阅读窗固定 `82dvh`，高度上限为「视口高 − 上下留白」：上下同一档留白（`DOCK_WINDOW_GAP`，
+  见 `@/dock/constants`，取值让底边避开程序坞条），框体居中后上下外边距一致、都不贴边；
   全屏时铺满 `100vw / 100dvh`。
 - **配色分两层**（与页面外壳 `BasicLayout` 同一条口径，两个变量都在 `.content` 上打包下发）：
   header 与侧栏（业务侧的目录列）共用软底 `--preview-chrome`（`--app-surface-subtle`），
@@ -253,7 +253,7 @@ const { fullscreen, toggle } = useModalFullscreen(storageKey, {
 ## 两种高度模式
 
 - `height="reading"`（默认）：固定 `82dvh` 的阅读窗，配翻篇 / 全屏 / 目录；
-- `height="auto"`：高度随内容、上限为非全屏可用高度（视口高减去顶部留白与程序坞避让档）、正文自己滚
+- `height="auto"`：高度随内容、上限为非全屏可用高度（视口高减去上下同一档留白）、正文自己滚
   （`.body` 自带 `overflow-y: auto` 与左右内边距），给说明、短表单、列表这类普通弹窗。
 
 `ConfirmModal`（二次确认）就是基于 `height="auto"` 这一档封的通用业务组件：说明块 +

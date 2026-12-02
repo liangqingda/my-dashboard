@@ -13,7 +13,7 @@ import {
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import {
-  DOCK_WINDOW_BOTTOM_INSET,
+  DOCK_WINDOW_GAP,
   DOCK_WINDOW_Z_INDEX,
 } from '@/dock/constants';
 import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context';
@@ -366,7 +366,7 @@ const FreeModal = ({
       radius="md"
       size={size}
       style={{
-        '--modal-gap-bottom': `${DOCK_WINDOW_BOTTOM_INSET}px`,
+        '--modal-gap': `${DOCK_WINDOW_GAP}px`,
       }}
       styles={{ content: contentStyle }}
       title={

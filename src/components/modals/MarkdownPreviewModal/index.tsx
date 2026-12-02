@@ -220,6 +220,8 @@ const MarkdownPreviewModal = ({
         closeButton={!editing.editing}
         closeLabel="关闭预览"
         closeOnEscape={panel === null && !interactions.subPreviewOpen && !removal.confirming}
+        /* 常规态框体顶到非全屏可用高度上限，与全局快捷命令窗同一档高；两列仍在框体内部各自滚 */
+        contentStyle={{ height: '100%' }}
         copy={
           documentActionsVisible && relativePath
             ? { message: '相对路径已复制', text: relativePath }

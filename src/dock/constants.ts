@@ -53,11 +53,12 @@ export const DOCK_MAGNIFICATION = 1.1;
 export const DOCK_EDGE_GAP = 10;
 
 /**
- * 非全屏弹窗底边与程序坞条之间的留白（px）：坞条顶边距屏幕底 = `DOCK_EDGE_GAP`(10) + 盒高 58
+ * 非全屏弹窗与视口上下边缘的统一留白（px）：上下同一档，框体居中后外边距上下一致。
+ * 取值要让底边避开程序坞条顶边——坞条顶边距屏幕底 = `DOCK_EDGE_GAP`(10) + 盒高 58
  * （图标 `DOCK_ITEM_SIZE` 36 + 上下 padding 11×2），之外再留一档呼吸距离。
- * `FreeModal` 按这一档收框体高度上限，非全屏窗底边不滑进坞条底下；全屏不读这一档。
+ * `FreeModal` 按这一档收框体高度上限；全屏不读这一档。
  */
-export const DOCK_WINDOW_BOTTOM_INSET = 80;
+export const DOCK_WINDOW_GAP = 80;
 
 /** 收回到图标中心的时长（毫秒）：比展开快一档，收起不拖泥带水 */
 export const DOCK_SHRINK_DURATION = 220;
