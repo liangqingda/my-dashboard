@@ -13,7 +13,7 @@
  * 用户只会记住那一次「按了没关掉」。
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { useDockOptional } from '@/dock/hooks/useDock';
 import { useStoredField } from '@/hooks/useStoredField';
@@ -65,7 +65,8 @@ export const useModalFullscreen = (
   const dock = useDockOptional();
   const session = options.session === true ? dock : null;
 
-  useEffect(() => {
+  /* 布局效果里重置：打开那一帧就按设置定好尺寸，不先画一次普通窗再跳成全屏 */
+  useLayoutEffect(() => {
     if (!hasDefault) {
       return;
     }
