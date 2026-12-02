@@ -31,11 +31,3 @@
   align-self: center;
   border-top: 1px solid var(--app-line);
 }
-
-/* 折叠块那组的说明行：挂在分组头下面一行，不挤在标题与横线之间抢位置 */
-.groupNote {
-  color: var(--app-ink-faint);
-  font-size: 11px;
-  line-height: 1.45;
-  opacity: 0.85;
-}

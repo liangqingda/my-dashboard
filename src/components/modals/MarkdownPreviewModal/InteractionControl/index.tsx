@@ -185,16 +185,11 @@ const InteractionControl = ({
         ) : null}
         {hasDetailBlocks ? (
           <Stack gap={8}>
-            <Stack gap={4}>
-              <Group gap={6} wrap="nowrap">
-                <Box className={styles.groupMark} />
-                <Text className={styles.groupTitle}>折叠块</Text>
-                <Box className={styles.groupRule} />
-              </Group>
-              <Text className={styles.groupNote}>
-                只作用于场景对话原文、故事原文这类原文折叠块；练习题的「知识点讲解」「错题讲解」仍按浏览器默认原地展开
-              </Text>
-            </Stack>
+            <Group gap={6} wrap="nowrap">
+              <Box className={styles.groupMark} />
+              <Text className={styles.groupTitle}>折叠块</Text>
+              <Box className={styles.groupRule} />
+            </Group>
             <FreeSelectField
               data={DETAILS_BEHAVIOR_DATA}
               description={DETAILS_BEHAVIOR_OPTIONS[detailsBehavior].description}
