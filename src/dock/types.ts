@@ -194,7 +194,7 @@ export type DockContextValue = {
    */
   dockOpen: boolean;
   /**
-   * 开合程序坞条，供右下角开关与全站快捷键 `D` 共用。
+   * 开合程序坞条，供右下角开关与全站快捷键 `J` 共用。
    * 返回是否真的动作了：坞里一条都没有时返回 `false`（没有可展开的条目，不写状态）。
    */
   toggleDockOpen: () => boolean;
