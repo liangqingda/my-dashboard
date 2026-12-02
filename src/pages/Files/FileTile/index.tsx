@@ -27,11 +27,12 @@ import styles from './index.scss';
 
 /**
  * 网格里的一条文件：图源居上居中，文件名与体积纵向排在下方并居中，可被拖拽移动。
- * 图源跟 Finder 一个观感：图片摆缩略图、视频摆中间一帧；图片摆的是缩略图时，
+ * 默认图源跟 Finder 一个观感：图片摆缩略图、视频摆中间一帧；图片摆的是缩略图时，
  * 体积旁补一枚分类图标（与表格模式同一枚），缩略图不说明它是图片类型；
- * 设置里选了「外部应用」时
- * 视频大图默认换那个播放器的图标，也可切成仍摆视频帧——这时播放器图标缩到体积右侧，
- * 用一条竖线隔开，既保留识别也还能看见画面。取不到图源回落分类图标。
+ * 封面按设置面板的「视频封面」「图片封面」走：视频可摆视频帧、所选播放器的图标，
+ * 或默认的视频图标；图片可摆缩略图或默认的图片图标（摆分类图标时不请求缩略图）。
+ * 视频不是「应用图标」那一档时，播放器图标缩到体积右侧，点它绕开弹窗直接交给外部应用；
+ * 视频帧 / 默认图标都照此保留识别入口。取不到图源回落分类图标。
  * hover 时右上角浮出重命名 / 删除按钮（图片另有一颗「设为桌面墙纸」，图片 / 视频另有
  * 「加入程序坞」，另有一颗「加入 / 移出待拖拽区」），同时盖一层暗色遮罩：缩略图与视频帧都偏亮，
  * 不压一层按钮和文字都看不清。遮罩盖住图源、文字与按钮浮在它上面。
@@ -51,6 +52,7 @@ const FileTile = memo(
     dragging = false,
     file,
     hideActions = false,
+    imageThumbStyle = 'thumb',
     onDragEnd,
     onDragStartEntry,
     onEdit,
@@ -67,19 +69,23 @@ const FileTile = memo(
     thumbSize = DEFAULT_THUMB_SIZE,
     tipOff = false,
     videoApp,
-    videoOpenMode,
-    videoThumbStyle = 'app-icon',
+    videoThumbStyle = 'frame',
   }: FileTileProps) => {
     const Icon = CATEGORY_ICONS[file.category];
     /** 媒体（视频 / 图片）图标单独上蓝，和文档类区分开 */
     const isMedia = file.category === 'video' || file.category === 'image';
     const isVideo = file.category === 'video';
-    /** 视频交给外部应用打开：默认瓦片上摆的就是那个播放器的图标 */
-    const isExternalVideo = isVideo && videoOpenMode === 'external';
-    /** 大图到底摆不摆播放器图标：外部打开且设置里选了「应用图标」时才摆 */
-    const usesAppIcon = isExternalVideo && videoThumbStyle === 'app-icon';
+    /** 视频封面选了播放器图标：大图位摆所选应用 / 默认播放器的图标 */
+    const usesAppIcon = isVideo && videoThumbStyle === 'app-icon';
     /**
-     * 封面是视频帧时（外部模式的「视频帧」一档，或干脆是弹窗预览），播放器图标缩到体积右侧；
+     * 封面选了「默认」：大图位摆分类图标、不请求缩略图。视频仍把播放器图标缩在体积右侧，
+     * 那是「用外部应用打开」的入口；图片摆分类图标后不必再补类型徽标。
+     */
+    const usesCategoryIcon =
+      (isVideo && videoThumbStyle === 'icon') ||
+      (file.category === 'image' && imageThumbStyle === 'icon');
+    /**
+     * 视频封面不是「应用图标」那一档（帧 / 默认图标）时，播放器图标缩到体积右侧；
      * 这枚小图标可点，点它就绕开弹窗、直接交给外部应用。
      */
     const showsAppBadge = isVideo && !usesAppIcon;
@@ -95,7 +101,7 @@ const FileTile = memo(
     const tileRef = useRef<HTMLButtonElement | null>(null);
     const opensInEditor = onOpenInEditor !== undefined;
     const openHandler = onOpenInEditor ?? onOpen;
-    /** 图源随设置变化：视频改到外部模式时立刻换成播放器图标 */
+    /** 图源随设置变化：封面换档当场换图；摆分类图标时整段不挂图源 */
     let thumbSrc: string | null = null;
 
     /*
@@ -104,7 +110,7 @@ const FileTile = memo(
      */
     const { cloudPlaceholder } = file;
 
-    if (isMedia && !thumbFailed && !cloudPlaceholder) {
+    if (isMedia && !thumbFailed && !cloudPlaceholder && !usesCategoryIcon) {
       thumbSrc = usesAppIcon
         ? videoAppIconUrl(videoApp)
         : fileThumbUrl(file.path, thumbSize);

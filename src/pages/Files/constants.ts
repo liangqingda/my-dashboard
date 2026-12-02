@@ -55,10 +55,16 @@ export const VIDEO_OPEN_MODE_STORAGE_KEY = scopedStorageKey(
   'video-open-mode',
 );
 
-/** 外部应用打开视频时，瓦片大图摆视频帧还是播放器图标 */
+/** 视频瓦片封面：视频帧 / 播放器图标 / 默认视频图标 */
 export const VIDEO_THUMB_STYLE_STORAGE_KEY = scopedStorageKey(
   FILES_STORAGE_SCOPE,
   'video-thumb-style',
+);
+
+/** 图片瓦片封面：缩略图 / 默认图片图标 */
+export const IMAGE_THUMB_STYLE_STORAGE_KEY = scopedStorageKey(
+  FILES_STORAGE_SCOPE,
+  'image-thumb-style',
 );
 
 /** 外部打开用的应用名；没写过就用默认播放器 */

@@ -93,8 +93,11 @@ export type VideoAppOption = {
 /** 视频点击后的去向：弹窗预览 / 交给外部应用 */
 export type VideoOpenMode = 'preview' | 'external';
 
-/** 外部应用打开视频时，瓦片大图摆什么：视频帧 / 播放器图标 */
-export type VideoThumbStyle = 'frame' | 'app-icon';
+/** 视频瓦片封面：视频帧 / 外部播放器图标 / 默认（视频分类图标） */
+export type VideoThumbStyle = 'frame' | 'app-icon' | 'icon';
+
+/** 图片瓦片封面：缩略图 / 默认（图片分类图标） */
+export type ImageThumbStyle = 'thumb' | 'icon';
 
 /** 一个卷的剩余可用空间 */
 export type VolumeSpace = {

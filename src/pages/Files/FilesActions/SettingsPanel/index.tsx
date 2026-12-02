@@ -1,6 +1,7 @@
 /**
- * 文件页设置面板：外观（视图形态、分组展示、瓦片宽度）、拖拽移动的走法（弹窗挑目标 / 直接拖）、筛选方式、视频点击后与外部应用、
- * 视频封面、页面安全锁（密码 + 开关）。
+ * 文件页设置面板：外观（视图形态、分组展示、瓦片宽度）、拖拽移动的走法（弹窗挑目标 / 直接拖）、筛选方式、
+ * 视频点击后与外部应用、视频 / 图片封面、页面安全锁（密码 + 开关）。
+ * 视频封面不跟「视频点击后」联动：弹窗预览与外部打开两种去向都按同一档摆大图。
  * 密码不做任何强度 / 格式限制：原样存进 localStorage，这里只保证「没密码时开关不可开」。
  * 设置项会越加越多，所以按主题分组（每组一块浅底色、不描边），组内字段横向排、放不下自动换行；
  * 外观组单独拆在 `AppearanceGroup`，本文件只排其余主题。
@@ -34,6 +35,7 @@ import FreeShortcutList from '@/components/panels/FreeShortcutList';
 import { FILES_SHORTCUTS } from '../../constants';
 import { useVideoApps } from '../../hooks/useVideoApps';
 import type {
+  ImageThumbStyle,
   MoveMode,
   TypeFilterMode,
   VideoOpenMode,
@@ -57,10 +59,17 @@ const FILTER_MODE_OPTIONS = [
   { label: '单选', value: 'single' },
 ];
 
-/** 视频封面的两档文案 */
+/** 视频封面的三档文案：默认一档只摆视频分类图标 */
 const VIDEO_THUMB_STYLE_OPTIONS = [
   { label: '视频帧', value: 'frame' },
   { label: '应用图标', value: 'app-icon' },
+  { label: '默认', value: 'icon' },
+];
+
+/** 图片封面的两档文案：默认一档只摆图片分类图标 */
+const IMAGE_THUMB_STYLE_OPTIONS = [
+  { label: '缩略图', value: 'thumb' },
+  { label: '默认', value: 'icon' },
 ];
 
 /** 视频去向的两档文案 */
@@ -72,11 +81,13 @@ const VIDEO_OPEN_MODE_OPTIONS = [
 const SettingsPanel = ({
   filterMode,
   grouped,
+  imageThumbStyle,
   lockEnabled,
   lockPassword,
   moveMode,
   onFilterModeChange,
   onGroupedChange,
+  onImageThumbStyleChange,
   onLockEnabledChange,
   onLockPasswordChange,
   onMoveModeChange,
@@ -168,42 +179,60 @@ const SettingsPanel = ({
           {error !== null ? <Text className={styles.hint}>{error}</Text> : null}
         </FreePanelField>
 
-        {videoOpenMode === 'external' ? (
-          <FreePanelField label="视频封面">
-            <SegmentedControl
-              data={VIDEO_THUMB_STYLE_OPTIONS}
-              fullWidth
-              onChange={(value) =>
-                onVideoThumbStyleChange(value as VideoThumbStyle)
-              }
-              size="xs"
-              value={videoThumbStyle}
-            />
-          </FreePanelField>
-        ) : null}
+        {/* 封面不跟「视频点击后」联动：弹窗预览时网格同样要摆这一档大图 */}
+        <FreePanelField label="视频封面">
+          <SegmentedControl
+            data={VIDEO_THUMB_STYLE_OPTIONS}
+            fullWidth
+            onChange={(value) =>
+              onVideoThumbStyleChange(value as VideoThumbStyle)
+            }
+            size="xs"
+            value={videoThumbStyle}
+          />
+        </FreePanelField>
       </FreePanelGroup>
 
-      <FreePanelGroup title="安全">
-        <FreePanelField label="进入密码">
-          <FreeInput
-            ariaLabel="进入密码"
-            onChange={onLockPasswordChange}
-            placeholder="任意内容，不做限制"
-            styles={PANEL_FIELD_STYLES}
-            type="password"
-            value={lockPassword}
-          />
-        </FreePanelField>
-        <FreePanelField label="页面安全锁">
-          <Switch
-            checked={lockEnabled}
-            disabled={lockPassword === ''}
-            label={lockPassword === '' ? '先设置密码' : '进入前需要输入密码'}
-            onChange={(event) => onLockEnabledChange(event.currentTarget.checked)}
-            size="xs"
-          />
-        </FreePanelField>
-      </FreePanelGroup>
+      {/* 图片只有一条封面设置，与安全并排一行：省下的竖向空间留给上面的视频组 */}
+      <Group align="stretch" gap="sm" grow wrap="nowrap">
+        <FreePanelGroup title="图片">
+          <FreePanelField label="图片封面">
+            <SegmentedControl
+              data={IMAGE_THUMB_STYLE_OPTIONS}
+              fullWidth
+              onChange={(value) =>
+                onImageThumbStyleChange(value as ImageThumbStyle)
+              }
+              size="xs"
+              value={imageThumbStyle}
+            />
+          </FreePanelField>
+        </FreePanelGroup>
+
+        <FreePanelGroup title="安全">
+          <FreePanelField label="进入密码">
+            <FreeInput
+              ariaLabel="进入密码"
+              onChange={onLockPasswordChange}
+              placeholder="任意内容，不做限制"
+              styles={PANEL_FIELD_STYLES}
+              type="password"
+              value={lockPassword}
+            />
+          </FreePanelField>
+          <FreePanelField label="页面安全锁">
+            <Switch
+              checked={lockEnabled}
+              disabled={lockPassword === ''}
+              label={lockPassword === '' ? '先设置密码' : '进入前需要输入密码'}
+              onChange={(event) =>
+                onLockEnabledChange(event.currentTarget.checked)
+              }
+              size="xs"
+            />
+          </FreePanelField>
+        </FreePanelGroup>
+      </Group>
 
       <FreePanelGroup layout="stack" title="快捷键">
         <FreeShortcutList rows={FILES_SHORTCUTS} />

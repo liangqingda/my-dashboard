@@ -11,7 +11,7 @@ import type {
   EntryGroupKey,
   FileEntry,
   FolderEntry,
-  VideoOpenMode,
+  ImageThumbStyle,
   VideoThumbStyle,
 } from '../types';
 
@@ -75,12 +75,12 @@ export type DirectoryGridProps = {
   /** 网格瓦片宽度（px）：设置面板里调，是列宽基准，实际列宽由列数均分铺满 */
   tileWidth: number;
   /** hover 玻璃层透明度（0–100） */
-  /** 设置里的播放器应用名：视频瓦片在外部模式下摆它的图标 */
+  /** 设置里的播放器应用名：视频封面摆播放器图标时用它 */
   videoApp: string;
-  /** 外部打开时瓦片大图摆视频帧还是播放器图标 */
+  /** 视频瓦片封面摆什么：视频帧 / 播放器图标 / 默认视频图标 */
   videoThumbStyle: VideoThumbStyle;
-  /** 视频点击后去哪：决定视频瓦片是摆播放器图标还是摆视频帧 */
-  videoOpenMode: VideoOpenMode;
+  /** 图片瓦片封面摆什么：缩略图 / 默认图片图标 */
+  imageThumbStyle: ImageThumbStyle;
   /** 打开某个子文件夹 */
   onOpenFolder: (dir: string) => void;
   /** 打开某条视频（交给视频预览弹窗） */

@@ -118,8 +118,8 @@ const Files = () => {
     unlock,
     videoPreview,
     videoApp,
-    videoOpenMode,
     videoThumbStyle,
+    imageThumbStyle,
     view,
     volumeEject,
     wallpaper,
@@ -285,6 +285,7 @@ const Files = () => {
               folderProgress={drag.folderProgress}
               folders={list.visibleFolders}
               grouped={settings.grouped}
+              imageThumbStyle={imageThumbStyle}
               isGridView={isGridView}
               launchingApp={launchingPath}
               loading={loading}
@@ -318,7 +319,6 @@ const Files = () => {
               tileWidth={settings.tileWidth}
               tipsOff={entryActions.dragMove.dragActive}
               videoApp={videoApp}
-              videoOpenMode={videoOpenMode}
               videoThumbStyle={videoThumbStyle}
             />
           ) : null}

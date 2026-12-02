@@ -163,11 +163,13 @@ const FilesActions = ({
         <SettingsPanel
           filterMode={typeFilterMode}
           grouped={settings.grouped}
+          imageThumbStyle={settings.imageThumbStyle}
           lockEnabled={settings.lockEnabled}
           lockPassword={settings.lockPassword}
           moveMode={settings.moveMode}
           onFilterModeChange={onTypeFilterModeChange}
           onGroupedChange={settings.setGrouped}
+          onImageThumbStyleChange={settings.setImageThumbStyle}
           onLockEnabledChange={settings.setLockEnabled}
           onLockPasswordChange={settings.setLockPassword}
           onMoveModeChange={settings.setMoveMode}

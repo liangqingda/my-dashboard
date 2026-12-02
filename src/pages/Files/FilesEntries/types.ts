@@ -12,7 +12,7 @@ import type {
   FileEntry,
   FilesRow,
   FolderEntry,
-  VideoOpenMode,
+  ImageThumbStyle,
   VideoThumbStyle,
 } from '../types';
 
@@ -71,10 +71,10 @@ export type FilesEntriesProps = {
   /** hover 玻璃层透明度（0–100） */
   /** 设置里的播放器应用名：网格在外部模式下用它的图标 */
   videoApp: string;
-  /** 外部打开时瓦片大图摆视频帧还是播放器图标 */
+  /** 视频瓦片封面摆什么：视频帧 / 播放器图标 / 默认视频图标 */
   videoThumbStyle: VideoThumbStyle;
-  /** 视频点击后去哪：网格据此决定视频瓦片摆播放器图标还是视频帧 */
-  videoOpenMode: VideoOpenMode;
+  /** 图片瓦片封面摆什么：缩略图 / 默认图片图标 */
+  imageThumbStyle: ImageThumbStyle;
   /** 拖拽结束 */
   onDragEnd: () => void;
   /** 拖拽离开某文件夹 */

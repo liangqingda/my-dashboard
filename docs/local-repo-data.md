@@ -289,11 +289,13 @@
   前端（`@/utils/media-urls` 拼 URL、`FileTile` 的 `onError`）回落分类图标。
   占位文件先落地再转码；列表摘要里 `cloudPlaceholder` 为真时瓦片 / 表格不挂缩略图，
   改摆分类图标 + 下载徽标（Tooltip 提示预览时下载）。
-  网格里视频在「外部应用」模式下由设置 `video-thumb-style` 决定大图：默认摆所选播放器的图标
-  （`GET /api/files/app-icon?app=<应用名>`，应用名由 `files-video-apps.ts` 的
-  `videoAppBundlePath` 映射成包路径，名字为空回落 IINA）；选「视频帧」时大图仍走缩略图，
-  播放器图标缩成 22px 小徽标排在体积右侧、与文字垂直居中，不画分割线；取不到图标就只留体积。
-  表格视图（`FilesTable`）仍是小号分类图标，不参与缩略图。
+  网格里视频 / 图片的大图由文件页设置决定，只看封面那一项、不跟「视频点击后」的去向：
+  视频是 `video-thumb-style` 三档——视频帧走缩略图，应用图标走
+  `GET /api/files/app-icon?app=<应用名>`（应用名由 `files-video-apps.ts` 的
+  `videoAppBundlePath` 映射成包路径，名字为空回落 IINA），默认档只摆视频分类图标、不请求缩略图；
+  图片是 `image-thumb-style` 两档——缩略图走同一个缩略图接口，默认档只摆图片分类图标。
+  视频不摆大号应用图标时，播放器图标缩成 22px 小徽标排在体积右侧、与文字垂直居中，不画分割线；
+  取不到图标就只留体积。表格视图（`FilesTable`）仍是小号分类图标，不参与缩略图。
 - **可用空间**：`GET /api/files` 的 `listing.space` 同时下发启动卷 `/` 的剩余空间，以及当前目录
   所在的那一卷（只在它被判定为外接卷时给，`external` 为 `null` 表示目录就在启动卷上）。
   判定口径是「挂载点在 `/Volumes/` 下、且不等于启动卷的挂载点」，启动卷的 APFS 数据卷

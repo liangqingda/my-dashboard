@@ -102,8 +102,8 @@ const DirectoryGrid = ({
   tileWidth,
   tipsOff,
   videoApp,
-  videoOpenMode,
   videoThumbStyle,
+  imageThumbStyle,
 }: DirectoryGridProps) => {
   /** 缩略图取哪一档跟着瓦片宽度走：小瓦片不按 512 取图，少解像素就是少占解码内存 */
   const thumbSize = thumbSizeFor(tileWidth);
@@ -207,6 +207,7 @@ const DirectoryGrid = ({
       dragging={dragPaths.includes(file.path)}
       file={file}
       hideActions={pendingActive}
+      imageThumbStyle={imageThumbStyle}
       key={file.path}
       onDragEnd={onDragEnd}
       onDragStartEntry={() => onDragStartEntry(file)}
@@ -240,7 +241,6 @@ const DirectoryGrid = ({
       thumbSize={thumbSize}
       tipOff={tipsOff}
       videoApp={videoApp}
-      videoOpenMode={videoOpenMode}
       videoThumbStyle={videoThumbStyle}
     />
   );

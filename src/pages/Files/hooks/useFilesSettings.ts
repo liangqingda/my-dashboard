@@ -1,7 +1,6 @@
 /**
  * 文件页的设置项（持久化到 localStorage）：视频点击后去哪儿（弹窗预览 / 外部应用）、
- * 外部打开时瓦片大图摆视频帧还是播放器图标、hover 玻璃层透明度，
- * 以及类型筛选用多选还是单选。
+ * 视频 / 图片瓦片封面摆什么、hover 玻璃层透明度，以及类型筛选用多选还是单选。
  *
  * 后续再添设置项时按同样的形状加一对 codec + 键，不要在页面里各写一份存储逻辑。
  */
@@ -23,6 +22,7 @@ import {
 import {
   DEFAULT_VIDEO_APP,
   GROUPED_DISPLAY_STORAGE_KEY,
+  IMAGE_THUMB_STYLE_STORAGE_KEY,
   LOCK_ENABLED_STORAGE_KEY,
   LOCK_PASSWORD_STORAGE_KEY,
   MOVE_MODE_STORAGE_KEY,
@@ -33,6 +33,7 @@ import {
   VIDEO_THUMB_STYLE_STORAGE_KEY,
 } from '../constants';
 import type {
+  ImageThumbStyle,
   MoveMode,
   TypeFilterMode,
   VideoOpenMode,
@@ -44,10 +45,16 @@ const FILTER_MODE_CODEC = createChoiceCodec<TypeFilterMode>(
   'multi',
 );
 
-/** 瓦片大图：视频帧 / 播放器图标，脏值回落图标（与旧行为一致） */
+/** 视频瓦片封面：视频帧 / 播放器图标 / 默认视频图标，脏值回落视频帧 */
 const VIDEO_THUMB_STYLE_CODEC = createChoiceCodec<VideoThumbStyle>(
-  ['frame', 'app-icon'],
-  'app-icon',
+  ['frame', 'app-icon', 'icon'],
+  'frame',
+);
+
+/** 图片瓦片封面：缩略图 / 默认图片图标，脏值回落缩略图 */
+const IMAGE_THUMB_STYLE_CODEC = createChoiceCodec<ImageThumbStyle>(
+  ['thumb', 'icon'],
+  'thumb',
 );
 
 /** 视频去向：只有「弹窗」「外部」两档，脏值回落弹窗 */
@@ -72,10 +79,14 @@ export type UseFilesSettingsResult = {
   videoOpenMode: VideoOpenMode;
   /** 外部打开用的应用名；空串表示用默认播放器 */
   videoApp: string;
-  /** 外部打开时瓦片大图摆什么 */
+  /** 视频瓦片封面摆什么：视频帧 / 播放器图标 / 默认视频图标 */
   videoThumbStyle: VideoThumbStyle;
-  /** 改瓦片大图 */
+  /** 改视频封面 */
   setVideoThumbStyle: (style: VideoThumbStyle) => void;
+  /** 图片瓦片封面摆什么：缩略图 / 默认图片图标 */
+  imageThumbStyle: ImageThumbStyle;
+  /** 改图片封面 */
+  setImageThumbStyle: (style: ImageThumbStyle) => void;
   /** 改视频去向 */
   setVideoOpenMode: (mode: VideoOpenMode) => void;
   /** 改外部打开用的应用 */
@@ -116,6 +127,10 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
     VIDEO_THUMB_STYLE_STORAGE_KEY,
     VIDEO_THUMB_STYLE_CODEC,
   );
+  const [imageThumbStyle, setImageThumbStyle] = useStoredState(
+    IMAGE_THUMB_STYLE_STORAGE_KEY,
+    IMAGE_THUMB_STYLE_CODEC,
+  );
   const [storedApp, setVideoApp] = useStoredState(
     VIDEO_APP_STORAGE_KEY,
     STRING_CODEC,
@@ -151,11 +166,13 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
   return {
     filterMode,
     grouped,
+    imageThumbStyle,
     lockEnabled,
     lockPassword,
     moveMode,
     setFilterMode,
     setGrouped,
+    setImageThumbStyle,
     setLockEnabled,
     setLockPassword,
     setMoveMode,

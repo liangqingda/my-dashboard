@@ -5,8 +5,10 @@
 ## 职责边界
 
 - 只渲染这一条文件的外观与交互；列表怎么分组、连选 / 多选判定归 `DirectoryGrid`。
-- 图源口径：图片摆缩略图、视频摆中间一帧；摆缩略图时体积旁补一枚分类图标；取不到图源回落分类图标。
-- 图源盒：图源统一放进 16:10 的盒子（外部模式摆播放器图标时是 96px 的方盒），圆角与 `overflow: hidden` 只挂在盒子上——hover 放大在盒内发生，长出去的部分被裁掉，不会压到瓦片背景或相邻格。
+- 图源口径按设置面板的「视频封面」「图片封面」：视频摆视频帧 / 所选播放器的图标 / 默认视频图标，
+  图片摆缩略图或默认图片图标；摆分类图标时不请求缩略图。视频不是「应用图标」那一档时，播放器图标
+  缩到体积右侧（点它走 `onOpenExternal`）；图片摆缩略图时体积旁补一枚分类图标；取不到图源回落分类图标。
+- 图源盒：图源统一放进 16:10 的盒子（封面摆播放器图标时是 96px 的方盒），圆角与 `overflow: hidden` 只挂在盒子上——hover 放大在盒内发生，长出去的部分被裁掉，不会压到瓦片背景或相邻格。
 - 视频 / 图片 / Markdown（调用方传了 `onOpen`）整块可点，交给对应预览弹窗；文本类文件传了
   `onOpenInEditor` 时整块可点，交给 VSCode，并只在 hover 时补一句「点击通过 VSCode 打开」
   （`useHoverIntent` 到指到才挂 tip，瓦片多了不常驻几百套 Tooltip）；两者都没传的文件只展示。
@@ -28,7 +30,7 @@
 | 打开 | `onOpen` / `onOpenInEditor` / `onOpenExternal` | 整点开预览（视频 / 图片 / Markdown）；文本类文件整点交给 VSCode 并 hover 提示；小图标走外部播放器 |
 | 条目动作 | `onEdit` / `onRequestDelete` / `onSetWallpaper` | 改名、删除、设墙纸（仅图片传） |
 | 程序坞 | `docked` / `onMinimizeToDock` / `onRemoveFromDock` | 仅图片 / 视频传：已收录时按钮走移除，未收录时走加入；只有加入带 `sourceEl`（整张瓦片），用作飞入动画源 |
-| 设置 | `videoApp` / `videoOpenMode` / `videoThumbStyle` | 外部模式下视频大图摆播放器图标还是帧 |
+| 设置 | `videoApp` / `videoThumbStyle` / `imageThumbStyle` | 视频封面摆帧、播放器图标还是默认视频图标；图片封面摆缩略图还是默认图片图标；不读「视频点击后」 |
 
 ## 坑
 

@@ -1,10 +1,11 @@
 /**
- * 设置面板的入参：视频去向 / 瓦片尺寸 / 筛选用多选还是单选 / 页面安全锁，
+ * 设置面板的入参：视频去向 / 视频与图片封面 / 瓦片尺寸 / 筛选用多选还是单选 / 页面安全锁，
  * 值都由页面持有并持久化，面板只负责改。
  */
 
 import type {
   FilesViewMode,
+  ImageThumbStyle,
   MoveMode,
   TypeFilterMode,
   VideoOpenMode,
@@ -17,10 +18,14 @@ export type SettingsPanelProps = {
   videoOpenMode: VideoOpenMode;
   /** 外部打开用的应用名 */
   videoApp: string;
-  /** 外部打开时瓦片大图摆视频帧还是播放器图标 */
+  /** 视频瓦片封面摆什么：视频帧 / 播放器图标 / 默认视频图标 */
   videoThumbStyle: VideoThumbStyle;
-  /** 改瓦片大图 */
+  /** 改视频封面 */
   onVideoThumbStyleChange: (style: VideoThumbStyle) => void;
+  /** 图片瓦片封面摆什么：缩略图 / 默认图片图标 */
+  imageThumbStyle: ImageThumbStyle;
+  /** 改图片封面 */
+  onImageThumbStyleChange: (style: ImageThumbStyle) => void;
   /** 改视频去向 */
   onVideoOpenModeChange: (mode: VideoOpenMode) => void;
   /** 改外部打开的应用 */

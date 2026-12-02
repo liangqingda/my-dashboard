@@ -66,8 +66,8 @@ const FilesEntries = ({
   tileWidth,
   tipsOff,
   videoApp,
-  videoOpenMode,
   videoThumbStyle,
+  imageThumbStyle,
 }: FilesEntriesProps) => {
   /**
    * 搬进的目标是「当前这一层」（直接拖时拖到空白处）时，没有任何一格能画进度，
@@ -137,6 +137,7 @@ const FilesEntries = ({
             folderProgress={folderProgress}
             folders={folders}
             grouped={grouped}
+            imageThumbStyle={imageThumbStyle}
             launchingApp={launchingApp}
             loading={loading}
             loadingFolder={loadingFolder}
@@ -168,7 +169,6 @@ const FilesEntries = ({
             tileWidth={tileWidth}
             tipsOff={tipsOff}
             videoApp={videoApp}
-            videoOpenMode={videoOpenMode}
             videoThumbStyle={videoThumbStyle}
           />
         </ScrollArea>
