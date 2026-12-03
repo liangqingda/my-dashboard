@@ -25,6 +25,13 @@
    */
   --app-panel-row-hover: #eceeed;
   /*
+   * 浮层下拉外壳（Select 展开的选项列表）：压在就近弹层面板之上的第二层浮层壳。
+   * 组件库默认与面板外壳同取 white / dark-6，两层同色时列表边界糊在面板里；这一档比
+   * 面板外壳错开一档明度把壳托出来。它是静态外壳，不是行 hover——行悬停仍走
+   * `--app-panel-row-hover`，两者分开，否则悬停行与外壳同底看不出「可点」。
+   */
+  --app-panel-overlay-bg: #f7f9f7;
+  /*
    * 弹层下拉里的分组块（FreePanelGroup）：压在组件库外壳上的一档凹槽底。
    * 不取 `--app-surface-hover`：那是行 / 块的悬停抬亮交互态，静态分组块要与外壳拉开
    * 固定一档色差；外壳亮色是白底、暗色是 `--app-surface-subtle` 那一档，两档分别在
@@ -320,6 +327,9 @@ html[data-mantine-color-scheme='dark'] {
   --app-surface-hover: #2e3130;
   /* 浮层行 hover：比外壳 dark-6 亮 4 级的中性炭灰，绿相压到 4%，不靠主色染色 */
   --app-panel-row-hover: #363a38;
+  /* 浮层下拉外壳：比弹层面板外壳 dark-6 再亮一档的中性炭灰，把第二层列表壳托出来；
+     与行 hover 错开一档，悬停行落在外壳上仍看得出「可点」 */
+  --app-panel-overlay-bg: #323534;
   /* 暗色分组凹槽：比外壳 subtle 深一档，与 Mantine dark-7 对 dark-6 的台阶同口径 */
   --app-panel-group-bg: #1e2120;
   /* 暗色描线沿用全站 line 档：凹槽底 l12 上 line l22 已是亮 10 级，无需另挑 */
@@ -639,6 +649,27 @@ html::-webkit-scrollbar-thumb {
     :not([data-active], [data-disabled], [data-read-only]):hover
   ) {
   color: var(--app-ink);
+}
+
+/*
+ * Select / Combobox 下拉列表：外壳底色压在就近弹层面板之上，组件库默认与面板外壳同取
+ * white / dark-6，两层同色时列表边界糊在面板里。这里把下拉外壳换成站点浮层外壳令牌
+ * `--app-panel-overlay-bg`，比面板错开一档明度；选项行 hover 对齐站点浮层行口径
+ * `--app-panel-row-hover`，不染主色。选中主色填充、勾选图标仍走组件库默认，不动。
+ *
+ * 本构建里 Combobox / Popover 不生成可挂钩的静态类，外壳根节点靠 `data-composed`
+ * （仅组件库合成的下拉有，普通 `Popover.Dropdown` 面板不带）唯一区分；选项靠
+ * `data-combobox-option`。这两条只能写本文件：`src/` 下其余 `.scss` 都会被 CSS Module
+ * 哈希，全局属性选择器对不上。
+ */
+[data-composed] {
+  background-color: var(--app-panel-overlay-bg);
+}
+
+[data-combobox-option]:where(
+    :not([data-combobox-selected], [data-combobox-active], [data-combobox-disabled]):hover
+  ) {
+  background-color: var(--app-panel-row-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {
