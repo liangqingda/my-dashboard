@@ -2,9 +2,9 @@
  * 程序坞里的视频预览窗：快照只带这一组视频的路径，名称、播放地址与封面在窗口里按路径补，
  * 恢复后照常播放与翻篇。
  *
- * 页面还挂着时优先用页面登记的回调，保留页面对删除的真实状态；
- * 页面不在时由窗口自己的后备能力接管截图、选目录、删除与改名：
- * 改名用文件页那扇 `RenameEntryModal`，改完列表与坞里那条快照一起换到新路径。
+ * 页面还挂着时优先用页面登记的回调，保留页面对删除的真实状态与重命名能力；
+ * 页面不在时由窗口自己的后备能力接管截图、选目录与删除。
+ * 编辑（重命名）要页面那扇弹窗，页面不在时这颗按钮跟着不出现。
  * 外部打开始终有接口兜底（应用名随快照存），所以换页后仍能直接交给本地播放器。
  */
 
@@ -15,7 +15,6 @@ import VideoPreviewModal from '@/components/modals/VideoPreviewModal';
 import { useDockOptional } from '@/dock/hooks/useDock';
 
 import DeleteEntryConfirm from '@/pages/Files/DeleteEntryConfirm';
-import RenameEntryModal from '@/pages/Files/RenameEntryModal';
 
 import { useDockWindowParked } from '../dock-window/motion-context';
 import type { DockEntry, DockWindowProps } from '../types';
@@ -82,9 +81,7 @@ const VideoWindowBody = ({
     setSwitchTick,
   });
   const blocked =
-    dockActions?.blocked === true ||
-    fallback.deleteConfirmOpen ||
-    fallback.renameTarget !== null;
+    dockActions?.blocked === true || fallback.deleteConfirmOpen;
   /** 这颗图标快照自己那条：就绪标记只认它，翻到列表里别的视频不算「自己那条已就绪」 */
   const ownId = initialId;
 
@@ -131,7 +128,7 @@ const VideoWindowBody = ({
         onOpenExternal={pageActions?.onOpenExternal ?? fallback.onOpenExternal}
         onPickDir={pageActions?.onPickDir ?? fallback.onPickDir}
         onRequestDelete={pageActions?.onRequestDelete ?? fallback.onRequestDelete}
-        onRequestEdit={pageActions?.onRequestEdit ?? fallback.onRequestEdit}
+        onRequestEdit={pageActions?.onRequestEdit}
         onSelect={(id) => {
           setActiveId(id);
           setSwitchTick((tick) => tick + 1);
@@ -149,12 +146,6 @@ const VideoWindowBody = ({
         loading={fallback.deleteLoading}
         onCancel={fallback.cancelDelete}
         onConfirm={() => void fallback.confirmDelete()}
-      />
-      <RenameEntryModal
-        entry={fallback.renameTarget}
-        loading={fallback.renameLoading}
-        onCancel={fallback.cancelRename}
-        onCommit={fallback.commitRename}
       />
     </>
   );

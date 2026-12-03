@@ -1,11 +1,9 @@
 import { useCallback, useState, type DragEvent } from 'react';
 
-import { useDockOptional } from '@/dock/hooks/useDock';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 
 import type { DraggableEntry, FileEntry, FolderEntry } from '../types';
-import { joinDirOf, parentDirOf } from '../utils/files';
 import { createFolder, moveEntry, renameEntry } from '../utils/files-api';
 
 import { useDragMove } from './use-drag-move';
@@ -48,8 +46,6 @@ export const useEntryActions = ({
   onAllMoved,
   onRestored,
 }: UseEntryActionsArgs) => {
-  /** 坞里收着的媒体改名后要跟着换快照；没有程序坞（单测）时这段同步直接跳过 */
-  const dock = useDockOptional();
   /** 正在弹窗改名的条目；null 表示改名弹窗关闭 */
   const [renamingEntry, setRenamingEntry] = useState<RenamingEntry | null>(null);
   /** 改名请求进行中：弹窗按钮转圈并禁用 */
@@ -158,8 +154,6 @@ export const useEntryActions = ({
 
       try {
         await renameEntry(path, name);
-        /* 坞里正收着这条图片 / 视频时，把那条快照跟着换到新路径（别的条目不受影响） */
-        dock?.renameMediaEntry(path, joinDirOf(parentDirOf(path), name), name);
         await reload();
         /* 新文件夹改名后就地反映到拖拽弹窗那一层，不用退出重进 */
         dragMove.refreshView();
@@ -176,7 +170,7 @@ export const useEntryActions = ({
         setRenameLoading(false);
       }
     },
-    [dock, dragMove, reload],
+    [dragMove, reload],
   );
 
   /** 打开某条目的改名弹窗（瓦片上的编辑按钮） */

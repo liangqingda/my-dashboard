@@ -26,7 +26,6 @@ import type {
   DockMediaDeletion,
 } from '../types';
 
-import { useDockRenameMediaEntry } from './hooks/useDockRenameMediaEntry';
 import { useDockWindowController } from './hooks/useDockWindowController';
 
 const DockProvider = ({ children }: { children: ReactNode }) => {
@@ -132,7 +131,6 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     requestCloseWindow,
     restore,
     stepWindow,
-    updateEntryContent,
     windowEntryId,
     windowEntryIdRef,
     windowOwnerId,
@@ -145,12 +143,6 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     setWindowFullscreen,
     windowFullscreenRef,
     writeEntries,
-  });
-
-  /** 媒体改名后同步坞里那一条：页面改名与坞窗改名共用（换条目不换窗） */
-  const { renameMediaEntry } = useDockRenameMediaEntry({
-    entriesRef,
-    updateEntryContent,
   });
 
   /*
@@ -377,7 +369,6 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     registerModal,
     remove,
     removeDeletedContent,
-    renameMediaEntry,
     reportFullscreen: reportDockFullscreen,
     reportMediaReady,
     reportWindowEntry,

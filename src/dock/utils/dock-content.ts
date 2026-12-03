@@ -6,9 +6,7 @@
  * 别在手写字符串——拼法一旦分叉，判断就永远不命中。
  */
 
-import type { DockEntry, DockEntryDraft } from '../types';
-
-import { rebaseRenamedPath } from './dock-deletion';
+import type { DockEntryDraft } from '../types';
 
 /** 视频 / 图片这类媒体条目：`<kind>:<页面标识>:<当前那一条的路径>` */
 export const videoDockId = (storageScope: string, path: string): string =>
@@ -133,37 +131,3 @@ export const recordDockDraft = ({
   snapshot: { recordId, title },
   title,
 });
-
-/**
- * 媒体（图片 / 视频）改名后的那一条：快照里的路径与标题换成新的，id 按新路径重派生。
- * 非媒体条目返回 `null`——改名只跟图片 / 视频有关，笔记与记录的名字不是路径。
- */
-export const renameMediaDraft = (
-  entry: DockEntry,
-  from: string,
-  to: string,
-  name: string,
-): DockEntryDraft | null => {
-  if (entry.kind !== 'image-preview' && entry.kind !== 'video-preview') {
-    return null;
-  }
-
-  const { activeId, storageScope } = entry.snapshot;
-  const active = rebaseRenamedPath(activeId, from, to);
-  /** 当前这条正是改名那条（不是改它所在的文件夹）：标题换成新名字 */
-  const renamed = activeId === from;
-  const items = entry.snapshot.items.map((item) => ({
-    id: rebaseRenamedPath(item.id, from, to),
-  }));
-  const title = renamed ? name : entry.title;
-
-  return entry.kind === 'image-preview'
-    ? imageDockDraft({ activeId: active, items, storageScope, title })
-    : videoDockDraft({
-        activeId: active,
-        externalApp: entry.snapshot.externalApp,
-        items,
-        storageScope,
-        title,
-      });
-};

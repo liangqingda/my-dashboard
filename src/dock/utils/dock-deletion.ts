@@ -12,24 +12,6 @@ import type { DockDeletedContent, DockEntry } from '../types';
 export const isAtOrUnderPath = (candidate: string, path: string): boolean =>
   candidate === path || candidate.startsWith(`${path}/`);
 
-/**
- * 改名后的路径：本身就是这条换成新路径，在它下面的换目录前缀（改文件夹名时整棵子树一起跟）。
- * 与 `isAtOrUnderPath` 同一套判法，改名与删名不会出现两种「算不算在它下面」。
- */
-export const rebaseRenamedPath = (
-  candidate: string,
-  from: string,
-  to: string,
-): string => {
-  if (candidate === from) {
-    return to;
-  }
-
-  return candidate.startsWith(`${from}/`)
-    ? `${to}${candidate.slice(from.length)}`
-    : candidate;
-};
-
 /** 这一条坞条目指向的内容是否已经被删掉 */
 const isDeletedContent = (
   entry: DockEntry,
