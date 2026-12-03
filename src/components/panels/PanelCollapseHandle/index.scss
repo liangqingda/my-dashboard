@@ -34,21 +34,14 @@
 }
 
 /*
- * 收起后的窄轨：按钮从边缘往面板里铺 13px，平时只露一个向右的箭头，点一下就能还原。
- * 落边由调用方定：归零的目录列贴左缘（往内容里铺，不压文字）；留宽的图标轨贴右缘（内容侧边界）。
+ * 归零式收起（面板宽度已经归零、连分界线都不在了）：按钮改成从边缘往内容里铺 13px，
+ * 顶着内容左内边距那条空白带（不会压到文字），露一个向右的箭头当入口。
+ * 收成图标轨、还留着宽度的面板不走这一档，热区与展开态一致（见 `collapsedStyle="edge"`）。
  */
 .handleCollapsed {
-  width: 13px;
-}
-
-.handleCollapsedLeft {
   left: 1px;
   right: auto;
-}
-
-.handleCollapsedRight {
-  left: auto;
-  right: 1px;
+  width: 13px;
 }
 
 .handleCollapsed::before {

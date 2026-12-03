@@ -1,6 +1,10 @@
 /**
- * 面板右边缘的收起 / 展开按钮：展开时压在右侧分界线上，收起后面板宽度归零，
- * 它改成贴住边缘的一条窄轨、露一个向右的箭头，点一下就能还原。
+ * 面板右边缘的收起 / 展开按钮：始终压在右侧那条分界线上，平时不显形，
+ * hover / 按下才浮出一条短竖线，点一下开合。
+ *
+ * 面板收起后还有宽度（收成图标轨）时，热区与展开态一模一样、不另画箭头——分界线还在，
+ * 用户照样找得到这条边。面板宽度归零时（弹窗的标题目录列）连边都没了，才改铺一条
+ * 带右向箭头的窄轨兜住入口。
  *
  * 只负责外观与点击；收起状态由调用方持有（主导航存 `app:sidebar`，弹窗目录列存在这一层预览的
  * 偏好对象里）。面板宽度固定，边缘不承担拖拽改宽，所以这里是一个普通按钮，
@@ -20,7 +24,7 @@ import styles from './index.scss';
 
 const PanelCollapseHandle = ({
   collapsed,
-  collapsedSide = 'left',
+  collapsedStyle = 'inset',
   hidden = false,
   name,
   onToggle,
@@ -29,22 +33,18 @@ const PanelCollapseHandle = ({
     return null;
   }
 
+  /** 归零式收起：连条边都没了，只剩这条窄轨可以摸，得露个箭头当入口 */
+  const showArrow = collapsed && collapsedStyle === 'inset';
+
   return (
     <UnstyledButton
       aria-expanded={!collapsed}
       aria-label={`${collapsed ? '展开' : '收起'}${name}`}
-      className={cx(
-        styles.handle,
-        collapsed && styles.handleCollapsed,
-        collapsed &&
-          (collapsedSide === 'right'
-            ? styles.handleCollapsedRight
-            : styles.handleCollapsedLeft),
-      )}
+      className={cx(styles.handle, showArrow && styles.handleCollapsed)}
       onClick={onToggle}
       type="button"
     >
-      {collapsed ? <IconChevronRight aria-hidden size={13} /> : null}
+      {showArrow ? <IconChevronRight aria-hidden size={13} /> : null}
     </UnstyledButton>
   );
 };

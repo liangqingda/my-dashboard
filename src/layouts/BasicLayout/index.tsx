@@ -145,7 +145,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
         />
         <PanelCollapseHandle
           collapsed={collapsed}
-          collapsedSide="right"
+          collapsedStyle="edge"
           hidden={!isDesktop}
           name="主导航"
           onToggle={toggleSidebar}
