@@ -230,23 +230,28 @@ dev 与 preview 共用同一批中间件（`scripts/vite/*` 用 `bothServers` �
 preview 没有 `server.proxy`，由 `scripts/vite/agent-proxy.ts` 把 `/api` 转发给本机 agent，
 它排在插件数组最后，只接手前面几个插件没应答的路径。契约与落点见 `docs/local-capability.md`。
 
-### 自定义域名（my-dashboard.com）
+### 自定义域名（dashboard.com）
 
-本机想让构建产物跑在域名下，而不是 `localhost:4173`：
+本机把构建产物跑在 `http://dashboard.com`，不带端口号：
 
-1. `/etc/hosts` 加一行 `127.0.0.1 my-dashboard.com`（只对本机生效）。
-2. `pnpm serve`：重启本机 agent 让它读到新的来源白名单，再起 preview。
-3. 打开 `http://my-dashboard.com:4173`。
+1. `bash scripts/install-port-forward.sh`：装一个 launchd 守护进程，把 80 转到 preview 的 4173。装一次即可，开机自启、崩溃自恢复。
+2. `pnpm build && pnpm serve`：重启本机 agent 让它读到新的来源白名单，再起 preview。
+3. 打开 `http://dashboard.com`。
 
-两处必须显式放行，否则会被拦：
+三处必须显式放行，否则会被拦或走错地方：
 
 | 环节 | 配置 | 不过会怎样 |
 | --- | --- | --- |
 | Vite 预览的 Host 校验 | `vite.config.ts` 的 `preview.allowedHosts` | `Blocked request. This host (...) is not allowed` |
 | agent 的来源白名单 | `scripts/serve.sh` 里的 `AGENT_ALLOWED_ORIGINS` | 接口回 403 |
+| 域名解析 | ClashX Pro 配置里的 `hosts` | 解析成公网 IP，打开的是真的 dashboard.com |
 
-`preview.host` 固定为 `127.0.0.1`：默认的 `localhost` 会绑到 IPv6 的 `::1`，和 hosts 里的 IPv4 记录对不上。
+`preview.host` 固定为 `127.0.0.1`：默认的 `localhost` 会绑到 IPv6 的 `::1`，与 `/etc/hosts` 的 IPv4 记录对不上。
 `AGENT_ALLOWED_ORIGINS` 是整体替代默认白名单而不是追加，所以脚本里把默认的 3000 / 4173 一并写了。
+
+本机开着 ClashX Pro（TUN + fake-ip），`/etc/hosts` 会被它绕过，真正生效的是 Clash 配置里的
+`hosts` 映射再加一条 `DOMAIN,dashboard.com,DIRECT`。订阅更新会覆盖这两行，此时跑
+`bash scripts/fix-clash-host.sh` 重新加上并重载。`dashboard.com` 是真实站点，加了映射后本机就打不开公网那版了。
 
 ## 目录结构
 
