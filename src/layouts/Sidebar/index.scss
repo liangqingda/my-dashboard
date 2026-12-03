@@ -81,14 +81,16 @@
  * 轨道上激活行：只把图标染成主色，不铺选中底色、不挂左标线——窄轨里标签不可见，
  * 底色块在一列图标上偏重；识别交给主色图标。悬停浮层（flyout）不在 `.rail` 下，
  * 仍走「重一档主色底 + 标线」的整行选中态。
+ * 选择器与下方 `.list .row.active` 同特异性（三类），靠源码顺序压过后者；
+ * 只写 `.rail .row.active` 会被 `.list .row.active` 的选中底与标线盖回去。
  */
-.rail .row.active {
+.rail .list .row.active {
   background: transparent;
   box-shadow: none;
   color: var(--app-accent);
 }
 
-.rail .row.active:hover {
+.rail .list .row.active:hover {
   background: var(--app-nav-row-hover);
   color: var(--app-accent);
 }
