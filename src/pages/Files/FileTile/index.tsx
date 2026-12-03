@@ -175,7 +175,7 @@ const FileTile = memo(
             className={styles.name}
             disabled={tipOff}
             ellipsis="end"
-            lines={showsCategoryIcon ? 3 : 2}
+            lines={showsCategoryIcon ? 4 : 2}
             position="top"
             text={file.name}
           />
