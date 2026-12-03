@@ -98,12 +98,6 @@ export const DEFAULT_TILE_MEDIA_SIZE = 96;
  */
 export const TILE_ICON_SCALE = 0.62;
 
-/**
- * 只摆分类图标的文件瓦片：图标本体在图源位里再收一档的比例。图源位（16:10 盒）高度不动，
- * 图标缩小后四周留出余量，腾出的纵向空间留给文件名多排行；图标与文案的间距由瓦片 `gap` 守住。
- */
-export const TILE_CATEGORY_ICON_SCALE = 0.5;
-
 /** 外部打开的默认应用：IINA（没装时中间件会回落到它名下，再不行才系统默认） */
 export const DEFAULT_VIDEO_APP = 'IINA';
 
