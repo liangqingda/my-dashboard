@@ -39,7 +39,7 @@
 label 定了 14px、靠继承不一定稳，写明才能和顶层入口等大；浮层走 portal，行上也必须挂这两档之一，
 否则会落回 portal 根的 16px，和侧栏里的同名条目差一号。
 收起状态存 `app:sidebar`（应用级、不分页面，常量见 `src/layouts/BasicLayout/constants.ts`）。收起时正文
-左内边距按轨宽让位，右侧补同宽让居中的 `max-width` 内容在整窗里保持对称；展开态右侧不加。窄屏（< `sm`）
+左内边距按轨宽让位，居中的 `max-width` 内容在侧栏右侧的剩余空间里排布，右侧不另补白；展开态同理。窄屏（< `sm`）
 侧栏是抽屉：收起按钮隐藏、收起偏好不生效，宽度交还 AppShell 的抽屉规则。展开 / 收起 / 浮层宽度直接写
 AppShell 根元素的 `--app-shell-navbar-width` / `--app-shell-navbar-offset`（正文左内边距跟着走；
 浮层展开时正文仍只让轨宽）。
