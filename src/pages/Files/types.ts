@@ -164,6 +164,8 @@ export type UseFilesDirResult = {
   loading: boolean;
   /** 读取失败原因 */
   error: string | null;
+  /** 错误条标题：读目录与选目录是两种失败，由失败来源给 */
+  errorTitle: string;
   /** 打开指定目录（含路径校验由中间件收口） */
   openDir: (dir: string) => void;
   /** 调起系统目录选择器，选中后打开；取消则保持当前目录 */

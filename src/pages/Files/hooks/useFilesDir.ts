@@ -24,6 +24,8 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
   /** 首次取数从 true 开始：硬刷新时先看到加载态，不是空列表或引导文案 */
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  /** 错误条标题：读目录与选目录是两种失败，别都写成「读取目录失败」 */
+  const [errorTitle, setErrorTitle] = useState('读取目录失败');
   const [picking, setPicking] = useState(false);
   const requestId = useRef(0);
 
@@ -43,18 +45,22 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
   );
 
   /** 记录这次请求失败；被主动取消的请求不算失败 */
-  const fail = useCallback((caught: unknown, current: number) => {
-    if (requestId.current !== current) {
-      return;
-    }
+  const fail = useCallback(
+    (caught: unknown, current: number, title = '读取目录失败') => {
+      if (requestId.current !== current) {
+        return;
+      }
 
-    if (caught instanceof DOMException && caught.name === 'AbortError') {
-      return;
-    }
+      if (caught instanceof DOMException && caught.name === 'AbortError') {
+        return;
+      }
 
-    setError(getErrorMessage(caught, '读取目录失败'));
-    setLoading(false);
-  }, []);
+      setErrorTitle(title);
+      setError(getErrorMessage(caught, title));
+      setLoading(false);
+    },
+    [],
+  );
 
   /** 跑一次取数；`dir` 为 null 时回落主目录；`showLoading` 控制是否切换整页 loading */
   const runFetch = useCallback(
@@ -117,7 +123,7 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
       })
       .catch((caught: unknown) => {
         setPicking(false);
-        fail(caught, requestId.current);
+        fail(caught, requestId.current, '选择目录失败');
       });
   }, [currentDir, openDir, fail]);
 
@@ -179,6 +185,7 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
   return {
     currentDir,
     error,
+    errorTitle,
     listing,
     loading,
     openDir,

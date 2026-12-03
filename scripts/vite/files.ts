@@ -39,7 +39,7 @@ import type { ReadStream } from 'node:fs';
 import type { Plugin } from 'vite';
 
 import { appIconPng } from './files-app-icons.js';
-import { bothServers } from './middleware-host.ts';
+import { bothServers, isSameOrigin } from './middleware-host.ts';
 import { cropImageFile } from './files-crop.js';
 import { fileThumb } from './files-thumbs.js';
 import { launchAppBundle, scanAppResidues, uninstallAppBundle } from './files-apps.js';
@@ -102,10 +102,6 @@ const dirFromUrl = (url: string | undefined): string | null => {
 
   return value && value.length > 0 ? value : null;
 };
-
-/** 只允许本页页面发起本机操作，拦住跨站请求 */
-const sameOrigin = (req: import('node:http').IncomingMessage): boolean =>
-  req.headers.origin === `http://${req.headers.host}`;
 
 /**
  * 读 POST JSON body；空 body / 非法 JSON / 超长都按空对象处理。
@@ -524,7 +520,7 @@ export const files = (): Plugin => ({
           return;
         }
 
-        if (!sameOrigin(req)) {
+        if (!isSameOrigin(req)) {
           res.statusCode = 403;
           res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
 
@@ -585,7 +581,7 @@ export const files = (): Plugin => ({
           return;
         }
 
-        if (!sameOrigin(req)) {
+        if (!isSameOrigin(req)) {
           res.statusCode = 403;
           res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
 
@@ -621,7 +617,7 @@ export const files = (): Plugin => ({
           return;
         }
 
-        if (!sameOrigin(req)) {
+        if (!isSameOrigin(req)) {
           res.statusCode = 403;
           res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
 
@@ -665,7 +661,7 @@ export const files = (): Plugin => ({
           return;
         }
 
-        if (!sameOrigin(req)) {
+        if (!isSameOrigin(req)) {
           res.statusCode = 403;
           res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
 

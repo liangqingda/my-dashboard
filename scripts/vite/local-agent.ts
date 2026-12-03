@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import type { Plugin } from 'vite';
 
-import { bothServers } from './middleware-host.ts';
+import { bothServers, isSameOrigin } from './middleware-host.ts';
 
 /** Vite 提供启动入口，即使 agent 离线也可以接收请求。 */
 export const localAgent = (root: string, port = 8787): Plugin => {
@@ -144,7 +144,7 @@ export const localAgent = (root: string, port = 8787): Plugin => {
 
         // 只允许当前页面发起本机进程操作。
         if (
-          req.headers.origin !== `http://${req.headers.host}` ||
+          !isSameOrigin(req) ||
           req.headers['x-dashboard-request'] !== '1' ||
           req.headers['sec-fetch-site'] === 'cross-site'
         ) {

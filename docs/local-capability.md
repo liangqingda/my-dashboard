@@ -28,6 +28,9 @@
   `server.proxy`；两者不叠加，避免同一请求转两次。
 - 转发插件必须排在插件数组最后：前面的 `/api/files`、`/api/english/*`、`/api/capabilities`
   先各自应答，剩下的才轮到 agent。
+- 写接口的来源校验统一用 `isSameOrigin()`（`scripts/vite/middleware-host.ts`）：比 `Origin`
+  与请求主机的主机名，不写死协议，并且兼顾 HTTP/2 的 `:authority` 伪头（h2 下没有 `headers.host`）。
+  别在各自中间件里另写一份 `http://${headers.host}` 判断——换到 https 后会让所有 POST 静默 403。
 
 ## 用法
 

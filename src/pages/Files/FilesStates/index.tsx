@@ -14,6 +14,8 @@ import styles from './index.scss';
 export type FilesStatesProps = {
   /** 读目录失败的原因；null 表示没失败 */
   error: string | null;
+  /** 错误条标题：读目录与选目录是两种失败，由页面给 */
+  errorTitle: string;
   /** 首次 / 切目录还没拿到结果，按网格形状给骨架 */
   gridSkeleton: boolean;
   /** 同上，按表格形状给骨架 */
@@ -28,6 +30,7 @@ export type FilesStatesProps = {
 
 const FilesStates = ({
   error,
+  errorTitle,
   gridSkeleton,
   onRetry,
   prompt,
@@ -36,7 +39,7 @@ const FilesStates = ({
 }: FilesStatesProps) => (
   <>
     {error !== null ? (
-      <Alert color="red" title="读取目录失败">
+      <Alert className={styles.error} color="red" title={errorTitle}>
         <Group gap="sm" justify="space-between" wrap="nowrap">
           <Text size="xs">{error}</Text>
           <Button onClick={onRetry} size="xs" variant="light">

@@ -73,6 +73,7 @@ const Files = () => {
     drag,
     emptyText,
     error,
+    errorTitle,
     favorites,
     favoritesHook,
     filterActions,
@@ -262,6 +263,7 @@ const Files = () => {
 
           <FilesStates
             error={error}
+            errorTitle={errorTitle}
             gridSkeleton={list.showGridSkeleton}
             onRetry={refresh}
             prompt={list.showPrompt}

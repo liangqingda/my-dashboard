@@ -20,6 +20,19 @@ export function isTrustedOrigin(origin, allowedOrigins = DEFAULT_ORIGINS) {
 
 export function createRequestSecurity(allowedOrigins = DEFAULT_ORIGINS) {
   const token = randomBytes(32).toString('hex');
+  /*
+   * Host 白名单跟着来源白名单走：页面用什么域名访问，本机服务就得认它的 Host。
+   * 只写死回环会漏掉自定义域名——经 https://dashboard.com 转发进来的请求，
+   * Host 是 dashboard.com，会被当成外部主机一律 403（页面所有 /api/agent/* 全挂）。
+   */
+  const allowedHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+  for (const origin of allowedOrigins) {
+    try {
+      allowedHosts.add(new URL(origin).hostname);
+    } catch {
+      /* 非法来源项忽略，不影响其它项 */
+    }
+  }
   return {
     token,
     authorize(req, res) {
@@ -36,7 +49,7 @@ export function createRequestSecurity(allowedOrigins = DEFAULT_ORIGINS) {
       } catch {
         /* denied below */
       }
-      if (!['localhost', '127.0.0.1', '[::1]'].includes(host))
+      if (!allowedHosts.has(host))
         deny('UNTRUSTED_HOST', '不允许的请求主机');
       const origin = req.headers.origin;
       if (origin !== undefined && !isTrustedOrigin(origin, allowedOrigins))
