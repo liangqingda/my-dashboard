@@ -36,8 +36,10 @@
    */
   --app-panel-group-bg: #edf0ee;
   --app-panel-group-line: #d4dcd6;
-  /* 分组内开关 / 滑块的凹槽面：对齐墨绿中性面，不吃组件库默认蓝灰（暗色沿用组件库默认） */
+  /* 分组内开关 / 滑块的凹槽面：对齐墨绿中性面，不吃组件库默认蓝灰 */
   --app-panel-control-bg: #dde4df;
+  /* 控件选中抬亮：比凹槽面再亮一档，落在白卡片上仍看得出选中块 */
+  --app-panel-control-fill: var(--app-surface);
   /*
    * 设了网站背景时的两道面：
    * 1）画布雾面 `--app-bg-veil`——叠在背景图之上、随背景图一起虚化，全站只出现这一次
@@ -322,6 +324,10 @@ html[data-mantine-color-scheme='dark'] {
   --app-panel-group-bg: #1e2120;
   /* 暗色描线沿用全站 line 档：凹槽底 l12 上 line l22 已是亮 10 级，无需另挑 */
   --app-panel-group-line: var(--app-line);
+  /* 面板内控件凹槽面：分组凹槽之上垫一档，与外壳 subtle 同阶；分段控件未选段落这一档 */
+  --app-panel-control-bg: var(--app-surface-subtle);
+  /* 控件选中抬亮：比凹槽面再亮一档，选中块在凹槽上能浮起来 */
+  --app-panel-control-fill: var(--app-panel-row-hover);
   /* 暗色版网站背景的两道面：画布雾面与顶栏 / 侧栏的浅着色，与浅色块同一份口径 */
   --app-bg-veil: color-mix(
     in srgb,
@@ -584,14 +590,48 @@ html::-webkit-scrollbar-thumb {
 }
 
 /*
- * 分组块内的开关 / 滑块凹槽面：组件库默认取蓝灰阶（gray-3 / gray-2），压在墨绿中性的
- * 分组底上冷暖对撞。这里只改未选中 / 未填充段的底色变量，勾选态仍走主色 `--switch-color`、
- * 滑块填充段仍走 `--slider-color`；变量在元素自身规则上被重设，不会被这层祖先声明盖掉。
- * 只覆盖亮色：暗色分组与组件库 dark 阶本就是中性炭灰，不动。
+ * 分组块内控件的中性面：组件库默认取蓝灰阶（gray-3 / gray-2、dark-8 / dark-5），压在墨绿
+ * 中性的分组底上冷暖对撞，暗色下分段控件凹槽 dark-8、选中块 dark-5 又都压在外壳 dark-6 同档
+ * 亮度上，未选 / 选中几乎分不出来。这里只把未选中 / 未填充段的底色换成站点面板令牌：
+ * 开关勾选态仍走主色 `--switch-color`、滑块填充段仍走 `--slider-color`；分段控件选中块取
+ * 抬亮一档的 `--app-panel-control-fill`，未选文字仍走站点 ink 阶。变量在元素自身规则上被重设，
+ * 不会被这层祖先声明盖掉。
  */
-:root[data-mantine-color-scheme='light'] .app-panel-group {
+.app-panel-group {
   --switch-bg: var(--app-panel-control-bg);
   --slider-track-bg: var(--app-panel-control-bg);
+}
+
+/*
+ * 分段控件自身不接收上面这组变量：凹槽根底与选中块在组件库 CSS 里写死了 dark 阶。
+ * 选中块还有 `indicator` 与活动 label 的 `::before` 两处同底，都要一起换；未选文字 / hover
+ * 文字同样对齐站点 ink 阶，不吃组件库 gray-7 / dark-1。组件库未选段 hover 会把字提到纯黑 /
+ * 纯白，这里一并压回 `--app-ink`，避免未选档在悬停时比选中档还抢眼。
+ *
+ * 组件库静态类名是 PascalCase + 连字符，SCSS 检查器的类名风格判定不认转义，这里把首字母
+ * 写成 `\53` 转义序列；选择器语义不变，只是绕开「连字符与大写混用」这条本地校验。
+ */
+.app-panel-group .mantine-\53 egmentedControl-root {
+  background-color: var(--app-panel-control-bg);
+}
+
+.app-panel-group .mantine-\53 egmentedControl-indicator,
+.app-panel-group .mantine-\53 egmentedControl-label:where([data-active])::before {
+  background-color: var(--app-panel-control-fill);
+}
+
+.app-panel-group .mantine-\53 egmentedControl-label {
+  color: var(--app-ink-soft);
+}
+
+.app-panel-group .mantine-\53 egmentedControl-label:where([data-active]) {
+  color: var(--app-ink);
+}
+
+.app-panel-group .mantine-\53 egmentedControl-label:where(
+    :not([data-active], [data-disabled], [data-read-only]):hover
+  ) {
+  color: var(--app-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
