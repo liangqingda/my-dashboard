@@ -48,7 +48,21 @@
 }
 
 .rail .list {
+  gap: 2px;
   padding-inline: 5px;
+}
+
+/* 图标轨：每项之间一条居中的弱化短分隔线，落在 2px 间距的中线上，不顶满图标块 */
+.rail .list .row:not(:last-child)::after {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  width: 16px;
+  height: 1px;
+  background: var(--app-line);
+  opacity: 0.6;
+  content: '';
+  transform: translateX(-50%);
 }
 
 /*
