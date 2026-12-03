@@ -38,6 +38,8 @@ type Params = {
   setWindowFullscreen: (active: boolean) => void;
   /** 这一扇窗此刻铺满没有：窗内换内容时据此决定会话带不带过去 */
   windowFullscreenRef: MutableRefObject<boolean>;
+  /** 这一扇窗收没了（关闭 / 收进程序坞）时上报：它当时是否正铺满，收场由 Provider decide */
+  onWindowClosed: (wasFullscreen: boolean) => void;
   writeEntries: (next: DockEntry[]) => void;
 };
 
@@ -45,6 +47,7 @@ export const useDockWindowController = ({
   entries,
   entriesRef,
   modalStack,
+  onWindowClosed,
   setWindowFullscreen,
   windowFullscreenRef,
   writeEntries,
@@ -82,6 +85,12 @@ export const useDockWindowController = ({
   );
 
   const setWindow = (next: DockWindowSlot | null) => {
+    /** 收没这一刻还铺满着没有：交给 Provider 决定「先退整屏、坞条默认展开」 */
+    const wasFullscreen =
+      next === null && windowRef.current !== null
+        ? windowFullscreenRef.current
+        : false;
+
     windowRef.current = next;
     setWindowSlotState(next);
 
@@ -90,6 +99,7 @@ export const useDockWindowController = ({
       writeWindowOwner(null);
       // 这一扇窗收没了：铺满会话跟着结束，下次点图标按普通尺寸重开
       setWindowFullscreen(false);
+      onWindowClosed(wasFullscreen);
     }
   };
 

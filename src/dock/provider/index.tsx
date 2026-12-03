@@ -82,6 +82,28 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  /** 进全屏前的展开态：退出后要恢复，而不是把程序坞一直收着 */
+  const fullscreenRef = useRef(false);
+  const openBeforeFullscreenRef = useRef(false);
+
+  /**
+   * 这一扇坞窗收没了（`X` 关闭、Esc / 遮罩 / 空格，或收进程序坞），且它当时正铺满：
+   * 先退出整屏（全屏里坞条本该藏着，不退就既看不到坞条、也回不到普通尺寸），
+   * 再把坞条的恢复位写成「展开」——关掉一扇全屏窗之后，用户要的是坞里那些图标，
+   * 不该退回进全屏前的收起态。真正的展开由下面的全屏 effect 在退出后落定，不在这里抢。
+   */
+  const handleWindowClosed = useCallback((wasFullscreen: boolean) => {
+    if (!wasFullscreen) {
+      return;
+    }
+
+    openBeforeFullscreenRef.current = true;
+
+    if (document.fullscreenElement !== null) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+  }, []);
+
   const {
     activeEntryId: windowActiveEntryId,
     clear,
@@ -106,6 +128,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     entries,
     entriesRef,
     modalStack,
+    onWindowClosed: handleWindowClosed,
     setWindowFullscreen,
     windowFullscreenRef,
     writeEntries,
@@ -144,16 +167,13 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     return () => window.cancelAnimationFrame(frame);
   }, [receivingIds.length, setDockOpen]);
 
-  /** 进全屏前的展开态：退出后要恢复，而不是把程序坞一直收着 */
-  const fullscreenRef = useRef(false);
-  const openBeforeFullscreenRef = useRef(false);
-
   /*
    * 进入全屏先收起程序坞，退出时恢复进全屏前的展开态。
    * 原生全屏也算：虽然图片 / 视频预览会把浏览器全屏上报进 `fullscreenCount`，
    * 但别的入口直接进原生全屏时也得先收起，不能只靠减淡。
    * 全屏期间用户手动开合（快捷键 `J`）以最后一次为准：`toggleDockOpen` 会把那个值写进恢复位，
    * 退出全屏不会再把它按回进全屏前的样子。
+   * 全屏里关掉这一扇窗时恢复位已被 `handleWindowClosed` 改成「展开」，退出后坞条照样出来。
    */
   useEffect(() => {
     const inside = windowFullscreen || fullscreenCount > 0 || nativeFullscreen;
