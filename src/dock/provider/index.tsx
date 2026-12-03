@@ -85,24 +85,33 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   /** 进全屏前的展开态：退出后要恢复，而不是把程序坞一直收着 */
   const fullscreenRef = useRef(false);
   const openBeforeFullscreenRef = useRef(false);
+  /**
+   * 这一扇坞窗开着期间铺满过没有：整屏里按 `Esc` 是浏览器先退全屏、再按关窗口径收场，
+   * 到真正关窗时 `windowFullscreen` 已经翻假；凭这一位仍认得出「这扇窗是从全屏里关掉的」。
+   */
+  const windowHadFullscreenRef = useRef(false);
+  /** 上一次记过铺满的那扇窗是谁：换窗口时铺满记录重新算 */
+  const openedWindowIdRef = useRef<string | null>(null);
 
   /**
-   * 这一扇坞窗收没了（`X` 关闭、Esc / 遮罩 / 空格，或收进程序坞），且它当时正铺满：
+   * 这一扇坞窗收没了（`X` 关闭、Esc / 遮罩 / 空格，或收进程序坞），且它开着的这段时间铺满过：
    * 先退出整屏（全屏里坞条本该藏着，不退就既看不到坞条、也回不到普通尺寸），
-   * 再把坞条的恢复位写成「展开」——关掉一扇全屏窗之后，用户要的是坞里那些图标，
-   * 不该退回进全屏前的收起态。真正的展开由下面的全屏 effect 在退出后落定，不在这里抢。
+   * 再把坞条**当场**展开并写进恢复位——关掉一扇全屏窗之后，用户要的是坞里那些图标，
+   * 不该退回进全屏前的收起态（全屏里用 `J` 收起过也一样）。
+   * 直接展开而不只靠全屏 effect：那一趟退出可能早于关窗（Esc、预览自己先退整屏）已经跑完。
    */
   const handleWindowClosed = useCallback((wasFullscreen: boolean) => {
-    if (!wasFullscreen) {
+    if (!wasFullscreen && !windowHadFullscreenRef.current) {
       return;
     }
 
     openBeforeFullscreenRef.current = true;
+    setDockOpen(true);
 
     if (document.fullscreenElement !== null) {
       void document.exitFullscreen().catch(() => undefined);
     }
-  }, []);
+  }, [setDockOpen]);
 
   const {
     activeEntryId: windowActiveEntryId,
@@ -166,6 +175,27 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
     return () => window.cancelAnimationFrame(frame);
   }, [receivingIds.length, setDockOpen]);
+
+  /*
+   * 这一扇窗开着期间铺满过没有：一铺满就记下，窗收没了才清。
+   * 关窗的收场要看它——整屏里按 `Esc` 时浏览器先退全屏，等真关窗那一下
+   * `windowFullscreen` 已经翻假，只按「此刻铺满」判会漏掉这一趟。
+   * 换了另一扇窗（坞内切条）时重新算，不把上一扇的铺满记到新的这扇头上。
+   */
+  useEffect(() => {
+    const windowId = windowSlot?.entry.id ?? null;
+
+    if (windowId !== openedWindowIdRef.current) {
+      openedWindowIdRef.current = windowId;
+      windowHadFullscreenRef.current = windowFullscreen;
+
+      return;
+    }
+
+    if (windowId !== null && windowFullscreen) {
+      windowHadFullscreenRef.current = true;
+    }
+  }, [windowFullscreen, windowSlot]);
 
   /*
    * 进入全屏先收起程序坞，退出时恢复进全屏前的展开态。
