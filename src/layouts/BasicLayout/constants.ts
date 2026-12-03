@@ -17,8 +17,8 @@ export const SIDEBAR_DEFAULT_WIDTH = 184;
  */
 export const SIDEBAR_RAIL_WIDTH = 52;
 
-/** 布局位移的过渡时长（ms），走 200–260ms 那一档（见 `docs/motion.md`） */
-export const LAYOUT_TRANSITION_DURATION = 220;
+/** 布局位移的进场过渡时长（ms），走 200–260ms 那一档（见 `docs/motion.md`）；收起退场更短，时长在 scss 里覆盖 */
+export const LAYOUT_TRANSITION_DURATION = 240;
 
 /**
  * 网站背景取图的档位：走缩略图接口的 512 档，不取原图。

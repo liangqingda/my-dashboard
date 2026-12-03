@@ -49,18 +49,36 @@
   display: none;
 }
 
-/* 还原按钮：整行可点，浮层里与导航行同排；轨道态收成居中的单图标 */
+/*
+ * 还原按钮：独立于导航行的按钮，不挂导航行的 hover 底色与左侧标线——
+ * 常态淡色图标，悬停走按钮那档浅主色底 + 主色图标，和菜单项一眼分得开。
+ */
 .railToggle {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
   margin-bottom: 2px;
+  border-radius: var(--app-nav-row-radius);
+  padding: 6px 8px;
+  color: var(--app-ink-faint);
+  transition:
+    background-color var(--app-nav-row-transition),
+    color var(--app-nav-row-transition);
+}
+
+.railToggle:hover {
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
 }
 
 .rail .railToggle {
   justify-content: center;
   padding-inline: 0;
+}
+
+.rail .railToggle .labelText {
+  display: none;
 }
 
 /* 行：底色 / 标线 / 文字色统一 120ms 过渡，节奏与目录行一致 */

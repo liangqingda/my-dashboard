@@ -237,7 +237,7 @@ const Sidebar = ({
           {collapsed ? (
             <UnstyledButton
               aria-label="展开导航"
-              className={cx(styles.row, styles.railToggle)}
+              className={styles.railToggle}
               onClick={onToggle}
               type="button"
             >
