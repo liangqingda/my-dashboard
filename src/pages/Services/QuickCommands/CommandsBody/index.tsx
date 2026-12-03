@@ -1,10 +1,10 @@
 /**
- * 快捷命令弹窗的正文：加载 / 离线 / 失败 / 空态与分组列表。
+ * 快捷命令弹窗的正文：加载 / 离线 / 失败 / 空态与分组表格列表。
  * 页面弹窗与程序坞后备窗口共用这一份，状态由 `useCliCommands` 交上来。
  */
 
+import CommandGroupTable from '../CommandGroupTable';
 import type { CliCommandsState } from '../hooks/useCliCommands';
-import CommandRow from '../CommandRow';
 
 import styles from './index.scss';
 
@@ -28,12 +28,7 @@ const CommandsBody = ({ agentOnline, loading, error, groups }: CliCommandsState)
   return (
     <div className={styles.body}>
       {groups.map((group) => (
-        <div className={styles.group} key={group.key}>
-          <div className={styles.groupName}>{group.label}</div>
-          {group.items.map((item) => (
-            <CommandRow desc={item.desc} key={item.name} name={item.name} />
-          ))}
-        </div>
+        <CommandGroupTable group={group} key={group.key} />
       ))}
     </div>
   );

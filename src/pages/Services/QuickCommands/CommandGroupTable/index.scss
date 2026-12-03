@@ -1,0 +1,37 @@
+/* 分组命令表格：边框、行 hover、圆角外框由 FreeTable 统一负责，这里只补列宽与内容 */
+
+/* 分组标题行：跨三列，次级字色半粗，不参与整行复制 */
+.groupRow td {
+  padding-block: 8px;
+  background: transparent;
+  color: var(--app-ink-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* 整行都是复制入口：行内任意位置点了就复制命令 */
+.row {
+  cursor: pointer;
+}
+
+/* 命令列：等宽字体，主色；允许长命令折行，别把表格撑到横向滚动 */
+.command {
+  width: 38%;
+  color: var(--app-accent);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+/* 说明列：字号收小，次级字色，长短不一允许折行 */
+.desc {
+  color: var(--app-ink-soft);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* 复制按钮列：固定窄宽，靠右对齐 */
+.action {
+  width: 3rem;
+  text-align: right;
+}
