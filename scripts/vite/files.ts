@@ -39,6 +39,7 @@ import type { ReadStream } from 'node:fs';
 import type { Plugin } from 'vite';
 
 import { appIconPng } from './files-app-icons.js';
+import { bothServers } from './middleware-host.ts';
 import { cropImageFile } from './files-crop.js';
 import { fileThumb } from './files-thumbs.js';
 import { launchAppBundle, scanAppResidues, uninstallAppBundle } from './files-apps.js';
@@ -418,7 +419,8 @@ const serveAppIcon = async (
  */
 export const files = (): Plugin => ({
   name: 'files',
-  configureServer(server) {
+  // dev 与 preview 共用同一段挂载：前端只认 /api/capabilities，不区分启动方式
+  ...bothServers((server) => {
     /** 先把原生目录选择框编好，用户点按钮时不必再等编译 */
     warmNativePicker();
     /** 换墙纸的原生助手同理：编译一次就缓存，第一次点按钮不卡 */
@@ -777,5 +779,5 @@ export const files = (): Plugin => ({
         );
       }
     });
-  },
+  }),
 });

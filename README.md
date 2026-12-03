@@ -29,7 +29,7 @@ pnpm component:new <路径> # 生成合规组件（index.tsx + index.scss）
 pnpm test             # 单元测试 + 隔离 agent 的 HTTP/进程集成测试
 pnpm test:e2e         # 浏览器交互和响应式布局回归测试
 pnpm build            # 类型检查 + 构建
-pnpm preview          # 预览构建产物
+pnpm preview          # 预览构建产物（本机接口与 dev 等价，可直接当日常形态用）
 ```
 
 `lint` 依次跑 `eslint .` → `check:structure`（目录结构）→ `check:scss`（样式排版）→
@@ -62,9 +62,8 @@ pnpm stop       # 停止 agent 与 dev
 ```
 
 也可以只跑 `pnpm dev` 前台起前端；需要 agent 时补一条 `pnpm start`，已在运行的
-进程不会重复起。开发模式下前端需要时还会通过 Vite 的 `/api/agent/start` 中间件
-自动拉起 agent，所以只跑 `pnpm dev` 也能用服务页；该中间件与 `/api` 代理都只存在于
-dev server，服务页相关能力不适用于 `pnpm preview` 的构建产物。
+进程不会重复起。前端需要时还会通过 `/api/agent/start` 中间件自动拉起 agent，所以只跑
+前端也能用服务页。这套中间件在 `pnpm preview` 下同样生效（见「生产构建」）。
 `pnpm start` / `pnpm stop` 不要写成 `pnpm up`——`up` 是 pnpm 的内置 `update` 别名。
 
 服务清单在 `agent/services.json` 登记（名称、工作目录、端口、启停命令、
@@ -104,7 +103,7 @@ PostgreSQL、Redis 等服务通过 `executable` 配置指定绝对可执行文�
 所有 agent 请求都会验证 Host 和浏览器 Origin，写操作还需携带进程会话令牌。
 前端自动调用 `GET /api/session` 建立会话，通过 `X-Dashboard-Token` 发送令牌，
 agent 重启后自动更新令牌。未提供正确令牌的写请求和不可信来源均返回 403。
-开发模式下，若旧 agent 缺少会话接口，前端会先通过 Vite 升级 agent，再继续原操作；
+带本机接口时，若旧 agent 缺少会话接口，前端会先通过 Vite 升级 agent，再继续原操作；
 升级入口检查健康接口的 `protocolVersion`，使用现有令牌重启已支持认证的版本。
 升级过程中的连接断开通过只读探测确认恢复，不重复发送重启命令。
 Vite 的 agent 启动入口要求同源 Origin 和 `X-Dashboard-Request: 1`。
@@ -168,7 +167,7 @@ Markdown 笔记（目录名与文件名前缀一致）：分列看板，一列�
 
 数据不经过本机 agent，由 Vite 插件 `scripts/vite/english-notes.ts` 直接读盘：
 
-- 开发：`GET /api/english/notes` 每次请求实时读取各分类子目录里的 `*.md`（不读目录根下的
+- 带本机接口时：`GET /api/english/notes` 每次请求实时读取各分类子目录里的 `*.md`（不读目录根下的
   `categories.json` / `README.md`），返回**列表摘要**（相对路径 + 分类键 + 目标知识点 + 笔记更新时间）与
   `categories.json` 的分类清单，写完新笔记刷新页面即可看到，无需重启服务；
   `GET /api/english/notes?name=…` 只返回这一篇（摘要 + 正文），弹窗打开时用它取正文。
@@ -176,8 +175,8 @@ Markdown 笔记（目录名与文件名前缀一致）：分列看板，一列�
   路径必须匹配 `^([a-z]+)/\1-([a-z0-9][a-z0-9-]*)\.md$` 形态（分类目录与文件名前缀一致，与记录仓库
   `check_note.py` 同一口径：分类键小写字母、slug 只用小写 ASCII 字母 / 数字 / 连字符，中文主题在源仓库
   要意译成英文短语）且解析后仍落在该分类目录内，否则 400。
-- 构建：索引（分类清单 + 每篇摘要）写成 `english-notes.index.json`，每篇正文单独落成
-  `english-notes/<category>/<文件名>`，供预览与静态部署按需取（只读快照，保存能力仅开发模式提供）。
+- 纯静态托管：索引（分类清单 + 每篇摘要）写成 `english-notes.index.json`，每篇正文单独落成
+  `english-notes/<category>/<文件名>`，按需取（只读快照）。
 - 列表只带摘要，正文不随列表下发：打开某一篇时才按名取。弹窗先出来，正文
   **超过 200 ms 还没到**才亮加载态（快到的情况直接填正文，不闪一下转圈）。
   摘要里的三个派生字段（分类键、目标知识点、笔记更新时间）由插件读盘时解析好，前端不再扫正文。
@@ -217,6 +216,19 @@ header 里的返回箭头，退出后关闭才恢复。
 
 解析与回写的往返自检在仓库里（`pnpm check:md`，夹具见 `scripts/fixtures/md/`），
 已验证「原文 → parse → serialize」逐字一致、删行 / 加行只动目标行。
+
+## 生产构建（pnpm preview）
+
+`pnpm build && pnpm preview` 是日常可用的形态：没有 HMR 与 sourcemap，前端是 production 构建，
+本机接口、笔记读写、程序坞能力与 dev 一致。
+
+前端不再用 `import.meta.env.DEV` 判断能力，改为启动时探测 `GET /api/capabilities`：
+带本机中间件的宿主回 `{ local: true }`，纯静态托管探测失败即按只读处理。
+同一份 dist 因此在 dev、preview、静态托管三种宿主下都自洽。
+
+dev 与 preview 共用同一批中间件（`scripts/vite/*` 用 `bothServers` 同时挂两个钩子）；
+preview 没有 `server.proxy`，由 `scripts/vite/agent-proxy.ts` 把 `/api` 转发给本机 agent，
+它排在插件数组最后，只接手前面几个插件没应答的路径。契约与落点见 `docs/local-capability.md`。
 
 ## 目录结构
 

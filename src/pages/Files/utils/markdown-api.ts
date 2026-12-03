@@ -3,16 +3,12 @@
  * 与列表 / 媒体接口同一套开发态守卫与错误文案口径；正文读进内存后交给弹窗渲染。
  */
 
+import { localRequestInit, isLocalCapable } from '@/utils/app-mode';
 import { readHttpErrorMessage } from '@/utils/error';
 
 import { isObject } from './normalize-primitives';
 
 const MARKDOWN_ENDPOINT = '/api/files/markdown';
-
-/** 取数请求的缓存策略：开发态必须实时，静态产物不读这个接口 */
-const REQUEST_INIT: RequestInit = import.meta.env.DEV
-  ? { cache: 'no-store' }
-  : {};
 
 /**
  * 读一篇 Markdown 的正文：内置预览弹窗按路径取整篇。
@@ -22,13 +18,13 @@ export const fetchMarkdown = async (
   pathValue: string,
   signal?: AbortSignal,
 ): Promise<string> => {
-  if (!import.meta.env.DEV) {
-    throw new Error('静态构建不支持读取本地文件，请在开发模式下打开');
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，读不到本地文件');
   }
 
   const response = await fetch(
     `${MARKDOWN_ENDPOINT}?path=${encodeURIComponent(pathValue)}`,
-    { ...REQUEST_INIT, signal },
+    { ...localRequestInit(), signal },
   );
 
   if (!response.ok) {

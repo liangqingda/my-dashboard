@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
 import type { MarkdownDockActions } from '@/components/modals/MarkdownPreviewModal';
 import { useMarkdownDockActions } from '@/components/modals/MarkdownPreviewModal/DockActions/hooks/useMarkdownDockActions';
+import { isLocalCapable } from '@/utils/app-mode';
 
 import NoteEditor from '@/pages/EnglishNotes/NoteEditor';
 import { createNoteRemove } from '@/pages/EnglishNotes/constants';
@@ -82,7 +83,7 @@ const MarkdownFallbackBody = ({
     storageScope,
     title: snapshotTitle,
   } = entry.snapshot;
-  const canWrite = import.meta.env.DEV;
+  const canWrite = isLocalCapable();
   const filter = useNotePreviewFilter();
   const title = initialTitle ?? snapshotTitle;
   const note = useDockMarkdownNote({ title });

@@ -5,15 +5,11 @@
  * 取消返回 `{ cancelled: true }`，不当作错误。
  */
 
+import { isLocalCapable, localRequestInit } from '@/utils/app-mode';
 import { readHttpErrorMessage } from '@/utils/error';
 
 /** 选择器返回值：选中给绝对路径，取消给 cancelled */
 export type PickedDir = { path: string } | { cancelled: true };
-
-/** 请求口径：开发态必须实时，静态构建不读这个接口 */
-const REQUEST_INIT: RequestInit = import.meta.env.DEV
-  ? { cache: 'no-store' }
-  : {};
 
 /** 归一化选择器返回的那一条；格式不对返回 null，调用方按错误态处理 */
 const normalizePicked = (raw: unknown): PickedDir | null => {
@@ -40,12 +36,12 @@ export const pickPickedDir = async (
   defaultDir: string | null,
   signal?: AbortSignal,
 ): Promise<PickedDir> => {
-  if (!import.meta.env.DEV) {
-    throw new Error('静态构建不支持读取本地目录，请在开发模式下打开');
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，不能调起目录选择框');
   }
 
   const response = await fetch('/api/files/pick-dir', {
-    ...REQUEST_INIT,
+    ...localRequestInit(),
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(defaultDir ? { dir: defaultDir } : {}),

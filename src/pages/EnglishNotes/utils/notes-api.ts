@@ -6,6 +6,8 @@
  * 列表只取摘要：正文按名按需取，不再随列表整包下发（见 docs/local-repo-data.md）。
  */
 
+import { isLocalCapable, localRequestInit } from '@/utils/app-mode';
+
 import type {
   DeletedNoteResult,
   EnglishNotesSnapshot,
@@ -18,10 +20,9 @@ import type {
   SavedNoteResult,
 } from '../types';
 
-/** 列表索引：开发态走中间件接口，构建产物里是插件输出的索引文件 */
-const LIST_ENDPOINT = import.meta.env.DEV
-  ? '/api/english/notes'
-  : '/english-notes.index.json';
+/** 列表索引：带本机接口的宿主走中间件，纯静态托管读插件输出的索引文件 */
+const notesEndpoint = (): string =>
+  isLocalCapable() ? '/api/english/notes' : '/english-notes.index.json';
 
 /**
  * 构建产物里每篇正文所在的目录，与 `scripts/vite/english-notes.ts` 的
@@ -39,12 +40,6 @@ const encodeNotePath = (name: string): string =>
     .split('/')
     .map((segment) => encodeURIComponent(segment))
     .join('/');
-
-/**
- * 取数请求的缓存策略：开发态必须实时（仓库随时在改），
- * 构建产物是静态文件，交给浏览器 / CDN 正常缓存，别每次进页面重下。
- */
-const REQUEST_INIT: RequestInit = import.meta.env.DEV ? { cache: 'no-store' } : {};
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -137,11 +132,14 @@ const readJson = async (response: Response): Promise<unknown> => {
 export const fetchEnglishNotes = async (
   signal?: AbortSignal,
 ): Promise<EnglishNotesSnapshot> => {
-  const response = await fetch(LIST_ENDPOINT, { ...REQUEST_INIT, signal });
+  const response = await fetch(notesEndpoint(), {
+    ...localRequestInit(),
+    signal,
+  });
 
   if (!response.ok) {
     throw new Error(
-      import.meta.env.DEV
+      isLocalCapable()
         ? `读取笔记失败（HTTP ${response.status}）`
         : '没有找到构建时生成的笔记索引，请重新执行构建',
     );
@@ -180,10 +178,10 @@ export const fetchEnglishNote = async (
   name: string,
   signal?: AbortSignal,
 ): Promise<NoteBody | null> => {
-  if (import.meta.env.DEV) {
+  if (isLocalCapable()) {
     const response = await fetch(
-      `${LIST_ENDPOINT}?name=${encodeURIComponent(name)}`,
-      { ...REQUEST_INIT, signal },
+      `${notesEndpoint()}?name=${encodeURIComponent(name)}`,
+      { ...localRequestInit(), signal },
     );
 
     if (response.status === 404) {
@@ -205,7 +203,7 @@ export const fetchEnglishNote = async (
 
   const response = await fetch(
     `/${BODY_DIR}/${encodeNotePath(name)}`,
-    { ...REQUEST_INIT, signal },
+    { ...localRequestInit(), signal },
   );
 
   if (response.status === 404) {
@@ -279,8 +277,8 @@ export const saveEnglishNote = async (
     return {};
   }
 
-  if (!import.meta.env.DEV) {
-    throw new Error('静态预览不支持编辑，请在开发模式下保存');
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，不能保存笔记');
   }
 
   throw new Error(
@@ -300,8 +298,8 @@ export const deleteEnglishNote = async (
   name: string,
   mode: NoteDeleteMode = 'both',
 ): Promise<DeletedNoteResult> => {
-  if (!import.meta.env.DEV) {
-    throw new Error('静态预览不支持删除，请在开发模式下操作');
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，不能删除笔记');
   }
 
   const query = new URLSearchParams({ name });
@@ -310,8 +308,8 @@ export const deleteEnglishNote = async (
     query.set('mode', mode);
   }
 
-  const response = await fetch(`${LIST_ENDPOINT}?${query.toString()}`, {
-    ...REQUEST_INIT,
+  const response = await fetch(`${notesEndpoint()}?${query.toString()}`, {
+    ...localRequestInit(),
     method: 'DELETE',
   });
 

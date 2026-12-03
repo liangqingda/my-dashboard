@@ -7,6 +7,7 @@ import { useDock } from '@/dock/hooks/useDock';
 import { markdownDockDraft, markdownDockId } from '@/dock/utils/dock-content';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
+import { isLocalCapable } from '@/utils/app-mode';
 import { onPageRefresh } from '@/utils/page-refresh';
 import { cx } from '@/utils/cx';
 
@@ -376,9 +377,9 @@ const English = () => {
         onNext={scopeNotes.length > 1 ? () => step(1) : null}
         onOpen={openFromDocuments}
         onPrevious={scopeNotes.length > 1 ? () => step(-1) : null}
-        onRefresh={import.meta.env.DEV && activeBody !== null ? refreshActive : null}
+        onRefresh={isLocalCapable() && activeBody !== null ? refreshActive : null}
         onSave={
-          import.meta.env.DEV && activeBody !== null ? saveActive : undefined
+          isLocalCapable() && activeBody !== null ? saveActive : undefined
         }
         opened={active !== null && !previewMinimized}
         position={
@@ -387,7 +388,7 @@ const English = () => {
             : undefined
         }
         remove={
-          import.meta.env.DEV && activeBody !== null ? removeActive : undefined
+          isLocalCapable() && activeBody !== null ? removeActive : undefined
         }
       />
     </>

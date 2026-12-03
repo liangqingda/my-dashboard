@@ -6,6 +6,7 @@
  * 列表只取摘要：详情按 ID 按需取，不在首屏陪跑一堆讲解正文（见 `docs/local-repo-data.md`）。
  */
 
+import { isLocalCapable, localRequestInit } from '@/utils/app-mode';
 import { readHttpErrorMessage } from '@/utils/error';
 
 import type {
@@ -19,21 +20,15 @@ import type {
   ReviewSnapshot,
 } from '../types';
 
-/** 列表索引：开发态走中间件接口，构建产物里是插件输出的索引文件 */
-const LIST_ENDPOINT = import.meta.env.DEV
-  ? '/api/english/records'
-  : '/english-records.index.json';
+/** 列表索引：带本机接口的宿主走中间件，纯静态托管读插件输出的索引文件 */
+const recordsEndpoint = (): string =>
+  isLocalCapable() ? '/api/english/records' : '/english-records.index.json';
 
 /**
  * 构建产物里每条详情所在的目录，与 `scripts/vite/english-records.ts` 的
  * `RECORDS_DETAIL_DIR`、存档模块的 `recordDetailPath` 是同一个口径；改目录时三处一起改。
  */
 const DETAIL_DIR = 'english-records';
-
-/** 取数请求的缓存策略：开发态必须实时，构建产物交给浏览器正常缓存 */
-const REQUEST_INIT: RequestInit = import.meta.env.DEV
-  ? { cache: 'no-store' }
-  : {};
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -182,11 +177,14 @@ const readJson = async (response: Response): Promise<unknown> => {
 export const fetchReviewRecords = async (
   signal?: AbortSignal,
 ): Promise<ReviewSnapshot> => {
-  const response = await fetch(LIST_ENDPOINT, { ...REQUEST_INIT, signal });
+  const response = await fetch(recordsEndpoint(), {
+    ...localRequestInit(),
+    signal,
+  });
 
   if (!response.ok) {
     throw new Error(
-      import.meta.env.DEV
+      isLocalCapable()
         ? `读取记录失败（HTTP ${response.status}）`
         : '没有找到构建时生成的记录索引，请重新执行构建',
     );
@@ -232,10 +230,10 @@ export const fetchRecordDetail = async (
   id: string,
   signal?: AbortSignal,
 ): Promise<RecordDetail | null> => {
-  const url = import.meta.env.DEV
-    ? `${LIST_ENDPOINT}?id=${encodeURIComponent(id)}`
+  const url = isLocalCapable()
+    ? `${recordsEndpoint()}?id=${encodeURIComponent(id)}`
     : `/${detailPath(id)}`;
-  const response = await fetch(url, { ...REQUEST_INIT, signal });
+  const response = await fetch(url, { ...localRequestInit(), signal });
 
   if (response.status === 404) {
     return null;
@@ -251,8 +249,8 @@ export const fetchRecordDetail = async (
     throw new Error('记录详情格式不符合预期');
   }
 
-  // 开发态返回 `{ record }`；静态产物本身就是详情对象
-  return normalizeDetail(import.meta.env.DEV ? payload.record : payload);
+  // 中间件返回 `{ record }`；静态产物本身就是详情对象
+  return normalizeDetail(isLocalCapable() ? payload.record : payload);
 };
 
 /** 归一化提交结果：只收字符串与布尔，认不出的字段不下发 */
@@ -278,13 +276,13 @@ const normalizeCommit = (raw: unknown): RecordCommit => {
 export const deleteReviewRecord = async (
   id: string,
 ): Promise<DeleteRecordResult> => {
-  if (!import.meta.env.DEV) {
-    throw new Error('静态预览不支持删除，请在开发模式下操作');
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，不能删除记录');
   }
 
   const response = await fetch(
-    `${LIST_ENDPOINT}?${new URLSearchParams({ id }).toString()}`,
-    { ...REQUEST_INIT, method: 'DELETE' },
+    `${recordsEndpoint()}?${new URLSearchParams({ id }).toString()}`,
+    { ...localRequestInit(), method: 'DELETE' },
   );
 
   if (!response.ok) {

@@ -11,6 +11,7 @@ import type {
   ImageCropRequest,
   ImageCropResult,
 } from '@/components/modals/ImagePreviewModal/types';
+import { isLocalCapable, localRequestInit } from '@/utils/app-mode';
 import { readHttpErrorMessage } from '@/utils/error';
 
 import type {
@@ -49,11 +50,6 @@ const UNINSTALL_APP_ENDPOINT = '/api/files/uninstall-app';
 const EJECT_ENDPOINT = '/api/files/eject';
 const WALLPAPER_ENDPOINT = '/api/files/wallpaper';
 
-/** 取数请求的缓存策略：开发态必须实时，静态产物不读这个接口 */
-const REQUEST_INIT: RequestInit = import.meta.env.DEV
-  ? { cache: 'no-store' }
-  : {};
-
 /** 解析响应里的 JSON；格式不对时抛错，调用方给统一文案 */
 const readJson = async (response: Response): Promise<unknown> => {
   try {
@@ -71,13 +67,13 @@ export const fetchFileDir = async (
   dir: string | null,
   signal?: AbortSignal,
 ): Promise<DirListing> => {
-  if (!import.meta.env.DEV) {
-    throw new Error('静态构建不支持读取本地目录，请在开发模式下打开');
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，读不到本地目录');
   }
 
   const query = dir ? `?dir=${encodeURIComponent(dir)}` : '';
   const response = await fetch(`${LIST_ENDPOINT}${query}`, {
-    ...REQUEST_INIT,
+    ...localRequestInit(),
     signal,
   });
 
@@ -103,12 +99,12 @@ const postJson = async (
   body: Record<string, unknown>,
   signal?: AbortSignal,
 ): Promise<unknown> => {
-  if (!import.meta.env.DEV) {
-    throw new Error('静态构建不支持操作本地目录，请在开发模式下打开');
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，不能操作本地目录');
   }
 
   const response = await fetch(endpoint, {
-    ...REQUEST_INIT,
+    ...localRequestInit(),
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -250,13 +246,13 @@ export const fetchAppResidues = async (
   pathValue: string,
   signal?: AbortSignal,
 ): Promise<AppResidueReport> => {
-  if (!import.meta.env.DEV) {
-    throw new Error('静态构建不支持读取本地目录，请在开发模式下打开');
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，读不到本地目录');
   }
 
   const response = await fetch(
     `${APP_RESIDUE_ENDPOINT}?path=${encodeURIComponent(pathValue)}`,
-    { ...REQUEST_INIT, signal },
+    { ...localRequestInit(), signal },
   );
 
   if (!response.ok) {

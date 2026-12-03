@@ -19,7 +19,7 @@
 | 想抽公共 / 判一段 UI 与逻辑各自该不该提、提到哪一层（整块、只提 UI 壳、只提逻辑） | `docs/reuse-boundaries.md` |
 | 新建或改造任何 Markdown / 文档预览，动弹窗排版 / 标题导航 / 全屏 / header 操作 | `src/components/modals/MarkdownPreviewModal/README.md` |
 | 新建或改造某类文档的编辑器、改块解析与回写、跑 `pnpm check:md` | `docs/markdown-editing.md` |
-| 新建 / 修改任何规范文档：`docs/`、入口 `AGENTS.md`、组件或 hook 的 `README.md` | `docs/doc-writing.md` |
+| 新建 / 修改规范文档（`docs/`、`AGENTS.md`、组件 `README.md`），或改能力判定与 dev / preview 的本机接口挂载 | `docs/doc-writing.md` / `docs/local-capability.md` |
 | 要在 `../learn-english` 这类目标仓库里加能力 / 改它的代码或数据、新增或修改本机仓库读写、动 `scripts/vite/*` 与自动提交、笔记数据修源头 | `docs/local-repo-data.md` |
 | 收尾 / 提交 / 交付前 | `docs/self-check.md` |
 | 自审 / 开发中遇到工具兜不住、容易返工的常见小坑，对照已积累条目修复并补记 | `docs/lessons.md` |

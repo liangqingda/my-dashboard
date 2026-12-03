@@ -1,16 +1,13 @@
 /**
  * 把本机文件交给外部应用打开：程序坞窗口、文件页与「用 VSCode 打开」共用这条接口。
- * 只在开发态可用（静态构建没有 Vite 中间件）；失败沿用 HTTP 错误文案。
+ * 只在带本机中间件的宿主可用（纯静态托管没有这些接口）；失败沿用 HTTP 错误文案。
  */
 
+import { localRequestInit } from '@/utils/app-mode';
 import { readHttpErrorMessage } from '@/utils/error';
 
 const OPEN_ENDPOINT = '/api/files/open';
 const OPEN_EDITOR_ENDPOINT = '/api/files/open-editor';
-
-const REQUEST_INIT: RequestInit = import.meta.env.DEV
-  ? { cache: 'no-store' }
-  : {};
 
 /** 外部打开的回执：实际用上的应用名，`default` 表示系统默认应用；其它一律当格式不对 */
 const normalizeOpenAppResponse = (payload: unknown): string | null => {
@@ -33,7 +30,7 @@ export const openFileExternally = async (
   appName?: string,
 ): Promise<string> => {
   const response = await fetch(OPEN_ENDPOINT, {
-    ...REQUEST_INIT,
+    ...localRequestInit(),
     body: JSON.stringify({ path: pathValue, ...(appName ? { app: appName } : {}) }),
     headers: { 'Content-Type': 'application/json' },
     method: 'POST',
@@ -66,7 +63,7 @@ export const openFileExternally = async (
  */
 export const openFileInVSCode = async (pathValue: string): Promise<string> => {
   const response = await fetch(OPEN_EDITOR_ENDPOINT, {
-    ...REQUEST_INIT,
+    ...localRequestInit(),
     body: JSON.stringify({ path: pathValue }),
     headers: { 'Content-Type': 'application/json' },
     method: 'POST',

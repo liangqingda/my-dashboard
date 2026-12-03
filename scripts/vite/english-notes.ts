@@ -14,6 +14,7 @@ import {
   readNote,
   toNoteDetail,
 } from './english-notes-store.js';
+import { bothServers } from './middleware-host.ts';
 
 /** 构建产物里列表索引的文件名（只含摘要与分类清单） */
 export const NOTES_INDEX_FILE = 'english-notes.index.json';
@@ -160,7 +161,8 @@ export const englishNotes = (root: string): Plugin => {
         });
       }
     },
-    async configureServer(server) {
+    // dev 与 preview 共用同一段挂载：构建产物同样要能读写笔记
+    ...bothServers(async (server) => {
       const issue = await contractIssue(repoDir);
 
       if (issue !== null) {
@@ -326,6 +328,6 @@ export const englishNotes = (root: string): Plugin => {
 
         next();
       });
-    },
+    }),
   };
 };

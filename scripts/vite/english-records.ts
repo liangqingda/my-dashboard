@@ -26,6 +26,7 @@ import {
   recordDetailPath,
   toRecordSummary,
 } from './english-records-store.js';
+import { bothServers } from './middleware-host.ts';
 
 /** 构建产物里列表索引的文件名（分类清单 + 摘要） */
 export const RECORDS_INDEX_FILE = 'english-records.index.json';
@@ -87,7 +88,8 @@ export const englishRecords = (root: string): Plugin => {
         });
       }
     },
-    async configureServer(server) {
+    // dev 与 preview 共用同一段挂载：构建产物同样要能读记录、删记录
+    ...bothServers(async (server) => {
       const issue = await contractIssue(repoDir);
 
       if (issue !== null) {
@@ -186,6 +188,6 @@ export const englishRecords = (root: string): Plugin => {
         res.statusCode = 405;
         res.end(JSON.stringify({ message: '不支持的请求方法' }));
       });
-    },
+    }),
   };
 };

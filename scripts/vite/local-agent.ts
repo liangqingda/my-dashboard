@@ -3,6 +3,8 @@ import path from 'node:path';
 
 import type { Plugin } from 'vite';
 
+import { bothServers } from './middleware-host.ts';
+
 /** Vite 提供启动入口，即使 agent 离线也可以接收请求。 */
 export const localAgent = (root: string, port = 8787): Plugin => {
   const base = `http://127.0.0.1:${port}`;
@@ -133,7 +135,8 @@ export const localAgent = (root: string, port = 8787): Plugin => {
 
   return {
     name: 'local-agent',
-    configureServer(server) {
+    // dev 与 preview 共用同一段挂载：构建产物同样要能拉起本机 agent
+    ...bothServers((server) => {
       server.middlewares.use('/api/agent/start', async (req, res, next) => {
         if (req.method !== 'POST' || (req.url !== '/' && req.url !== '')) {
           return next();
@@ -166,6 +169,6 @@ export const localAgent = (root: string, port = 8787): Plugin => {
           );
         }
       });
-    },
+    }),
   };
 };

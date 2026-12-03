@@ -9,6 +9,7 @@ import { useDebouncedValue } from '@mantine/hooks';
 
 import { startAgent } from '@/services/api';
 import { useServices } from '@/services/hooks/useServices';
+import { isLocalCapable } from '@/utils/app-mode';
 import { getErrorMessage } from '@/utils/error';
 import { formatTime } from '@/utils/format';
 import { notify } from '@/utils/notify';
@@ -61,9 +62,9 @@ const ServiceConnection = () => {
               {error}
             </Text>
           )}
-          {!import.meta.env.DEV && (
+          {!isLocalCapable() && (
             <Text mt={4} size="xs">
-              请在本机运行 pnpm start 后重新连接。
+              当前页面没有连上本机接口，本机服务的状态读不到。
             </Text>
           )}
         </Alert>
@@ -75,7 +76,7 @@ const ServiceConnection = () => {
         {/* 在线时由侧边栏刷新图标与页面自身刷新取数，这里只在离线后给出手动重连入口 */}
         {!loading && !agentOnline ? (
           <Group gap="xs">
-            {import.meta.env.DEV ? (
+            {isLocalCapable() ? (
               <Button
                 leftSection={<IconPlayerPlay size={14} />}
                 loading={starting}

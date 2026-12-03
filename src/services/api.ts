@@ -5,6 +5,7 @@
 
 import { AGENT_RECOVERY_INTERVAL, AGENT_RECOVERY_TIMEOUT } from '@/services/constants';
 import type { CliCommand, LogKind, ServiceStatus } from '@/services/types';
+import { isLocalCapable } from '@/utils/app-mode';
 
 /** agent 基础路径（经 Vite 代理转发到本机 agent） */
 const BASE = '/api';
@@ -46,7 +47,7 @@ async function fetchSession(): Promise<Response> {
     return response;
   }
 
-  if (!import.meta.env.DEV) {
+  if (!isLocalCapable()) {
     throw new Error('本机服务版本过旧，请重启 agent 后重试');
   }
 

@@ -6,16 +6,12 @@
  * 这里只发请求、把回执收窄；静态构建下这些接口不存在，直接给出可读的错。
  */
 
+import { localRequestInit, isLocalCapable } from '@/utils/app-mode';
 import { readHttpErrorMessage } from '@/utils/error';
 
 import type { VideoAppOption } from '../types';
 
 const VIDEO_APPS_ENDPOINT = '/api/files/video-apps';
-
-/** 取数请求的缓存策略：开发态必须实时，静态产物不读这个接口 */
-const REQUEST_INIT: RequestInit = import.meta.env.DEV
-  ? { cache: 'no-store' }
-  : {};
 
 /** 播放器列表：只留名字非空的项；回执不是 `{ apps: [...] }` 就当格式不对 */
 const normalizeVideoApps = (payload: unknown): VideoAppOption[] | null => {
@@ -44,7 +40,7 @@ const normalizeVideoApps = (payload: unknown): VideoAppOption[] | null => {
 
 /** 真正发请求那一步：缓存只包这一层，失败时能整块丢掉重来 */
 const requestVideoApps = async (): Promise<VideoAppOption[]> => {
-  const response = await fetch(VIDEO_APPS_ENDPOINT, REQUEST_INIT);
+  const response = await fetch(VIDEO_APPS_ENDPOINT, localRequestInit());
 
   if (!response.ok) {
     throw new Error(
@@ -79,8 +75,8 @@ export const resetVideoAppsCache = (): void => {
 
 /** 能播放视频的本机应用：设置面板里的下拉选项，同一次页面停留内只请求一次 */
 export const fetchVideoApps = (): Promise<VideoAppOption[]> => {
-  if (!import.meta.env.DEV) {
-    throw new Error('静态构建不支持操作本地目录，请在开发模式下打开');
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，读不到播放器列表');
   }
 
   videoAppsRequest ??= requestVideoApps().catch((caught: unknown) => {

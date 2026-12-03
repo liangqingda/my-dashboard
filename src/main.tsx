@@ -13,6 +13,7 @@ import { Notifications } from '@mantine/notifications';
 import App from '@/App';
 import { NOTIFICATION_Z_INDEX } from '@/dock/constants';
 import ServicesProvider from '@/services/provider';
+import { detectLocalCapability, setLocalCapable } from '@/utils/app-mode';
 import { ensurePointerOrigin } from '@/utils/pointer-origin';
 import '@/styles/global.scss';
 
@@ -71,25 +72,38 @@ const theme = createTheme({
  */
 ensurePointerOrigin();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <MantineProvider defaultColorScheme="light" theme={theme}>
-      {/* 全站日历统一口径：中文、周一为每周第一天 */}
-      <DatesProvider settings={{ firstDayOfWeek: 1, locale: 'zh-cn' }}>
-        {/* 层级压在全屏拖拽弹窗（700）、搬家全屏遮罩（645）与飞行块（720）之上，
-            也压过程序坞恢复窗口（1000）与程序坞条（1010）：程序坞窗口里截图的提示要看得见。
-            右上角要躲开 44px 顶栏（否则压住顶栏右侧的主题切换），下移量写在 global.scss 的
-            `.app-notifications`，只对 top-right 生效 */}
-        <Notifications
-          className="app-notifications"
-          limit={5}
-          position="top-right"
-          zIndex={NOTIFICATION_Z_INDEX}
-        />
-        <ServicesProvider>
-          <App />
-        </ServicesProvider>
-      </DatesProvider>
-    </MantineProvider>
-  </StrictMode>,
-);
+/**
+ * 先探一次宿主能力再渲染。
+ *
+ * 同一份构建产物可能跑在 dev、`vite preview`（都带本机中间件）或纯静态托管下：
+ * 探测到 `/api/capabilities` 才放开读盘 / 选目录 / 写笔记，否则页面回落只读提示。
+ * 放在渲染前是因为能力判定是同步读的，晚一步页面会先按「不支持」画一帧再跳变。
+ */
+const bootstrap = async (): Promise<void> => {
+  setLocalCapable(await detectLocalCapability());
+
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <MantineProvider defaultColorScheme="light" theme={theme}>
+        {/* 全站日历统一口径：中文、周一为每周第一天 */}
+        <DatesProvider settings={{ firstDayOfWeek: 1, locale: 'zh-cn' }}>
+          {/* 层级压在全屏拖拽弹窗（700）、搬家全屏遮罩（645）与飞行块（720）之上，
+              也压过程序坞恢复窗口（1000）与程序坞条（1010）：程序坞窗口里截图的提示要看得见。
+              右上角要躲开 44px 顶栏（否则压住顶栏右侧的主题切换），下移量写在 global.scss 的
+              `.app-notifications`，只对 top-right 生效 */}
+          <Notifications
+            className="app-notifications"
+            limit={5}
+            position="top-right"
+            zIndex={NOTIFICATION_Z_INDEX}
+          />
+          <ServicesProvider>
+            <App />
+          </ServicesProvider>
+        </DatesProvider>
+      </MantineProvider>
+    </StrictMode>,
+  );
+};
+
+void bootstrap();
