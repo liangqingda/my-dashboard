@@ -50,6 +50,11 @@ export const useDockImageActions = ({
   const { cropImage, version } = useImageCropSave();
   /** 另存目录的默认定位：当前快照第一条所在目录 */
   const defaultDir = useMemo(() => {
+    /* 列表可能是空的：空列表没有「第一条所在目录」 */
+    if (items.length === 0) {
+      return null;
+    }
+
     const [first] = items;
     const slash = first.id.lastIndexOf('/');
 
@@ -77,13 +82,17 @@ export const useDockImageActions = ({
 
     const nextItems = items.filter((item) => !isAtOrUnderPath(item.id, path));
 
-    setItems(nextItems);
-
+    /*
+     * 最后一张删掉就关窗，列表原样留着当退场画面：先清空会白一帧，
+     * 而且空列表让「默认另存目录」没得取。
+     */
     if (nextItems.length === 0) {
       onRequestClose();
 
       return;
     }
+
+    setItems(nextItems);
 
     if (isAtOrUnderPath(activeId, path)) {
       const next = nextItems[Math.min(removedIndex, nextItems.length - 1)];
