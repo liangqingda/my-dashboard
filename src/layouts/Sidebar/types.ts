@@ -36,8 +36,12 @@ export type NavItem = NavLinkItem | NavGroupItem;
 
 /** 侧栏入参 */
 export type SidebarProps = {
-  /** 是否收起：宽度已归零，内容淡出并隐藏，避免收窄途中文字溢到正文上 */
+  /** 是否收起：收起后收成只露图标的窄轨，文字与子项隐藏 */
   collapsed: boolean;
+  /** 悬停浮层是否展开：窄轨上的全量导航临时铺出来、浮在内容之上 */
+  floating: boolean;
   /** 点击导航项后收起侧栏 */
   onNavigate: () => void;
+  /** 点底部动作行在展开 / 收起之间对切 */
+  onToggle: () => void;
 };

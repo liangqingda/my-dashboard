@@ -26,15 +26,22 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
   const dock = useDock();
   /** 网站背景：设了且当前是暗色，就把整站换成玻璃面（顶栏 / 侧栏 / 内容区从同一张图后面透出来） */
   const { settings } = useSettings();
-  const { wallpaper } = settings;
+  const { wallpaper, sidebarHoverExpand } = settings;
   /** 亮色主题不铺背景：回主题默认底色，存的路径保留，切回暗色再生效 */
   const isDark = useComputedColorScheme('light') === 'dark';
   const wallpaperActive = wallpaper !== null && isDark;
   const dockRef = useRef(dock);
+  /** 指针是否停在收起后的图标轨上：悬停浮层展开的临时态，不落存储 */
+  const [hoverOpen, setHoverOpen] = useState(false);
   /** AppShell 根节点：侧栏宽度的两个 CSS 变量挂在它身上 */
   const shellRef = useRef<HTMLDivElement>(null);
   const { collapsed, isDesktop, toggle: toggleSidebar } =
-    useSidebarCollapse(shellRef);
+    useSidebarCollapse(shellRef, hoverOpen && sidebarHoverExpand);
+  /**
+   * 悬停浮层：仅在桌面档、已收起、开关允许且指针停在侧栏上时展开；
+   * 开关关掉或指针离开图标轨就缩回窄轨。
+   */
+  const floating = collapsed && hoverOpen && sidebarHoverExpand && isDesktop;
 
   // 键位在 window 上只挂一次，回调里读最新程序坞状态；渲染阶段不写 ref
   useEffect(() => {
@@ -95,6 +102,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
         styles.app,
         wallpaperActive && styles.glass,
         collapsed && styles.collapsed,
+        floating && styles.float,
       )}
       header={{ height: 44 }}
       navbar={{
@@ -130,14 +138,21 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
           onToggleMenu={() => setOpened((current) => !current)}
         />
       </AppShell.Header>
-      <AppShell.Navbar className={styles.navbar} id="main-navigation">
+      <AppShell.Navbar
+        className={styles.navbar}
+        id="main-navigation"
+        onMouseEnter={() => setHoverOpen(true)}
+        onMouseLeave={() => setHoverOpen(false)}
+      >
         <Sidebar
           collapsed={collapsed}
+          floating={floating}
           onNavigate={() => setOpened(false)}
+          onToggle={toggleSidebar}
         />
         <PanelCollapseHandle
           collapsed={collapsed}
-          hidden={!isDesktop}
+          hidden={!isDesktop || collapsed}
           name="主导航"
           onToggle={toggleSidebar}
         />

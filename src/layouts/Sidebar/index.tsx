@@ -1,6 +1,18 @@
 import { Link, useLocation } from 'react-router';
-import { AppShell, NavLink, ScrollArea } from '@mantine/core';
-import { IconFolder, IconLanguage, IconNotes, IconRepeat, IconServer } from '@tabler/icons-react';
+import {
+  AppShell,
+  NavLink,
+  ScrollArea,
+  UnstyledButton,
+} from '@mantine/core';
+import {
+  IconChevronRight,
+  IconFolder,
+  IconLanguage,
+  IconNotes,
+  IconRepeat,
+  IconServer,
+} from '@tabler/icons-react';
 
 import { cx } from '@/utils/cx';
 
@@ -74,13 +86,20 @@ const renderLink = (
   );
 };
 
-const Sidebar = ({ collapsed, onNavigate }: SidebarProps) => {
+const Sidebar = ({
+  collapsed,
+  floating,
+  onNavigate,
+  onToggle,
+}: SidebarProps) => {
   const { pathname } = useLocation();
+  /** 图标轨态：已收起且悬停浮层没铺开，只露顶层图标 */
+  const rail = collapsed && !floating;
 
   return (
     <AppShell.Section
       aria-label="主导航"
-      className={cx(styles.section, collapsed && styles.collapsed)}
+      className={cx(styles.section, rail && styles.rail)}
       component="nav"
       grow
     >
@@ -92,7 +111,7 @@ const Sidebar = ({ collapsed, onNavigate }: SidebarProps) => {
       >
         <div className={styles.list}>
           {/* 与预览弹窗目录列同一个位置：一行淡色小标签说明这一列是什么 */}
-          <span className={styles.legend}>导航</span>
+          {rail ? null : <span className={styles.legend}>导航</span>}
           {navItems.map((item) => {
             if (!isGroup(item)) {
               return renderLink(item, pathname, onNavigate, false);
@@ -122,6 +141,18 @@ const Sidebar = ({ collapsed, onNavigate }: SidebarProps) => {
               </NavLink>
             );
           })}
+          {/* 收起态底部动作行：窄轨里只露图标，浮层里带文字，点一下还原全量导航 */}
+          {collapsed ? (
+            <UnstyledButton
+              aria-label="展开主导航"
+              className={cx(styles.row, styles.railAction)}
+              onClick={onToggle}
+              type="button"
+            >
+              <IconChevronRight size={15} stroke={1.9} />
+              <span className={styles.labelText}>展开导航</span>
+            </UnstyledButton>
+          ) : null}
         </div>
       </ScrollArea>
     </AppShell.Section>

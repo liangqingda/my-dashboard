@@ -12,11 +12,10 @@ export const SIDEBAR_STORAGE_KEY = 'app:sidebar';
 export const SIDEBAR_DEFAULT_WIDTH = 184;
 
 /**
- * 收起后正文让出来的第一条窄轨：侧栏宽度归零，但正文不能真的顶到视口左边，
- * 否则 13px 的箭头窄轨会压在第一行文字上。这一段就是窄轨自己的落脚带；
- * 收起时正文右侧由 `index.scss` 的 `.collapsed .main` 补同宽，内容在整窗里保持居中。
+ * 收起后的图标轨宽度：收起不是整条归零，而是收成一列只露图标的窄轨（Chrome 式），
+ * 正文左内边距让出这一档落脚；悬停浮层展开时列宽回到默认值，正文仍只给轨宽。
  */
-export const SIDEBAR_COLLAPSED_OFFSET = 14;
+export const SIDEBAR_RAIL_WIDTH = 52;
 
 /** 布局位移的过渡时长（ms），走 200–260ms 那一档（见 `docs/motion.md`） */
 export const LAYOUT_TRANSITION_DURATION = 220;
