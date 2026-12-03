@@ -10,6 +10,10 @@
  * 存储只在挂载时读一次，所以改完一处要发一次页内广播，其余实例重读——否则开着的那几扇窗
  * 会各拿一份「挂载那一刻的旧值」，看起来像几套设置（存储里其实只有一套）。
  * 不跨标签页回读，理由与 `@/hooks/useStoredState` 相同。
+ *
+ * 键的拼法、单项写入与广播都在 `utils/settings`：**「截图后加入程序坞」另有文件页设置面板
+ * 一个入口**（`useCaptureToDockSetting`），两处改的是同一个字段，写入路径与广播必须共用一份，
+ * 见那两份文件。
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -19,19 +23,16 @@ import {
   readStoredField,
   writeStoredField,
 } from '@/utils/local-storage';
-import { scopedStorageKey } from '@/utils/page-storage';
 
 import {
   ARROW_MODE_CODEC,
   CAPTURE_CARD_SCALE_CODEC,
-  CAPTURE_TO_DOCK_CODEC,
   EXPORT_DIR_CODEC,
   MAX_PREVIEW_SCALE,
   MAX_SEEK_STEP,
   MIN_PREVIEW_SCALE,
   MIN_SEEK_STEP,
   PREVIEW_SCALE_CODEC,
-  SETTINGS_CAPABILITY,
   SETTINGS_FIELD,
   SEEK_STEP_CODEC,
   SPACE_MODE_CODEC,
@@ -39,6 +40,13 @@ import {
   type VideoArrowMode,
   type VideoSpaceMode,
 } from '../constants';
+import {
+  broadcastVideoSettingsChange,
+  readCaptureToDock,
+  SETTINGS_CHANGED_EVENT,
+  videoSettingsStorageKey,
+  writeCaptureToDock,
+} from '../utils/settings';
 
 /** 设置项的值 */
 export type VideoPreviewSettings = {
@@ -82,16 +90,6 @@ export type UseVideoSettingsResult = {
   setViewportFullscreen: (next: boolean) => void;
 };
 
-/** 设置改动的页内广播：同一份设置被页面窗与各坞窗各挂一份，靠它让其余实例重读 */
-const SETTINGS_CHANGED_EVENT = 'video-preview-settings-changed';
-
-/** 广播「这个命名空间的设置变了」 */
-const broadcastSettingsChange = (storageKey: string) => {
-  window.dispatchEvent(
-    new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: storageKey }),
-  );
-};
-
 /** 从存储读出整组设置：挂载时一次，收到别人的广播时再一次 */
 const readVideoSettings = (storageKey: string): VideoPreviewSettings => ({
   arrowMode: readStoredField(
@@ -109,11 +107,7 @@ const readVideoSettings = (storageKey: string): VideoPreviewSettings => ({
     SETTINGS_FIELD.captureDir,
     EXPORT_DIR_CODEC,
   ),
-  captureToDock: readStoredField(
-    storageKey,
-    SETTINGS_FIELD.captureToDock,
-    CAPTURE_TO_DOCK_CODEC,
-  ),
+  captureToDock: readCaptureToDock(storageKey),
   previewScale: readStoredField(
     storageKey,
     SETTINGS_FIELD.previewScale,
@@ -144,7 +138,7 @@ const readVideoSettings = (storageKey: string): VideoPreviewSettings => ({
 export const useVideoSettings = (
   storageScope: string,
 ): UseVideoSettingsResult => {
-  const storageKey = scopedStorageKey(storageScope, SETTINGS_CAPABILITY);
+  const storageKey = videoSettingsStorageKey(storageScope);
   const [settings, setSettings] = useState<VideoPreviewSettings>(() =>
     readVideoSettings(storageKey),
   );
@@ -171,7 +165,7 @@ export const useVideoSettings = (
         next,
       );
       setSettings((prev) => ({ ...prev, arrowMode: next }));
-      broadcastSettingsChange(storageKey);
+      broadcastVideoSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -185,21 +179,15 @@ export const useVideoSettings = (
         next,
       );
       setSettings((prev) => ({ ...prev, captureDir: next }));
-      broadcastSettingsChange(storageKey);
+      broadcastVideoSettingsChange(storageKey);
     },
     [storageKey],
   );
 
   const setCaptureToDock = useCallback(
     (next: boolean) => {
-      writeStoredField(
-        storageKey,
-        SETTINGS_FIELD.captureToDock,
-        CAPTURE_TO_DOCK_CODEC,
-        next,
-      );
+      writeCaptureToDock(storageKey, next);
       setSettings((prev) => ({ ...prev, captureToDock: next }));
-      broadcastSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -213,7 +201,7 @@ export const useVideoSettings = (
         next,
       );
       setSettings((prev) => ({ ...prev, captureCardScale: next }));
-      broadcastSettingsChange(storageKey);
+      broadcastVideoSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -236,7 +224,7 @@ export const useVideoSettings = (
         value,
       );
       setSettings((prev) => ({ ...prev, previewScale: value }));
-      broadcastSettingsChange(storageKey);
+      broadcastVideoSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -259,7 +247,7 @@ export const useVideoSettings = (
         value,
       );
       setSettings((prev) => ({ ...prev, seekStep: value }));
-      broadcastSettingsChange(storageKey);
+      broadcastVideoSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -273,7 +261,7 @@ export const useVideoSettings = (
         next,
       );
       setSettings((prev) => ({ ...prev, spaceMode: next }));
-      broadcastSettingsChange(storageKey);
+      broadcastVideoSettingsChange(storageKey);
     },
     [storageKey],
   );
@@ -287,7 +275,7 @@ export const useVideoSettings = (
         next,
       );
       setSettings((prev) => ({ ...prev, viewportFullscreen: next }));
-      broadcastSettingsChange(storageKey);
+      broadcastVideoSettingsChange(storageKey);
     },
     [storageKey],
   );

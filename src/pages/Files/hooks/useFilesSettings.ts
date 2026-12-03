@@ -1,10 +1,16 @@
 /**
  * 文件页的设置项（持久化到 localStorage）：视频点击后去哪儿（弹窗预览 / 外部应用）、
- * 视频 / 图片瓦片封面摆什么、hover 玻璃层透明度，以及类型筛选用多选还是单选。
+ * 视频 / 图片瓦片封面摆什么、hover 玻璃层透明度、类型筛选用多选还是单选，
+ * 以及「截图后加入程序坞」。
+ *
+ * **「截图后加入程序坞」不在本页的键里**：它属于视频预览的命名空间（`files:video-preview`），
+ * 视频预览设置面板也改同一项，这里只借 `useCaptureToDockSetting` 读一份、改同一个字段，
+ * 不另存一份、也不各自解释默认值。
  *
  * 后续再添设置项时按同样的形状加一对 codec + 键，不要在页面里各写一份存储逻辑。
  */
 
+import { useCaptureToDockSetting } from '@/components/modals/VideoPreviewModal/hooks/useCaptureToDockSetting';
 import { useStoredState } from '@/hooks/useStoredState';
 import {
   createChoiceCodec,
@@ -21,6 +27,7 @@ import {
 
 import {
   DEFAULT_VIDEO_APP,
+  FILES_STORAGE_SCOPE,
   GROUPED_DISPLAY_STORAGE_KEY,
   IMAGE_THUMB_STYLE_STORAGE_KEY,
   LOCK_ENABLED_STORAGE_KEY,
@@ -75,6 +82,10 @@ const TILE_WIDTH_CODEC = createRangedNumberCodec(
 
 /** 文件页设置的返回 */
 export type UseFilesSettingsResult = {
+  /** 截图落盘后是否把这一张收进程序坞；与视频预览设置面板里那一项是同一个值 */
+  captureToDock: boolean;
+  /** 改「截图后加入程序坞」 */
+  setCaptureToDock: (enabled: boolean) => void;
   /** 视频点击后是弹窗预览还是外部应用打开 */
   videoOpenMode: VideoOpenMode;
   /** 外部打开用的应用名；空串表示用默认播放器 */
@@ -119,6 +130,9 @@ export type UseFilesSettingsResult = {
 
 /** 文件页设置的读写：只在挂载时读一次存储，之后以状态为准 */
 export const useFilesSettings = (): UseFilesSettingsResult => {
+  /** 「截图后加入程序坞」读视频预览那一份命名的同一项：文件页只是第二个入口，不另存一份 */
+  const { captureToDock, setCaptureToDock } =
+    useCaptureToDockSetting(FILES_STORAGE_SCOPE);
   const [videoOpenMode, setVideoOpenMode] = useStoredState(
     VIDEO_OPEN_MODE_STORAGE_KEY,
     VIDEO_OPEN_MODE_CODEC,
@@ -164,12 +178,14 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
   const tileWidth = snapTileWidth(storedTileWidth);
 
   return {
+    captureToDock,
     filterMode,
     grouped,
     imageThumbStyle,
     lockEnabled,
     lockPassword,
     moveMode,
+    setCaptureToDock,
     setFilterMode,
     setGrouped,
     setImageThumbStyle,
