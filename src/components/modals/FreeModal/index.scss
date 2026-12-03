@@ -115,13 +115,6 @@
  * 与它那套 padding，单类名要靠 CSS 加载顺序才盖得住。
  */
 .content .header {
-  /* 竖分割线最终用的颜色（浓度已含在里面）：常规 header 是主题描线压到半透明 */
-  --header-divider-ink: color-mix(
-    in srgb,
-    var(--app-line-strong) 55%,
-    transparent
-  );
-
   position: relative;
   flex: 0 0 auto;
   overflow: visible;
@@ -249,13 +242,6 @@
  * 按钮自身的 normal / accent / danger 语气在下面各自覆写。
  */
 .content .header.headerOverlayOnMedia {
-  /*
-   * 浮层压在画面上、文字固定浅色：深墨绿线在这里看不见，换玻璃浅边那一档（14% / 暗色 10% 白）。
-   * 这里给的是**最终颜色**，不再叠 55%——白线压在深色虚化画面上本来就比墨绿压在浅 chrome 上亮，
-   * 再按同一透明度稀释会明显跳出来（与 md 那条一样，只作暗示）。
-   */
-  --header-divider-ink: var(--app-glass-edge);
-
   color: var(--app-glass-on-ink);
 
   .title,
@@ -273,20 +259,4 @@
   opacity: 0;
   transform: translateY(-100%);
   pointer-events: none;
-}
-
-/*
- * 竖分割线：把两组操作隔开。比 15px 的图标还短一截（12px，按钮 22px），颜色由
- * `--header-divider-ink` 给（已含浓度）——它只是「这里换组了」的暗示，不该与按钮抢视线。
- * 几何全站只有这一份：图片 / 视频浮层只换 `--header-divider-ink` 那一档，不在别处另写高度或间距。
- * `align-self: center` 让它与整排按钮同轴（行内按钮档位不同时也按行高居中）；
- * 线两侧各留 4px，加上行内 8px 的 gap 是两侧各 12px，免得这根短线读成一颗按钮。
- */
-.divider {
-  flex: 0 0 auto;
-  align-self: center;
-  width: 1px;
-  height: 12px;
-  margin-inline: 4px;
-  background: var(--header-divider-ink);
 }

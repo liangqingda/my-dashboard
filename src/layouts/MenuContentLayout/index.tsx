@@ -1,13 +1,13 @@
 import { Fragment, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import {
-  Divider,
   Title,
   Tooltip,
 } from '@mantine/core';
 import { IconMaximize, IconMinimize, IconRefresh } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import GroupDivider from '@/components/buttons/GroupDivider';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { useStoredState } from '@/hooks/useStoredState';
 import { cx } from '@/utils/cx';
@@ -33,10 +33,10 @@ import styles from './index.scss';
  * （个别部分要跟着全屏改形态的，读 `usePageFullscreen()` 自己调），
  * 点了再点、按 `F` 或全屏时按 Esc 退出。刷新按 `R`、全屏按 `F` 有同一套快捷键。
  * 页面自己的按钮（如服务页「重启 agent」）通过 `actions` 传入，排在这两个按钮之前；
- * 有页面按钮时，它们与内置按钮之间用一条竖向分割线隔开。
+ * 有页面按钮时，它们与内置按钮之间用一条 `GroupDivider` 组间竖线隔开。
  * 标题右侧还可以再带一组 `stats`（页面的补充指标，如文件页的「存储 13.78 GB 可用 ｜
  * 内存 2.35 / 8 GB ｜ 交换 3.02 / 4 GB 已用 ｜ 压缩 2.05 GB ｜ 压力 中」）：
- * 每条是「标签 + 值」，标签做成细描边的小标签说明这是哪一项，条目之间一条竖向分割线；
+ * 每条是「标签 + 值」，标签做成细描边的小标签说明这是哪一项，条目之间同样用 `GroupDivider`；
  * 条目带 `hint` 时，悬停标签弹一条解释（光标给 `help`）——标签只说名字，口径与坑放在 tip 里；
  * 值用 `--app-ink-soft` 再稀释一档的墨色（补充信息不与标题抢亮度）、放不下才尾部省略并弹 tip，
  * 这套样式与截断统一由本组件决定，页面只拼指标数组。
@@ -139,12 +139,7 @@ const MenuContentLayout = ({
             <div className={styles.stats}>
               {stats.map((stat, index) => (
                 <Fragment key={stat.label}>
-                  {index > 0 ? (
-                    <Divider
-                      className={styles.statDivider}
-                      orientation="vertical"
-                    />
-                  ) : null}
+                  {index > 0 ? <GroupDivider /> : null}
                   <span className={styles.stat}>
                     {renderStatLabel(stat)}
                     <FreeTruncatedText
@@ -161,9 +156,7 @@ const MenuContentLayout = ({
         </div>
         <div className={styles.actions}>
           {actions}
-          {actions ? (
-            <Divider className={styles.divider} orientation="vertical" />
-          ) : null}
+          {actions ? <GroupDivider /> : null}
           <FreeIconAction
             ariaBusy={refreshing}
             className={cx(refreshing && styles.spinning)}

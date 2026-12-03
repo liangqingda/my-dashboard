@@ -11,6 +11,7 @@ import {
 } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import GroupDivider from '@/components/buttons/GroupDivider';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import {
   DOCK_WINDOW_GAP,
@@ -391,14 +392,12 @@ const FreeModal = ({
           {headerActions ? (
             <div className={styles.actions}>{headerActions}</div>
           ) : null}
-          {secondarySplit ? (
-            <span aria-hidden="true" className={styles.divider} />
-          ) : null}
+          {secondarySplit ? <GroupDivider onMedia={tipDark} /> : null}
           {headerSecondary}
           {headerTail}
           {/* 页面定制操作与弹窗固定操作分成两组，不让业务按钮和全屏 / 收录挤在一起 */}
           {hasCustomActions && hasFixedActions ? (
-            <span aria-hidden="true" className={styles.divider} />
+            <GroupDivider onMedia={tipDark} />
           ) : null}
           {fullscreen && fullscreenToggleVisible ? (
             <FreeIconAction
@@ -427,7 +426,7 @@ const FreeModal = ({
           ) : null}
           {/* 关闭前只画一条分界；没有关闭按钮或右侧没图标时不画，免得留孤线 */}
           {closeButton && (hasCustomActions || hasFixedActions) ? (
-            <span aria-hidden="true" className={styles.divider} />
+            <GroupDivider onMedia={tipDark} />
           ) : null}
           {closeButton ? (
             <CloseAction

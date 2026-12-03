@@ -15,6 +15,7 @@
 | --- | --- |
 | 普通按钮（主次操作 / 提交） | `Button`（`variant` 区分主次，不自己写配色） |
 | 纯图标按钮 | `FreeIconAction`（尺寸档 / 语气 / tooltip 都在它里面，别直连 `ActionIcon` + `Tooltip`，也别用 `UnstyledButton` 当图标位） |
+| 操作组间竖线 | `GroupDivider`（标题栏 / 弹窗 header 一排图标里分两组的短线，几何与颜色全站一份；压在媒体画面上传 `onMedia`） |
 | 图标按钮 + 就近弹层 | `IconPopoverButton`（按钮本体是 `FreeIconAction`，别自己拼 `Popover` + `ActionIcon`） |
 | 长得像文字、或整行 / 整块可点的入口 | `UnstyledButton` |
 | 表格 | `FreeTable`（业务再包一层，见下文） |
@@ -135,7 +136,7 @@
 | 分类目录 | 放什么 | 现有组件 |
 | --- | --- | --- |
 | `modals` | 弹窗外壳与弹窗类组件（阅读弹窗、媒体预览、二次确认） | `FreeModal`、`ConfirmModal`、`MarkdownPreviewModal`、`VideoPreviewModal`、`ImagePreviewModal`、`PreviewItemList` |
-| `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton` |
+| `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton`、`GroupDivider` |
 | `tables` | 表格基线 | `FreeTable` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput` |
 | `panels` | 面板级排布件（底栏、分组、字段、边缘收起按钮、分组标题、快捷键清单） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader` |
@@ -212,6 +213,7 @@
 | `FreeModal` | `Free` | `src/components/modals/FreeModal/README.md` |
 | `FreeTruncatedText` | `Free` | `src/components/texts/FreeTruncatedText/README.md` |
 | `FreeIconAction` | `Free` | `src/components/buttons/FreeIconAction/README.md` |
+| `GroupDivider` | 能力件 | `src/components/buttons/GroupDivider/README.md` |
 | `FreeSearchInput` | `Free` | `src/components/fields/FreeSearchInput/README.md` |
 | `FreeInput` | `Free` | `src/components/fields/FreeInput/README.md` |
 | `FreeVideo` | `Free` | `src/components/file-preview/FreeVideo/README.md` |

@@ -129,7 +129,7 @@ library），定一个就一直用它，别两套并存。
    `src/components/feedback/PageLoading` 按同一份存储（`@/utils/page-fullscreen`）提前判断：目标页是全屏
    就先铺满视口盖住外壳，避免页面 chunk 尚未挂载时先闪一下非全屏界面。
 5. 页面自己的操作按钮通过 `actions` prop 传入，排在上述两个内置按钮之前；有页面按钮时，
-   它们与内置按钮之间由外壳加一条竖向分割线。按钮组件就近放在该页面目录下
+   它们与内置按钮之间由外壳加一条 `GroupDivider` 组间竖线。按钮组件就近放在该页面目录下
    （`src/pages/<Page>/<Button>/`）。（示例：服务页的「重启 agent」。）
 6. 页面可选再挂快捷键回调：`onToggleFilter`（`S` 开合页面筛选面板）、
    `onToggleFavorites`（`C` 开合收藏面板）、`onNavigateParent`（`⌘↑` 回上一级目录）、
@@ -141,7 +141,7 @@ library），定一个就一直用它，别两套并存。
 7. 标题右侧的一组指标通过 `stats` 传入（示例：文件页的「存储 13.78 GB 可用 ｜ 内存 2.35 / 8 GB ｜
    交换 3.02 / 4 GB 已用 ｜ 压缩 2.05 GB ｜ 压力 中」）：每条是 `{ label, value, hint? }`，
    页面只按数据拼指标数组；标签的细描边小标签、悬停标签弹的解释（`hint`，光标切 `help`）、
-   数值的弱化墨色（`--app-ink-soft` 再稀释一档）、条间竖向分割线与单值放不下时的尾部省略都由外壳统一
+   数值的弱化墨色（`--app-ink-soft` 再稀释一档）、条间 `GroupDivider` 竖线与单值放不下时的尾部省略都由外壳统一
    （`FreeTruncatedText` / `Tooltip`），页面不要给这段内容再写样式，也不要另挂提示。
    标签只写名字，口径与常见错认写进 `hint`，不往标题行铺长句；要放进按钮或徽标请走 `actions`。
 

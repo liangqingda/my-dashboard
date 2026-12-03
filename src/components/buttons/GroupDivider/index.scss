@@ -1,0 +1,19 @@
+/*
+ * 组间竖线：把一排操作里的两组动作隔开。比 15px 的图标还短一截（12px，按钮 22px），
+ * 颜色是弱描线档——它只是「这里换组了」的暗示，不该与按钮抢视线。
+ * `align-self: center` 让它与整排按钮同轴（行内按钮档位不同时也按行高居中）；
+ * 线两侧各留 4px，叠上行内 8px 的 gap 是两侧各 12px，免得这根短线读成一颗按钮。
+ */
+.root {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 1px;
+  height: 12px;
+  margin-inline: 4px;
+  background: var(--app-line);
+}
+
+/* 媒体浮层：线压在图片 / 视频画面上，深墨绿看不见，换玻璃浅边那档 */
+.root.onMedia {
+  background: var(--app-glass-edge);
+}

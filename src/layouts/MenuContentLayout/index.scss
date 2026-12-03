@@ -62,7 +62,7 @@
   letter-spacing: -0.01em;
 }
 
-/* 标题右侧的一组指标（存储 / 内存 / 交换这类补充信息）：标签做成细描边小标签，值用正常墨色，条间竖向分割线 */
+/* 标题右侧的一组指标（存储 / 内存 / 交换这类补充信息）：标签做成细描边小标签，值用正常墨色，条间组间竖线 */
 .stats {
   display: flex;
   flex: 0 1 auto;
@@ -111,25 +111,11 @@
   letter-spacing: 0;
 }
 
-/* 指标之间的竖线：高度对齐一行小字，不与标题的大字号同高 */
-.statDivider {
-  flex: 0 0 auto;
-  align-self: center;
-  height: 12px;
-  --divider-color: var(--app-line);
-}
-
 .actions {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
   gap: 6px;
-}
-
-/* 页面定制按钮与内置刷新 / 全屏按钮之间的分隔：只在传了 actions 时出现 */
-.divider {
-  height: 18px;
-  --divider-color: var(--app-line);
 }
 
 /* 刷新 / 全屏图标：默认弱化，悬停才用强调色 */
