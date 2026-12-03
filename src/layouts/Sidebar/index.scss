@@ -78,12 +78,18 @@
 }
 
 /*
- * 轨道上激活行：只把图标染成主色，不铺选中底色、不挂左标线——窄轨里标签不可见，
- * 底色块在一列图标上偏重；识别交给主色图标。悬停浮层（flyout）不在 `.rail` 下，
- * 仍走「重一档主色底 + 标线」的整行选中态。
- * 选择器与下方 `.list .row.active` 同特异性（三类），靠源码顺序压过后者；
- * 只写 `.rail .row.active` 会被 `.list .row.active` 的选中底与标线盖回去。
+ * 轨道上激活行与 hover：都不铺底色、不挂左标线，只把图标 / 文字染主色——窄轨里标签
+ * 不可见，底色块在一列图标上偏重，识别交给主色图标；hover 也只变色，不铺 hover 底。
+ * 悬停浮层（flyout）不在 `.rail` 下，仍走「重一档主色底 + 标线」的整行选中态。
+ * 选择器与下方 `.list .row` 各档同属三类、靠源码顺序与 `.rail` 多一档压过后者；
+ * 只写 `.rail .row` 会被 `.list .row:hover` / `.list .row.active` 的底色与标线盖回去。
  */
+.rail .list .row:hover {
+  background: transparent;
+  box-shadow: none;
+  color: var(--app-accent);
+}
+
 .rail .list .row.active {
   background: transparent;
   box-shadow: none;
@@ -91,7 +97,8 @@
 }
 
 .rail .list .row.active:hover {
-  background: var(--app-nav-row-hover);
+  background: transparent;
+  box-shadow: none;
   color: var(--app-accent);
 }
 
