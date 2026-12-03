@@ -81,6 +81,8 @@ const renderLink = (
     <NavLink
       active={active}
       aria-current={active ? 'page' : undefined}
+      // 图标轨里标签 `visibility: hidden`，可访问名会一起丢，名字显式挂在这层
+      aria-label={label}
       className={cx(styles.row, nested ? styles.child : styles.parent, active && styles.active)}
       classNames={LINK_CLASS_NAMES}
       component={Link}
@@ -190,6 +192,7 @@ const Sidebar = ({
     const trigger = (
       <div className={cx(styles.row, styles.group, styles.groupRow)}>
         <NavLink
+          aria-label={label}
           className={styles.groupLink}
           classNames={LINK_CLASS_NAMES}
           component={Link}

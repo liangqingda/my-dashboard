@@ -93,10 +93,10 @@
   justify-content: center;
   gap: 6px;
   width: 100%;
-  border: 1px solid var(--app-line);
+  border: 1px solid var(--app-line-strong);
   border-radius: var(--app-nav-row-radius);
   padding: 6px;
-  background: var(--app-surface-subtle);
+  background: var(--app-surface);
   color: var(--app-ink-soft);
   transition:
     background-color var(--app-nav-row-transition),
@@ -137,16 +137,15 @@
     color var(--app-nav-row-transition);
 }
 
-/* 顶层入口：墨色、稍大字号 */
+/* 顶层入口：墨色、稍大字号（分组主区同为一级，字号在 `.groupLink` 上给同一档） */
 .parent {
   color: var(--app-ink);
   font-size: 0.85rem;
 }
 
-/* 分组行：与顶层入口同为一级，字号看齐（只有子项降一档） */
+/* 分组行底色与文字色；字号不在这里给，避免和 `.groupLink` 两处各写一份 */
 .group {
   color: var(--app-ink);
-  font-size: 0.85rem;
 }
 
 /*
@@ -165,6 +164,13 @@
   min-width: 0;
   padding: 0;
   background: transparent;
+  /* 与 `.parent` 同一档：字号显式落在分组行的根节点，label 从这里继承，和顶层入口等大 */
+  font-size: 0.85rem;
+}
+
+/* label 自带组件库的 14px，这里按父级显式压回同一档，两级不会差半个号 */
+.row .groupLink .labelText {
+  font-size: 0.85rem;
 }
 
 /* 内层 NavLink 的组件库灰底 hover 压掉：整行底色由外层 `.row` 统一给 */
