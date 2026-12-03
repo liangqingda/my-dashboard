@@ -54,7 +54,7 @@ const navItems: NavItem[] = [
 /** 分组与链接共用一个数组类型，渲染时靠 `children` 区分 */
 const isGroup = (item: NavItem): item is NavGroupItem => 'children' in item;
 
-/** 分组命中：当前路由落在它任一子项上，父行与轨道图标跟着点亮 */
+/** 分组命中：当前路由落在它任一子项上（父级是否点亮再按轨道 / 展开态分档） */
 const isGroupActive = (item: NavGroupItem, pathname: string) =>
   item.children.some((child) => child.to === pathname);
 
@@ -195,6 +195,11 @@ const Sidebar = ({
     const [first] = children;
 
     const groupActive = isGroupActive(item, pathname);
+    /**
+     * 父级只在窄轨上跟着点亮：轨道里子项不可见，不标父图标就看不出当前在哪一组；
+     * 展开态子项直接可见，选中归命中的子项，父行不再叠一层高亮；浮层同理。
+     */
+    const parentActive = groupActive && rail;
 
     const trigger = (
       <div
@@ -202,12 +207,12 @@ const Sidebar = ({
           styles.row,
           styles.group,
           styles.groupRow,
-          groupActive && styles.active,
+          parentActive && styles.active,
         )}
       >
         <NavLink
-          active={groupActive}
-          aria-current={groupActive ? 'page' : undefined}
+          active={parentActive}
+          aria-current={parentActive ? 'page' : undefined}
           aria-label={label}
           className={styles.groupLink}
           classNames={LINK_CLASS_NAMES}
@@ -258,11 +263,7 @@ const Sidebar = ({
           <HoverCard.Dropdown className={styles.flyout}>
             {/* 父项一行同样点入第一个子页；子项缩进挂在引导线下，层级与侧栏一致 */}
             <Link
-              className={cx(
-                styles.flyoutLink,
-                styles.flyoutParent,
-                groupActive && styles.active,
-              )}
+              className={cx(styles.flyoutLink, styles.flyoutParent)}
               onClick={onNavigate}
               to={first.to}
             >
