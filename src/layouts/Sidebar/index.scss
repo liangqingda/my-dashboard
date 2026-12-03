@@ -19,13 +19,24 @@
 }
 
 /*
- * 图标轨态：标签与 body 占位节点、子项全部隐藏，行内只留居中的顶层图标；
+ * 图标轨态：body 占位节点先淡出、再把占位平滑收到 0，行内只留居中的顶层图标；
  * 子项引导线与分组折叠箭头一并撤掉，轨道上不占多余位置。
- * body 节点在组件库里带 `flex: 1`，只藏文字它仍会把图标挤到左边，必须整节点隐藏。
+ * body 节点在组件库里带 `flex: 1`，只藏文字它仍会把图标挤到左边；不用 `display` 瞬切——
+ * 标签跟着面板宽度一起淡出 / 收回，避免开合那一瞬文字被硬切、闪一下。
  */
-.rail .body,
-.rail .row .labelText {
-  display: none;
+.row .body {
+  min-width: 0;
+  transition:
+    flex-grow var(--app-shell-transition-duration, 240ms) var(--app-ease-layout),
+    opacity var(--app-nav-row-transition),
+    visibility var(--app-nav-row-transition);
+}
+
+.rail .body {
+  flex-grow: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
 }
 
 .rail .list {
@@ -33,11 +44,15 @@
 }
 
 .rail .row {
-  justify-content: center;
   padding-inline: 0;
 }
 
+/*
+ * 图标用固定宽度的左槽居中承载：面板还在变宽 / 变窄时图标不再跟着整行居中甩来甩去，
+ * 只在这条轨宽内定位；槽宽取轨宽减去列表两侧内边距后的内容宽。
+ */
 .rail .row .iconSlot[data-position='left'] {
+  flex: 0 0 40px;
   margin-inline-end: 0;
 }
 
@@ -49,13 +64,9 @@
   display: none;
 }
 
-/* 轨道上分组只留图标：主区居中，开合箭头不占位 */
+/* 轨道上分组只留图标：开合箭头不占位，主区图标走上面那条固定左槽 */
 .rail .groupToggle {
   display: none;
-}
-
-.rail .groupRow .groupLink {
-  justify-content: center;
 }
 
 /*
@@ -82,8 +93,13 @@
 }
 
 .rail .railToggle {
-  justify-content: center;
+  justify-content: flex-start;
   padding-inline: 0;
+}
+
+/* 还原按钮图标与导航图标同一根轴线对齐，不在宽面板里居中甩动 */
+.rail .railToggle > :first-child {
+  margin-inline-start: 12px;
 }
 
 .rail .railToggle .labelText {
@@ -285,7 +301,8 @@
 
 /* 系统开启「减少动态效果」时不做过渡：折叠图标直接换方向，行状态直接切换 */
 @media (prefers-reduced-motion: reduce) {
-  .row {
+  .row,
+  .row .body {
     transition: none;
   }
 
