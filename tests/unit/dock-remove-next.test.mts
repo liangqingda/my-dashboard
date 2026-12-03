@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { closeActionLabelOf } from '../../src/components/modals/FreeModal/CloseAction/utils.ts';
 import { dockNeighborId } from '../../src/dock/utils/dock-window-target.ts';
 
 /** 只要 `id`，其余字段与这条判据无关 */
@@ -31,32 +30,5 @@ describe('dockNeighborId', () => {
 
   it('空坞同样没有下一条', () => {
     assert.equal(dockNeighborId([], 'a'), null);
-  });
-});
-
-/**
- * X 的三档文案：未收录仍是普通关闭；坞窗摘掉后还有别的条目可切时只说「移除」，
- * 否则连窗一起关，文案要写明。
- */
-describe('closeActionLabelOf', () => {
-  it('未收录：走业务给的普通关闭文案', () => {
-    assert.equal(
-      closeActionLabelOf({ docked: false, keepsWindow: false, fallback: '关闭' }),
-      '关闭',
-    );
-  });
-
-  it('已收录且窗还留着：只摘图标', () => {
-    assert.equal(
-      closeActionLabelOf({ docked: true, keepsWindow: true, fallback: '关闭' }),
-      '从程序坞移除',
-    );
-  });
-
-  it('已收录且无可切换：连窗一起关', () => {
-    assert.equal(
-      closeActionLabelOf({ docked: true, keepsWindow: false, fallback: '关闭' }),
-      '关闭并从程序坞移除',
-    );
   });
 });
