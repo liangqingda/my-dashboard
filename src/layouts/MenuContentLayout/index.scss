@@ -100,17 +100,6 @@
   color: var(--app-ink);
 }
 
-/* 可点开排行弹窗的标签：整颗按钮当入口，光标 pointer，hover 给一层浅底 */
-.statLabelActionable {
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--app-ink-faint);
-    background: var(--mantine-color-default-hover);
-    color: var(--app-ink);
-  }
-}
-
 /* 数值：`--app-ink-soft` 再稀释一档，只当背景读数——它是补充信息，不与标题、正文抢亮度。
    不直接换 `--app-ink-faint`：暗色主题里 faint 与 soft 是同一个值，换过去降不下来 */
 .statValue {

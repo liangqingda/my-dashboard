@@ -8,7 +8,6 @@ import type { useAppUninstall } from '../hooks/useAppUninstall';
 import type { useEntryActions } from '../hooks/useEntryActions';
 import type { useEntryDelete } from '../hooks/useEntryDelete';
 import type { useSiteBackground } from '../hooks/useSiteBackground';
-import type { useUsageTop } from '../hooks/useUsageTop';
 import type { useVolumeEject } from '../hooks/useVolumeEject';
 import type { useWallpaper } from '../hooks/useWallpaper';
 import type { FileEntry } from '../types';
@@ -36,8 +35,6 @@ export type FilesModalsProps = {
     ReturnType<typeof useSiteBackground>,
     'cancel' | 'confirm' | 'request'
   >;
-  /** 标题栏「存储 / 内存」标签的占用排行弹窗 */
-  usageTop: ReturnType<typeof useUsageTop>;
   /** 在当前目录新建文件夹（拖拽移动弹窗 header 那颗按钮） */
   onCreateFolder: (dir: string) => void;
   /** 用内置预览打开一张图片（拖拽移动弹窗待拖拽区的图标点一下就走这里） */

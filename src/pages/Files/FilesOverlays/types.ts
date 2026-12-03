@@ -12,7 +12,6 @@ import type { useFavorites } from '../hooks/useFavorites';
 import type { useImagePreview } from '../hooks/useImagePreview';
 import type { useMarkdownPreview } from '../hooks/useMarkdownPreview';
 import type { useSiteBackground } from '../hooks/useSiteBackground';
-import type { useUsageTop } from '../hooks/useUsageTop';
 import type { useVideoPreview } from '../hooks/useVideoPreview';
 import type { useVolumeEject } from '../hooks/useVolumeEject';
 import type { useWallpaper } from '../hooks/useWallpaper';
@@ -36,8 +35,6 @@ export type FilesOverlaysProps = {
     wallpaper: ReturnType<typeof useWallpaper>;
     /** 设为网站背景：待确认图片与确认动作 */
     siteBackground: ReturnType<typeof useSiteBackground>;
-    /** 标题栏「存储 / 内存」标签的占用排行弹窗 */
-    usageTop: ReturnType<typeof useUsageTop>;
   };
   /** 预览层：两套预览 hook、删除请求（预览里也能删） */
   preview: {

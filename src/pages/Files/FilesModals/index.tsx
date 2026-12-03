@@ -4,7 +4,6 @@ import EjectVolumeConfirm from '../EjectVolumeConfirm';
 import RenameEntryModal from '../RenameEntryModal';
 import SiteBackgroundConfirm from '../SiteBackgroundConfirm';
 import UninstallAppConfirm from '../UninstallAppConfirm';
-import UsageTopModal from '../UsageTopModal';
 import VolumeBusyConfirm from '../VolumeBusyConfirm';
 import WallpaperConfirm from '../WallpaperConfirm';
 
@@ -26,7 +25,6 @@ const FilesModals = ({
   onPreviewImage,
   onPreviewVideo,
   siteBackground,
-  usageTop,
   volumeEject,
   wallpaper,
 }: FilesModalsProps) => (
@@ -97,14 +95,6 @@ const FilesModals = ({
       onCancel={siteBackground.cancel}
       onConfirm={siteBackground.confirm}
       request={siteBackground.request}
-    />
-
-    <UsageTopModal
-      error={usageTop.error}
-      items={usageTop.items}
-      kind={usageTop.kind}
-      loading={usageTop.loading}
-      onClose={usageTop.close}
     />
   </>
 );
