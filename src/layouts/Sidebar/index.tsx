@@ -1,5 +1,11 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { AppShell, NavLink, ScrollArea } from '@mantine/core';
+import {
+  AppShell,
+  NavLink,
+  ScrollArea,
+  UnstyledButton,
+} from '@mantine/core';
 import {
   IconFolder,
   IconLanguage,
@@ -9,7 +15,6 @@ import {
   IconServer,
 } from '@tabler/icons-react';
 
-import FreeIconAction from '@/components/buttons/FreeIconAction';
 import { cx } from '@/utils/cx';
 
 import type { NavGroupItem, NavItem, NavLinkItem, SidebarProps } from './types';
@@ -96,6 +101,12 @@ const Sidebar = ({
   const { pathname } = useLocation();
   /** 图标轨态：已收起且悬停浮层没铺开，只露顶层图标 */
   const rail = collapsed && !floating;
+  /** 分组开合状态：默认全部展开；点父项可单独收起，不做持久化 */
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+
+  const toggleGroup = (key: string, opened: boolean) => {
+    setOpenGroups((prev) => ({ ...prev, [key]: opened }));
+  };
 
   return (
     <AppShell.Section
@@ -111,15 +122,20 @@ const Sidebar = ({
         type="auto"
       >
         <div className={styles.list}>
-          {/* 轨道顶部的还原按钮：仅图标轨态出现，固定展开后不展示 */}
-          {rail ? (
-            <FreeIconAction
-              className={styles.railToggle}
-              label="展开导航"
+          {/*
+           * 还原按钮：收起态（图标轨 / 悬停浮层）都在，固定展开后才隐藏；
+           * 轨道里只露居中图标，浮层里带文字说明。
+           */}
+          {collapsed ? (
+            <UnstyledButton
+              aria-label="展开导航"
+              className={cx(styles.row, styles.railToggle)}
               onClick={onToggle}
+              type="button"
             >
               <IconLayoutSidebarLeftExpand size={16} stroke={1.9} />
-            </FreeIconAction>
+              <span className={styles.labelText}>展开导航</span>
+            </UnstyledButton>
           ) : null}
           {navItems.map((item) => {
             if (!isGroup(item)) {
@@ -127,6 +143,7 @@ const Sidebar = ({
             }
 
             const { key, label, icon: Icon, children } = item;
+            const opened = openGroups[key] ?? true;
 
             /*
              * 分组默认展开，子项直接可见；用户仍可点父项收起。
@@ -138,11 +155,12 @@ const Sidebar = ({
                 className={cx(styles.row, styles.group)}
                 classNames={GROUP_CLASS_NAMES}
                 component="button"
-                defaultOpened
                 key={key}
                 label={label}
                 leftSection={<Icon size={16} stroke={1.9} />}
                 noWrap
+                onChange={(value) => toggleGroup(key, value)}
+                opened={opened}
                 type="button"
                 variant="light"
               >

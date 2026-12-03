@@ -49,10 +49,18 @@
   display: none;
 }
 
-/* 轨道顶部的还原按钮：在行列里居中，与下方导航图标同一档间距 */
+/* 还原按钮：整行可点，浮层里与导航行同排；轨道态收成居中的单图标 */
 .railToggle {
-  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
   margin-bottom: 2px;
+}
+
+.rail .railToggle {
+  justify-content: center;
+  padding-inline: 0;
 }
 
 /* 行：底色 / 标线 / 文字色统一 120ms 过渡，节奏与目录行一致 */

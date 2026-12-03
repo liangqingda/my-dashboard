@@ -22,8 +22,9 @@
 
 侧栏列宽固定为 184px（`SIDEBAR_DEFAULT_WIDTH`，与 AppShell `navbar.width` 同一档），**不支持拖拽改宽**。
 展开态右边缘是收起热区（公共件 `PanelCollapseHandle`），点一下收成 52px 的图标轨（`SIDEBAR_RAIL_WIDTH`）：
-标签、子项与 NavLink 的 body 占位节点隐藏，行内只留居中的顶层图标，轨道顶部留一颗还原图标按钮；
-固定展开后这颗按钮不展示。指针停在轨道上时，导航以浮层临时铺回全宽、压在内容之上（Chrome 式悬停展开），
+标签、子项与 NavLink 的 body 占位节点隐藏，行内只留居中的顶层图标；收起态（图标轨 / 悬停浮层）顶部留一颗
+还原按钮，固定展开后才隐藏。带二级菜单的分组默认全部展开，点父项可单独收起。指针停在轨道上时，导航以浮层
+临时铺回全宽、压在内容之上（Chrome 式悬停展开），
 指针离开即缩回；是否允许这套悬停浮层由全局设置 `sidebarHoverExpand` 开关，关掉后轨道不响应悬停。
 收起状态存 `app:sidebar`（应用级、不分页面，常量见 `src/layouts/BasicLayout/constants.ts`）。收起时正文
 左内边距按轨宽让位，右侧补同宽让居中的 `max-width` 内容在整窗里保持对称；展开态右侧不加。窄屏（< `sm`）
