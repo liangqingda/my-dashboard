@@ -7,10 +7,11 @@
   overflow-wrap: anywhere;
 }
 
-/* 分组表格流式双列：每组一张卡片，容器变窄自动回落单列 */
+/* 分组表格流式双列：每组一张卡片，容器变窄自动回落单列；卡片按自身内容高度，不被同行高卡撑高 */
 .body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: var(--app-space-sm);
   align-content: start;
+  align-items: start;
 }

@@ -3,6 +3,7 @@
 /* 卡片：浅底圆角，收成流式网格里的一张分组表；overflow 裁掉单元格直角 */
 .card {
   width: 100%;
+  height: fit-content;
   overflow: hidden;
   background: var(--app-content-well-bg);
   border: 1px solid var(--app-line);
