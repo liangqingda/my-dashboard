@@ -122,7 +122,18 @@ export const useFilesPageState = () => {
 
       const file = allFiles.find((candidate) => candidate.path === path);
 
-      return file ? { kind: 'file', name: file.name } : null;
+      if (file) {
+        return { kind: 'file', name: file.name };
+      }
+
+      /*
+       * 坞窗里的媒体可能来自别的目录（快照跨目录、跨页面留着），当前清单里查不到。
+       * 确认层只认路径，这时也要照常开窗：不然点删除毫无反应，文件页这边还以为没点。
+       * 名字从路径尾部兜一个；真删不动由删除接口收口成「删除失败」。
+       */
+      const name = path.slice(path.lastIndexOf('/') + 1);
+
+      return name === '' ? null : { kind: 'file', name };
     },
     reload,
     // 删掉的正好是预览中的那一张：先切到下一条（没有了才关窗）
