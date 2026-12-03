@@ -49,6 +49,7 @@ const IconPopoverButton = ({
 
   return (
     <Popover
+      arrowPosition="center"
       offset={offset}
       onChange={onChange}
       opened={opened}
@@ -67,6 +68,7 @@ const IconPopoverButton = ({
         >
           <FreeIconAction
             disabled={disabled}
+            keepHover={opened}
             label={label}
             onClick={() => onChange(!opened)}
             size={size}
@@ -78,15 +80,18 @@ const IconPopoverButton = ({
           </FreeIconAction>
         </Tooltip>
       </Popover.Target>
-      <Popover.Dropdown
-        className={cx(
-          styles.dropdown,
-          maxHeight !== undefined && styles.scrollable,
-        )}
-        /* 百分比 / dvh 不是间距档：走 style 落 max-height，避免被 spacing 换算成 rem */
-        style={{ maxHeight, padding }}
-      >
-        {children}
+      <Popover.Dropdown className={styles.dropdown} style={{ padding: 0 }}>
+        {/* 内边距与滚动都落在内层：弹层根节点一旦挂 `overflow` 就会把箭头裁掉 */}
+        <div
+          className={cx(
+            styles.panel,
+            maxHeight !== undefined && styles.scrollable,
+          )}
+          /* 百分比 / dvh 不是间距档：走 style 落 max-height，避免被 spacing 换算成 rem */
+          style={{ maxHeight, padding }}
+        >
+          {children}
+        </div>
       </Popover.Dropdown>
     </Popover>
   );

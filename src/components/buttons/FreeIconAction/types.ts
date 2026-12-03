@@ -47,6 +47,11 @@ export type FreeIconActionProps = {
   size?: FreeIconActionSize;
   /** 禁用 */
   disabled?: boolean;
+  /**
+   * 指针离开后仍保持悬停外观：按钮还连着开着的就近弹层、仍是当前操作入口时用
+   * （`IconPopoverButton` 在弹层打开期间给 true）。只复用悬停那一套颜色，不新增档位。
+   */
+  keepHover?: boolean;
   /** 显示 loading */
   loading?: boolean;
   /** 进行中状态标给读屏（如刷新按钮正在转圈），`aria-busy` */

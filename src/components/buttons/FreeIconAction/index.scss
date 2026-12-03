@@ -8,8 +8,12 @@
 /*
  * hover 底色由这里定死，不吃组件库那档「主色实底」：亮色主题下按钮一悬停就整块压上饱和青绿，
  * 一排图标里突然亮一块，太扎眼。常规档只铺一层最浅的主色，图标同时换成主色。
+ *
+ * `data-keep-hover` 是「指针已经移开、但按钮仍是当前操作入口」（就近弹层还开着）时的那一档：
+ * 外观与悬停完全相同，靠属性选择器复用同一条规则，不另写一份颜色。
  */
-.button:hover:not(:disabled):not([data-loading]) {
+.button:hover:not(:disabled):not([data-loading]),
+.button[data-keep-hover]:not(:disabled):not([data-loading]) {
   background-color: var(--app-accent-soft);
   color: var(--app-accent);
 }
@@ -27,7 +31,8 @@
   color: var(--app-ink-soft);
 }
 
-.accent:hover:not(:disabled):not([data-loading]) {
+.accent:hover:not(:disabled):not([data-loading]),
+.accent[data-keep-hover]:not(:disabled):not([data-loading]) {
   background-color: var(--app-accent-soft-strong);
   color: var(--app-accent-strong);
 }
@@ -43,7 +48,8 @@
   color: var(--app-glass-on-ink-soft);
 }
 
-.button.onMedia:hover:not(:disabled):not([data-loading]) {
+.button.onMedia:hover:not(:disabled):not([data-loading]),
+.button.onMedia[data-keep-hover]:not(:disabled):not([data-loading]) {
   background-color: var(--app-glass-float);
   color: var(--app-glass-on-ink);
 }
@@ -52,7 +58,8 @@
   color: var(--app-glass-on-accent);
 }
 
-.button.onMedia.accent:hover:not(:disabled):not([data-loading]) {
+.button.onMedia.accent:hover:not(:disabled):not([data-loading]),
+.button.onMedia.accent[data-keep-hover]:not(:disabled):not([data-loading]) {
   background-color: var(--app-glass-float);
   color: var(--app-glass-on-ink);
 }
@@ -61,7 +68,8 @@
   color: var(--app-glass-on-danger);
 }
 
-.button.onMedia.danger:hover:not(:disabled):not([data-loading]) {
+.button.onMedia.danger:hover:not(:disabled):not([data-loading]),
+.button.onMedia.danger[data-keep-hover]:not(:disabled):not([data-loading]) {
   background-color: var(--app-glass-float);
   color: var(--app-glass-on-danger);
 }
@@ -109,7 +117,8 @@
   color: var(--app-status-danger);
 }
 
-.danger:hover:not(:disabled) {
+.danger:hover:not(:disabled),
+.danger[data-keep-hover]:not(:disabled) {
   background: var(--app-status-danger-soft);
   color: var(--app-status-danger);
 }

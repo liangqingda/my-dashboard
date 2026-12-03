@@ -4,9 +4,17 @@
  * 就近面板阴影：取全站就近浮层令牌（墨色两层软影），不走组件库 `shadow` prop 的中性黑淡影——
  * 那档 5% / 4% 黑压在浅底上几乎托不起层次。不传 `shadow` 时 `--popover-shadow` 不注入，
  * 这里的 box-shadow 规则直接生效。
+ *
+ * 根节点不挂内边距、也不挂滚动：`overflow` 会把伸出面板的箭头一起裁掉，
+ * 内容、内边距与滚动都落在内层 `.panel` 上，箭头才一直是完整的。
  */
 .dropdown {
   box-shadow: var(--app-float-shadow-popover);
+}
+
+/* 面板内容层：内边距由调用方给（默认 12），长面板在这里滚，不影响根节点上的箭头 */
+.panel {
+  border-radius: inherit;
 }
 
 /* 固定深底浅字 tip：口径同 FreeIconAction，压在媒体画面上不随主题反转；

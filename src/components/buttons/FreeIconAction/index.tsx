@@ -35,6 +35,7 @@ const FreeIconAction = ({
   children,
   className,
   disabled = false,
+  keepHover = false,
   label,
   loading = false,
   onClick,
@@ -106,6 +107,7 @@ const FreeIconAction = ({
         TONE_CLASS[tone],
         className,
       )}
+      data-keep-hover={keepHover || undefined}
       disabled={disabled}
       loading={loading}
       onClick={handleClick}

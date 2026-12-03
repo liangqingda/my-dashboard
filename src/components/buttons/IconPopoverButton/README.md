@@ -5,7 +5,10 @@
 
 | 项 | 约定 |
 | --- | --- |
-| 位置 | 默认在图标下方就近弹出：`position="bottom-end"`、`offset={8}`、带箭头、`withinPortal`；`position` 可覆盖（按钮贴着屏幕下沿时传 `top`，弹层改开在上方） |
+| 位置 | 默认在图标下方就近弹出：`position="bottom-end"`、`offset={8}`、`withinPortal`；`position` 可覆盖（按钮贴着屏幕下沿时传 `top`，弹层改开在上方） |
+| 箭头 | `withArrow` + `arrowPosition="center"`：箭头始终指向触发按钮的中心，与侧栏收起态浮层同一种指法（只贴边不指人的箭头等于没有） |
+| 触发点外观 | 弹层打开期间给按钮传 `keepHover`：指针移进弹层后按钮仍保持悬停外观，一眼能看出「这块面板是从这颗按钮出来的」；收起即回常态 |
+| 滚动 | 长面板（`maxHeight`）的滚动落在弹层内层，不挂在弹层根节点上——根节点一旦 `overflow` 就会把伸出去的箭头裁掉 |
 | 面板阴影 | 就近面板取全站 `--app-float-shadow-popover` 软影，不走组件库 `shadow` prop 的中性黑淡影；浅色是墨色轻影，暗色换成纯黑加重一档（暗底上墨色影与底色没有明暗差）。外壳底色、描边仍由组件库弹窗外壳给 |
 | 按钮本体 | 走 `FreeIconAction`（`variant="subtle"` 由它给；尺寸档与语气默认 `sm` / `normal`，`active` 时传 `tone="accent"`），本目录**不再定义任何按钮样式**（连 `flex: 0 0 auto` 也在它里面）；图标尺寸由调用方给 |
 | 为什么用 `tooltip="none"` | 提示文案要拼「（已生效）」与「（键位）」，所以 tip 挂在这一层；按钮只出本体，才塞得进 `Popover.Target`（要单个能接 `ref` 的元素） |
