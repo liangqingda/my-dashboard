@@ -233,7 +233,7 @@ export const setDesktopWallpaper = async (pathValue: string): Promise<void> => {
 
 /**
  * 应用图标的地址：中间件按需把 `.app` 里的 `.icns` 转成 PNG；
- * 取不到时接口回 404，瓦片自己回落通用图标，不把地址当文件路径用。
+ * 取不到时接口回 204，瓦片自己回落通用图标，不把地址当文件路径用。
  */
 export const appIconUrl = (pathValue: string): string =>
   `${APP_ICON_ENDPOINT}?path=${encodeURIComponent(pathValue)}`;

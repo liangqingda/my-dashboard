@@ -385,7 +385,8 @@ const serveThumb = async (
 
 /**
  * 应用图标：取 `.icns` 转好的 PNG 缓存按二进制返回。
- * 没有可用图标时 404，前端回落通用应用图标，不拖垮条目本身。
+ * 没有可用图标时回 204：前端照样回落通用应用图标，但控制台不刷 404 红字
+ * ——拿不到图标是常态（新版应用只留 `Assets.car`），不是错误。
  */
 const serveAppIcon = async (
   req: import('node:http').IncomingMessage,
@@ -405,7 +406,8 @@ const serveAppIcon = async (
   const png = bundle === null ? null : await appIconPng(bundle);
 
   if (png === null) {
-    sendJsonError(res, 404, '没有可用的应用图标');
+    res.statusCode = 204;
+    res.end();
 
     return;
   }
