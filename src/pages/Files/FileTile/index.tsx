@@ -31,6 +31,7 @@ import styles from './index.scss';
  * 体积旁补一枚分类图标（与表格模式同一枚），缩略图不说明它是图片类型；
  * 封面按设置面板的「视频封面」「图片封面」走：视频可摆视频帧、所选播放器的图标，
  * 或默认的视频图标；图片可摆缩略图或默认的图片图标（摆分类图标时不请求缩略图）。
+ * 只摆分类图标时图源盒收成低盒（不占 16:10 的画面位），垂直空间让给文件名；
  * 视频不是「应用图标」那一档时，播放器图标缩到体积右侧，点它绕开弹窗直接交给外部应用；
  * 视频帧 / 默认图标都照此保留识别入口。取不到图源回落分类图标。
  * hover 时右上角浮出重命名 / 删除按钮（图片另有一颗「设为桌面墙纸」，图片 / 视频另有
@@ -116,6 +117,9 @@ const FileTile = memo(
         : fileThumbUrl(file.path, thumbSize);
     }
 
+    /** 大图位摆分类图标：图源盒按低盒排，不占 16:10 的画面位，垂直空间让给文件名 */
+    const showsCategoryIcon = thumbSrc === null;
+
     /**
      * 图源走限流闸门：拿到槽位才真正发请求。缩略图是后端现转的（视频近一秒），
      * 十几片瓦片一起发会把 6 条连接占满，这时点开视频就得排队。
@@ -141,8 +145,8 @@ const FileTile = memo(
 
     const content = (
       <>
-        {thumbSrc === null ? (
-          <span className={styles.media}>
+        {showsCategoryIcon ? (
+          <span className={cx(styles.media, styles.mediaCompact)}>
             <Icon
               aria-hidden="true"
               className={cx(styles.icon, isMedia && styles.iconMedia)}
