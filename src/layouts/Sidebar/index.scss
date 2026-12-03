@@ -201,6 +201,14 @@
   background: transparent;
 }
 
+/*
+ * 激活分组行的内层链接：组件库 `data-active` 会把文字 / 图标染成 `--nl-color` 浅色，
+ * 盖过外层 `.row.active` 继承下来的主色；这里显式回到主色，图标槽 `color: inherit` 跟着绿。
+ */
+.row.active .groupLink {
+  color: var(--app-accent);
+}
+
 /* 开合箭头：独立按钮，常态淡色，只在提示「这一组能收起来」 */
 .groupToggle {
   display: flex;
