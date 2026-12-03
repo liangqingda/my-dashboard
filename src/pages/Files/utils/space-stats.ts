@@ -13,7 +13,12 @@ import {
   MEMORY_PRESSURE_THRESHOLDS,
   SPACE_STAT_HINTS,
 } from '../constants';
-import type { DirSpace, MemoryPressureLevel, MemorySpace } from '../types';
+import type {
+  DirSpace,
+  MemoryPressureLevel,
+  MemorySpace,
+  UsageTopKind,
+} from '../types';
 
 /** 字节数 → 卷的可用空间：两位小数，满 1000 GB 改用 TB（文件体积仍用 `formatFileSize`） */
 export const formatAvailableSpace = (bytes: number): string => {
@@ -105,10 +110,17 @@ const describeCompressedStat = (memory: MemorySpace): MenuContentStat[] =>
  * 内存这一层拆成标题栏的四条：内存本身、交换、压缩页、压力。
  * 压力由可用占比推出，始终有；其余读不到就各自不出现。
  */
-const describeMemoryStats = (memory: MemorySpace): MenuContentStat[] => [
+const describeMemoryStats = (
+  memory: MemorySpace,
+  onOpenUsageTop?: (kind: UsageTopKind) => void,
+): MenuContentStat[] => [
   {
     hint: SPACE_STAT_HINTS.memory,
     label: '内存',
+    onLabelClick:
+      onOpenUsageTop === undefined
+        ? undefined
+        : () => onOpenUsageTop('memory'),
     value: formatMemorySpace(memory),
   },
   ...describeSwapStat(memory),
@@ -124,10 +136,12 @@ const describeMemoryStats = (memory: MemorySpace): MenuContentStat[] => [
  * 标题栏右侧的一组指标：存储（卷剩余）、内存、交换、压缩、压力，
  * 当前目录在外接卷上时再追加那一卷。每个数值只标它自己所在的层，
  * 悬停标签的解释由 `hint` 交给外壳弹。读不到的项直接不出现。
+ * 「存储」「内存」标签可点开占用排行弹窗，回调按档位收在 `onOpenUsageTop`。
  */
 export const describeSpaceStats = (
   space: DirSpace | null,
   memory: MemorySpace | null,
+  onOpenUsageTop?: (kind: UsageTopKind) => void,
 ): MenuContentStat[] => [
   ...(space === null
     ? []
@@ -135,10 +149,14 @@ export const describeSpaceStats = (
         {
           hint: SPACE_STAT_HINTS.storage,
           label: '存储',
+          onLabelClick:
+            onOpenUsageTop === undefined
+              ? undefined
+              : () => onOpenUsageTop('storage'),
           value: `${formatAvailableSpace(space.system.freeBytes)} 可用`,
         },
       ]),
-  ...(memory === null ? [] : describeMemoryStats(memory)),
+  ...(memory === null ? [] : describeMemoryStats(memory, onOpenUsageTop)),
   ...(space === null || space.external === null
     ? []
     : [

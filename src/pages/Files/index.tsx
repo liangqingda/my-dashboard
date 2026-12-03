@@ -122,6 +122,7 @@ const Files = () => {
     imageThumbStyle,
     view,
     volumeEject,
+    usageTop,
     wallpaper,
     siteBackground,
   } = state;
@@ -242,6 +243,7 @@ const Files = () => {
       stats={describeSpaceStats(
         listing?.space ?? null,
         listing?.memory ?? null,
+        usageTop.open,
       )}
       title="文件"
     >
@@ -336,6 +338,7 @@ const Files = () => {
           onPreviewImage: openImage,
           onPreviewVideo: openVideo,
           volumeEject,
+          usageTop,
           wallpaper,
           siteBackground,
         }}

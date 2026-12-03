@@ -1,6 +1,11 @@
 import { Fragment, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
-import { Divider, Title, Tooltip } from '@mantine/core';
+import {
+  Divider,
+  Title,
+  Tooltip,
+  UnstyledButton,
+} from '@mantine/core';
 import { IconMaximize, IconMinimize, IconRefresh } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
@@ -13,7 +18,7 @@ import { pageFullscreenKey } from '@/utils/page-fullscreen';
 import { usePageActionShortcuts } from './hooks/usePageActionShortcuts';
 import { PageFullscreenContext } from './hooks/usePageFullscreen';
 import { usePageRefresh } from './hooks/usePageRefresh';
-import type { MenuContentLayoutProps } from './types';
+import type { MenuContentLayoutProps, MenuContentStat } from './types';
 
 import styles from './index.scss';
 
@@ -34,6 +39,7 @@ import styles from './index.scss';
  * 内存 2.35 / 8 GB ｜ 交换 3.02 / 4 GB 已用 ｜ 压缩 2.05 GB ｜ 压力 中」）：
  * 每条是「标签 + 值」，标签做成细描边的小标签说明这是哪一项，条目之间一条竖向分割线；
  * 条目带 `hint` 时，悬停标签弹一条解释（光标给 `help`）——标签只说名字，口径与坑放在 tip 里；
+ * 条目带 `onLabelClick` 时标签渲染成可点按钮（光标 pointer、hover 提亮），点击走页面给的回调；
  * 值用 `--app-ink-soft` 再稀释一档的墨色（补充信息不与标题抢亮度）、放不下才尾部省略并弹 tip，
  * 这套样式与截断统一由本组件决定，页面只拼指标数组。
  *
@@ -41,6 +47,39 @@ import styles from './index.scss';
  * `usePageFullscreen()`（见本文件末尾的导出），不要自己去读那份存储——它只在挂载时读一次，
  * 按按钮改了状态不会跟着变。
  */
+/** 一条指标的标签：可点开排行弹窗的渲染成按钮；其次按有没有悬停解释分流 */
+const renderStatLabel = (stat: MenuContentStat) => {
+  if (stat.onLabelClick !== undefined) {
+    return (
+      <UnstyledButton
+        className={cx(styles.statLabel, styles.statLabelActionable)}
+        onClick={stat.onLabelClick}
+        type="button"
+      >
+        {stat.label}
+      </UnstyledButton>
+    );
+  }
+
+  if (stat.hint === undefined) {
+    return <span className={styles.statLabel}>{stat.label}</span>;
+  }
+
+  return (
+    <Tooltip
+      arrowSize={5}
+      label={stat.hint}
+      offset={8}
+      position="bottom"
+      withArrow
+    >
+      <span className={cx(styles.statLabel, styles.statLabelHinted)}>
+        {stat.label}
+      </span>
+    </Tooltip>
+  );
+};
+
 const MenuContentLayout = ({
   actions,
   children,
@@ -121,26 +160,7 @@ const MenuContentLayout = ({
                     />
                   ) : null}
                   <span className={styles.stat}>
-                    {stat.hint === undefined ? (
-                      <span className={styles.statLabel}>{stat.label}</span>
-                    ) : (
-                      <Tooltip
-                        arrowSize={5}
-                        label={stat.hint}
-                        offset={8}
-                        position="bottom"
-                        withArrow
-                      >
-                        <span
-                          className={cx(
-                            styles.statLabel,
-                            styles.statLabelHinted,
-                          )}
-                        >
-                          {stat.label}
-                        </span>
-                      </Tooltip>
-                    )}
+                    {renderStatLabel(stat)}
                     <FreeTruncatedText
                       className={styles.statValue}
                       ellipsis="end"

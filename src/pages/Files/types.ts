@@ -134,6 +134,19 @@ export type MemorySpace = {
 /** 内存压力档：由可用内存占比推出，只用于标题栏那一个字 */
 export type MemoryPressureLevel = 'low' | 'mid' | 'high';
 
+/** 占用排行的档位：内存按进程 RSS 排，存储按主目录直属文件夹 / 文件大小排 */
+export type UsageTopKind = 'memory' | 'storage';
+
+/** 排行里的一条：进程名或目录 / 文件名 + 占用字节；存储条目带绝对路径 */
+export type UsageTopItem = {
+  /** 显示名：进程 comm 或条目基底名 */
+  name: string;
+  /** 占用字节 */
+  bytes: number;
+  /** 存储条目的绝对路径；内存条目为 null */
+  path: string | null;
+};
+
 /** 一次目录扫描的结果 */
 export type DirListing = {
   /** 当前目录绝对路径 */

@@ -19,6 +19,8 @@ import type {
   DirListing,
   EjectVolumeResult,
   FolderEntry,
+  UsageTopItem,
+  UsageTopKind,
 } from '../types';
 
 import {
@@ -34,6 +36,7 @@ import {
   normalizeRenamedEntry,
   normalizeWallpaperResponse,
 } from './normalize';
+import { asNumber, asString, isObject } from './normalize-primitives';
 
 const LIST_ENDPOINT = '/api/files';
 const NEW_FOLDER_ENDPOINT = '/api/files/new-folder';
@@ -48,6 +51,7 @@ const OPEN_APP_ENDPOINT = '/api/files/open-app';
 const UNINSTALL_APP_ENDPOINT = '/api/files/uninstall-app';
 const EJECT_ENDPOINT = '/api/files/eject';
 const WALLPAPER_ENDPOINT = '/api/files/wallpaper';
+const USAGE_TOP_ENDPOINT = '/api/files/usage-top';
 
 /** 取数请求的缓存策略：开发态必须实时，静态产物不读这个接口 */
 const REQUEST_INIT: RequestInit = import.meta.env.DEV
@@ -272,6 +276,53 @@ export const fetchAppResidues = async (
   }
 
   return report;
+};
+
+/** 归一化一条排行条目：名字或字节缺失就丢弃，路径缺省按 null */
+const normalizeUsageTopItem = (raw: unknown): UsageTopItem | null => {
+  if (!isObject(raw)) {
+    return null;
+  }
+
+  const name = asString(raw.name);
+  const bytes = asNumber(raw.bytes);
+
+  if (!name || !Number.isFinite(bytes) || bytes < 0) {
+    return null;
+  }
+
+  return { bytes, name, path: asString(raw.path) || null };
+};
+
+/**
+ * 读取占用排行：内存按进程常驻内存、存储按主目录直属条目大小，各取从高到低的前 10。
+ * 每次打开弹窗现取；接口回空清单时按空榜单展示。
+ */
+export const fetchUsageTop = async (
+  kind: UsageTopKind,
+  signal?: AbortSignal,
+): Promise<UsageTopItem[]> => {
+  if (!import.meta.env.DEV) {
+    throw new Error('静态构建不支持读取本地目录，请在开发模式下打开');
+  }
+
+  const response = await fetch(`${USAGE_TOP_ENDPOINT}?kind=${kind}`, {
+    ...REQUEST_INIT,
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await readHttpErrorMessage(response, `读取占用排行失败（HTTP ${response.status}）`),
+    );
+  }
+
+  const payload = await readJson(response);
+  const items = isObject(payload) && Array.isArray(payload.items)
+    ? payload.items.flatMap((item) => normalizeUsageTopItem(item) ?? [])
+    : [];
+
+  return items;
 };
 
 /**

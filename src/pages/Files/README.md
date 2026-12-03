@@ -23,6 +23,11 @@
 | 压力 | 低 / 中 / 高 | 可用占比分档（≥40% 低、≥15% 中） | 始终有 |
 | 外接盘 … | 该卷剩余 | 当前目录所在的外接卷 | 不在外接卷上时不出现 |
 
+「存储」「内存」标签可点开占用排行弹窗（`UsageTopModal` + `useUsageTop`）：各列占用最高的前 10 条，
+从高到低；内存按进程常驻内存（RSS）排，存储按主目录直属文件夹递归大小与文件大小排。榜单每次打开现取，
+不进页面时预取、不后台轮询，关掉弹窗清空，下次打开重新请求。取数接口 `GET /api/files/usage-top?kind=memory|storage`，
+后端收口在 `scripts/vite/files-usage-top.ts`。
+
 取数由中间件 `scripts/vite/files-memory.ts` 收口（`vm_stat` 的可用页 / 压缩页 + `sysctl -n vm.swapusage`），
 页面只消费归一化后的 `MemorySpace`。**「交换」不等于「硬盘内存 / 硬盘当内存」**：这是最容易认错的一条，
 解释挂在「交换」标签的悬停提示上，改口径时别把这句删掉。

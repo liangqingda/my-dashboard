@@ -66,6 +66,7 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
         onPreviewImage={modalRest.onPreviewImage}
         onPreviewVideo={modalRest.onPreviewVideo}
         siteBackground={siteBackground}
+        usageTop={modals.usageTop}
         volumeEject={modalRest.volumeEject}
         wallpaper={wallpaper}
       />

@@ -26,6 +26,8 @@
  *   （`<文件名> - N.<扩展名>` 递增），返回落盘路径；
  * - `POST /api/files/wallpaper`：body `{ path }` 把一张本机图片设为桌面墙纸（所有屏幕与空间）；
  * - `GET /api/files/video-apps`：列出能播放视频的本机应用（`open -a` 用应用名），供设置里选外部播放器；
+ * - `GET /api/files/usage-top?kind=memory|storage`：占用最高的前 10 个进程（内存 RSS）/
+ *   主目录直属文件夹与文件（存储），从高到低，供标题栏「内存 / 存储」标签点开的弹窗；
  * - `GET /api/files/markdown?path=<绝对路径>`：读一篇 Markdown 的正文，供文件页的内置预览；
  * - `POST /api/files/open`：body `{ path, app? }` 用外部播放器打开（`app` 优先，其次 IINA，再回落系统默认），返回 `{ app }`；
  * - `POST /api/files/open-editor`：body `{ path }` 用 VSCode 打开一个文本文件，返回实际用上的应用名。
@@ -67,6 +69,7 @@ import {
 } from './files-store.js';
 import { readMemorySpace } from './files-memory.js';
 import { readDirSpace } from './files-space.js';
+import { readMemoryUsageTop, readStorageUsageTop } from './files-usage-top.js';
 import { ejectVolume } from './files-volume.js';
 import { setDesktopWallpaper, warmWallpaperHelper } from './files-wallpaper.js';
 
@@ -543,6 +546,35 @@ export const files = (): Plugin => ({
               message:
                 error instanceof Error ? error.message : '选择目录失败',
             }),
+          );
+        }
+
+        return;
+      }
+
+      if (pathname === '/usage-top') {
+        if (req.method !== 'GET') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+          return;
+        }
+
+        try {
+          const kind = new URL(req.url ?? '', 'http://localhost').searchParams.get('kind');
+          const items =
+            kind === 'storage'
+              ? await readStorageUsageTop()
+              : kind === 'memory'
+                ? await readMemoryUsageTop()
+                : [];
+
+          res.end(JSON.stringify({ items }));
+        } catch (error) {
+          sendJsonError(
+            res,
+            statusForReadError(error),
+            error instanceof Error ? error.message : '读取占用排行失败',
           );
         }
 

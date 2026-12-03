@@ -32,6 +32,7 @@ import { useMarkdownPreview } from './useMarkdownPreview';
 import { useOpenInVSCode } from './useOpenInVSCode';
 import { useSiteBackground } from './useSiteBackground';
 import { useTypeFilter } from './useTypeFilter';
+import { useUsageTop } from './useUsageTop';
 import { useVideoPreview } from './useVideoPreview';
 import { useVolumeEject } from './useVolumeEject';
 import { useWallpaper } from './useWallpaper';
@@ -103,6 +104,8 @@ export const useFilesPageState = () => {
   const wallpaper = useWallpaper();
   /** 设为网站背景：同一条目上另一颗按钮，确认后只写本站设置、不碰系统桌面 */
   const siteBackground = useSiteBackground();
+  /** 标题栏「存储 / 内存」标签的占用排行弹窗：点开现取前 10，关闭清空 */
+  const usageTop = useUsageTop();
   /** 删除条目：整份结果也给浮层层复用（弹窗的字段从它挑） */
   const entryDelete = useEntryDelete({
     // 确认层只认路径；文件夹 / 文件从当前目录清单里解析
@@ -287,6 +290,7 @@ export const useFilesPageState = () => {
     toggleGroup,
     togglePinnedFavorite,
     togglePanel,
+    usageTop,
     entryActions,
     entryDelete,
     unlock,
