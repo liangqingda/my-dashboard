@@ -270,8 +270,9 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 
 通用判据见 skill《UI 分层与唯一入口》。本项目由 `scripts/check-structure.mjs` 拦：`Modal` /
 `Table` / `TextInput` / `ActionIcon` 只许出现在对应的 Free 组件里，别处 import 一律报错；
-例外只有在脚本白名单里登记过才放过——当前只有两处（`layouts/Header` 品牌区主题切换、
-`ProseFontControl` 的 `A-` / `A+`），且必须同时写在本文件与对应组件的 README。
+例外只有在脚本白名单里登记过才放过——当前只有一处（`ProseFontControl` 的 `A-` / `A+`），
+且必须同时写在本文件与对应组件的 README。尺寸 / 语气这类档位差异不算例外：缺档位就给 Free 层加
+（示例：顶栏那组控件用 `FreeIconAction` 的 `soft` 语气与数字尺寸档，不进白名单）。
 **新增例外等于同时改脚本、改文档、写理由**，不写理由的一律按「漏改」处理。
 
 ## 自检

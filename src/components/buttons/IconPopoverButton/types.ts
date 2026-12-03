@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import type { PopoverProps } from '@mantine/core';
 
+import type {
+  FreeIconActionSize,
+  FreeIconActionTone,
+} from '@/components/buttons/FreeIconAction/types';
+
 /**
  * 带弹层的图标按钮的入参：开合由调用方控制，弹层内容由调用方给，
  * 这里只负责按钮外观、就近弹层与「生效」高亮。
@@ -10,6 +15,13 @@ export type IconPopoverButtonProps = {
   icon: ReactNode;
   /** aria-label 与默认 tooltip 文案（如「筛选正文」「调节正文字号」） */
   label: string;
+  /**
+   * 触发按钮的尺寸档，默认 `sm`（页面标题栏与表格操作列那一档）。
+   * 全局顶栏这类与页面图标按钮不同档的位置由调用方给数字。
+   */
+  size?: FreeIconActionSize;
+  /** 触发按钮的语气，默认 `normal`；`active` 为真时固定用 `accent` */
+  tone?: FreeIconActionTone;
   /** 覆盖 tooltip 文案：需要把当前状态写进提示时传（如「正文字号（+2px）」） */
   hint?: string;
   /** 触发该按钮的快捷键（如 `S`）：tooltip 文案末尾追加「（键位）」；没有快捷键就不传 */

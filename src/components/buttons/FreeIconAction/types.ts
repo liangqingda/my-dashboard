@@ -4,8 +4,13 @@
 
 import type { MouseEvent, ReactNode, Ref } from 'react';
 
-/** 语气：决定颜色，不改形状 */
-export type FreeIconActionTone = 'normal' | 'accent' | 'danger';
+/**
+ * 语气：决定颜色，不改形状。
+ *
+ * `soft` 比常规深一档（`--app-ink-soft`）：给全局顶栏这类「一直挂在界面上、又不与页面内容
+ * 抢色」的控件位置用；页面标题栏、表格操作列仍走常规档。
+ */
+export type FreeIconActionTone = 'normal' | 'accent' | 'danger' | 'soft';
 
 /**
  * tip 归谁挂：`hover` 本组件自己挂（被指到时才创建）；

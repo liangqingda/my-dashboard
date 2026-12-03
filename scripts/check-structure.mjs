@@ -438,7 +438,6 @@ const FREE_LAYER_OWNERS = [
     owner: 'components/buttons/FreeIconAction/index.tsx',
     hint: '图标按钮一律走 @/components/buttons/FreeIconAction；要当锚点（Popover.Target 这类）用 tooltip="none" 取按钮本体，不许另抄颜色规则',
     allowFiles: [
-      'layouts/Header/index.tsx',
       'components/modals/MarkdownPreviewModal/ProseFontControl/index.tsx',
     ],
   },

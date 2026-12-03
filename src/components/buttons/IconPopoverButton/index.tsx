@@ -3,8 +3,8 @@
  *
  * 只做三件事：把按钮摆到 `Popover.Target` 的锚点上、管弹层的开合与落点（位置 / 间距 / 内边距）、
  * 给一处「生效」高亮。
- * 按钮本体（形状 / 尺寸档 / 语气 / 不随文字收缩）全部来自 `FreeIconAction`，这里只传 `tone`，
- * 不再定义任何按钮样式。
+ * 按钮本体（形状 / 尺寸档 / 语气 / 不随文字收缩）全部来自 `FreeIconAction`，这里只传
+ * `size` 与 `tone`，不再定义任何按钮样式（全局顶栏要更大一号时由调用方给数字）。
  *
  * 面板里放什么、什么时候收起都不归它——过滤、字号这类语义各自在调用方那一层。
  */
@@ -38,7 +38,9 @@ const IconPopoverButton = ({
   padding = DROPDOWN_PADDING,
   position = 'bottom-end',
   shortcut,
+  size = 'sm',
   tipDark = false,
+  tone = 'normal',
   width = DROPDOWN_WIDTH,
   zIndex,
 }: IconPopoverButtonProps) => {
@@ -67,9 +69,9 @@ const IconPopoverButton = ({
             disabled={disabled}
             label={label}
             onClick={() => onChange(!opened)}
-            size="sm"
+            size={size}
             tipDark={tipDark}
-            tone={active ? 'accent' : 'normal'}
+            tone={active ? 'accent' : tone}
             tooltip="none"
           >
             {icon}

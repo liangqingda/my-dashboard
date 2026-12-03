@@ -19,6 +19,14 @@
   color: var(--app-accent);
 }
 
+/*
+ * 比常规深一档的墨色：全局顶栏那排控件一直挂在界面上，用常态弱色会和页面里的图标混成一片，
+ * 又不能用主色抢页面内容的位置。hover 仍走上面通用的主色 + 最浅主色底。
+ */
+.soft {
+  color: var(--app-ink-soft);
+}
+
 .accent:hover:not(:disabled):not([data-loading]) {
   background-color: var(--app-accent-soft-strong);
   color: var(--app-accent-strong);
