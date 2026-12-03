@@ -1,19 +1,15 @@
 import { Link, useLocation } from 'react-router';
+import { AppShell, NavLink, ScrollArea } from '@mantine/core';
 import {
-  AppShell,
-  NavLink,
-  ScrollArea,
-  UnstyledButton,
-} from '@mantine/core';
-import {
-  IconChevronRight,
   IconFolder,
   IconLanguage,
+  IconLayoutSidebarLeftExpand,
   IconNotes,
   IconRepeat,
   IconServer,
 } from '@tabler/icons-react';
 
+import FreeIconAction from '@/components/buttons/FreeIconAction';
 import { cx } from '@/utils/cx';
 
 import type { NavGroupItem, NavItem, NavLinkItem, SidebarProps } from './types';
@@ -50,9 +46,14 @@ const navItems: NavItem[] = [
 const isGroup = (item: NavItem): item is NavGroupItem => 'children' in item;
 
 /** 稳定的 class 映射：链接行与分组行各一份，避免每次渲染换新对象 */
-const LINK_CLASS_NAMES = { label: styles.labelText, section: styles.iconSlot };
+const LINK_CLASS_NAMES = {
+  body: styles.body,
+  label: styles.labelText,
+  section: styles.iconSlot,
+};
 
 const GROUP_CLASS_NAMES = {
+  body: styles.body,
   children: styles.children,
   label: styles.labelText,
   section: styles.iconSlot,
@@ -110,8 +111,16 @@ const Sidebar = ({
         type="auto"
       >
         <div className={styles.list}>
-          {/* 与预览弹窗目录列同一个位置：一行淡色小标签说明这一列是什么 */}
-          {rail ? null : <span className={styles.legend}>导航</span>}
+          {/* 轨道顶部的还原按钮：仅图标轨态出现，固定展开后不展示 */}
+          {rail ? (
+            <FreeIconAction
+              className={styles.railToggle}
+              label="展开导航"
+              onClick={onToggle}
+            >
+              <IconLayoutSidebarLeftExpand size={16} stroke={1.9} />
+            </FreeIconAction>
+          ) : null}
           {navItems.map((item) => {
             if (!isGroup(item)) {
               return renderLink(item, pathname, onNavigate, false);
@@ -141,18 +150,6 @@ const Sidebar = ({
               </NavLink>
             );
           })}
-          {/* 收起态底部动作行：窄轨里只露图标，浮层里带文字，点一下还原全量导航 */}
-          {collapsed ? (
-            <UnstyledButton
-              aria-label="展开主导航"
-              className={cx(styles.row, styles.railAction)}
-              onClick={onToggle}
-              type="button"
-            >
-              <IconChevronRight size={15} stroke={1.9} />
-              <span className={styles.labelText}>展开导航</span>
-            </UnstyledButton>
-          ) : null}
         </div>
       </ScrollArea>
     </AppShell.Section>

@@ -19,10 +19,12 @@
 }
 
 /*
- * 图标轨态：标签 / 子项 / 图例全部隐藏，行内只留居中的顶层图标；
+ * 图标轨态：标签与 body 占位节点、子项全部隐藏，行内只留居中的顶层图标；
  * 子项引导线与分组折叠箭头一并撤掉，轨道上不占多余位置。
+ * body 节点在组件库里带 `flex: 1`，只藏文字它仍会把图标挤到左边，必须整节点隐藏。
  */
-.rail .legend {
+.rail .body,
+.rail .row .labelText {
   display: none;
 }
 
@@ -33,10 +35,6 @@
 .rail .row {
   justify-content: center;
   padding-inline: 0;
-}
-
-.rail .row .labelText {
-  display: none;
 }
 
 .rail .row .iconSlot[data-position='left'] {
@@ -51,20 +49,10 @@
   display: none;
 }
 
-/* 收起态底部动作行：贴到列底（列表短于视口时 margin-top 自动撑开） */
-.railAction {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: auto;
-}
-
-/* 与预览弹窗目录列的「目录」同一个位置：一行淡色小标签，不参与跳转 */
-.legend {
-  padding: 0 6px 6px;
-  color: var(--app-ink-faint);
-  font-size: 0.805rem;
+/* 轨道顶部的还原按钮：在行列里居中，与下方导航图标同一档间距 */
+.railToggle {
+  align-self: center;
+  margin-bottom: 2px;
 }
 
 /* 行：底色 / 标线 / 文字色统一 120ms 过渡，节奏与目录行一致 */
