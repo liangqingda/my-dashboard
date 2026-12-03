@@ -1,11 +1,15 @@
 /*
  * 分组：一档凹槽底 + 一圈细描边，把同类设置圈在一起。
  *
- * 悬停描线只换到 `--app-line-strong` 这一档现成加深色，不再往 ink 压：分组块不可点，
- * hover 只是「指针落在哪一组」的位置提示，颜色跳幅收窄到一档以内。
+ * 悬停描线只在基线与 `--app-line-strong` 之间取三分之一：分组块不可点，hover 只是
+ * 「指针落在哪一组」的位置提示，颜色只够察觉、不够抢视线。
  */
 .group {
-  --group-hover-line: var(--app-line-strong);
+  --group-hover-line: color-mix(
+    in srgb,
+    var(--app-panel-group-line) 65%,
+    var(--app-line-strong)
+  );
 
   position: relative;
   display: flex;
@@ -19,9 +23,9 @@
 }
 
 /*
- * 悬停 / 焦点描线：边框换到加深档，内侧再叠一圈半透明 1px 内描边补强可读性。
- * 加厚只走内描边，不改 `border-width`——动边框宽度会把内边距挤掉 1px、整组重排；
- * 内圈只给半透明，不合成实色 2px，避免不可点的分组块看起来像可点按钮。
+ * 悬停 / 焦点描线：边框换到上面对比很轻的一档，内侧再叠一圈更淡的 1px 内描边，
+ * 只补一点「整圈亮起来」的可读性。加厚只走内描边，不改 `border-width`——
+ * 动边框宽度会把内边距挤掉 1px、整组重排。
  *
  * 只作「正在动的是哪一组」的位置提示：不加外阴影、不改光标、不动内边距，也不换底色。
  */
@@ -43,7 +47,7 @@
 
 .group:hover::after,
 .group:focus-within::after {
-  opacity: 0.5;
+  opacity: 0.3;
 }
 
 /* 分组标题：比字段标题重一档 */
