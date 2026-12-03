@@ -54,6 +54,10 @@ const navItems: NavItem[] = [
 /** 分组与链接共用一个数组类型，渲染时靠 `children` 区分 */
 const isGroup = (item: NavItem): item is NavGroupItem => 'children' in item;
 
+/** 分组命中：当前路由落在它任一子项上，父行与轨道图标跟着点亮 */
+const isGroupActive = (item: NavGroupItem, pathname: string) =>
+  item.children.some((child) => child.to === pathname);
+
 /** 稳定的 class 映射：叶子项与分组主区共用一份，避免每次渲染换新对象 */
 const LINK_CLASS_NAMES = {
   body: styles.body,
@@ -190,9 +194,20 @@ const Sidebar = ({
     /** 分组的落点：第一个子页，数据契约要求分组至少有一条子项 */
     const [first] = children;
 
+    const groupActive = isGroupActive(item, pathname);
+
     const trigger = (
-      <div className={cx(styles.row, styles.group, styles.groupRow)}>
+      <div
+        className={cx(
+          styles.row,
+          styles.group,
+          styles.groupRow,
+          groupActive && styles.active,
+        )}
+      >
         <NavLink
+          active={groupActive}
+          aria-current={groupActive ? 'page' : undefined}
           aria-label={label}
           className={styles.groupLink}
           classNames={LINK_CLASS_NAMES}
@@ -243,7 +258,11 @@ const Sidebar = ({
           <HoverCard.Dropdown className={styles.flyout}>
             {/* 父项一行同样点入第一个子页；子项缩进挂在引导线下，层级与侧栏一致 */}
             <Link
-              className={cx(styles.flyoutLink, styles.flyoutParent)}
+              className={cx(
+                styles.flyoutLink,
+                styles.flyoutParent,
+                groupActive && styles.active,
+              )}
               onClick={onNavigate}
               to={first.to}
             >
