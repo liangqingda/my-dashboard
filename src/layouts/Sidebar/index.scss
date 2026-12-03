@@ -4,10 +4,17 @@
  * 也和目录列「hover 浅一档、选中重一档」的递进对不上。
  */
 
-/* 侧栏列本身：窄轨与浮层都不让内容溢到正文上 */
+/* 侧栏列本身：窄轨与浮层都不让内容溢到正文上；导航滚动占满，底部按钮单占一条 */
 .section {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   overflow: hidden;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
 }
 
 .list {
@@ -71,39 +78,50 @@
 }
 
 /*
- * 还原按钮：独立于导航行的按钮，不挂导航行的 hover 底色与左侧标线——
- * 常态淡色图标，悬停走按钮那档浅主色底 + 主色图标，和菜单项一眼分得开。
+ * 还原按钮：压在侧栏底部、与导航列表之间隔一条分界线。带边框和底色的实心按钮，
+ * 一眼是「按钮」而不是菜单项；字号比导航行再小一档。
  */
+.footer {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--app-line);
+  padding: 8px;
+}
+
 .railToggle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
   width: 100%;
-  margin-bottom: 2px;
+  border: 1px solid var(--app-line);
   border-radius: var(--app-nav-row-radius);
-  padding: 6px 8px;
-  color: var(--app-ink-faint);
+  padding: 6px;
+  background: var(--app-surface-subtle);
+  color: var(--app-ink-soft);
   transition:
     background-color var(--app-nav-row-transition),
+    border-color var(--app-nav-row-transition),
     color var(--app-nav-row-transition);
 }
 
 .railToggle:hover {
+  border-color: var(--app-accent-soft-strong);
   background: var(--app-accent-soft);
   color: var(--app-accent);
 }
 
-.rail .railToggle {
-  justify-content: flex-start;
-  padding-inline: 0;
+.railToggleLabel {
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
-/* 还原按钮图标与导航图标同一根轴线对齐，不在宽面板里居中甩动 */
-.rail .railToggle > :first-child {
-  margin-inline-start: 12px;
+/* 轨道态：按钮收成图标，居中在轨宽内容里，文字不占位 */
+.rail .footer {
+  padding-inline: 6px;
 }
 
-.rail .railToggle .labelText {
+.rail .railToggleLabel {
   display: none;
 }
 
@@ -125,10 +143,10 @@
   font-size: 0.85rem;
 }
 
-/* 分组行：比顶层再重一点点，作为这一组的标题 */
+/* 分组行：与顶层入口同为一级，字号看齐（只有子项降一档） */
 .group {
   color: var(--app-ink);
-  font-size: 0.885rem;
+  font-size: 0.85rem;
 }
 
 /*
@@ -276,6 +294,13 @@
   color: var(--app-ink);
 }
 
+/* 当前路由：浮层走 portal，拿不到 `.list` 那条，这里补同一条选中口径 */
+.flyout .row.active {
+  background: var(--app-nav-row-active);
+  box-shadow: var(--app-nav-row-marker);
+  color: var(--app-accent);
+}
+
 .flyout .row.active:hover {
   background: var(--app-nav-row-active);
 }
@@ -289,12 +314,12 @@
   text-decoration: none;
 }
 
-/* 分组浮层里的父项：同样点入第一个子页，重量与侧栏分组行一致 */
+/* 分组浮层里的父项：同样点入第一个子页，字号与侧栏分组行看齐 */
 .flyoutParent {
   padding: 6px 8px;
   border-radius: var(--app-nav-row-radius);
   color: var(--app-ink);
-  font-size: 0.885rem;
+  font-size: 0.85rem;
   font-weight: 500;
 }
 

@@ -194,7 +194,7 @@ const Sidebar = ({
           classNames={LINK_CLASS_NAMES}
           component={Link}
           label={label}
-          leftSection={<Icon size={16} stroke={1.9} />}
+          leftSection={<Icon size={15} stroke={1.9} />}
           noWrap
           onClick={onNavigate}
           to={first.to}
@@ -243,7 +243,7 @@ const Sidebar = ({
               onClick={onNavigate}
               to={first.to}
             >
-              <Icon size={16} stroke={1.9} />
+              <Icon size={15} stroke={1.9} />
               <span className={styles.labelText}>{label}</span>
             </Link>
             <div className={styles.flyoutChildren}>
@@ -265,31 +265,32 @@ const Sidebar = ({
     >
       <ScrollArea
         className={styles.scroll}
-        h="100%"
         scrollbars="y"
         type="auto"
       >
         <div className={styles.list}>
-          {/*
-           * 还原按钮：收起态（图标轨 / 悬停浮层）都在，固定展开后才隐藏；
-           * 轨道里只露居中图标，浮层里带文字说明。
-           */}
-          {collapsed ? (
-            <UnstyledButton
-              aria-label="展开导航"
-              className={styles.railToggle}
-              onClick={onToggle}
-              type="button"
-            >
-              <IconLayoutSidebarLeftExpand size={16} stroke={1.9} />
-              <span className={styles.labelText}>展开导航</span>
-            </UnstyledButton>
-          ) : null}
           {navItems.map((item) =>
             isGroup(item) ? renderGroup(item) : renderLeaf(item, false),
           )}
         </div>
       </ScrollArea>
+      {/*
+       * 还原按钮：压在侧栏底部、与导航行分开的一条，边框底色让它读成一个按钮而不是菜单项；
+       * 收起态（图标轨 / 悬停浮层）都在，固定展开后才隐藏。轨道里只露居中图标。
+       */}
+      {collapsed ? (
+        <div className={styles.footer}>
+          <UnstyledButton
+            aria-label="展开导航"
+            className={styles.railToggle}
+            onClick={onToggle}
+            type="button"
+          >
+            <IconLayoutSidebarLeftExpand aria-hidden size={15} stroke={1.9} />
+            <span className={styles.railToggleLabel}>展开导航</span>
+          </UnstyledButton>
+        </div>
+      ) : null}
     </AppShell.Section>
   );
 };
