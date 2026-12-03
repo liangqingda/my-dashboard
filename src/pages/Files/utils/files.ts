@@ -87,6 +87,31 @@ export const parentDirOf = (path: string): string => {
 export const joinDirOf = (dir: string, name: string): string =>
   dir.endsWith('/') ? `${dir}${name}` : `${dir}/${name}`;
 
+/** 名字是否带扩展名：最后一个点号不在首字符位置即算；点开头隐藏文件与无点文件视为无扩展名 */
+const nameHasExtension = (name: string): boolean => {
+  const dotIndex = name.lastIndexOf('.');
+
+  return dotIndex > 0;
+};
+
+/**
+ * 改名提交前收口：文件原名带扩展名、新名又没写扩展名时，沿用原扩展名；
+ * 文件夹、原名无扩展名、新名自带扩展名都原样返回。
+ */
+export const resolveRenameName = (
+  kind: 'folder' | 'file',
+  originalName: string,
+  nextName: string,
+): string => {
+  if (kind !== 'file' || !nameHasExtension(originalName) || nameHasExtension(nextName)) {
+    return nextName;
+  }
+
+  const extension = originalName.slice(originalName.lastIndexOf('.'));
+
+  return `${nextName}${extension}`;
+};
+
 /** 收藏接口要的载荷：路径 + 末段名（弹窗里收藏当前层、页面里收藏选中项共用） */
 export const favoriteTargetOf = (dir: string): { name: string; path: string } => ({
   name: baseNameOfPath(dir),

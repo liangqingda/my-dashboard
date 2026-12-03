@@ -3,12 +3,14 @@ import { Textarea } from '@mantine/core';
 
 import ConfirmModal from '@/components/modals/ConfirmModal';
 
+import { resolveRenameName } from '../utils/files';
+
 import type { RenameEntryModalProps } from './types';
 
 /**
  * 条目改名弹窗：名字可能较长，不在瓦片上就地输入，改用弹窗里的多行文本域编辑。
  * 打开即聚焦文本域并全选原名；回车保存，Shift+回车换行；空名或未改动时保存按钮禁用。
- * 切换改名对象时由页面用 key 重挂载，初始值直接取当前条目名。
+ * 文件新名没写扩展名时，提交前自动沿用原扩展名；切换改名对象时由页面用 key 重挂载，初始值直接取当前条目名。
  */
 const RenameEntryModal = ({
   entry,
@@ -41,12 +43,14 @@ const RenameEntryModal = ({
   }, [opened]);
 
   const trimmed = value.trim();
+  const resolvedName =
+    entry === null ? '' : resolveRenameName(entry.kind, entry.name, trimmed);
   const canSubmit =
-    entry !== null && trimmed !== '' && trimmed !== entry.name && !loading;
+    entry !== null && trimmed !== '' && resolvedName !== entry.name && !loading;
 
   const handleCommit = () => {
     if (canSubmit) {
-      onCommit(trimmed);
+      onCommit(resolvedName);
     }
   };
 
@@ -68,7 +72,7 @@ const RenameEntryModal = ({
       confirmLabel="保存"
       description={
         isFile
-          ? '输入新的文件名（含扩展名）；空名或未改动不会提交。回车保存，Shift+回车换行。'
+          ? '输入新的文件名；省略扩展名时自动沿用原扩展名。空名或未改动不会提交。回车保存，Shift+回车换行。'
           : '输入新的文件夹名；空名或未改动不会提交。回车保存，Shift+回车换行。'
       }
       loading={loading}
