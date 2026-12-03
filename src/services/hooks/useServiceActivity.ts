@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ACTIVITY_LIMIT, ACTIVITY_STORAGE_KEY } from '@/services/constants';
 import type { ServiceActivity, ServiceActivityState } from '@/services/types';
 import { isServiceActivity } from '@/services/utils';
+import { createId } from '@/utils/create-id';
 
 /** 读取历史记录；读不到就按空列表处理 */
 const loadActivity = (): ServiceActivity[] => {
@@ -43,7 +44,7 @@ export function useServiceActivity(): ServiceActivityState {
         [
           {
             at: new Date().toISOString(),
-            id: crypto.randomUUID(),
+            id: createId(),
             label,
             serviceName,
             success,
