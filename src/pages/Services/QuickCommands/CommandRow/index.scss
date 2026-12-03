@@ -19,6 +19,13 @@
   background: var(--app-surface-subtle);
 }
 
+.main {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: var(--app-space-sm);
+}
+
 .command {
   color: var(--app-accent);
   font-family: var(--mantine-font-family-monospace);
@@ -26,15 +33,19 @@
   overflow-wrap: anywhere;
 }
 
+.divider {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  background: var(--app-line);
+}
+
 .desc {
-  grid-column: 1;
   color: var(--app-ink-soft);
-  font-size: 0.85rem;
+  font-size: 0.75rem;
 }
 
 .copy {
   display: inline-flex;
-  grid-column: 2;
-  grid-row: 1 / 3;
   color: var(--app-ink-faint);
 }

@@ -2,7 +2,7 @@
  * 全局快捷命令弹窗：展示 ~/.zshrc 中的别名与函数。
  * 数据由 agent 动态解析下发（GET /api/cli-commands），
  * 打开弹窗时读取别名/函数，无需改前端代码。
- * 每行左右布局（命令 | 说明），点击命令可复制；单行组件在 CommandRow 里。
+ * 每行同一行展示「命令 | 说明」，点击整行可复制；单行组件在 CommandRow 里。
  */
 
 import { useState } from 'react';

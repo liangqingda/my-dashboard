@@ -33,8 +33,11 @@ const CommandRow = ({ desc, name }: CommandRowProps) => {
       title="点击复制命令"
       type="button"
     >
-      <code className={styles.command}>{name}</code>
-      <span className={styles.desc}>{desc}</span>
+      <span className={styles.main}>
+        <code className={styles.command}>{name}</code>
+        <span aria-hidden="true" className={styles.divider} />
+        <span className={styles.desc}>{desc}</span>
+      </span>
       <span className={styles.copy}>
         {copied ? <IconCheck size={13} /> : <IconCopy size={13} />}
       </span>
