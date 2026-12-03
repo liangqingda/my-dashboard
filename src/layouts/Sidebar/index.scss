@@ -39,7 +39,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  left: 40px;
+  left: 36px;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -48,23 +48,23 @@
 }
 
 .rail .list {
-  padding-inline: 6px;
+  padding-inline: 5px;
 }
 
 /*
- * 窄轨行：收成 32px 见方的图标块、水平居中；面板还在变宽 / 变窄时图标不跟着整行甩来甩去，
+ * 窄轨行：收成 28px 见方的图标块、水平居中；面板还在变宽 / 变窄时图标不跟着整行甩来甩去，
  * 只在这条轨宽内定位。槽宽与块同宽，图标在块内居中。
  */
 .rail .row {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   margin-inline: auto;
   padding-inline: 0;
   border-radius: 8px;
 }
 
 .rail .row .iconSlot[data-position='left'] {
-  flex: 0 0 32px;
+  flex: 0 0 28px;
   margin-inline-end: 0;
 }
 
@@ -113,7 +113,7 @@
 .topBar {
   flex: 0 0 auto;
   border-bottom: 1px solid var(--app-line);
-  padding: 8px;
+  padding: 6px;
 }
 
 .railToggle {
@@ -124,7 +124,7 @@
   width: 100%;
   border: 1px solid var(--app-line-strong);
   border-radius: var(--app-nav-row-radius);
-  padding: 6px;
+  padding: 5px;
   background: var(--app-surface);
   color: var(--app-ink-soft);
   transition:
@@ -145,14 +145,14 @@
   line-height: 1.2;
 }
 
-/* 轨道态：按钮收成 32px 见方的图标块，与下方菜单项图标同列同尺寸，文字不占位 */
+/* 轨道态：按钮收成 28px 见方的图标块，与下方菜单项图标同列同尺寸，文字不占位 */
 .rail .topBar {
-  padding-inline: 6px;
+  padding-inline: 5px;
 }
 
 .rail .railToggle {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   margin-inline: auto;
   padding: 0;
   border-radius: 8px;

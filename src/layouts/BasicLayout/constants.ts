@@ -15,7 +15,7 @@ export const SIDEBAR_DEFAULT_WIDTH = 184;
  * 收起后的图标轨宽度：收起不是整条归零，而是收成一列只露图标的窄轨（Chrome 式），
  * 正文左内边距让出这一档落脚；悬停浮层展开时列宽回到默认值，正文仍只给轨宽。
  */
-export const SIDEBAR_RAIL_WIDTH = 56;
+export const SIDEBAR_RAIL_WIDTH = 48;
 
 /** 布局位移的进场过渡时长（ms），走 200–260ms 那一档（见 `docs/motion.md`）；收起退场更短，时长在 scss 里覆盖 */
 export const LAYOUT_TRANSITION_DURATION = 240;
