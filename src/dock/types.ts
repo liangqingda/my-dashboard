@@ -250,6 +250,12 @@ export type DockContextValue = {
    */
   removeDeletedContent: (content: DockDeletedContent) => void;
   /**
+   * 媒体（图片 / 视频）改名后同步坞里那一条：快照里的路径、标题与条目 id 一起换到新路径，
+   * 坞内位置与格位不变；正开着的那扇窗跟着换身份，不重开也不收起。
+   * 页面里的改名与坞窗自己的改名共用这一份；坞里没有这条媒体时什么都不做。
+   */
+  renameMediaEntry: (fromPath: string, toPath: string, name: string) => void;
+  /**
    * 最近一次媒体删除：正在展开的坞窗据此把自己快照列表里的这一条去掉，
    * 当前那张被删就顺位切下一张（删文件夹按路径前缀）。
    */

@@ -1,11 +1,11 @@
 /**
- * 视频坞窗的后备能力：页面卸载后仍能截图、选目录、删除与外部打开。
+ * 视频坞窗的后备能力：页面卸载后仍能截图、选目录、删除、外部打开与改名。
  *
  * 页面还在时窗口优先用页面登记的回调；这份 hook 只在页面不在时接管。
  * 截图 / 选目录 / 外部打开 / 删除都直接用文件页同一套 `useVideoCapture`、`useOpenExternal`、
  * `useEntryDelete`，这里只补一份「快照列表」与其本地刷新。
  *
- * 重命名不在这里：改名弹窗是页面那一扇，页面不在就没有这颗按钮，也不留一份窗口内的假实现。
+ * 改名用文件页那扇 `RenameEntryModal`，只是自己起一份：改完把窗口列表与坞里那条快照一起换到新路径。
  */
 
 import { useCallback, useMemo, useState } from 'react';
@@ -15,10 +15,13 @@ import type {
 } from '@/components/modals/VideoPreviewModal/types';
 import { useDockDeletedMedia } from '@/dock/hooks/useDockDeletedMedia';
 import { isAtOrUnderPath } from '@/dock/utils/dock-deletion';
+import { fileThumbUrl, videoContentUrl } from '@/utils/media-urls';
 
 import { useEntryDelete } from '@/pages/Files/hooks/useEntryDelete';
 import { useOpenExternal } from '@/pages/Files/hooks/useOpenExternal';
 import { useVideoCapture } from '@/pages/Files/hooks/useVideoCapture';
+
+import { useDockMediaRename } from './useDockMediaRename';
 
 /** 后备能力入参 */
 type Params = {
@@ -39,7 +42,7 @@ type Params = {
 /**
  * 视频坞窗自己完成的一套操作；页面不在时由窗口使用。
  *
- * @returns 删除后的视频列表、四类动作与删除确认弹窗状态
+ * @returns 改完名的视频列表、五类动作与改名 / 删除确认弹窗状态
  */
 export const useDockVideoActions = ({
   activeId,
@@ -125,8 +128,34 @@ export const useDockVideoActions = ({
    */
   useDockDeletedMedia(dropDeleted);
 
+  /** 改名：窗口列表换到新路径，坞里那条快照由 `renameMediaEntry` 一并换 */
+  const rename = useDockMediaRename({
+    applyRename: ({ from, name, to }) => {
+      const nextItems = items.map((item) =>
+        item.id === from
+          ? {
+              ...item,
+              id: to,
+              name,
+              poster: fileThumbUrl(to),
+              src: videoContentUrl(to),
+            }
+          : item,
+      );
+
+      setItems(nextItems);
+
+      if (activeId === from) {
+        setActiveId(to);
+        setSwitchTick((tick) => tick + 1);
+      }
+    },
+  });
+
   return {
     cancelDelete: removal.cancelDelete,
+    cancelRename: rename.cancelRename,
+    commitRename: rename.commitRename,
     confirmDelete: removal.confirmDelete,
     deleteConfirmOpen: removal.deletingEntry !== null,
     deleteEntry: removal.deletingEntry,
@@ -136,5 +165,8 @@ export const useDockVideoActions = ({
     onOpenExternal,
     onPickDir: pickMediaDir,
     onRequestDelete: removal.requestDelete,
+    onRequestEdit: rename.onRequestEdit,
+    renameLoading: rename.renameLoading,
+    renameTarget: rename.renameTarget,
   };
 };

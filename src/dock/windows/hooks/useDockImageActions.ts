@@ -1,11 +1,11 @@
 /**
- * 图片坞窗的后备能力：页面卸载后仍按快照里的条目完成裁剪、删除与墙纸 / 网站背景。
+ * 图片坞窗的后备能力：页面卸载后仍按快照里的条目完成裁剪、删除、墙纸 / 网站背景与改名。
  *
  * 页面还挂载时窗口优先用 `PreviewDockActions` 的页面回调；这份 hook 只在页面不在时接管。
  * 删除 / 墙纸 / 网站背景 / 裁剪落盘不在坞窗重写：直接用文件页同一套 `useEntryDelete`、
  * `useWallpaper`、`useSiteBackground`、`useImageCropSave`，这里只补一份「快照列表」与其本地刷新。
  *
- * 重命名不在这里：改名弹窗是页面那一扇，页面不在就没有这颗按钮，也不留一份窗口内的假实现。
+ * 改名用文件页那扇 `RenameEntryModal`，只是自己起一份：改完把窗口列表与坞里那条快照一起换到新路径。
  */
 
 import { useCallback, useMemo, useState } from 'react';
@@ -13,11 +13,14 @@ import { useCallback, useMemo, useState } from 'react';
 import type { ImagePreviewItem } from '@/components/modals/ImagePreviewModal/types';
 import { useDockDeletedMedia } from '@/dock/hooks/useDockDeletedMedia';
 import { isAtOrUnderPath } from '@/dock/utils/dock-deletion';
+import { imageContentUrl } from '@/utils/media-urls';
 
 import { pickCropDir, useImageCropSave } from '@/pages/Files/hooks/useImageCropSave';
 import { useEntryDelete } from '@/pages/Files/hooks/useEntryDelete';
 import { useSiteBackground } from '@/pages/Files/hooks/useSiteBackground';
 import { useWallpaper } from '@/pages/Files/hooks/useWallpaper';
+
+import { useDockMediaRename } from './useDockMediaRename';
 
 /** 后备能力入参 */
 type Params = {
@@ -36,7 +39,7 @@ type Params = {
 /**
  * 图片坞窗自己完成的一套操作；页面不在时由窗口使用。
  *
- * @returns 带缓存版本的图片列表、四类动作与两层确认弹窗状态
+ * @returns 带缓存版本的图片列表、五类动作与改名 / 确认弹窗状态
  */
 export const useDockImageActions = ({
   activeId,
@@ -118,6 +121,23 @@ export const useDockImageActions = ({
    * 订阅它，页面还挂着时这扇窗的列表也跟手变。
    */
   useDockDeletedMedia(dropDeleted);
+
+  /** 改名：窗口列表换到新路径，坞里那条快照由 `renameMediaEntry` 一并换 */
+  const rename = useDockMediaRename({
+    applyRename: ({ from, name, to }) => {
+      const nextItems = items.map((item) =>
+        item.id === from
+          ? { ...item, id: to, name, src: imageContentUrl(to) }
+          : item,
+      );
+
+      setItems(nextItems);
+
+      if (activeId === from) {
+        setActiveId(to);
+      }
+    },
+  });
   /** 墙纸确认与写入复用文件页的 `useWallpaper` */
   const wallpaper = useWallpaper();
   const { requestWallpaper } = wallpaper;
@@ -146,8 +166,10 @@ export const useDockImageActions = ({
 
   return {
     cancelDelete: removal.cancelDelete,
+    cancelRename: rename.cancelRename,
     cancelSiteBackground: siteBackground.cancel,
     cancelWallpaper: wallpaper.cancel,
+    commitRename: rename.commitRename,
     confirmDelete: removal.confirmDelete,
     confirmSiteBackground: siteBackground.confirm,
     confirmWallpaper: wallpaper.confirm,
@@ -158,8 +180,11 @@ export const useDockImageActions = ({
     onCrop: cropImage,
     onPickDir: pickCropDirectory,
     onRequestDelete: removal.requestDelete,
+    onRequestEdit: rename.onRequestEdit,
     onRequestSiteBackground,
     onRequestWallpaper,
+    renameLoading: rename.renameLoading,
+    renameTarget: rename.renameTarget,
     siteBackgroundConfirmOpen: siteBackground.request !== null,
     siteBackgroundRequest: siteBackground.request,
     wallpaperConfirmOpen: wallpaper.request !== null,

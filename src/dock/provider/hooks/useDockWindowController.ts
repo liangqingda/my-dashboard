@@ -24,6 +24,7 @@ import { adoptDockWindow } from '../adopt-dock-window';
 import { openWindowSlot, resetContentSlot, switchWindowSlot } from '../open-window-slot';
 
 import { useDockWindowDisposal } from './useDockWindowDisposal';
+import { useDockWindowEntryUpdate } from './useDockWindowEntryUpdate';
 import { useDockWindowOpenIfDocked } from './useDockWindowOpenIfDocked';
 import { useDockWindowOwner } from './useDockWindowOwner';
 import { useDockWindowParking } from './useDockWindowParking';
@@ -106,6 +107,12 @@ export const useDockWindowController = ({
   const ownerEntryOf = (slot: DockWindowSlot): DockEntry =>
     dockOwnerEntry(entriesRef.current, windowOwnerIdRef.current, slot.entry);
 
+  /** 坞里那条改了身份（媒体改名）：条目与正开着的那扇窗一起换到新路径 */
+  const { updateEntryContent } = useDockWindowEntryUpdate({
+    entriesRef, setWindow, windowEntryIdRef, windowOwnerIdRef, windowRef,
+    writeEntries, writeWindowEntry, writeWindowOwner,
+  });
+
   /** 「虚位」与小飞入：条目进坞那一刻由它负责，另有 `markReceiving` 给收起动画占位 */
   const receiving = useDockWindowReceiving();
   const { clearReceiving, markReceiving, receiveEntry } = receiving;
@@ -155,14 +162,11 @@ export const useDockWindowController = ({
    * 只给一句「已满」，坞里已有的条目不因为这次点击被顶掉。
    */
   const collect = (
-    draft: DockEntryDraft,
-    sourceEl?: HTMLElement | null,
+    draft: DockEntryDraft, sourceEl?: HTMLElement | null,
   ): boolean => {
     const entry = createDockEntry(draft, window.location.pathname);
     const { accepted, entries: next, kindFull } = upsertDockEntry(
-      entriesRef.current,
-      entry,
-      videoLimit,
+      entriesRef.current, entry, videoLimit,
     );
 
     if (!accepted) {
@@ -182,9 +186,7 @@ export const useDockWindowController = ({
   };
 
   const beginClosing = (
-    slot: DockWindowSlot,
-    removeOnExit: boolean,
-    exit: 'minimize' | 'dismiss',
+    slot: DockWindowSlot, removeOnExit: boolean, exit: 'minimize' | 'dismiss',
   ) => {
     if (slot.phase === 'closing') {
       return;
@@ -200,11 +202,9 @@ export const useDockWindowController = ({
 
   /** 新窗：空场从图标中心长出；已有窗则按程序坞顺序切换，整屏中原地换、不跑滑动 */
   const activateEntry = (
-    entry: DockEntry,
-    Component: DockWindowSlot['Component'],
+    entry: DockEntry, Component: DockWindowSlot['Component'],
     openedFrom: DockWindowOpenedFrom,
-    anchor: PointerOrigin | null = null,
-    inPlace = false,
+    anchor: PointerOrigin | null = null, inPlace = false,
   ) => {
     const { current } = windowRef;
 
@@ -226,13 +226,8 @@ export const useDockWindowController = ({
 
       setWindow(
         switchWindowSlot({
-          Component,
-          entry,
-          openedFrom,
-          anchor,
-          inPlace,
-          entries: entriesRef.current,
-          fromId: current.entry.id,
+          Component, entry, openedFrom, anchor, inPlace,
+          entries: entriesRef.current, fromId: current.entry.id,
         }),
       );
 
@@ -330,6 +325,7 @@ export const useDockWindowController = ({
     stepWindow,
     parkWindow,
     parkedSlots,
+    updateEntryContent,
     windowEntryId,
     windowEntryIdRef,
     windowOwnerId,
