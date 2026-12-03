@@ -122,7 +122,9 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     openIfDocked,
     parkWindow,
     parkedSlots,
+    receivingArrive,
     receivingIds,
+    receivingShrink,
     remove,
     reportMediaReady,
     reportWindowEntry,
@@ -160,8 +162,12 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   );
 
   /*
-   * 收进新窗口时要先看得见虚位：下一帧自动展开，收进期间（`data-instant`）只留透明度过渡，
-   * 位移不过渡，虚位先稳稳落在最终位置，再让克隆飞过去。
+   * 不是每一种虚位都值得把坞条顶出来：
+   * - 收进新条目（截图 / 页面弹窗收进坞）：要先看得见虚位，下一帧自动展开，收进期间
+   *   （`data-instant`）只留透明度过渡，位移不过渡，虚位先稳稳落在最终位置，再让克隆飞过去；
+   * - 窗缩回图标（关闭 / 收进程序坞）：**只有全屏里才展开**——先把坞条露出来、顺手退出整屏，
+   *   收起动画才有去处；非全屏时坞条收着就收着，收起动画退回原地淡出（见 `DockWindowHost`），
+   *   不能为了这个落点把用户收起的坞条顶出来。
    * 坞里一条都没有时整条按 0 透明度藏着（见 `index.scss` 的 `data-empty`）：
    * 第一个条目到达、收起态展开时从 0 淡到 1，不在最终位置「啪」地出现。
    * 延后一帧是为了不把「渲染中同步改状态」当成一条连锁更新。
@@ -171,10 +177,33 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
       return undefined;
     }
 
+    const insideFullscreen =
+      windowFullscreen || fullscreenCount > 0 || nativeFullscreen;
+    /** 全屏里关这一扇窗：这一窗开着的这段时间铺满过，收起动画要落在图标上，坞条得先出来 */
+    const closingFullscreenWindow =
+      receivingShrink && (insideFullscreen || windowHadFullscreenRef.current);
+
+    if (!receivingArrive && !closingFullscreenWindow) {
+      return undefined;
+    }
+
+    /* 整屏里坞条本来藏着，不走开坞条前缀那句话：退出整屏，动画才是落在普通尺寸的坞条上 */
+    if (closingFullscreenWindow && document.fullscreenElement !== null) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+
     const frame = window.requestAnimationFrame(() => setDockOpen(true));
 
     return () => window.cancelAnimationFrame(frame);
-  }, [receivingIds.length, setDockOpen]);
+  }, [
+    fullscreenCount,
+    nativeFullscreen,
+    receivingArrive,
+    receivingIds.length,
+    receivingShrink,
+    setDockOpen,
+    windowFullscreen,
+  ]);
 
   /*
    * 这一扇窗开着期间铺满过没有：一铺满就记下，窗收没了才清。

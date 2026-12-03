@@ -301,7 +301,16 @@ const DockWindowHost = ({
         }
       } else {
         fadeDockOverlay(root, 'out', DOCK_SHRINK_DURATION);
-        await shrinkWindowToDock(content, contentEntry.id);
+
+        const landed = await shrinkWindowToDock(content, contentEntry.id);
+
+        /*
+         * 坞条收着、又不是全屏里关窗：这一趟没有落点（Provider 不为它展开坞条）。
+         * 退回原地淡出，别让窗在原地停一会儿再忽然消失。
+         */
+        if (!landed) {
+          await dismissWindow(content);
+        }
       }
 
       if (!isCancelled()) {

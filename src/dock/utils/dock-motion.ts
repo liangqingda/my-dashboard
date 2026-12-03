@@ -125,13 +125,16 @@ const shrinkWindowTo = (content: HTMLElement, target: MotionRect): Promise<void>
 
 /**
  * 窗口 → 程序坞：真实框体由大缩到图标正中心（等图标真正露出来再量落点）。
+ *
+ * 返回有没有落到图标上：坞条收着、又没打算为这一趟展开时没有落点，
+ * 调用方据此退回原地淡出，别把窗停在原地等关。
  */
 export const shrinkWindowToDock = async (
   content: HTMLElement,
   id: string,
-): Promise<void> => {
+): Promise<boolean> => {
   if (prefersReducedMotion()) {
-    return;
+    return true;
   }
 
   // 程序坞可能刚被自动展开：等目标图标真正露出来再量落点，不能退回右下角开关
@@ -144,9 +147,13 @@ export const shrinkWindowToDock = async (
       : null;
   });
 
-  if (item !== null) {
-    await shrinkWindowTo(content, item.getBoundingClientRect());
+  if (item === null) {
+    return false;
   }
+
+  await shrinkWindowTo(content, item.getBoundingClientRect());
+
+  return true;
 };
 
 /**

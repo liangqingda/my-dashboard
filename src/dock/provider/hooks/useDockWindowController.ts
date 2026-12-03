@@ -107,8 +107,8 @@ export const useDockWindowController = ({
     dockOwnerEntry(entriesRef.current, windowOwnerIdRef.current, slot.entry);
 
   /** 「虚位」与小飞入：条目进坞那一刻由它负责，另有 `markReceiving` 给收起动画占位 */
-  const { clearReceiving, markReceiving, receiveEntry, receivingIds } =
-    useDockWindowReceiving();
+  const receiving = useDockWindowReceiving();
+  const { clearReceiving, markReceiving, receiveEntry } = receiving;
 
   const finishClosing = () => {
     const closing = windowRef.current;
@@ -190,9 +190,9 @@ export const useDockWindowController = ({
       return;
     }
 
-    // 缩回图标前先占住虚位：程序坞收起时也会立即弹出，收坞动画才量得到最终落点
+    // 缩回图标前先占住虚位：坞条收着时按「全屏里关窗」那一条决定展不展开（见 Provider）
     if (exit === 'minimize') {
-      markReceiving(slot.contentEntry.id);
+      markReceiving(slot.contentEntry.id, 'shrink');
     }
 
     setWindow({ ...slot, exit, phase: 'closing', removeOnExit });
@@ -319,7 +319,9 @@ export const useDockWindowController = ({
     finishClosing,
     minimize,
     openIfDocked,
-    receivingIds,
+    receivingArrive: receiving.receivingArrive,
+    receivingIds: receiving.receivingIds,
+    receivingShrink: receiving.receivingShrink,
     remove: removeFromDock,
     reportMediaReady,
     reportWindowEntry,
