@@ -12,7 +12,7 @@ import {
   IconChevronRight,
   IconFolder,
   IconLanguage,
-  IconLayoutSidebarLeftCollapse,
+  IconLayoutSidebarLeftExpand,
   IconNotes,
   IconRepeat,
   IconServer,
@@ -299,7 +299,7 @@ const Sidebar = ({
             onClick={onToggle}
             type="button"
           >
-            <IconLayoutSidebarLeftCollapse aria-hidden size={15} stroke={1.9} />
+            <IconLayoutSidebarLeftExpand aria-hidden size={15} stroke={1.9} />
             <span className={styles.railToggleLabel}>展开导航</span>
           </UnstyledButton>
         </div>
