@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import {
   AppShell,
+  Collapse,
   HoverCard,
   NavLink,
   ScrollArea,
   UnstyledButton,
 } from '@mantine/core';
 import {
+  IconChevronRight,
   IconFolder,
   IconLanguage,
   IconLayoutSidebarLeftExpand,
@@ -24,7 +26,8 @@ import styles from './index.scss';
 
 /**
  * 侧栏导航：顶层是页面入口；同一类页面收进可展开分组（如「英语」下的笔记 / 知识库），
- * 分组本身不跳转，只是把子页面并到一个入口下。分组与子项的顺序就是展示顺序。
+ * 分组本身没有自己的页面，点它就是进第一个子页（`to` 由第一个子项给出），
+ * 右侧那颗箭头才管开合。分组与子项的顺序就是展示顺序。
  *
  * 行级外观与预览弹窗的标题目录同一套：hover / 选中都走 `--app-nav-row-*` 令牌
  * （最浅主色底 → 重一档主色底 + 左侧 2px 主色标线），组件库默认的灰底与无标线选中态不用。
@@ -51,16 +54,9 @@ const navItems: NavItem[] = [
 /** 分组与链接共用一个数组类型，渲染时靠 `children` 区分 */
 const isGroup = (item: NavItem): item is NavGroupItem => 'children' in item;
 
-/** 稳定的 class 映射：链接行与分组行各一份，避免每次渲染换新对象 */
+/** 稳定的 class 映射：叶子项与分组主区共用一份，避免每次渲染换新对象 */
 const LINK_CLASS_NAMES = {
   body: styles.body,
-  label: styles.labelText,
-  section: styles.iconSlot,
-};
-
-const GROUP_CLASS_NAMES = {
-  body: styles.body,
-  children: styles.children,
   label: styles.labelText,
   section: styles.iconSlot,
 };
@@ -109,14 +105,14 @@ const Sidebar = ({
   const { pathname } = useLocation();
   /** 图标轨态：已收起且悬停浮层没铺开，只露顶层图标 */
   const rail = collapsed && !floating;
-  /** 分组开合状态：默认全部展开；点父项可单独收起，不做持久化 */
+  /** 分组开合状态：默认全部展开；点箭头可单独收起，不做持久化 */
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
-  const toggleGroup = (key: string, opened: boolean) => {
-    setOpenGroups((prev) => ({ ...prev, [key]: opened }));
+  const toggleGroup = (key: string) => {
+    setOpenGroups((prev) => ({ ...prev, [key]: prev[key] === false }));
   };
 
-  /** 浮层里的同条目链接：与导航行同一套行样式，点了照常跳转 */
+  /** 浮层里的子项链接：与导航行同一套行样式，点了照常跳转 */
   const renderFlyoutLink = (item: NavLinkItem, nested: boolean) => {
     const { key, label, to, icon: Icon } = item;
     const active = pathname === to;
@@ -166,53 +162,97 @@ const Sidebar = ({
     );
   };
 
-  /** 分组：浮层里先排分组标题，再列出全部子项 */
-  const renderGroup = (item: NavGroupItem) => {
-    const { key, label, icon: Icon, children } = item;
-    const opened = openGroups[key] ?? true;
-    const groupLink = (
-      <NavLink
-        childrenOffset={0}
-        className={cx(styles.row, styles.group)}
-        classNames={GROUP_CLASS_NAMES}
-        component="button"
-        key={key}
-        label={label}
-        leftSection={<Icon size={16} stroke={1.9} />}
-        noWrap
-        onChange={(value) => toggleGroup(key, value)}
-        opened={opened}
-        type="button"
-        variant="light"
-      >
-        {children.map((child) => renderLink(child, pathname, onNavigate, true))}
-      </NavLink>
-    );
-
-    if (!flyout) {
-      return groupLink;
+  /** 分组的子项列表：缩进挂在引导线下，折叠由外层箭头控制；图标轨态不占位 */
+  const renderGroupChildren = (item: NavGroupItem, opened: boolean) => {
+    if (rail) {
+      return null;
     }
 
     return (
-      <HoverCard
-        closeDelay={150}
-        interactive
-        offset={8}
-        position="right"
-        width={FLYOUT_WIDTH}
-        withArrow
-        withinPortal
-        zIndex={FLYOUT_Z_INDEX}
-      >
-        <HoverCard.Target>{groupLink}</HoverCard.Target>
-        <HoverCard.Dropdown className={styles.flyout}>
-          <div className={styles.flyoutTitle}>
-            <Icon size={16} stroke={1.9} />
-            <span className={styles.labelText}>{label}</span>
-          </div>
-          {children.map((child) => renderFlyoutLink(child, true))}
-        </HoverCard.Dropdown>
-      </HoverCard>
+      <Collapse expanded={opened}>
+        <div className={styles.children}>
+          {item.children.map((child) => renderLink(child, pathname, onNavigate, true))}
+        </div>
+      </Collapse>
+    );
+  };
+
+  /**
+   * 分组：主区点入第一个子页，右侧箭头单独管开合（两个可点区域分开，
+   * 所以不是一个带子级的 NavLink——那样整行只会被当成开合开关）。
+   */
+  const renderGroup = (item: NavGroupItem) => {
+    const { key, label, icon: Icon, children } = item;
+    const opened = openGroups[key] !== false;
+    /** 分组的落点：第一个子页，数据契约要求分组至少有一条子项 */
+    const [first] = children;
+
+    const trigger = (
+      <div className={cx(styles.row, styles.group, styles.groupRow)}>
+        <NavLink
+          className={styles.groupLink}
+          classNames={LINK_CLASS_NAMES}
+          component={Link}
+          label={label}
+          leftSection={<Icon size={16} stroke={1.9} />}
+          noWrap
+          onClick={onNavigate}
+          to={first.to}
+          variant="light"
+        />
+        <UnstyledButton
+          aria-expanded={opened}
+          aria-label={`${opened ? '收起' : '展开'}「${label}」子项`}
+          className={styles.groupToggle}
+          onClick={() => toggleGroup(key)}
+          type="button"
+        >
+          <IconChevronRight size={14} stroke={2} />
+        </UnstyledButton>
+      </div>
+    );
+
+    const childrenList = renderGroupChildren(item, opened);
+
+    if (!flyout) {
+      return (
+        <Fragment key={key}>
+          {trigger}
+          {childrenList}
+        </Fragment>
+      );
+    }
+
+    return (
+      <Fragment key={key}>
+        <HoverCard
+          closeDelay={150}
+          interactive
+          offset={8}
+          position="right"
+          width={FLYOUT_WIDTH}
+          withArrow
+          withinPortal
+          zIndex={FLYOUT_Z_INDEX}
+        >
+          <HoverCard.Target>{trigger}</HoverCard.Target>
+          <HoverCard.Dropdown className={styles.flyout}>
+            {/* 父项一行同样点入第一个子页；子项缩进挂在引导线下，层级与侧栏一致 */}
+            <Link
+              className={cx(styles.flyoutLink, styles.flyoutParent)}
+              onClick={onNavigate}
+              to={first.to}
+            >
+              <Icon size={16} stroke={1.9} />
+              <span className={styles.labelText}>{label}</span>
+            </Link>
+            <div className={styles.flyoutChildren}>
+              {children.map((child) => renderFlyoutLink(child, true))}
+            </div>
+          </HoverCard.Dropdown>
+        </HoverCard>
+        {childrenList}
+      </Fragment>
     );
   };
 

@@ -49,6 +49,15 @@
   display: none;
 }
 
+/* 轨道上分组只留图标：主区居中，开合箭头不占位 */
+.rail .groupToggle {
+  display: none;
+}
+
+.rail .groupRow .groupLink {
+  justify-content: center;
+}
+
 /*
  * 还原按钮：独立于导航行的按钮，不挂导航行的 hover 底色与左侧标线——
  * 常态淡色图标，悬停走按钮那档浅主色底 + 主色图标，和菜单项一眼分得开。
@@ -102,6 +111,53 @@
 .group {
   color: var(--app-ink);
   font-size: 0.885rem;
+}
+
+/*
+ * 分组行拆成两段：主区（图标 + 组名，点入第一个子页）与右侧开合箭头。
+ * 行底色 / 标线由外层 `.row` 统一给，内层 NavLink 不再自带底色与内边距。
+ */
+.groupRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 8px 4px;
+}
+
+.row .groupLink {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+}
+
+/* 内层 NavLink 的组件库灰底 hover 压掉：整行底色由外层 `.row` 统一给 */
+.row .groupLink:hover {
+  background: transparent;
+}
+
+/* 开合箭头：独立按钮，常态淡色，只在提示「这一组能收起来」 */
+.groupToggle {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--app-nav-row-radius);
+  color: var(--app-ink-faint);
+}
+
+.groupToggle svg {
+  transition: transform var(--app-nav-row-transition);
+}
+
+.groupToggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.groupToggle:hover {
+  color: var(--app-accent);
 }
 
 /* 分组子项降一档：挂在父项下面，不跟顶层争同等的重量 */
@@ -206,15 +262,25 @@
   text-decoration: none;
 }
 
-/* 分组浮层标题：分组名一行，不参与跳转 */
-.flyoutTitle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* 分组浮层里的父项：同样点入第一个子页，重量与侧栏分组行一致 */
+.flyoutParent {
   padding: 6px 8px;
+  border-radius: var(--app-nav-row-radius);
   color: var(--app-ink);
-  font-size: 0.85rem;
+  font-size: 0.885rem;
   font-weight: 500;
+}
+
+.flyoutParent:hover {
+  background: var(--app-nav-row-hover);
+  color: var(--app-ink);
+}
+
+/* 浮层里的子项：缩进挂在引导线下，与侧栏的父子层级同一个语言 */
+.flyoutChildren {
+  margin-left: 10px;
+  padding-left: 8px;
+  border-left: 1px solid var(--app-line);
 }
 
 /* 系统开启「减少动态效果」时不做过渡：折叠图标直接换方向，行状态直接切换 */
@@ -224,6 +290,10 @@
   }
 
   .row .iconSlot[data-position='right'] {
+    transition: none;
+  }
+
+  .groupToggle svg {
     transition: none;
   }
 }
