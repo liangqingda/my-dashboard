@@ -48,6 +48,6 @@ export type SidebarProps = {
   flyout: boolean;
   /** 点击导航项后收起侧栏 */
   onNavigate: () => void;
-  /** 点底部动作行在展开 / 收起之间对切 */
+  /** 点顶部动作条在展开 / 收起之间对切 */
   onToggle: () => void;
 };

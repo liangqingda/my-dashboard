@@ -4,7 +4,7 @@
  * 也和目录列「hover 浅一档、选中重一档」的递进对不上。
  */
 
-/* 侧栏列本身：窄轨与浮层都不让内容溢到正文上；导航滚动占满，底部按钮单占一条 */
+/* 侧栏列本身：窄轨与浮层都不让内容溢到正文上；导航滚动占满，顶部动作条单占一条 */
 .section {
   display: flex;
   flex-direction: column;
@@ -39,7 +39,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  left: 48px;
+  left: 40px;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -51,16 +51,20 @@
   padding-inline: 6px;
 }
 
+/*
+ * 窄轨行：收成 32px 见方的图标块、水平居中；面板还在变宽 / 变窄时图标不跟着整行甩来甩去，
+ * 只在这条轨宽内定位。槽宽与块同宽，图标在块内居中。
+ */
 .rail .row {
+  width: 32px;
+  height: 32px;
+  margin-inline: auto;
   padding-inline: 0;
+  border-radius: 8px;
 }
 
-/*
- * 图标用固定宽度的左槽居中承载：面板还在变宽 / 变窄时图标不再跟着整行居中甩来甩去，
- * 只在这条轨宽内定位；槽宽取轨宽减去列表两侧内边距后的内容宽。
- */
 .rail .row .iconSlot[data-position='left'] {
-  flex: 0 0 40px;
+  flex: 0 0 32px;
   margin-inline-end: 0;
 }
 
@@ -78,9 +82,9 @@
 }
 
 /*
- * 轨道上激活行与 hover：都不铺底色、不挂左标线，只把图标 / 文字染主色——窄轨里标签
- * 不可见，底色块在一列图标上偏重，识别交给主色图标；hover 也只变色，不铺 hover 底。
- * 悬停浮层（flyout）不在 `.rail` 下，仍走「重一档主色底 + 标线」的整行选中态。
+ * 轨道上 hover：不铺底色、不挂左标线，只把图标 / 文字染主色；激活项反过来铺一档主色浅底、
+ * 圆角块包住图标（Chrome 式），同样不挂左标线。悬停浮层（flyout）不在 `.rail` 下，
+ * 仍走「重一档主色底 + 标线」的整行选中态。
  * 选择器与下方 `.list .row` 各档同属三类、靠源码顺序与 `.rail` 多一档压过后者；
  * 只写 `.rail .row` 会被 `.list .row:hover` / `.list .row.active` 的底色与标线盖回去。
  */
@@ -91,29 +95,24 @@
 }
 
 .rail .list .row.active {
-  background: transparent;
+  background: var(--app-nav-row-active);
   box-shadow: none;
   color: var(--app-accent);
 }
 
 .rail .list .row.active:hover {
-  background: transparent;
+  background: var(--app-nav-row-active);
   box-shadow: none;
   color: var(--app-accent);
 }
 
-.rail .row.active .iconSlot[data-position='left'] {
-  flex-basis: 44px;
-  margin-inline: auto;
-}
-
 /*
- * 还原按钮：压在侧栏底部、与导航列表之间隔一条分界线。带边框和底色的实心按钮，
+ * 还原按钮：压在导航列表上方、与菜单项之间隔一条分界线。带边框和底色的实心按钮，
  * 一眼是「按钮」而不是菜单项；字号比导航行再小一档。
  */
-.footer {
+.topBar {
   flex: 0 0 auto;
-  border-top: 1px solid var(--app-line);
+  border-bottom: 1px solid var(--app-line);
   padding: 8px;
 }
 
@@ -146,9 +145,17 @@
   line-height: 1.2;
 }
 
-/* 轨道态：按钮收成图标，居中在轨宽内容里，文字不占位 */
-.rail .footer {
+/* 轨道态：按钮收成 32px 见方的图标块，与下方菜单项图标同列同尺寸，文字不占位 */
+.rail .topBar {
   padding-inline: 6px;
+}
+
+.rail .railToggle {
+  width: 32px;
+  height: 32px;
+  margin-inline: auto;
+  padding: 0;
+  border-radius: 8px;
 }
 
 .rail .railToggleLabel {

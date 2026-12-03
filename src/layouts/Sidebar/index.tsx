@@ -12,7 +12,7 @@ import {
   IconChevronRight,
   IconFolder,
   IconLanguage,
-  IconLayoutSidebarLeftExpand,
+  IconLayoutSidebarLeftCollapse,
   IconNotes,
   IconRepeat,
   IconServer,
@@ -287,6 +287,23 @@ const Sidebar = ({
       component="nav"
       grow
     >
+      {/*
+       * 还原按钮：压在导航列表上方、与菜单项隔一条分界线，边框底色让它读成一个按钮而不是菜单项；
+       * 收起态（图标轨 / 悬停浮层）都在，固定展开后才隐藏。轨道里只露居中图标。
+       */}
+      {collapsed ? (
+        <div className={styles.topBar}>
+          <UnstyledButton
+            aria-label="展开导航"
+            className={styles.railToggle}
+            onClick={onToggle}
+            type="button"
+          >
+            <IconLayoutSidebarLeftCollapse aria-hidden size={15} stroke={1.9} />
+            <span className={styles.railToggleLabel}>展开导航</span>
+          </UnstyledButton>
+        </div>
+      ) : null}
       <ScrollArea
         className={styles.scroll}
         scrollbars="y"
@@ -298,23 +315,6 @@ const Sidebar = ({
           )}
         </div>
       </ScrollArea>
-      {/*
-       * 还原按钮：压在侧栏底部、与导航行分开的一条，边框底色让它读成一个按钮而不是菜单项；
-       * 收起态（图标轨 / 悬停浮层）都在，固定展开后才隐藏。轨道里只露居中图标。
-       */}
-      {collapsed ? (
-        <div className={styles.footer}>
-          <UnstyledButton
-            aria-label="展开导航"
-            className={styles.railToggle}
-            onClick={onToggle}
-            type="button"
-          >
-            <IconLayoutSidebarLeftExpand aria-hidden size={15} stroke={1.9} />
-            <span className={styles.railToggleLabel}>展开导航</span>
-          </UnstyledButton>
-        </div>
-      ) : null}
     </AppShell.Section>
   );
 };
