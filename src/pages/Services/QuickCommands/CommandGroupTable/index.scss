@@ -1,8 +1,17 @@
-/* 分组命令表格：边框、行 hover、圆角外框由 FreeTable 统一负责，这里只补列宽与内容 */
+/* 分组命令表格：半宽卡片；外框、行 hover 由 FreeTable 统一给，这里补卡片底色与列宽 */
+
+/* 卡片：浅底圆角，收成流式网格里的一张分组表；overflow 裁掉单元格直角 */
+.card {
+  width: 100%;
+  overflow: hidden;
+  background: var(--app-content-well-bg);
+  border: 1px solid var(--app-line);
+  border-radius: var(--mantine-radius-sm);
+}
 
 /* 分组标题行：跨三列，次级字色半粗，不参与整行复制 */
 .groupRow td {
-  padding-block: 8px;
+  padding-block: 6px;
   background: transparent;
   color: var(--app-ink-soft);
   font-size: 0.8rem;
@@ -14,12 +23,12 @@
   cursor: pointer;
 }
 
-/* 命令列：等宽字体，主色；允许长命令折行，别把表格撑到横向滚动 */
+/* 命令列：等宽字体，主色；允许长命令折行，别把卡片撑到横向滚动 */
 .command {
-  width: 38%;
+  width: 40%;
   color: var(--app-accent);
   font-family: var(--mantine-font-family-monospace);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
 
@@ -32,6 +41,6 @@
 
 /* 复制按钮列：固定窄宽，靠右对齐 */
 .action {
-  width: 3rem;
+  width: 2.5rem;
   text-align: right;
 }

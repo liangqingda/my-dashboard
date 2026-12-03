@@ -1,4 +1,4 @@
-/* 快捷命令正文：分组表格列表；表格外观与行内样式在 CommandGroupTable 里 */
+/* 快捷命令正文：分组表格流式双列；卡片与行内样式在 CommandGroupTable 里 */
 
 .empty {
   padding: var(--app-space-sm) 0;
@@ -7,8 +7,10 @@
   overflow-wrap: anywhere;
 }
 
+/* 分组表格流式双列：每组一张卡片，容器变窄自动回落单列 */
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-md);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: var(--app-space-sm);
+  align-content: start;
 }
