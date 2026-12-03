@@ -51,11 +51,12 @@
 }
 
 /*
- * 配色与页面外壳（`BasicLayout`）同一条口径：header 取软底那一档（`--preview-chrome`），
- * 正文区是另一档画布纸（`--preview-paper`）。两层都从这里下发，业务弹窗不再各自挑底色；
- * 业务侧要换 chrome 质感时覆写这两个变量即可，不用复制框体 / header 选择器。
+ * 双类名（`.content.content`）：Mantine 的 Modal content 是单类，生产构建里它的样式
+ * 排在自定义样式之后，单类名会被整体盖掉——`display` 退回 `block`，`.body` 的
+ * `flex: 1 1 auto` 随之失效，正文一路撑高再被裁掉，表现就是「弹窗滚不动」。
+ * dev 下 CSS Modules 的 `<style>` 后注入，顺序恰好相反，所以只在构建产物里复发。
  */
-.content {
+.content.content {
   --preview-chrome: var(--app-surface-subtle);
   --preview-paper: var(--app-bg);
 
