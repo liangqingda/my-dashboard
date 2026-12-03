@@ -19,21 +19,22 @@
 }
 
 /*
- * 图标轨态：body 占位节点先淡出、再把占位平滑收到 0，行内只留居中的顶层图标；
- * 子项引导线与分组折叠箭头一并撤掉，轨道上不占多余位置。
- * body 节点在组件库里带 `flex: 1`，只藏文字它仍会把图标挤到左边；不用 `display` 瞬切——
- * 标签跟着面板宽度一起淡出 / 收回，避免开合那一瞬文字被硬切、闪一下。
+ * 图标轨态：标签作为整体横向滑出 / 滑入，不在收窄的盒子里被挤压。
+ * body 在轨道态脱离布局、绝对叠在图标槽右侧，行内只留固定左槽里的顶层图标；
+ * 标签只动 transform 与透明度，自身宽度不参与收缩。子项引导线与分组箭头一并撤掉。
  */
 .row .body {
   min-width: 0;
-  transition:
-    flex-grow var(--app-shell-transition-duration, 240ms) var(--app-ease-layout),
-    opacity var(--app-nav-row-transition),
-    visibility var(--app-nav-row-transition);
 }
 
 .rail .body {
-  flex-grow: 0;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 48px;
+  display: flex;
+  align-items: center;
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
@@ -108,6 +109,7 @@
 
 /* 行：底色 / 标线 / 文字色统一 120ms 过渡，节奏与目录行一致 */
 .row {
+  position: relative;
   border-radius: var(--app-nav-row-radius);
   padding: 6px 8px;
   text-decoration: none;
@@ -226,6 +228,15 @@
 .row .labelText {
   font-size: inherit;
   font-weight: 500;
+  transition:
+    transform 160ms var(--app-ease-standard),
+    opacity 160ms var(--app-ease-standard);
+}
+
+/* 轨道态标签向左滑出并淡出；展开时反向滑回原位 */
+.rail .labelText {
+  transform: translateX(-16px);
+  opacity: 0;
 }
 
 /*
@@ -302,7 +313,8 @@
 /* 系统开启「减少动态效果」时不做过渡：折叠图标直接换方向，行状态直接切换 */
 @media (prefers-reduced-motion: reduce) {
   .row,
-  .row .body {
+  .row .body,
+  .row .labelText {
     transition: none;
   }
 
