@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# 以自定义域名托管构建产物：先 pnpm build，再 pnpm serve。
+# 打开 http://my-dashboard.com:4173 使用；域名靠 /etc/hosts 指向 127.0.0.1。
+set -uo pipefail
+
+cd "$(dirname "$0")/.." || exit 1
+
+# agent 的 AGENT_ALLOWED_ORIGINS 是整体替代默认白名单（不是追加），
+# 所以默认的 3000 / 4173 要一并写上，再补上自定义域名。
+export AGENT_ALLOWED_ORIGINS="http://localhost:3000,http://127.0.0.1:3000,http://[::1]:3000,http://localhost:4173,http://127.0.0.1:4173,http://my-dashboard.com:4173"
+
+# 1) agent：已在监听就重启，确保它读到上面这份白名单
+if lsof -iTCP:8787 -sTCP:LISTEN -n -P >/dev/null 2>&1; then
+  node scripts/stop-local.mjs agent >/dev/null 2>&1
+  sleep 0.5
+fi
+nohup node agent/server.mjs >/tmp/my-dashboard-agent.log 2>&1 &
+
+# 2) 等 agent 就绪，避免首屏请求全落 502
+for _ in $(seq 1 30); do
+  curl -sf -o /dev/null http://127.0.0.1:8787/api/health && break
+  sleep 0.3
+done
+
+# 3) 预览服务（127.0.0.1:4173，见 vite.config.ts 的 preview 段）
+exec pnpm exec vite preview

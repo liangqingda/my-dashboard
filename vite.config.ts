@@ -132,4 +132,15 @@ export default defineConfig({
       },
     },
   },
+  preview: {
+    port: 4173,
+    strictPort: true,
+    // 显式绑 IPv4：默认的 localhost 会解析成 ::1，与 /etc/hosts 里的 127.0.0.1 对不上
+    host: '127.0.0.1',
+    /*
+     * 本机自定义域名：/etc/hosts 里把 my-dashboard.com 指向 127.0.0.1。
+     * Vite 默认拦截非 localhost 的 Host，必须显式放行。
+     */
+    allowedHosts: ['my-dashboard.com'],
+  },
 });

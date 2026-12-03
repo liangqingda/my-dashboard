@@ -230,6 +230,24 @@ dev 与 preview 共用同一批中间件（`scripts/vite/*` 用 `bothServers` �
 preview 没有 `server.proxy`，由 `scripts/vite/agent-proxy.ts` 把 `/api` 转发给本机 agent，
 它排在插件数组最后，只接手前面几个插件没应答的路径。契约与落点见 `docs/local-capability.md`。
 
+### 自定义域名（my-dashboard.com）
+
+本机想让构建产物跑在域名下，而不是 `localhost:4173`：
+
+1. `/etc/hosts` 加一行 `127.0.0.1 my-dashboard.com`（只对本机生效）。
+2. `pnpm serve`：重启本机 agent 让它读到新的来源白名单，再起 preview。
+3. 打开 `http://my-dashboard.com:4173`。
+
+两处必须显式放行，否则会被拦：
+
+| 环节 | 配置 | 不过会怎样 |
+| --- | --- | --- |
+| Vite 预览的 Host 校验 | `vite.config.ts` 的 `preview.allowedHosts` | `Blocked request. This host (...) is not allowed` |
+| agent 的来源白名单 | `scripts/serve.sh` 里的 `AGENT_ALLOWED_ORIGINS` | 接口回 403 |
+
+`preview.host` 固定为 `127.0.0.1`：默认的 `localhost` 会绑到 IPv6 的 `::1`，和 hosts 里的 IPv4 记录对不上。
+`AGENT_ALLOWED_ORIGINS` 是整体替代默认白名单而不是追加，所以脚本里把默认的 3000 / 4173 一并写了。
+
 ## 目录结构
 
 ```

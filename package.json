@@ -13,6 +13,7 @@
     "check:md": "node --experimental-strip-types scripts/md-roundtrip.mts",
     "component:new": "node scripts/new-component.mjs",
     "preview": "vite preview",
+    "serve": "bash scripts/serve.sh",
     "prepare": "husky",
     "test": "node --test agent/*.test.mjs && node --experimental-strip-types --test tests/unit/*.test.mts",
     "test:e2e": "playwright test",
