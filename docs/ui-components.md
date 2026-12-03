@@ -128,6 +128,17 @@
 - **不接第二套渲染栈**：已经该用 `MarkdownPreviewModal` 的场景，页面里再出现 `react-markdown`
   直连、或另起 `Modal` + 渲染器，等同于复制整套组件。
 
+## 盖组件库样式：靠 CSS Layers，不靠加权重
+
+组件库样式统一在 `src/styles/vendor.css` 以 `layer(mantine)` 引入，层序 `reset, mantine`。
+写同名单类（`.content`、`.body`、`.title`）就能压过组件库，**不需要**双类名
+（`.content.content`）或 `.content .header` 这类抬权重的写法：`@layer` 的先后高于选择器权重，
+且与打包顺序无关（dev 与 build 行为一致）。
+
+- 新增 Mantine 子包：在 `vendor.css` 补一行同款 `@import '...' layer(mantine)`，别在业务里单独 import。
+- 原生控件兜底（`button` / `input` / `a`）写在 `global.scss` 的 `@layer reset` 里；留在未分层会整体压过组件库。
+- 站点级覆盖若必须赢组件库（`body { background: transparent }`），才留在未分层。
+
 ## 公共组件按类型分目录
 
 `src/components` **不扁平铺**：公共组件先按类型进分类目录，再放组件目录——

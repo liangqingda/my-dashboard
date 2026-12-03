@@ -51,12 +51,10 @@
 }
 
 /*
- * 双类名（`.content.content`）：Mantine 的 Modal content 是单类，生产构建里它的样式
- * 排在自定义样式之后，单类名会被整体盖掉——`display` 退回 `block`，`.body` 的
- * `flex: 1 1 auto` 随之失效，正文一路撑高再被裁掉，表现就是「弹窗滚不动」。
- * dev 下 CSS Modules 的 `<style>` 后注入，顺序恰好相反，所以只在构建产物里复发。
+ * 与 Mantine 的 `.content` 同名：靠 `src/styles/vendor.css` 的 `@layer mantine`
+ * 让组件库样式整体退到层里，这里的未分层规则无条件优先，不再依赖打包顺序。
  */
-.content.content {
+.content {
   --preview-chrome: var(--app-surface-subtle);
   --preview-paper: var(--app-bg);
 
@@ -75,9 +73,9 @@
 
 /*
  * 高度随内容的普通弹窗（确认 / 说明 / 短表单）：不占固定高度，上限同非全屏可用高度，
- * 正文自己滚。两条类名一起写是为了压过上面 `.content` 的阅读档高度。
+ * 正文自己滚。写在 `.content` 之后，同权重靠顺序压过阅读档高度。
  */
-.content.contentAuto {
+.contentAuto {
   height: auto;
   max-height: var(--modal-available-height);
 }
@@ -87,7 +85,7 @@
  * 两条类名一起写是为了压过 Mantine 自己的 `.content` 高度与圆角；
  * 内容层的 `flex: 0 0 var(--modal-size)` 基准宽也要压掉，否则宽度仍卡在 size 档上。
  */
-.content.contentFullscreen {
+.contentFullscreen {
   flex: 0 0 auto;
   width: 100vw;
   height: 100dvh;
@@ -147,7 +145,7 @@
 }
 
 /* 普通弹窗的正文：自己滚，左右内边距与 header 对齐 */
-.body.bodyAuto {
+.bodyAuto {
   padding: 14px 16px 16px;
   overflow-y: auto;
 }

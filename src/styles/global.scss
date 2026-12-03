@@ -449,17 +449,24 @@ body {
   background: transparent;
 }
 
-button,
-input {
-  font: inherit;
-}
+/*
+ * 原生控件兜底，放进最低的 `reset` 层（层序见 `src/styles/vendor.css`）：
+ * Mantine 组件的字号 / 边框 / 颜色优先，只有没被组件覆盖的原生元素才吃到这几条。
+ * 留在未分层会整体压过 `mantine` 层——@layer 的先后高于选择器权重，`:where()` 也救不回来。
+ */
+@layer reset {
+  button,
+  input {
+    font: inherit;
+  }
 
-button {
-  border: 0;
-}
+  button {
+    border: 0;
+  }
 
-a {
-  color: inherit;
+  a {
+    color: inherit;
+  }
 }
 
 ::selection {

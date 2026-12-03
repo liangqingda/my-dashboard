@@ -1,6 +1,4 @@
-import '@mantine/core/styles.css';
-import '@mantine/dates/styles.css';
-import '@mantine/notifications/styles.css';
+import '@/styles/vendor.css';
 // 日历的中文月份 / 星期名：先注册 dayjs 中文语言包，再由 DatesProvider 指定使用它
 import 'dayjs/locale/zh-cn';
 

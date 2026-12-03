@@ -1,0 +1,14 @@
+/*
+ * Mantine 的样式统一降级到 `mantine` 层。
+ *
+ * 未分层的样式（项目里所有 SCSS 与 CSS Modules 产物）永远压过任何 @layer，
+ * 与文件打包顺序无关。因此自定义组件不必再靠 `.content.content` 这类双类名
+ * 硬抬选择器权重去和 Mantine 抢——那类写法只是补丁。
+ *
+ * 新增 Mantine 子包时，在这里补一行同款 @import。
+ */
+@layer reset, mantine;
+
+@import '@mantine/core/styles.css' layer(mantine);
+@import '@mantine/dates/styles.css' layer(mantine);
+@import '@mantine/notifications/styles.css' layer(mantine);
