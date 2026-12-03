@@ -61,6 +61,16 @@ export const useCaptureDock = ({
         storageScope,
         title: receipt.name ?? baseNameOfPath(path),
       });
+      /*
+       * 全屏（整屏 / 网页全屏 / 原生全屏）里坞条默认收起：不为了这一个图标把它顶到画面上，
+       * 飞入也没有虚位可落。卡片在原地淡出，条目照收；
+       * 用户自己按 `J` 把坞条叫出来时照旧飞（那时图标本来就看得见）。
+       */
+      const insideFullscreen =
+        dock.fullscreenCount > 0 ||
+        dock.nativeFullscreen ||
+        dock.windowFullscreen;
+      const flight = !insideFullscreen || dock.dockOpen;
 
       void flyCaptureToDock({
         anchorRect: stageRef.current?.getBoundingClientRect() ?? null,
@@ -68,6 +78,7 @@ export const useCaptureDock = ({
         collect: (sourceEl) => dock.collect(draft, sourceEl),
         dataUrl,
         entryId: draft.id,
+        flight,
       });
     },
     [cardScale, dock, enabled, stageRef, storageScope],

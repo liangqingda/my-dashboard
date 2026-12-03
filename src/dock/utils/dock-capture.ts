@@ -45,6 +45,8 @@ type CaptureDockOptions = {
   dataUrl: string;
   /** 这一条在程序坞里的 id：飞入动画按它找虚位 */
   entryId: string;
+  /** 这一趟要不要飞进程序坞虚位：全屏时程序坞不露出来，卡片在原地淡出，条目照收 */
+  flight: boolean;
   /** 把条目收进程序坞；返回是否真的收进去，拒收时卡片不飞 */
   collect: (sourceEl: HTMLElement | null) => boolean;
 };
@@ -54,6 +56,23 @@ const delay = (ms: number): Promise<void> =>
   new Promise<void>((resolve) => {
     window.setTimeout(resolve, ms);
   });
+
+/** 卡片原地淡出：收不进坞（拒收）与全屏里不飞回坞，都是这一趟收场 */
+const fadeCardOut = async (card: HTMLElement): Promise<void> => {
+  const exit = card.animate(
+    [
+      { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+      { opacity: 0, transform: 'translate3d(0, 0, 0) scale(0.96)' },
+    ],
+    {
+      duration: CARD_EXIT_DURATION,
+      easing: MOTION_EASING.exit,
+      fill: 'both',
+    },
+  );
+
+  await settleAnimation(exit, CARD_EXIT_DURATION, true);
+};
 
 /** 读图片本身的宽高比：截图是本地 data URL，解码通常只差一帧 */
 const aspectOfImage = (dataUrl: string): Promise<number> =>
@@ -174,6 +193,10 @@ const buildCard = (
 /**
  * 截图落盘后的入场：玻璃卡片亮相 → 停留 → 飞进程序坞。
  *
+ * 全屏（整屏 / 网页全屏）时不飞（`flight: false`）：那一趟程序坞条本就不该露出来，
+ * 没有虚位可落。卡片照样亮相、停留，然后原地淡出，条目照收——「收进去了」由条目数与
+ * 保存提示交代，不为这一个图标把坞条顶到全屏画面上。
+ *
  * @returns 动画走完（或已被跳过）时 resolve；不阻塞截图流程
  */
 export const flyCaptureToDock = async ({
@@ -182,10 +205,11 @@ export const flyCaptureToDock = async ({
   collect,
   dataUrl,
   entryId,
+  flight,
 }: CaptureDockOptions): Promise<void> => {
   if (prefersReducedMotion()) {
-    /* 不摆卡片，但仍要把坞条展开一回：新条目自己不会露出来，用户看不到这张已经收进去 */
-    collect(document.createElement('div'));
+    /* 不摆卡片，但仍要把坞条展开一回（全屏时不展开）：新条目自己不会露出来，用户看不到这张已经收进去 */
+    collect(flight ? document.createElement('div') : null);
 
     return;
   }
@@ -210,29 +234,24 @@ export const flyCaptureToDock = async ({
     await delay(CARD_HOLD_DURATION);
 
     /* 收条目不成功：坞满了，卡片原地淡出（提示已由 collect 发出） */
-    if (!collect(card)) {
-      const exit = card.animate(
-        [
-          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-          { opacity: 0, transform: 'translate3d(0, 0, 0) scale(0.96)' },
-        ],
-        {
-          duration: CARD_EXIT_DURATION,
-          easing: MOTION_EASING.exit,
-          fill: 'both',
-        },
-      );
+    if (!collect(flight ? card : null)) {
+      await fadeCardOut(card);
 
-      await settleAnimation(exit, CARD_EXIT_DURATION, true);
+      return;
+    }
+
+    /* 全屏里不顶出程序坞：卡片留在原处淡出，条目已经在坞里 */
+    if (!flight) {
+      await fadeCardOut(card);
 
       return;
     }
 
     /* 飞入用同一块卡片做克隆：先起动画（克隆在这一步同步拷出），再把原卡片藏掉 */
-    const flight = flyWindowToDock(card, entryId);
+    const flying = flyWindowToDock(card, entryId);
 
     card.style.visibility = 'hidden';
-    await Promise.race([flight, delay(FLIGHT_TIMEOUT)]);
+    await Promise.race([flying, delay(FLIGHT_TIMEOUT)]);
   } finally {
     layer.remove();
   }
