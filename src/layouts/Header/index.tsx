@@ -1,11 +1,14 @@
 /**
- * 系统顶栏：品牌、移动端侧栏开关，右侧一组全局图标按钮（自左向右：刷新浏览器、系统设置、
- * 主题切换——主题贴最右，手最短）。
+ * 系统顶栏：品牌、移动端侧栏开关，右侧一组全局图标按钮（自左向右：系统设置、主题切换——
+ * 主题贴最右，手最短）。
  *
- * 这一组与页面标题栏的图标按钮刻意不同档：尺寸更大一号、常态用 `soft` 语气（更深的墨色），
- * 图标也各走一套——刷新用「重新加载」表示整页重载，而不是页面标题栏那颗「重取本页数据」的刷新；
- * 设置用横向调节，而不是页面设置面板那颗齿轮。否则同一个图标挂在两处，点下去改的是整站还是
- * 当前页面就分不清。
+ * 整页重载收在品牌上：图标与标题整块可点，点了就是浏览器层面重新拉一遍文档与资源
+ * （`window.location.reload()`），不单占一颗图标按钮。页面标题栏那颗「刷新」是另一回事——
+ * 只重取当前页的数据，两者不要混成同一个动作。
+ *
+ * 右侧这组图标按钮与页面标题栏的刻意不同档：尺寸更大一号、常态用 `soft` 语气（更深的墨色），
+ * 图标也各走一套——设置用横向调节，而不是页面设置面板那颗齿轮。否则同一个图标挂在两处，
+ * 点下去改的是整站还是当前页面就分不清。
  *
  * 程序坞的显隐由它自己的右下角按钮控制；全站外观（毛玻璃浓度、网站背景、弹窗收坞口径、
  * 预览续读 / 续播）收在系统设置弹层里，入口只有这一个。
@@ -15,15 +18,11 @@ import {
   Burger,
   Group,
   Title,
+  UnstyledButton,
   useComputedColorScheme,
   useMantineColorScheme,
 } from '@mantine/core';
-import {
-  IconLayoutDashboard,
-  IconMoon,
-  IconReload,
-  IconSun,
-} from '@tabler/icons-react';
+import { IconLayoutDashboard, IconMoon, IconSun } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import SystemSettings from '@/layouts/SystemSettings';
@@ -58,24 +57,16 @@ const Header = ({ menuOpened, onToggleMenu }: HeaderProps) => {
         opened={menuOpened}
         size="xs"
       />
-      <Group className={styles.brand} gap={8} wrap="nowrap">
-        <span aria-hidden="true" className={styles.brandMark}>
-          <IconLayoutDashboard size={14} stroke={2} />
-        </span>
-        <Title className={styles.title} order={1}>
-          My Dashboard
-        </Title>
-      </Group>
+      <Title className={styles.title} order={1}>
+        <UnstyledButton className={styles.brand} onClick={reloadBrowser}>
+          <span aria-hidden="true" className={styles.brandMark}>
+            <IconLayoutDashboard size={14} stroke={2} />
+          </span>
+          <span className={styles.brandLabel}>My Dashboard</span>
+        </UnstyledButton>
+      </Title>
 
       <Group gap={4} ml="auto" wrap="nowrap">
-        <FreeIconAction
-          label="刷新浏览器"
-          onClick={reloadBrowser}
-          size={ACTION_SIZE}
-          tone="soft"
-        >
-          <IconReload size={ICON_SIZE} stroke={ICON_STROKE} />
-        </FreeIconAction>
         <SystemSettings buttonSize={ACTION_SIZE} buttonTone="soft" />
         <FreeIconAction
           label={themeLabel}

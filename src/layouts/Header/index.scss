@@ -2,8 +2,37 @@
   padding: 0 var(--app-space-md);
 }
 
+.title {
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+/*
+ * 品牌整块就是整页重载的入口：悬停给一层最浅主色底（与顶栏图标按钮同一档），
+ * 主色落到文字与图标上，点下去的反馈才和「一颗按钮」一致。
+ */
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
+  margin-left: -6px;
+  padding: 3px 6px;
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+  font: inherit;
+  transition:
+    background-color 120ms var(--app-ease-standard),
+    color 120ms var(--app-ease-standard);
+}
+
+.brand:hover {
+  background-color: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+
+.brand:hover .brandMark {
+  background: var(--app-accent-soft-strong);
 }
 
 .brandMark {
@@ -15,11 +44,18 @@
   border-radius: var(--mantine-radius-sm);
   background: var(--app-accent-soft);
   color: var(--app-accent);
+  transition: background-color 120ms var(--app-ease-standard);
 }
 
-.title {
-  font-size: 0.95rem;
+.brandLabel {
   white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand,
+  .brandMark {
+    transition: none;
+  }
 }
 
 @media (max-width: 48em) {
