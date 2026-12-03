@@ -4,7 +4,7 @@
  * 也和目录列「hover 浅一档、选中重一档」的递进对不上。
  */
 
-/* 侧栏列本身：窄轨与浮层都不让内容溢到正文上；导航滚动占满，顶部动作条单占一条 */
+/* 侧栏列本身：窄轨与浮层都不让内容溢到正文上；导航滚动占满整列 */
 .section {
   display: flex;
   flex-direction: column;
@@ -104,62 +104,6 @@
   background: var(--app-nav-row-active);
   box-shadow: none;
   color: var(--app-accent);
-}
-
-/*
- * 还原按钮：压在导航列表上方、与菜单项之间隔一条分界线。带边框和底色的实心按钮，
- * 一眼是「按钮」而不是菜单项；字号比导航行再小一档。
- */
-.topBar {
-  flex: 0 0 auto;
-  border-bottom: 1px solid var(--app-line);
-  padding: 6px;
-}
-
-.railToggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  border: 1px solid var(--app-line-strong);
-  border-radius: var(--app-nav-row-radius);
-  padding: 5px;
-  background: var(--app-surface);
-  color: var(--app-ink-soft);
-  transition:
-    background-color var(--app-nav-row-transition),
-    border-color var(--app-nav-row-transition),
-    color var(--app-nav-row-transition);
-}
-
-.railToggle:hover {
-  border-color: var(--app-accent-soft-strong);
-  background: var(--app-accent-soft);
-  color: var(--app-accent);
-}
-
-.railToggleLabel {
-  font-size: 0.78rem;
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-/* 轨道态：按钮收成 28px 见方的图标块，与下方菜单项图标同列同尺寸，文字不占位 */
-.rail .topBar {
-  padding-inline: 5px;
-}
-
-.rail .railToggle {
-  width: 28px;
-  height: 28px;
-  margin-inline: auto;
-  padding: 0;
-  border-radius: 8px;
-}
-
-.rail .railToggleLabel {
-  display: none;
 }
 
 /* 行：底色 / 标线 / 文字色统一 120ms 过渡，节奏与目录行一致 */

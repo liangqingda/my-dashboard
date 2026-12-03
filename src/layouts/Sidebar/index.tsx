@@ -12,7 +12,6 @@ import {
   IconChevronRight,
   IconFolder,
   IconLanguage,
-  IconLayoutSidebarLeftExpand,
   IconNotes,
   IconRepeat,
   IconServer,
@@ -103,14 +102,12 @@ const renderLink = (
 
 const Sidebar = ({
   collapsed,
-  floating,
   flyout,
   onNavigate,
-  onToggle,
 }: SidebarProps) => {
   const { pathname } = useLocation();
-  /** 图标轨态：已收起且悬停浮层没铺开，只露顶层图标 */
-  const rail = collapsed && !floating;
+  /** 图标轨态：已收起，只露顶层图标 */
+  const rail = collapsed;
   /** 分组开合状态：默认全部展开；点箭头可单独收起，不做持久化 */
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
@@ -287,23 +284,6 @@ const Sidebar = ({
       component="nav"
       grow
     >
-      {/*
-       * 还原按钮：压在导航列表上方、与菜单项隔一条分界线，边框底色让它读成一个按钮而不是菜单项；
-       * 收起态（图标轨 / 悬停浮层）都在，固定展开后才隐藏。轨道里只露居中图标。
-       */}
-      {collapsed ? (
-        <div className={styles.topBar}>
-          <UnstyledButton
-            aria-label="展开导航"
-            className={styles.railToggle}
-            onClick={onToggle}
-            type="button"
-          >
-            <IconLayoutSidebarLeftExpand aria-hidden size={15} stroke={1.9} />
-            <span className={styles.railToggleLabel}>展开导航</span>
-          </UnstyledButton>
-        </div>
-      ) : null}
       <ScrollArea
         className={styles.scroll}
         scrollbars="y"

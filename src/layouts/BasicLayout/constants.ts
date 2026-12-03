@@ -13,7 +13,7 @@ export const SIDEBAR_DEFAULT_WIDTH = 184;
 
 /**
  * 收起后的图标轨宽度：收起不是整条归零，而是收成一列只露图标的窄轨（Chrome 式），
- * 正文左内边距让出这一档落脚；悬停浮层展开时列宽回到默认值，正文仍只给轨宽。
+ * 正文左内边距让出这一档落脚。
  */
 export const SIDEBAR_RAIL_WIDTH = 48;
 

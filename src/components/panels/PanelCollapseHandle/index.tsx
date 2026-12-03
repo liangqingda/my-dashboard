@@ -20,6 +20,7 @@ import styles from './index.scss';
 
 const PanelCollapseHandle = ({
   collapsed,
+  collapsedSide = 'left',
   hidden = false,
   name,
   onToggle,
@@ -32,7 +33,14 @@ const PanelCollapseHandle = ({
     <UnstyledButton
       aria-expanded={!collapsed}
       aria-label={`${collapsed ? '展开' : '收起'}${name}`}
-      className={cx(styles.handle, collapsed && styles.handleCollapsed)}
+      className={cx(
+        styles.handle,
+        collapsed && styles.handleCollapsed,
+        collapsed &&
+          (collapsedSide === 'right'
+            ? styles.handleCollapsedRight
+            : styles.handleCollapsedLeft),
+      )}
       onClick={onToggle}
       type="button"
     >

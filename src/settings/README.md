@@ -23,12 +23,10 @@
 | `imageFullscreen` | `false` | 页面里的图片预览每次打开是否直接整屏；程序坞窗不跟 |
 | `videoFullscreen` | `false` | 页面里的视频预览每次打开是否直接整屏；程序坞窗不跟 |
 | `wallpaper` | `null` | 全站背景图绝对路径；`null` 跟主题底色 |
-| `sidebarHoverExpand` | `true` | 侧栏收成图标轨后，整栏悬停是否铺开全量导航；关了改为单项 hover 浮出自身与子级 |
 
 默认值除 `switchMotion` 外刻意与「加设置之前的行为」对齐（续读 / 续播默认开、收坞默认不关窗），
 用户不动设置就不会觉得哪儿变了；换内容的滑动是后加的统一口径，按用户要求直接作为默认。
-**例外是 `dockVideoLimit`**：以前固定保活 2 个视频，按用户要求把默认收成 1，上限改由设置决定；
-`sidebarHoverExpand` 同为后加能力，按 Chrome 式交互默认开。
+**例外是 `dockVideoLimit`**：以前固定保活 2 个视频，按用户要求把默认收成 1，上限改由设置决定。
 
 ## 谁在读
 
@@ -43,7 +41,6 @@
 | `MarkdownPreviewModal` | `markdownFullscreen` | 页面预览每次打开按它决定是否铺满（手动切换只属于这一次）；`dockOrigin="dock"` 的恢复窗不跟 |
 | `ImagePreviewModal` / `VideoPreviewModal` | `imageFullscreen` / `videoFullscreen` | 页面预览的 `useBrowserFullscreen` 按它决定 `autoEnter`；`dockOrigin="dock"` 的恢复窗不跟 |
 | `VideoPreviewModal/useVideoResume` | `resumePlayback` | 关掉时既不读续播点也不写进度（留着旧进度下次又会接上，等于没关）；`useRestartOnOpen` 再把每次打开（含程序坞接回）的画面拉回片头 |
-| `BasicLayout` | `sidebarHoverExpand` | 开：指针停在侧栏铺开整栏悬停浮层；关：轨道单项 hover 浮出自身（分组连同子项列出），不再整栏展开 |
 **浓度只管「半透明底色有多浓」**：三档遮罩、浮层、画布雾面、顶栏 / 表头着色、内容区浅玻璃都乘这个值（0 就是完全透明），
 blur 半径、饱和、压在媒体画面上的深色渐变与字色是固定配方——浓度调遮盖力，不调磨砂粗细；
 程序坞自带一套玻璃，也不在这套配方里。

@@ -92,10 +92,6 @@ export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
         parsed.resumeReading,
         DEFAULT_APP_SETTINGS.resumeReading,
       ),
-      sidebarHoverExpand: readFlag(
-        parsed.sidebarHoverExpand,
-        DEFAULT_APP_SETTINGS.sidebarHoverExpand,
-      ),
       switchMotion: readSwitchMotion(parsed.switchMotion),
       videoFullscreen: readFlag(
         parsed.videoFullscreen,

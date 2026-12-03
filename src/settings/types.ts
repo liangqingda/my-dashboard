@@ -36,8 +36,6 @@ export type AppSettings = {
   videoFullscreen: boolean;
   /** 全站背景图的绝对路径；`null` 表示不设，跟主题底色。仅在暗色主题下铺，亮色回默认底色 */
   wallpaper: string | null;
-  /** 侧栏收起成图标轨后，指针悬停时是否以浮层展开全量导航；关了就只留图标轨 */
-  sidebarHoverExpand: boolean;
 };
 
 /** 设置上下文暴露给消费方的东西 */

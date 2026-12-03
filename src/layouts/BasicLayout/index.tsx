@@ -26,27 +26,19 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
   const dock = useDock();
   /** 网站背景：设了且当前是暗色，就把整站换成玻璃面（顶栏 / 侧栏 / 内容区从同一张图后面透出来） */
   const { settings } = useSettings();
-  const { wallpaper, sidebarHoverExpand } = settings;
+  const { wallpaper } = settings;
   /** 亮色主题不铺背景：回主题默认底色，存的路径保留，切回暗色再生效 */
   const isDark = useComputedColorScheme('light') === 'dark';
   const wallpaperActive = wallpaper !== null && isDark;
   const dockRef = useRef(dock);
-  /** 指针是否停在收起后的图标轨上：悬停浮层展开的临时态，不落存储 */
-  const [hoverOpen, setHoverOpen] = useState(false);
   /** AppShell 根节点：侧栏宽度的两个 CSS 变量挂在它身上 */
   const shellRef = useRef<HTMLDivElement>(null);
   const { collapsed, isDesktop, toggle: toggleSidebar } =
-    useSidebarCollapse(shellRef, hoverOpen && sidebarHoverExpand);
+    useSidebarCollapse(shellRef);
   /**
-   * 悬停浮层：仅在桌面档、已收起、开关允许且指针停在侧栏上时展开；
-   * 开关关掉或指针离开图标轨就缩回窄轨。
+   * 单项悬停浮层：仅在桌面档、已收起时开——轨道单项 hover 浮出自身与子级。
    */
-  const floating = collapsed && hoverOpen && sidebarHoverExpand && isDesktop;
-  /**
-   * 单项悬停浮层：整栏悬停展开关闭（`sidebarHoverExpand` 为否）时才开——
-   * 轨道单项 hover 浮出自身与子级；整栏悬停展开时由整层面板承担，不再叠单项浮层。
-   */
-  const flyout = collapsed && !sidebarHoverExpand && isDesktop;
+  const flyout = collapsed && isDesktop;
 
   // 键位在 window 上只挂一次，回调里读最新程序坞状态；渲染阶段不写 ref
   useEffect(() => {
@@ -107,7 +99,6 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
         styles.app,
         wallpaperActive && styles.glass,
         collapsed && styles.collapsed,
-        floating && styles.float,
       )}
       header={{ height: 44 }}
       navbar={{
@@ -146,19 +137,16 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
       <AppShell.Navbar
         className={styles.navbar}
         id="main-navigation"
-        onMouseEnter={() => setHoverOpen(true)}
-        onMouseLeave={() => setHoverOpen(false)}
       >
         <Sidebar
           collapsed={collapsed}
-          floating={floating}
           flyout={flyout}
           onNavigate={() => setOpened(false)}
-          onToggle={toggleSidebar}
         />
         <PanelCollapseHandle
           collapsed={collapsed}
-          hidden={!isDesktop || collapsed}
+          collapsedSide="right"
+          hidden={!isDesktop}
           name="主导航"
           onToggle={toggleSidebar}
         />

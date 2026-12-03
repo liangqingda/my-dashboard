@@ -34,7 +34,6 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   markdownFullscreen: false,
   resumePlayback: true,
   resumeReading: true,
-  sidebarHoverExpand: true,
   switchMotion: 'slide',
   videoFullscreen: false,
   wallpaper: null,

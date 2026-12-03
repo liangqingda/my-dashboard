@@ -17,8 +17,8 @@
 /*
  * 侧栏列宽的过渡：AppShell 默认只过渡 transform / top / height，宽度与正文左内边距
  * 段落在收起的同一刻瞬切，看着像错位；把 width 补进去。
- * 进场（展开 / 浮层铺开）走布局曲线；收起退场更快一档、走退出曲线（见 `docs/motion.md`
- * 「进和退不是一条」），浮层那一趟不从退场曲线走。
+ * 进场（展开）走布局曲线；收起退场更快一档、走退出曲线（见 `docs/motion.md`
+ * 「进和退不是一条」）。
  */
 .app .navbar {
   transition-property: transform, top, height, width, box-shadow;
@@ -31,15 +31,10 @@
   transition-timing-function: var(--app-ease-layout);
 }
 
-.collapsed:not(.float) .navbar,
-.collapsed:not(.float) .main {
+.collapsed .navbar,
+.collapsed .main {
   transition-duration: 180ms;
   transition-timing-function: var(--app-ease-exit);
-}
-
-/* 悬停浮层：列宽临时回到默认值、浮在内容之上，托一层近距浮层软影；正文内边距仍按窄轨让位 */
-.float .navbar {
-  box-shadow: var(--app-float-shadow-popover);
 }
 
 /*
