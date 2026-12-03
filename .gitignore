@@ -28,3 +28,6 @@ lerna-debug.log*
 # Browser regression artifacts
 playwright-report
 test-results
+
+# 本地自签证书（dashboard.com 的 https）
+.certs

@@ -1,10 +1,24 @@
 #!/usr/bin/env bash
-# 安装 80 端口转发的系统级守护进程（开机自启、崩溃自恢复）。
-# 作用：把 http://dashboard.com（80）转到 vite preview 的 127.0.0.1:4173。
+# 安装 dashboard.com 的本地入口（系统级守护进程，开机自启、崩溃自恢复）：
+# - 443：TCP 转发到 vite preview 的 127.0.0.1:4173（preview 侧终止 TLS）
+# - 80：301 到 https，浏览器敲裸域名也能落进安全上下文
 # 只需执行一次，之后由 launchd 托管；重复执行等于覆盖重装。
 set -euo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
+
+# 自签证书：只服务 dashboard.com，证书与私钥都不入库（.gitignore 已排除）。
+# 缺失时才生成；换机器重跑本脚本会补上。
+if [ ! -f .certs/dashboard.com.pem ] || [ ! -f .certs/dashboard.com-key.pem ]; then
+  mkdir -p .certs
+  openssl req -x509 -newkey rsa:2048 -nodes \
+    -keyout .certs/dashboard.com-key.pem \
+    -out .certs/dashboard.com.pem \
+    -days 825 \
+    -subj "/CN=dashboard.com" \
+    -addext "subjectAltName=DNS:dashboard.com,DNS:localhost,IP:127.0.0.1" >/dev/null 2>&1
+  echo "已生成自签证书：.certs/dashboard.com.pem"
+fi
 
 # launchd 的 PATH 很干净，plist 里必须写 node 的绝对路径。
 # 优先取 nvm 里最新的版本，取不到才退回当前 shell 的 node。
@@ -26,7 +40,6 @@ sudo tee "$PLIST" >/dev/null <<EOF
   <array>
     <string>${NODE_BIN}</string>
     <string>${PWD}/scripts/port-forward.mjs</string>
-    <string>80</string>
     <string>4173</string>
   </array>
   <key>RunAtLoad</key>

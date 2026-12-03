@@ -19,6 +19,8 @@ mkdir -p "$LA"
 for name in agent preview; do
   sed "s|__NODE__|${NODE_BIN}|g" "scripts/com.mydashboard.${name}.plist" > "$LA/com.mydashboard.${name}.plist"
   launchctl bootout "gui/${UID_NUM}/com.mydashboard.${name}" 2>/dev/null || true
+  # 刚 bootout 完立刻 bootstrap 会撞上「服务正在停止」并返回 EIO(5)，隔一拍再装
+  sleep 1
   launchctl bootstrap "gui/${UID_NUM}" "$LA/com.mydashboard.${name}.plist"
   echo "已安装 gui/${UID_NUM}/com.mydashboard.${name}"
 done

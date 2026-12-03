@@ -14,7 +14,7 @@
 	<key>EnvironmentVariables</key>
 	<dict>
 		<key>AGENT_ALLOWED_ORIGINS</key>
-		<string>http://localhost:3000,http://127.0.0.1:3000,http://[::1]:3000,http://localhost:4173,http://127.0.0.1:4173,http://dashboard.com</string>
+		<string>http://localhost:3000,http://127.0.0.1:3000,http://[::1]:3000,http://localhost:4173,http://127.0.0.1:4173,https://dashboard.com,http://dashboard.com</string>
 	</dict>
 	<key>RunAtLoad</key>
 	<true/>

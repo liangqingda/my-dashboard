@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +16,19 @@ import { files } from './scripts/vite/files.js';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const srcDir = normalizePath(path.resolve(rootDir, 'src'));
+
+/*
+ * preview 的 HTTPS：证书放 `.certs/`（不入库），由 `scripts/install-port-forward.sh`
+ * 的说明生成。必须走 https——http 打开自定义域名不算安全上下文，`crypto.randomUUID`、
+ * `navigator.clipboard` 这类 API 直接缺失；dev 的 localhost 恰好安全，所以只在
+ * dashboard.com 上暴露。证书缺失时退回 http，保证 clone 下来能直接跑。
+ */
+const certKeyPath = path.join(rootDir, '.certs', 'dashboard.com-key.pem');
+const certPath = path.join(rootDir, '.certs', 'dashboard.com.pem');
+const previewHttps =
+  existsSync(certKeyPath) && existsSync(certPath)
+    ? { key: readFileSync(certKeyPath), cert: readFileSync(certPath) }
+    : undefined;
 const scssExtension = '.scss';
 const scssModuleExtension = '.module.scss';
 const scssModuleQuery = 'implicit-scss-module';
@@ -137,9 +151,11 @@ export default defineConfig({
     strictPort: true,
     // 显式绑 IPv4：默认的 localhost 会解析成 ::1，与 /etc/hosts 里的 127.0.0.1 对不上
     host: '127.0.0.1',
+    https: previewHttps,
     /*
-     * 本机自定义域名：/etc/hosts 里把 dashboard.com 指向 127.0.0.1，80 端口由
-     * scripts/port-forward.mjs 转到 4173。Vite 默认拦截非 localhost 的 Host，必须显式放行。
+     * 本机自定义域名：/etc/hosts 里把 dashboard.com 指向 127.0.0.1，443 由
+     * scripts/port-forward.mjs 转到 4173，80 直接 301 到 https。Vite 默认拦截
+     * 非 localhost 的 Host，必须显式放行。
      */
     allowedHosts: ['dashboard.com'],
   },

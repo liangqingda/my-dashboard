@@ -232,19 +232,29 @@ preview 没有 `server.proxy`，由 `scripts/vite/agent-proxy.ts` 把 `/api` 转
 
 ### 自定义域名（dashboard.com）
 
-本机把构建产物跑在 `http://dashboard.com`，不带端口号：
+本机把构建产物跑在 `https://dashboard.com`，不带端口号。
 
-1. `bash scripts/install-port-forward.sh`：装一个 launchd 守护进程，把 80 转到 preview 的 4173。装一次即可，开机自启、崩溃自恢复。
-2. `pnpm build && pnpm serve`：重启本机 agent 让它读到新的来源白名单，再起 preview。
-3. 打开 `http://dashboard.com`。
+**必须是 https**：http 打开自定义域名不算安全上下文，`crypto.randomUUID`、`navigator.clipboard`
+这类 API 会直接缺失；dev 的 localhost 恰好是安全上下文，所以这个问题只在看构建产物时暴露。
 
-三处必须显式放行，否则会被拦或走错地方：
+1. `bash scripts/install-port-forward.sh`：首次运行会生成 `.certs/` 自签证书（已 gitignore），
+   再装一个 launchd 守护进程——443 转发到 preview 的 4173，80 一律 301 到 https。装一次即可，
+   开机自启、崩溃自恢复。
+2. 信任证书（只需一次）：
+   `security add-trusted-cert -r trustRoot -k ~/Library/Keychains/login.keychain-db .certs/dashboard.com.pem`
+3. `pnpm build && pnpm serve`：重启本机 agent 让它读到新的来源白名单，再起 preview。
+4. 打开 `https://dashboard.com`。
+
+`vite.config.ts` 的 `preview.https` 读 `.certs/` 下的证书；文件缺失时自动退回 http（clone 下来能直接跑）。
+
+四处必须显式放行，否则会被拦或走错地方：
 
 | 环节 | 配置 | 不过会怎样 |
 | --- | --- | --- |
 | Vite 预览的 Host 校验 | `vite.config.ts` 的 `preview.allowedHosts` | `Blocked request. This host (...) is not allowed` |
-| agent 的来源白名单 | `scripts/serve.sh` 里的 `AGENT_ALLOWED_ORIGINS` | 接口回 403 |
+| agent 的来源白名单 | `scripts/serve.sh` / plist 里的 `AGENT_ALLOWED_ORIGINS` | 接口回 403 |
 | 域名解析 | ClashX Pro 配置里的 `hosts` | 解析成公网 IP，打开的是真的 dashboard.com |
+| 证书信任 | 用户钥匙串 | 浏览器证书警告（点「继续」后仍是安全上下文） |
 
 `preview.host` 固定为 `127.0.0.1`：默认的 `localhost` 会绑到 IPv6 的 `::1`，与 `/etc/hosts` 的 IPv4 记录对不上。
 `AGENT_ALLOWED_ORIGINS` 是整体替代默认白名单而不是追加，所以脚本里把默认的 3000 / 4173 一并写了。
@@ -259,7 +269,7 @@ preview 没有 `server.proxy`，由 `scripts/vite/agent-proxy.ts` 把 `/api` 转
 
 | 进程 | 安装命令 | 域 | 说明 |
 | --- | --- | --- | --- |
-| 80 → 4173 转发 | `sudo bash scripts/install-port-forward.sh` | system | 特权端口，只能系统级 |
+| 443 转发 + 80 跳转 | `sudo bash scripts/install-port-forward.sh` | system | 特权端口，只能系统级 |
 | agent（8787） | `bash scripts/install-autostart.sh` | gui | 随登录启动 |
 | preview（4173） | 同上（一次装两个） | gui | 随登录启动 |
 
