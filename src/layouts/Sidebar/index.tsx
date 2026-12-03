@@ -124,7 +124,8 @@ const Sidebar = ({
         className={cx(
           styles.row,
           styles.flyoutLink,
-          nested && styles.child,
+          /* 字号只认这两档：顶层与侧栏同档，子项降一档；浮层在 portal 里，不挂会落回 16px */
+          nested ? styles.child : styles.parent,
           active && styles.active,
         )}
         key={key}
