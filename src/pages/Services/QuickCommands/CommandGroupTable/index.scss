@@ -1,6 +1,6 @@
-/* 分组命令表格：半宽卡片；外框、行 hover 由 FreeTable 统一给，这里补卡片底色与列宽 */
+/* 分组命令表格：单列紧凑卡片；行 hover 由 FreeTable 统一给，这里补卡片底色、行距与列宽 */
 
-/* 卡片：浅底圆角，收成流式网格里的一张分组表；overflow 裁掉单元格直角 */
+/* 卡片：浅底圆角；overflow 裁掉单元格直角 */
 .card {
   width: 100%;
   height: fit-content;
@@ -10,13 +10,18 @@
   border-radius: var(--mantine-radius-sm);
 }
 
-/* 分组标题行：跨三列，次级字色半粗，不参与整行复制 */
+/* 分组标题行：跨三列，次级字色半粗，不参与整行复制；内边距压在数据行之后，覆盖通用 td 档 */
 .groupRow td {
-  padding-block: 6px;
+  padding-block: 5px;
   background: transparent;
   color: var(--app-ink-soft);
   font-size: 0.8rem;
   font-weight: 600;
+}
+
+/* 数据行再压一档内边距，整体更紧凑 */
+.card td {
+  padding-block: 4px;
 }
 
 /* 整行都是复制入口：行内任意位置点了就复制命令 */
@@ -26,7 +31,7 @@
 
 /* 命令列：等宽字体，主色；允许长命令折行，别把卡片撑到横向滚动 */
 .command {
-  width: 40%;
+  width: 42%;
   color: var(--app-accent);
   font-family: var(--mantine-font-family-monospace);
   font-size: 0.8rem;

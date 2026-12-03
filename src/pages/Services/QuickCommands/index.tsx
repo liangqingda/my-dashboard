@@ -58,7 +58,7 @@ const QuickCommands = () => {
         height="auto"
         onClose={() => setOpened(false)}
         opened={opened}
-        size="min(820px, 92vw)"
+        size="min(560px, 92vw)"
         title="全局快捷命令"
       >
         <CommandsBody {...cli} />

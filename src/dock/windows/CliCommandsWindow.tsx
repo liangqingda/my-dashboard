@@ -48,7 +48,7 @@ const CliCommandsWindow = ({ entry, onRequestClose }: DockWindowProps) => {
       height="auto"
       onClose={onRequestClose}
       opened
-      size="min(820px, 92vw)"
+      size="min(560px, 92vw)"
       title={entry.title}
     >
       <CommandsBody {...cli} />
