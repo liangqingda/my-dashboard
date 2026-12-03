@@ -48,22 +48,8 @@
 }
 
 .rail .list {
-  /* 项间总隙 5px：分隔线上下各留 2px，线本身 1px */
-  gap: 5px;
+  gap: 2px;
   padding-inline: 5px;
-}
-
-/* 图标轨：每项之间一条居中的短分隔线，不顶满图标块；线顶距上一项 2px、线底距下一项 2px */
-.rail .list .row:not(:last-child)::after {
-  position: absolute;
-  bottom: -2px;
-  left: 50%;
-  width: 16px;
-  height: 1px;
-  background: var(--app-line);
-  opacity: 0.85;
-  content: '';
-  transform: translateX(-50%);
 }
 
 /*
