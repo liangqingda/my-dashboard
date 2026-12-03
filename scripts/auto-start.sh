@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# my-dashboard 起全套：同时拉起服务管理 agent 与 Vite 页面（pnpm start 与开机自启共用）。
+# 手动起 dev 全套：同时拉起服务管理 agent 与 Vite dev 页面（localhost:3000）。
 # 幂等：端口已在监听就跳过，可以随时重复执行。
-# 由 LaunchAgent（com.mydashboard.dashboard）在 GUI 会话中调用。
+# 开机自启不走这里，见 scripts/install-autostart.sh（agent + preview）。
 set -u
 cd /Users/lqd/projects/my-dashboard || exit 1
 

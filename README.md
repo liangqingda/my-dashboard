@@ -253,6 +253,22 @@ preview 没有 `server.proxy`，由 `scripts/vite/agent-proxy.ts` 把 `/api` 转
 `hosts` 映射再加一条 `DOMAIN,dashboard.com,DIRECT`。订阅更新会覆盖这两行，此时跑
 `bash scripts/fix-clash-host.sh` 重新加上并重载。`dashboard.com` 是真实站点，加了映射后本机就打不开公网那版了。
 
+### 开机自启
+
+三个进程分别由 launchd 托管，各装一次就够：
+
+| 进程 | 安装命令 | 域 | 说明 |
+| --- | --- | --- | --- |
+| 80 → 4173 转发 | `sudo bash scripts/install-port-forward.sh` | system | 特权端口，只能系统级 |
+| agent（8787） | `bash scripts/install-autostart.sh` | gui | 随登录启动 |
+| preview（4173） | 同上（一次装两个） | gui | 随登录启动 |
+
+两个 gui 级服务带 `KeepAlive`，进程被杀或被拖垮后会被自动拉起。`scripts/autostart-preview.sh`
+是给 launchd 的入口：不重启 agent、不依赖 pnpm（launchd 的 PATH 很干净，nvm 的 node 要在脚本里加）。
+
+LaunchAgent 只在用户登录后才运行，没开自动登录时需要先登录一次。
+`pnpm start` / `auto-start.sh` 仍然只用于手动起 dev 全套（3000），与自启的 preview 互不干扰。
+
 ## 目录结构
 
 ```
