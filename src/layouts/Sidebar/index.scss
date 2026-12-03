@@ -159,6 +159,46 @@
   background: var(--app-line-strong);
 }
 
+/*
+ * 单项悬停浮层：就近浮层软影 + 紧凑内边距；条目复用导航行的底色 / 标线递进，
+ * 浮层不在 `.list` 里，hover 规则在这里单独补一条。
+ */
+.flyout {
+  box-shadow: var(--app-float-shadow-popover);
+  min-width: 160px;
+  padding: 6px;
+}
+
+.flyout .row:hover {
+  background: var(--app-nav-row-hover);
+  box-shadow: var(--app-nav-row-marker);
+  color: var(--app-ink);
+}
+
+.flyout .row.active:hover {
+  background: var(--app-nav-row-active);
+}
+
+/* 浮层里的链接行：整行可点，图标与文字留一档间距 */
+.flyoutLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-decoration: none;
+}
+
+/* 分组浮层标题：分组名一行，不参与跳转 */
+.flyoutTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  color: var(--app-ink);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
 /* 系统开启「减少动态效果」时不做过渡：折叠图标直接换方向，行状态直接切换 */
 @media (prefers-reduced-motion: reduce) {
   .row {

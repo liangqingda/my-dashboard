@@ -1,5 +1,5 @@
 /**
- * 系统设置面板：外观（毛玻璃浓度与网站背景）、侧栏（悬停悬浮展开）、
+ * 系统设置面板：外观（毛玻璃浓度与网站背景）、侧栏（整栏悬停展开）、
  * 程序坞（收坞按钮口径与视频缓存上限）、弹窗（预览续读 / 续播）、
  * 预览（Markdown / 图片 / 视频打开即全屏）、全站快捷键速查。
  *
@@ -104,7 +104,7 @@ const SettingsPanel = ({
         <FreePanelField label="悬停展开">
           <Switch
             checked={settings.sidebarHoverExpand}
-            label="收起后悬停悬浮展开导航"
+            label="整栏悬停展开全量导航"
             onChange={(event) =>
               onChange({ sidebarHoverExpand: event.currentTarget.checked })
             }

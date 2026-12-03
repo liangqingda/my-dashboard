@@ -40,6 +40,11 @@ export type SidebarProps = {
   collapsed: boolean;
   /** 悬停浮层是否展开：窄轨上的全量导航临时铺出来、浮在内容之上 */
   floating: boolean;
+  /**
+   * 单项悬停浮层是否启用：整栏悬停展开关闭时，轨道单项 hover 浮出自身；
+   * 有子级的分组连同子项一起列出。整栏悬停展开时不开，避免两层浮层叠在一起。
+   */
+  flyout: boolean;
   /** 点击导航项后收起侧栏 */
   onNavigate: () => void;
   /** 点底部动作行在展开 / 收起之间对切 */

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import {
   AppShell,
+  HoverCard,
   NavLink,
   ScrollArea,
   UnstyledButton,
@@ -64,6 +65,12 @@ const GROUP_CLASS_NAMES = {
   section: styles.iconSlot,
 };
 
+/** 单项浮层宽度：标签在条目内省略，浮层里看全 */
+const FLYOUT_WIDTH = 180;
+
+/** 单项浮层层级：与其它就近弹层同一档，低于弹窗 */
+const FLYOUT_Z_INDEX = 1020;
+
 /** 一条可点击的菜单项：当前路由命中即高亮 */
 const renderLink = (
   item: NavLinkItem,
@@ -95,6 +102,7 @@ const renderLink = (
 const Sidebar = ({
   collapsed,
   floating,
+  flyout,
   onNavigate,
   onToggle,
 }: SidebarProps) => {
@@ -106,6 +114,106 @@ const Sidebar = ({
 
   const toggleGroup = (key: string, opened: boolean) => {
     setOpenGroups((prev) => ({ ...prev, [key]: opened }));
+  };
+
+  /** 浮层里的同条目链接：与导航行同一套行样式，点了照常跳转 */
+  const renderFlyoutLink = (item: NavLinkItem, nested: boolean) => {
+    const { key, label, to, icon: Icon } = item;
+    const active = pathname === to;
+
+    return (
+      <Link
+        className={cx(
+          styles.row,
+          styles.flyoutLink,
+          nested && styles.child,
+          active && styles.active,
+        )}
+        key={key}
+        onClick={onNavigate}
+        to={to}
+      >
+        <Icon size={nested ? 13 : 15} stroke={1.9} />
+        <span className={styles.labelText}>{label}</span>
+      </Link>
+    );
+  };
+
+  /** 叶子项：不开浮层时直出导航行；开了就用 HoverCard 包一层，浮层里放同一条链接 */
+  const renderLeaf = (item: NavLinkItem, nested: boolean) => {
+    const link = renderLink(item, pathname, onNavigate, nested);
+
+    if (!flyout) {
+      return link;
+    }
+
+    return (
+      <HoverCard
+        closeDelay={150}
+        interactive
+        offset={8}
+        position="right"
+        width={FLYOUT_WIDTH}
+        withArrow
+        withinPortal
+        zIndex={FLYOUT_Z_INDEX}
+      >
+        <HoverCard.Target>{link}</HoverCard.Target>
+        <HoverCard.Dropdown className={styles.flyout}>
+          {renderFlyoutLink(item, nested)}
+        </HoverCard.Dropdown>
+      </HoverCard>
+    );
+  };
+
+  /** 分组：浮层里先排分组标题，再列出全部子项 */
+  const renderGroup = (item: NavGroupItem) => {
+    const { key, label, icon: Icon, children } = item;
+    const opened = openGroups[key] ?? true;
+    const groupLink = (
+      <NavLink
+        childrenOffset={0}
+        className={cx(styles.row, styles.group)}
+        classNames={GROUP_CLASS_NAMES}
+        component="button"
+        key={key}
+        label={label}
+        leftSection={<Icon size={16} stroke={1.9} />}
+        noWrap
+        onChange={(value) => toggleGroup(key, value)}
+        opened={opened}
+        type="button"
+        variant="light"
+      >
+        {children.map((child) => renderLink(child, pathname, onNavigate, true))}
+      </NavLink>
+    );
+
+    if (!flyout) {
+      return groupLink;
+    }
+
+    return (
+      <HoverCard
+        closeDelay={150}
+        interactive
+        offset={8}
+        position="right"
+        width={FLYOUT_WIDTH}
+        withArrow
+        withinPortal
+        zIndex={FLYOUT_Z_INDEX}
+      >
+        <HoverCard.Target>{groupLink}</HoverCard.Target>
+        <HoverCard.Dropdown className={styles.flyout}>
+          <div className={styles.flyoutTitle}>
+            <Icon size={16} stroke={1.9} />
+            <span className={styles.labelText}>{label}</span>
+          </div>
+          {children.map((child) => renderFlyoutLink(child, true))}
+        </HoverCard.Dropdown>
+      </HoverCard>
+    );
   };
 
   return (
@@ -137,37 +245,9 @@ const Sidebar = ({
               <span className={styles.labelText}>展开导航</span>
             </UnstyledButton>
           ) : null}
-          {navItems.map((item) => {
-            if (!isGroup(item)) {
-              return renderLink(item, pathname, onNavigate, false);
-            }
-
-            const { key, label, icon: Icon, children } = item;
-            const opened = openGroups[key] ?? true;
-
-            /*
-             * 分组默认展开，子项直接可见；用户仍可点父项收起。
-             * 用真实按钮而不是 NavLink 默认的无 href 锚点：后者不进 Tab 序列，键盘用户到不了分组。
-             */
-            return (
-              <NavLink
-                childrenOffset={0}
-                className={cx(styles.row, styles.group)}
-                classNames={GROUP_CLASS_NAMES}
-                component="button"
-                key={key}
-                label={label}
-                leftSection={<Icon size={16} stroke={1.9} />}
-                noWrap
-                onChange={(value) => toggleGroup(key, value)}
-                opened={opened}
-                type="button"
-                variant="light"
-              >
-                {children.map((child) => renderLink(child, pathname, onNavigate, true))}
-              </NavLink>
-            );
-          })}
+          {navItems.map((item) =>
+            isGroup(item) ? renderGroup(item) : renderLeaf(item, false),
+          )}
         </div>
       </ScrollArea>
     </AppShell.Section>

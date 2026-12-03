@@ -42,6 +42,11 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
    * 开关关掉或指针离开图标轨就缩回窄轨。
    */
   const floating = collapsed && hoverOpen && sidebarHoverExpand && isDesktop;
+  /**
+   * 单项悬停浮层：整栏悬停展开关闭（`sidebarHoverExpand` 为否）时才开——
+   * 轨道单项 hover 浮出自身与子级；整栏悬停展开时由整层面板承担，不再叠单项浮层。
+   */
+  const flyout = collapsed && !sidebarHoverExpand && isDesktop;
 
   // 键位在 window 上只挂一次，回调里读最新程序坞状态；渲染阶段不写 ref
   useEffect(() => {
@@ -147,6 +152,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
         <Sidebar
           collapsed={collapsed}
           floating={floating}
+          flyout={flyout}
           onNavigate={() => setOpened(false)}
           onToggle={toggleSidebar}
         />
