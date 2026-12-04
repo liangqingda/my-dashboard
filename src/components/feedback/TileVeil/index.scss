@@ -12,9 +12,11 @@
   position: absolute;
   z-index: 1;
   inset: 0;
-  /* 细高光描边模拟玻璃边缘：内亮外淡，深色底上不会糊成一团 */
+  /* 细高光描边模拟玻璃边缘：内亮外淡，深色底上不会糊成一团。
+     描边走内阴影（背景层），不占 border——border 会和瓦片落点 / 选中态那圈
+     内阴影描边各占一层、在边线上叠画，把强调色压淡成一条细线 */
   box-sizing: border-box;
-  border: 1px solid var(--app-glass-edge);
+  box-shadow: inset 0 0 0 1px var(--app-glass-edge);
   border-radius: 8px;
   background: var(--app-glass-float);
   opacity: 0;

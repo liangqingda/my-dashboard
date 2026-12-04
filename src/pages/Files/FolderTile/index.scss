@@ -47,13 +47,14 @@
  * 底下压一层强调色阴影，再从上方落下一枚「松开即移入」的提示。
  * 描边用内阴影（贴在背景层上、与背景一起被圆角裁切），不拿 outline：
  * outline 不随 `border-radius` 走，四角画成直角，上下两条边在圆角处还会被相邻格的
- * 背景 / 玻璃层盖住，看起来上下断线。z-index 抬到玻璃层之上，与浮动观感一致。
+ * 背景 / 玻璃层盖住，看起来上下断线。描边 3px：玻璃高光同处内一层，略压一点，
+ * 加粗后强调色在缩略图 / 文件夹蓝底上都压得住。
  */
 .dropActive {
   z-index: 3;
   background: var(--app-surface-hover);
   box-shadow:
-    inset 0 0 0 2px var(--app-accent),
+    inset 0 0 0 3px var(--app-accent),
     0 12px 26px -12px var(--app-accent);
   transform: scale(1.045);
 }
@@ -107,13 +108,13 @@
 /*
  * 正往这一格里搬：瓦片保持「接住」的浮起态，底边压一条进度——
  * 直接拖模式不要那块盖住全屏的进度窗，搬到哪一步就在哪一格上看得见。
- * 描边口径同 `.dropActive`：内阴影随圆角裁切。
+ * 描边口径同 `.dropActive`：内阴影随圆角裁切，3px 加粗。
  */
 .moving {
   z-index: 3;
   background: var(--app-surface-hover);
   box-shadow:
-    inset 0 0 0 2px var(--app-accent),
+    inset 0 0 0 3px var(--app-accent),
     0 12px 26px -12px var(--app-accent);
   transform: scale(1.045);
 }
