@@ -26,7 +26,6 @@
 | 键盘事件落点是不是输入框 / 可编辑区 | `@/utils/typing-target` 的 `isTypingTarget(target)`（全局快捷键先问它） |
 | 全站快捷键的键位与速查文案 | `@/utils/global-shortcuts` 的 `DOCK_TOGGLE_KEY` / `GLOBAL_SHORTCUTS`（布局监听与顶栏设置同读一份；弹窗内键位不登记在这里） |
 | 剪贴板复制 | `@/utils/clipboard` 的 `copyText(text)` 与 `COPY_FEEDBACK_DURATION` |
-| 运行时 id（操作日志这类一次性的条目键） | `@/utils/create-id` 的 `createId()`（不要直接调 `crypto.randomUUID`：http 打开的自定义域名里它是 undefined） |
 | 一次性提示（toast） | `@/utils/notify` 的 `notify(data)`（包住 Mantine 的 `notifications.show`：会自动收起的提示点整条即关，`autoClose: false` 的常驻提示只走关闭按钮） |
 | 复制图标按钮 | `@/components/buttons/CopyIconButton` |
 | 页面级刷新 | `@/utils/page-refresh` 的 `requestPageRefresh()` / `onPageRefresh(handler)` |

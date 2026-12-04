@@ -1,29 +1,18 @@
 /**
  * 服务快照取数：合并进行中的请求、页面重新可见时补刷一次、
- * 部署结果发生变化时发通知并写入最近操作。
+ * 部署结果发生变化时发通知。
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { fetchServices } from '@/services/api';
-import type {
-  RecordActivity,
-  ServiceStatus,
-  ServicesSnapshotState,
-} from '@/services/types';
+import type { ServiceStatus, ServicesSnapshotState } from '@/services/types';
 import { isSameServiceList } from '@/services/utils';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 
-type Params = {
-  /** 部署结果变化时写入最近操作 */
-  record: RecordActivity;
-};
-
 /** 读取服务列表；同一时刻只允许一个请求在飞 */
-export function useServicesRefresh({
-  record,
-}: Params): ServicesSnapshotState {
+export function useServicesRefresh(): ServicesSnapshotState {
   const [services, setServices] = useState<ServiceStatus[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -75,7 +64,6 @@ export function useServicesRefresh({
             color: success ? 'teal' : 'red',
             autoClose: success ? 5000 : false,
           });
-          record(service.name, success ? '部署完成' : '部署失败', success);
         });
       } catch (err) {
         setAgentOnline(false);
@@ -91,7 +79,7 @@ export function useServicesRefresh({
     });
 
     return pending.current;
-  }, [record]);
+  }, []);
 
   const refreshAfterSettled = useCallback(async (): Promise<void> => {
     if (pending.current) {

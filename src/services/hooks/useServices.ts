@@ -1,5 +1,5 @@
 /**
- * 服务状态入口：组合取数、最近操作与动作封装，并只在「有操作进行中」时做短跟踪刷新。
+ * 服务状态入口：组合取数与动作封装，并只在「有操作进行中」时做短跟踪刷新。
  */
 
 import { useContext, useEffect, useMemo } from 'react';
@@ -7,7 +7,6 @@ import { useContext, useEffect, useMemo } from 'react';
 import { ServicesContext } from '@/services/context';
 import { TRACKING_REFRESH_INTERVAL } from '@/services/constants';
 import { useServiceActions } from '@/services/hooks/useServiceActions';
-import { useServiceActivity } from '@/services/hooks/useServiceActivity';
 import { useServicesRefresh } from '@/services/hooks/useServicesRefresh';
 import type { UseServicesResult } from '@/services/types';
 
@@ -17,12 +16,10 @@ import type { UseServicesResult } from '@/services/types';
  * 只有部署、启动或某个操作正在进行时才按 1 秒跟踪，结束后立刻停。
  */
 export function useServicesController(): UseServicesResult {
-  const { activity, record } = useServiceActivity();
-  const snapshot = useServicesRefresh({ record });
+  const snapshot = useServicesRefresh();
   const { busy, start, stop, restart, deploy } = useServiceActions({
     services: snapshot.services,
     agentOnline: snapshot.agentOnline,
-    record,
     refreshAfterSettled: snapshot.refreshAfterSettled,
   });
 
@@ -57,7 +54,6 @@ export function useServicesController(): UseServicesResult {
     agentOnline: snapshot.agentOnline,
     error: snapshot.error,
     lastUpdated: snapshot.lastUpdated,
-    activity,
     busy,
     refresh,
     start,

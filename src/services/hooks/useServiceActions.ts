@@ -13,7 +13,6 @@ import {
 } from '@/services/api';
 import { ACTION_LABELS } from '@/services/constants';
 import type {
-  RecordActivity,
   ServiceAction,
   ServiceActions,
   ServiceBusy,
@@ -30,8 +29,6 @@ type Params = {
   agentOnline: boolean;
   /** 动作完成后重新读取状态（先等动作前在飞的那次落地） */
   refreshAfterSettled: () => Promise<void>;
-  /** 写入最近操作 */
-  record: RecordActivity;
 };
 
 /** 封装服务的启动 / 停止 / 重启 / 部署，同一个服务同一时刻只跑一个操作 */
@@ -39,7 +36,6 @@ export function useServiceActions({
   services,
   agentOnline,
   refreshAfterSettled,
-  record,
 }: Params): ServiceActions {
   const [busy, setBusy] = useState<ServiceBusy>({});
   const locks = useRef(new Set<string>());
@@ -89,12 +85,6 @@ export function useServiceActions({
           }
         }
 
-        record(
-          serviceName,
-          action === 'deploy' ? '开始部署' : `${label}成功`,
-          true,
-        );
-
         // 部署结果由后续的状态读取（跟踪刷新）来确认，这里不抢先报成功
         if (action !== 'deploy') {
           notify({
@@ -108,7 +98,6 @@ export function useServiceActions({
         if (restartsSelf && isConnectionError(err)) {
           interrupted = true;
         } else {
-          record(serviceName, `${label}失败`, false);
           notify({
             title: `${label}失败`,
             message: getErrorMessage(err, '请稍后重试'),
@@ -133,7 +122,6 @@ export function useServiceActions({
         await refreshAfterSettled();
 
         if (interrupted) {
-          record(serviceName, `${label}${online ? '成功' : '失败'}`, online);
           notify({
             title: online ? '连接已恢复' : `${label}未完成`,
             message: online
@@ -154,7 +142,7 @@ export function useServiceActions({
         });
       }
     },
-    [agentOnline, services, refreshAfterSettled, record],
+    [agentOnline, services, refreshAfterSettled],
   );
 
   const start = useCallback((id: string) => runAction(id, 'start'), [runAction]);

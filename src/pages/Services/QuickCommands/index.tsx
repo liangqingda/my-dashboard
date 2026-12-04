@@ -6,7 +6,6 @@
  */
 
 import { useState } from 'react';
-import { Button } from '@mantine/core';
 import { IconRefresh, IconTerminal2 } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
@@ -27,22 +26,19 @@ const QUICK_COMMANDS_DOCK: FreeModalDock = {
   title: '全局快捷命令',
 };
 
-/** 全局快捷命令弹窗（动态读取 ~/.zshrc） */
+/** 全局快捷命令弹窗（动态读取 ~/.zshrc）；触发入口是标题栏的图标按钮 */
 const QuickCommands = () => {
   const [opened, setOpened] = useState(false);
   const cli = useCliCommands(opened);
 
   return (
     <>
-      <Button
-        aria-haspopup="dialog"
-        leftSection={<IconTerminal2 aria-hidden="true" size={14} />}
+      <FreeIconAction
+        label="全局快捷命令"
         onClick={() => setOpened(true)}
-        size="xs"
-        variant="light"
       >
-        全局快捷命令
-      </Button>
+        <IconTerminal2 aria-hidden="true" size={18} />
+      </FreeIconAction>
       <FreeModal
         closeLabel="关闭全局快捷命令"
         dock={QUICK_COMMANDS_DOCK}

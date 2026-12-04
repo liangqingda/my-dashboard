@@ -9,6 +9,7 @@ import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import ReconnectAgentButton from './ReconnectAgentButton';
+import QuickCommands from './QuickCommands';
 import ServicesManager from './ServicesManager';
 import { describeServiceStats } from './utils';
 
@@ -23,7 +24,12 @@ const Services = () => {
 
   return (
     <MenuContentLayout
-      actions={agentOnline ? undefined : <ReconnectAgentButton />}
+      actions={
+        <>
+          <QuickCommands />
+          {agentOnline ? undefined : <ReconnectAgentButton />}
+        </>
+      }
       stats={describeServiceStats({ agentOnline, lastUpdated, services })}
       title="服务"
     >

@@ -1,11 +1,9 @@
-import { Group, Text } from '@mantine/core';
+import { Text } from '@mantine/core';
 
 import { useServices } from '@/services/hooks/useServices';
 
 import OfflineAlert from '../OfflineAlert';
-import ServiceActivity from '../ServiceActivity';
 import ServiceRow from '../ServiceRow';
-import QuickCommands from '../QuickCommands';
 import RuntimeRows from '../RuntimeRows';
 
 import styles from './index.scss';
@@ -17,10 +15,6 @@ const ServicesManager = () => {
   return (
     <div className={styles.manager}>
       <OfflineAlert />
-      <Group gap="xs" justify="flex-end">
-        <ServiceActivity />
-        <QuickCommands />
-      </Group>
       <div aria-busy={loading} className={styles.list}>
         {loading && <Text className={styles.empty}>正在读取服务…</Text>}
         <RuntimeRows />

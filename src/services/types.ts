@@ -117,20 +117,6 @@ export type ServiceAction = 'start' | 'stop' | 'restart' | 'deploy';
 /** 正在进行的操作：serviceId → 操作名 */
 export type ServiceBusy = Partial<Record<string, ServiceAction>>;
 
-/** 一条「最近操作」记录 */
-export type ServiceActivity = {
-  /** 记录 id */
-  id: string;
-  /** 服务展示名称 */
-  serviceName: string;
-  /** 操作文案，如「启动成功」「部署完成」 */
-  label: string;
-  /** 发生时间（ISO 8601） */
-  at: string;
-  /** 是否成功 */
-  success: boolean;
-};
-
 /** 服务状态上下文暴露给页面的全部能力 */
 export type UseServicesResult = {
   /** 服务列表快照 */
@@ -145,8 +131,6 @@ export type UseServicesResult = {
   error: string | null;
   /** 最近一次成功读取的时间（ISO 8601） */
   lastUpdated: string | null;
-  /** 本次浏览会话的操作记录 */
-  activity: ServiceActivity[];
   /** 正在进行中的操作 */
   busy: ServiceBusy;
   /** 重新读取服务状态；进行中的请求会被合并 */
@@ -175,13 +159,6 @@ export type CliCommand = {
   /** 分组：alias / postgres / redis / other */
   group: string;
 };
-
-/** 记录一条最近操作：服务名 / 文案 / 是否成功 */
-export type RecordActivity = (
-  serviceName: string,
-  label: string,
-  success: boolean,
-) => void;
 
 /** 服务快照取数 hook 暴露的状态 */
 export type ServicesSnapshotState = {
@@ -215,14 +192,6 @@ export type ServiceActions = {
   restart: (id: string) => Promise<void>;
   /** 部署服务 */
   deploy: (id: string) => Promise<void>;
-};
-
-/** 最近操作 hook 暴露的状态 */
-export type ServiceActivityState = {
-  /** 本次浏览会话的操作记录，最新的在前 */
-  activity: ServiceActivity[];
-  /** 记录一条操作 */
-  record: RecordActivity;
 };
 
 /** ServicesProvider 的 props */
