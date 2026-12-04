@@ -157,9 +157,7 @@ const VideoPreviewModal = ({
    */
   const {
     beforeMinimize, paintedFullscreen, popoverZIndex, toggleViewportFullscreen, viewportFullscreen,
-  } = useVideoViewport({
-    dockOrigin, exit, fullscreen, settings, setViewportFullscreen,
-  });
+  } = useVideoViewport({ dockOrigin, exit, fullscreen, settings, setViewportFullscreen });
 
   /**
    * `←` / `→`：按设置的步长快进 / 后退。程序坞窗只在播放中或全屏时吃媒体，
@@ -425,6 +423,7 @@ const VideoPreviewModal = ({
       /* 空格去向由本窗设置决定：翻到坞外也不改口径，不因图标 hover 态切去装回 */
       restoreOwnerOnSpace={false}
       shortcutsEnabled={!interactionBlocked && !settingsOpen}
+      size="min(1600px, 90vw)"
       /* 「关闭弹窗」与行尾 X 同一口径：已收录的窗连坞里那条一起移除，不是收回 */
       spaceAction={settings.spaceMode === 'quit' ? 'close' : 'dismiss'}
       tipDark

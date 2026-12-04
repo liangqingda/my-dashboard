@@ -313,6 +313,7 @@ const ImagePreviewModal = ({
       opened={opened}
       overlayTone="dark"
       shortcutsEnabled={!blocked}
+      size="min(1600px, 90vw)"
       tipDark
       title={activeItem.name}
       trapFocus={!blocked}
