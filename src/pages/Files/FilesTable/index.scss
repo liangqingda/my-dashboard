@@ -100,9 +100,9 @@
   cursor: pointer;
 }
 
-/* 拖拽悬停的目标文件夹行：与网格同一口径的强调色浅底，不画描边（行上轮廓会被相邻行裁切） */
+/* 拖拽悬停的目标文件夹行：与网格同一口径的悬停底色，不画描边 */
 .dropActive {
-  background: var(--app-accent-soft);
+  background: var(--app-surface-hover);
 }
 
 /* 已在待拖拽区里：整行淡底 + 左侧一段强调色，和网格瓦片的选中态一致 */

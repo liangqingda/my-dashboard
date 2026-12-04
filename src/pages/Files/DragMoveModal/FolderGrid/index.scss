@@ -76,14 +76,12 @@
 }
 
 /*
- * 正在往这一格里搬：与列表页 `FolderTile` 同一套观感（强调色浅底、微抬起、底边一条进度条），
- * 弹窗里不再另起一扇进度窗——落点在哪，进度就画在哪。不画描边，口径同列表落点态。
+ * 正在往这一格里搬：与列表页 `FolderTile` 同一套观感（悬停底色、底边一条进度条），
+ * 弹窗里不再另起一扇进度窗——落点在哪，进度就画在哪。不画描边、不浮起。
  */
 .moving {
   z-index: 3;
-  background: var(--app-accent-soft);
-  box-shadow: 0 12px 26px -12px var(--app-accent);
-  transform: scale(1.045);
+  background: var(--app-surface-hover);
 }
 
 /* 瓦片底边那条进度：压在格子下沿，不参与排版 */

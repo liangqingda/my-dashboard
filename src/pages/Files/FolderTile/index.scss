@@ -43,20 +43,12 @@
 }
 
 /*
- * 拖拽悬停的目标文件夹：不画四周描边（满幅图标会盖住上下边，只露两条竖线），
- * 改用「强调色浅底 + 图标变绿放大 + 浮起阴影」表示可接住，再从上方落下
- * 一枚「松开即移入」的提示。浅底与待拖拽区 `pending` 态同一套 `--app-accent-soft`。
+ * 拖拽悬停的目标文件夹：只铺一档简单的悬停底色表示可接住，不画描边、
+ * 不改图标、不浮起投影；上方落下一枚「松开即移入」的提示。
  */
 .dropActive {
   z-index: 3;
-  background: var(--app-accent-soft);
-  box-shadow: 0 12px 26px -12px var(--app-accent);
-  transform: scale(1.045);
-
-  & .icon {
-    color: var(--app-accent);
-    transform: scale(1.08);
-  }
+  background: var(--app-surface-hover);
 }
 
 /* 目标格上那枚提示：飘在上沿，从上方落下一点点 */
@@ -106,20 +98,12 @@
 }
 
 /*
- * 正往这一格里搬：瓦片保持「接住」的浅底与浮起态，底边压一条进度——
+ * 正往这一格里搬：瓦片保持悬停底色，底边压一条进度——
  * 直接拖模式不要那块盖住全屏的进度窗，搬到哪一步就在哪一格上看得见。
- * 视觉口径同 `.dropActive`，不画描边。
  */
 .moving {
   z-index: 3;
-  background: var(--app-accent-soft);
-  box-shadow: 0 12px 26px -12px var(--app-accent);
-  transform: scale(1.045);
-
-  & .icon {
-    color: var(--app-accent);
-    transform: scale(1.08);
-  }
+  background: var(--app-surface-hover);
 }
 
 /* 瓦片底边那条进度：压在格子下沿，不参与排版 */
