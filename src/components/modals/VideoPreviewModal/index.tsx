@@ -92,8 +92,11 @@ const VideoPreviewModal = ({
    * 点图标打开的坞窗不懒——那扇窗的承诺就是「点回来立刻能播」，图标上的热标记也靠打开即就绪。
    */
   const lazyLoad = dockOrigin !== 'dock';
-  /** 懒加载闸门：播放意图、截图等待与放行都收在它里面 */
-  const mediaGate = useMediaGate({ lazy: lazyLoad, onReady: onMediaReady, videoRef });
+  /**
+   * 懒加载闸门：播放意图、截图等待与放行都收在它里面。
+   * 弹窗在页面里常驻，关窗不卸载，所以放行状态按 `opened` 在关窗那一刻收回（见 hook）。
+   */
+  const mediaGate = useMediaGate({ lazy: lazyLoad, onReady: onMediaReady, opened, videoRef });
 
   /** 全站设置里的「续播」：关掉时程序坞窗接回来也要回片头（见 `useRestartOnOpen`） */
   const { resumePlayback, videoFullscreen } = useSettings().settings;

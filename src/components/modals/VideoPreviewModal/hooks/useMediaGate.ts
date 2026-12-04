@@ -10,10 +10,14 @@
  *
  * 程序坞恢复窗（`dockOrigin: 'dock'`）不懒：那扇窗的承诺是「点回来立刻能播」，
  * 它的热标记也靠打开即就绪。判据由调用方按 `lazy` 传进来，闸门只管放行与等待。
+ *
+ * 放行按**一次打开**算，不按组件实例：弹窗在页面里常驻（关掉只是不再渲染内容），
+ * 状态不会随卸载复位——所以关窗那一刻要把放行收回，否则第一次放过行之后，
+ * 之后每次新开预览都会带着「已放行」直接挂地址读盘。
  */
 
 import type { RefObject } from 'react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { MEDIA_READY_TIMEOUT, READY_STATE_WITH_FRAME } from '../constants';
 import type { VideoReadySource } from '../types';
@@ -21,6 +25,8 @@ import type { VideoReadySource } from '../types';
 type UseMediaGateParams = {
   /** 这一扇窗是不是懒加载：程序坞恢复窗传 `false`，闸门全程放行 */
   lazy: boolean;
+  /** 弹窗此刻开着没有：转假就是这一次打开结束，放行状态归零，下次打开重新懒 */
+  opened: boolean;
   /** 当前可见那一支的播放器元素：只由可见的那一支挂上来 */
   videoRef: RefObject<HTMLVideoElement | null>;
   /** 就绪要往上报的那一层（坞窗拿它点亮「点开即播」的热标记）：闸门先叫醒在等的，再转给它 */
@@ -28,7 +34,7 @@ type UseMediaGateParams = {
 };
 
 export type UseMediaGateResult = {
-  /** 交给播放器的 `loadRequest`：翻真即放行，之后不再回头 */
+  /** 交给播放器的 `loadRequest`：翻真即放行；关窗时收回，下一次打开重新懒 */
   loadRequest: boolean;
   /**
    * 播放器的就绪回调转进来：叫醒在等画面的人、补上「先按了播放」，再按原口径往上报
@@ -47,6 +53,7 @@ export type UseMediaGateResult = {
 export const useMediaGate = ({
   lazy,
   onReady,
+  opened,
   videoRef,
 }: UseMediaGateParams): UseMediaGateResult => {
   const [loadRequest, setLoadRequest] = useState(false);
@@ -54,6 +61,39 @@ export const useMediaGate = ({
   const waitersRef = useRef<Array<(ready: boolean) => void>>([]);
   /** 还没地址时按下的播放：就绪后补一次 */
   const pendingPlayRef = useRef(false);
+  /**
+   * 上一轮的打开状态：关窗那一帧在 render 期校正，不走 effect（React「按 prop 调整 state」写法，
+   * 与 `useAnchorPlayer` 同一套）。弹窗在页面里常驻、关掉不卸载，放行状态只有靠这一步才回得到「没放行」。
+   */
+  const [wasOpened, setWasOpened] = useState(opened);
+
+  if (wasOpened !== opened) {
+    setWasOpened(opened);
+
+    if (!opened) {
+      setLoadRequest(false);
+    }
+  }
+
+  /**
+   * 关窗时把「先按下的播放」与在等画面的人一并收回：在等的人按「没等到」收场（返回 `false`），
+   * 不让它挂着等下一片就绪——那会把这一次打开的截图请求算到下一次打开的画面上。
+   */
+  useEffect(() => {
+    if (opened) {
+      return;
+    }
+
+    pendingPlayRef.current = false;
+
+    const waiters = waitersRef.current;
+
+    waitersRef.current = [];
+
+    for (const settle of waiters) {
+      settle(false);
+    }
+  }, [opened]);
 
   const handleReady = useCallback(
     (source: VideoReadySource) => {
