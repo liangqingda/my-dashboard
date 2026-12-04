@@ -62,7 +62,7 @@ const Header = ({ menuOpened, onToggleMenu }: HeaderProps) => {
           <span aria-hidden="true" className={styles.brandMark}>
             <IconLayoutDashboard size={14} stroke={2} />
           </span>
-          <span className={styles.brandLabel}>My Dashboard</span>
+          <span className={styles.brandLabel}>Dashboard</span>
         </UnstyledButton>
       </Title>
 
