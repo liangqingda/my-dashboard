@@ -116,6 +116,10 @@ export const resolveLogContent = (log: string, loading: boolean): string => {
   return loading ? '正在读取日志…' : '暂无日志输出';
 };
 
+/** 构建耗时：保留一位小数的秒数，提示框里读得快 */
+export const formatBuildDuration = (durationMs: number): string =>
+  `${(durationMs / 1000).toFixed(1)} 秒`;
+
 /** 宿主模式的一句话说明 */
 const HOST_MODE_TEXT: Record<RuntimeInfo['host']['mode'], string> = {
   dev: 'Vite 开发服务器（带 HMR）',
@@ -174,7 +178,7 @@ export const toRuntimeRows = (
       status: agentOnline
         ? { label: '在线', tone: 'ok' }
         : { label: '离线', tone: 'danger' },
-      description: '探测、启停与部署本机服务；重启入口在页面右上角',
+      description: '探测、启停与部署本机服务；右侧按钮重启',
       ports: '8787',
       checks: [],
     },

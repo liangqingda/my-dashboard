@@ -34,6 +34,20 @@
 提供者是 `scripts/vite/runtime.ts`，同样两套钩子都挂；它必须排在 `agentProxy` 之前，
 否则 `/api/runtime` 会被转给 agent 拿到 404。
 
+## 构建契约：`POST /api/build`
+
+服务页「页面宿主」行的「构建」按钮调它：跑一次生产构建，产物落回 `dist/`。
+
+- 回包 `{ ok, durationMs, message }`；失败回 500，`message` 是一条可读原因（优先取带
+  `error` / 错误 的行），成功时为空串。
+- 构建用**当前 Node** 执行 `node_modules/vite/bin/vite.js build`，不 spawn `pnpm`：launchd 起的
+  preview 进程 PATH 很干净，按命令名找 pnpm 不可靠，当前进程的 node 却是已知的。
+- 单飞：模块级标志挡住并发，重复请求回 409「正在构建，请稍候」——两个构建同时写 `dist/`
+  只会互相覆盖成一个坏产物。
+- 只校验同源（`isSameOrigin()`），不要 agent 令牌：这条接口不归 agent，agent 离线也能构建。
+- 构建只换 `dist/`，宿主进程与插件不动，刷新页面即生效；不需要也不应该重启 preview。
+- 超时 180 秒（`BUILD_TIMEOUT_MS`），超时杀掉子进程按失败处理；输出只留尾部 4KB。
+
 ## 前端判定
 
 - 唯一入口是 `@/utils/app-mode` 的 `isLocalCapable()`；入口在渲染前调用一次
@@ -50,7 +64,7 @@
 - `/api` 到本机 agent 的转发**只在 preview 侧补**（`scripts/vite/agent-proxy.ts`），dev 继续用
   `server.proxy`；两者不叠加，避免同一请求转两次。
 - 转发插件必须排在插件数组最后：前面的 `/api/files`、`/api/english/*`、`/api/capabilities`、
-  `/api/runtime` 先各自应答，剩下的才轮到 agent。
+  `/api/runtime`、`/api/build` 先各自应答，剩下的才轮到 agent。
 - 写接口的来源校验统一用 `isSameOrigin()`（`scripts/vite/middleware-host.ts`）：比 `Origin`
   与请求主机的主机名，不写死协议，并且兼顾 HTTP/2 的 `:authority` 伪头（h2 下没有 `headers.host`）。
   别在各自中间件里另写一份 `http://${headers.host}` 判断——换到 https 后会让所有 POST 静默 403。

@@ -8,7 +8,6 @@ import { useServices } from '@/services/hooks/useServices';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
 
-import RestartAgentButton from './RestartAgentButton';
 import ServicesManager from './ServicesManager';
 
 const Services = () => {
@@ -21,7 +20,7 @@ const Services = () => {
   useEffect(() => onPageRefresh(refresh), [refresh]);
 
   return (
-    <MenuContentLayout actions={<RestartAgentButton />} title="服务">
+    <MenuContentLayout title="服务">
       <ServicesManager />
     </MenuContentLayout>
   );

@@ -1,4 +1,4 @@
 /*
- * 本组件没有自己的样式：图标按钮的形状、颜色与 tooltip 全交给公共的 `FreeIconAction`。
+ * 本组件没有自己的样式：按钮的形状、颜色与 loading 态交给 Mantine 的 `Button`。
  * 保留本文件是因为页面目录要求 `index.tsx` + `index.scss` 成对（`check-structure` 校验）。
  */

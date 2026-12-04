@@ -1,12 +1,14 @@
 /**
- * 服务页头部的「重启 agent」按钮：重启本机 agent，成功后重新读一次服务状态。
- * 从顶栏挪到这里，是因为它只对服务页有意义。
+ * agent 行的「重启」按钮：重启本机 agent，成功后重新读一次服务状态。
+ *
+ * 原先挂在页面标题栏做图标按钮，现在跟着 agent 行走——它只对 agent 有意义，
+ * 和这一行的在线状态放在一起，点的时候看到的就是被重启的那个东西。
  */
 
 import { useState } from 'react';
+import { Button } from '@mantine/core';
 import { IconReload } from '@tabler/icons-react';
 
-import FreeIconAction from '@/components/buttons/FreeIconAction';
 import { restartAgent } from '@/services/api';
 import { useServices } from '@/services/hooks/useServices';
 import { getErrorMessage } from '@/utils/error';
@@ -45,14 +47,17 @@ const RestartAgentButton = () => {
     services.some((service) => service.deploying);
 
   return (
-    <FreeIconAction
+    <Button
+      aria-label="重启本机 agent"
       disabled={blocked}
-      label="重启 agent"
+      leftSection={<IconReload size={14} />}
       loading={restarting}
       onClick={() => void handleRestart()}
+      size="xs"
+      variant="light"
     >
-      <IconReload size={16} stroke={1.9} />
-    </FreeIconAction>
+      重启
+    </Button>
   );
 };
 

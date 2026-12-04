@@ -5,12 +5,14 @@
 
 import { AGENT_RECOVERY_INTERVAL, AGENT_RECOVERY_TIMEOUT } from '@/services/constants';
 import type {
+  BuildOutcome,
   CliCommand,
   LogKind,
   RuntimeInfo,
   ServiceStatus,
 } from '@/services/types';
-import { isLocalCapable } from '@/utils/app-mode';
+import { isLocalCapable, localRequestInit } from '@/utils/app-mode';
+import { readHttpErrorMessage } from '@/utils/error';
 
 /** agent 基础路径（经 Vite 代理转发到本机 agent） */
 const BASE = '/api';
@@ -130,6 +132,31 @@ export const fetchServices = (): Promise<ServiceStatus[]> =>
  */
 export const fetchRuntime = (signal?: AbortSignal): Promise<RuntimeInfo> =>
   request<RuntimeInfo>('/runtime', signal ? { signal } : undefined);
+
+/**
+ * 触发一次生产构建：宿主中间件执行 `vite build`，产物落回 `dist/`，刷新页面即生效。
+ *
+ * 不走 agent 的会话令牌（这条接口不归 agent），只要求同源 + `X-Dashboard-Request`；
+ * 同一时刻只允许一个构建，重复触发由后端回 409。
+ */
+export const buildApp = async (): Promise<BuildOutcome> => {
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，无法构建');
+  }
+
+  const response = await fetch('/api/build', {
+    method: 'POST',
+    headers: { 'X-Dashboard-Request': '1' },
+    ...localRequestInit(),
+    signal: AbortSignal.timeout(200_000),
+  });
+
+  if (!response.ok) {
+    throw new Error(await readHttpErrorMessage(response, '构建请求失败'));
+  }
+
+  return (await response.json()) as BuildOutcome;
+};
 
 /** 获取单个服务的日志尾部 */
 export const fetchServiceLog = (

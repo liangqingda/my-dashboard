@@ -8,6 +8,7 @@ import { defineConfig, normalizePath } from 'vite';
 import type { Plugin } from 'vite';
 
 import { agentProxy } from './scripts/vite/agent-proxy.js';
+import { build } from './scripts/vite/build.js';
 import { capabilities } from './scripts/vite/capabilities.js';
 import { englishNotes } from './scripts/vite/english-notes.js';
 import { englishRecords } from './scripts/vite/english-records.js';
@@ -123,6 +124,7 @@ export default defineConfig({
   plugins: [
     capabilities(),
     runtime(rootDir),
+    build(rootDir),
     englishNotes(rootDir),
     englishRecords(rootDir),
     localAgent(rootDir),

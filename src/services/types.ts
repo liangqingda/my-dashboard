@@ -101,6 +101,16 @@ export type RuntimeInfo = {
   };
 };
 
+/** 构建结果（`POST /api/build`）：服务页「页面宿主」行的构建按钮读它 */
+export type BuildOutcome = {
+  /** 是否构建成功 */
+  ok: boolean;
+  /** 耗时（毫秒） */
+  durationMs: number;
+  /** 失败原因；成功时为空串 */
+  message: string;
+};
+
 /** 可以对单个服务执行的操作 */
 export type ServiceAction = 'start' | 'stop' | 'restart' | 'deploy';
 
