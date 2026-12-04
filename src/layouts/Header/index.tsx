@@ -27,6 +27,7 @@ import { IconLayoutDashboard, IconMoon, IconSun } from '@tabler/icons-react';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import SystemSettings from '@/layouts/SystemSettings';
 import { SIDEBAR_ICON_SIZE } from '@/layouts/Sidebar';
+import { cx } from '@/utils/cx';
 
 import type { HeaderProps } from './types';
 
@@ -60,7 +61,10 @@ const Header = ({ menuOpened, collapsed, onToggleMenu }: HeaderProps) => {
       />
       <Title className={styles.title} order={1}>
         <UnstyledButton className={styles.brand} onClick={reloadBrowser}>
-          <span aria-hidden="true" className={styles.brandMark}>
+          <span
+            aria-hidden="true"
+            className={cx(styles.brandMark, collapsed && styles.brandMarkRail)}
+          >
             <IconLayoutDashboard
               size={collapsed ? SIDEBAR_ICON_SIZE.rail : SIDEBAR_ICON_SIZE.parent}
               stroke={1.9}

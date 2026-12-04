@@ -37,6 +37,17 @@
   color: var(--app-accent);
 }
 
+/*
+ * 收起窄轨态：侧栏图标在 48px 轨内的 32px 行块里居中（中心 23.5px）。品牌槽沿用同宽的 32px 块，
+ * 整体左移 8.5px 与轨内图标同一中心；展开态两侧图标左缘同为 16px，维持默认槽位即可。
+ */
+.brandMarkRail {
+  flex: 0 0 auto;
+  width: 32px;
+  margin-left: -8.5px;
+  justify-content: center;
+}
+
 .brandLabel {
   white-space: nowrap;
   transition: color 120ms var(--app-ease-standard);
