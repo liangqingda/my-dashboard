@@ -45,18 +45,28 @@
 /*
  * 拖拽悬停的目标文件夹：整格「浮起来」接住——放大一档、描一圈强调色底托、
  * 底下压一层强调色阴影，再从上方落下一枚「松开即移入」的提示。
- * 描边用内阴影（贴在背景层上、与背景一起被圆角裁切），不拿 outline：
- * outline 不随 `border-radius` 走，四角画成直角，上下两条边在圆角处还会被相邻格的
- * 背景 / 玻璃层盖住，看起来上下断线。描边 3px：玻璃高光同处内一层，略压一点，
- * 加粗后强调色在缩略图 / 文件夹蓝底上都压得住。
+ * 轮廓不走 wrapper 自己的 outline / 内阴影：上下边会被图源盒 `overflow: hidden`
+ * 与内部子元素盖住；轮廓改由独立的 `.dropFrame` 浮层画在最上层（见该条注释）。
  */
 .dropActive {
   z-index: 3;
   background: var(--app-surface-hover);
-  box-shadow:
-    inset 0 0 0 3px var(--app-accent),
-    0 12px 26px -12px var(--app-accent);
+  box-shadow: 0 12px 26px -12px var(--app-accent);
   transform: scale(1.045);
+}
+
+/*
+ * 落点 / 搬家态的轮廓浮层：定位铺满整格，描边画在这一层上，压过图标、玻璃层与
+ * 图源盒，所以上下边不会被内部元素裁掉；`pointer-events: none` 不吃指针事件。
+ * z-index 必须高于操作条（`.actions` 是 2），否则上下边被操作条 / 内部定位层压住。
+ */
+.dropFrame {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 2px solid var(--app-accent);
+  border-radius: 8px;
+  pointer-events: none;
 }
 
 /* 目标格上那枚提示：飘在上沿，从上方落下一点点 */
@@ -108,14 +118,12 @@
 /*
  * 正往这一格里搬：瓦片保持「接住」的浮起态，底边压一条进度——
  * 直接拖模式不要那块盖住全屏的进度窗，搬到哪一步就在哪一格上看得见。
- * 描边口径同 `.dropActive`：内阴影随圆角裁切，3px 加粗。
+ * 轮廓同样由 `.dropFrame` 浮层画在最上层。
  */
 .moving {
   z-index: 3;
   background: var(--app-surface-hover);
-  box-shadow:
-    inset 0 0 0 3px var(--app-accent),
-    0 12px 26px -12px var(--app-accent);
+  box-shadow: 0 12px 26px -12px var(--app-accent);
   transform: scale(1.045);
 }
 
