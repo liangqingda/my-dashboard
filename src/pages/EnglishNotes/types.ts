@@ -3,6 +3,8 @@
  * 笔记来源为 learn-english 仓库的 learning-record-notes/*.md。
  */
 
+import type { MarkdownPreviewFilter } from '@/components/modals/MarkdownPreviewModal/types/filter';
+
 /**
  * 列表里的一条笔记摘要：列表页只消费这些字段，正文不随列表下发。
  * 三个派生字段（分类键、知识点、更新时间）由读盘侧的插件解析好，
@@ -297,6 +299,74 @@ export type NotesFilterCondition = {
   date: string;
   /** 分类键；空串表示全部分类 */
   categoryKey: string;
+};
+
+/**
+ * 页面状态编排 hook 暴露的结果（见 `hooks/useNotesPageState.ts`）：
+ * 取数、筛选、视图、排序、翻篇、预览最小化与程序坞联动都收在这里，
+ * 页面组件只做数据拼装与排布。
+ */
+export type UseNotesPageStateResult = {
+  /** 全部笔记摘要（未筛选） */
+  notes: NoteSummary[];
+  /** 记录仓库声明的分类清单 */
+  categories: NoteCategory[];
+  /** 列表是否正在读取 */
+  loading: boolean;
+  /** 读取失败的原因；null 表示无错误 */
+  error: string | null;
+  /** 带 loading 重新读取一次列表 */
+  refresh: () => void;
+  /** 分类方案：列有哪些、标题、顺序与是否展示，由全部笔记与分类清单一次算好 */
+  plan: NoteCategoryPlan;
+  /** 筛选后参与展示的笔记 */
+  filteredNotes: NoteSummary[];
+  /** 看板各列（只含筛选后的笔记） */
+  columns: NoteColumn[];
+  /** 筛到某一类时看板只留那一列；全部分类时返回全部列 */
+  visibleColumns: NoteColumn[];
+  /** 表格视图的行（按当前排序排好） */
+  rows: NoteRow[];
+  /** 表格行对应的笔记，按行序排列 */
+  rowNotes: NoteSummary[];
+  /** 翻篇与计数的作用域：看板按本列、表格按整表行序 */
+  scopeNotes: NoteSummary[];
+  /** 预览 header 文件列表用的笔记：表格按行序、看板按可见列逐列铺开 */
+  pageNotes: NoteSummary[];
+  /** 当前打开的笔记在作用域里的下标；未打开为 -1 */
+  activeIndex: number;
+  /** 表格当前的排序状态 */
+  sort: NotesSort;
+  /** 点击表格列标题：同列反转方向，换一列走自然默认 */
+  sortBy: (key: NoteSortKey) => void;
+  /** 展示形式 hook：看板 / 表格、挂载状态与切换 */
+  viewMode: UseNotesViewModeResult;
+  /** 列表筛选条件与动作（时间范围 + 指定日期 + 分类） */
+  notesFilter: UseNotesFilterResult;
+  /** 列表筛选弹层是否打开 */
+  notesFilterOpen: boolean;
+  /** 开合列表筛选弹层 */
+  setNotesFilterOpen: (open: boolean) => void;
+  /** 当前打开的那一篇：取正文 / 保存 / 刷新 / 删除 */
+  activeNote: UseActiveNoteResult;
+  /** 预览窗是否只是收进了程序坞：保留正文，恢复时同一套操作还能用 */
+  previewMinimized: boolean;
+  /** 把预览窗收进程序坞（隐藏弹窗，不清正文） */
+  minimizePreview: () => void;
+  /** 关闭预览并取消「收在程序坞」的隐藏态 */
+  closePreview: () => void;
+  /** 从列表 / 翻篇打开一篇：已在坞里先接回那一扇，不再开第二扇 */
+  openPreview: (name: string) => Promise<void>;
+  /** 预览 header 文件列表点选另一篇：与列表点选走同一条路 */
+  openFromDocuments: (name: string) => void;
+  /** 在当前作用域里循环切上一篇 / 下一篇 */
+  step: (delta: number) => void;
+  /** 当前在坞里的整篇笔记键集合：列表行据此换「加入 / 移除」去向 */
+  dockedNoteKeys: ReadonlySet<string>;
+  /** 列表行上的「加入 / 移出程序坞」；已在坞里就只摘条目 */
+  toggleNoteDock: (name: string, sourceEl: HTMLElement | null) => void;
+  /** 预览正文筛选（范围 + 关键词），交给预览弹窗的筛选槽 */
+  previewFilter: MarkdownPreviewFilter;
 };
 
 /** 列表筛选 hook 暴露的状态与动作（见 `hooks/useNotesFilter.ts`） */
