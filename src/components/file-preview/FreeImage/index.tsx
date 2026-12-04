@@ -41,8 +41,6 @@ export type FreeImageProps = {
    * 默认 `false`。
    */
   deferLoading?: boolean;
-  /** 整屏：图片盒子撑到舞台大小再按比例装下，像素比舞台小的图也放大到贴边 */
-  fill?: boolean;
   /** 缩放 / 平移是否可用（默认可用）；传 false 先复位到 1 倍，裁剪这类按布局尺寸量的层要关掉 */
   interactive?: boolean;
   /**
@@ -61,7 +59,6 @@ const IMAGE_ICON_SIZE = 28;
 const FreeImage = ({
   cloudPlaceholder = false,
   deferLoading = false,
-  fill = false,
   loadingHint,
   imageRef: externalImageRef,
   interactive = true,
@@ -154,7 +151,6 @@ const FreeImage = ({
         className={cx(
           styles.image,
           status !== 'ready' && styles.imagePending,
-          fill && styles.imageFill,
         )}
         draggable={false}
         onError={() => setStatus('error')}

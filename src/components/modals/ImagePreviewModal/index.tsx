@@ -331,7 +331,6 @@ const ImagePreviewModal = ({
           <FreeImage
             cloudPlaceholder={activeItem.cloudPlaceholder}
             deferLoading={switching}
-            fill={fullscreen && !cropping}
             imageRef={imageRef}
             interactive={!cropping}
             key={activeItem.src}

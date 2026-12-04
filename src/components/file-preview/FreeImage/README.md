@@ -7,7 +7,7 @@
 
 - **舞台与画面**：根节点填满父容器（父级是 flex 分配或给显式高度），底色走
   `--free-image-backdrop`（默认 `#000`），放大后超出的部分裁在舞台里；
-  图片 `max-width / max-height: 100%` + `contain`，`draggable={false}`、`user-select: none`。
+  图片盒子铺满舞台、`object-fit: contain` 按比例缩进，`draggable={false}`、`user-select: none`。
 - **加载与失败态**：图没读完前压暗（`opacity: 0`）避免半张图闪一下再撑开；读不出来给
   「这张图片无法显示」+ 图标，不留空白、不弹通知。`loadingHint` 给了就用它当加载文案
 （在等下载 / 转码时说明等什么），`cloudPlaceholder` 为真且没给 `loadingHint` 时换成
@@ -27,7 +27,6 @@
 
 - `src` / `name`（alt 与失败提示都用它）/ `cloudPlaceholder` / `loadingHint`（自定义加载文案，优先于 iCloud 文案）；
 - `deferLoading`：先别出转圈与文案（图照样解）。预览换块滑动期间由调用的弹窗压住，末段放回，默认 `false`；
-- `fill`：整屏用——图片盒子撑到舞台大小再 `contain`，像素比舞台小的图也放大贴住长边；
 - `interactive`：缩放 / 平移开关；裁剪这类状态传 `false`；
 - `overlay`：`(box) => ReactNode`，画面就绪后调用，`box` 是图片在舞台里的布局矩形（px）；
   不需要盒子就忽略参数。裁剪框、标记这类叠在画面上的层都从这里进来；
