@@ -24,7 +24,7 @@ import FreePanelFooter from '@/components/panels/FreePanelFooter';
 
 import { FILTER_SCOPE_CODEC } from '../constants';
 
-import { SCOPE_OPTIONS, SCOPE_SELECT_DATA } from './constants';
+import { SCOPE_SELECT_DATA } from './constants';
 import type { NoteFilterProps } from './types';
 
 /** 命中计数文案：无关键词不显示；有词但零命中显示「无匹配」 */
@@ -53,10 +53,6 @@ const NoteFilter = ({
 }: NoteFilterProps) => {
   /** 有没有条件生效：没有时「重置」置灰，点了也没东西可清（口径与 hook 里的 active 一致） */
   const active = scope !== 'all' || keyword.trim() !== '';
-  /** 收起时只留一档名字，选中的这一档到底筛掉什么，靠这句单行说明补上 */
-  const scopeHint = SCOPE_OPTIONS.find(
-    (option) => option.value === scope,
-  )?.description;
   /** 命中计数：无关键词不显示；有词但零命中显示「无匹配」 */
   const matchHint = resolveMatchHint(navigation, keyword);
 
@@ -91,7 +87,6 @@ const NoteFilter = ({
       />
       <FreeSelectField
         data={SCOPE_SELECT_DATA}
-        description={scopeHint}
         label="筛选范围"
         onChange={(value) => onScopeChange(FILTER_SCOPE_CODEC.decode(value))}
         value={scope}

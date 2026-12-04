@@ -20,7 +20,7 @@ import FreeSelectField from '@/components/fields/FreeSelectField';
 
 import { ALL_CATEGORIES, NOTES_FILTER_RANGE_CODEC, UNCATEGORIZED_CATEGORY } from '../constants';
 
-import { RANGE_OPTIONS, RANGE_SELECT_DATA } from './constants';
+import { RANGE_SELECT_DATA } from './constants';
 import type { NotesFilterProps } from './types';
 
 import styles from './index.scss';
@@ -35,15 +35,7 @@ const NotesFilter = ({
   onReset,
   range,
 }: NotesFilterProps) => {
-  /** 收起后那一行口径说明：「指定日期」这档随选中的日期变，其余取常量里的文案 */
-  const rangeDescription = RANGE_OPTIONS.find(
-    (option) => option.value === range,
-  )?.description;
   const selectedDay = dayjs(date);
-  const rangeHint =
-    range === 'date' && selectedDay.isValid()
-      ? `只留 ${selectedDay.format('YYYY/MM/DD')} 更新过的笔记`
-      : (rangeDescription ?? '');
   /** 分类下拉的数据：第一项是「全部分类」，其余来自记录仓库的分类清单 */
   const categoryData = [
     { label: '全部分类', value: ALL_CATEGORIES },
@@ -62,7 +54,6 @@ const NotesFilter = ({
     <Stack gap="sm">
       <FreeSelectField
         data={RANGE_SELECT_DATA}
-        description={rangeHint}
         label="时间范围"
         onChange={(value) => onRangeChange(NOTES_FILTER_RANGE_CODEC.decode(value))}
         value={range}

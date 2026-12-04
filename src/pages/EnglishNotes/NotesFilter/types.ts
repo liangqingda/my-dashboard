@@ -1,13 +1,11 @@
 import type { NoteCategory, NotesTimeRange } from '../types';
 
-/** 一个时间范围选项：下拉里的一档 + 收起后补的一行说明 */
+/** 一个时间范围选项：下拉里的一档 */
 export type NotesRangeOption = {
   /** 存进 localStorage 的值 */
   value: NotesTimeRange;
   /** 下拉里的档名 */
   label: string;
-  /** 收起后的一行口径说明；「指定日期」这档的文案随选中的日期变，不用这份 */
-  description: string;
 };
 
 /** 列表筛选面板的入参：条件由页面持有（要持久化），面板只负责展示与回传 */

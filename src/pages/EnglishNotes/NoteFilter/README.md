@@ -22,9 +22,8 @@
 - 字段顺序：关键词输入在上、范围下拉在下；面板随弹层挂载即聚焦关键词输入框，点开就能打字。
 - 关键词输入框挂回车导航：Enter 下一个命中、Shift+Enter 上一个，由弹窗层的 `navigation`
   滚动定位；输入框下方一行给「当前 / 总数」，零命中显示「无匹配」，无关键词不显示计数。
-- 范围用一档下拉（`FreeSelectField`）而不是逐行单选：272px 的面板里，四行「档名 + 口径」太占高度。
-  下拉收起后只剩当前档名，口径由下拉下方一行灰字补上（数据见 `constants.ts` 的
-  `SCOPE_OPTIONS` / `SCOPE_SELECT_DATA`）——想改口径文案只改前者，下拉选项自动跟着变。
+- 范围用一档下拉（`FreeSelectField`）而不是逐行单选：272px 的面板里，四行「档名」太占高度。
+  数据见 `constants.ts` 的 `SCOPE_OPTIONS` / `SCOPE_SELECT_DATA`——想改档名文案只改前者，下拉选项自动跟着变。
 - 下拉的 `comboboxProps.withinPortal` 必须为 `false`（由 `FreeSelectField` 统一挡掉）：面板本身已在
   弹层里，下拉再套一层 Portal 会被弹层的「点在外面就收」判定成外部点击，一点选项面板就没了。
 - 一条都不命中时，由弹窗在正文区提示「没有符合当前筛选条件的内容」（不在面板里报）。

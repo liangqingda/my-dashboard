@@ -8,8 +8,6 @@ export type NoteFilterScopeOption = {
   value: NoteFilterScope;
   /** 单选框文案 */
   label: string;
-  /** 选中的这一档到底筛掉什么，靠这句单行说明补上 */
-  description: string;
 };
 
 /** 筛选面板的入参：条件由页面持有（要持久化），面板只负责展示与回传 */
