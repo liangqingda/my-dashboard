@@ -39,7 +39,7 @@
    仅「有服务在启动 / 部署 / 操作中」时短暂按 1 秒刷新。新页面不要自己加 `setInterval`。
 5. **每次改完代码自检两轮**：按 `best-react-code`《两轮自检》执行，本项目第二轮额外检查见
    `docs/self-check.md`；发现问题直接改，回复里写明第二轮结果。
-6. **前端 / 视觉改动默认不做浏览器实测**：不启 dev server、不截图，以 `typecheck` / `lint` 为准，除非用户明确要求浏览器验证。
+6. **前端 / 视觉改动默认不做浏览器实测**：不启 dev server、不截图，以 `typecheck` / `lint` / `build` 为准，除非用户明确要求浏览器验证。
 7. **UI 一律先用组件库**（Mantine）：按钮、图标按钮、表格、弹窗、输入框、tooltip、加载、
    提示、折叠、布局都不手写原生标签，先查 `docs/ui-components.md` 的「场景 → 用哪个」；
    某类对象全站只允许一种形态就封 `FreeXxx`（`Free` = 全站唯一入口，不是「包了组件库」；
@@ -93,8 +93,8 @@
 
 ## 提交约定
 
-- 仓库内文件有改动时：完成即提交**一次**，只包含本次改动；提交前跑 `pnpm typecheck` /
-  `pnpm lint`（husky 也会跑；改到 `agent/` 或 `scripts/vite/*` 再加 `pnpm test`），有 origin 时
-  随后推送，并在回复里报 commit hash 与推送结果。
+- 仓库内文件有改动时：完成即提交**一次**，只包含本次改动；收尾必跑 `pnpm typecheck` /
+  `pnpm lint` / `pnpm build`（husky 也会跑 lint；改到 `agent/` 或 `scripts/vite/*` 再加 `pnpm test`），
+  有 origin 时随后推送，并在回复里报 commit hash 与推送结果。
 - 纯只读任务、或没有仓库文件改动时，不要造空提交。
 - 改了约定就要同步：细则写 `docs/`，本文件只留速览与索引，别把细则搬回入口文件。

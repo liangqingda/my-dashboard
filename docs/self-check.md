@@ -17,6 +17,10 @@
 三条命令分工不重叠：`pnpm build` 只跑 `vite build`，抓的是 rollup 层错误（模块路径、资源引用、
 动态 import）；类型检查由同批的 `pnpm typecheck` 负责——`build` 里不再重复跑 `tsc`。
 
+**`pnpm build` 不是可选项，且要放在改动最后一步**：站点由 `vite preview` 托管 `dist`
+（`https://dashboard.com` → `127.0.0.1:4173`），只改源码不 build，用户看到的还是旧包——
+哪怕提交、推送都完成了也一样。每次改动收尾、回复用户前都要跑一次，跑完再报结果。
+
 `pnpm lint` = `eslint .` + `check-structure` + `check-scss` + `check-imports` + `check:md`。
 布局 / 引用 / 命名 / 行数档位（`*.ts` 300、`*.tsx` 400、`types` 与 `constants` 600，注释不计）/ import 分组 / 禁裸 `eslint-disable` / 禁 `@ts-ignore`、
 **越过 Free 层直连（`Modal` / `Table` / `TextInput` / `ActionIcon`）、公共组件缺 `README.md`、
@@ -66,7 +70,7 @@
 
 ## 5. 前端 / 视觉改动
 
-默认不做浏览器实测：不启 dev server、不截图，以 `pnpm typecheck` / `pnpm lint` 为准，
+默认不做浏览器实测：不启 dev server、不截图，以 `pnpm typecheck` / `pnpm lint` / `pnpm build` 为准，
 除非用户明确要求浏览器验证。
 
 ## 6. 提交前
