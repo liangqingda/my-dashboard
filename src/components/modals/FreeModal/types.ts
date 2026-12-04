@@ -211,12 +211,13 @@ export type FreeModalProps = {
   centered?: boolean;
   /**
    * 高度模式：
-   * - `reading`（默认）：`min(82dvh, 720px)` 的阅读窗，翻篇 / 全屏 / 目录都用得上；
-   * - `auto`：高度随内容（上限为非全屏可用高度，同样压到 720px 硬上限），正文自己滚，
+   * - `reading`（默认）：框体顶到非全屏可用高度上限（视口高减去上下同一档留白），随视口自适应，
+   *   配翻篇 / 全屏 / 目录；
+   * - `auto`：高度随内容（上限同为非全屏可用高度），正文自己滚，
    *   给确认、说明、短表单、列表这类普通弹窗。
    */
   height?: 'reading' | 'auto';
-  /** 宽度档位，默认 `min(980px, 92vw)` */
+  /** 宽度档位，默认 `min(1200px, 92vw)` */
   size?: number | string;
   /** 关闭按钮的 aria-label，默认「关闭」 */
   closeLabel?: string;

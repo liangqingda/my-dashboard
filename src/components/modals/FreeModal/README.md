@@ -8,9 +8,9 @@
 - **框体**：`radius="md"`、`padding={0}`、遮罩走全站毛玻璃（`--app-glass-*` 令牌，
   `overlayTone` 分浅 / 深两档）、140ms fade；框体压一圈 `--app-line-strong` 细边与一道墨色软阴影，
   把窗从遮罩上托起来（全屏态清零边与阴影）；
-  正文阅读窗高度 `min(82dvh, 720px)`，可用高度上限为「视口高 − 上下留白」再压到 720px 硬上限：
-  上下同一档留白（`DOCK_WINDOW_GAP`，见 `@/dock/constants`，取值让底边避开程序坞条），
-  框体居中后外边距上下一致、都不贴边；全屏时铺满 `100vw / 100dvh`。
+  正文阅读窗高度顶到非全屏可用高度上限：视口高 − 上下同一档留白（`DOCK_WINDOW_GAP`，
+  见 `@/dock/constants`，取值让底边避开程序坞条），随视口自适应、不再另设 px 硬上限，
+  大屏上尽量铺开；框体居中后外边距上下一致、都不贴边；全屏时铺满 `100vw / 100dvh`。
 - **配色分两层**（与页面外壳 `BasicLayout` 同一条口径，两个变量都在 `.content` 上打包下发）：
   header 与侧栏（业务侧的目录列）共用软底 `--preview-chrome`（`--app-surface-subtle`），
   正文区是画布纸 `--preview-paper`（`--app-bg`）；两层之间靠一条 `--app-line` 细线分界，
@@ -216,7 +216,7 @@
 | `closeOnClickOutside` | 普通弹窗点遮罩是否关窗，默认 `true`。已收录的弹窗不看这一项：遮罩只负责收进程序坞；未收录时仍按这一项正常关闭，绝不误收 |
 | `closeOnEscape` / `closeOnSpace` / `spaceAction` / `restoreOwnerOnSpace` / `trapFocus` | Esc 是否关窗、空格是否允许收起 / 关窗（默认跟随 `closeOnEscape`）；`spaceAction` 定空格关闭的口径（`dismiss` 收回程序坞 / `close` 与 X 同一口径：关闭这一窗、条目留着），内容翻到程序坞外时两者都先装回自己那条；`restoreOwnerOnSpace` 默认 `true`，自己带空格去向设置的窗（视频预览）传 `false`、空格仍按设置走；上层浮层开着时由调用方关掉，避免一下全关 / 焦点被抢、是否锁焦点 |
 | `shortcutsEnabled` | 默认 `true`；加载中、上层浮层开着时传 `false`，一次收掉翻页、方向键、`F` 全屏、`M` 切程序坞、`S` 面板、`C` 复制与删除键（空格也一并收；只关窗的 `closeOnSpace` 另把关） |
-| `size` / `centered` / `closeLabel` | 宽度档（默认 `min(980px, 92vw)`）、是否垂直居中、关闭按钮的 `aria-label` |
+| `size` / `centered` / `closeLabel` | 宽度档（默认 `min(1200px, 92vw)`）、是否垂直居中、关闭按钮的 `aria-label` |
 | `contentClassName` / `bodyClassName` / `innerClassName` | 只加增量类名，复制框体 / header 样式不算；`innerClassName` 加在 Mantine 内层定位容器上（全屏时清两侧 5vw 内边距用） |
 
 ## 全屏偏好：`hooks/useModalFullscreen`
@@ -252,8 +252,8 @@ const { fullscreen, toggle } = useModalFullscreen(storageKey, {
 
 ## 两种高度模式
 
-- `height="reading"`（默认）：固定 `82dvh` 的阅读窗，配翻篇 / 全屏 / 目录；
-- `height="auto"`：高度随内容、上限为非全屏可用高度（视口高减去上下同一档留白）、正文自己滚
+- `height="reading"`（默认）：框体顶到非全屏可用高度上限（视口高减去上下同一档留白），配翻篇 / 全屏 / 目录；
+- `height="auto"`：高度随内容、上限同为非全屏可用高度、正文自己滚
   （`.body` 自带 `overflow-y: auto` 与左右内边距），给说明、短表单、列表这类普通弹窗。
 
 `ConfirmModal`（二次确认）就是基于 `height="auto"` 这一档封的通用业务组件：说明块 +

@@ -104,7 +104,7 @@ const FreeModal = ({
   overlayTone = 'light',
   restoreOwnerOnSpace = true,
   shortcutsEnabled = true,
-  size = 'min(980px, 92vw)',
+  size = 'min(1200px, 92vw)',
   spaceAction = 'dismiss',
   surfaceId,
   title,

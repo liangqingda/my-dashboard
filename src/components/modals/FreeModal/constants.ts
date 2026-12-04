@@ -18,7 +18,7 @@ export const MODAL_EXIT_DURATION = 220;
 export const MODAL_FADE_DURATION = 160;
 
 /**
- * 起点最小缩放：980px 的阅读窗从 32px 的按钮缩起，纯按几何算是 0.03，
+ * 起点最小缩放：阅读窗从 32px 的按钮缩起，纯按几何算是 0.03，
  * 视觉上会小到看不出形状；留一个下限，仍然明显是「从那儿长出来」。
  */
 export const MODAL_MIN_ORIGIN_SCALE = 0.06;

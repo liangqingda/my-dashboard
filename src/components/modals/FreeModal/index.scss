@@ -26,19 +26,13 @@
  * - 上下同一档 `--modal-gap`，框体居中后外边距上下一致；这一档的取值要让底边避开程序坞条
  *   （坞条顶边距屏幕底 ≈ 68px），具体值由外壳从 `@/dock/constants` 的 `DOCK_WINDOW_GAP` 注入，
  *   这里只给兜底值；
- * - `--modal-height-cap` 是非全屏框体的 px 硬上限：dvh 比例在高分辨率大屏上会跟着视口长高，
- *   到这一档就封顶，不让窗撑得过高；
- * - `--modal-available-height` 是框体高度上限：视口高减去上下两档留白，再压到硬上限以内，
- *   媒体窗按它反算宽度。
+ * - `--modal-available-height` 是框体高度上限：视口高减去上下两档留白，框体随视口长高，
+ *   不再另设 px 硬上限——大屏上尽量铺开、展示更多内容，窄屏由留白比例兜底。
  * 全屏（含视频网页全屏）不走这一档，框体由各自的全屏类铺满。
  */
 .root {
   --modal-gap: 80px;
-  --modal-height-cap: 720px;
-  --modal-available-height: min(
-    calc(100dvh - var(--modal-gap) * 2),
-    var(--modal-height-cap)
-  );
+  --modal-available-height: calc(100dvh - var(--modal-gap) * 2);
 }
 
 /*
@@ -62,7 +56,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  height: min(82dvh, var(--modal-height-cap));
+  height: var(--modal-available-height);
   max-height: var(--modal-available-height);
   overflow: hidden;
   border: 1px solid var(--app-line-strong);
