@@ -255,8 +255,8 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
-          {/* 三档标签偏长：并排半行时每档宽度不够，标签会被分段控件按 ellipsis 截断；独占整行给足宽度 */}
-          <FreePanelField label="空格键" wide>
+          {/* 与步长并排一行；悬停开关挪到滑块之后，不挤这一行把分段控件压窄 */}
+          <FreePanelField label="空格键">
             <SegmentedControl
               data={SPACE_MODE_OPTIONS}
               fullWidth
@@ -271,17 +271,6 @@ const VideoSettingsPopover = ({
               }}
               size="xs"
               value={spaceMode}
-            />
-          </FreePanelField>
-
-          <FreePanelField inline label="进度条悬停">
-            <Switch
-              aria-label="进度条悬停时显示帧预览图"
-              checked={hoverPreview}
-              onChange={(event) =>
-                onHoverPreviewChange(event.currentTarget.checked)
-              }
-              size="xs"
             />
           </FreePanelField>
 
@@ -303,6 +292,17 @@ const VideoSettingsPopover = ({
                 {previewScale}%
               </Text>
             </Group>
+          </FreePanelField>
+
+          <FreePanelField inline label="进度条悬停">
+            <Switch
+              aria-label="进度条悬停时显示帧预览图"
+              checked={hoverPreview}
+              onChange={(event) =>
+                onHoverPreviewChange(event.currentTarget.checked)
+              }
+              size="xs"
+            />
           </FreePanelField>
 
           {/* 程序坞窗口的 ← / → 按播放 / 全屏与否自动换去向，不提供去向选项；步长仍可调 */}
