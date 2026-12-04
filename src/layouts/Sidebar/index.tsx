@@ -29,7 +29,7 @@ import styles from './index.scss';
  * 右侧那颗箭头才管开合。分组与子项的顺序就是展示顺序。
  *
  * 行级外观与预览弹窗的标题目录同一套：hover / 选中都走 `--app-nav-row-*` 令牌
- * （最浅主色底 → 重一档主色底 + 左侧 2px 主色标线），组件库默认的灰底与无标线选中态不用。
+ * （最浅主色底；选中靠主色字色区分，不叠重底色、不挂左侧标线），组件库默认的灰底与选中态不用。
  */
 const navItems: NavItem[] = [
   { key: 'services', label: '服务', to: '/services', icon: IconServer },

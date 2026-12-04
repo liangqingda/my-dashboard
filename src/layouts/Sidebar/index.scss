@@ -1,7 +1,7 @@
 /*
  * 页面侧栏：行级外观与预览弹窗的标题目录共用 `--app-nav-row-*` 这组令牌。
- * 不用 NavLink 自带的灰底 hover 与无标线的选中态——灰底落在软色侧栏上偏冷，
- * 也和目录列「hover 浅一档、选中重一档」的递进对不上。
+ * 不用 NavLink 自带的灰底 hover 与选中态——灰底落在软色侧栏上偏冷，
+ * 也和目录列「hover 浅一档、选中靠字色区分」的递进对不上。
  */
 
 /* 侧栏列本身：窄轨与浮层都不让内容溢到正文上；导航滚动占满整列 */
@@ -83,11 +83,10 @@
 }
 
 /*
- * 轨道上 hover / 激活都不铺底色、不挂左标线，只把图标染主色；激活靠绿色图标本身区分，
- * 不再用圆角块包住图标（Chrome 式底块）。悬停浮层（flyout）不在 `.rail` 下，
- * 仍走「重一档主色底 + 标线」的整行选中态。
+ * 轨道上 hover / 激活都不铺底色，只把图标染主色；激活靠绿色图标本身区分。
+ * 悬停浮层（flyout）不在 `.rail` 下，仍走导航行的浅底选中态。
  * 选择器与下方 `.list .row` 各档同属三类、靠源码顺序与 `.rail` 多一档压过后者；
- * 只写 `.rail .row` 会被 `.list .row:hover` / `.list .row.active` 的底色与标线盖回去。
+ * 只写 `.rail .row` 会被 `.list .row:hover` / `.list .row.active` 的底色盖回去。
  */
 .rail .list .row:hover {
   background: transparent;
@@ -107,7 +106,7 @@
   color: var(--app-accent);
 }
 
-/* 行：底色 / 标线 / 文字色统一 120ms 过渡，节奏与目录行一致 */
+/* 行：底色 / 文字色统一 120ms 过渡，节奏与目录行一致 */
 .row {
   position: relative;
   border-radius: var(--app-nav-row-radius);
@@ -132,7 +131,7 @@
 
 /*
  * 分组行拆成两段：主区（图标 + 组名，点入第一个子页）与右侧开合箭头。
- * 行底色 / 标线由外层 `.row` 统一给，内层 NavLink 不再自带底色与内边距。
+ * 行底色由外层 `.row` 统一给，内层 NavLink 不再自带底色与内边距。
  */
 .groupRow {
   display: flex;
@@ -205,14 +204,12 @@
  */
 .list .row:hover {
   background: var(--app-nav-row-hover);
-  box-shadow: var(--app-nav-row-marker);
   color: var(--app-ink);
 }
 
-/* 当前路由：重一档底色 + 同一条标线，文字与图标一起提到主色 */
+/* 当前路由：同一档浅底，文字与图标一起提到主色，不叠重底色或标线 */
 .list .row.active {
   background: var(--app-nav-row-active);
-  box-shadow: var(--app-nav-row-marker);
   color: var(--app-accent);
 }
 
@@ -275,7 +272,7 @@
 }
 
 /*
- * 单项悬停浮层：就近浮层软影 + 紧凑内边距；条目复用导航行的底色 / 标线递进，
+ * 单项悬停浮层：就近浮层软影 + 紧凑内边距；条目复用导航行的底色递进，
  * 浮层不在 `.list` 里，hover 规则在这里单独补一条。
  */
 .flyout {
@@ -286,14 +283,12 @@
 
 .flyout .row:hover {
   background: var(--app-nav-row-hover);
-  box-shadow: var(--app-nav-row-marker);
   color: var(--app-ink);
 }
 
 /* 当前路由：浮层走 portal，拿不到 `.list` 那条，这里补同一条选中口径 */
 .flyout .row.active {
   background: var(--app-nav-row-active);
-  box-shadow: var(--app-nav-row-marker);
   color: var(--app-accent);
 }
 
