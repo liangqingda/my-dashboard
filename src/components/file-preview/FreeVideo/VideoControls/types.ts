@@ -57,6 +57,8 @@ export type VideoControlsProps = {
    * 收起 / 转圈等还没出图时给 `null`。截图按它决定存哪一帧。
    */
   onPreviewFrameChange: (frame: { time: number; url: string } | null) => void;
+  /** 进度条悬停时是否出帧预览图：关掉后指针停在进度条上整片不出浮层，默认 `true` */
+  previewEnabled?: boolean;
   /** 预览框宽（CSS px）：跟着视频画面大小走 */
   previewWidth: number;
   /** 预览框高（CSS px） */

@@ -3,7 +3,8 @@
  * 按钮外观与弹窗其余图标同一档。编辑与删除不在这一组——它们和整屏全屏一样排进 header，
  * 与外壳固定操作同一行（见 `VideoPreviewModal/README.md` 的「它锁了什么」）。
  *
- * 设置面板的取值与回调仍由弹窗持有，这里只把它的入口按钮排进这一组。
+ * 设置面板的取值与改法仍由弹窗持有（`useVideoSettings`），这里只把它们转给设置面板、
+ * 把入口按钮排进这一组。
  */
 
 import { IconCamera, IconExternalLink } from '@tabler/icons-react';
@@ -23,17 +24,20 @@ const ICON_STROKE = 1.8;
 const VideoFooterActions = ({
   activeId,
   capturing,
+  dockWindow,
   externalApp,
   items,
   onCapture,
   onEpisodeChangeOpened,
   onOpenExternal,
+  onPickDir,
   onSelect,
   onSettingsChangeOpened,
   onToggleViewportFullscreen,
   popoverZIndex,
   settings,
   settingsOpen,
+  settingsSetters,
   tipDark = false,
   viewportFullscreen,
 }: VideoFooterActionsProps) => {
@@ -76,9 +80,28 @@ const VideoFooterActions = ({
       ) : null}
 
       <VideoSettingsPopover
-        {...settings}
+        arrowMode={settings.arrowMode}
+        captureCardScale={settings.captureCardScale}
+        captureDir={settings.captureDir}
+        capturePreview={settings.capturePreview}
+        captureToDock={settings.captureToDock}
+        dockWindow={dockWindow}
+        hoverPreview={settings.hoverPreview}
+        onArrowModeChange={settingsSetters.setArrowMode}
+        onCaptureCardScaleChange={settingsSetters.setCaptureCardScale}
+        onCaptureDirChange={settingsSetters.setCaptureDir}
+        onCapturePreviewChange={settingsSetters.setCapturePreview}
+        onCaptureToDockChange={settingsSetters.setCaptureToDock}
         onChangeOpened={onSettingsChangeOpened}
+        onHoverPreviewChange={settingsSetters.setHoverPreview}
+        onPickDir={onPickDir}
+        onPreviewScaleChange={settingsSetters.setPreviewScale}
+        onSeekStepChange={settingsSetters.setSeekStep}
+        onSpaceModeChange={settingsSetters.setSpaceMode}
         opened={settingsOpen}
+        previewScale={settings.previewScale}
+        seekStep={settings.seekStep}
+        spaceMode={settings.spaceMode}
         tipDark={tipDark}
         zIndex={popoverZIndex}
       />

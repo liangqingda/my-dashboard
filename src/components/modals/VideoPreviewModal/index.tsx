@@ -6,8 +6,8 @@
  * `[` `]` 翻篇（仅页面窗），`←` `→` 快进 / 后退（页面窗可按设置改为翻篇，
  * 程序坞窗只在播放中或全屏时快进、暂停时切坞窗口），
  * `F` 整屏全屏，`Delete` 删除；双击画面切整屏，单击播放 / 暂停要等一个双击窗口。
- * header 与控制栏默认藏着，指针活动才浮出；设置面板含步长、空格去向、预览帧与截图目录
- * （方向键去向只在页面窗出现，程序坞窗按播放 / 全屏与否自动换去向）。
+ * header 与控制栏默认藏着，指针活动才浮出；设置面板含步长、空格去向、悬停帧预览开关与大小、
+ * 截图目录与「截图后显示 / 进坞」（方向键去向只在页面窗出现，程序坞窗按播放 / 全屏与否自动换去向）。
  */
 
 import { useCallback, useRef, useState } from 'react';
@@ -94,17 +94,8 @@ const VideoPreviewModal = ({
     claim: opened,
   });
 
-  const {
-    setArrowMode,
-    setCaptureCardScale,
-    setCaptureDir,
-    setCaptureToDock,
-    setPreviewScale,
-    setSeekStep,
-    setSpaceMode,
-    setViewportFullscreen,
-    settings,
-  } = useVideoSettings(storageScope);
+  /** 设置的值与各组改法：整组交给控制栏操作组往下转，这里不逐字段拆 */
+  const { settings, ...settingsSetters } = useVideoSettings(storageScope);
 
   const index = items.findIndex((item) => item.id === activeId);
   const activeItem = index >= 0 ? items[index] : null;
@@ -157,7 +148,13 @@ const VideoPreviewModal = ({
    */
   const {
     beforeMinimize, paintedFullscreen, popoverZIndex, toggleViewportFullscreen, viewportFullscreen,
-  } = useVideoViewport({ dockOrigin, exit, fullscreen, settings, setViewportFullscreen });
+  } = useVideoViewport({
+    dockOrigin,
+    exit,
+    fullscreen,
+    settings,
+    setViewportFullscreen: settingsSetters.setViewportFullscreen,
+  });
 
   /**
    * `←` / `→`：按设置的步长快进 / 后退。程序坞窗只在播放中或全屏时吃媒体，
@@ -173,19 +170,21 @@ const VideoPreviewModal = ({
   };
 
   /**
-   * 截图后收进程序坞：设置里可以关掉，默认开；卡片大小按当前播放器内容区的档位算。
-   * 程序坞拒收（已满）时只给提示、不影响这张图已经写到磁盘。
+   * 截图后是否显示这一张：设置里可以关掉，默认显示；关掉时只把条目收进程序坞（若「加入程序坞」开着），
+   * 不摆居中卡片、不飞入，也就不会在画面上弹一下。
+   * 卡片大小按当前播放器内容区的档位算；程序坞拒收（已满）时只给提示、不影响这张图已经写到磁盘。
    */
-  const captureToDock = useCaptureDock({
+  const captureDock = useCaptureDock({
     cardScale: settings.captureCardScale,
     enabled: settings.captureToDock,
+    preview: settings.capturePreview,
     stageRef: videoRef,
     storageScope,
   });
   const { capture, capturing, handleHoverFrameGrabberReady } = useFrameCapture(
     videoRef,
     onCapture,
-    captureToDock,
+    captureDock,
   );
 
   /** 任一业务弹层开着：点画面只收弹层，不切播放 */
@@ -306,6 +305,7 @@ const VideoPreviewModal = ({
     <VideoFooterActions
       activeId={activeItem.id}
       capturing={capturing}
+      dockWindow={dockWindow}
       externalApp={externalApp}
       items={items}
       onCapture={
@@ -315,29 +315,14 @@ const VideoPreviewModal = ({
       onOpenExternal={
         onOpenExternal ? () => onOpenExternal(activeItem.id) : undefined
       }
+      onPickDir={onPickDir}
       onSelect={onSelect}
       onSettingsChangeOpened={setSettingsOpen}
       onToggleViewportFullscreen={toggleViewportFullscreen}
       popoverZIndex={popoverZIndex}
-      settings={{
-        arrowMode: settings.arrowMode,
-        captureCardScale: settings.captureCardScale,
-        captureDir: settings.captureDir,
-        captureToDock: settings.captureToDock,
-        dockWindow,
-        onArrowModeChange: setArrowMode,
-        onCaptureCardScaleChange: setCaptureCardScale,
-        onCaptureDirChange: setCaptureDir,
-        onCaptureToDockChange: setCaptureToDock,
-        onPickDir,
-        onPreviewScaleChange: setPreviewScale,
-        onSeekStepChange: setSeekStep,
-        onSpaceModeChange: setSpaceMode,
-        previewScale: settings.previewScale,
-        seekStep: settings.seekStep,
-        spaceMode: settings.spaceMode,
-      }}
+      settings={settings}
       settingsOpen={settingsOpen}
+      settingsSetters={settingsSetters}
       tipDark
       viewportFullscreen={viewportFullscreen}
     />
@@ -467,6 +452,7 @@ const VideoPreviewModal = ({
                 onProgress={anchorResume.reportProgress}
                 overlayOpen={overlayOpen}
                 poster={anchorItem.poster}
+                previewEnabled={settings.hoverPreview}
                 previewScale={settings.previewScale / 100}
                 resume={anchorResume.resume}
                 src={anchorItem.src}
@@ -494,6 +480,7 @@ const VideoPreviewModal = ({
                 onProgress={reportProgress}
                 overlayOpen={overlayOpen}
                 poster={activeItem.poster}
+                previewEnabled={settings.hoverPreview}
                 previewScale={settings.previewScale / 100}
                 resume={resume}
                 src={activeItem.src}

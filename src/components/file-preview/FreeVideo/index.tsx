@@ -73,6 +73,7 @@ const FreeVideo = ({
   onProgress,
   overlayOpen = false,
   poster,
+  previewEnabled = true,
   previewScale = SEEK_PREVIEW_SCALE_DEFAULT,
   resume,
   src,
@@ -186,8 +187,9 @@ const FreeVideo = ({
     src,
     videoRef: ownRef,
   });
-  /** 探针地址：藏起来的那一支不抽帧，也不该再挂一条流占着读盘 */
-  const probeSrcValue = detached || probeSrc === '' ? undefined : probeSrc;
+  /** 探针地址：藏起来的那一支不抽帧，也不该再挂一条流占着读盘；关掉悬停预览同理 */
+  const probeSrcValue =
+    detached || !previewEnabled || probeSrc === '' ? undefined : probeSrc;
   const { failed: framesFailed, grabFrame, requestFrame } = useVideoFrames({
     frameLongestEdge,
     onDemand: armProbe,
@@ -352,6 +354,7 @@ const FreeVideo = ({
           onSeek={seek}
           onTogglePlay={togglePlay}
           playing={playing}
+          previewEnabled={previewEnabled}
           previewHeight={previewSize.height}
           previewWidth={previewSize.width}
           requestFrame={requestFrame}

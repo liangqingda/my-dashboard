@@ -1,34 +1,14 @@
 /**
  * 播放器控制栏右侧操作组的契约：选集、截图、外部打开、设置、网页全屏。
  * 编辑与删除排在 header（与整屏全屏同一行，删除已从控制栏移走），不在这组里。
- * 动作与弹层归属都在弹窗这一层，这里只把按钮按固定顺序排好。
+ * 动作与弹层归属都在弹窗这一层，这里只把按钮按固定顺序排好，并把设置的值与改法转给设置面板。
  */
 
-import type { VideoPreviewSettings } from '../hooks/useVideoSettings';
-import type { VideoSettingsPopoverProps } from '../VideoSettingsPopover/types';
+import type {
+  VideoPreviewSettings,
+  VideoSettingsSetters,
+} from '../hooks/useVideoSettings';
 import type { VideoPreviewItem } from '../types';
-
-/** 传给设置弹层的取值与改法：弹窗把一整组设置绑好，操作组不再逐字段拆 */
-export type FooterSettingsBinding = {
-  arrowMode: VideoPreviewSettings['arrowMode'];
-  captureCardScale: VideoPreviewSettings['captureCardScale'];
-  captureDir: string;
-  /** 截图后是否把这一张收进程序坞 */
-  captureToDock: boolean;
-  /** 这扇窗是程序坞恢复出来的：设置里不出现方向键去向，速查里也不列 `[` / `]` */
-  dockWindow?: boolean;
-  previewScale: number;
-  seekStep: number;
-  spaceMode: VideoPreviewSettings['spaceMode'];
-  onArrowModeChange: VideoSettingsPopoverProps['onArrowModeChange'];
-  onCaptureCardScaleChange: VideoSettingsPopoverProps['onCaptureCardScaleChange'];
-  onCaptureDirChange: VideoSettingsPopoverProps['onCaptureDirChange'];
-  onCaptureToDockChange: VideoSettingsPopoverProps['onCaptureToDockChange'];
-  onPickDir: VideoSettingsPopoverProps['onPickDir'];
-  onPreviewScaleChange: VideoSettingsPopoverProps['onPreviewScaleChange'];
-  onSeekStepChange: VideoSettingsPopoverProps['onSeekStepChange'];
-  onSpaceModeChange: VideoSettingsPopoverProps['onSpaceModeChange'];
-};
 
 /** 控制栏右侧操作组入参 */
 export type VideoFooterActionsProps = {
@@ -58,8 +38,14 @@ export type VideoFooterActionsProps = {
   viewportFullscreen: boolean;
   /** 切网页全屏 */
   onToggleViewportFullscreen: () => void;
-  /** 设置弹层的取值与改法绑定 */
-  settings: FooterSettingsBinding;
+  /** 视频预览设置（弹窗持有并持久化）：整组转给设置面板，不在这里逐字段拆 */
+  settings: VideoPreviewSettings;
+  /** 各字段的改法 */
+  settingsSetters: VideoSettingsSetters;
+  /** 这扇窗是程序坞恢复出来的：设置里不出现方向键去向，速查里也不列 `[` / `]` */
+  dockWindow: boolean;
+  /** 调系统目录选择框选截图存放目录；返回 null 表示取消；不传则路径没有「选择目录」 */
+  onPickDir?: () => Promise<string | null>;
   /** 本组按钮与弹层内所有 tip 固定深底浅字、不随主题反转 */
   tipDark?: boolean;
 };

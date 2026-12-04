@@ -58,6 +58,7 @@ const VideoControls = ({
   onSeek,
   onTogglePlay,
   playing,
+  previewEnabled = true,
   previewHeight,
   framesAvailable,
   previewWidth,
@@ -68,6 +69,9 @@ const VideoControls = ({
   const playIconSize = expanded ? PLAY_ICON_SIZE_EXPANDED : PLAY_ICON_SIZE;
   const stepIconSize = expanded ? STEP_ICON_SIZE_EXPANDED : STEP_ICON_SIZE;
 
+  /** 悬停帧预览整体开关：关掉时 float 与其抽帧整条路都不跑，进度条只剩拖动 */
+  const previewActive = previewEnabled && framesAvailable;
+
   /** 悬停预览的时序与状态交给 hook：浮出门槛、停稳换帧、手抖容差都在那边 */
   const {
     down: handlePreviewDown,
@@ -76,7 +80,7 @@ const VideoControls = ({
     move: movePreview,
     preview,
   } = useSeekPreview({
-    framesAvailable,
+    framesAvailable: previewActive,
     onPreviewFrameChange,
     requestFrame,
   });
@@ -86,6 +90,11 @@ const VideoControls = ({
    * 这里只管事件本身：没有 hover 的触屏、按着键的拖动、还没解出时长的情况都不出预览。
    */
   const handlePreviewMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    // 设置里关掉悬停帧预览：指针停在进度条上不出浮层
+    if (!previewActive) {
+      return;
+    }
+
     // 时长没解出来时位置摊不成时间
     if (duration <= 0) {
       return;

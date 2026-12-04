@@ -22,7 +22,9 @@ export const SETTINGS_FIELD = {
   arrowMode: 'arrowMode',
   captureCardScale: 'captureCardScale',
   captureDir: 'captureDir',
+  capturePreview: 'capturePreview',
   captureToDock: 'captureToDock',
+  hoverPreview: 'hoverPreview',
   previewScale: 'previewScale',
   seekStep: 'seekStep',
   spaceMode: 'spaceMode',
@@ -106,10 +108,11 @@ export const EXPORT_DIR_CODEC: StoredFieldCodec<string> = {
 };
 
 /**
- * 「截图后加入程序坞」的编解码：**缺省即开**——第一次截图就应该看到这张进坞的反馈，
- * 只有用户显式关掉才为 false（`FLAG_FIELD_CODEC` 的缺省是关，不适用于这一项）。
+ * 「缺省即开」开关的编解码：**缺省即开**——没改过设置的人第一次用就该看到效果，
+ * 只有用户显式关过才为 false（`FLAG_FIELD_CODEC` 的缺省是关，不适用于这几项）。
+ * 悬停帧预览、截图后显示这一张、截图后加入程序坞三项共用。
  */
-export const CAPTURE_TO_DOCK_CODEC: StoredFieldCodec<boolean> = {
+export const DEFAULT_ON_CODEC: StoredFieldCodec<boolean> = {
   decode: (value) => value !== false,
   encode: (value) => value,
 };

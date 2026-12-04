@@ -8,11 +8,7 @@
 import { readStoredField, writeStoredField } from '@/utils/local-storage';
 import { scopedStorageKey } from '@/utils/page-storage';
 
-import {
-  CAPTURE_TO_DOCK_CODEC,
-  SETTINGS_CAPABILITY,
-  SETTINGS_FIELD,
-} from '../constants';
+import { DEFAULT_ON_CODEC, SETTINGS_CAPABILITY } from '../constants';
 
 /** 设置改动的页内广播：同一份设置被页面窗与各坞窗各挂一份，靠它让其余实例重读 */
 export const SETTINGS_CHANGED_EVENT = 'video-preview-settings-changed';
@@ -28,21 +24,18 @@ export const broadcastVideoSettingsChange = (storageKey: string): void => {
   );
 };
 
-/** 读「截图后加入程序坞」：缺省即开，只有用户显式关过才是 false */
-export const readCaptureToDock = (storageKey: string): boolean =>
-  readStoredField(
-    storageKey,
-    SETTINGS_FIELD.captureToDock,
-    CAPTURE_TO_DOCK_CODEC,
-  );
+/** 读一项「缺省即开」的开关字段（悬停帧预览 / 截图后显示 / 加入程序坞同一档） */
+export const readDefaultOnField = (
+  storageKey: string,
+  field: string,
+): boolean => readStoredField(storageKey, field, DEFAULT_ON_CODEC);
 
-/** 写「截图后加入程序坞」并广播：与其它字段共用这一条写入路径与广播 */
-export const writeCaptureToDock = (storageKey: string, next: boolean): void => {
-  writeStoredField(
-    storageKey,
-    SETTINGS_FIELD.captureToDock,
-    CAPTURE_TO_DOCK_CODEC,
-    next,
-  );
+/** 写一项「缺省即开」的开关字段并广播：与其它字段共用这一条写入路径与广播 */
+export const writeDefaultOnField = (
+  storageKey: string,
+  field: string,
+  next: boolean,
+): void => {
+  writeStoredField(storageKey, field, DEFAULT_ON_CODEC, next);
   broadcastVideoSettingsChange(storageKey);
 };

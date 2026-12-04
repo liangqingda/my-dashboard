@@ -1,6 +1,7 @@
 /**
  * 视频预览的界面偏好：方向键去向、快进 / 后退步长、空格键去向、截图存放目录、
- * 截图后是否收进程序坞、进坞卡片的初始大小、进度条悬停预览帧图的大小。
+ * 截图后是否显示这一张、截图后是否收进程序坞、进坞卡片的初始大小、
+ * 进度条悬停预览是否出帧图与帧图大小。
  *
  * 各项同属一个 localStorage 命名空间（`<页面标识>:video-preview`），各写各的字段：
  * 改步长不会把已选的截图目录冲掉。页面标识由调用方给（`storageScope`），
@@ -40,10 +41,10 @@ import {
 } from '../constants';
 import {
   broadcastVideoSettingsChange,
-  readCaptureToDock,
+  readDefaultOnField,
   SETTINGS_CHANGED_EVENT,
   videoSettingsStorageKey,
-  writeCaptureToDock,
+  writeDefaultOnField,
 } from '../utils/settings';
 
 /** 设置项的值 */
@@ -54,8 +55,12 @@ export type VideoPreviewSettings = {
   captureDir: string;
   /** 截图落盘后是否把这一张收进程序坞（默认开） */
   captureToDock: boolean;
+  /** 截图落盘后是否把这一张显示出来（默认开：居中卡片 + 飞进程序坞）；关掉就只写盘 */
+  capturePreview: boolean;
   /** 进坞前毛玻璃卡片占播放器内容区的比例档位（默认 45%） */
   captureCardScale: CaptureCardScale;
+  /** 进度条悬停时是否出帧预览图（默认开） */
+  hoverPreview: boolean;
   /** 进度条悬停预览帧图的大小（占视频画面宽度的百分比，30–90） */
   previewScale: number;
   /** 快进 / 后退步长（秒） */
@@ -65,6 +70,9 @@ export type VideoPreviewSettings = {
   /** 网页全屏（框体铺满视口）是否保持开启：当作「怎么看」的偏好记住 */
   viewportFullscreen: boolean;
 };
+
+/** 各字段的改法：值由设置面板按字段取，改法整组交给控制栏那一层往下传 */
+export type VideoSettingsSetters = Omit<UseVideoSettingsResult, 'settings'>;
 
 /** 设置 hook 的返回 */
 export type UseVideoSettingsResult = {
@@ -76,8 +84,12 @@ export type UseVideoSettingsResult = {
   setCaptureDir: (next: string) => void;
   /** 改「截图后加入程序坞」 */
   setCaptureToDock: (next: boolean) => void;
+  /** 改「截图后显示这一张」 */
+  setCapturePreview: (next: boolean) => void;
   /** 改进坞卡片的初始大小档位 */
   setCaptureCardScale: (next: CaptureCardScale) => void;
+  /** 改「进度条悬停出帧预览」 */
+  setHoverPreview: (next: boolean) => void;
   /** 改预览帧大小（%）；越界值夹回合法区间 */
   setPreviewScale: (next: number) => void;
   /** 改步长；越界值夹回合法区间 */
@@ -105,7 +117,9 @@ const readVideoSettings = (storageKey: string): VideoPreviewSettings => ({
     SETTINGS_FIELD.captureDir,
     EXPORT_DIR_CODEC,
   ),
-  captureToDock: readCaptureToDock(storageKey),
+  capturePreview: readDefaultOnField(storageKey, SETTINGS_FIELD.capturePreview),
+  captureToDock: readDefaultOnField(storageKey, SETTINGS_FIELD.captureToDock),
+  hoverPreview: readDefaultOnField(storageKey, SETTINGS_FIELD.hoverPreview),
   previewScale: readStoredField(
     storageKey,
     SETTINGS_FIELD.previewScale,
@@ -184,8 +198,24 @@ export const useVideoSettings = (
 
   const setCaptureToDock = useCallback(
     (next: boolean) => {
-      writeCaptureToDock(storageKey, next);
+      writeDefaultOnField(storageKey, SETTINGS_FIELD.captureToDock, next);
       setSettings((prev) => ({ ...prev, captureToDock: next }));
+    },
+    [storageKey],
+  );
+
+  const setCapturePreview = useCallback(
+    (next: boolean) => {
+      writeDefaultOnField(storageKey, SETTINGS_FIELD.capturePreview, next);
+      setSettings((prev) => ({ ...prev, capturePreview: next }));
+    },
+    [storageKey],
+  );
+
+  const setHoverPreview = useCallback(
+    (next: boolean) => {
+      writeDefaultOnField(storageKey, SETTINGS_FIELD.hoverPreview, next);
+      setSettings((prev) => ({ ...prev, hoverPreview: next }));
     },
     [storageKey],
   );
@@ -282,7 +312,9 @@ export const useVideoSettings = (
     setArrowMode,
     setCaptureCardScale,
     setCaptureDir,
+    setCapturePreview,
     setCaptureToDock,
+    setHoverPreview,
     setPreviewScale,
     setSeekStep,
     setSpaceMode,

@@ -2,9 +2,10 @@
  * 视频设置面板：一个图标按钮 + 就近弹出的一档设置。
  *
  * 设置项按主题分组（播放 / 截图 / 快捷键，每组一块浅底色），与文件页设置面板同一套分组外观。
- * 可改的是 ← / → 与空格键的去向、快进后退的步长、悬停预览帧图的大小、截图存到哪、
- * 截图后是否自动收进程序坞、进坞前毛玻璃卡片的初始大小；其余键位固定，
- * 这里整份列出来当作速查表（空格一行随设置变、方向键一行随窗种类变），双列排、一屏看完。
+ * 可改的是 ← / → 与空格键的去向、快进后退的步长、进度条悬停是否出帧预览与帧图大小、
+ * 截图存到哪、截图后是否显示这一张、是否自动收进程序坞、进坞前毛玻璃卡片的初始大小；
+ * 其余键位固定，这里整份列出来当作速查表（空格一行随设置变、方向键一行随窗种类变），
+ * 双列排、一屏看完。
  *
  * 程序坞恢复窗里「方向键」不在设置里出现：那扇窗的 ← / → 播放中或全屏时是快进 / 后退，
  * 暂停时切程序坞窗口（`⌘←` / `⌘→` 任何时候都能切）；键位速查照实列这几行。
@@ -89,13 +90,17 @@ const VideoSettingsPopover = ({
   arrowMode,
   captureCardScale,
   captureDir,
+  capturePreview,
   captureToDock,
   dockWindow = false,
+  hoverPreview,
   onArrowModeChange,
   onCaptureCardScaleChange,
   onCaptureDirChange,
+  onCapturePreviewChange,
   onCaptureToDockChange,
   onChangeOpened,
+  onHoverPreviewChange,
   onPickDir,
   onPreviewScaleChange,
   onSeekStepChange,
@@ -268,11 +273,23 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
+          <FreePanelField label="进度条悬停">
+            <Switch
+              checked={hoverPreview}
+              label="显示帧预览图"
+              onChange={(event) =>
+                onHoverPreviewChange(event.currentTarget.checked)
+              }
+              size="xs"
+            />
+          </FreePanelField>
+
           <FreePanelField label="悬停预览大小" wide>
             <Group gap="sm" wrap="nowrap">
               <Slider
                 aria-label="悬停预览大小"
                 classNames={{ label: cx(tipDark && styles.labelDark) }}
+                disabled={!hoverPreview}
                 flex={1}
                 label={(value) => `${value}%`}
                 max={MAX_PREVIEW_SCALE}
@@ -312,6 +329,18 @@ const VideoSettingsPopover = ({
         <FreePanelGroup title="截图">
           <FreePanelField label="存放位置" wide>
             {renderPathRow('capture', captureDir || '桌面（默认）')}
+          </FreePanelField>
+
+          {/* 关掉后截图只写盘：不摆居中卡片、不飞进程序坞，只在通知里报一句存到哪 */}
+          <FreePanelField label="显示截图">
+            <Switch
+              checked={capturePreview}
+              label="截图后显示这一张"
+              onChange={(event) =>
+                onCapturePreviewChange(event.currentTarget.checked)
+              }
+              size="xs"
+            />
           </FreePanelField>
 
           <FreePanelField label="加入程序坞">
