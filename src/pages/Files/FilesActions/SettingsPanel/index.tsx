@@ -1,6 +1,6 @@
 /**
  * 文件页设置面板：外观（视图形态、分组展示、瓦片宽度）、拖拽移动的走法（弹窗挑目标 / 直接拖）、筛选方式、
- * 视频点击后与外部应用、视频 / 图片封面、截图后是否收进程序坞、页面安全锁（密码 + 开关）。
+ * 视频点击后与外部应用、视频 / 图片封面、页面安全锁（密码 + 开关）。
  * 视频封面不跟「视频点击后」联动：弹窗预览与外部打开两种去向都按同一档摆大图。
  * 密码不做任何强度 / 格式限制：原样存进 localStorage，这里只保证「没密码时开关不可开」。
  * 设置项会越加越多，所以按主题分组（每组一块浅底色、不描边），组内字段横向排、放不下自动换行；
@@ -79,14 +79,12 @@ const VIDEO_OPEN_MODE_OPTIONS = [
 ];
 
 const SettingsPanel = ({
-  captureToDock,
   filterMode,
   grouped,
   imageThumbStyle,
   lockEnabled,
   lockPassword,
   moveMode,
-  onCaptureToDockChange,
   onFilterModeChange,
   onGroupedChange,
   onImageThumbStyleChange,
@@ -191,18 +189,6 @@ const SettingsPanel = ({
             }
             size="xs"
             value={videoThumbStyle}
-          />
-        </FreePanelField>
-
-        {/* 与视频预览设置面板的「加入程序坞」是同一项：这里改，开着的那几扇视频窗按广播同步 */}
-        <FreePanelField label="截图后">
-          <Switch
-            checked={captureToDock}
-            label="加入程序坞"
-            onChange={(event) =>
-              onCaptureToDockChange(event.currentTarget.checked)
-            }
-            size="xs"
           />
         </FreePanelField>
       </FreePanelGroup>

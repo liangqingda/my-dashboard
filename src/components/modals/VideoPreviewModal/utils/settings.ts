@@ -1,9 +1,8 @@
 /**
  * 视频预览设置（`<页面标识>:video-preview`）的共用读写。
  *
- * 整组设置归 `useVideoSettings`，但单个字段也可能被别处的设置面板改——文件页设置面板的
- * 「截图后加入程序坞」就是同一个值。所以键的拼法、单项写入与页内广播都收在这里，
- * 两个入口不各写一份，也不会各自存一套。
+ * 整组设置归 `useVideoSettings`；这里收键的拼法、单项字段的读写与页内广播，
+ * 各项不各写一份存储逻辑，也不会各自存一套。
  */
 
 import { readStoredField, writeStoredField } from '@/utils/local-storage';
@@ -37,7 +36,7 @@ export const readCaptureToDock = (storageKey: string): boolean =>
     CAPTURE_TO_DOCK_CODEC,
   );
 
-/** 写「截图后加入程序坞」并广播：视频预览设置与文件页设置两个入口共用这一条写入路径 */
+/** 写「截图后加入程序坞」并广播：与其它字段共用这一条写入路径与广播 */
 export const writeCaptureToDock = (storageKey: string, next: boolean): void => {
   writeStoredField(
     storageKey,

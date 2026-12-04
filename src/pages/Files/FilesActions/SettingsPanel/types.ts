@@ -1,6 +1,7 @@
 /**
  * 设置面板的入参：视频去向 / 视频与图片封面 / 瓦片尺寸 / 筛选用多选还是单选 / 页面安全锁，
  * 值都由页面持有并持久化，面板只负责改。
+ * 「截图后是否收进程序坞」不在这里：那是视频预览弹窗自己设置面板里的一项。
  */
 
 import type {
@@ -30,10 +31,6 @@ export type SettingsPanelProps = {
   onVideoOpenModeChange: (mode: VideoOpenMode) => void;
   /** 改外部打开的应用 */
   onVideoAppChange: (app: string) => void;
-  /** 截图落盘后是否把这一张收进程序坞；与视频预览设置面板里那一项是同一个值 */
-  captureToDock: boolean;
-  /** 改「截图后加入程序坞」 */
-  onCaptureToDockChange: (enabled: boolean) => void;
   /** hover 玻璃层透明度（0–100） */
   /** 改 hover 玻璃层透明度 */
   /** 网格瓦片宽度（px） */

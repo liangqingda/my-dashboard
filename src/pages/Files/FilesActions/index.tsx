@@ -161,14 +161,12 @@ const FilesActions = ({
         width="min(560px, calc(100vw - 24px))"
       >
         <SettingsPanel
-          captureToDock={settings.captureToDock}
           filterMode={typeFilterMode}
           grouped={settings.grouped}
           imageThumbStyle={settings.imageThumbStyle}
           lockEnabled={settings.lockEnabled}
           lockPassword={settings.lockPassword}
           moveMode={settings.moveMode}
-          onCaptureToDockChange={settings.setCaptureToDock}
           onFilterModeChange={onTypeFilterModeChange}
           onGroupedChange={settings.setGrouped}
           onImageThumbStyleChange={settings.setImageThumbStyle}

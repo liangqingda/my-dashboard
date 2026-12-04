@@ -11,9 +11,7 @@
  * 会各拿一份「挂载那一刻的旧值」，看起来像几套设置（存储里其实只有一套）。
  * 不跨标签页回读，理由与 `@/hooks/useStoredState` 相同。
  *
- * 键的拼法、单项写入与广播都在 `utils/settings`：**「截图后加入程序坞」另有文件页设置面板
- * 一个入口**（`useCaptureToDockSetting`），两处改的是同一个字段，写入路径与广播必须共用一份，
- * 见那两份文件。
+ * 键的拼法、单项写入与广播都在 `utils/settings`，本 hook 不另写存储逻辑。
  */
 
 import { useCallback, useEffect, useState } from 'react';
