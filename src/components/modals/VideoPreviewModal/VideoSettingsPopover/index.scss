@@ -7,6 +7,11 @@
   gap: 10px;
 }
 
+/* 步长输入：只收一个秒数，不跟着字段撑满整行 */
+.stepInput {
+  max-width: 200px;
+}
+
 /* 悬停预览大小的当前值：贴着滑杆右侧，等宽数字，拖动时宽度不跳 */
 .previewScaleValue {
   flex: 0 0 auto;

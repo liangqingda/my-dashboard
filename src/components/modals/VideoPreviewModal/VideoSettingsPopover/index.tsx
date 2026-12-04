@@ -244,6 +244,7 @@ const VideoSettingsPopover = ({
               allowDecimal={false}
               allowNegative={false}
               clampBehavior="blur"
+              className={styles.stepInput}
               max={MAX_SEEK_STEP}
               min={MIN_SEEK_STEP}
               onChange={handleSeekStepChange}
@@ -254,8 +255,8 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
-          {/* 与步长同一行：两档都是短值，并排比各占一行省地方 */}
-          <FreePanelField label="空格键">
+          {/* 三档标签偏长：并排半行时每档宽度不够，标签会被分段控件按 ellipsis 截断；独占整行给足宽度 */}
+          <FreePanelField label="空格键" wide>
             <SegmentedControl
               data={SPACE_MODE_OPTIONS}
               fullWidth
