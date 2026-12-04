@@ -8,7 +8,9 @@ import { defineConfig, normalizePath } from 'vite';
 import type { Plugin } from 'vite';
 
 import { agentProxy } from './scripts/vite/agent-proxy.js';
+import { assets } from './scripts/vite/assets.js';
 import { build } from './scripts/vite/build.js';
+import { buildVersion } from './scripts/vite/build-version.js';
 import { capabilities } from './scripts/vite/capabilities.js';
 import { englishNotes } from './scripts/vite/english-notes.js';
 import { englishRecords } from './scripts/vite/english-records.js';
@@ -116,6 +118,14 @@ const implicitScssModules = (): Plugin => ({
 
 // https://vite.dev/config/
 export default defineConfig({
+  build: {
+    /*
+     * 不清空 `dist/assets`：构建按内容重算文件名并整体换一遍 `index.html`，
+     * 旧文件一删，已经打开的标签页切页时就请求不到自己的 chunk。
+     * 过期产物由 `scripts/vite/assets.ts` 按时间清理（保留 3 天）。
+     */
+    emptyOutDir: false,
+  },
   css: {
     modules: {
       localsConvention: 'camelCaseOnly',
@@ -125,6 +135,9 @@ export default defineConfig({
     capabilities(),
     runtime(rootDir),
     build(rootDir),
+    // 构建标识 / 版本端点，以及产物托管口径（404 + 长缓存 + 过期清理）
+    buildVersion(),
+    assets(),
     englishNotes(rootDir),
     englishRecords(rootDir),
     localAgent(rootDir),

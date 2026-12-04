@@ -42,6 +42,8 @@
 | 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
 | 加载中 | `Loader`（占位骨架 `Skeleton`） |
 | 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示点整条即关，hover 给 pointer 与浅底；`autoClose: false` 的常驻提示不接这一手 |
+| 页面 / 整站崩了的兜底 | `AppErrorBoundary`（内容区一层 + 根一层，只换出错那一块；判据与挂载位置见 `docs/bundling.md`） |
+| 「有新版本，刷新后生效」的提示 | `BuildUpdateNotice`（页面重新可见 / 聚焦时比一次版本，不轮询、不自动刷新） |
 | 折叠 / 展开 | `Collapse`、`Accordion` |
 | 面板右边缘收起 / 展开对切 | `PanelCollapseHandle`（外观 / 键位 / a11y 在组件，收起状态与存储归调用方） |
 | 布局排布 | `Stack`、`Group`、`Box`、`AppShell` 等布局组件，不堆自定义 flex 容器 |
@@ -152,7 +154,7 @@
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput` |
 | `panels` | 面板级排布件（底栏、分组、字段、边缘收起按钮、分组标题、快捷键清单） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
-| `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter`、`TileVeil` |
+| `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter`、`TileVeil`、`AppErrorBoundary`、`BuildUpdateNotice` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |
 
 - **分类目录一律小写**（`@liangqingda/eslint-config` 1.8.0 起放行 `components` 下一层的分类名单，
@@ -221,6 +223,8 @@
 | `PanelCollapseHandle` | 能力件 | `src/components/panels/PanelCollapseHandle/README.md` |
 | `GroupHeader` | 能力件 | `src/components/panels/GroupHeader/README.md` |
 | `TileVeil` | 能力件 | `src/components/feedback/TileVeil/README.md` |
+| `AppErrorBoundary` | 能力件 | `src/components/feedback/AppErrorBoundary/README.md` |
+| `BuildUpdateNotice` | 能力件 | `src/components/feedback/BuildUpdateNotice/README.md` |
 | `FreeModal` | `Free` | `src/components/modals/FreeModal/README.md` |
 | `FreeTruncatedText` | `Free` | `src/components/texts/FreeTruncatedText/README.md` |
 | `FreeIconAction` | `Free` | `src/components/buttons/FreeIconAction/README.md` |

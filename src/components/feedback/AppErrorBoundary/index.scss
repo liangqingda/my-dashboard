@@ -1,0 +1,28 @@
+/*
+ * 兜底页：出错时顶替内容区。撑出一块够高的空白再居中，
+ * 避免只剩一行字时看起来像「页面还没加载完」。
+ */
+.fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 32px 16px;
+}
+
+.icon {
+  color: var(--mantine-color-orange-6);
+}
+
+/* 原始报错：等宽、可选中复制，长了在框里滚，不把兜底页撑成一面墙 */
+.message {
+  max-width: 100%;
+  max-height: 120px;
+  padding: 8px 10px;
+  overflow: auto;
+  color: var(--mantine-color-dimmed);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--mantine-color-default-hover);
+}

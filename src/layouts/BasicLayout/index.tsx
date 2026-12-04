@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppShell, useComputedColorScheme } from '@mantine/core';
+import { useLocation } from 'react-router';
 
+import AppErrorBoundary from '@/components/feedback/AppErrorBoundary';
 import PanelCollapseHandle from '@/components/panels/PanelCollapseHandle';
 import { useDock } from '@/dock/hooks/useDock';
 import Header from '@/layouts/Header';
@@ -23,6 +25,8 @@ import styles from './index.scss';
 
 const BasicLayout = ({ children }: BasicLayoutProps) => {
   const [opened, setOpened] = useState(false);
+  /** 当前路由：内容区兜底页按它重挂，换页即清掉上一页的错误状态 */
+  const { pathname } = useLocation();
   const dock = useDock();
   /** 网站背景：设了且当前是暗色，就把整站换成玻璃面（顶栏 / 侧栏 / 内容区从同一张图后面透出来） */
   const { settings } = useSettings();
@@ -158,7 +162,11 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
           弹窗、程序坞窗口都经 portal 挂在文档级，滚动它们不该把按钮叫出来。
         */}
         <div className={styles.content} data-page-scroll-root="true">
-          {children}
+          {/*
+            内容区兜底：页面 chunk 取不到或渲染抛错时只换这一块，外壳还在。
+            `key` 绑 pathname——换页即重挂，错误状态跟着清掉，不必让用户手动刷新。
+          */}
+          <AppErrorBoundary key={pathname}>{children}</AppErrorBoundary>
         </div>
       </AppShell.Main>
     </AppShell>

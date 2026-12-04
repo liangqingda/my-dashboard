@@ -9,6 +9,7 @@ import { DatesProvider } from '@mantine/dates';
 import { Notifications } from '@mantine/notifications';
 
 import App from '@/App';
+import AppErrorBoundary from '@/components/feedback/AppErrorBoundary';
 import { NOTIFICATION_Z_INDEX } from '@/dock/constants';
 import ServicesProvider from '@/services/provider';
 import { detectLocalCapability, setLocalCapable } from '@/utils/app-mode';
@@ -95,9 +96,12 @@ const bootstrap = async (): Promise<void> => {
             position="top-right"
             zIndex={NOTIFICATION_Z_INDEX}
           />
-          <ServicesProvider>
-            <App />
-          </ServicesProvider>
+          {/* 最外层兜底：服务层或整站初始化崩了也只换掉内容，不把 #root 留成白屏 */}
+          <AppErrorBoundary title="工作台没能启动">
+            <ServicesProvider>
+              <App />
+            </ServicesProvider>
+          </AppErrorBoundary>
         </DatesProvider>
       </MantineProvider>
     </StrictMode>,

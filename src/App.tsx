@@ -1,18 +1,26 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 
+import BuildUpdateNotice from '@/components/feedback/BuildUpdateNotice';
 import PageLoading from '@/components/feedback/PageLoading';
 import PreviewDockActionsProvider from '@/components/modals/PreviewDockActions';
 import DockProvider from '@/dock/provider';
 import BasicLayout from '@/layouts/BasicLayout';
 import SettingsProvider from '@/settings/provider';
+import { loadChunk } from '@/utils/chunk-load';
 
 import NotFound from '@/pages/Errors/NotFound';
 
-const EnglishNotes = lazy(() => import('@/pages/EnglishNotes'));
-const EnglishKnowledgeBase = lazy(() => import('@/pages/EnglishKnowledgeBase'));
-const Services = lazy(() => import('@/pages/Services'));
-const Files = lazy(() => import('@/pages/Files'));
+/*
+ * 页面一律走 `loadChunk`：构建换了一版之后，旧标签页手里的 chunk 名单已经失效，
+ * 加载失败时先整页重载一次拿新名单（不会无限刷），再失败才落到 BasicLayout 的兜底页。
+ */
+const EnglishNotes = lazy(() => loadChunk(() => import('@/pages/EnglishNotes')));
+const EnglishKnowledgeBase = lazy(() =>
+  loadChunk(() => import('@/pages/EnglishKnowledgeBase')),
+);
+const Services = lazy(() => loadChunk(() => import('@/pages/Services')));
+const Files = lazy(() => loadChunk(() => import('@/pages/Files')));
 
 const App = () => (
   <BrowserRouter>
@@ -26,11 +34,15 @@ const App = () => (
                 <Route element={<Services />} path="/services" />
                 <Route element={<Files />} path="/files" />
                 <Route element={<EnglishNotes />} path="/english/notes" />
-                <Route element={<EnglishKnowledgeBase />} path="/english/knowledge-base" />
+                <Route
+                  element={<EnglishKnowledgeBase />}
+                  path="/english/knowledge-base"
+                />
                 <Route element={<NotFound />} path="*" />
               </Routes>
             </Suspense>
           </BasicLayout>
+          <BuildUpdateNotice />
         </DockProvider>
       </PreviewDockActionsProvider>
     </SettingsProvider>

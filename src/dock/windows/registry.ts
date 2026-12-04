@@ -10,6 +10,9 @@
 
 import type { ComponentType } from 'react';
 
+import { loadChunk } from '@/utils/chunk-load';
+import type { ChunkLoadOptions } from '@/utils/chunk-load';
+
 import type { DockWindowKind, DockWindowProps } from '../types';
 
 type DockWindowModule = {
@@ -92,6 +95,7 @@ const LOADED_WINDOWS = new Map<
 /** 按窗口种类取渲染器 */
 export const loadDockWindow = (
   kind: DockWindowKind,
+  options?: ChunkLoadOptions,
 ): Promise<ComponentType<DockWindowProps>> => {
   const cached = LOADED_WINDOWS.get(kind);
 
@@ -99,7 +103,13 @@ export const loadDockWindow = (
     return cached;
   }
 
-  const loading = DOCK_WINDOW_LOADERS[kind]().then((module) => module.default);
+  /*
+   * 走 `loadChunk`：构建换版后渲染器文件同样会失效，取不到时先整页重载一次。
+   * `options` 只对第一次发起生效——预取与点开共用同一个 promise，谁先来按谁的来。
+   */
+  const loading = loadChunk(() => DOCK_WINDOW_LOADERS[kind](), options).then(
+    (module) => module.default,
+  );
 
   LOADED_WINDOWS.set(kind, loading);
 
@@ -109,10 +119,13 @@ export const loadDockWindow = (
 /**
  * 预取这些种类的渲染器：坞里已有对应条目（或刚要收进坞）时先把它拉下来，
  * 让下载与求值发生在点击之前。预取失败不抛错，恢复时照常再取一次。
+ *
+ * 预取**不触发整页重载**（`reloadOnFailure: false`）：此刻没人等着这份代码，
+ * 后台悄悄失败比把用户正在看的页面刷掉强得多。
  */
 export const prefetchDockWindows = (kinds: readonly DockWindowKind[]): void => {
   for (const kind of new Set(kinds)) {
-    void loadDockWindow(kind).catch(() => {
+    void loadDockWindow(kind, { reloadOnFailure: false }).catch(() => {
       // 预取只是省时间：真正恢复时 `loadDockWindow` 会重新发起
       LOADED_WINDOWS.delete(kind);
     });
