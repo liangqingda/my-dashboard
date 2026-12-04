@@ -112,6 +112,18 @@ export type FreeVideoProps = {
    * 默认 `false`。
    */
   deferLoading?: boolean;
+  /**
+   * 懒加载：打开时**不挂地址、也不读盘**，只摆封面与舞台中央那颗播放键。
+   * 第一次真要画面才放行——点画面、控制栏播放键在播放器里就地放行，
+   * 截图 / 方向键 / 空格这类播放器收不到的入口由调用方翻 `loadRequest`。
+   * 放行后元数据才到，所以时长、片源比例、续播点、编码不支持提示都随之推迟到那一刻。默认 `false`。
+   */
+  lazyLoad?: boolean;
+  /**
+   * 外部放行加载：与组件内部那次放行一起取「或」——只置真，播放器不回头改它。
+   * 只在 `lazyLoad` 为真时有意义，非懒加载的实例忽略。
+   */
+  loadRequest?: boolean;
   /** 关闭当前开着的业务弹层：点画面且 `overlayOpen` 时先收弹层，不再切播放 */
   onCloseOverlay?: () => void;
   /**

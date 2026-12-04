@@ -8,6 +8,8 @@
  * `F` 整屏全屏，`Delete` 删除；双击画面切整屏，单击播放 / 暂停要等一个双击窗口。
  * header 与控制栏默认藏着，指针活动才浮出；设置面板含步长、空格去向、悬停帧预览开关与大小、
  * 截图目录与「截图后显示 / 进坞」（方向键去向只在页面窗出现，程序坞窗按播放 / 全屏与否自动换去向）。
+ * 页面窗打开时不读盘（只摆封面）：播放 / 截图 / 方向键那一下才挂地址；
+ * 点图标打开的坞窗不懒，仍按「点回来立刻能播」走（见 `hooks/useMediaGate`）。
  */
 
 import { useCallback, useRef, useState } from 'react';
@@ -33,6 +35,7 @@ import { useParkedMediaLoad } from './hooks/useParkedMediaLoad';
 import { useRestartOnOpen } from './hooks/useRestartOnOpen';
 import { useSaveProgressOnClose } from './hooks/useSaveProgressOnClose';
 import { useFrameCapture } from './hooks/useFrameCapture';
+import { useMediaGate } from './hooks/useMediaGate';
 import { useVideoResume } from './hooks/useVideoResume';
 import { useVideoSettings } from './hooks/useVideoSettings';
 import { useVideoViewport } from './hooks/useVideoViewport';
@@ -83,6 +86,15 @@ const VideoPreviewModal = ({
   const [anchorAspect, setAnchorAspect] = useState<number | null>(null);
   /** 当前可见那一支的元素：可见的那支才挂上来，键盘、截图、静音、停泊暂停都读它 */
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  /**
+   * 打开不读盘：页里点开的窗只摆封面，第一次真要画面（播放 / 截图 / 方向键）才挂地址；
+   * 闸门按窗算——放行过之后，这一扇窗里再翻到的片子按原口径直接加载。
+   * 点图标打开的坞窗不懒——那扇窗的承诺就是「点回来立刻能播」，图标上的热标记也靠打开即就绪。
+   */
+  const lazyLoad = dockOrigin !== 'dock';
+  /** 懒加载闸门：播放意图、截图等待与放行都收在它里面 */
+  const mediaGate = useMediaGate({ lazy: lazyLoad, onReady: onMediaReady, videoRef });
+
   /** 全站设置里的「续播」：关掉时程序坞窗接回来也要回片头（见 `useRestartOnOpen`） */
   const { resumePlayback, videoFullscreen } = useSettings().settings;
   /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕；停泊（框体藏着）时不认领会话 */
@@ -164,9 +176,12 @@ const VideoPreviewModal = ({
   const seekBy = (direction: FreeModalSeekDirection) => {
     const element = videoRef.current;
 
-    if (element !== null) {
-      element.currentTime = seekTargetTime(element, direction, settings.seekStep);
+    /* 懒加载还没挂地址：挪不动，这一下只负责把片子读起来（时长都没解出来，没有可去的时间点） */
+    if (element === null || mediaGate.takeIdle(element, false)) {
+      return;
     }
+
+    element.currentTime = seekTargetTime(element, direction, settings.seekStep);
   };
 
   /**
@@ -185,6 +200,7 @@ const VideoPreviewModal = ({
     videoRef,
     onCapture,
     captureDock,
+    mediaGate.waitReady,
   );
 
   /** 任一业务弹层开着：点画面只收弹层，不切播放 */
@@ -200,7 +216,8 @@ const VideoPreviewModal = ({
   const togglePlay = useCallback(() => {
     const element = videoRef.current;
 
-    if (!element) {
+    /* 懒加载还没挂地址：这一下只记「要播」，等这一片就绪再真的放起来 */
+    if (!element || mediaGate.takeIdle(element, true)) {
       return;
     }
 
@@ -211,7 +228,7 @@ const VideoPreviewModal = ({
     }
 
     element.pause();
-  }, []);
+  }, [mediaGate]);
 
   /** 删除确认开着期间先暂停；取消后按原来的状态恢复：之前就在放才继续放 */
   const { pauseForDelete } = useDeletePause({ blocked, videoRef });
@@ -439,6 +456,9 @@ const VideoPreviewModal = ({
                 expanded={paintedFullscreen}
                 hideControlsOnSelector={MODAL_HEADER_SELECTOR}
                 key={anchorItem.id}
+                lazyLoad={lazyLoad}
+                /* 放行只认可见那一支：翻走的锚点别跟着读一遍盘，切回来再看它要不要读 */
+                loadRequest={anchor.visible && mediaGate.loadRequest}
                 nav={anchor.visible ? playerNav : undefined}
                 onAspectChange={setAnchorAspect}
                 onCloseOverlay={closeOverlay}
@@ -446,7 +466,7 @@ const VideoPreviewModal = ({
                 onHoverFrameGrabberReady={
                   anchor.visible ? handleHoverFrameGrabberReady : undefined
                 }
-                onMediaReady={() => onMediaReady?.('own')}
+                onMediaReady={() => mediaGate.handleReady('own')}
                 /* 露出来的那一支才报播放态：藏着的那支停住时不该把别人的状态改掉 */
                 onPlayingChange={anchor.visible ? reportPlaying : undefined}
                 onProgress={anchorResume.reportProgress}
@@ -470,12 +490,14 @@ const VideoPreviewModal = ({
                 expanded={paintedFullscreen}
                 hideControlsOnSelector={MODAL_HEADER_SELECTOR}
                 key={activeItem.id}
+                lazyLoad={lazyLoad}
+                loadRequest={mediaGate.loadRequest}
                 nav={playerNav}
                 onAspectChange={setVideoAspect}
                 onCloseOverlay={closeOverlay}
                 onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
                 onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
-                onMediaReady={() => onMediaReady?.('other')}
+                onMediaReady={() => mediaGate.handleReady('other')}
                 onPlayingChange={reportPlaying}
                 onProgress={reportProgress}
                 overlayOpen={overlayOpen}

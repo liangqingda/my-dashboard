@@ -14,11 +14,12 @@ import type { HoverFrameGrabber } from '@/components/file-preview/FreeVideo/type
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 
-import { CAPTURE_FAILED_TITLE, CAPTURE_NOTICE_TITLE } from '../constants';
+import {
+  CAPTURE_FAILED_TITLE,
+  CAPTURE_NOTICE_TITLE,
+  READY_STATE_WITH_FRAME,
+} from '../constants';
 import type { VideoPreviewCaptureReceipt } from '../types';
-
-/** canvas 至少要解出一帧画面：`HAVE_CURRENT_DATA` */
-const READY_STATE_WITH_FRAME = 2;
 
 /** 截图的返回：动作与进行中状态 */
 export type UseFrameCaptureResult = {
@@ -38,6 +39,8 @@ export type UseFrameCaptureResult = {
  *   不传时截图直接不做事（程序坞恢复出来的窗口没有页面落盘能力）
  * @param onCaptured 落盘成功后把同一份 data URL 与回执交出去（截图后收进程序坞用）；
  *   在提示之外单独走一趟，失败或被拒都不影响这张图已经写进磁盘
+ * @param ensureFrame 开始截之前先等这一片能取帧（懒加载时一打开就按截图，片子可还没挂地址）；
+ *   等不到也照常往下走，由下面的就绪判定给提示
  */
 export const useFrameCapture = (
   video: RefObject<HTMLVideoElement | null>,
@@ -49,6 +52,7 @@ export const useFrameCapture = (
     dataUrl: string,
     receipt: VideoPreviewCaptureReceipt,
   ) => void,
+  ensureFrame?: () => Promise<unknown>,
 ): UseFrameCaptureResult => {
   const [capturing, setCapturing] = useState(false);
   /** 悬停帧快照入口：播放器在浮层显示某帧时填上，收起时清空 */
@@ -71,6 +75,9 @@ export const useFrameCapture = (
       setCapturing(true);
 
       try {
+        /* 懒加载：先等这一片解出帧，再谈截哪一帧；等不到就按下面的口径提示 */
+        await ensureFrame?.();
+
         /** 悬停帧优先：用户此刻看的就是它 */
         const hoverUrl = (await hoverFrameRef.current?.()) ?? null;
         const element = video.current;
@@ -139,7 +146,7 @@ export const useFrameCapture = (
         setCapturing(false);
       }
     },
-    [onCapture, onCaptured, video],
+    [ensureFrame, onCapture, onCaptured, video],
   );
 
   return { capture, capturing, handleHoverFrameGrabberReady };

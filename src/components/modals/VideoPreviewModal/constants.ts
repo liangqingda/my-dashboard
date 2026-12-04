@@ -14,6 +14,15 @@ export const CAPTURE_NOTICE_TITLE = '已保存截图';
 /** 截图失败通知的标题 */
 export const CAPTURE_FAILED_TITLE = '截图失败';
 
+/** canvas 至少要解出一帧画面：`HAVE_CURRENT_DATA`。截图与懒加载的等待都按这一档判 */
+export const READY_STATE_WITH_FRAME = 2;
+
+/**
+ * 等这一片能取帧的上限（毫秒）：懒加载时用户一打开就按截图，先把片子读起来再截；
+ * 等不到就按原口径提示「还没解出画面」，不让按钮一直转圈。
+ */
+export const MEDIA_READY_TIMEOUT = 5000;
+
 /** 偏好在 localStorage 里的能力名：拼成 `<页面标识>:video-preview` */
 export const SETTINGS_CAPABILITY = 'video-preview';
 

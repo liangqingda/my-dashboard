@@ -103,6 +103,22 @@
   color: var(--app-status-warn);
 }
 
+/*
+ * 懒加载还没起播：封面之上摆一颗播放键（不接指针，点击照旧落到 `<video>` 上切播放）。
+ * 底色是网格缩略图，深浅不定，所以图标用浅色并压一层软投影——压在亮画面上也不糊。
+ */
+.idle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(255 255 255 / 88%);
+  filter: drop-shadow(0 2px 10px rgb(0 0 0 / 55%));
+  pointer-events: none;
+}
+
 .overlayText {
   max-width: 68%;
   line-height: 1.5;

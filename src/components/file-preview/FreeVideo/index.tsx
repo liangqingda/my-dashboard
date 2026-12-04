@@ -23,6 +23,9 @@
  * 卸载时两路流都主动断掉——连翻几条时既不会成倍占盘，也不会留下在途 Range 请求排队。
  * 主画面自己打开时也只取元数据，播到哪、拖到哪再按 Range 拉那一段；续播点由调用方通过
  * `resume` 交进来（元数据到位后跳一次），进度经 `onProgress` 报回去，播放器不碰任何存储。
+ *
+ * 懒加载（`lazyLoad`）：不挂地址、不读盘，只摆封面与中央播放键，第一次真要画面才放行
+ * （点画面 / 控制栏播放键自己放行，其余入口由调用方翻 `loadRequest`）。
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -35,6 +38,7 @@ import { cx } from '@/utils/cx';
 
 import {
   CONTROLS_HIDE_DELAY,
+  IDLE_PLAY_ICON_SIZE,
   LOADING_HINT_DELAY,
   SEEK_PREVIEW_DPR_CAP,
   SEEK_PREVIEW_SCALE_DEFAULT,
@@ -47,6 +51,7 @@ import { useLoadingHint } from './hooks/use-loading-hint';
 import { usePreviewSize } from './hooks/use-preview-size';
 import { useVideoElement } from './hooks/use-video-element';
 import { useVideoFrames } from './hooks/use-video-frames';
+import PlayerPlayIcon from './PlayerIcons/PlayerPlayIcon';
 import VideoControls from './VideoControls';
 import VideoVolumeControl from './VideoVolumeControl';
 import type { FreeVideoProps } from './types';
@@ -63,6 +68,8 @@ const FreeVideo = ({
   deferLoading = false,
   expanded = false,
   hideControlsOnSelector,
+  lazyLoad = false,
+  loadRequest = false,
   nav,
   onAspectChange,
   onCloseOverlay,
@@ -92,6 +99,15 @@ const FreeVideo = ({
    */
   const overlayDismissGestureRef = useRef(false);
   const mergedRef = useMergedRef(ownRef, videoRef);
+  /**
+   * 懒加载：打开那一刻不挂地址、不读盘，只摆封面与中央播放键。
+   * 放行有两条口子——组件自己（点画面 / 控制栏播放键）与调用方经 `loadRequest`，
+   * 两处取「或」；放行后不再回头，这一支元素的生命周期里只有「没开始」与「已开始」两档。
+   */
+  const [selfLoadRequested, setSelfLoadRequested] = useState(false);
+  const loadMedia = !lazyLoad || loadRequest || selfLoadRequested;
+  /** 还没地址时按下的播放：等地址挂上再补这一下，用户那一下不落空 */
+  const pendingPlayRef = useRef(false);
   const [status, setStatus] = useState<PlayerStatus>('loading');
   /**
    * 转圈提示防抖：本地视频再次打开时元数据很快就到，提示闪一下反而像「又重载了一次」；
@@ -103,7 +119,7 @@ const FreeVideo = ({
    * 放开时若还在读盘就直接出，不再重新等一遍防抖。
    */
   const loadingHint = useLoadingHint(
-    status === 'loading',
+    status === 'loading' && loadMedia,
     LOADING_HINT_DELAY,
     deferLoading,
   );
@@ -205,7 +221,29 @@ const FreeVideo = ({
   });
 
   /** 播放 / 暂停：用户手势里调用，失败（编码不支持）由 error 事件接管 */
-  const togglePlay = () => videoElement.togglePlay();
+  const togglePlay = () => {
+    /* 懒加载还没挂地址：这一下只当「要播」，地址挂上后由下面那个 effect 真的放起来 */
+    if (!loadMedia) {
+      pendingPlayRef.current = true;
+      setSelfLoadRequested(true);
+
+      return;
+    }
+
+    videoElement.togglePlay();
+  };
+
+  /* 懒加载起播：地址已挂上，之前按下的那一下播放在这里补回来（`play()` 会等到能播为止） */
+  useEffect(() => {
+    const element = ownRef.current;
+
+    if (!loadMedia || element === null || !pendingPlayRef.current) {
+      return;
+    }
+
+    pendingPlayRef.current = false;
+    void element.play().catch(() => undefined);
+  }, [loadMedia]);
 
   /**
    * 单击 / 双击的区分：给了双击动作（视频预览里是切整屏全屏）时，单击切播放要等一个双击窗口，
@@ -284,11 +322,21 @@ const FreeVideo = ({
            * 只取元数据：打开那一刻不把整片顺序拉一遍（本地几 GB 的片子以前 `auto` 会读掉一大段），
            * 播到哪、拖到哪再按 Range 拉那一段。就绪判定看 `loadedmetadata`，所以封面与时长先出来，
            * 首帧随播放解出——加载提示不会一直挂到用户手动开播。
+           * 懒加载（`lazyLoad`）连这一趟也不发：地址迟到放行那一刻才挂，`preload="none"` 让它先什么都不取。
            */
-          preload="metadata"
+          preload={loadMedia ? 'metadata' : 'none'}
           ref={mergedRef}
-          src={src}
+          src={loadMedia ? src : undefined}
         />
+        {/*
+          还没开始读（懒加载收起态）：封面照常摆着，中间给一颗播放键——
+          这里没有转圈，因为根本没有在读；点画面、控制栏播放键、空格都从这里起播。
+        */}
+        {loadMedia ? null : (
+          <div className={styles.idle}>
+            <PlayerPlayIcon size={IDLE_PLAY_ICON_SIZE} />
+          </div>
+        )}
         {loadingHint && !detached ? (
           <div
             className={cx(
@@ -346,7 +394,11 @@ const FreeVideo = ({
           }
           currentTime={currentTime}
           duration={duration}
-          enabled={status === 'ready'}
+          /*
+           * 还没放行加载（`!loadMedia`）不算 loading：这时控制栏要能用，播放键那一下就是「开始读」。
+           * 放行之后才按原口径——解出画面之前禁用。
+           */
+          enabled={loadMedia ? status === 'ready' : true}
           expanded={expanded}
           framesAvailable={!framesFailed}
           nav={nav}
