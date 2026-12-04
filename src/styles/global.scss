@@ -20,7 +20,7 @@
   /*
    * 浮层内选项 / 条目行 hover（筛选、收藏、弹窗条目列表）：行上没有导航标线，选中态由
    * 勾选框 / 当前项自己表达，底色只做「可点」的中性暗示，不染主色。
-   * 区别于 `--app-nav-row-hover`（导航行主色浅底）与 `--app-surface-hover`
+   * 区别于 `--app-nav-row-*`（导航行只染主色字色、不铺底色）与 `--app-surface-hover`
    * （内容区瓦片 / 表格行的抬亮态）；浮层外壳比内容区亮一档，后两者落上去都不够拉开。
    */
   --app-panel-row-hover: #eceeed;
@@ -131,12 +131,10 @@
 
   /*
    * 导航行（页面侧栏菜单与预览弹窗的标题目录共用一套行级状态）：
-   * 纸面 → hover（最浅主色）→ 选中（同一档浅底，文字 / 图标提到主色）的递进，
-   * 不挂左侧标线。两处只消费这组令牌，不再各自写一份底色、圆角与阴影。
+   * hover 与选中都不铺底色、不挂左侧标线，只把文字 / 图标提到主色；圆角与过渡仍由这组令牌给。
+   * 两处只消费这组令牌，不再各自写一份底色与阴影。
    */
   --app-nav-row-radius: 2px;
-  --app-nav-row-hover: var(--app-accent-soft);
-  --app-nav-row-active: var(--app-accent-soft);
   --app-nav-row-transition: 120ms var(--app-ease-standard);
 
   /*

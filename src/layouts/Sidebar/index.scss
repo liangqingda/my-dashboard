@@ -1,7 +1,7 @@
 /*
  * 页面侧栏：行级外观与预览弹窗的标题目录共用 `--app-nav-row-*` 这组令牌。
- * 不用 NavLink 自带的灰底 hover 与选中态——灰底落在软色侧栏上偏冷，
- * 也和目录列「hover 浅一档、选中靠字色区分」的递进对不上。
+ * 不用 NavLink 自带的灰底 hover 与选中态——灰底落在软色侧栏上偏冷；
+ * 导航行 hover 与选中都不铺底色，靠主色字色区分。
  */
 
 /* 侧栏列本身：窄轨与浮层都不让内容溢到正文上；导航滚动占满整列 */
@@ -84,7 +84,7 @@
 
 /*
  * 轨道上 hover / 激活都不铺底色，只把图标染主色；激活靠绿色图标本身区分。
- * 悬停浮层（flyout）不在 `.rail` 下，仍走导航行的浅底选中态。
+ * 悬停浮层（flyout）不在 `.rail` 下，仍走导航行只染字色的选中口径。
  * 选择器与下方 `.list .row` 各档同属三类、靠源码顺序与 `.rail` 多一档压过后者；
  * 只写 `.rail .row` 会被 `.list .row:hover` / `.list .row.active` 的底色盖回去。
  */
@@ -114,7 +114,6 @@
   text-decoration: none;
   transition:
     background-color var(--app-nav-row-transition),
-    box-shadow var(--app-nav-row-transition),
     color var(--app-nav-row-transition);
 }
 
@@ -199,23 +198,23 @@
 }
 
 /*
- * 组件库默认 hover 是灰底（gray-0 / dark-6），压掉换成主色最浅一档；
+ * 组件库默认 hover 是灰底（gray-0 / dark-6），这里压掉底色，hover 只把文字染主色；
  * 加 `.list` 多一档特异性，才盖得住 NavLink 自带的那条 :hover 规则。
  */
 .list .row:hover {
-  background: var(--app-nav-row-hover);
-  color: var(--app-ink);
-}
-
-/* 当前路由：同一档浅底，文字与图标一起提到主色，不叠重底色或标线 */
-.list .row.active {
-  background: var(--app-nav-row-active);
+  background: transparent;
   color: var(--app-accent);
 }
 
-/* 选中的行被 hover 时保持选中底色，不退回 hover 那一档 */
+/* 当前路由：不铺底色，文字与图标一起提到主色，不叠背景或标线 */
+.list .row.active {
+  background: transparent;
+  color: var(--app-accent);
+}
+
+/* 选中的行被 hover 时保持选中字色，不退回常态 */
 .list .row.active:hover {
-  background: var(--app-nav-row-active);
+  background: transparent;
 }
 
 /* 图标与文字的距离收一档（组件库默认 12px，在紧凑侧栏里太松） */
@@ -272,7 +271,7 @@
 }
 
 /*
- * 单项悬停浮层：就近浮层软影 + 紧凑内边距；条目复用导航行的底色递进，
+ * 单项悬停浮层：就近浮层软影 + 紧凑内边距；条目复用导航行的字色口径，
  * 浮层不在 `.list` 里，hover 规则在这里单独补一条。
  */
 .flyout {
@@ -282,18 +281,18 @@
 }
 
 .flyout .row:hover {
-  background: var(--app-nav-row-hover);
-  color: var(--app-ink);
+  background: transparent;
+  color: var(--app-accent);
 }
 
 /* 当前路由：浮层走 portal，拿不到 `.list` 那条，这里补同一条选中口径 */
 .flyout .row.active {
-  background: var(--app-nav-row-active);
+  background: transparent;
   color: var(--app-accent);
 }
 
 .flyout .row.active:hover {
-  background: var(--app-nav-row-active);
+  background: transparent;
 }
 
 /* 浮层里的链接行：整行可点，图标与文字留一档间距 */
@@ -315,8 +314,8 @@
 }
 
 .flyoutParent:hover {
-  background: var(--app-nav-row-hover);
-  color: var(--app-ink);
+  background: transparent;
+  color: var(--app-accent);
 }
 
 /* 浮层里的子项：缩进挂在引导线下，与侧栏的父子层级同一个语言 */

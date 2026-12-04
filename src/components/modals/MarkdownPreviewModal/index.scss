@@ -237,7 +237,7 @@
 }
 
 /* 行 hover 与外部 FreeTable 表格同取 --app-surface-hover：中性抬亮态，不染主色；
-   主色浅底只留给侧栏 / 目录这类导航行（--app-nav-row-*） */
+   导航行（侧栏 / 目录，--app-nav-row-*）只染主色字色、不铺底色 */
 .prose tbody tr {
   transition: background-color 100ms var(--app-ease-standard);
 }
