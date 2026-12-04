@@ -327,10 +327,6 @@ const VideoSettingsPopover = ({
         </FreePanelGroup>
 
         <FreePanelGroup title="截图">
-          <FreePanelField label="存放位置" wide>
-            {renderPathRow('capture', captureDir || '桌面（默认）')}
-          </FreePanelField>
-
           {/* 关掉后截图只写盘：不摆居中卡片、不飞进程序坞，只在通知里报一句存到哪 */}
           <FreePanelField compact label="显示截图">
             <Switch
@@ -370,6 +366,10 @@ const VideoSettingsPopover = ({
               size="xs"
               value={String(captureCardScale)}
             />
+          </FreePanelField>
+
+          <FreePanelField label="存放位置" wide>
+            {renderPathRow('capture', captureDir || '桌面（默认）')}
           </FreePanelField>
         </FreePanelGroup>
 
