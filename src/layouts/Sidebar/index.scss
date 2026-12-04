@@ -53,19 +53,19 @@
 }
 
 /*
- * 窄轨行：收成 28px 见方的图标块、水平居中；面板还在变宽 / 变窄时图标不跟着整行甩来甩去，
+ * 窄轨行：收成 32px 见方的图标块、水平居中；面板还在变宽 / 变窄时图标不跟着整行甩来甩去，
  * 只在这条轨宽内定位。槽宽与块同宽，图标在块内居中。
  */
 .rail .row {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   margin-inline: auto;
   padding-inline: 0;
   border-radius: 8px;
 }
 
 .rail .row .iconSlot[data-position='left'] {
-  flex: 0 0 28px;
+  flex: 0 0 32px;
   margin-inline-end: 0;
 }
 
@@ -83,8 +83,8 @@
 }
 
 /*
- * 轨道上 hover：不铺底色、不挂左标线，只把图标 / 文字染主色；激活项反过来铺一档主色浅底、
- * 圆角块包住图标（Chrome 式），同样不挂左标线。悬停浮层（flyout）不在 `.rail` 下，
+ * 轨道上 hover / 激活都不铺底色、不挂左标线，只把图标染主色；激活靠绿色图标本身区分，
+ * 不再用圆角块包住图标（Chrome 式底块）。悬停浮层（flyout）不在 `.rail` 下，
  * 仍走「重一档主色底 + 标线」的整行选中态。
  * 选择器与下方 `.list .row` 各档同属三类、靠源码顺序与 `.rail` 多一档压过后者；
  * 只写 `.rail .row` 会被 `.list .row:hover` / `.list .row.active` 的底色与标线盖回去。
@@ -96,13 +96,13 @@
 }
 
 .rail .list .row.active {
-  background: var(--app-nav-row-active);
+  background: transparent;
   box-shadow: none;
   color: var(--app-accent);
 }
 
 .rail .list .row.active:hover {
-  background: var(--app-nav-row-active);
+  background: transparent;
   box-shadow: none;
   color: var(--app-accent);
 }

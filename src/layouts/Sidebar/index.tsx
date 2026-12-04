@@ -64,6 +64,25 @@ const LINK_CLASS_NAMES = {
   section: styles.iconSlot,
 };
 
+/**
+ * 图标尺寸三档：窄轨里没有文字、只靠图标指路，比展开态放大一档；
+ * 展开态顶层与子项各一档，子项不跟顶层争重量。
+ */
+const ICON_SIZE = {
+  rail: 20,
+  parent: 15,
+  child: 13,
+} as const;
+
+/** 图标尺寸：轨道态取放大档，展开态按层级分两档 */
+const iconSize = (rail: boolean, nested: boolean) => {
+  if (rail) {
+    return ICON_SIZE.rail;
+  }
+
+  return nested ? ICON_SIZE.child : ICON_SIZE.parent;
+};
+
 /** 单项浮层宽度：标签在条目内省略，浮层里看全 */
 const FLYOUT_WIDTH = 180;
 
@@ -76,6 +95,7 @@ const renderLink = (
   pathname: string,
   onNavigate: () => void,
   nested: boolean,
+  rail: boolean,
 ) => {
   const { key, label, to, icon: Icon } = item;
   const active = pathname === to;
@@ -91,7 +111,7 @@ const renderLink = (
       component={Link}
       key={key}
       label={label}
-      leftSection={<Icon size={nested ? 13 : 15} stroke={1.9} />}
+      leftSection={<Icon size={iconSize(rail, nested)} stroke={1.9} />}
       noWrap
       onClick={onNavigate}
       to={to}
@@ -141,7 +161,7 @@ const Sidebar = ({
 
   /** 叶子项：不开浮层时直出导航行；开了就用 HoverCard 包一层，浮层里放同一条链接 */
   const renderLeaf = (item: NavLinkItem, nested: boolean) => {
-    const link = renderLink(item, pathname, onNavigate, nested);
+    const link = renderLink(item, pathname, onNavigate, nested, rail);
 
     if (!flyout) {
       return link;
@@ -175,7 +195,9 @@ const Sidebar = ({
     return (
       <Collapse expanded={opened}>
         <div className={styles.children}>
-          {item.children.map((child) => renderLink(child, pathname, onNavigate, true))}
+          {item.children.map((child) =>
+            renderLink(child, pathname, onNavigate, true, rail),
+          )}
         </div>
       </Collapse>
     );
@@ -215,7 +237,7 @@ const Sidebar = ({
           classNames={LINK_CLASS_NAMES}
           component={Link}
           label={label}
-          leftSection={<Icon size={15} stroke={1.9} />}
+          leftSection={<Icon size={iconSize(rail, false)} stroke={1.9} />}
           noWrap
           onClick={onNavigate}
           to={first.to}
