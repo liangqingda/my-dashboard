@@ -23,21 +23,10 @@
   width: 6rem;
 }
 
-/* 操作列放两个图标按钮，固定成最小宽度并居中 */
+/* 操作列放两个图标按钮，固定成最小宽度；对齐与组内间距由 FreeTable 操作列组件统一给 */
 .actionWidth {
-  /* 图片行要放四颗：桌面墙纸 / 网站背景 / 改名 / 删除（四颗 22px 加间距一排放得下） */
-  width: 6.25rem;
-  text-align: center;
-}
-
-/* 表格里的操作按钮组常态可见、inline 排在列里：
-   瓦片那套「绝对定位在右上角、hover 才浮出」不适用于表格 */
-.rowActions {
-  position: static;
-  max-width: none;
-  flex-wrap: nowrap;
-  justify-content: center;
-  opacity: 1;
+  /* 图片行最多四颗：22px × 4 + 16px × 3 间距 ≈ 136px */
+  width: 8.5rem;
 }
 
 /* 正在被拖走的那一行：压暗 + 一圈虚线（行里缩放会挤到相邻行，不动尺寸）。

@@ -247,24 +247,26 @@ const FilesTable = memo(
                 : `正在移动 ${receivingProgress.done}/${receivingProgress.total}`}
             </FreeTable.Td>
           )}
-          <FreeTable.Td className={styles.actionWidth}>
-            <EntryTileActions
-              className={styles.rowActions}
-              kind={row.kind}
-              onEdit={onEdit}
-              onRequestDelete={onRequestDelete}
-              onSetSiteBackground={
-                row.kind === 'file' && row.file.category === 'image'
-                  ? () => onSetSiteBackground(row.file)
-                  : undefined
-              }
-              onSetWallpaper={
-                row.kind === 'file' && row.file.category === 'image'
-                  ? () => onSetWallpaper(row.file)
-                  : undefined
-              }
-            />
-          </FreeTable.Td>
+          <FreeTable.ActionTd className={styles.actionWidth}>
+            <FreeTable.ActionGroup>
+              <EntryTileActions
+                bare
+                kind={row.kind}
+                onEdit={onEdit}
+                onRequestDelete={onRequestDelete}
+                onSetSiteBackground={
+                  row.kind === 'file' && row.file.category === 'image'
+                    ? () => onSetSiteBackground(row.file)
+                    : undefined
+                }
+                onSetWallpaper={
+                  row.kind === 'file' && row.file.category === 'image'
+                    ? () => onSetWallpaper(row.file)
+                    : undefined
+                }
+              />
+            </FreeTable.ActionGroup>
+          </FreeTable.ActionTd>
         </FreeTable.Tr>
       );
     };
@@ -290,9 +292,9 @@ const FilesTable = memo(
                   类别
                 </FreeTable.Th>
               )}
-              <FreeTable.Th className={styles.actionWidth} scope="col">
+              <FreeTable.ActionTh className={styles.actionWidth} scope="col">
                 操作
-              </FreeTable.Th>
+              </FreeTable.ActionTh>
             </FreeTable.Tr>
           </FreeTable.Thead>
           <FreeTable.Tbody>

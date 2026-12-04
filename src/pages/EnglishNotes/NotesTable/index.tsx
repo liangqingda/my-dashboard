@@ -81,9 +81,9 @@ const NotesTable = memo(({
               sortKey="updated"
             />
           </FreeTable.Th>
-          <FreeTable.Th className={styles.actionWidth} scope="col">
+          <FreeTable.ActionTh className={styles.actionWidth} scope="col">
             操作
-          </FreeTable.Th>
+          </FreeTable.ActionTh>
         </FreeTable.Tr>
       </FreeTable.Thead>
       <FreeTable.Tbody>
@@ -126,16 +126,18 @@ const NotesTable = memo(({
                 <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
                   {row.updatedLabel || EMPTY_CELL}
                 </FreeTable.Td>
-                <FreeTable.Td className={styles.actionWidth}>
-                  <NoteRowActions
-                    className={styles.rowActions}
-                    docked={dockedNoteKeys.has(relativePath)}
-                    onToggleDock={(sourceEl) =>
-                      onToggleDock(row.note.name, sourceEl)
-                    }
-                    relativePath={relativePath}
-                  />
-                </FreeTable.Td>
+                <FreeTable.ActionTd className={styles.actionWidth}>
+                  <FreeTable.ActionGroup>
+                    <NoteRowActions
+                      bare
+                      docked={dockedNoteKeys.has(relativePath)}
+                      onToggleDock={(sourceEl) =>
+                        onToggleDock(row.note.name, sourceEl)
+                      }
+                      relativePath={relativePath}
+                    />
+                  </FreeTable.ActionGroup>
+                </FreeTable.ActionTd>
               </FreeTable.Tr>
             );
           })

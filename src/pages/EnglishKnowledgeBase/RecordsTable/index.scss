@@ -17,10 +17,9 @@
   width: 9.5rem;
 }
 
-/* 操作列两个图标（复制记录 ID / 删除）：按两个 sm 按钮加间距预留宽度，居中排 */
+/* 操作列两个图标（复制记录 ID / 删除）：列宽按两颗 sm 按钮加 16px 间距预留；对齐与间距由 FreeTable 操作列组件给 */
 .actionWidth {
   width: 5rem;
-  text-align: center;
 }
 
 /* 知识点单行截断，放不下时由 FreeTruncatedText 在被指到时弹全称 */

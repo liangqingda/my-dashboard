@@ -37,4 +37,6 @@ export type EntryTileActionsProps = {
   onlyPending?: boolean;
   /** 外壳追加的 class，用于挂瓦片自己的 hover 显隐规则 */
   className?: string;
+  /** 表格形态：去掉瓦片那套底片（背景 / 描边 / 阴影 / 圆角），按钮裸排在操作列里 */
+  bare?: boolean;
 };

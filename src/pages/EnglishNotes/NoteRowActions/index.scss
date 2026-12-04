@@ -5,3 +5,8 @@
   align-items: center;
   gap: 2px;
 }
+
+/* 表格形态：间距交给外层操作列组（16px），自身不再留 flex 壳间距 */
+.bare {
+  gap: 0;
+}

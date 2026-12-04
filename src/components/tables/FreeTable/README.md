@@ -16,6 +16,7 @@
 | 数字列 | 金额 / 计数这类要等宽对齐的列传 `tabularNums`，不要自己在 th 上写字族 |
 | 密排 | `compact`：编辑器网格用，只收紧内边距（2px 6px）并把垂直对齐改成居中，字号由所属编辑器自己定；外框 / 滚动另看 `embedded` |
 | 分段组件 | `FreeTable.Thead / Tbody / Tr / Th / Td / Tfoot / Caption` 从本组件取，业务别 import Mantine 的那几个 |
+| 操作列 | 操作列统一走 `FreeTable.ActionTh`（表头居中）/ `FreeTable.ActionTd`（单元格居中）/ `FreeTable.ActionGroup`（按钮组 16px 横排居中、不换行，不带底片背景与描边）；按钮仍是 `FreeIconAction` / `CopyIconButton`，列宽由业务按颗数预留。业务不要再自己写 `text-align: center` 或组内 `gap` |
 | 透传 | 其余 props 全部透传给 Mantine `Table`，所以 `withColumnBorders`、`stickyHeader` 等按需覆盖；`viewportRef` 转发给内部 `ScrollArea` |
 
 ## 不归它管
@@ -23,7 +24,7 @@
 - 分页、排序、虚拟滚动、选中状态（那是业务表格的事，见 `NotesTable`）；
 - 页面级容器：外框不铺底色，卡片 / 浅底仍由页面决定；
 - 列宽与单元格内容样式（业务在自己的 `index.scss` 里加增量）；
-- 操作列的图标按钮：用 `th / td` 的 `text-align` 居中，不要给按钮加 margin。
+- 操作列的图标按钮：按钮本体用 `FreeIconAction` / `CopyIconButton`，对齐与组内间距走 `ActionTh` / `ActionTd` / `ActionGroup`，不要给按钮加 margin。
 
 ## 注意
 

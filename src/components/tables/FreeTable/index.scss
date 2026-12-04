@@ -77,3 +77,20 @@
 .compact td {
   padding: 2px 6px;
 }
+
+/*
+ * 操作列：表头与单元格水平居中；按钮组 16px（`--mantine-spacing-md`）横排居中、不换行，
+ * 不挂底片背景 / 描边 / 阴影——表格行内不是缩略图那种明暗不可控的场景，图标按钮裸排即可。
+ * 列宽仍由业务表格按按钮颗数预留，这里只管对齐与间距口径。
+ */
+.actionTh {
+  text-align: center;
+}
+
+.actionTd {
+  text-align: center;
+}
+
+.actionGroup {
+  justify-content: center;
+}

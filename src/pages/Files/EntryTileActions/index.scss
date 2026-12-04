@@ -31,3 +31,26 @@
   opacity: 0;
   transition: opacity 120ms var(--app-ease-standard);
 }
+
+/*
+ * 表格形态：底片只服务缩略图这种明暗不可控的背景，表格行内不需要。
+ * 去掉定位 / 底片 / 描边 / 阴影与 hover 显隐，按钮裸排在操作列里；
+ * 对齐与 16px 组内间距由 `FreeTable` 的操作列组件统一给。
+ */
+.bare {
+  position: static;
+  z-index: auto;
+  top: auto;
+  right: auto;
+  max-width: none;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  opacity: 1;
+  transition: none;
+}

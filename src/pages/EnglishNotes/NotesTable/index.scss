@@ -18,15 +18,9 @@
   width: 9.5rem;
 }
 
-/* 操作列放复制与程序坞两颗图标，固定成最小宽度并居中 */
+/* 操作列两颗图标（程序坞 / 复制）：列宽按两颗 sm 按钮加 16px 间距预留；对齐与间距由 FreeTable 操作列组件给 */
 .actionWidth {
-  width: 4.75rem;
-  text-align: center;
-}
-
-/* 两颗按钮横排居中（组内的 flex 与间距由 `NoteRowActions` 自己给） */
-.rowActions {
-  justify-content: center;
+  width: 5rem;
 }
 
 /* 目标知识点长短不一，允许折行，别把表格撑到横向滚动 */

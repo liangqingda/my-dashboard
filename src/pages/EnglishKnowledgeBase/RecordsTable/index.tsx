@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Badge, Group } from '@mantine/core';
+import { Badge } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 
 import CopyIconButton from '@/components/buttons/CopyIconButton';
@@ -39,9 +39,9 @@ const RecordsTable = memo(
           <FreeTable.Th className={styles.timeWidth} scope="col">
             最近更新
           </FreeTable.Th>
-          <FreeTable.Th className={styles.actionWidth} scope="col">
+          <FreeTable.ActionTh className={styles.actionWidth} scope="col">
             操作
-          </FreeTable.Th>
+          </FreeTable.ActionTh>
         </FreeTable.Tr>
       </FreeTable.Thead>
       <FreeTable.Tbody>
@@ -79,8 +79,8 @@ const RecordsTable = memo(
             <FreeTable.Td className={styles.time}>
               {record.updatedAt ? formatDateTime(record.updatedAt) : EMPTY_CELL}
             </FreeTable.Td>
-            <FreeTable.Td className={styles.actionWidth}>
-              <Group gap={2} justify="center" wrap="nowrap">
+            <FreeTable.ActionTd className={styles.actionWidth}>
+              <FreeTable.ActionGroup>
                 <CopyIconButton label="复制记录 ID" text={record.id} />
                 <FreeIconAction
                   label={`删除「${record.title}」`}
@@ -94,8 +94,8 @@ const RecordsTable = memo(
                 >
                   <IconTrash size={15} stroke={1.9} />
                 </FreeIconAction>
-              </Group>
-            </FreeTable.Td>
+              </FreeTable.ActionGroup>
+            </FreeTable.ActionTd>
           </FreeTable.Tr>
         ))}
       </FreeTable.Tbody>

@@ -18,13 +18,14 @@ import type { NoteRowActionsProps } from './types';
 import styles from './index.scss';
 
 const NoteRowActions = ({
+  bare = false,
   className,
   docked,
   iconSize = 15,
   onToggleDock,
   relativePath,
 }: NoteRowActionsProps) => (
-  <div className={cx(styles.actions, className)}>
+  <div className={cx(styles.actions, bare && styles.bare, className)}>
     <FreeIconAction
       label={docked ? '从程序坞移除' : '加入程序坞'}
       onClick={(event) => {

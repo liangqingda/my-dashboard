@@ -12,6 +12,8 @@ export type NoteRowActionsProps = {
   onToggleDock: (sourceEl: HTMLElement | null) => void;
   /** 图标像素尺寸：看板行 14、表格行 15，与各自行里的复制同一档 */
   iconSize?: number;
+  /** 表格形态：去掉自身 flex 壳与组内间距，间距交给外层操作列组 */
+  bare?: boolean;
   /** 追加 class，由行外壳补显隐 / 居中排布 */
   className?: string;
 };

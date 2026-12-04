@@ -6,11 +6,14 @@
  * 不再各自写 `<table>`、包 `ScrollArea` 或加 `overflow`。
  * 分段组件（`Thead` / `Tbody` / `Tr` / `Th` / `Td`）也从这里取，避免业务侧再 import
  * 一份 Mantine 的 `Table`、进而出现两套外观。
+ * 操作列另有 `ActionTh` / `ActionTd` / `ActionGroup` 一组：表头居中、单元格居中、
+ * 按钮组 16px 横排且不挂底片背景，全站表格操作列只走这一套口径。
  * `embedded` 是嵌在编辑器 / 详情里的档：不套圆角外框与内部滚动，表格跟着外层一起排；
  * 需要更紧的行高时再叠 `compact`。
  */
 
-import { ScrollArea, Table } from '@mantine/core';
+import { Group, ScrollArea, Table } from '@mantine/core';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { cx } from '@/utils/cx';
 
@@ -65,8 +68,40 @@ const FreeTableBase = ({
   );
 };
 
+/** 操作列表头：与普通表头同一外观，水平居中 */
+const ActionTh = ({
+  className,
+  ...rest
+}: ComponentProps<typeof Table.Th>) => (
+  <Table.Th className={cx(styles.actionTh, className)} {...rest} />
+);
+
+/** 操作列单元格：水平居中；按钮组间距由 `ActionGroup` 统一给 */
+const ActionTd = ({
+  className,
+  ...rest
+}: ComponentProps<typeof Table.Td>) => (
+  <Table.Td className={cx(styles.actionTd, className)} {...rest} />
+);
+
+/** 操作列按钮组：16px 横排居中、不换行，不带底片背景与描边 */
+const ActionGroup = ({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) => (
+  <Group className={cx(styles.actionGroup, className)} gap="md" wrap="nowrap">
+    {children}
+  </Group>
+);
+
 /** 挂上 Mantine 的分段组件，业务侧统一从 `FreeTable` 取用 */
 const FreeTable = Object.assign(FreeTableBase, {
+  ActionGroup,
+  ActionTd,
+  ActionTh,
   Caption: Table.Caption,
   Tbody: Table.Tbody,
   Td: Table.Td,

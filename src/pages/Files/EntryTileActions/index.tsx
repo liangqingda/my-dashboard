@@ -3,15 +3,17 @@
  * 与「设为网站背景」两颗），应用只有卸载一项；文件夹 / 文件另有一颗「加入 / 移出待拖拽区」。
  * 图片 / 视频的程序坞按钮只有一颗，按条目状态换去向：
  * 未收录是「加入程序坞」，已收录换成「从程序坞移除」——对着同一条内容，「加入」已经没有事可做。
- * 用图标按钮（`sm` 档 + 16px 图标，与标题栏同档，压在缩略图上不必抢占视野），整组坐在一层半透明深底片上
- * （`--app-glass-chip-media` + `tipDark` 浅图标，不随主题与浓度变）：缩略图明暗不可控，深底浅字才能让按钮
- * 对任何照片都保持同一份对比——但它只是「可读」的底，不到压一块黑的程度。这层不挂 `backdrop-filter`——
- * 瓦片几百片，逐片一层模糊会把合成层按条目拖上去（`opacity: 0` 的模糊元素也建层），
- * 用描边 + 轻阴影顶替原来的分离感。
+ * 用图标按钮（`sm` 档 + 16px 图标，与标题栏同档，压在缩略图上不必抢占视野）。
+ * 瓦片形态整组坐在一层半透明深底片上（`--app-glass-chip-media` + `tipDark` 浅图标，不随主题与浓度变）：
+ * 缩略图明暗不可控，深底浅字才能让按钮对任何照片都保持同一份对比——但它只是「可读」的底，
+ * 不到压一块黑的程度。这层不挂 `backdrop-filter`——瓦片几百片，逐片一层模糊会把合成层按条目拖上去（
+ * `opacity: 0` 的模糊元素也建层），用描边 + 轻阴影顶替原来的分离感。
+ * `bare` 是表格形态：底片只服务缩略图这种明暗不可控的背景，表格行内不需要，传 `bare` 后按钮裸排，
+ * 对齐与组内间距交给 `FreeTable` 的操作列组件。
  * 按钮挂一句极短的悬停提示（`tooltipLabel`，如「重命名」「删除」）：图标小、又压在缩略图上，
  * 光看图猜不出是哪一项；完整含义仍留在 `aria-label` 给读屏。点击各自吞掉冒泡，
  * 避免触发瓦片本体的打开行为。
- * 显隐由瓦片外壳 hover 控制，本组件只负责按钮与定位排布（表格视图传自己的定位类，让按钮常态可见）。
+ * 显隐由瓦片外壳 hover 控制，本组件只负责按钮与定位排布（表格视图传 `bare` + 自己的定位类，让按钮常态可见）。
  */
 
 import { memo } from 'react';
@@ -40,6 +42,7 @@ const ACTION_ICON_SIZE = 16;
 
 const EntryTileActions = memo(
   ({
+    bare = false,
     docked = false,
     kind,
     onEdit,
@@ -54,6 +57,8 @@ const EntryTileActions = memo(
     className,
   }: EntryTileActionsProps) => {
     const label = ENTRY_KIND_LABELS[kind];
+    /** 瓦片压在缩略图上用媒体浅字档；表格裸排走普通自适应色，不固定浅字 */
+    const onMedia = !bare;
     /** 程序坞那颗按钮：已收录就换去向（移除），未收录才是收进去；两者都不给就不画 */
     let dockAction: ReactNode = null;
 
@@ -66,7 +71,7 @@ const EntryTileActions = memo(
             onRemoveFromDock();
           }}
           size="sm"
-          tipDark
+          tipDark={onMedia}
         >
           <IconWindowOff size={ACTION_ICON_SIZE} />
         </FreeIconAction>
@@ -82,7 +87,7 @@ const EntryTileActions = memo(
             );
           }}
           size="sm"
-          tipDark
+          tipDark={onMedia}
         >
           <IconWindowMinimize size={ACTION_ICON_SIZE} />
         </FreeIconAction>
@@ -104,16 +109,23 @@ const EntryTileActions = memo(
             );
           }}
           size="sm"
-          tipDark
+          tipDark={onMedia}
           tone={pending ? 'accent' : 'normal'}
         >
           <IconDragDrop size={ACTION_ICON_SIZE} />
         </FreeIconAction>
       );
 
-    /** 两种形态共用同一块底片：整组按钮，或待拖拽模式下只剩的这一颗 */
+    /** 两种形态共用同一块底片：整组按钮，或待拖拽模式下只剩的这一颗；表格档去掉底片 */
     const shell = (content: ReactNode) => (
-      <div className={cx(styles.actions, className)} data-tile-actions="true">
+      <div
+        className={cx(
+          styles.actions,
+          bare && styles.bare,
+          className,
+        )}
+        data-tile-actions="true"
+      >
         {content}
       </div>
     );
@@ -133,7 +145,7 @@ const EntryTileActions = memo(
               onSetWallpaper();
             }}
             size="sm"
-            tipDark
+            tipDark={onMedia}
           >
             <IconWallpaper size={ACTION_ICON_SIZE} />
           </FreeIconAction>
@@ -146,7 +158,7 @@ const EntryTileActions = memo(
               onSetSiteBackground();
             }}
             size="sm"
-            tipDark
+            tipDark={onMedia}
           >
             <IconBackground size={ACTION_ICON_SIZE} />
           </FreeIconAction>
@@ -160,7 +172,7 @@ const EntryTileActions = memo(
               onEdit();
             }}
             size="sm"
-            tipDark
+            tipDark={onMedia}
             tooltipLabel="重命名"
           >
             <IconPencil size={ACTION_ICON_SIZE} />
@@ -173,7 +185,7 @@ const EntryTileActions = memo(
             onRequestDelete();
           }}
           size="sm"
-          tipDark
+          tipDark={onMedia}
           tone="danger"
           tooltipLabel={kind === 'app' ? '卸载' : '删除'}
         >
