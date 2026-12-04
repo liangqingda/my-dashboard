@@ -130,6 +130,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
       )}
       <AppShell.Header className={styles.header}>
         <Header
+          collapsed={collapsed}
           menuOpened={opened}
           onToggleMenu={() => setOpened((current) => !current)}
         />

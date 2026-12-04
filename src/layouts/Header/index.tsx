@@ -26,6 +26,7 @@ import { IconLayoutDashboard, IconMoon, IconSun } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import SystemSettings from '@/layouts/SystemSettings';
+import { SIDEBAR_ICON_SIZE } from '@/layouts/Sidebar';
 
 import type { HeaderProps } from './types';
 
@@ -38,7 +39,7 @@ const ICON_STROKE = 1.8;
 /** 顶栏按钮边长：比页面标题栏的图标按钮大一圈，不与页面里的同类按钮长成一个样 */
 const ACTION_SIZE = 26;
 
-const Header = ({ menuOpened, onToggleMenu }: HeaderProps) => {
+const Header = ({ menuOpened, collapsed, onToggleMenu }: HeaderProps) => {
   const { setColorScheme } = useMantineColorScheme();
   const isDark = useComputedColorScheme('light') === 'dark';
   const themeLabel = isDark ? '切换到亮色主题' : '切换到暗色主题';
@@ -60,7 +61,10 @@ const Header = ({ menuOpened, onToggleMenu }: HeaderProps) => {
       <Title className={styles.title} order={1}>
         <UnstyledButton className={styles.brand} onClick={reloadBrowser}>
           <span aria-hidden="true" className={styles.brandMark}>
-            <IconLayoutDashboard size={14} stroke={2} />
+            <IconLayoutDashboard
+              size={collapsed ? SIDEBAR_ICON_SIZE.rail : SIDEBAR_ICON_SIZE.parent}
+              stroke={1.9}
+            />
           </span>
           <span className={styles.brandLabel}>Dashboard</span>
         </UnstyledButton>

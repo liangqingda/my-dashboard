@@ -30,17 +30,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
   /*
-   * 与侧栏顶层图标落在同一条竖线上：侧栏图标 15px、左缘锚 16px（中心 23.5），品牌块
-   * 24px。两边左缘都锚 16px 时，宽块中心会比窄块中心右偏半个宽度差 (24-15)/2 = 4.5px；
-   * 把品牌块左移这个半宽差，两块的视觉中心才对齐。展开 / 收起两态侧栏图标中心一致，
-   * 这一处偏移两态通用。
+   * 图标不铺底色块：尺寸跟侧栏顶层图标走（展开 15px / 收起窄轨 20px，
+   * 常量在 Sidebar 的 `SIDEBAR_ICON_SIZE`）；槽位只做居中，不挂半宽偏移。
    */
-  margin-left: -4.5px;
-  border-radius: var(--mantine-radius-sm);
-  background: var(--app-accent-soft);
   color: var(--app-accent);
 }
 

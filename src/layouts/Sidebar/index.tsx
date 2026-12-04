@@ -68,7 +68,7 @@ const LINK_CLASS_NAMES = {
  * 图标尺寸三档：窄轨里没有文字、只靠图标指路，比展开态放大一档；
  * 展开态顶层与子项各一档，子项不跟顶层争重量。
  */
-const ICON_SIZE = {
+export const SIDEBAR_ICON_SIZE = {
   rail: 20,
   parent: 15,
   child: 13,
@@ -77,10 +77,10 @@ const ICON_SIZE = {
 /** 图标尺寸：轨道态取放大档，展开态按层级分两档 */
 const iconSize = (rail: boolean, nested: boolean) => {
   if (rail) {
-    return ICON_SIZE.rail;
+    return SIDEBAR_ICON_SIZE.rail;
   }
 
-  return nested ? ICON_SIZE.child : ICON_SIZE.parent;
+  return nested ? SIDEBAR_ICON_SIZE.child : SIDEBAR_ICON_SIZE.parent;
 };
 
 /** 单项浮层宽度：标签在条目内省略，浮层里看全 */
