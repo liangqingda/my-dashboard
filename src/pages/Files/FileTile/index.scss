@@ -37,10 +37,12 @@
 }
 
 /* 正在被拖拽的文件：整块缩一档、压暗、套一圈虚线，像被拎离了原位。
-   描边走内阴影，理由同 FolderTile 的 `.dropActive`：不被玻璃层盖边 */
+   整格抬到玻璃层之上（z-index: 2），outline 不被玻璃高光盖边 */
 .dragging {
+  z-index: 2;
   opacity: 0.5;
-  box-shadow: inset 0 0 0 1px dashed var(--app-line-strong);
+  outline: 1px dashed var(--app-line-strong);
+  outline-offset: -1px;
   transform: scale(0.96);
 }
 
