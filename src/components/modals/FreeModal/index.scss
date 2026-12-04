@@ -94,11 +94,20 @@
 /*
  * 整屏 / 网页全屏：清掉 Mantine 内层容器四周内边距，框体顶到视口四边，
  * 不然宽度被两侧 5vw、高度被上下偏移挤掉，边上留出一条遮罩。
+ *
+ * 铺满态四角一律直角：框体自己的圆角在上面两处全屏类里清过了，但 header 还有一份上圆角
+ * （Mantine 按 `--modal-radius` 单独给 header 垫的），不清的话视口顶上会露出两只圆角——
+ * 圆角只属于「浮在遮罩上的一扇窗」，铺满时不属于任何一层。
  */
 .innerFullscreen {
   padding-inline: 0;
   padding-top: 0;
   padding-bottom: 0;
+
+  .header {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
 }
 
 /*
