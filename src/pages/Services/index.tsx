@@ -8,10 +8,12 @@ import { useServices } from '@/services/hooks/useServices';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
 
+import ReconnectAgentButton from './ReconnectAgentButton';
 import ServicesManager from './ServicesManager';
+import { describeServiceStats } from './utils';
 
 const Services = () => {
-  const { refresh } = useServices();
+  const { services, agentOnline, lastUpdated, refresh } = useServices();
 
   /**
    * 页面头部「刷新当前页面」按钮：与页面自身 refresh 共用一条路径（进行中的请求会合并），
@@ -20,7 +22,11 @@ const Services = () => {
   useEffect(() => onPageRefresh(refresh), [refresh]);
 
   return (
-    <MenuContentLayout title="服务">
+    <MenuContentLayout
+      actions={agentOnline ? undefined : <ReconnectAgentButton />}
+      stats={describeServiceStats({ agentOnline, lastUpdated, services })}
+      title="服务"
+    >
       <ServicesManager />
     </MenuContentLayout>
   );

@@ -125,6 +125,16 @@
   letter-spacing: 0;
 }
 
+/* 运行 / 成功项：用强调绿，与服务行「运行」计数同一档 */
+.statValueOk {
+  color: var(--app-status-ok);
+}
+
+/* 异常项：用状态红，与服务行「异常」计数同一档 */
+.statValueDanger {
+  color: var(--app-status-danger);
+}
+
 .actions {
   display: flex;
   flex: 0 0 auto;

@@ -4,12 +4,17 @@
 
 import type { ReactNode } from 'react';
 
+/** 指标值的强调色系：正常墨色、运行 / 成功、异常 / 失败 */
+export type MenuContentStatTone = 'normal' | 'ok' | 'danger';
+
 /** 标题右侧的一条指标：标签说明它是什么，值给数字，可选的 hint 是悬停解释 */
 export type MenuContentStat = {
-  /** 指标名（如「存储」「交换」）：细描边小标签 */
+  /** 指标名（如「存储」「交换」）：细描边小标签；纯文本指标传空串，整条不渲染标签 */
   label: string;
   /** 指标值（如「13.78 GB 可用」）：稀释一档的墨色，放不下时尾部省略 */
   value: string;
+  /** 指标值的色系：运行 / 成功用强调绿、异常用红，默认弱化墨色 */
+  tone?: MenuContentStatTone;
   /**
    * 悬停标签时弹的解释：口径、常见的错认、它和其他指标的关系。
    * 不传则该标签不弹提示——数值本身说清了的项不要硬凑一段话。

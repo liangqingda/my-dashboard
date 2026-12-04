@@ -2,7 +2,9 @@
  * 服务页的纯函数工具：忙碌判定、可访问性、端口展示、状态徽标推导与列表统计。
  */
 
+import type { MenuContentStat } from '@/layouts/MenuContentLayout';
 import type { RuntimeInfo, ServiceStatus } from '@/services/types';
+import { formatTime } from '@/utils/format';
 
 import type {
   PillView,
@@ -73,7 +75,7 @@ export const deriveStatusView = ({
     : { label: '已停止', tone: 'muted' };
 };
 
-/** 服务列表的汇总数字，列表顶部统计条用；一次遍历同时数四个口径 */
+/** 服务列表的汇总数字：一次遍历同时数四个口径，标题栏指标与列表口径共用 */
 export const summarizeServices = (
   services: ServiceStatus[],
 ): {
@@ -105,6 +107,42 @@ export const summarizeServices = (
   }
 
   return { total: services.length, running, failed, autoStart };
+};
+
+/**
+ * 标题栏右侧的一组指标：连接状态 + 上次更新、登记服务数、运行 / 停止 / 异常 / 开机自启。
+ * 标签 / 竖线分隔 / 数值配色与截断由外壳 `MenuContentLayout` 统一，这里只按数据拼数组。
+ *
+ * 运行数走强调绿、异常走状态红；连接状态与更新时间由传入的快照决定。
+ */
+export const describeServiceStats = ({
+  services,
+  agentOnline,
+  lastUpdated,
+}: {
+  services: ServiceStatus[];
+  agentOnline: boolean;
+  lastUpdated: string | null;
+}): MenuContentStat[] => {
+  const { total, running, failed, autoStart } = summarizeServices(services);
+  const updatedLabel = lastUpdated
+    ? `上次更新 ${formatTime(lastUpdated)}`
+    : '尚未同步';
+
+  return [
+    {
+      label: '',
+      tone: agentOnline ? 'ok' : 'danger',
+      value: `${agentOnline ? '已连接' : '已离线'} · ${updatedLabel}`,
+    },
+    { label: '登记服务', value: String(total) },
+    { label: '运行', tone: 'ok', value: String(running) },
+    { label: '停止', value: String(total - running) },
+    { label: '开机自启', value: String(autoStart) },
+    ...(failed > 0
+      ? [{ label: '异常', tone: 'danger' as const, value: String(failed) }]
+      : []),
+  ];
 };
 
 /** 日志正文：有输出就原样显示，没有时区分「正在读取」与「确实没有」 */

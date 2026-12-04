@@ -39,16 +39,21 @@ import styles from './index.scss';
  * 标题右侧还可以再带一组 `stats`（页面的补充指标，如文件页的「存储 13.78 GB 可用 ｜
  * 内存 2.35 / 8 GB ｜ 交换 3.02 / 4 GB 已用 ｜ 压缩 2.05 GB ｜ 压力 中」）：
  * 每条是「标签 + 值」，标签做成细描边的小标签说明这是哪一项，条目之间同样用 `GroupDivider`；
- * 条目带 `hint` 时，悬停标签弹一条解释（光标给 `help`）——标签只说名字，口径与坑放在 tip 里；
- * 值用 `--app-ink-soft` 再稀释一档的墨色（补充信息不与标题抢亮度）、放不下才尾部省略并弹 tip，
- * 这套样式与截断统一由本组件决定，页面只拼指标数组。
+ * 标签传空串则整条只显示值（纯文本指标）；条目带 `hint` 时，悬停标签弹一条解释（光标给 `help`）
+ * ——标签只说名字，口径与坑放在 tip 里；值用 `--app-ink-soft` 再稀释一档的墨色（补充信息不与标题
+ * 抢亮度）、放不下才尾部省略并弹 tip，`tone` 可把值切成运行绿 / 异常红；这套样式与截断统一由
+ * 本组件决定，页面只拼指标数组。
  *
  * 全屏状态同时经 `PageFullscreenContext` 递给内容区：页面里要在全屏时换形态的部分读
  * `usePageFullscreen()`（见本文件末尾的导出），不要自己去读那份存储——它只在挂载时读一次，
  * 按按钮改了状态不会跟着变。
  */
-/** 一条指标的标签：带悬停解释的弹 tip，没有解释的只是说明文字 */
+/** 一条指标的标签：带悬停解释的弹 tip，没有解释的只是说明文字；纯文本指标不传标签 */
 const renderStatLabel = (stat: MenuContentStat) => {
+  if (stat.label === '') {
+    return null;
+  }
+
   if (stat.hint === undefined) {
     return <span className={styles.statLabel}>{stat.label}</span>;
   }
@@ -147,7 +152,11 @@ const MenuContentLayout = ({
                   <span className={styles.stat}>
                     {renderStatLabel(stat)}
                     <FreeTruncatedText
-                      className={styles.statValue}
+                      className={cx(
+                        styles.statValue,
+                        stat.tone === 'ok' && styles.statValueOk,
+                        stat.tone === 'danger' && styles.statValueDanger,
+                      )}
                       ellipsis="end"
                       inline
                       text={stat.value}
