@@ -25,14 +25,12 @@
    */
   --app-panel-row-hover: #eceeed;
   /*
-   * 浮层下拉（Select 展开的选项列表）：压在就近弹层面板之上的第二层浮层。
-   * 组件库默认与面板外壳同取 white / dark-6，两层同色时列表边界完全糊在面板里；
-   * 这里分两只令牌：外壳 `--app-panel-overlay-bg` 与面板外壳拉开一档，行 hover
-   * `--app-panel-overlay-row-hover` 再往反方向走一档——三档互不重合，悬停行才不会
-   * 落在外壳上看不出来。两档都比面板壳「更靠前」：浅色更深、暗色更亮。
+   * 浮层下拉外壳（Select 展开的选项列表）：压在就近弹层面板之上的第二层浮层。
+   * 组件库默认与面板外壳同取 white / dark-6，两层同色时列表边界糊在面板里；这一档只
+   * 比面板外壳偏一点点明度，够看出「列表是另起一层」，又不至于像换了一块面板。
+   * 它是静态外壳，不是行 hover——行悬停走 `--app-panel-row-hover`，两者分开。
    */
-  --app-panel-overlay-bg: #f2f5f3;
-  --app-panel-overlay-row-hover: #e7ebe9;
+  --app-panel-overlay-bg: #f4f7f5;
   /*
    * 弹层下拉里的分组块（FreePanelGroup）：压在组件库外壳上的一档凹槽底。
    * 不取 `--app-surface-hover`：那是行 / 块的悬停抬亮交互态，静态分组块要与外壳拉开
@@ -329,10 +327,9 @@ html[data-mantine-color-scheme='dark'] {
   --app-surface-hover: #2e3130;
   /* 浮层行 hover：比外壳 dark-6 亮 4 级的中性炭灰，绿相压到 4%，不靠主色染色 */
   --app-panel-row-hover: #363a38;
-  /* 浮层下拉：外壳比弹层面板外壳 dark-6 再亮一档；行 hover 取站点中性 hover 那档，
-     三档（面板 → 下拉壳 → 悬停行）在暗色里都看得出前后关系 */
-  --app-panel-overlay-bg: #363a38;
-  --app-panel-overlay-row-hover: var(--app-surface-hover);
+  /* 浮层下拉外壳：比面板外壳 dark-6 只亮一点点（与行 hover 仍差一档），
+     够托出列表边界，又不至于看着像换了块面板 */
+  --app-panel-overlay-bg: #323534;
   /* 暗色分组凹槽：比外壳 subtle 深一档，与 Mantine dark-7 对 dark-6 的台阶同口径 */
   --app-panel-group-bg: #1e2120;
   /* 暗色描线沿用全站 line 档：凹槽底 l12 上 line l22 已是亮 10 级，无需另挑 */
@@ -657,8 +654,8 @@ html::-webkit-scrollbar-thumb {
 /*
  * Select / Combobox 下拉列表：外壳压在就近弹层面板之上，组件库默认与面板外壳同取
  * white / dark-6，两层同色时列表边界糊在面板里。这里把外壳换成站点浮层令牌
- * `--app-panel-overlay-bg`，行悬停换成同一组的 `--app-panel-overlay-row-hover`：
- * 面板 → 下拉壳 → 悬停行三档递进，不染主色。选中主色填充、勾选图标仍走组件库默认。
+ * `--app-panel-overlay-bg`，比面板外壳只偏一档明度；行悬停走站点浮层行口径
+ * `--app-panel-row-hover`，不染主色。选中主色填充、勾选图标仍走组件库默认。
  *
  * 本构建里 Combobox / Popover 不生成可挂钩的静态类，外壳根节点靠 `data-composed`
  * （仅组件库合成的下拉有，普通 `Popover.Dropdown` 面板不带）唯一区分；选项靠
@@ -672,7 +669,7 @@ html::-webkit-scrollbar-thumb {
 [data-combobox-option]:where(
     :not([data-combobox-selected], [data-combobox-active], [data-combobox-disabled]):hover
   ) {
-  background-color: var(--app-panel-overlay-row-hover);
+  background-color: var(--app-panel-row-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {
