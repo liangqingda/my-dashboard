@@ -8,14 +8,15 @@ import { cx } from '@/utils/cx';
 import { entryIcon } from '../utils/entry-icon';
 import { hasDragPaths, readDragPaths, writeDragPayload } from '../utils/drag-image';
 
-import useTrayFrame from './hooks/useTrayFrame';
 import type { PendingTrayProps } from './types';
 
 import styles from './index.scss';
 
 /**
- * 待拖拽区：平时整块盖住左侧栏（导航那一列，顶栏之下）的一条面板，攒好的一批条目竖着排在里面；
- * **全屏时（`inline`）改为内容区左侧的一列**——不再浮在列表上，而是把列表挤到右边、高度撑满内容区。
+ * 待拖拽区：贴在侧栏右缘的一列（从顶栏下沿到窗口底），攒好的一批条目竖着排在里面；
+ * 它是**让位**而不是浮层：页面外壳按 `leadingInset` 把正文整体推到它右边，内容不被压住。
+ * 位置与宽度全由样式表定（`--app-shell-navbar-offset` / `--page-lead-width`，见 `index.scss`
+ * 与 `README.md`「位置」），不实测侧栏。
  *
  * - **除 header 外整块都是热区**：拖这块区域 = 整批进移动弹窗，不要求落在空白处；
  * - **收：从列表拖过来的条目**在板上松手就收进来（拖拽进行中整块亮成落点）；
@@ -24,16 +25,12 @@ import styles from './index.scss';
  *
  * 攒下东西以后列表的点击 / 拖拽语义会变（点条目＝加入 / 移出、拖条目先往这儿拖），
  * 这条只负责展示、收件与整批拖起；那份语义归 `useDragPending`。
- * 纵向位置实测侧栏那一列（`#main-navigation`）的顶边与高度，`ResizeObserver` 跟着走；
- * 宽度固定一档、不跟着收起态压窄（图标轨里放不下名字与三颗按钮，见 `README.md`「位置」）。
- * 全屏时那一列已经不在了（也不该再按侧栏量），位置与尺寸交给布局。
  */
 const PendingTray = ({
   entries,
   armed = false,
   dragAllDisabled = false,
   hidden = false,
-  inline = false,
   onClear,
   onDragAll,
   onDragEnd,
@@ -43,7 +40,6 @@ const PendingTray = ({
   onSelectAll,
   closed = false,
 }: PendingTrayProps) => {
-  const frame = useTrayFrame(!inline);
   /** 正有东西拖在板上（拖拽经过），用于给整块加一圈落点边 */
   const [over, setOver] = useState(false);
 
@@ -56,7 +52,6 @@ const PendingTray = ({
       aria-label="待拖拽区"
       className={cx(
         styles.tray,
-        inline && styles.inline,
         hidden && styles.hidden,
         dropActive && styles.armed,
         closed && styles.closed,
@@ -92,7 +87,6 @@ const PendingTray = ({
         }
       }}
       role="region"
-      style={inline ? undefined : (frame ?? undefined)}
     >
       <div className={styles.head}>
         <Text className={styles.title} size="sm">

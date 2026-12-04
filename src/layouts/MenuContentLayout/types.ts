@@ -31,6 +31,12 @@ export type MenuContentLayoutProps = {
   actions?: ReactNode;
   /** 内容区是否撑满视口高度并禁止外层滚动（滚动交给内部子区域，如英语看板各列） */
   fill?: boolean;
+  /**
+   * 页面在内容区左侧立了一块**固定**面板（示例：文件页的待拖拽区，宽 `--page-lead-width`，
+   * 从顶栏下沿贴在侧栏右缘）时传 `true`：正文（含标题行）整体让开这一列，面板不叠在内容上；
+   * 让位量固定为 `--page-lead-width`，侧栏开合时正文不跳。
+   */
+  leadingInset?: boolean;
   /** 内容 */
   children: ReactNode;
   /** `⌘↑` 回到上一级目录；不传则该组合键不动作 */

@@ -11,8 +11,8 @@
  * 弹窗里这批条目平铺成待拖拽区，图标按条目类型换、图 / 视频可点开预览。
  * 网格里用 ⌘ / Shift + 点击（或待拖拽区已经非空时直接点）把条目攒进待拖拽区，
  * 瓦片 hover 另有「加入 / 移出待拖拽区」一颗，不必按修饰键也能攒批；
- * 平时它整块盖住侧栏那一列；页面全屏时没有侧栏了，它改成就地占内容区左侧一列，
- * 把列表挤到右边、高度撑满内容区（不再浮在列表上）。
+ * 它是页面左侧贴在侧栏右缘的一列（外壳按 `leadingInset` 给正文让位）：正文整体被推到它右边，
+ * 不浮在内容上；两种侧栏宽度下这一列都是 184px，开合时只挪它自己。
  * 攒下东西后点条目只做「加入 / 移除」，整批搬走归待拖拽区底部的「拖拽全部」按钮，
  * 「选择全部 / 取消」也在那条底部条上（面板本身不再是拖拽热区）。
  * 两扇预览各有一颗「加入 / 移出待拖拽区」（图片在 header、视频在控制栏）：看大图或看视频时
@@ -49,11 +49,12 @@ import { pickDirectory } from '@/utils/pick-directory';
 import { FILES_STORAGE_SCOPE } from './constants';
 import DirBreadcrumb from './DirBreadcrumb';
 import FilesActions from './FilesActions';
+import FilesDragLayers from './FilesDragLayers';
 import FilesEntries from './FilesEntries';
 import FilesLockGate from './FilesLockGate';
 import FilesOverlays from './FilesOverlays';
 import FilesStates from './FilesStates';
-import FilesWorkspace from './FilesWorkspace';
+import PendingTray from './PendingTray';
 import { collectDockedMediaPaths } from './utils/dock';
 import { describeSpaceStats } from './utils/space-stats';
 import { useFilesPageState } from './hooks/useFilesPageState';
@@ -192,6 +193,12 @@ const Files = () => {
   const requestSiteBackground = (file: FileEntry) =>
     siteBackground.requestSiteBackground({ name: file.name, path: file.path });
 
+  /** 预览弹窗（图片 / 视频 / Markdown）开着：待拖拽区只藏不展示，露出来会压在画面上 */
+  const previewOpen =
+    imagePreview.activeId !== null ||
+    videoPreview.activeId !== null ||
+    markdownPreview.activeId !== null;
+
   /** 安全锁开着、密码也设了：本次停留还没输对，就只给那一扇密码窗 */
   if (locked) {
     return <FilesLockGate onUnlock={unlock} />;
@@ -235,6 +242,7 @@ const Files = () => {
         />
       }
       fill
+      leadingInset={pending.active}
       onEscape={pending.active ? pending.clear : undefined}
       onNavigateParent={navigateParent}
       onSpace={pending.active ? pending.clear : undefined}
@@ -246,86 +254,97 @@ const Files = () => {
       )}
       title="文件"
     >
-      <FilesWorkspace
-        drag={drag}
-        entryActions={entryActions}
+      {/* 待拖拽区：盖住侧栏那一列的固定面板，`leadingInset` 让正文避开它多探出来的那一段 */}
+      <PendingTray
+        armed={pending.trayDrag !== null}
+        closed={!pending.active}
+        dragAllDisabled={drag.dragAllDisabled}
+        entries={pending.entries}
+        hidden={entryActions.dragMove.session !== null || previewOpen}
+        onClear={pending.clear}
+        onDragAll={drag.handleDragAll}
+        onDragEnd={drag.handleDragEnd}
+        onDropPaths={drag.handleTrayDrop}
+        onRemove={pending.remove}
         onSelectAll={handleSelectAll}
+        placeholderPath={pending.flight?.entry.path ?? null}
+      />
+
+      <FilesDragLayers
+        dragEntries={drag.dragEntries}
+        dragImage={drag.dragImage}
+        entryActions={entryActions}
         pending={pending}
-        previewOpen={
-          imagePreview.activeId !== null ||
-          videoPreview.activeId !== null ||
-          markdownPreview.activeId !== null
-        }
-      >
-        <Stack className={styles.shell} gap="sm">
-          {/* 批量状态（待拖拽区非空）下一旦起拖，松手落在其它任何地方都要收掉） */}
-          <DirBreadcrumb currentDir={currentDir} onNavigate={goToDir} />
+      />
 
-          <FilesStates
-            error={error}
-            errorTitle={errorTitle}
-            gridSkeleton={list.showGridSkeleton}
-            onRetry={refresh}
-            prompt={list.showPrompt}
-            tableSkeleton={list.showTableSkeleton}
+      <Stack className={styles.shell} gap="sm">
+        {/* 批量状态（待拖拽区非空）下一旦起拖，松手落在其它任何地方都要收掉） */}
+        <DirBreadcrumb currentDir={currentDir} onNavigate={goToDir} />
+
+        <FilesStates
+          error={error}
+          errorTitle={errorTitle}
+          gridSkeleton={list.showGridSkeleton}
+          onRetry={refresh}
+          prompt={list.showPrompt}
+          tableSkeleton={list.showTableSkeleton}
+          tileWidth={settings.tileWidth}
+        />
+
+        {/* 两种形态都自己滚：纵向滚动条浮在内容之上，右侧只让出滚动条窄轨——
+            滚动条贴着窗口右缘，列表右缘与标题栏按钮对齐（见 `docs/pages.md`） */}
+        {listing !== null && !list.showSkeleton ? (
+          <FilesEntries
+            apps={list.visibleApps}
+            collapsedGroups={collapsedGroups}
+            dockedMediaPaths={dockedMediaPaths}
+            dragPaths={drag.dragPaths}
+            dropBlockedPath={drag.dropBlockedPath}
+            dropTarget={drag.dropTarget}
+            emptyText={emptyText}
+            files={list.visibleFiles}
+            fixedColumns={fixedColumns}
+            folderProgress={drag.folderProgress}
+            folders={list.visibleFolders}
+            grouped={settings.grouped}
+            imageThumbStyle={imageThumbStyle}
+            isGridView={isGridView}
+            launchingApp={launchingPath}
+            loading={loading}
+            loadingFolder={loadingFolder}
+            onDragEnd={drag.handleDragEnd}
+            onDragLeaveFolder={drag.handleDragLeaveFolder}
+            onDragOverFolder={drag.handleDragOverFolder}
+            onDragStartEntry={drag.handleListDragStart}
+            onDropBlank={drag.handleDropBlank}
+            onDropFolder={drag.handleDropFolder}
+            onEditEntry={entryActions.editEntry}
+            onMinimizeFileToDock={sendFileToDock}
+            onOpenApp={launchApp}
+            onOpenExternalVideo={openVideoExternal}
+            onOpenFolder={openFolder}
+            onOpenImage={openImage}
+            onOpenInEditor={openInVSCode}
+            onOpenMarkdown={openMarkdown}
+            onOpenVideo={openVideo}
+            onRemoveFileFromDock={removeFileFromDock}
+            onRequestDeleteEntry={requestDelete}
+            onRequestUninstallApp={appUninstall.requestUninstall}
+            onSelectRange={pending.selectRange}
+            onSetSiteBackground={requestSiteBackground}
+            onSetWallpaper={requestWallpaper}
+            onToggleGroup={toggleGroup}
+            onTogglePending={pending.toggle}
+            pendingActive={pending.active}
+            pendingPaths={pendingPaths}
+            rows={list.rows}
             tileWidth={settings.tileWidth}
+            tipsOff={entryActions.dragMove.dragActive}
+            videoApp={videoApp}
+            videoThumbStyle={videoThumbStyle}
           />
-
-          {/* 两种形态都自己滚：纵向滚动条浮在内容之上，右侧只让出滚动条窄轨——
-              滚动条贴着窗口右缘，列表右缘与标题栏按钮对齐（见 `docs/pages.md`） */}
-          {listing !== null && !list.showSkeleton ? (
-            <FilesEntries
-              apps={list.visibleApps}
-              collapsedGroups={collapsedGroups}
-              dockedMediaPaths={dockedMediaPaths}
-              dragPaths={drag.dragPaths}
-              dropBlockedPath={drag.dropBlockedPath}
-              dropTarget={drag.dropTarget}
-              emptyText={emptyText}
-              files={list.visibleFiles}
-              fixedColumns={fixedColumns}
-              folderProgress={drag.folderProgress}
-              folders={list.visibleFolders}
-              grouped={settings.grouped}
-              imageThumbStyle={imageThumbStyle}
-              isGridView={isGridView}
-              launchingApp={launchingPath}
-              loading={loading}
-              loadingFolder={loadingFolder}
-              onDragEnd={drag.handleDragEnd}
-              onDragLeaveFolder={drag.handleDragLeaveFolder}
-              onDragOverFolder={drag.handleDragOverFolder}
-              onDragStartEntry={drag.handleListDragStart}
-              onDropBlank={drag.handleDropBlank}
-              onDropFolder={drag.handleDropFolder}
-              onEditEntry={entryActions.editEntry}
-              onMinimizeFileToDock={sendFileToDock}
-              onOpenApp={launchApp}
-              onOpenExternalVideo={openVideoExternal}
-              onOpenFolder={openFolder}
-              onOpenImage={openImage}
-              onOpenInEditor={openInVSCode}
-              onOpenMarkdown={openMarkdown}
-              onOpenVideo={openVideo}
-              onRemoveFileFromDock={removeFileFromDock}
-              onRequestDeleteEntry={requestDelete}
-              onRequestUninstallApp={appUninstall.requestUninstall}
-              onSelectRange={pending.selectRange}
-              onSetSiteBackground={requestSiteBackground}
-              onSetWallpaper={requestWallpaper}
-              onToggleGroup={toggleGroup}
-              onTogglePending={pending.toggle}
-              pendingActive={pending.active}
-              pendingPaths={pendingPaths}
-              rows={list.rows}
-              tileWidth={settings.tileWidth}
-              tipsOff={entryActions.dragMove.dragActive}
-              videoApp={videoApp}
-              videoThumbStyle={videoThumbStyle}
-            />
-          ) : null}
-        </Stack>
-      </FilesWorkspace>
+        ) : null}
+      </Stack>
 
       <FilesOverlays
         modals={{

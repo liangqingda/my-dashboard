@@ -2,7 +2,7 @@
  * 文件页的两层浮层：业务弹窗与预览层。
  * 入参给的是页面持有的 hook 与少量派生值，扁平 props 在这一层内部拼好——
  * 页面正文里不该出现几十行「把字段一个个传下去」。
- * 拖拽层不在这里：待拖拽区要跟列表排在内容区那一行里（`FilesWorkspace`），页面不经过这一层。
+ * 拖拽层不在这里：待拖拽区是页面左侧的固定一列（`PendingTray`），页面不经过这一层。
  */
 
 import type { useAppUninstall } from '../hooks/useAppUninstall';

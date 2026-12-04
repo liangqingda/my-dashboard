@@ -1,6 +1,6 @@
 /* 文件浏览页布局：页面高度与内边距由 MenuContentLayout 负责，滚动只发生在列表区 */
 
-/* 撑满内容区那一行剩下的宽度（那一行见 `FilesWorkspace`）：工具栏固定，网格占剩余高度并自己滚 */
+/* 撑满内容区剩下的宽度（左侧让位由外壳按 `leadingInset` 给）：工具栏固定，网格占剩余高度并自己滚 */
 .shell {
   flex: 1 1 auto;
   min-width: 0;

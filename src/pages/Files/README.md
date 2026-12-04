@@ -5,7 +5,7 @@
 ## 页面编排
 
 - **取数与状态**：目录读取 `useFilesDir`；筛选 / 视图形态 / 分组折叠 / 类型过滤 / 导航各有专属 hook；设置持久化 `useFilesSettings`。
-- **列表**：`FilesWorkspace` 这一行并排待拖拽区（`FilesDragLayers`）与列表（`FilesEntries` → `DirectoryGrid` / `FilesTable`）。
+- **列表**：`FilesEntries` → `DirectoryGrid` / `FilesTable`；待拖拽区（`PendingTray`）立在侧栏右缘、由外壳按 `leadingInset` 给正文让位，拖拽影像与飞行动画由 `FilesDragLayers` 走 `<Portal>`。
 - **浮层**：`FilesOverlays` 下分业务弹窗 `FilesModals` 与预览层 `FilesPreviewLayers`；安全锁 `FilesLockGate` 挡在正文之前。
 - **拖拽**：`useFilesDrag` 按设置分叉到「弹窗挑目标」（`useDragMove` 会话）与「直接拖到文件夹」（`useDirectMove`）两套；待拖拽区状态归 `useDragPending`。
 

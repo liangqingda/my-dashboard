@@ -25,6 +25,8 @@ import styles from './index.scss';
  * 菜单内容页的统一外壳：统一的 14px 12px 内边距、统一的标题排版，
  * 以及「标题 + 内容」的纵向结构。菜单页面不再各自写页面内边距与标题样式，
  * 避免页面之间出现间距分叉。
+ * 页面自己在左边立了一块**固定**面板（文件页的待拖拽区，宽 `--page-lead-width`、贴在侧栏右缘）时传
+ * `leadingInset`：正文（含标题行）整体让开这一列，面板不会压在内容上。
  *
  * 标题右侧固定放「刷新当前页面」与「全屏 / 退出全屏」两个图标按钮：
  * 刷新通知当前页面重新取数，等取数结束再提示「已刷新 / 失败」，点了立刻转圈给出进行中的反馈；
@@ -70,6 +72,7 @@ const MenuContentLayout = ({
   actions,
   children,
   fill = false,
+  leadingInset = false,
   onEscape,
   onNavigateParent,
   onSpace,
@@ -127,6 +130,7 @@ const MenuContentLayout = ({
         styles.page,
         fill && styles.fill,
         fullscreen && styles.fullscreen,
+        leadingInset && styles.withLead,
       )}
       ref={pageRef}
     >
@@ -192,7 +196,7 @@ const MenuContentLayout = ({
 
 export default MenuContentLayout;
 
-/** 页面内部要跟着全屏改形态（如文件页待拖拽区改成就地占一列）时读它 */
+/** 页面内部要跟着全屏换一套形态（不受外壳统一排版约束的部分）时读它 */
 export { usePageFullscreen } from './hooks/usePageFullscreen';
 
 export type { MenuContentStat } from './types';

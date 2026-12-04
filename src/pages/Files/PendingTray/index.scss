@@ -1,23 +1,23 @@
 /*
- * 待拖拽区：平时整块盖住左侧栏（顶栏之下）。顶边与高度由 `index.tsx` 实测侧栏那列后内联给出，
- * 这里的 44 / 100vh 只是量不到侧栏时的兜底，与 `BasicLayout` 的 AppShell 配置一致。
- * **宽度固定 184px**（= 展开态侧栏列宽），不跟着收起态压成 48px 图标轨：那个宽度里
- * 名字与底部三颗按钮都放不下。收起时它照旧从最左侧起，盖住图标轨、往内容区多探一截。
- * 全屏时页面上没有侧栏那一列了，它改成就地占一列（`.inline`，见文件末尾）。
+ * 待拖拽区：贴在侧栏右缘的一列（顶栏之下到窗口底），攒好的一批条目竖着排在里面。
+ * 宽度固定 `--page-lead-width`（与展开态侧栏同档，由页面外壳给）：
+ * 它是**让位**而不是浮层——页面外壳按 `leadingInset` 把正文整体推到它右边，盖住的全是空出来的地方；
+ * 侧栏开合只挪这一列（`left` 跟 `--app-shell-navbar-offset` 走），正文不动、名字也不重新截。
+ * 不遮侧栏：图标轨与「展开 / 收起」把手始终露在它左边。
  * 顶部一行标题（只有计数），底部一条三个按钮的底部条；整条面板（**含 header**）都是收件热区，
  * 但面板本身不是拖拽源——整批搬走按底部那颗「拖拽全部」。
  */
 
 .tray {
   position: fixed;
-  top: 44px;
-  left: 0;
+  top: var(--app-header-height);
+  left: var(--app-shell-navbar-offset);
   z-index: 500;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 184px;
-  height: calc(100vh - 44px);
+  width: var(--page-lead-width);
+  height: calc(100dvh - var(--app-header-height));
   padding: 0 6px 6px;
   overflow: hidden;
   border-right: 1px solid var(--app-line-strong);
@@ -26,6 +26,7 @@
   /* 整条面板（含 header）都是拖拽热区：上面任何文字都不该能被选中、也不该拖出选择区 */
   user-select: none;
   transition:
+    left var(--app-shell-transition-duration) var(--app-ease-layout),
     opacity 220ms var(--app-ease-standard),
     transform 220ms var(--app-ease-standard),
     visibility 220ms;
@@ -195,37 +196,12 @@
   font-size: 12px;
 }
 
-/*
- * 全屏：页面根铺满视口、侧栏那一列不在眼前，这块变成**内容区左侧的一列** ——
- * 参与排布（把列表挤到右边）、`align-self: stretch` 撑满内容区高度、也不再带外投影。
- * 左、下两条用负外边距抵掉外壳的内边距，让这一列贴到页面边缘（像把侧栏原样换进来），
- * 不留一圈「浮在内容上的面板」的空白。
- * 宽度沿用侧栏那一列的 184px：正常态盖在侧栏上、全屏里占一列，换形态时宽度不跳。
- */
-.inline {
-  position: static;
-  flex: 0 0 184px;
-  width: 184px;
-  height: auto;
-  align-self: stretch;
-  margin: 0 0 calc(-1 * var(--page-pad-y)) calc(-1 * var(--page-pad-x));
-  box-shadow: none;
-}
-
-/* 全屏里没有条目就没有这一列：整块撤出排布（「滑走 + 淡出」那套退场只对浮层有意义） */
-.inline.closed {
-  display: none;
-}
-
-/* 落到这一列上（收件 / 拖拽经过）：只留那一圈强调边，不再补浮层的投影 */
-.inline.armed {
-  box-shadow: inset 0 0 0 2px var(--app-accent);
-}
-
 /* 减少动态：退场只淡出，不位移 */
 @media (prefers-reduced-motion: reduce) {
   .tray {
-    transition: opacity 220ms var(--app-ease-standard), visibility 220ms;
+    transition:
+      opacity 220ms var(--app-ease-standard),
+      visibility 220ms;
   }
 
   .closed {

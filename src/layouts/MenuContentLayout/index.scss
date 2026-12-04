@@ -1,6 +1,6 @@
 /*
  * 菜单内容页统一外壳：内边距、标题行间距、纵向排列都在这里定死。
- * 内边距的两个值同时留成自定义属性：页面里要贴到页面边缘的部分（如全屏时待拖拽区那一列）
+ * 内边距的两个值同时留成自定义属性：页面里要贴到页面边缘的部分
  * 用自己的负外边距抵掉它，别在页面里再抄一遍 14 / 12。
  *
  * 另递一个 `--app-scroll-rail` 给内容区：页面内部滚动的容器把这道窄轨让给滚动条，
@@ -12,10 +12,22 @@
   --page-pad-x: 12px;
   --page-pad-y: 14px;
   --app-scroll-rail: var(--page-pad-x);
+  /* 页面左侧那块固定面板的宽度（待拖拽区）：与侧栏展开态列宽同档，页面自己按它排版 */
+  --page-lead-width: 184px;
   display: flex;
   flex-direction: column;
   gap: var(--app-space-md);
   padding: var(--page-pad-y) var(--page-pad-x);
+  /* 让位跟着侧栏的开合动画一起走，正文不再「先跳一下再回来」 */
+  transition: padding-left var(--app-shell-transition-duration) var(--app-ease-layout);
+}
+
+/*
+ * 左侧有固定面板时给正文让位：面板立在侧栏右缘、宽度固定，正文就从它右边起——
+ * 让位量与侧栏宽窄无关（侧栏那段由 `.main` 的内边距自己让），所以开合侧栏时正文不跳。
+ */
+.withLead {
+  padding-left: calc(var(--page-pad-x) + var(--page-lead-width));
 }
 
 /* 撑满视口高度：页面自身不滚动，滚动只发生在内部子区域 */
@@ -34,6 +46,8 @@
   overscroll-behavior: contain;
   background: var(--app-bg);
   --app-header-height: 0px;
+  /* 铺满视口后侧栏已被盖住，正文不再为它让位（左侧面板则整块算进让位宽度） */
+  --app-shell-navbar-offset: 0px;
 }
 
 /* 标题行：左侧是「标题 + 可选描述」，页面操作与刷新 / 全屏图标靠右对齐 */
