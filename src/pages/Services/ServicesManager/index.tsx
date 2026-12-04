@@ -6,6 +6,7 @@ import ServiceActivity from '../ServiceActivity';
 import ServiceConnection from '../ServiceConnection';
 import ServiceRow from '../ServiceRow';
 import QuickCommands from '../QuickCommands';
+import RuntimeRows from '../RuntimeRows';
 import { summarizeServices } from '../utils';
 
 import styles from './index.scss';
@@ -22,7 +23,7 @@ const ServicesManager = () => {
         {services.length > 0 && (
           <Group aria-label="服务统计" gap="md">
             <Text c="dimmed" size="sm">
-              共 {total} 个服务
+              共 {total} 个登记服务
             </Text>
             <Text className={styles.runningCount} size="sm">
               运行 {running}
@@ -47,6 +48,7 @@ const ServicesManager = () => {
       </Group>
       <div aria-busy={loading} className={styles.list}>
         {loading && <Text className={styles.empty}>正在读取服务…</Text>}
+        <RuntimeRows />
         {!loading && agentOnline && services.length === 0 && (
           <Text c="dimmed" className={styles.empty}>
             暂无已登记的服务。

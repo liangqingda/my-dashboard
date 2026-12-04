@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Button, Group, Text } from '@mantine/core';
+import { Button, Text } from '@mantine/core';
 import {
   IconBrandGithub,
   IconExternalLink,
@@ -14,9 +14,11 @@ import { formatDateTime } from '@/utils/format';
 
 import { PRIMARY_ACTION_TONES } from '../constants';
 import ServiceLogPanel from '../ServiceLogPanel';
+import ServiceRowFrame from '../ServiceRowFrame';
 import ServiceStatusPill from '../ServiceStatusPill';
 import {
   canOpenService,
+  deriveStatusView,
   formatServicePorts,
   resolvePrimaryAction,
 } from '../utils';
@@ -52,6 +54,10 @@ const ServiceRow = ({
   const disabled = offline || Boolean(busy[service.id]) || service.deploying;
   const openable = canOpenService(service);
   const ports = formatServicePorts(service);
+  const statusView = deriveStatusView({
+    build: service.build,
+    running: service.running,
+  });
   /**
    * 运行中但编译失败时，停止按钮旁再给一个独立的重启入口；
    * 工作台自身不允许停止，主按钮已经是重启，不用再重复
@@ -74,35 +80,9 @@ const ServiceRow = ({
   };
 
   return (
-    <article aria-label={service.name} className={styles.row}>
-      <div className={styles.topRow}>
-        <div className={styles.nameRow}>
-          {openable ? (
-            <a
-              aria-label={`访问 ${service.name}`}
-              className={styles.nameLink}
-              href={service.url ?? undefined}
-              rel="noreferrer"
-              target="_blank"
-            >
-              {service.name}
-              <IconExternalLink aria-hidden="true" size={14} />
-            </a>
-          ) : (
-            <Text className={styles.name} fw={600}>
-              {service.name}
-            </Text>
-          )}
-          {service.autoStart && (
-            <span className={styles.autoStart}>开机自启</span>
-          )}
-          <ServiceStatusPill
-            build={service.build}
-            compact
-            running={service.running}
-          />
-        </div>
-        <Group className={styles.actions} gap="xs">
+    <ServiceRowFrame
+      actions={
+        <>
           {service.repo && (
             <a
               aria-label={`${service.name} GitHub 仓库`}
@@ -167,14 +147,22 @@ const ServiceRow = ({
               {service.deploying ? '部署中' : '部署'}
             </Button>
           )}
-        </Group>
-      </div>
-      <div className={styles.desc}>
-        <Text c="dimmed" component="span" size="sm">
-          {service.description}
-        </Text>
-        {ports && <span className={styles.port}>{ports}</span>}
-      </div>
+        </>
+      }
+      badges={
+        <>
+          {service.autoStart && (
+            <span className={styles.autoStart}>开机自启</span>
+          )}
+          <ServiceStatusPill compact view={statusView} />
+        </>
+      }
+      description={service.description}
+      href={openable ? service.url : null}
+      label={service.name}
+      ports={ports}
+      title={service.name}
+    >
       {service.deployOutcome && !service.deploying && (
         <Text
           c={service.deployOutcome === 'failed' ? 'red' : 'dimmed'}
@@ -188,7 +176,7 @@ const ServiceRow = ({
         </Text>
       )}
       <ServiceLogPanel offline={offline} service={service} />
-    </article>
+    </ServiceRowFrame>
   );
 };
 

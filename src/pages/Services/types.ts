@@ -40,3 +40,22 @@ export type ServiceLogState = {
   /** 清空当前 kind 的日志并重新读取 */
   clear: () => Promise<void>;
 };
+
+/** 运行时条目：页面宿主 / 本机 agent / 入口层 */
+export type RuntimeRowKey = 'host' | 'agent' | 'entry';
+
+/** 运行时条目在服务清单里的展示模型 */
+export type RuntimeRowView = {
+  /** 稳定 key，列表 key 用 */
+  key: RuntimeRowKey;
+  /** 条目名 */
+  name: string;
+  /** 主状态徽标 */
+  status: PillView;
+  /** 说明文案 */
+  description: string;
+  /** 端口串；空串不渲染 */
+  ports: string;
+  /** 附带的检查项（入口层的 443 / 80 / 证书） */
+  checks: Array<{ label: string; ok: boolean }>;
+};

@@ -11,6 +11,29 @@
 
 提供者是 `scripts/vite/capabilities.ts`，dev 与 preview 两套钩子都挂。
 
+## 运行时契约：`GET /api/runtime`
+
+能力探测回答「这个宿主带不带本机接口」，运行时接口回答「这个宿主现在是什么状态」，
+两者分开：能力只在渲染前问一次，运行时每次进服务页 / 刷新都要重取。
+
+回包（字段含义以 `src/services/types.ts` 的 `RuntimeInfo` 为准）：
+
+```json
+{
+  "host": { "mode": "preview", "port": 4173, "https": true, "origin": "https://dashboard.com" },
+  "entry": { "domain": "dashboard.com", "httpsPort": true, "httpPort": true, "certificate": true }
+}
+```
+
+- `host.mode` 按挂载对象区分：dev server 带文件监听器（`watcher`），preview 没有。
+- `host.origin` 取这次请求的 `:authority` / `host` 与 socket 是否加密，不在服务端写死。
+- `entry` 的三项由宿主探测：`443` / `80` 用一次本机 TCP 连接判断，证书查 `.certs/`
+  下两个文件是否都在（生成方式见 `scripts/install-port-forward.sh`）。
+- 探测失败不许编状态：接口报错时前端显示「读不到运行时信息」，不回落成「就绪」。
+
+提供者是 `scripts/vite/runtime.ts`，同样两套钩子都挂；它必须排在 `agentProxy` 之前，
+否则 `/api/runtime` 会被转给 agent 拿到 404。
+
 ## 前端判定
 
 - 唯一入口是 `@/utils/app-mode` 的 `isLocalCapable()`；入口在渲染前调用一次
@@ -26,8 +49,8 @@
   `bothServers()` 同时挂到 `configureServer` 与 `configurePreviewServer`，不为生产模式抄第二份。
 - `/api` 到本机 agent 的转发**只在 preview 侧补**（`scripts/vite/agent-proxy.ts`），dev 继续用
   `server.proxy`；两者不叠加，避免同一请求转两次。
-- 转发插件必须排在插件数组最后：前面的 `/api/files`、`/api/english/*`、`/api/capabilities`
-  先各自应答，剩下的才轮到 agent。
+- 转发插件必须排在插件数组最后：前面的 `/api/files`、`/api/english/*`、`/api/capabilities`、
+  `/api/runtime` 先各自应答，剩下的才轮到 agent。
 - 写接口的来源校验统一用 `isSameOrigin()`（`scripts/vite/middleware-host.ts`）：比 `Origin`
   与请求主机的主机名，不写死协议，并且兼顾 HTTP/2 的 `:authority` 伪头（h2 下没有 `headers.host`）。
   别在各自中间件里另写一份 `http://${headers.host}` 判断——换到 https 后会让所有 POST 静默 403。

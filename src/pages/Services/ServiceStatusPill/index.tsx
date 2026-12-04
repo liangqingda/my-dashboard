@@ -1,23 +1,20 @@
 /**
- * 服务状态徽标：根据 running 与 build 派生展示文案和颜色。
- * 展示在渲染期直接推导，无需 effect。
+ * 状态徽标：文案与色系由调用方给出（服务行按 running / build 推导，
+ * 运行时条目按宿主与入口层的状态推导），组件只负责外观。
  */
 
 import { cx } from '@/utils/cx';
-
-import { deriveStatusView } from '../utils';
 
 import type { ServiceStatusPillProps } from './types';
 
 import styles from './index.scss';
 
 const ServiceStatusPill = ({
-  build,
-  running,
+  view,
   className,
   compact = false,
 }: ServiceStatusPillProps) => {
-  const { label, tone } = deriveStatusView({ build, running });
+  const { label, tone } = view;
 
   return (
     <span

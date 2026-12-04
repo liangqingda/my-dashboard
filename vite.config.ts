@@ -13,6 +13,7 @@ import { englishNotes } from './scripts/vite/english-notes.js';
 import { englishRecords } from './scripts/vite/english-records.js';
 import { localAgent } from './scripts/vite/local-agent.js';
 import { files } from './scripts/vite/files.js';
+import { runtime } from './scripts/vite/runtime.js';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const srcDir = normalizePath(path.resolve(rootDir, 'src'));
@@ -121,6 +122,7 @@ export default defineConfig({
   },
   plugins: [
     capabilities(),
+    runtime(rootDir),
     englishNotes(rootDir),
     englishRecords(rootDir),
     localAgent(rootDir),

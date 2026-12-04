@@ -4,7 +4,12 @@
  */
 
 import { AGENT_RECOVERY_INTERVAL, AGENT_RECOVERY_TIMEOUT } from '@/services/constants';
-import type { CliCommand, LogKind, ServiceStatus } from '@/services/types';
+import type {
+  CliCommand,
+  LogKind,
+  RuntimeInfo,
+  ServiceStatus,
+} from '@/services/types';
 import { isLocalCapable } from '@/utils/app-mode';
 
 /** agent 基础路径（经 Vite 代理转发到本机 agent） */
@@ -116,6 +121,15 @@ async function request<T>(
 /** 获取所有服务的状态快照 */
 export const fetchServices = (): Promise<ServiceStatus[]> =>
   request<ServiceStatus[]>('/services');
+
+/**
+ * 获取运行时信息（宿主模式与端口、入口层 443 / 80 / 证书）。
+ * 由 Vite 中间件应答，不经过 agent：agent 离线时这几项照样能读到。
+ *
+ * @param signal 取消信号：新请求顶替或页面卸载时作废这次读取
+ */
+export const fetchRuntime = (signal?: AbortSignal): Promise<RuntimeInfo> =>
+  request<RuntimeInfo>('/runtime', signal ? { signal } : undefined);
 
 /** 获取单个服务的日志尾部 */
 export const fetchServiceLog = (
