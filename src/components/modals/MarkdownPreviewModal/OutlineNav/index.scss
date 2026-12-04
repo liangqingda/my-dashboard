@@ -6,8 +6,8 @@
  * 底色与 header 同一档实色（`--preview-chrome` 由弹窗 `.content` 下发）：外壳（头部 + 侧栏）
  * 是一层软底，正文是另一档画布纸，与页面外壳同一条分色口径；
  * 不要用纯白把这一列抬起来——浅色主题下白底一侧比纸面亮一档，看着像另开的一块面板。
- * 字号基准按全屏写（Item 目录），非全屏用 --outline-shrink 整体减 2px，
- * 这样「界面里的目录」和「全屏的目录」始终差一档，只改这一个变量就能调。
+ * 字号基准按全屏写（Item 目录），非全屏用 --outline-shrink 整体减 2px；
+ * 基准统一 +2px 后，「界面里的目录」和「全屏的目录」仍保持这一档差值，只改这一个变量就能调。
  */
 .nav {
   --outline-shrink: 2px;
@@ -77,7 +77,7 @@
   flex: 0 0 auto;
   padding-left: 5px;
   color: var(--app-ink-faint);
-  font-size: calc(0.805rem - var(--outline-shrink, 0px));
+  font-size: calc(0.805rem + 2px - var(--outline-shrink, 0px));
 }
 
 /*
