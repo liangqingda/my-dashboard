@@ -88,10 +88,7 @@ const FolderTile = memo(
     onTogglePending,
     pending = false,
     tipOff = false,
-  }: FolderTileProps) => {
-    const dropVisual = dropActive || progress !== null;
-
-    return (
+  }: FolderTileProps) => (
     <div
       className={cx(
         styles.wrapper,
@@ -113,13 +110,6 @@ const FolderTile = memo(
       onDrop={onDrop}
     >
       <TileVeil />
-      {/*
-       * 落点 / 搬家态的轮廓框独立成一层：盖在图标、玻璃层之上，四边都画得到，
-       * 不会被图源盒的 `overflow: hidden` 或内部子元素盖住上下边。
-       * 用 data 属性挂定位锚点：SCSS Module 类名是哈希的，DOM 探查时只认属性；
-       * 描边规则仍落在 `.dropFrame` 类上。
-       */}
-      {dropVisual ? <span aria-hidden="true" className={styles.dropFrame} data-drop-frame /> : null}
       {dropActive ? <span className={styles.dropHint}>松开即移入</span> : null}
       <UnstyledButton
         aria-label={`打开文件夹 ${folder.name}`}
@@ -180,8 +170,7 @@ const FolderTile = memo(
         pending={pending}
       />
     </div>
-    );
-  },
+  ),
 );
 
 export default FolderTile;
