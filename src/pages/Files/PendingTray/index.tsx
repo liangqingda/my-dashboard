@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button, Text, UnstyledButton } from '@mantine/core';
 import { IconGripVertical, IconStack2 } from '@tabler/icons-react';
 
@@ -8,15 +8,10 @@ import { cx } from '@/utils/cx';
 import { entryIcon } from '../utils/entry-icon';
 import { hasDragPaths, readDragPaths, writeDragPayload } from '../utils/drag-image';
 
+import useTrayFrame from './hooks/useTrayFrame';
 import type { PendingTrayProps } from './types';
 
 import styles from './index.scss';
-
-/**
- * 量到的侧栏矩形：待拖拽区整块盖上去，不留缝、也不压过内容区。
- * 量不到（窄屏侧栏收起）就不给内联样式，退回样式表里的兜底尺寸（顶栏之下 + AppShell 默认宽度）。
- */
-type SidebarRect = { left: number; top: number; width: number; height: number };
 
 /**
  * 待拖拽区：平时整块盖住左侧栏（导航那一列，顶栏之下）的一条面板，攒好的一批条目竖着排在里面；
@@ -28,8 +23,9 @@ type SidebarRect = { left: number; top: number; width: number; height: number };
  * - 顶部右侧一枚「清空」。
  *
  * 攒下东西以后列表的点击 / 拖拽语义会变（点条目＝加入 / 移出、拖条目先往这儿拖），
- * 这条只负责展示、收件与整批拖起；那份语义归 `useDragPending`。位置实测侧栏那列
- * （`#main-navigation`），侧栏宽度 / 折叠状态变了也跟着走；量不到时退回 AppShell 的默认尺寸。
+ * 这条只负责展示、收件与整批拖起；那份语义归 `useDragPending`。
+ * 纵向位置实测侧栏那一列（`#main-navigation`）的顶边与高度，`ResizeObserver` 跟着走；
+ * 宽度固定一档、不跟着收起态压窄（图标轨里放不下名字与三颗按钮，见 `README.md`「位置」）。
  * 全屏时那一列已经不在了（也不该再按侧栏量），位置与尺寸交给布局。
  */
 const PendingTray = ({
@@ -47,33 +43,9 @@ const PendingTray = ({
   onSelectAll,
   closed = false,
 }: PendingTrayProps) => {
-  const [rect, setRect] = useState<SidebarRect | null>(null);
+  const frame = useTrayFrame(!inline);
   /** 正有东西拖在板上（拖拽经过），用于给整块加一圈落点边 */
   const [over, setOver] = useState(false);
-
-  useEffect(() => {
-    // 就地占一列时位置与高度由布局给（`.inline`）：侧栏被页面盖住了，量它没有意义
-    if (inline) {
-      return undefined;
-    }
-
-    const measure = () => {
-      const nav = document.getElementById('main-navigation');
-
-      if (nav === null) {
-        return;
-      }
-
-      const box = nav.getBoundingClientRect();
-
-      setRect({ height: box.height, left: box.left, top: box.top, width: box.width });
-    };
-
-    measure();
-    window.addEventListener('resize', measure);
-
-    return () => window.removeEventListener('resize', measure);
-  }, [inline]);
 
   /** 整块的落点态：列表正拖过来（`armed`）或指针正压在板上（`over`）都算 */
   const dropActive = armed || over;
@@ -120,7 +92,7 @@ const PendingTray = ({
         }
       }}
       role="region"
-      style={inline ? undefined : (rect ?? undefined)}
+      style={inline ? undefined : (frame ?? undefined)}
     >
       <div className={styles.head}>
         <Text className={styles.title} size="sm">
@@ -149,7 +121,6 @@ const PendingTray = ({
                   <Icon aria-hidden="true" className={styles.chipIcon} size={15} stroke={1.2} />
                   <FreeTruncatedText
                     className={styles.chipName}
-                    disabled
                     ellipsis="end"
                     text={entry.name}
                   />

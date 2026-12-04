@@ -8,9 +8,15 @@
 ## 位置
 
 面板不是贴着列表的一块浮层，而是盖住侧栏那一列：`index.tsx` 用
-`getElementById('main-navigation').getBoundingClientRect()` 量出真实矩形（`left/top/width/height`）
-内联上去，窗口 `resize` 时重量一次；量不到（窄屏侧栏收起）时退回样式表里的兜底尺寸
-（`top: 44px; left: 0; width: 184px; height: calc(100vh - 44px)`，与 `BasicLayout` 的 AppShell 配置一致）。
+`getElementById('main-navigation')` 量出那一列的**顶边与高度**内联上去，并挂 `ResizeObserver`
+（`hooks/useTrayFrame`）跟住它——顶栏高度、视口高度一变就重量；量不到时退回样式表里的兜底
+（`top: 44px; height: calc(100vh - 44px)`，与 `BasicLayout` 的 AppShell 配置一致）。
+
+**宽度不量、固定 184px**（`left: 0`，= 展开态侧栏列宽）：收起态的侧栏只剩 48px 图标轨，
+量出来是个不能用的值——名字与底部三颗按钮在那个宽度里全放不下。所以收起时面板照旧按 184px
+从最左侧起，盖住图标轨、往内容区多探一截（拖拽期间它本来就是临时盖在列表上的一层），
+展开时正好与侧栏同宽。宽度不参与开合，两次开合都不会把面板压变形，也不会出现
+「收起时开的面板、展开后还停在图标轨那么窄」。
 
 ## 全屏：就地占一列
 
@@ -46,7 +52,8 @@
 header 上只有一句「N 项待移动」，不再挂清空叉号——清空在底部条上。
 收件判定只看载荷类型（`utils/drag-image.ts` 的 `hasDragPaths`）：`dragover` 阶段浏览器不让读
 `getData` 的具体内容，等真去读就永远 `preventDefault` 不了、也就收不到 `drop`。
-面板里名字的 hover 提示一律 `disabled`：拖拽时不该冒 tooltip。
+面板里名字走 `FreeTruncatedText`（`ellipsis="end"`）：只有确实被省略时才在悬停 / 聚焦时弹 tip，
+放得下就不弹。拖拽经过时不冒 tip 不用额外禁用——HTML5 拖拽期间浏览器不发 `mouseenter`。
 
 ## 三块的分层
 
