@@ -139,5 +139,5 @@ export const CAPTURE_CARD_SCALE_CODEC: StoredFieldCodec<CaptureCardScale> = {
   encode: (value) => value,
 };
 
-/** 设置弹层宽度：三列字段 + 双列快捷键也要排得开 */
-export const SETTINGS_PANEL_WIDTH = 520;
+/** 设置弹层宽度：三列字段（步长 / 空格 / 方向键）+ 双列快捷键也要排得开 */
+export const SETTINGS_PANEL_WIDTH = 560;

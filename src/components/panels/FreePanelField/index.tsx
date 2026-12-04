@@ -21,12 +21,15 @@ export type FreePanelFieldProps = {
   wide?: boolean;
   /** 标题与控件并成一行：开关这类控件用，字段宽度随内容、不参与等分 */
   inline?: boolean;
+  /** 紧凑列字段：标题在上、控件在下，宽度随内容、不参与等分；步长输入、开关这类短控件用 */
+  compact?: boolean;
   /** 控件 */
   children: ReactNode;
 };
 
 const FreePanelField = ({
   children,
+  compact = false,
   inline = false,
   label,
   value,
@@ -44,8 +47,16 @@ const FreePanelField = ({
     );
   }
 
+  let fieldClass = styles.field;
+
+  if (wide) {
+    fieldClass = styles.fieldWide;
+  } else if (compact) {
+    fieldClass = styles.fieldCompact;
+  }
+
   return (
-    <div className={wide ? styles.fieldWide : styles.field}>
+    <div className={fieldClass}>
       {value === undefined ? (
         <Text className={styles.label}>{label}</Text>
       ) : (

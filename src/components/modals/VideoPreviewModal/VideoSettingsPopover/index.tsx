@@ -239,7 +239,7 @@ const VideoSettingsPopover = ({
     >
       <div className={styles.panel}>
         <FreePanelGroup title="播放">
-          <FreePanelField label="快进 / 后退步长">
+          <FreePanelField compact label="快进 / 后退步长">
             <NumberInput
               allowDecimal={false}
               allowNegative={false}
@@ -255,7 +255,6 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
-          {/* 与步长并排一行；悬停开关挪到滑块之后，不挤这一行把分段控件压窄 */}
           <FreePanelField label="空格键">
             <SegmentedControl
               data={SPACE_MODE_OPTIONS}
@@ -274,7 +273,39 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
-          <FreePanelField label="悬停预览大小" wide>
+          {/* 程序坞窗口的 ← / → 按播放 / 全屏与否自动换去向，不提供去向选项；步长仍可调 */}
+          {dockWindow ? null : (
+            <FreePanelField compact label="方向键">
+              <SegmentedControl
+                data={ARROW_MODE_OPTIONS}
+                fullWidth
+                onChange={(value) => {
+                  const next = ARROW_MODE_OPTIONS.find(
+                    (option) => option.value === value,
+                  );
+
+                  if (next !== undefined) {
+                    onArrowModeChange(next.value);
+                  }
+                }}
+                size="xs"
+                value={arrowMode}
+              />
+            </FreePanelField>
+          )}
+
+          <FreePanelField compact label="进度条悬停">
+            <Switch
+              aria-label="进度条悬停时显示帧预览图"
+              checked={hoverPreview}
+              onChange={(event) =>
+                onHoverPreviewChange(event.currentTarget.checked)
+              }
+              size="xs"
+            />
+          </FreePanelField>
+
+          <FreePanelField label="悬停预览大小">
             <Group gap="sm" wrap="nowrap">
               <Slider
                 aria-label="悬停预览大小"
@@ -293,38 +324,6 @@ const VideoSettingsPopover = ({
               </Text>
             </Group>
           </FreePanelField>
-
-          <FreePanelField inline label="进度条悬停">
-            <Switch
-              aria-label="进度条悬停时显示帧预览图"
-              checked={hoverPreview}
-              onChange={(event) =>
-                onHoverPreviewChange(event.currentTarget.checked)
-              }
-              size="xs"
-            />
-          </FreePanelField>
-
-          {/* 程序坞窗口的 ← / → 按播放 / 全屏与否自动换去向，不提供去向选项；步长仍可调 */}
-          {dockWindow ? null : (
-            <FreePanelField label="方向键">
-              <SegmentedControl
-                data={ARROW_MODE_OPTIONS}
-                fullWidth
-                onChange={(value) => {
-                  const next = ARROW_MODE_OPTIONS.find(
-                    (option) => option.value === value,
-                  );
-
-                  if (next !== undefined) {
-                    onArrowModeChange(next.value);
-                  }
-                }}
-                size="xs"
-                value={arrowMode}
-              />
-            </FreePanelField>
-          )}
         </FreePanelGroup>
 
         <FreePanelGroup title="截图">
@@ -333,7 +332,7 @@ const VideoSettingsPopover = ({
           </FreePanelField>
 
           {/* 关掉后截图只写盘：不摆居中卡片、不飞进程序坞，只在通知里报一句存到哪 */}
-          <FreePanelField inline label="显示截图">
+          <FreePanelField compact label="显示截图">
             <Switch
               aria-label="截图后显示这一张"
               checked={capturePreview}
@@ -344,7 +343,7 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
-          <FreePanelField inline label="加入程序坞">
+          <FreePanelField compact label="加入程序坞">
             <Switch
               aria-label="截图后自动收进程序坞"
               checked={captureToDock}
