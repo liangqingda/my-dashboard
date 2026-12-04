@@ -57,7 +57,7 @@ export type VideoPreviewSettings = {
   captureToDock: boolean;
   /** 截图落盘后是否把这一张显示出来（默认开：居中卡片 + 飞进程序坞）；关掉就只写盘 */
   capturePreview: boolean;
-  /** 进坞前毛玻璃卡片占播放器内容区的比例档位（默认 45%） */
+  /** 进坞前毛玻璃卡片占播放器内容区的比例档位（默认 50%） */
   captureCardScale: CaptureCardScale;
   /** 进度条悬停时是否出帧预览图（默认开） */
   hoverPreview: boolean;

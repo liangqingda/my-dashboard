@@ -3,8 +3,8 @@
  * 程序坞新条目摆出的虚位。
  *
  * 截图没有「源头方块」可克隆（画面一直在动），所以起点由这里自己造：玻璃卡片里放
- * 这张截图。卡片大小按调用方给的「播放器内容区」算（默认那一块的 45%，可在设置里
- * 调五档），中心也落在内容区中心，而不是视口中心。卡片亮完把同一块 DOM 交给程序坞的
+ * 这张截图。卡片大小按调用方给的「播放器内容区」算（默认那一块的 50%，可在设置里
+ * 调三档），中心也落在内容区中心，而不是视口中心。卡片亮完把同一块 DOM 交给程序坞的
  * 飞入动画（`flyWindowToDock`），落定后由图标接管，卡片与飞行克隆一起销毁。
  *
  * 程序坞拒收（整坞 / 该类别已满）时不飞：卡片原地淡出，提示由 `collect` 自己发。
@@ -27,9 +27,9 @@ const CARD_HOLD_DURATION = 420;
 const CARD_EXIT_DURATION = 140;
 /** 玻璃层留白（px）：这一圈才是「毛玻璃」看得见的部分 */
 const CARD_PADDING = 10;
-/** 卡片档位的兜底区间（与设置里的五档一致）：脏值不会把卡片摆出画面 */
-const MIN_CARD_SCALE = 0.45;
-const MAX_CARD_SCALE = 0.85;
+/** 卡片档位的兜底区间（与设置里的三档一致）：脏值不会把卡片摆出画面 */
+const MIN_CARD_SCALE = 0.3;
+const MAX_CARD_SCALE = 0.7;
 /** 解不出图片尺寸时的兜底比例 */
 const FALLBACK_ASPECT = 16 / 9;
 /** 飞行超时的兜底：页面在后台时 WAAPI 会冻结，不能让卡片永远留在 DOM 里 */
@@ -39,7 +39,7 @@ const FLIGHT_TIMEOUT = DOCK_FLY_DURATION + 200;
 type CaptureDockOptions = {
   /** 当前播放器内容区的矩形：卡片的尺寸与中心都按它算；没有就退回视口 */
   anchorRect: DOMRect | null;
-  /** 卡片初始大小：播放器内容区的比例（0.45–0.85） */
+  /** 卡片初始大小：播放器内容区的比例（0.3–0.7） */
   cardScale: number;
   /** 刚截下的那一帧（PNG data URL） */
   dataUrl: string;

@@ -69,7 +69,7 @@ const SPACE_MODE_OPTIONS: { label: string; value: VideoSpaceMode }[] = [
   { label: '关闭弹窗', value: 'quit' },
 ];
 
-/** 进坞卡片初始大小的五档（占播放器内容区的比例） */
+/** 进坞卡片初始大小的三档（占播放器内容区的比例） */
 const CAPTURE_CARD_SCALE_OPTIONS: { label: string; value: string }[] =
   CAPTURE_CARD_SCALES.map((scale) => ({
     label: `${scale}%`,
@@ -273,10 +273,10 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
-          <FreePanelField label="进度条悬停">
+          <FreePanelField inline label="进度条悬停">
             <Switch
+              aria-label="进度条悬停时显示帧预览图"
               checked={hoverPreview}
-              label="显示帧预览图"
               onChange={(event) =>
                 onHoverPreviewChange(event.currentTarget.checked)
               }
@@ -332,10 +332,10 @@ const VideoSettingsPopover = ({
           </FreePanelField>
 
           {/* 关掉后截图只写盘：不摆居中卡片、不飞进程序坞，只在通知里报一句存到哪 */}
-          <FreePanelField label="显示截图">
+          <FreePanelField inline label="显示截图">
             <Switch
+              aria-label="截图后显示这一张"
               checked={capturePreview}
-              label="截图后显示这一张"
               onChange={(event) =>
                 onCapturePreviewChange(event.currentTarget.checked)
               }
@@ -343,10 +343,10 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
-          <FreePanelField label="加入程序坞">
+          <FreePanelField inline label="加入程序坞">
             <Switch
+              aria-label="截图后自动收进程序坞"
               checked={captureToDock}
-              label="截图后自动收进程序坞"
               onChange={(event) =>
                 onCaptureToDockChange(event.currentTarget.checked)
               }

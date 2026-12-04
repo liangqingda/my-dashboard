@@ -16,6 +16,18 @@
   min-width: 0;
 }
 
+/*
+ * 标题与控件并成一行（开关这类）：标签在左、控件紧跟，宽度随内容，不跟别的字段等分；
+ * 当前值夹在两者之间，只给需要「标题 + 值 + 控件」一行排下的场景。
+ */
+.fieldInline {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+}
+
 /* 字段标题：一行小字，比选项本身低一档 */
 .label {
   color: var(--app-ink-faint);

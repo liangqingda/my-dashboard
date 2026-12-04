@@ -118,16 +118,16 @@ export const DEFAULT_ON_CODEC: StoredFieldCodec<boolean> = {
 };
 
 /**
- * 截图进坞卡片初始占「播放器内容区」的五档比例（%）：
- * 45%（默认，不挡住画面主体）、55%、65%、75%、85%（几乎铺满内容区）。
+ * 截图进坞卡片初始占「播放器内容区」的三档比例（%）：
+ * 30%（只作落点提示）、50%（默认，盖住画面一半）、70%（几乎铺满内容区）。
  */
-export const CAPTURE_CARD_SCALES = [45, 55, 65, 75, 85] as const;
+export const CAPTURE_CARD_SCALES = [30, 50, 70] as const;
 
 /** 截图进坞卡片的初始大小档位 */
 export type CaptureCardScale = (typeof CAPTURE_CARD_SCALES)[number];
 
-/** 截图进坞卡片默认档位：内容区的 45% */
-export const DEFAULT_CAPTURE_CARD_SCALE: CaptureCardScale = 45;
+/** 截图进坞卡片默认档位：内容区的 50% */
+export const DEFAULT_CAPTURE_CARD_SCALE: CaptureCardScale = 50;
 
 /** 卡片档位的编解码：不认识的存值回落默认，脏值不会把卡片摆出画面 */
 export const CAPTURE_CARD_SCALE_CODEC: StoredFieldCodec<CaptureCardScale> = {
