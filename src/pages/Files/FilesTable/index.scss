@@ -40,12 +40,11 @@
   opacity: 1;
 }
 
-/* 正在被拖拽的行 */
-/* 正在被拖走的那一行：压暗 + 一圈虚线（行里缩放会挤到相邻行，不动尺寸） */
+/* 正在被拖走的那一行：压暗 + 一圈虚线（行里缩放会挤到相邻行，不动尺寸）。
+   虚线圈走内阴影，口径同 `.dropActive` */
 .dragging {
   opacity: 0.5;
-  outline: 1px dashed var(--app-line-strong);
-  outline-offset: -1px;
+  box-shadow: inset 0 0 0 1px dashed var(--app-line-strong);
 }
 
 /*
@@ -101,11 +100,11 @@
   cursor: pointer;
 }
 
-/* 拖拽悬停的目标文件夹行：与网格同一口径的强调色底托 */
+/* 拖拽悬停的目标文件夹行：与网格同一口径的强调色底托。
+   描边走内阴影，不拿 outline：outline 在表格行上不随行圆角裁切，上下边会被相邻行盖住 */
 .dropActive {
   background: var(--app-surface-hover);
-  outline: 2px solid var(--app-accent);
-  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--app-accent);
 }
 
 /* 已在待拖拽区里：整行淡底 + 左侧一段强调色，和网格瓦片的选中态一致 */
