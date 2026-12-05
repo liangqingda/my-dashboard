@@ -63,6 +63,14 @@ export type ServiceCategory = {
   autoStart: boolean;
 };
 
+/** 端口 tag：入口层的端口自带探测结果，其余只有端口号 */
+export type PortTag = {
+  /** 展示文案，如「4173」「443 转发」 */
+  label: string;
+  /** 探测结果：true 在听 / false 未在听；不做探测的端口不带这个字段 */
+  ok?: boolean;
+};
+
 /** 运行时条目在服务清单里的展示模型 */
 export type RuntimeRowView = {
   /** 稳定 key，列表 key 用 */
@@ -74,7 +82,7 @@ export type RuntimeRowView = {
   /** 说明文案 */
   description: string;
   /** 端口标签，逐个渲染成 tag；空数组不渲染 */
-  ports: string[];
+  ports: PortTag[];
   /** 是否由 launchd 守护进程开机托管（计入开机自启筛选与计数） */
   autoStart: boolean;
   /** 附带的检查项（入口层的 443 / 80 / 证书） */

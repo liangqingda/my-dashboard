@@ -19,7 +19,7 @@ const runtimeRow = (
   name: '页面宿主',
   status: { label: '运行中', tone: 'ok' },
   description: '',
-  ports: ['4173'],
+  ports: [{ label: '4173' }],
   autoStart: true,
   checks: [],
   ...over,

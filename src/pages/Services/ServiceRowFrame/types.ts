@@ -6,6 +6,8 @@
 
 import type { ReactNode } from 'react';
 
+import type { PortTag } from '../types';
+
 export type ServiceRowFrameProps = {
   /** 行的 a11y 名称（服务名 / 条目名） */
   label: string;
@@ -20,7 +22,7 @@ export type ServiceRowFrameProps = {
   /** 说明文案 */
   description: ReactNode;
   /** 端口标签，跟在标题右侧的标记后逐个渲染；空数组不渲染 */
-  ports?: string[];
+  ports?: PortTag[];
   /** 说明行以下的内容：部署结果、日志面板、检查项徽标 */
   children?: ReactNode;
 };

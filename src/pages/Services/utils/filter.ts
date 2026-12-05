@@ -9,6 +9,7 @@ import { formatTime } from '@/utils/format';
 
 import type {
   PillView,
+  PortTag,
   RuntimeRowView,
   ServiceCategory,
   ServiceFilter,
@@ -52,12 +53,17 @@ export const toRuntimeRows = (
 
   const { host, entry } = info;
   const origin = host.origin || `http://127.0.0.1:${host.port}`;
-  const checks = [
+  /** 入口层的两个端口自带探测结果，放在标题右侧的 tag 上，不再在检查项里重复一遍 */
+  const entryPorts: PortTag[] = [
     { label: '443 转发', ok: entry.httpsPort },
     { label: '80 跳转', ok: entry.httpPort },
-    { label: '证书', ok: entry.certificate },
   ];
-  const passed = checks.filter((check) => check.ok).length;
+  const checks = [{ label: '证书', ok: entry.certificate }];
+  const probes = [
+    ...entryPorts.map((port) => port.ok),
+    ...checks.map((check) => check.ok),
+  ];
+  const passed = probes.filter(Boolean).length;
 
   return [
     {
@@ -65,7 +71,7 @@ export const toRuntimeRows = (
       name: '页面宿主',
       status: { label: '运行中', tone: 'ok' },
       description: `${HOST_MODE_TEXT[host.mode]}，托管页面与 /api 中间件；当前访问 ${origin}`,
-      ports: [String(host.port)],
+      ports: [{ label: String(host.port) }],
       autoStart: true,
       checks: [],
     },
@@ -76,18 +82,18 @@ export const toRuntimeRows = (
         ? { label: '在线', tone: 'ok' }
         : { label: '离线', tone: 'danger' },
       description: '探测、启停与部署本机服务；右侧按钮重启',
-      ports: ['8787'],
+      ports: [{ label: '8787' }],
       autoStart: true,
       checks: [],
     },
     {
       key: 'entry',
       name: entry.domain ? `入口 ${entry.domain}` : '入口',
-      status: resolveEntryStatus(passed, checks.length),
+      status: resolveEntryStatus(passed, probes.length),
       description: entry.domain
         ? '自定义域名的转发、跳转与证书；只影响域名访问，直连端口不受影响'
         : '未配置自定义域名：443 / 80 转发与证书都不参与访问',
-      ports: ['443', '80'],
+      ports: entryPorts,
       autoStart: true,
       checks,
     },

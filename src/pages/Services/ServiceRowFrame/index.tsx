@@ -42,8 +42,11 @@ const ServiceRowFrame = ({
         )}
         {badges}
         {ports.map((port) => (
-          <span className={styles.port} key={port}>
-            {port}
+          <span
+            className={port.ok === false ? styles.portMissing : styles.port}
+            key={port.label}
+          >
+            {port.label}
           </span>
         ))}
       </div>

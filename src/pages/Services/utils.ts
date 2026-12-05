@@ -7,6 +7,7 @@ import type { ServiceStatus } from '@/services/types';
 
 import type {
   PillView,
+  PortTag,
   PrimaryServiceAction,
   StatusViewInput,
 } from './types';
@@ -53,18 +54,20 @@ export const canOpenService = (service: ServiceStatus): boolean =>
  * 端口标签：主端口在前，附加端口依次跟在后面，有标签时显示成「前端 3000」。
  * 每个端口一个 tag，返回空数组表示这个服务没有端口。
  */
-export const formatServicePorts = (service: ServiceStatus): string[] => {
+export const formatServicePorts = (service: ServiceStatus): PortTag[] => {
   if (service.port === null) {
     return [];
   }
 
   return [
-    service.portLabel
-      ? `${service.portLabel} ${service.port}`
-      : String(service.port),
-    ...service.extraPorts.map((port) =>
-      port.label ? `${port.label} ${port.port}` : String(port.port),
-    ),
+    {
+      label: service.portLabel
+        ? `${service.portLabel} ${service.port}`
+        : String(service.port),
+    },
+    ...service.extraPorts.map((port) => ({
+      label: port.label ? `${port.label} ${port.port}` : String(port.port),
+    })),
   ];
 };
 

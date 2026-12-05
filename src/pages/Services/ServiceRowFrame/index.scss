@@ -61,7 +61,8 @@
 }
 
 /* 端口标签：与开机自启同级的标题右侧 tag，等宽字体便于对齐数字 */
-.port {
+.port,
+.portMissing {
   padding: 1px 7px;
   border-radius: 999px;
   border: 1px solid var(--app-line);
@@ -69,6 +70,13 @@
   font-family: var(--mantine-font-family-monospace);
   font-size: 0.72rem;
   white-space: nowrap;
+}
+
+/* 探测到未在听：虚线边框加警示色，和正常端口区分开 */
+.portMissing {
+  border-style: dashed;
+  border-color: var(--app-status-danger);
+  color: var(--app-status-danger);
 }
 
 @media (max-width: 48em) {

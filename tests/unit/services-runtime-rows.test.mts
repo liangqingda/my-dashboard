@@ -31,12 +31,12 @@ describe('服务页的运行时条目', () => {
       rows.map((row) => row.key),
       ['host', 'agent', 'entry'],
     );
-    assert.deepEqual(rows[0].ports, ['4173']);
+    assert.deepEqual(rows[0].ports, [{ label: '4173' }]);
     assert.equal(rows[0].status.tone, 'ok');
     assert.match(rows[0].description, /预览服务/);
     assert.match(rows[0].description, /https:\/\/dashboard\.com/);
     assert.deepEqual(rows[1].status, { label: '在线', tone: 'ok' });
-    assert.deepEqual(rows[1].ports, ['8787']);
+    assert.deepEqual(rows[1].ports, [{ label: '8787' }]);
     assert.deepEqual(rows[2].status, { label: '就绪', tone: 'ok' });
     assert.equal(rows[2].name, '入口 dashboard.com');
   });
