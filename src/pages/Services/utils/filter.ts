@@ -65,7 +65,7 @@ export const toRuntimeRows = (
       name: '页面宿主',
       status: { label: '运行中', tone: 'ok' },
       description: `${HOST_MODE_TEXT[host.mode]}，托管页面与 /api 中间件；当前访问 ${origin}`,
-      ports: String(host.port),
+      ports: [String(host.port)],
       autoStart: true,
       checks: [],
     },
@@ -76,7 +76,7 @@ export const toRuntimeRows = (
         ? { label: '在线', tone: 'ok' }
         : { label: '离线', tone: 'danger' },
       description: '探测、启停与部署本机服务；右侧按钮重启',
-      ports: '8787',
+      ports: ['8787'],
       autoStart: true,
       checks: [],
     },
@@ -87,7 +87,7 @@ export const toRuntimeRows = (
       description: entry.domain
         ? '自定义域名的转发、跳转与证书；只影响域名访问，直连端口不受影响'
         : '未配置自定义域名：443 / 80 转发与证书都不参与访问',
-      ports: '443 · 80',
+      ports: ['443', '80'],
       autoStart: true,
       checks,
     },
@@ -100,7 +100,7 @@ export const toRuntimeUnavailableRow = (message: string): RuntimeRowView => ({
   name: '运行时',
   status: { label: '不可用', tone: 'muted' },
   description: `读不到运行时信息：${message}`,
-  ports: '',
+  ports: [],
   autoStart: false,
   checks: [],
 });

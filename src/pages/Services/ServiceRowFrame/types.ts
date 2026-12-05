@@ -19,8 +19,8 @@ export type ServiceRowFrameProps = {
   actions?: ReactNode;
   /** 说明文案 */
   description: ReactNode;
-  /** 端口串；空串不渲染 */
-  ports?: string;
+  /** 端口标签，跟在标题右侧的标记后逐个渲染；空数组不渲染 */
+  ports?: string[];
   /** 说明行以下的内容：部署结果、日志面板、检查项徽标 */
   children?: ReactNode;
 };

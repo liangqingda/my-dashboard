@@ -18,7 +18,7 @@ const ServiceRowFrame = ({
   badges,
   actions,
   description,
-  ports,
+  ports = [],
   children,
 }: ServiceRowFrameProps) => (
   <article aria-label={label} className={styles.row}>
@@ -41,6 +41,11 @@ const ServiceRowFrame = ({
           </Text>
         )}
         {badges}
+        {ports.map((port) => (
+          <span className={styles.port} key={port}>
+            {port}
+          </span>
+        ))}
       </div>
       {actions ? (
         <Group className={styles.actions} gap="xs">
@@ -52,7 +57,6 @@ const ServiceRowFrame = ({
       <Text c="dimmed" component="span" size="sm">
         {description}
       </Text>
-      {ports ? <span className={styles.port}>{ports}</span> : null}
     </div>
     {children}
   </article>

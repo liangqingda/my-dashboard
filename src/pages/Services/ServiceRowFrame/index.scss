@@ -60,16 +60,15 @@
   gap: 8px;
 }
 
+/* 端口标签：与开机自启同级的标题右侧 tag，等宽字体便于对齐数字 */
 .port {
-  font-family: var(--mantine-font-family-monospace);
-  font-size: 0.8rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--app-line);
   color: var(--app-ink-faint);
-}
-
-/* 端口是附加元数据，不是说明的一部分：前置分隔点，避免和描述末尾连读成一句话 */
-.port::before {
-  content: '·';
-  margin-right: 8px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.72rem;
+  white-space: nowrap;
 }
 
 @media (max-width: 48em) {

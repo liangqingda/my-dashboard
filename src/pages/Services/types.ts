@@ -73,8 +73,8 @@ export type RuntimeRowView = {
   status: PillView;
   /** 说明文案 */
   description: string;
-  /** 端口串；空串不渲染 */
-  ports: string;
+  /** 端口标签，逐个渲染成 tag；空数组不渲染 */
+  ports: string[];
   /** 是否由 launchd 守护进程开机托管（计入开机自启筛选与计数） */
   autoStart: boolean;
   /** 附带的检查项（入口层的 443 / 80 / 证书） */

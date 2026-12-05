@@ -50,12 +50,12 @@ export const canOpenService = (service: ServiceStatus): boolean =>
   service.running && /^https?:\/\//.test(service.url ?? '');
 
 /**
- * 端口展示串：主端口在前，附加端口依次跟在后面，有标签时显示成「前端 3000」。
- * 返回空字符串表示这个服务没有端口。
+ * 端口标签：主端口在前，附加端口依次跟在后面，有标签时显示成「前端 3000」。
+ * 每个端口一个 tag，返回空数组表示这个服务没有端口。
  */
-export const formatServicePorts = (service: ServiceStatus): string => {
+export const formatServicePorts = (service: ServiceStatus): string[] => {
   if (service.port === null) {
-    return '';
+    return [];
   }
 
   return [
@@ -65,7 +65,7 @@ export const formatServicePorts = (service: ServiceStatus): string => {
     ...service.extraPorts.map((port) =>
       port.label ? `${port.label} ${port.port}` : String(port.port),
     ),
-  ].join(' · ');
+  ];
 };
 
 /** 由运行态 + 编译态推导状态徽标的文案与色系（渲染期直接推导，无需 effect） */
