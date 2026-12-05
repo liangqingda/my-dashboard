@@ -254,6 +254,7 @@ const SectionPreview = ({
         />
         <PreviewSwitch
           className={previewStyles.pane}
+          count={peers.length}
           enabled={section !== null}
           index={cursor}
           switchKey={String(cursor)}

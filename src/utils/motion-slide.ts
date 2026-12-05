@@ -1,7 +1,7 @@
 /**
  * 「左右换位」的共用滑动：程序坞换窗与预览弹窗换条目走同一份几何与时长。
  *
- * 只在这里定义时长、起步遮挡距离与动画本身：系统设置里的「切换动效」只决定用不用它，
+ * 只在这里定义时长、起步遮挡距离、方向判定与动画本身：系统设置里的「切换动效」只决定用不用它，
  * 要调整滑动的手感就改这个文件，两边一起生效。起步遮挡距离可以按调用方给（程序坞压得
  * 更宽一档），默认值仍是预览换块的那一档。
  *
@@ -17,6 +17,41 @@ import { settleAnimation } from '@/utils/motion-settle';
 
 /** 滑动方向 */
 export type SlideDirection = 'next' | 'prev';
+
+/**
+ * 判一趟左右换位的方向：默认「序号变大即往后翻」，但首尾相接的列表往后翻时序号会从
+ * 最后一个跳回第一个，只比大小会判反（用户按的是下一块，画面却按上一块的方向进）。
+ *
+ * 给了总条数时先把「往前走一步」认出来；其余情况仍按序号大小判，中途跳着点选
+ * （列表里点第 3 条跳到第 8 条）维持原来的口径。
+ *
+ * @param previousIndex 上一块的序号（0 起、1 起都行，两者只要同一套）
+ * @param index 这一块的序号
+ * @param count 这一层的总条数；拿不到时不认贯穿
+ */
+export const resolveSlideDirection = (
+  previousIndex: number,
+  index: number,
+  count?: number,
+): SlideDirection => {
+  /*
+   * 只有两条时「往前一步」与「往后一步」是同一个位移，分不出意图，维持按序号大小判；
+   * 三条起才没有歧义。
+   */
+  if (count !== undefined && count > 2) {
+    const forward = ((index - previousIndex) % count + count) % count;
+
+    if (forward === 1) {
+      return 'next';
+    }
+
+    if (forward === count - 1) {
+      return 'prev';
+    }
+  }
+
+  return index >= previousIndex ? 'next' : 'prev';
+};
 
 /** 新块滑入的时长（毫秒） */
 export const SLIDE_IN_DURATION = 360;

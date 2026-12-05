@@ -18,6 +18,7 @@ import {
   SLIDE_EXIT_PAD,
   SLIDE_IN_DURATION,
   SLIDE_OUT_DURATION,
+  resolveSlideDirection,
   settleSlide,
 } from '@/utils/motion-slide';
 
@@ -51,7 +52,7 @@ class PreviewSwitchStage extends Component<
     previous: PreviewSwitchStageProps,
   ): PreviewSwitchSlide | null {
     const { current: layer } = this.layerRef;
-    const { enabled, index = 0, motion, switchKey } = this.props;
+    const { count, enabled, index = 0, motion, switchKey } = this.props;
     const previousIndex = previous.index ?? 0;
 
     /*
@@ -69,7 +70,7 @@ class PreviewSwitchStage extends Component<
     }
 
     return {
-      direction: index >= previousIndex ? 'next' : 'prev',
+      direction: resolveSlideDirection(previousIndex, index, count),
       snapshot: snapshotPreviewContent(layer),
     };
   }

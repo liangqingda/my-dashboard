@@ -17,6 +17,7 @@ import type { PreviewSwitchProps } from './types';
 const PreviewSwitch = ({
   children,
   className,
+  count,
   enabled = true,
   index = 0,
   onSwitchingChange,
@@ -29,6 +30,7 @@ const PreviewSwitch = ({
   return (
     <PreviewSwitchStage
       className={className}
+      count={count}
       enabled={enabled}
       index={index}
       motion={motion}

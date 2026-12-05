@@ -340,6 +340,7 @@ const ImagePreviewModal = ({
         onDoubleClick={handleStageDoubleClick}
       >
         <PreviewSwitch
+          count={items.length}
           enabled={opened}
           index={index}
           onSwitchingChange={setSwitching}

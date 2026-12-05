@@ -446,6 +446,8 @@ export type PreviewWorkspaceProps = {
   switchKey: string;
   /** 这一篇在来源列表里的序号：只用来判换块方向（变大即往后翻） */
   switchIndex?: number;
+  /** 来源列表的总数：首尾相接时靠它认出「最后一个再往后回到第一个」，不给方向会判反 */
+  switchTotal?: number;
   /** 全屏预览：目录全展开、正文放大 */
   fullscreen: boolean;
   /** 这层预览的偏好命名空间：目录收起状态存在里面 */

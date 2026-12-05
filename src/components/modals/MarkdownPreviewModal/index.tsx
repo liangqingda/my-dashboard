@@ -350,6 +350,7 @@ const MarkdownPreviewModal = ({
           storageKey={storageKey}
           switchIndex={position?.index}
           switchKey={dockIdentity}
+          switchTotal={position?.total}
         />
       </FreeModal>
 
