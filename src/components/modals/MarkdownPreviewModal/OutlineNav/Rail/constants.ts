@@ -8,8 +8,5 @@ export const RAIL_ICON_SIZE = 17;
 /** 悬停浮层的宽度（px）：浮层里要放下父级标题和缩进的子标题，比分组的单项浮层宽一档 */
 export const RAIL_FLYOUT_WIDTH = 240;
 
-/** 浮层里子标题的起始缩进（px）：与浮层内边距同一档，深一层再叠加下面那一档 */
-export const RAIL_FLYOUT_CHILD_INDENT = 8;
-
-/** 浮层里每深一层的追加缩进（px） */
+/** 浮层里每深一层的缩进（px）：行不换行、超长省略，层级只能靠这段缩进表达 */
 export const RAIL_FLYOUT_DEPTH_STEP = 10;

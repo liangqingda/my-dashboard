@@ -15,18 +15,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { HoverCard, UnstyledButton } from '@mantine/core';
 import { IconHash } from '@tabler/icons-react';
 
+import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { cx } from '@/utils/cx';
 
 import type { OutlineNavRailProps } from '../../types';
 import { findOutlineKeyPath, revealRowInScroller } from '../utils';
 
-import {
-  RAIL_FLYOUT_CHILD_INDENT,
-  RAIL_FLYOUT_DEPTH_STEP,
-  RAIL_FLYOUT_WIDTH,
-  RAIL_ICON_SIZE,
-} from './constants';
+import { RAIL_FLYOUT_DEPTH_STEP, RAIL_FLYOUT_WIDTH, RAIL_ICON_SIZE } from './constants';
 import { leadingHeadingIcon, listSubtreeRows } from './utils';
 
 import styles from './index.scss';
@@ -121,33 +117,31 @@ const OutlineNavRail = ({
               </UnstyledButton>
             </HoverCard.Target>
             <HoverCard.Dropdown className={styles.flyout}>
-              <UnstyledButton
+              <FreeTruncatedText
                 className={cx(styles.flyoutRow, styles.flyoutParent)}
                 disabled={disabled}
+                ellipsis="end"
                 onClick={() => jumpFromFlyout(node.index)}
-                type="button"
-              >
-                {node.heading.text}
-              </UnstyledButton>
+                text={node.heading.text}
+              />
               {rows.length > 0 ? (
                 <div className={styles.flyoutChildren}>
                   {rows.map(({ depth, node: child }) => (
-                    <UnstyledButton
-                      className={cx(
-                        styles.flyoutRow,
-                        child.index === activeIndex && styles.flyoutRowActive,
-                      )}
-                      disabled={disabled}
+                    <div
                       key={child.heading.key}
-                      onClick={() => jumpFromFlyout(child.index)}
-                      style={{
-                        paddingInlineStart:
-                          RAIL_FLYOUT_CHILD_INDENT + (depth - 1) * RAIL_FLYOUT_DEPTH_STEP,
-                      }}
-                      type="button"
+                      style={{ paddingInlineStart: (depth - 1) * RAIL_FLYOUT_DEPTH_STEP }}
                     >
-                      {child.heading.text}
-                    </UnstyledButton>
+                      <FreeTruncatedText
+                        className={cx(
+                          styles.flyoutRow,
+                          child.index === activeIndex && styles.flyoutRowActive,
+                        )}
+                        disabled={disabled}
+                        ellipsis="end"
+                        onClick={() => jumpFromFlyout(child.index)}
+                        text={child.heading.text}
+                      />
+                    </div>
                   ))}
                 </div>
               ) : null}

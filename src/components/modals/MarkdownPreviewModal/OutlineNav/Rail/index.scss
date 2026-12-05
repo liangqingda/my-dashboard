@@ -108,11 +108,11 @@
   box-shadow: var(--app-float-shadow-popover);
 }
 
-/* 浮层里的一行：整行可点，长标题换行不撑破浮层 */
+/*
+ * 浮层里的一行：整行可点，**不换行**——一条标题占一行，超长交给 `FreeTruncatedText` 省略，
+ * 被省略时 hover 弹 tip 给全文（浮层里行数多，折行会把这一组撑得又高又难扫）。
+ */
 .flyoutRow {
-  display: flex;
-  width: 100%;
-  align-items: flex-start;
   padding: 5px 8px;
   border-radius: var(--app-nav-row-radius);
   color: var(--app-ink-soft);
@@ -120,7 +120,6 @@
   font-size: 0.805rem;
   line-height: 1.5;
   text-align: start;
-  overflow-wrap: anywhere;
 }
 
 /* 浮层里的行不铺底色，只染主色：与主导航的浮层同一条口径 */
