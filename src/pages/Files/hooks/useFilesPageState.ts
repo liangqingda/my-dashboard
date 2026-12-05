@@ -8,8 +8,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { onPageRefresh } from '@/utils/page-refresh';
+import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 
 import type { FilesActionsPanel } from '../FilesActions/types';
+import type { EntryGroupKey } from '../types';
 import { describeFilesList } from '../utils/entries-view';
 import { emptyListingText, isAppCatalogPath } from '../utils/files';
 
@@ -21,7 +23,6 @@ import { useEntryDelete } from './useEntryDelete';
 import { useFilesDir } from './useFilesDir';
 import { useFilesDrag } from './useFilesDrag';
 import { useFilesFilterActions } from './useFilesFilterActions';
-import { useGroupCollapse } from './useGroupCollapse';
 import { useFilesLock } from './useFilesLock';
 import { useFilesNavigation } from './useFilesNavigation';
 import { useFilesSettings } from './useFilesSettings';
@@ -67,7 +68,7 @@ export const useFilesPageState = () => {
   /** 展示形式：网格 / 表格，切换入口在设置面板外观组里 */
   const { isGridView, setView, view } = useFilesViewMode();
   /** 分组折叠：会话内状态，网格 / 表格共用同一份收起集合 */
-  const { collapsedGroups, toggleGroup } = useGroupCollapse();
+  const { collapsedGroups, toggleGroup } = useGroupCollapse<EntryGroupKey>();
   /** 文件页设置：点视频的去向、两扇预览是否默认全屏、页面安全锁 */
   const settings = useFilesSettings();
   /** 本次停留是否已经输对过密码：只在会话内有效，离开页面重新进就再问一次 */

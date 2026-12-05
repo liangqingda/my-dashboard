@@ -46,7 +46,9 @@
 | 关窗落点（没换过内容 → 打开点；换过内容 → 页面上标了 `data-content-anchor` 的瓦片 / 行） | `@/utils/content-anchor` 的 `resolveCloseAnchorRect(origin, switchedContentKey?)`（两个关窗路径共用；内容键由 `@/dock/utils/dock-content` 的 `dockContentKey(id)` 取） |
 | 单行 / 两行省略文本（默认中间省略，尾部省略传 `ellipsis="end"`）、截断才提示 | `@/components/texts/FreeTruncatedText` |
 | 设置面板里的快捷键清单（动作在左、键帽在右，双列 / 单列） | `@/components/panels/FreeShortcutList`（顶栏设置面板传 `columns={1}`） |
-| 可折叠的分组标题（网格段 / 表格分组行） | `@/components/panels/GroupHeader`（文件页用，段容器与底色归调用方） |
+| 可折叠的分组标题（网格段 / 表格分组行 / 列表分组段） | `@/components/panels/GroupHeader`（文件页与服务页共用，段容器与底色归调用方） |
+| 分组折叠状态（会话内收起集合，同页多视图共用） | `@/hooks/useGroupCollapse`（键类型由调用方给定，不持久化） |
+| 分组段收起 / 展开的高度过渡（按实测高度跑 `max-height`） | `@/hooks/useGroupBodyAnimation`（配 `GroupHeader` 用，收起即卸载条目的表格视图不接） |
 | 瓦片 hover 的玻璃遮罩 | `@/components/feedback/TileVeil`（透明度由调用方透传，显隐挂调用方的 `:hover`） |
 | 悬停 / 聚焦意图 | `@/hooks/useHoverIntent` |
 | 组件是否仍挂载（异步回调写状态前挡卸载后的迟到响应） | `@/hooks/useMounted` |

@@ -1,6 +1,11 @@
+import type { ReactNode, TransitionEvent } from 'react';
 import { Badge, Text } from '@mantine/core';
 
+import GroupHeader from '@/components/panels/GroupHeader';
+import { useGroupBodyAnimation } from '@/hooks/useGroupBodyAnimation';
+import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useServices } from '@/services/hooks/useServices';
+import { cx } from '@/utils/cx';
 
 import BuildButton from '../BuildButton';
 import OfflineAlert from '../OfflineAlert';
@@ -8,7 +13,7 @@ import RestartAgentButton from '../RestartAgentButton';
 import ServiceRow from '../ServiceRow';
 import ServiceRowFrame from '../ServiceRowFrame';
 import ServiceStatusPill from '../ServiceStatusPill';
-import type { RuntimeRowKey } from '../types';
+import type { RuntimeRowKey, ServiceGroupKey } from '../types';
 import {
   classifyService,
   isOwnService,
@@ -21,6 +26,12 @@ import type { ServicesManagerProps } from './types';
 
 import frameStyles from '../ServiceRowFrame/index.scss';
 import styles from './index.scss';
+
+/** 分组标题：与文件页分组同一颗 `GroupHeader`，这里只给文案 */
+const GROUP_LABELS: Record<ServiceGroupKey, string> = {
+  own: '本站服务',
+  external: '其它登记服务',
+};
 
 /**
  * 运行时条目每行能做什么：宿主能重新构建、agent 能重启，入口层交给 launchd，不给按钮。
@@ -43,6 +54,9 @@ const renderActions = (key: RuntimeRowKey) => {
 /**
  * 服务列表：运行时三层与当前网站自身的 dev 进程一组，其它登记服务一组。
  *
+ * 分组交互与文件页分组保持一致：标题整行可点折叠、箭头随状态旋转、收放有高度过渡，
+ * 段与段之间用分割线隔开；折叠状态只留在会话内，与文件页一样不持久化。
+ *
  * 运行时条目没有启停——宿主停掉页面就没了，入口层由 launchd 托管；能做的只有
  * agent 重启和宿主重新构建，按钮挂在各自那一行的右侧。
  */
@@ -53,6 +67,10 @@ const ServicesManager = ({
   infoError,
 }: ServicesManagerProps) => {
   const { services, loading, busy, start, stop, restart, deploy } = useServices();
+  /** 分组折叠：会话内状态，两组共用同一份收起集合 */
+  const { collapsedGroups, toggleGroup } = useGroupCollapse<ServiceGroupKey>();
+  /** 分组段高度过渡：收起 / 展开按实测高度跑平滑动画 */
+  const groupBodyAnimation = useGroupBodyAnimation(collapsedGroups, toggleGroup);
 
   /** 登记服务按当前筛选口径显隐；运行时条目用同一份筛选 */
   const visibleServices = services.filter((service) =>
@@ -76,57 +94,89 @@ const ServicesManager = ({
     visibleServices.length === 0 &&
     visibleRuntimeCount === 0;
 
+  /** 只认高度过渡结束，避免段内其它属性的 transitionend 误触发提交 */
+  const handleBodyTransitionEnd =
+    (key: ServiceGroupKey) => (event: TransitionEvent<HTMLDivElement>) => {
+      if (event.propertyName === 'max-height') {
+        groupBodyAnimation.onBodyTransitionEnd(key);
+      }
+    };
+
+  /** 一个分组段：标题整行可折叠，折叠态卸载前先跑完收起动画 */
+  const renderGroup = (key: ServiceGroupKey, rows: ReactNode) => {
+    const collapsed = collapsedGroups.has(key);
+
+    return (
+      <section className={styles.group} key={key}>
+        <GroupHeader
+          collapsed={collapsed}
+          label={GROUP_LABELS[key]}
+          onToggle={() => groupBodyAnimation.onToggleGroup(key)}
+        />
+        <div
+          className={cx(styles.body, collapsed && styles.bodyCollapsed)}
+          onTransitionEnd={handleBodyTransitionEnd(key)}
+          ref={groupBodyAnimation.registerBody(key)}
+          style={groupBodyAnimation.bodyStyle(key)}
+        >
+          {rows}
+        </div>
+      </section>
+    );
+  };
+
   return (
     <div className={styles.manager}>
       <OfflineAlert />
       <div aria-busy={loading} className={styles.list}>
         {loading && <Text className={styles.empty}>正在读取服务…</Text>}
 
-        {ownGroupVisible && (
-          <section className={styles.group}>
-            <Text className={styles.groupTitle}>本站服务</Text>
-            {visibleRuntimeRows.map((row) => (
-              // 兜底条目不给按钮：宿主都没探到，构建与重启都无从谈起
-              <ServiceRowFrame
-                actions={info ? renderActions(row.key) : null}
-                badges={
-                  <>
-                    <Badge color="gray" size="xs" variant="light">
-                      运行时
-                    </Badge>
-                    {row.autoStart && (
-                      <span className={frameStyles.autoStart}>开机自启</span>
-                    )}
-                    <ServiceStatusPill compact view={row.status} />
-                  </>
-                }
-                checks={row.checks}
-                description={row.description}
-                key={row.key}
-                label={row.name}
-                ports={row.ports}
-                title={row.name}
-              />
-            ))}
-            {ownServices.map((service) => (
-              <ServiceRow
-                busy={busy}
-                key={service.id}
-                offline={!agentOnline}
-                onDeploy={deploy}
-                onRestart={restart}
-                onStart={start}
-                onStop={stop}
-                service={service}
-              />
-            ))}
-          </section>
-        )}
+        {ownGroupVisible &&
+          renderGroup(
+            'own',
+            <>
+              {visibleRuntimeRows.map((row) => (
+                // 兜底条目不给按钮：宿主都没探到，构建与重启都无从谈起
+                <ServiceRowFrame
+                  actions={info ? renderActions(row.key) : null}
+                  badges={
+                    <>
+                      <Badge color="gray" size="xs" variant="light">
+                        运行时
+                      </Badge>
+                      {row.autoStart && (
+                        <span className={frameStyles.autoStart}>开机自启</span>
+                      )}
+                      <ServiceStatusPill compact view={row.status} />
+                    </>
+                  }
+                  checks={row.checks}
+                  description={row.description}
+                  key={row.key}
+                  label={row.name}
+                  ports={row.ports}
+                  title={row.name}
+                />
+              ))}
+              {ownServices.map((service) => (
+                <ServiceRow
+                  busy={busy}
+                  key={service.id}
+                  offline={!agentOnline}
+                  onDeploy={deploy}
+                  onRestart={restart}
+                  onStart={start}
+                  onStop={stop}
+                  service={service}
+                />
+              ))}
+            </>,
+          )}
 
-        {externalServices.length > 0 && (
-          <section className={styles.group}>
-            <Text className={styles.groupTitle}>其它登记服务</Text>
-            {externalServices.map((service) => (
+        {externalServices.length > 0 &&
+          renderGroup(
+            'external',
+            externalServices.map((service) => (
               <ServiceRow
                 busy={busy}
                 key={service.id}
@@ -137,9 +187,8 @@ const ServicesManager = ({
                 onStop={stop}
                 service={service}
               />
-            ))}
-          </section>
-        )}
+            )),
+          )}
 
         {!loading && agentOnline && services.length === 0 && (
           <Text c="dimmed" className={styles.empty}>

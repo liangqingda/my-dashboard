@@ -21,11 +21,26 @@
   border-top: 1px solid var(--app-line);
 }
 
-.groupTitle {
-  padding: 10px 16px 4px;
-  color: var(--app-ink-soft);
-  font-size: 0.78rem;
-  font-weight: 600;
+/* 分组标题：外观与交互走公共 GroupHeader，这里只补卡片内边距，让标题与条目左右对齐 */
+.group > button {
+  padding: 10px var(--app-space-lg) 6px;
+}
+
+/* 整段 hover：标题跟着变主色；只认段首直接子级的标题按钮，不带起条目里的操作按钮 */
+.group:hover > button {
+  color: var(--app-accent);
+}
+
+/* 收起 / 展开动画：max-height 由 useGroupBodyAnimation 按实测高度钉住再过渡（与文件页分组共用同一颗 hook） */
+.body {
+  display: grid;
+  min-height: 0;
+  overflow: hidden;
+  transition: max-height 200ms var(--app-ease-exit);
+}
+
+.bodyCollapsed {
+  max-height: 0;
 }
 
 .empty {

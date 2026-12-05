@@ -1,13 +1,13 @@
 import type { CSSProperties, ReactNode, TransitionEvent } from 'react';
 import { useMemo } from 'react';
 
+import { useGroupBodyAnimation } from '@/hooks/useGroupBodyAnimation';
 import { cx } from '@/utils/cx';
 import { thumbSizeFor } from '@/utils/thumb-size';
 import GroupHeader from '@/components/panels/GroupHeader';
 
 import { useBlankDrop } from '../hooks/useBlankDrop';
 import { useGridEntryClick } from '../hooks/useGridEntryClick';
-import { useGroupBodyAnimation } from '../hooks/useGroupBodyAnimation';
 import AppTile from '../AppTile';
 import { ENTRY_GROUP_LABELS, TILE_GRID_GAP } from '../constants';
 import type { EntryGroupKey, FileEntry, FolderEntry } from '../types';

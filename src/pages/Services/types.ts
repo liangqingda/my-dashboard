@@ -44,6 +44,9 @@ export type ServiceLogState = {
 /** 运行时条目：页面宿主 / 本机 agent / 入口层 */
 export type RuntimeRowKey = 'host' | 'agent' | 'entry';
 
+/** 列表分组键：本站服务（运行时层 + 工作台自身）与其它登记服务 */
+export type ServiceGroupKey = 'own' | 'external';
+
 /** 标题栏可点筛选的口径：登记服务 / 运行 / 停止 / 异常 / 开机自启；空表示不筛选 */
 export type ServiceFilter =
   | 'registered'

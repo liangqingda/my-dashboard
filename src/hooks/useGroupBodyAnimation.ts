@@ -1,35 +1,34 @@
 import { useCallback, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 
-import type { EntryGroupKey } from '../types';
-
 /**
- * 网格分组段的高度过渡：折叠态不持久化动画高度。
+ * 分组段的高度过渡：折叠态不持久化动画高度。
  *
  * 纯 `grid-template-rows: 1fr → 0fr` 在 auto 高度容器里收成 0 不可靠，这里按实测高度
  * 跑 `max-height` 过渡：收起先钉住当前高度再下一帧收成 0；展开先压到 0、提交状态后下一帧
  * 撑到内容高。动画结束再把内联高度交还自然高度。
  *
- * 表格视图不接这个 hook：分组行收起即卸载条目行，没有高度动画。
+ * 表格这类「收起即卸载条目行」的视图不接这个 hook：没有高度动画可跑。
+ * 键类型由调用方给定（各页的分组键不同），本层只按高度与键管理。
  */
 
 /** 第二次写高度前等一帧布局；用定时器而不是 rAF：隐藏标签页里 rAF 会被挂起 */
 const SECOND_FRAME_MS = 20;
 
-type BodyHeightMap = Partial<Record<EntryGroupKey, number>>;
+type BodyHeightMap<K extends string> = Partial<Record<K, number>>;
 
-export const useGroupBodyAnimation = (
-  collapsedGroups: ReadonlySet<EntryGroupKey>,
-  onToggleGroup: (key: EntryGroupKey) => void,
+export const useGroupBodyAnimation = <K extends string>(
+  collapsedGroups: ReadonlySet<K>,
+  onToggleGroup: (key: K) => void,
 ) => {
-  const bodyRefs = useRef(new Map<EntryGroupKey, HTMLDivElement>());
-  const [bodyHeights, setBodyHeights] = useState<BodyHeightMap>({});
+  const bodyRefs = useRef(new Map<K, HTMLDivElement>());
+  const [bodyHeights, setBodyHeights] = useState<BodyHeightMap<K>>({});
   /** 正在收起、等高度动画结束后再提交折叠状态的分组键 */
-  const committingRef = useRef(new Set<EntryGroupKey>());
+  const committingRef = useRef(new Set<K>());
   /** 第二次写高度的定时器：重复点击 / 卸载时先取消，避免写过期末高度 */
-  const timerRefs = useRef(new Map<EntryGroupKey, number>());
+  const timerRefs = useRef(new Map<K, number>());
 
-  const setHeight = useCallback((key: EntryGroupKey, height: number | undefined) => {
+  const setHeight = useCallback((key: K, height: number | undefined) => {
     setBodyHeights((prev) => {
       const next = { ...prev };
 
@@ -43,7 +42,7 @@ export const useGroupBodyAnimation = (
     });
   }, []);
 
-  const cancelTimer = useCallback((key: EntryGroupKey) => {
+  const cancelTimer = useCallback((key: K) => {
     const timer = timerRefs.current.get(key);
 
     if (timer !== undefined) {
@@ -54,7 +53,7 @@ export const useGroupBodyAnimation = (
 
   /** 先把起始高度布局出来，再写目标高度，高度才有过渡可跑 */
   const scheduleSecondHeight = useCallback(
-    (key: EntryGroupKey, apply: () => void) => {
+    (key: K, apply: () => void) => {
       cancelTimer(key);
       const timer = window.setTimeout(apply, SECOND_FRAME_MS);
 
@@ -64,7 +63,7 @@ export const useGroupBodyAnimation = (
   );
 
   const handleToggle = useCallback(
-    (key: EntryGroupKey) => {
+    (key: K) => {
       const body = bodyRefs.current.get(key);
       const willCollapse = !collapsedGroups.has(key);
 
@@ -96,7 +95,7 @@ export const useGroupBodyAnimation = (
   );
 
   const handleBodyTransitionEnd = useCallback(
-    (key: EntryGroupKey) => {
+    (key: K) => {
       if (committingRef.current.has(key)) {
         committingRef.current.delete(key);
         onToggleGroup(key);
@@ -110,7 +109,7 @@ export const useGroupBodyAnimation = (
   );
 
   const registerBody = useCallback(
-    (key: EntryGroupKey) => (el: HTMLDivElement | null) => {
+    (key: K) => (el: HTMLDivElement | null) => {
       if (el) {
         bodyRefs.current.set(key, el);
       } else {
@@ -121,7 +120,7 @@ export const useGroupBodyAnimation = (
   );
 
   const bodyStyle = useCallback(
-    (key: EntryGroupKey): CSSProperties | undefined => {
+    (key: K): CSSProperties | undefined => {
       const maxHeight = bodyHeights[key];
 
       return maxHeight === undefined ? undefined : { maxHeight: `${maxHeight}px` };
