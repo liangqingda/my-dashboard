@@ -26,6 +26,7 @@ import type { PrimaryServiceAction } from '../types';
 
 import type { ServiceRowProps } from './types';
 
+import frameStyles from '../ServiceRowFrame/index.scss';
 import styles from './index.scss';
 
 /** 主操作按钮的图标：停止 / 启动 / 重启 */
@@ -152,7 +153,7 @@ const ServiceRow = ({
       badges={
         <>
           {service.autoStart && (
-            <span className={styles.autoStart}>开机自启</span>
+            <span className={frameStyles.autoStart}>开机自启</span>
           )}
           <ServiceStatusPill compact view={statusView} />
         </>

@@ -4,7 +4,7 @@
  */
 
 import type { MenuContentStat } from '@/layouts/MenuContentLayout';
-import type { RuntimeInfo, ServiceStatus } from '@/services/types';
+import type { RuntimeInfo } from '@/services/types';
 import { formatTime } from '@/utils/format';
 
 import type {
@@ -13,6 +13,11 @@ import type {
   ServiceCategory,
   ServiceFilter,
 } from '../types';
+
+import {
+  classifyRuntimeRow,
+  summarizeCategories,
+} from './category';
 
 /** 宿主模式的一句话说明 */
 const HOST_MODE_TEXT: Record<RuntimeInfo['host']['mode'], string> = {
@@ -61,6 +66,7 @@ export const toRuntimeRows = (
       status: { label: '运行中', tone: 'ok' },
       description: `${HOST_MODE_TEXT[host.mode]}，托管页面与 /api 中间件；当前访问 ${origin}`,
       ports: String(host.port),
+      autoStart: true,
       checks: [],
     },
     {
@@ -71,6 +77,7 @@ export const toRuntimeRows = (
         : { label: '离线', tone: 'danger' },
       description: '探测、启停与部署本机服务；右侧按钮重启',
       ports: '8787',
+      autoStart: true,
       checks: [],
     },
     {
@@ -81,37 +88,21 @@ export const toRuntimeRows = (
         ? '自定义域名的转发、跳转与证书；只影响域名访问，直连端口不受影响'
         : '未配置自定义域名：443 / 80 转发与证书都不参与访问',
       ports: '443 · 80',
+      autoStart: true,
       checks,
     },
   ];
 };
 
-/**
- * 读不到运行时信息时的兜底条目：如实说明失败原因，
- * 不让运行时条目整块悄无声息地消失。
- */
+/** 兜底条目：读不到运行时信息，不算自启托管口径 */
 export const toRuntimeUnavailableRow = (message: string): RuntimeRowView => ({
   key: 'host',
   name: '运行时',
   status: { label: '不可用', tone: 'muted' },
   description: `读不到运行时信息：${message}`,
   ports: '',
-  checks: [],
-});
-
-/** 已登记服务 → 归类口径：运行 / 异常 / 开机自启 */
-export const classifyService = (service: ServiceStatus): ServiceCategory => ({
-  running: service.running,
-  failed: service.build === 'fail' || service.deployOutcome === 'failed',
-  autoStart: service.autoStart,
-});
-
-/** 运行时条目 → 归类口径：徽标绿 / 警告算运行，红 / 灰算停止；红算异常 */
-export const classifyRuntimeRow = (row: RuntimeRowView): ServiceCategory => ({
-  running: row.status.tone === 'ok' || row.status.tone === 'warn',
-  failed: row.status.tone === 'danger',
-  // 运行时条目不由开机自启托管，不进自启口径
   autoStart: false,
+  checks: [],
 });
 
 /**
@@ -123,80 +114,6 @@ export const classifyRuntimeInfo = (
   agentOnline: boolean,
 ): ServiceCategory[] =>
   toRuntimeRows(info, agentOnline).map(classifyRuntimeRow);
-
-/**
- * 列表条目的汇总数字：一次遍历同时数四个口径。
- * 已登记服务与运行时条目都纳入运行 / 停止统计；异常、开机自启只来自登记服务。
- */
-export const summarizeCategories = (
-  categories: ServiceCategory[],
-): {
-  /** 条目总数 */
-  total: number;
-  /** 正在运行的个数 */
-  running: number;
-  /** 构建失败或部署失败的个数 */
-  failed: number;
-  /** 开机自启的个数 */
-  autoStart: number;
-} => {
-  let running = 0;
-  let failed = 0;
-  let autoStart = 0;
-
-  for (const category of categories) {
-    if (category.running) {
-      running += 1;
-    }
-
-    if (category.failed) {
-      failed += 1;
-    }
-
-    if (category.autoStart) {
-      autoStart += 1;
-    }
-  }
-
-  return { total: categories.length, running, failed, autoStart };
-};
-
-/** 一条条目是否命中当前筛选口径；`null` 表示不筛选，全部通过 */
-export const matchesFilter = (
-  category: ServiceCategory,
-  filter: ServiceFilter,
-): boolean => {
-  if (filter === null || filter === 'registered') {
-    return true;
-  }
-
-  switch (filter) {
-    case 'running':
-      return category.running;
-    case 'stopped':
-      return !category.running;
-    case 'failed':
-      return category.failed;
-    case 'autoStart':
-      return category.autoStart;
-  }
-};
-
-/** 兜底不可用条目（读不到运行时信息）不参与状态筛选，始终保留说明 */
-export const isRuntimeUnavailableRow = (row: RuntimeRowView): boolean =>
-  row.status.label === '不可用';
-
-/**
- * 运行时条目是否在当前筛选下可见：
- * 兜底不可用条目始终可见；「登记服务」态只看登记服务，运行时条目整体隐藏。
- */
-export const runtimeRowVisible = (
-  row: RuntimeRowView,
-  filter: ServiceFilter,
-): boolean =>
-  filter === 'registered'
-    ? isRuntimeUnavailableRow(row)
-    : matchesFilter(classifyRuntimeRow(row), filter);
 
 /** 由运行时信息 / 读取失败原因组装展示条目；两者都没有时为空数组 */
 export const resolveRuntimeRows = (

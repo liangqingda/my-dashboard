@@ -7,6 +7,15 @@
   border-bottom: 0;
 }
 
+.autoStart {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
 .topRow {
   display: flex;
   align-items: flex-start;

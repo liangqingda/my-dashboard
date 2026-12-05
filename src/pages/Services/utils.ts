@@ -14,17 +14,20 @@ import type {
 // 归类、统计、筛选、运行时条目与标题栏指标：页面与列表共用一份口径
 export {
   classifyRuntimeInfo,
-  classifyRuntimeRow,
-  classifyService,
   describeServiceStats,
-  isRuntimeUnavailableRow,
-  matchesFilter,
   resolveRuntimeRows,
-  runtimeRowVisible,
-  summarizeCategories,
   toRuntimeRows,
   toRuntimeUnavailableRow,
 } from './utils/filter';
+
+export {
+  classifyRuntimeRow,
+  classifyService,
+  isRuntimeUnavailableRow,
+  matchesFilter,
+  runtimeRowVisible,
+  summarizeCategories,
+} from './utils/category';
 
 /**
  * 主操作按钮该做什么：运行中且允许停止才能「停止」；

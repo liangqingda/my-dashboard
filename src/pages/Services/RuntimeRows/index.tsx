@@ -14,6 +14,7 @@ import {
   runtimeRowVisible,
 } from '../utils';
 
+import frameStyles from '../ServiceRowFrame/index.scss';
 import styles from './index.scss';
 
 /**
@@ -68,6 +69,9 @@ const RuntimeRows = ({
           <Badge color="gray" size="xs" variant="light">
             运行时
           </Badge>
+          {row.autoStart && (
+            <span className={frameStyles.autoStart}>开机自启</span>
+          )}
           <ServiceStatusPill compact view={row.status} />
         </>
       }
