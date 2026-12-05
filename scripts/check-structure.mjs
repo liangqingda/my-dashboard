@@ -18,6 +18,7 @@
  *  7.3 单行省略只许出自 FreeTruncatedText：别处写 text-overflow: ellipsis 就是两套口径
  *  7.4 一次性提示只许走 @/utils/notify：别处直连 notifications.show 就绕开了「自动收起的点整条即关」
  *  7.5 组件目录只放 UI 件：Context / Provider 能力桥不进 components，归 src/<域>/context.ts + provider/
+ *  7.6 换块方向只许有一份状态：声明 SlideDirection 的 useState 只许出现在 PreviewSwitch 的共享 hook 里
  *  8. 入口文档 AGENTS.md 只放硬约束与索引：行数不超上限，docs/ 下的细则与索引一一对应，
  *     索引里的文档路径（含跟代码走的组件 / hook README）必须真实存在；
  *     CLAUDE.md 只能是指向它的软链（两份内容会漂移）
@@ -578,6 +579,36 @@ function checkNotifyIsOnlyEntry() {
 }
 
 /**
+ * 预览换块的方向只有一份状态（`PreviewSwitch/hooks/useSlideDirection`）：
+ * 宿主各自 `useState` 一份方向，就会出现「这处改好了、那处还反」——同一个 bug 要修几遍。
+ * 这里只盯方向这一种，别让「同类逻辑只许一份」停在口号上。
+ */
+function checkSlideDirectionIsOnlyState() {
+  const owner = path.join(
+    SRC,
+    'components',
+    'panels',
+    'PreviewSwitch',
+    'hooks',
+    'useSlideDirection.ts',
+  );
+
+  for (const file of collectFiles(SRC, CODE_EXTS)) {
+    if (file === owner) continue;
+
+    const lines = readFileSync(file, 'utf8').split('\n');
+
+    lines.forEach((line, index) => {
+      if (!/useState<\s*SlideDirection\s*>|setSlideDirection\b/.test(line)) return;
+
+      errors.push(
+        `[结构] ${path.relative(ROOT, file)}:${index + 1} 自己持有换块方向：方向唯一入口是 components/panels/PreviewSwitch/hooks/useSlideDirection（步进 stepWithDirection / 跳选 stepToward）`,
+      );
+    });
+  }
+}
+
+/**
  * 公共组件的契约（锁了什么、props、边界与坑）跟着代码走，写在组件目录的 README.md 里。
  * 缺 README 的组件等于「只有实现、没有判据」，下一个人只能靠猜改它。
  */
@@ -728,6 +759,7 @@ checkEntryDocs();
 checkFreeLayerIsOnlyEntry();
 checkMarkdownRendererIsOnlyEntry();
 checkNotifyIsOnlyEntry();
+checkSlideDirectionIsOnlyState();
 checkComponentRootIsUiOnly();
 checkComponentReadmes();
 checkSingleLineEllipsis();
@@ -740,5 +772,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / react-markdown）、提示唯一入口（notify）、单行省略归属、键位归属与入口文档索引符合约定',
+  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / react-markdown）、提示唯一入口（notify）、换块方向唯一入口、单行省略归属、键位归属与入口文档索引符合约定',
 );

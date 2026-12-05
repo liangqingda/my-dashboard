@@ -33,8 +33,9 @@
    或 `src/utils`；页面只做数据拼装与状态编排。
 2. **按五维拆分**：类型 `types.ts` / 纯函数 `utils.ts`（多了建 `utils/`）/ 副作用 `hooks/` /
    展示单元 一组件一目录 / 常量 `constants.ts`。一个 `index.tsx` 只放一个组件，不嵌套 `components/`。
-3. **公共能力先查清单**：新增同类能力先看 `docs/shared-utils.md` 的现有入口，不在页面里另写一份；
-   通用判据见 `best-react-code`，本项目只维护清单与落点。
+3. **同类逻辑 / 同类 UI 只许一份**：同一件事只有一份实现（方向判定、键位、口径、同一种弹窗），
+   新增前先查 `docs/shared-utils.md` / `docs/ui-components.md` 的现有入口；修一处时发现第二份
+   就合并成唯一入口再改，不许两处各修一遍（判据 `best-react-code`，落点 `docs/reuse-boundaries.md`）。
 4. **服务状态不做后台定时轮询**：只在进页面、页面重新可见 / 窗口聚焦、手动刷新时取数；
    仅「有服务在启动 / 部署 / 操作中」时短暂按 1 秒刷新。新页面不要自己加 `setInterval`。
 5. **每次改完代码自检两轮**：按 `best-react-code`《两轮自检》执行，本项目第二轮额外检查见
@@ -56,14 +57,13 @@
 `@liangqingda/eslint-config` 的 `react-typed`：import 分组与空行、`@/pages/**` 排最后、
 值导入里的 type 单独成句、命名、单文件行数档位（`*.ts` 300 / `*.tsx` 400 / `types`、`constants` 600，注释不计）等，原 `eslint.config.js` 的项目层
 `import/order` 覆写已删除）、`scripts/check-structure.mjs`（features 废弃 / 页面组织 /
-菜单页布局 / 键位归属（业务层不得监听 `keydown`）/ **越过 Free 层直连（`Modal` / `Table` /
+菜单页布局 / 键位归属（业务层不得监听 `keydown`）/ 换块方向唯一入口（`SlideDirection` 的 state 只许在 `PreviewSwitch` 共享 hook 里）/ **越过 Free 层直连（`Modal` / `Table` /
 `TextInput` / `ActionIcon` / `react-markdown`）/ 公共组件缺 `README.md` / 样式里自己写 `text-overflow: ellipsis`** /
 入口文档行数与索引对应 / `CLAUDE.md` 软链形态，项目事实不上提；例外要在脚本白名单里登记）、
 `liangqingda-check-scss src`（共享包零依赖 CLI，样式块间空行 / 选择器列表 / 行尾空格 /
 类名：非 ASCII、数字或连字符开头、下划线、同文件混用 camelCase 与 kebab-case）、
 `scripts/check-imports.mjs`（页面内部必须相对路径 / `dependencies` 都有源码 import）与 `pnpm check:md`（Markdown 往返），
-不合规直接失败。禁裸 `eslint-disable` / 失效 disable / `@ts-ignore`
-由 `@liangqingda/eslint-config@1.6.0` 起的规则兜住（`eslint-comments` 与 `ban-ts-comment`）。
+不合规直接失败。禁裸 `eslint-disable` / 失效 disable / `@ts-ignore`，由 `@liangqingda/eslint-config@1.6.0` 起的规则兜住（`eslint-comments` / `ban-ts-comment`）。
 
 通用规范：机器可判的在 `@liangqingda/eslint-config` / `tsconfig`（新项目用 `strictest.json`）；
 需要判断的拆分、公共化、性能、注释语义在 `best-react-code`，文档 / Markdown / UI 交互在
