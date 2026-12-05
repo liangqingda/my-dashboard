@@ -20,6 +20,10 @@ export type MenuContentStat = {
    * 不传则该标签不弹提示——数值本身说清了的项不要硬凑一段话。
    */
   hint?: string;
+  /** 点击整条指标触发：传入后整条（标签 + 值）成为可点按钮，用于标题栏筛选切换 */
+  onToggle?: () => void;
+  /** 当前是否处于选中 / 筛选激活态；只在 `onToggle` 存在时有意义 */
+  active?: boolean;
 };
 
 /** 菜单内容页外壳的入参 */

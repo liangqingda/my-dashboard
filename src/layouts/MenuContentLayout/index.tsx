@@ -73,6 +73,47 @@ const renderStatLabel = (stat: MenuContentStat) => {
   );
 };
 
+/** 指标值：强调色由 tone 定，截断交给 FreeTruncatedText */
+const renderStatValue = (stat: MenuContentStat) => (
+  <FreeTruncatedText
+    className={cx(
+      styles.statValue,
+      stat.tone === 'ok' && styles.statValueOk,
+      stat.tone === 'danger' && styles.statValueDanger,
+    )}
+    ellipsis="end"
+    inline
+    text={stat.value}
+  />
+);
+
+/**
+ * 一条指标的外壳：传了 `onToggle` 就是可点的筛选按钮（整条标签 + 值一起响应），
+ * 否则只是只读的展示条目。选中态的描边与底色只在这里定一次。
+ */
+const renderStat = (stat: MenuContentStat) => {
+  if (stat.onToggle === undefined) {
+    return (
+      <span className={styles.stat}>
+        {renderStatLabel(stat)}
+        {renderStatValue(stat)}
+      </span>
+    );
+  }
+
+  return (
+    <button
+      aria-pressed={stat.active}
+      className={cx(styles.stat, styles.statButton, stat.active && styles.statActive)}
+      onClick={stat.onToggle}
+      type="button"
+    >
+      {renderStatLabel(stat)}
+      {renderStatValue(stat)}
+    </button>
+  );
+};
+
 const MenuContentLayout = ({
   actions,
   children,
@@ -149,19 +190,7 @@ const MenuContentLayout = ({
               {stats.map((stat, index) => (
                 <Fragment key={stat.label}>
                   {index > 0 ? <GroupDivider /> : null}
-                  <span className={styles.stat}>
-                    {renderStatLabel(stat)}
-                    <FreeTruncatedText
-                      className={cx(
-                        styles.statValue,
-                        stat.tone === 'ok' && styles.statValueOk,
-                        stat.tone === 'danger' && styles.statValueDanger,
-                      )}
-                      ellipsis="end"
-                      inline
-                      text={stat.value}
-                    />
-                  </span>
+                  {renderStat(stat)}
                 </Fragment>
               ))}
             </div>

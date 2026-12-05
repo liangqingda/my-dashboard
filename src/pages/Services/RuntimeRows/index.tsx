@@ -1,16 +1,18 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Badge, Group } from '@mantine/core';
 
 import { useServices } from '@/services/hooks/useServices';
-import { onPageRefresh } from '@/utils/page-refresh';
+import type { RuntimeInfo } from '@/services/types';
 
 import BuildButton from '../BuildButton';
-import { useRuntimeInfo } from '../hooks/useRuntimeInfo';
 import RestartAgentButton from '../RestartAgentButton';
 import ServiceRowFrame from '../ServiceRowFrame';
 import ServiceStatusPill from '../ServiceStatusPill';
-import type { RuntimeRowKey } from '../types';
-import { toRuntimeRows, toRuntimeUnavailableRow } from '../utils';
+import type { RuntimeRowKey, ServiceFilter } from '../types';
+import {
+  resolveRuntimeRows,
+  runtimeRowVisible,
+} from '../utils';
 
 import styles from './index.scss';
 
@@ -38,20 +40,24 @@ const renderActions = (key: RuntimeRowKey) => {
  * 这三条没有启停——宿主停掉页面就没了，入口层由 launchd 托管；能做的只有
  * agent 重启和宿主重新构建，按钮挂在各自那一行的右侧。
  */
-const RuntimeRows = () => {
+const RuntimeRows = ({
+  filter,
+  info,
+  infoError,
+}: {
+  filter: ServiceFilter;
+  info: RuntimeInfo | null;
+  infoError: string | null;
+}) => {
   const { agentOnline } = useServices();
-  const { info, error, refresh } = useRuntimeInfo();
 
-  // 标题栏刷新按钮：与服务列表各订一份，点一次两批数据并行取
-  useEffect(() => onPageRefresh(refresh), [refresh]);
-
-  const rows = useMemo(() => {
-    if (info) {
-      return toRuntimeRows(info, agentOnline);
-    }
-
-    return error ? [toRuntimeUnavailableRow(error)] : [];
-  }, [info, agentOnline, error]);
+  const rows = useMemo(
+    () =>
+      resolveRuntimeRows(info, agentOnline, infoError).filter((row) =>
+        runtimeRowVisible(row, filter),
+      ),
+    [info, infoError, agentOnline, filter],
+  );
 
   return rows.map((row) => (
     // 兜底条目不给按钮：宿主都没探到，构建与重启都无从谈起

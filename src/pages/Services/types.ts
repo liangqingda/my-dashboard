@@ -44,6 +44,19 @@ export type ServiceLogState = {
 /** 运行时条目：页面宿主 / 本机 agent / 入口层 */
 export type RuntimeRowKey = 'host' | 'agent' | 'entry';
 
+/** 标题栏可点筛选的口径：运行 / 停止 / 异常 / 开机自启；空表示不筛选 */
+export type ServiceFilter = 'running' | 'stopped' | 'failed' | 'autoStart' | null;
+
+/** 一条列表条目的归类：服务行或运行时条目都归到这几个口径，统计与筛选共用 */
+export type ServiceCategory = {
+  /** 进程 / 状态是否在运行 */
+  running: boolean;
+  /** 编译失败、部署失败等异常 */
+  failed: boolean;
+  /** 是否开机自启 */
+  autoStart: boolean;
+};
+
 /** 运行时条目在服务清单里的展示模型 */
 export type RuntimeRowView = {
   /** 稳定 key，列表 key 用 */
