@@ -177,6 +177,7 @@ const FilesEntries = ({
           collapsedGroups={collapsedGroups}
           dockedMediaPaths={dockedMediaPaths}
           dragPaths={dragPaths}
+          dropBlockedPath={dropBlockedPath}
           dropTarget={dropTarget}
           emptyText={emptyText}
           folderProgress={folderProgress}

@@ -28,6 +28,11 @@ export type FilesTableProps = {
   dragPaths: string[];
   /** 当前悬停的放置目标文件夹路径；null 表示没有目标 */
   dropTarget: string | null;
+  /**
+   * 这一次拖拽不能落在的文件夹（它自己在待拖拽区里）：那一行改画「不能放」并压暗，
+   * 与网格瓦片同一套禁用口径。
+   */
+  dropBlockedPath: string | null;
   /** 这个目录一条都没有时的说明文案；null 表示有内容（文案要占住空白落点，别让它变成死区） */
   emptyText: string | null;
   /**

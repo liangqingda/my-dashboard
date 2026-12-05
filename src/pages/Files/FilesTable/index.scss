@@ -97,6 +97,17 @@
   background: var(--app-surface-hover);
 }
 
+/* 它自己在待拖拽区里，这一行不接这一手：压暗 + 虚线内框 + 禁用光标，与网格瓦片同一套 */
+.dropBlocked {
+  opacity: 0.6;
+  box-shadow: inset 0 0 0 2px dashed var(--app-line-strong);
+  cursor: not-allowed;
+}
+
+.dropBlocked td {
+  cursor: not-allowed;
+}
+
 /* 已在待拖拽区里：整行淡底 + 左侧一段强调色，和网格瓦片的选中态一致 */
 .pending {
   background: var(--app-accent-soft);

@@ -32,6 +32,9 @@ import type { FilesTableProps } from './types';
 
 import styles from './index.scss';
 
+/** 落点禁用的说明：它自己在待拖拽区里，拖进去等于原地打转（与网格同一句话） */
+const BLOCKED_HINT = '在待拖拽区里，不能放';
+
 /** 类别列文案：文件夹 / 应用沿用类型名，文件落到细分分类 */
 const categoryLabel = (row: FilesRow): string => {
   if (row.kind === 'folder') {
@@ -49,6 +52,7 @@ const FilesTable = memo(
   ({
     collapsedGroups,
     dragPaths,
+    dropBlockedPath,
     dropTarget,
     dockedMediaPaths,
     emptyText,
@@ -176,6 +180,10 @@ const FilesTable = memo(
           ? row.file
           : null;
       const dropActive = isFolder && dropTarget === entry.path;
+      /** 它自己在待拖拽区里：这一行不接这一手，与网格同一口径 */
+      const dropBlocked = isFolder && dropBlockedPath === entry.path;
+      /** 系统自带应用只展示与打开：网格不画动作组，这里也不画，别给一颗删不掉的卸载 */
+      const isSystemApp = row.kind === 'app' && row.app.system;
       /** 这一行就是这次搬家的落点：`done / total` 直接画在行里 */
       const receivingProgress =
         isFolder &&
@@ -183,6 +191,17 @@ const FilesTable = memo(
         folderProgress.targetDir === entry.path
           ? folderProgress
           : null;
+      /** 类别列这一段：禁用的落点先说不能放，其次才是搬家进度，其余给分类名 */
+      let categoryText = categoryLabel(row);
+
+      if (receivingProgress !== null) {
+        categoryText = `正在移动 ${receivingProgress.done}/${receivingProgress.total}`;
+      }
+
+      if (dropBlocked) {
+        categoryText = BLOCKED_HINT;
+      }
+
       let onEdit: (() => void) | undefined;
       let onRequestDelete: () => void;
 
@@ -201,6 +220,7 @@ const FilesTable = memo(
             isFolder && styles.clickable,
             dragging && styles.dragging,
             dropActive && styles.dropActive,
+            dropBlocked && styles.dropBlocked,
             receivingProgress !== null && styles.receiving,
             pendingSet.has(entry.path) && styles.pending,
           )}
@@ -252,41 +272,41 @@ const FilesTable = memo(
           </FreeTable.Td>
           {!grouped && (
             <FreeTable.Td className={styles.kindWidth}>
-              {receivingProgress === null
-                ? categoryLabel(row)
-                : `正在移动 ${receivingProgress.done}/${receivingProgress.total}`}
+              {categoryText}
             </FreeTable.Td>
           )}
           <FreeTable.ActionTd className={styles.actionWidth}>
-            <FreeTable.ActionGroup>
-              <EntryTileActions
-                bare
-                docked={mediaFile !== null && dockedMediaPaths.has(mediaFile.path)}
-                kind={row.kind}
-                onEdit={onEdit}
-                onMinimizeToDock={
-                  mediaFile === null
-                    ? undefined
-                    : (sourceEl) => onMinimizeFileToDock(mediaFile, sourceEl)
-                }
-                onRemoveFromDock={
-                  mediaFile === null
-                    ? undefined
-                    : () => onRemoveFileFromDock(mediaFile)
-                }
-                onRequestDelete={onRequestDelete}
-                onSetSiteBackground={
-                  row.kind === 'file' && row.file.category === 'image'
-                    ? () => onSetSiteBackground(row.file)
-                    : undefined
-                }
-                onSetWallpaper={
-                  row.kind === 'file' && row.file.category === 'image'
-                    ? () => onSetWallpaper(row.file)
-                    : undefined
-                }
-              />
-            </FreeTable.ActionGroup>
+            {isSystemApp ? null : (
+              <FreeTable.ActionGroup>
+                <EntryTileActions
+                  bare
+                  docked={mediaFile !== null && dockedMediaPaths.has(mediaFile.path)}
+                  kind={row.kind}
+                  onEdit={onEdit}
+                  onMinimizeToDock={
+                    mediaFile === null
+                      ? undefined
+                      : (sourceEl) => onMinimizeFileToDock(mediaFile, sourceEl)
+                  }
+                  onRemoveFromDock={
+                    mediaFile === null
+                      ? undefined
+                      : () => onRemoveFileFromDock(mediaFile)
+                  }
+                  onRequestDelete={onRequestDelete}
+                  onSetSiteBackground={
+                    row.kind === 'file' && row.file.category === 'image'
+                      ? () => onSetSiteBackground(row.file)
+                      : undefined
+                  }
+                  onSetWallpaper={
+                    row.kind === 'file' && row.file.category === 'image'
+                      ? () => onSetWallpaper(row.file)
+                      : undefined
+                  }
+                />
+              </FreeTable.ActionGroup>
+            )}
           </FreeTable.ActionTd>
         </FreeTable.Tr>
       );
