@@ -1,3 +1,12 @@
+.row {
+  padding: var(--app-space-md) var(--app-space-lg);
+  border-bottom: 1px solid var(--app-line);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
 .autoStart {
   padding: 1px 7px;
   border-radius: 999px;
@@ -7,9 +16,12 @@
   white-space: nowrap;
 }
 
-.nameCell {
-  min-width: 180px;
-  max-width: 300px;
+.topRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .nameRow,
@@ -23,7 +35,7 @@
 
 .name,
 .nameLink {
-  font-size: 0.95rem;
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 
@@ -40,12 +52,12 @@
   text-decoration: underline;
 }
 
-.descCell {
-  min-width: 220px;
-}
-
-.portCell {
-  white-space: nowrap;
+.desc {
+  margin-top: 6px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .port {
@@ -54,17 +66,8 @@
   color: var(--app-ink-faint);
 }
 
-.actionCell {
-  width: 1%;
-  white-space: nowrap;
-}
-
-/* 跨列续行：贴主行下沿，去掉与主行重复的内边距 */
-.extraRow .extraCell {
-  padding-top: 0;
-}
-
-.extraCell {
-  background: transparent;
-  padding-bottom: var(--app-space-md);
+@media (max-width: 48em) {
+  .row {
+    padding: var(--app-space-md);
+  }
 }
