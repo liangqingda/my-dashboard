@@ -6,7 +6,7 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeModal from '@/components/modals/FreeModal';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
-import PreviewSwitch from '@/components/modals/PreviewSwitch';
+import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { recordDockId } from '@/dock/utils/dock-content';
 
 import RecordDetailBody from '../RecordDetailBody';

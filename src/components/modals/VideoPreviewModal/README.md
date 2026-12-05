@@ -225,7 +225,7 @@
   整屏全屏不在这组里，它由 `FreeModal` 的 `fullscreen` 插槽画在 header（与收坞按钮同一组，
   弹窗只给 `active` / `onToggle` / `reportActive`，不传 `showToggle: false`）；
   `VideoEpisodeMenu` 是选集点击弹层，开合状态自己管，只回传点选；
-  条目列表走公共的 [`PreviewItemList`](../PreviewItemList/README.md)（与图片列表同一份）。
+  条目列表走公共的 [`PreviewItemList`](../../panels/PreviewItemList/README.md)（与图片列表同一份）。
 - 方向键快进直接改 `<video>` 的 `currentTime`，进度条与时间文本由元素自己的 `timeupdate` 同步，
   不在弹窗里另存一份**显示用**进度；续播位置是另一件事，只记「条目 id → 时间 + 时长」进 localStorage
   （见上方「再次打开接着上次」）。

@@ -148,11 +148,11 @@
 
 | 分类目录 | 放什么 | 现有组件 |
 | --- | --- | --- |
-| `modals` | 弹窗外壳与弹窗类组件（阅读弹窗、媒体预览、二次确认） | `FreeModal`、`ConfirmModal`、`MarkdownPreviewModal`、`VideoPreviewModal`、`ImagePreviewModal`、`PreviewItemList` |
+| `modals` | 弹窗外壳与弹窗类组件（阅读弹窗、媒体预览、二次确认） | `FreeModal`、`ConfirmModal`、`MarkdownPreviewModal`、`VideoPreviewModal`、`ImagePreviewModal` |
 | `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton`、`GroupDivider` |
 | `tables` | 表格基线 | `FreeTable` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput` |
-| `panels` | 面板级排布件（底栏、分组、字段、边缘收起按钮、分组标题、快捷键清单） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader` |
+| `panels` | 面板级排布件（底栏、分组、字段、边缘收起按钮、分组标题、快捷键清单、弹层条目列表、换块舞台） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`PreviewItemList`、`PreviewSwitch` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
 | `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter`、`TileVeil`、`AppErrorBoundary`、`BuildUpdateNotice` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |
@@ -163,6 +163,10 @@
   分类目录下只允许 `PascalCase` 组件目录且必须有 `index.tsx`。
 - **一个组件只进一个分类**：先看它包的是哪个组件库根组件（`Modal` → `modals`、`Button` / `ActionIcon`
   → `buttons`、`Table` → `tables`），再看它回答的是哪类能力（文本截断 → `texts`，加载态 → `feedback`）。
+- **组件目录只放 UI 件**：Context / Provider 这类纯运行期能力桥没有界面，不进 `src/components`，
+  落点与 `dock` / `services` / `settings` 同一形态——`src/<域>/context.ts` 放 Context，
+  `src/<域>/provider/` 放 Provider，hook 放 `src/<域>/hooks/`；`check-structure.mjs` 拦
+  组件目录里的 `createContext` 与 `provider/` 目录。
 - **不新建「杂项」目录**：放不进上表的先回到三层判据——说不清它锁什么，就别提公共，直接用组件库。
 - **新增分类要走三处**：`scripts/check-structure.mjs` 的 `COMPONENT_GROUPS`、共享包
   `config/web-naming-rules.js` 的 `reactComponentGroupDirectoryNames`（需发版）、本文件的表；
@@ -235,7 +239,8 @@
 | `FreeImage` | `Free` | `src/components/file-preview/FreeImage/README.md` |
 | `FreeImageSelection` | `Free` | `src/components/file-preview/FreeImageSelection/README.md` |
 | `FreeMarkdown` | `Free` | `src/components/file-preview/FreeMarkdown/README.md` |
-| `PreviewItemList` | 能力件 | `src/components/modals/PreviewItemList/README.md` |
+| `PreviewItemList` | 能力件 | `src/components/panels/PreviewItemList/README.md` |
+| `PreviewSwitch` | `Free` | `src/components/panels/PreviewSwitch/README.md` |
 | `VideoPreviewModal` | 能力件 | `src/components/modals/VideoPreviewModal/README.md` |
 | `ImagePreviewModal` | 能力件 | `src/components/modals/ImagePreviewModal/README.md` |
 

@@ -5,7 +5,7 @@
  * - 界面偏好存在 localStorage，命名空间由调用方给（`storageScope`）。
  */
 
-import type { PreviewItem } from '@/components/modals/PreviewItemList/types';
+import type { PreviewItem } from '@/components/panels/PreviewItemList/types';
 
 /** 弹窗里可切换的一条视频 */
 export type VideoPreviewItem = PreviewItem & {

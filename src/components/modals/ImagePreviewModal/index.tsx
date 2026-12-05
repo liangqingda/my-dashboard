@@ -37,7 +37,7 @@ import PreviewCounter from '@/components/feedback/PreviewCounter';
 import FreeModal from '@/components/modals/FreeModal';
 import HeaderDivider from '@/components/modals/FreeModal/HeaderDivider';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
-import PreviewSwitch from '@/components/modals/PreviewSwitch';
+import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import { useStoredField } from '@/hooks/useStoredField';
 import { useSettings } from '@/settings/hooks/useSettings';

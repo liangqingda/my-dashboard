@@ -15,7 +15,7 @@ import type { CSSProperties } from 'react';
 import { Loader, Text } from '@mantine/core';
 
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
-import PreviewSwitch from '@/components/modals/PreviewSwitch';
+import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { cx } from '@/utils/cx';
 import { extractMarkdownOutline } from '@/utils/markdown-outline';
 

@@ -22,7 +22,7 @@ import type { CSSProperties, MouseEvent } from 'react';
 
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
 import FreeModal from '@/components/modals/FreeModal';
-import PreviewSwitch from '@/components/modals/PreviewSwitch';
+import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { cx } from '@/utils/cx';

@@ -68,7 +68,7 @@
 - 这套滑动只有一份（`@/utils/motion-slide`）：程序坞换窗与预览换块都从它取时长、起步遮挡、
   缓动与方向几何（程序坞压得更宽一档，推的编排在 `dock/utils/dock-motion`）。列表型预览
   （图片 / 视频 / Markdown / 区块 / 记录详情）换块一律套
-  `components/modals/PreviewSwitch`，不在各自组件里另写一套过渡。
+  `components/panels/PreviewSwitch`，不在各自组件里另写一套过渡。
 - 要不要播只由系统设置「切换动效」（`switchMotion`）管预览换块：`instant` 或系统要求减少动效时
   整条路径不跑，内容原地换掉。程序坞换窗不读这项，始终滑（设置是给列表型预览的口子）。
 - **换块滑动期间不许出 loading，也不许等滑完才出**：新内容还在取（图没解出、视频没拿到元数据、

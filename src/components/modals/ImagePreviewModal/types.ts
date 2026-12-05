@@ -5,7 +5,7 @@
  * 本组件不知道文件系统长什么样。
  */
 
-import type { PreviewItem } from '@/components/modals/PreviewItemList/types';
+import type { PreviewItem } from '@/components/panels/PreviewItemList/types';
 
 /** 一条可预览的图片 */
 export type ImagePreviewItem = PreviewItem & {

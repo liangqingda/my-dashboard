@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 
 import BuildUpdateNotice from '@/components/feedback/BuildUpdateNotice';
 import PageLoading from '@/components/feedback/PageLoading';
-import PreviewDockActionsProvider from '@/components/modals/PreviewDockActions';
+import PreviewDockActionsProvider from '@/dock/preview-actions/provider';
 import DockProvider from '@/dock/provider';
 import BasicLayout from '@/layouts/BasicLayout';
 import SettingsProvider from '@/settings/provider';

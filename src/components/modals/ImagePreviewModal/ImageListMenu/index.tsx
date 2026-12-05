@@ -10,7 +10,7 @@
 import { IconPhoto } from '@tabler/icons-react';
 
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
-import PreviewItemList from '@/components/modals/PreviewItemList';
+import PreviewItemList from '@/components/panels/PreviewItemList';
 
 import type { ImageListMenuProps } from './types';
 

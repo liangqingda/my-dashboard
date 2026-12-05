@@ -11,7 +11,7 @@
 import { useMemo, useState } from 'react';
 
 import ImagePreviewModal from '@/components/modals/ImagePreviewModal';
-import { usePreviewDockActions } from '@/components/modals/PreviewDockActions/hooks/usePreviewDockActions';
+import { usePreviewDockActions } from '@/dock/preview-actions/hooks/usePreviewDockActions';
 
 import DeleteEntryConfirm from '@/pages/Files/DeleteEntryConfirm';
 import SiteBackgroundConfirm from '@/pages/Files/SiteBackgroundConfirm';

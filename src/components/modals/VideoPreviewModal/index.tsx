@@ -24,7 +24,7 @@ import {
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import FreeModal, { MODAL_HEADER_SELECTOR, useDockWindowFromIcon } from '@/components/modals/FreeModal';
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
-import PreviewSwitch from '@/components/modals/PreviewSwitch';
+import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 

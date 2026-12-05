@@ -4,6 +4,6 @@
 
 import { useContext } from 'react';
 
-import { PreviewDockActionsContext } from '..';
+import { PreviewDockActionsContext } from '../context';
 
 export const usePreviewDockActions = () => useContext(PreviewDockActionsContext);

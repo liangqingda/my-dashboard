@@ -5,7 +5,7 @@
 
 import { useContext, useEffect } from 'react';
 
-import { PreviewDockActionsSetterContext } from '..';
+import { PreviewDockActionsSetterContext } from '../context';
 import type { PreviewDockActions } from '../types';
 
 export const useProvidePreviewDockActions = (

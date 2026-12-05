@@ -17,6 +17,7 @@
  *  7.2 每个公共组件目录必须有 README.md：契约（锁了什么、props、坑）跟代码走
  *  7.3 单行省略只许出自 FreeTruncatedText：别处写 text-overflow: ellipsis 就是两套口径
  *  7.4 一次性提示只许走 @/utils/notify：别处直连 notifications.show 就绕开了「自动收起的点整条即关」
+ *  7.5 组件目录只放 UI 件：Context / Provider 能力桥不进 components，归 src/<域>/context.ts + provider/
  *  8. 入口文档 AGENTS.md 只放硬约束与索引：行数不超上限，docs/ 下的细则与索引一一对应，
  *     索引里的文档路径（含跟代码走的组件 / hook README）必须真实存在；
  *     CLAUDE.md 只能是指向它的软链（两份内容会漂移）
@@ -512,6 +513,46 @@ function checkMarkdownRendererIsOnlyEntry() {
 }
 
 /**
+ * 组件目录只放 UI 件：Context / Provider 这类纯运行期能力桥不进 `src/components`。
+ * 它们没有界面、不回答「长什么样」，落点与 `dock/context.ts`、`services/context.ts`、
+ * `settings/context.ts` 同一形态——`src/<域>/context.ts` 放 Context，`src/<域>/provider/`
+ * 放 Provider，hook 放 `src/<域>/hooks/`。混进组件目录后，分类判据（包哪个组件库根组件）
+ * 套不上，只能凭「跟哪个弹窗挨着」就近塞，长期会漂。
+ */
+function checkComponentRootIsUiOnly() {
+  if (!existsSync(COMPONENTS)) return;
+
+  for (const group of readdirSync(COMPONENTS, { withFileTypes: true })) {
+    if (!group.isDirectory() || !COMPONENT_GROUPS.has(group.name)) continue;
+
+    const groupDir = path.join(COMPONENTS, group.name);
+
+    for (const component of readdirSync(groupDir, { withFileTypes: true })) {
+      if (!component.isDirectory()) continue;
+
+      const componentDir = path.join(groupDir, component.name);
+      const rel = `src/components/${group.name}/${component.name}`;
+
+      if (existsSync(path.join(componentDir, 'provider'))) {
+        errors.push(
+          `[结构] ${rel}/provider 是运行期能力桥：Context / Provider 不进 components，落到 src/<域>/context.ts 与 src/<域>/provider/（参照 dock / services / settings）`,
+        );
+      }
+
+      for (const file of collectFiles(componentDir, CODE_EXTS)) {
+        const source = readFileSync(file, 'utf8');
+
+        if (!/createContext\b/.test(source)) continue;
+
+        errors.push(
+          `[结构] ${path.relative(ROOT, file)} 在组件目录里建 Context：能力桥不进 components，Context 归 src/<域>/context.ts，Provider 归 src/<域>/provider/`,
+        );
+      }
+    }
+  }
+}
+
+/**
  * 一次性提示只有 `@/utils/notify` 一个入口：它在 `notifications.show` 之上补了
  * 「会自动收起的提示，点整条即关」。别处再直连，就回到「只能等计时走完、或去点右上角小叉」的第二套口径。
  * 只盯 `notifications` 这个对象，不拦 `<Notifications />` 容器本身（挂载归 `main.tsx`）。
@@ -687,6 +728,7 @@ checkEntryDocs();
 checkFreeLayerIsOnlyEntry();
 checkMarkdownRendererIsOnlyEntry();
 checkNotifyIsOnlyEntry();
+checkComponentRootIsUiOnly();
 checkComponentReadmes();
 checkSingleLineEllipsis();
 checkKeyboardListeners();

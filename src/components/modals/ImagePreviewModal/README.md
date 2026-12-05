@@ -143,7 +143,7 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
   平移）。弹窗用 `key` 换实例重置，裁剪选框从它的 `overlay` 挂进舞台（回调给图片盒子）；
   规格写在那份 README 与 `hooks/use-image-zoom-pan/README.md`，弹窗这里只管什么时候开裁剪。
 - `ImageListMenu/`：header 的「图片列表」按钮 + 点击弹层，开合状态由弹窗持有（弹层开着时
-  header 要恒可见），条目排布走公共的 [`PreviewItemList`](../PreviewItemList/README.md)。
+  header 要恒可见），条目排布走公共的 [`PreviewItemList`](../../panels/PreviewItemList/README.md)。
 - `ImageHeaderActions/`：header 的主操作组（图片列表 / 裁剪 / 裁剪设置），同时持有两层弹层的开合
   与互斥、裁剪入口、裁剪态的「取消 / 保存」。抽出来是为了让弹窗本体只编排舞台与键位，
   不因按钮与弹层开关撑破行数上限；格式不支持的图，裁剪按钮禁用、tip 说明原因。

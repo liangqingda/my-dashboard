@@ -10,7 +10,7 @@
 
 import { useMemo, useState } from 'react';
 
-import { usePreviewDockActions } from '@/components/modals/PreviewDockActions/hooks/usePreviewDockActions';
+import { usePreviewDockActions } from '@/dock/preview-actions/hooks/usePreviewDockActions';
 import VideoPreviewModal from '@/components/modals/VideoPreviewModal';
 import { useDockOptional } from '@/dock/hooks/useDock';
 

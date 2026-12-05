@@ -14,8 +14,8 @@ import type {
 } from '@/components/modals/ImagePreviewModal/types';
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
 import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
-import { useProvidePreviewDockActions } from '@/components/modals/PreviewDockActions/hooks/useProvidePreviewDockActions';
-import type { PreviewDockActions } from '@/components/modals/PreviewDockActions/types';
+import { useProvidePreviewDockActions } from '@/dock/preview-actions/hooks/useProvidePreviewDockActions';
+import type { PreviewDockActions } from '@/dock/preview-actions/types';
 import VideoPreviewModal from '@/components/modals/VideoPreviewModal';
 import type {
   VideoPreviewCaptureReceipt,
