@@ -299,6 +299,11 @@ const MarkdownPreviewModal = ({
             </FreeIconAction>
           ) : undefined
         }
+        listToggle={
+          toggleListShortcut === undefined
+            ? undefined
+            : { onToggle: toggleListShortcut }
+        }
         nav={
           position
             ? {
@@ -323,7 +328,6 @@ const MarkdownPreviewModal = ({
             ? (withPanelsClosed(removal.request) ?? null)
             : null
         }
-        onToggleList={toggleListShortcut}
         opened={opened}
         shortcutsEnabled={!loading && !interactions.subPreviewOpen && !removal.confirming}
         surfaceId={dockOrigin === 'dock' ? dockId : undefined}

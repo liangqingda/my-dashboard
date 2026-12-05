@@ -76,6 +76,7 @@ const FreeVideo = ({
   onDoubleClick,
   onHoverFrameGrabberReady,
   onMediaReady,
+  onControlsVisibleChange,
   onPlayingChange,
   onProgress,
   overlayOpen = false,
@@ -188,6 +189,14 @@ const FreeVideo = ({
     hideOnSelector: hideControlsOnSelector,
     suspended: overlayOpen,
   });
+
+  /**
+   * 控制栏显隐另报一份给调用方：键盘唤出选集这类「指针没动、但得先让 chrome 出面」的场景要读它，
+   * 才不用白等一个过渡。播放与显隐互不干扰，各报各的。
+   */
+  useEffect(() => {
+    onControlsVisibleChange?.(controlsVisible);
+  }, [controlsVisible, onControlsVisibleChange]);
 
   /** 帧图最长边：预览框宽 × 设备像素比（封顶 2 倍），窗口越大帧图越清 */
   const frameLongestEdge = Math.round(

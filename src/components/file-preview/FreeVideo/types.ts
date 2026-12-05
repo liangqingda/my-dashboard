@@ -67,6 +67,12 @@ export type FreeVideoProps = {
    * 容器拿它区分方向键该归媒体还是归外壳（程序坞窗暂停时把 ← / → 让回切坞窗口）。
    */
   onPlayingChange?: (playing: boolean) => void;
+  /**
+   * 控制栏显隐回报：跟着自动收起 / 唤出各回调一次（弹层压着时也按「可见」报）。
+   * 容器拿它判断「键盘唤出选集前要不要先把控制栏亮出来」——控制栏藏着时列表按钮
+   * 只是透明度为 0，位置没动，先亮 chrome 再开列表才看得出这层是从哪儿长出来的。
+   */
+  onControlsVisibleChange?: (visible: boolean) => void;
   /** 翻篇：给了就画在控制栏里、播放键两侧；不传则控制栏没有这两颗箭头 */
   nav?: FreeVideoNav;
   /**

@@ -297,6 +297,19 @@ const ImagePreviewModal = ({
       headerOverlay={{
         suspended: panel !== null || blocked || cropping,
       }}
+      /*
+       * 列表快捷键（`L`）：与点 header 那颗「图片列表」同一条路；裁剪态没有列表按钮，键也收掉。
+       * 弹层锚在 header 里，收起态先让外壳把头浮出来再开（`anchoredInHeader`）。
+       */
+      listToggle={
+        cropping
+          ? undefined
+          : {
+              anchoredInHeader: true,
+              onToggle: () =>
+                setPanel((prev) => (prev === 'list' ? null : 'list')),
+            }
+      }
       nav={{
         disabled: cropping,
         index: index + 1,
@@ -314,12 +327,6 @@ const ImagePreviewModal = ({
           : () => onRequestDelete(activeItem.id)
       }
       onRequestEscape={cropping ? crop.cancel : undefined}
-      /* 列表快捷键（`L`）：与点 header 那颗「图片列表」同一条路；裁剪态没有列表按钮，键也收掉 */
-      onToggleList={
-        cropping
-          ? undefined
-          : () => setPanel((prev) => (prev === 'list' ? null : 'list'))
-      }
       opened={opened}
       overlayTone="dark"
       shortcutsEnabled={!blocked}

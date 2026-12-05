@@ -4,7 +4,7 @@
  */
 
 import { FocusTrap, Modal } from '@mantine/core';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import {
   IconMaximize,
   IconMinimize,
@@ -25,6 +25,7 @@ import CloseAction from './CloseAction';
 import DockAction from './DockAction';
 import HeaderNav from './HeaderNav';
 import { useAutoHideHeader } from './hooks/useAutoHideHeader';
+import { useDeferredListToggle } from './hooks/useDeferredListToggle';
 import { useDockNav } from './hooks/useDockNav';
 import { useDockMinimize } from './hooks/useDockMinimize';
 import { useEscapeOnFullscreenExit } from './hooks/useEscapeOnFullscreenExit';
@@ -33,7 +34,7 @@ import { useModalDockState } from './hooks/useModalDockState';
 import { useModalSurfaceMotion } from './hooks/useModalSurfaceMotion';
 import { useOverlayFocusGuard } from './hooks/useOverlayFocusGuard';
 import { useModalShortcuts } from './hooks/useModalShortcuts';
-import { MODAL_FADE_DURATION } from './constants';
+import { HEADER_REVEAL_DURATION, MODAL_FADE_DURATION } from './constants';
 import type { FreeModalProps } from './types';
 
 import styles from './index.scss';
@@ -100,7 +101,7 @@ const FreeModal = ({
   onRequestEscape,
   onCapture,
   onSeek,
-  onToggleList,
+  listToggle,
   opened,
   overlayTone = 'light',
   restoreOwnerOnSpace = true,
@@ -238,14 +239,39 @@ const FreeModal = ({
    * 显隐由外壳跟指针收放，弹层 / 二次确认开着时 `suspended` 让它恒为可见。
    */
   const headerIsOverlay = headerOverlay !== undefined;
-  const autoHideVisible = useAutoHideHeader({
-    enabled: headerOverlay !== undefined && headerOverlay.suspended !== true,
+  /**
+   * 列表快捷键的第一阶段：header 已经亮出来、但列表还没开。
+   * 这一小段里冻住 header 的显隐——指针这会儿晃到遮罩上就别把它收回去，
+   * 不然弹层会在它重新浮出之前按收起态的位置开出来。
+   */
+  const [listRevealPending, setListRevealPending] = useState(false);
+  const { reveal: revealHeader, visible: headerVisible } = useAutoHideHeader({
+    enabled:
+      headerOverlay !== undefined &&
+      headerOverlay.suspended !== true &&
+      !listRevealPending,
     holdSelector: MODAL_HEADER_SELECTOR,
     ignoreSelector: headerOverlay?.ignoreSelector,
     surfaceSelector: headerIsOverlay ? MODAL_CONTENT_SELECTOR : undefined,
   });
   /** 收起态只对浮层 header 有意义：普通流 header 不参与显隐 */
-  const headerHidden = headerIsOverlay && !autoHideVisible;
+  const headerHidden = headerIsOverlay && !headerVisible;
+
+  /**
+   * 列表快捷键（`L`）：收起态的 header 整条上移，弹层锚在按钮上，此刻开出来会浮高一整条，
+   * 所以先 `reveal` 把它滑下来、等它落位再开弹层；时序与取消都由 `useDeferredListToggle` 管。
+   */
+  const { toggle: toggleList } = useDeferredListToggle({
+    chromeHidden: listToggle?.anchoredInHeader === true && headerHidden,
+    delay: HEADER_REVEAL_DURATION,
+    enabled: opened,
+    endReveal: () => setListRevealPending(false),
+    onToggle: listToggle?.onToggle,
+    revealChrome: () => {
+      setListRevealPending(true);
+      revealHeader();
+    },
+  });
 
   /**
    * 空格关窗与翻页 / 全屏 / 复制 / 删除快捷键：业务弹窗不用各自实现。
@@ -279,7 +305,7 @@ const FreeModal = ({
     onSeek,
     onToggleDock: dockShortcut,
     onToggleFullscreen,
-    onToggleList,
+    onToggleList: listToggle === undefined ? undefined : toggleList,
     onTogglePlay: media?.onTogglePlay,
   });
 

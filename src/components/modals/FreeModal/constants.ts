@@ -8,6 +8,13 @@ export const COPY_SUCCESS_NOTICE_ID = 'free-modal-copy-success';
 /** 浮层 header 的自动隐藏时长（毫秒）：鼠标静止多久收起，与播放器控制栏同一个节奏 */
 export const HEADER_HIDE_DELAY = 1000;
 
+/**
+ * 浮层 header 从收起到落位的时长（毫秒）：与 `index.scss` 里 `.headerOverlay` 的
+ * opacity / transform 过渡同一档（160ms），另留一帧余量。
+ * 键盘唤出时弹层要等它落位再开——收起态的 header 整条上移，按那个位置算出来的弹层会浮高一整条。
+ */
+export const HEADER_REVEAL_DURATION = 180;
+
 /** 打开：从打开点长大的时长（毫秒）；与程序坞窗口同一个节奏 */
 export const MODAL_ENTER_DURATION = 380;
 

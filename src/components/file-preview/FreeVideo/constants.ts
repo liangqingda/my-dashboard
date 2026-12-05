@@ -5,6 +5,12 @@
 /** 指针静止多久收起控制栏（毫秒）：与浮层 header 同一节奏，暂停 / 播完也照此收起 */
 export const CONTROLS_HIDE_DELAY = 1000;
 
+/**
+ * 控制栏从藏到亮的时长（毫秒）：与 `index.scss` 里 `.controlsLayer` 的 opacity 过渡同一档
+ * （180ms），另留一帧余量。键盘唤出选集时等它落位再开列表。
+ */
+export const CONTROLS_REVEAL_DURATION = 200;
+
 /** 预览框宽度占视频画面宽度的比例（默认值）：窗口越大帧图越大，60% 看得清又不至于糊住画面 */
 export const SEEK_PREVIEW_SCALE_DEFAULT = 0.6;
 

@@ -37,6 +37,7 @@ import { useSaveProgressOnClose } from './hooks/useSaveProgressOnClose';
 import { useFrameCapture } from './hooks/useFrameCapture';
 import { useMediaGate } from './hooks/useMediaGate';
 import { useVideoResume } from './hooks/useVideoResume';
+import { useVideoOverlays } from './hooks/useVideoOverlays';
 import { useVideoSettings } from './hooks/useVideoSettings';
 import { useVideoViewport } from './hooks/useVideoViewport';
 import type { VideoPreviewModalProps } from './types';
@@ -67,12 +68,19 @@ const VideoPreviewModal = ({
   storageScope,
   switchTick,
 }: VideoPreviewModalProps) => {
-  /** 设置面板是否展开：开着手动隐藏 header、并收掉整组快捷键 */
-  const [settingsOpen, setSettingsOpen] = useState(false);
   /** 换块滑动是否进行中：进行中先压住新片的读取 / 缓冲提示，滑完再放出来 */
   const [switching, setSwitching] = useState(false);
-  /** 选集弹层是否展开：与设置面板汇总成「有没有业务弹层开着」 */
-  const [episodeOpen, setEpisodeOpen] = useState(false);
+  /** 设置面板 / 选集 / 选集快捷键的时序都归 `useVideoOverlays` */
+  const {
+    closeOverlay,
+    episodeOpen,
+    onControlsVisibleChange,
+    overlayOpen,
+    setEpisodeOpen,
+    setSettingsOpen,
+    settingsOpen,
+    toggleEpisodeList,
+  } = useVideoOverlays({ opened });
   /**
    * 片源宽高比：普通窗里正文框按它收，画面正好填满、上下不再各留一截黑底。
    * 元数据还没解出来先按兜底 16:9 排；换片时**保留上一段的实际比例**，等新片子报自己的比例，
@@ -206,14 +214,10 @@ const VideoPreviewModal = ({
     mediaGate.waitReady,
   );
 
-  /** 任一业务弹层开着：点画面只收弹层，不切播放 */
-  const overlayOpen = settingsOpen || episodeOpen;
-
-  /** 点画面收弹层：设置面板直接关；选集是点击弹层，收掉内部开合即可 */
-  const closeOverlay = () => {
-    setSettingsOpen(false);
-    setEpisodeOpen(false);
-  };
+  /**
+   * 选集快捷键（`L`）与控制栏的先亮后开：时序在 `useVideoOverlays` 里，
+   * 这里拿到的是已经排好序的开合动作。
+   */
 
   /** 空格 / 按钮共用：视频还没解出画面时按了不动 */
   const togglePlay = useCallback(() => {
@@ -407,6 +411,8 @@ const VideoPreviewModal = ({
       }}
       innerClassName={paintedFullscreen ? styles.innerFullscreen : undefined}
       keepMounted={keepMounted}
+      /* 列表快捷键（`L`）：控制栏藏着时先把它亮出来，落位后再开选集（时序在 `useVideoOverlays`） */
+      listToggle={{ onToggle: toggleEpisodeList }}
       media={{
         onTogglePlay: settings.spaceMode === 'play' ? togglePlay : undefined,
       }}
@@ -424,8 +430,6 @@ const VideoPreviewModal = ({
       onRequestDelete={onRequestDelete ? requestDelete : null}
       /* 程序坞窗在播放中 / 全屏时由媒体吃方向键，暂停时让回切坞窗口；页面窗按设置 */
       onSeek={seekEnabled ? seekBy : undefined}
-      /* 列表快捷键（`L`）：与点控制栏那颗「选集」同一条路，键位归 `FreeModal` */
-      onToggleList={() => setEpisodeOpen((prev) => !prev)}
       opened={opened}
       overlayTone="dark"
       /* 空格去向由本窗设置决定：翻到坞外也不改口径，不因图标 hover 态切去装回 */
@@ -468,10 +472,10 @@ const VideoPreviewModal = ({
                 nav={anchor.visible ? playerNav : undefined}
                 onAspectChange={setAnchorAspect}
                 onCloseOverlay={closeOverlay}
+                /* 只有露出来的那一支说得清控制栏此刻亮没亮 */
+                onControlsVisibleChange={anchor.visible ? onControlsVisibleChange : undefined}
                 onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
-                onHoverFrameGrabberReady={
-                  anchor.visible ? handleHoverFrameGrabberReady : undefined
-                }
+                onHoverFrameGrabberReady={anchor.visible ? handleHoverFrameGrabberReady : undefined}
                 onMediaReady={() => mediaGate.handleReady('own')}
                 /* 露出来的那一支才报播放态：藏着的那支停住时不该把别人的状态改掉 */
                 onPlayingChange={anchor.visible ? reportPlaying : undefined}
@@ -501,6 +505,7 @@ const VideoPreviewModal = ({
                 nav={playerNav}
                 onAspectChange={setVideoAspect}
                 onCloseOverlay={closeOverlay}
+                onControlsVisibleChange={onControlsVisibleChange}
                 onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
                 onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
                 onMediaReady={() => mediaGate.handleReady('other')}

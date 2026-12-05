@@ -52,6 +52,9 @@
   所以过渡挂在可变的底色与虚化半径上，260ms 进出都不硬切。加深的只是这一层玻璃，
   视频与进度条轨道各自的虚化不动（轨道另有自己那层，见上一条）。不垫实色，画面仍透得出来。
   计时与「指针在不在控制栏上」都收在 `hooks/use-controls-visibility`，播放器不再自己挂 `setTimeout`。
+  **弹层关掉（`overlayOpen` 解除）时会补排一次收起**：压住期间计时器是停的、指针也没动，
+  不补排控制栏就一直亮着，非得再晃一下鼠标才收；显隐另经 `onControlsVisibleChange` 报一份给容器，
+  键盘唤出选集时容器据此先亮控制栏、落位后再开列表。
   控制栏根节点带 `data-video-controls` 标记，对应 `constants.ts` 导出的 `VIDEO_CONTROLS_SELECTOR`：
   调用方判断「指针在这块区域里活动不算数」时用这个选择器（视频预览里就是不让浮层 header 跟着
   控制栏 hover 浮出），不要去挑 CSS module 的哈希类名。
@@ -106,6 +109,7 @@
 | `onProgress` | 可选。`(seconds, duration) => void`：`timeupdate` 与续播跳转时回调；播放器只报数，不判断值不值得记 |
 | `onMediaReady` | 可选。元数据到位、能播了才回调（`loadedmetadata` / `loadeddata` / `canplay` 各一次，幂等）；只报「能播」，不夹带进度。容器用它区分「实例还在」与「实例已经热了」 |
 | `onPlayingChange` | 可选。`(playing) => void`：`play` / `pause` 事件各回调一次（含切源与 `detached` 停泊时的暂停）；容器拿它决定方向键归媒体还是归外壳 |
+| `onControlsVisibleChange` | 可选。`(visible) => void`：控制栏显隐变化各回调一次（弹层压着时按「可见」报）。容器拿它判断键盘唤出选集前要不要先把控制栏亮出来 |
 | `nav` | 可选。`{ onPrevious, onNext, previousLabel?, nextLabel? }`，一端到头传 `null` 置灰；label 同时当 aria-label 与 tip；不传则控制栏没有这两颗箭头 |
 | `actions` | 可选。控制栏下层右侧、喇叭之后的业务操作组（选集、截图、设置、全屏这类按钮与弹层）；播放器只负责排在最右，按钮归属全在调用方 |
 | `overlayOpen` | 可选。是否有上层业务弹层（选集、设置这类）开着；开着时点画面只收弹层、不切播放，控制栏也按住不收起（面板是 portal，指针移进去就离开了播放器），默认 `false` |

@@ -17,9 +17,17 @@
  *
  * 只认指针移动 / 滚轮：点击本身不算活动——点画面是切播放 / 收弹层，
  * 不该在按下那一刻顺手把 header 顶出来。
+ *
+ * 暂停（`enabled: false`）期间不排收起计时，所以**从暂停态回来时要补排一次**：
+ * 列表弹层刚关、指针一动没动，不补就停在一直亮着，非得再晃一下鼠标才收。
+ * 键盘唤出（快捷键开列表）没有指针活动可依，走 `reveal`：当场亮出，并从这一刻开始计时收起。
  */
 
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { HEADER_HIDE_DELAY } from '../constants';
 
@@ -36,6 +44,17 @@ type UseAutoHideHeaderOptions = {
   surfaceSelector?: string;
 };
 
+/** header 显隐的当前状态与不靠指针的唤出 */
+export type UseAutoHideHeaderResult = {
+  /** header 当前是否该显示：未启用时恒为可见 */
+  visible: boolean;
+  /**
+   * 不靠指针活动的唤出：键盘这类「指针没动但要它出来」的场景用。
+   * 当场亮出，并从这一刻起按 `delay` 计时收起（指针正停在 header 上时不计时）。
+   */
+  reveal: () => void;
+};
+
 /**
  * 返回 header 当前是否应该显示：未启用时恒为可见；启用时按指针活动收放。
  */
@@ -45,11 +64,22 @@ export const useAutoHideHeader = ({
   holdSelector,
   ignoreSelector,
   surfaceSelector,
-}: UseAutoHideHeaderOptions): boolean => {
+}: UseAutoHideHeaderOptions): UseAutoHideHeaderResult => {
   const [visible, setVisible] = useState(false);
+  /** 显隐的即时副本：从暂停态回来时要判断「停之前是亮的还是收的」 */
+  const visibleRef = useRef(false);
+  /** `reveal` 由 effect 里那套计时器实现，换引用不影响调用方 */
+  const revealRef = useRef<() => void>(() => undefined);
+
+  useEffect(() => {
+    visibleRef.current = visible;
+  }, [visible]);
 
   useEffect(() => {
     if (!enabled) {
+      // 暂停态 header 本来就恒为可见；这里只保证 `reveal` 不会指向上一轮那套已清掉的计时器
+      revealRef.current = () => setVisible(true);
+
       return undefined;
     }
 
@@ -76,6 +106,16 @@ export const useAutoHideHeader = ({
     /** 命中的事件目标是否落在某个选择器圈出的区域里 */
     const hits = (target: Element | null, selector?: string) =>
       selector !== undefined && target !== null && target.closest(selector) !== null;
+
+    /**
+     * 指针此刻是否停在「不收起」区域：刚恢复启用时没有指针事件可依，只能按 DOM 的 `:hover` 问一次。
+     * 收起态的 header 不吃指针事件，问不到 hover 也正好——那时它本来也不该按住显示。
+     */
+    const pointerHolding = () =>
+      holdSelector !== undefined &&
+      Array.from(document.querySelectorAll(holdSelector)).some((element) =>
+        element.matches(':hover'),
+      );
 
     /** 指针移动 / 滚轮：亮出 header，并按这次活动重新计时收起 */
     const handleActivity = (event: Event) => {
@@ -122,6 +162,30 @@ export const useAutoHideHeader = ({
       restartTimer();
     };
 
+    /** 键盘唤出：没有指针活动可依，亮出来后照常排收起计时 */
+    revealRef.current = () => {
+      setVisible(true);
+      holding = pointerHolding();
+
+      if (holding) {
+        clearTimer();
+
+        return;
+      }
+
+      restartTimer();
+    };
+
+    /*
+     * 从「暂停唤出」（列表 / 设置弹层压着、裁剪中）回来：这一段里指针一动没动，
+     * 既没排收起计时也没收到活动事件，不在这里补一次，header 就会一直亮着。
+     */
+    holding = pointerHolding();
+
+    if (visibleRef.current && !holding) {
+      restartTimer();
+    }
+
     window.addEventListener('pointermove', handleActivity);
     window.addEventListener('wheel', handleActivity, { passive: true });
     document.addEventListener('pointerleave', handleLeaveWindow);
@@ -135,6 +199,9 @@ export const useAutoHideHeader = ({
     };
   }, [delay, enabled, holdSelector, ignoreSelector, surfaceSelector]);
 
-  /** 非启用态恒为可见：暂停时不必再走一遍自动隐藏 */
-  return !enabled || visible;
+  return {
+    reveal: () => revealRef.current(),
+    /** 非启用态恒为可见：暂停时不必再走一遍自动隐藏 */
+    visible: !enabled || visible,
+  };
 };

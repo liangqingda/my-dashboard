@@ -5,6 +5,22 @@ import type { DockDescriptor } from '@/dock/types';
 /** 程序坞描述：给了它，header 的关闭按钮左边才会出现「收起到程序坞」 */
 export type FreeModalDock = DockDescriptor;
 
+/**
+ * 列表快捷键（`L`）的契约：三扇预览弹窗的「这一窗有哪几条」（Markdown 文件列表 / 图片列表 /
+ * 视频选集）共用这一个键，弹层与开合状态归调用方，外壳只管键位。
+ */
+export type FreeModalListToggle = {
+  /** 真正的开合动作 */
+  onToggle: () => void;
+  /**
+   * 列表弹层锚在浮层 header 的那颗按钮上（图片列表）：header 藏着时外壳先把 header 浮出来、
+   * 等它落位（`HEADER_REVEAL_DURATION`）再调 `onToggle`——收起态整条上移，按那个位置
+   * 开出来的弹层会浮高一整条；等落位期间再按一下当作取消。
+   * 不传表示列表不在 header 上（视频选集在控制栏里，由视频自己先亮控制栏），外壳只管按键。
+   */
+  anchoredInHeader?: boolean;
+};
+
 /** 上一个 / 下一个：某一端到头时传 null，按钮置灰 */
 export type FreeModalNav = {
   /** 当前位置（从 1 开始） */
@@ -126,10 +142,10 @@ export type FreeModalProps = {
    */
   onCapture?: () => void;
   /**
-   * `L` 开合「这一窗的内容列表」（Markdown 文件列表 / 图片列表 / 视频选集）：
-   * 键位归外壳这一份，弹层与开合状态仍归业务；不传则该键不动作。
+   * 列表快捷键（`L`）的契约：三扇预览弹窗的「这一窗有哪几条」共用这一个键，
+   * 弹层与开合状态归调用方，外壳只管键位。
    */
-  onToggleList?: () => void;
+  listToggle?: FreeModalListToggle;
   /**
    * ← / → 的方向键去向：传了就交给调用方（视频快进 / 后退），翻篇只剩 `[` / `]`；
    * 不传则方向键照旧翻篇。两种归属同一时刻只该有一种，所以用「给不给动作」表达。

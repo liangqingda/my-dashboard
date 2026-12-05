@@ -7,12 +7,19 @@
  *
  * 唯一按住不收起的是「上层业务弹层开着」（`suspended`）：设置 / 选集面板是从控制栏长出来的
  * portal 浮层，指针移进去就离开了播放器，不能让它开着、按钮却先淡下去。
+ * 反过来，弹层关掉那一刻要**补排一次收起**：压住期间计时器是停的，指针也没动，
+ * 不补排控制栏就会一直亮着，非得再晃一下鼠标才收。
  *
  * 「指针是否停在控制栏上」放 ref：收起计时器的回调读不到渲染期的 state。
  * 计时器只在这里管，播放器不再自己 `setTimeout`，别处也不要再挂一份同样的计时。
  */
 
-import { useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 /** 控制栏显隐的动作与当前可见状态 */
 export type UseControlsVisibilityResult = {
@@ -64,7 +71,7 @@ export const useControlsVisibility = (
   };
 
   /** 排一次收起：指针停着不在控制栏上、也没有弹层压着才真的收 */
-  const scheduleHide = () => {
+  const scheduleHide = useCallback(() => {
     clearTimer();
 
     if (suspended || hoveringRef.current) {
@@ -75,7 +82,7 @@ export const useControlsVisibility = (
       timerRef.current = null;
       setVisible(false);
     }, delay);
-  };
+  }, [delay, suspended]);
 
   /**
    * 被弹层压住期间常驻：清掉挂着的收起计时。
@@ -90,6 +97,18 @@ export const useControlsVisibility = (
     clearTimeout(timerRef.current);
     timerRef.current = null;
   }, [suspended]);
+
+  /**
+   * 弹层刚关（`suspended` 解除）：这一段里既没排收起计时、也没进来指针活动，
+   * 不在这里补排一次，控制栏就停在一直亮着，非得再动一下鼠标才收。
+   */
+  useEffect(() => {
+    if (suspended) {
+      return;
+    }
+
+    scheduleHide();
+  }, [scheduleHide, suspended]);
 
   /** 卸载时清掉挂着的计时器 */
   useEffect(
