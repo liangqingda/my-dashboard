@@ -21,9 +21,10 @@
   border-top: 1px solid var(--app-line);
 }
 
-/* 分组标题：外观与交互走公共 GroupHeader，这里只补卡片内边距，让标题与条目左右对齐 */
+/* 分组标题：外观与交互走公共 GroupHeader，这里只补卡片内边距，让标题与条目左右对齐；
+   上下留白对称：收起后整组只剩标题，下缘才和上缘一样松，也不出现「上宽下窄」 */
 .group > button {
-  padding: 10px var(--app-space-lg) 6px;
+  padding: 10px var(--app-space-lg);
 }
 
 /* 整段 hover：标题跟着变主色；只认段首直接子级的标题按钮，不带起条目里的操作按钮 */
