@@ -1,15 +1,34 @@
 import { Group, Text } from '@mantine/core';
 import { IconExternalLink } from '@tabler/icons-react';
 
+import type { RowTag } from '../types';
+
 import type { ServiceRowFrameProps } from './types';
 
 import styles from './index.scss';
 
+/** 按探测结果取 tag 样式：无探测用中性描边，通过用绿色，未通过用警示虚线 */
+const resolveTagClass = (tag: RowTag): string => {
+  if (tag.ok === undefined) {
+    return styles.tag;
+  }
+
+  return tag.ok ? styles.tagOk : styles.tagMissing;
+};
+
+/** 一组 tag：端口与检查项共用，顺序与调用方给的一致 */
+const renderTags = (tags: RowTag[]) =>
+  tags.map((tag) => (
+    <span className={resolveTagClass(tag)} key={tag.label}>
+      {tag.label}
+    </span>
+  ));
+
 /**
- * 服务行外壳：标题（可带外链）、右侧操作、说明与端口、附注区。
+ * 服务行外壳：标题（可带外链）、右侧操作、说明与附注区。
  *
- * 服务列表里两类条目（已登记服务、运行时条目）的行布局与外观只在这里写一份；
- * 操作按钮、日志面板、检查项徽标都由调用方通过插槽传入。
+ * 标题右侧的 tag 分三组：状态徽标（调用方通过 badges 传）、端口、检查项，
+ * 组与组之间用竖线隔开；服务列表里两类条目的行布局与外观只在这里写一份。
  */
 const ServiceRowFrame = ({
   label,
@@ -19,6 +38,7 @@ const ServiceRowFrame = ({
   actions,
   description,
   ports = [],
+  checks = [],
   children,
 }: ServiceRowFrameProps) => (
   <article aria-label={label} className={styles.row}>
@@ -41,14 +61,14 @@ const ServiceRowFrame = ({
           </Text>
         )}
         {badges}
-        {ports.map((port) => (
-          <span
-            className={port.ok === false ? styles.portMissing : styles.port}
-            key={port.label}
-          >
-            {port.label}
-          </span>
-        ))}
+        {ports.length > 0 && (
+          <span aria-hidden="true" className={styles.separator} />
+        )}
+        {renderTags(ports)}
+        {checks.length > 0 && (
+          <span aria-hidden="true" className={styles.separator} />
+        )}
+        {renderTags(checks)}
       </div>
       {actions ? (
         <Group className={styles.actions} gap="xs">

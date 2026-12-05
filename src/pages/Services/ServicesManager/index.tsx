@@ -1,10 +1,14 @@
-import { Text } from '@mantine/core';
+import { Badge, Text } from '@mantine/core';
 
 import { useServices } from '@/services/hooks/useServices';
 
+import BuildButton from '../BuildButton';
 import OfflineAlert from '../OfflineAlert';
-import RuntimeRows from '../RuntimeRows';
+import RestartAgentButton from '../RestartAgentButton';
 import ServiceRow from '../ServiceRow';
+import ServiceRowFrame from '../ServiceRowFrame';
+import ServiceStatusPill from '../ServiceStatusPill';
+import type { RuntimeRowKey } from '../types';
 import {
   classifyService,
   isOwnService,
@@ -15,8 +19,33 @@ import {
 
 import type { ServicesManagerProps } from './types';
 
+import frameStyles from '../ServiceRowFrame/index.scss';
 import styles from './index.scss';
 
+/**
+ * 运行时条目每行能做什么：宿主能重新构建、agent 能重启，入口层交给 launchd，不给按钮。
+ *
+ * 只有这两行有操作——宿主的启停会连页面一起带走，入口层的转发脚本也是 launchd 管的，
+ * 在页面上给按钮等于给自己挖坑。
+ */
+const renderActions = (key: RuntimeRowKey) => {
+  if (key === 'host') {
+    return <BuildButton />;
+  }
+
+  if (key === 'agent') {
+    return <RestartAgentButton />;
+  }
+
+  return null;
+};
+
+/**
+ * 服务列表：运行时三层与当前网站自身的 dev 进程一组，其它登记服务一组。
+ *
+ * 运行时条目没有启停——宿主停掉页面就没了，入口层由 launchd 托管；能做的只有
+ * agent 重启和宿主重新构建，按钮挂在各自那一行的右侧。
+ */
 const ServicesManager = ({
   agentOnline,
   filter,
@@ -25,7 +54,7 @@ const ServicesManager = ({
 }: ServicesManagerProps) => {
   const { services, loading, busy, start, stop, restart, deploy } = useServices();
 
-  /** 登记服务按当前筛选口径显隐；运行时条目在 RuntimeRows 内各自过滤 */
+  /** 登记服务按当前筛选口径显隐；运行时条目用同一份筛选 */
   const visibleServices = services.filter((service) =>
     matchesFilter(classifyService(service), filter),
   );
@@ -56,7 +85,29 @@ const ServicesManager = ({
         {ownGroupVisible && (
           <section className={styles.group}>
             <Text className={styles.groupTitle}>本站服务</Text>
-            <RuntimeRows filter={filter} info={info} infoError={infoError} />
+            {visibleRuntimeRows.map((row) => (
+              // 兜底条目不给按钮：宿主都没探到，构建与重启都无从谈起
+              <ServiceRowFrame
+                actions={info ? renderActions(row.key) : null}
+                badges={
+                  <>
+                    <Badge color="gray" size="xs" variant="light">
+                      运行时
+                    </Badge>
+                    {row.autoStart && (
+                      <span className={frameStyles.autoStart}>开机自启</span>
+                    )}
+                    <ServiceStatusPill compact view={row.status} />
+                  </>
+                }
+                checks={row.checks}
+                description={row.description}
+                key={row.key}
+                label={row.name}
+                ports={row.ports}
+                title={row.name}
+              />
+            ))}
             {ownServices.map((service) => (
               <ServiceRow
                 busy={busy}

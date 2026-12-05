@@ -60,9 +60,10 @@
   gap: 8px;
 }
 
-/* 端口标签：与开机自启同级的标题右侧 tag，等宽字体便于对齐数字 */
-.port,
-.portMissing {
+/* 标题右侧的 tag：端口与检查项同一种形态，等宽字体便于对齐数字 */
+.tag,
+.tagOk,
+.tagMissing {
   padding: 1px 7px;
   border-radius: 999px;
   border: 1px solid var(--app-line);
@@ -72,11 +73,24 @@
   white-space: nowrap;
 }
 
-/* 探测到未在听：虚线边框加警示色，和正常端口区分开 */
-.portMissing {
+/* 探测通过：绿色描边，和「开机自启」的实底区分 */
+.tagOk {
+  border-color: var(--app-status-ok);
+  color: var(--app-status-ok);
+}
+
+/* 探测未通过：虚线边框加警示色 */
+.tagMissing {
   border-style: dashed;
   border-color: var(--app-status-danger);
   color: var(--app-status-danger);
+}
+
+/* 组间竖线：状态徽标 / 端口 / 检查项三组的分隔 */
+.separator {
+  width: 1px;
+  height: 12px;
+  background: var(--app-line);
 }
 
 @media (max-width: 48em) {

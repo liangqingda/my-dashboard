@@ -63,11 +63,11 @@ export type ServiceCategory = {
   autoStart: boolean;
 };
 
-/** 端口 tag：入口层的端口自带探测结果，其余只有端口号 */
-export type PortTag = {
-  /** 展示文案，如「4173」「443 转发」 */
+/** 标题右侧的 tag：端口与检查项共用一种形态，按分组用竖线隔开 */
+export type RowTag = {
+  /** 展示文案，如「4173」「443 转发」「证书」 */
   label: string;
-  /** 探测结果：true 在听 / false 未在听；不做探测的端口不带这个字段 */
+  /** 探测结果：true 正常 / false 异常；不做探测的 tag 不带这个字段 */
   ok?: boolean;
 };
 
@@ -82,9 +82,9 @@ export type RuntimeRowView = {
   /** 说明文案 */
   description: string;
   /** 端口标签，逐个渲染成 tag；空数组不渲染 */
-  ports: PortTag[];
+  ports: RowTag[];
   /** 是否由 launchd 守护进程开机托管（计入开机自启筛选与计数） */
   autoStart: boolean;
-  /** 附带的检查项（入口层的 443 / 80 / 证书） */
-  checks: Array<{ label: string; ok: boolean }>;
+  /** 附带的检查项（入口层的证书），与端口同一组 tag 形态 */
+  checks: RowTag[];
 };

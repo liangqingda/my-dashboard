@@ -9,7 +9,7 @@ import { formatTime } from '@/utils/format';
 
 import type {
   PillView,
-  PortTag,
+  RowTag,
   RuntimeRowView,
   ServiceCategory,
   ServiceFilter,
@@ -54,7 +54,7 @@ export const toRuntimeRows = (
   const { host, entry } = info;
   const origin = host.origin || `http://127.0.0.1:${host.port}`;
   /** 入口层的两个端口自带探测结果，放在标题右侧的 tag 上，不再在检查项里重复一遍 */
-  const entryPorts: PortTag[] = [
+  const entryPorts: RowTag[] = [
     { label: '443 转发', ok: entry.httpsPort },
     { label: '80 跳转', ok: entry.httpPort },
   ];
