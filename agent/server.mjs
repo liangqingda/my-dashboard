@@ -827,3 +827,13 @@ server.listen(PORT, HOST, () => {
   console.log(`[agent] 服务数量: ${registry.size}`);
   process.send?.({ type: 'ready' });
 });
+
+// 端口已被另一份 agent 占用（手动起的旧进程 / launchd 实例）时安静退出，
+// 不抛未处理 error 刷崩溃栈；占用方继续服务，KeepAlive 不会再反复拉起空转进程。
+server.on('error', (error) => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(`[agent] 端口 ${PORT} 已被占用，现有实例继续服务，本进程退出`);
+    process.exit(0);
+  }
+  throw error;
+});
