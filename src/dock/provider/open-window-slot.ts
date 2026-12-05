@@ -7,6 +7,7 @@ import type { PointerOrigin } from '@/utils/pointer-origin';
 
 import type { DockWindowSlot } from '../dock-window';
 import type { DockEntry, DockWindowOpenedFrom } from '../types';
+import type { DockSlideDirection } from '../utils/dock-motion';
 import { slideDirectionOf } from '../utils/dock-slide';
 import { resetsContentInPlace } from '../windows/registry';
 
@@ -34,6 +35,8 @@ type SwitchWindowSlotParams = {
   anchor: PointerOrigin | null;
   /** 全屏中原地换内容：不摆滑动起点、也不记方向 */
   inPlace: boolean;
+  /** 调用方明说的方向（前后翻篇）：首尾贯穿时按它播，不再按条目先后猜 */
+  direction?: DockSlideDirection;
   entries: readonly DockEntry[];
   fromId: string;
 };
@@ -45,6 +48,7 @@ export const switchWindowSlot = ({
   openedFrom,
   anchor,
   inPlace,
+  direction,
   entries,
   fromId,
 }: SwitchWindowSlotParams): DockWindowSlot => {
@@ -54,7 +58,7 @@ export const switchWindowSlot = ({
 
   return {
     ...openWindowSlot(Component, entry, openedFrom, anchor, 'slide'),
-    direction: slideDirectionOf(entries, fromId, entry.id),
+    direction: direction ?? slideDirectionOf(entries, fromId, entry.id),
   };
 };
 

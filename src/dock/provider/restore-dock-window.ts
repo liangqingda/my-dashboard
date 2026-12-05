@@ -13,6 +13,7 @@ import type { UseDockModalStackResult } from '../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../dock-window';
 import { loadDockWindow } from '../windows/registry';
 import type { DockEntry, DockWindowOpenedFrom } from '../types';
+import type { DockSlideDirection } from '../utils/dock-motion';
 import { closeExitOf } from '../utils/dock-exit';
 
 type RestoreDockWindowParams = {
@@ -22,6 +23,7 @@ type RestoreDockWindowParams = {
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null,
     inPlace?: boolean,
+    direction?: DockSlideDirection,
   ) => void;
   beginClosing: (
     slot: DockWindowSlot,
@@ -30,6 +32,8 @@ type RestoreDockWindowParams = {
   ) => void;
   /** 窗里正在显示的那条内容 id（翻篇后会变，没有就是 null） */
   contentIdRef: MutableRefObject<string | null>;
+  /** 前后翻篇明说的方向：首尾贯穿按它播，不按条目先后猜；点图标不传 */
+  direction?: DockSlideDirection;
   entriesRef: MutableRefObject<DockEntry[]>;
   id: string;
   modalStack: UseDockModalStackResult['modalStack'];
@@ -54,6 +58,7 @@ export const restoreDockWindow = ({
   anchor,
   beginClosing,
   contentIdRef,
+  direction,
   entriesRef,
   id,
   modalStack,
@@ -145,6 +150,6 @@ export const restoreDockWindow = ({
       return;
     }
 
-    activateEntry(entry, Component, openedFrom, anchor, switchInPlace);
+    activateEntry(entry, Component, openedFrom, anchor, switchInPlace, direction);
   });
 };

@@ -18,6 +18,7 @@ import { PARKED_WINDOW_TTL_MS } from '../../constants';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry, DockWindowOpenedFrom } from '../../types';
 import { findDockSurface, prepareWindowOutgoing } from '../../utils/dock-motion';
+import type { DockSlideDirection } from '../../utils/dock-motion';
 import { slideDirectionOf } from '../../utils/dock-slide';
 import { isDockSurfacePlayable } from '../../utils/dock-surface-media';
 import { keepsInstanceWhenParked } from '../../windows/registry';
@@ -73,6 +74,7 @@ type UseDockWindowParkingResult = {
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null,
     inPlace?: boolean,
+    direction?: DockSlideDirection,
   ) => boolean;
   /** 停着的那份媒体就绪了：只改槽位上的标记，不动实例 */
   markReady: (id: string) => void;
@@ -230,6 +232,7 @@ export const useDockWindowParking = ({
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null,
     inPlace = false,
+    direction?: DockSlideDirection,
   ) => {
     const parked = parkedRef.current.find((item) => item.slot.entry.id === id);
 
@@ -253,16 +256,17 @@ export const useDockWindowParking = ({
 
     const entry =
       entriesRef.current.find((item) => item.id === id) ?? parked.slot.entry;
-    const direction =
-      !inPlace && current !== null && current.entry.id !== id
+    const slide =
+      direction ??
+      (!inPlace && current !== null && current.entry.id !== id
         ? slideDirectionOf(entriesRef.current, current.entry.id, id)
-        : undefined;
+        : undefined);
     const resumed: DockWindowSlot = {
       ...parked.slot,
       anchor,
-      animate: resumeAnimate(direction, inPlace),
+      animate: resumeAnimate(slide, inPlace),
       contentEntry: entry,
-      direction,
+      direction: slide,
       entry,
       openedFrom,
       phase: 'opening',

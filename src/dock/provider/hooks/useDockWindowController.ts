@@ -105,7 +105,6 @@ export const useDockWindowController = ({
 
   const ownerEntryOf = (slot: DockWindowSlot): DockEntry =>
     dockOwnerEntry(entriesRef.current, windowOwnerIdRef.current, slot.entry);
-
   /** 「虚位」与小飞入：条目进坞那一刻由它负责，另有 `markReceiving` 给收起动画占位 */
   const receiving = useDockWindowReceiving();
   const { clearReceiving, markReceiving, receiveEntry } = receiving;
@@ -205,6 +204,7 @@ export const useDockWindowController = ({
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null = null,
     inPlace = false,
+    direction?: DockWindowSlot['direction'],
   ) => {
     const { current } = windowRef;
 
@@ -227,6 +227,7 @@ export const useDockWindowController = ({
       setWindow(
         switchWindowSlot({
           Component,
+          direction,
           entry,
           openedFrom,
           anchor,

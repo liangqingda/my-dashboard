@@ -16,6 +16,7 @@ import type { UseDockModalStackResult } from '../../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry, DockWindowOpenedFrom } from '../../types';
 import { dockStepIndex } from '../../utils/dock-window-target';
+import type { DockSlideDirection } from '../../utils/dock-motion';
 import {
   supportsWindowFullscreen,
   usesBrowserFullscreen,
@@ -43,6 +44,7 @@ type Params = {
     openedFrom: DockWindowOpenedFrom,
     anchor: PointerOrigin | null,
     inPlace?: boolean,
+    direction?: DockSlideDirection,
   ) => boolean;
   setWindowFullscreen: (active: boolean) => void;
   windowEntryIdRef: MutableRefObject<string | null>;
@@ -72,11 +74,13 @@ export const useDockWindowRestore = ({
    * 打开 / 切到一条条目。`openedFrom` 跟着这一次打开的方式走（页面点开接管 / 点图标），
    * 决定接回来的这一扇窗内翻篇切哪份列表；不传按「点图标」算。
    * `anchor` 是页面唤起那一下的指针来源：没换过篇就缩回它，换过篇才按现在这一条查页面那一格。
+   * `direction` 只给「前后翻篇」用：首尾贯穿时按翻的方向播，不再按条目先后猜。
    */
   const restore = (
     id: string,
     openedFrom: DockWindowOpenedFrom = 'dock',
     anchor: PointerOrigin | null = null,
+    direction?: DockSlideDirection,
   ) => {
     /** 这一次恢复的序号：后面还有一次恢复时，这次发出去的整屏请求不能留在屏上 */
     const token = (seqRef.current += 1);
@@ -137,7 +141,7 @@ export const useDockWindowRestore = ({
     }
 
     // 停泊表里还有这条实例：直接接回来，不按快照重开
-    if (resume(id, openedFrom, anchor, switchInPlace)) {
+    if (resume(id, openedFrom, anchor, switchInPlace, direction)) {
       return;
     }
 
@@ -145,6 +149,7 @@ export const useDockWindowRestore = ({
       activateEntry,
       beginClosing,
       contentIdRef: windowEntryIdRef,
+      direction,
       entriesRef,
       anchor,
       id,
@@ -159,7 +164,7 @@ export const useDockWindowRestore = ({
     });
   };
 
-  /** 前后翻篇：按程序坞顺序换了内容，窗本身不动 */
+  /** 前后翻篇：按程序坞顺序换了内容，窗本身不动；首尾贯穿按按下的方向播，不按条目先后猜 */
   const stepWindow = (delta: -1 | 1): boolean => {
     const list = entriesRef.current;
     const index = dockStepIndex(
@@ -172,7 +177,12 @@ export const useDockWindowRestore = ({
       return false;
     }
 
-    restore(list[(index + delta + list.length) % list.length].id, 'dock');
+    restore(
+      list[(index + delta + list.length) % list.length].id,
+      'dock',
+      null,
+      delta === 1 ? 'next' : 'prev',
+    );
 
     return true;
   };
