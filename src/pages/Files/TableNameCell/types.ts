@@ -28,11 +28,4 @@ export type TableNameCellProps = {
   onOpenMarkdown: (file: FileEntry) => void;
   /** 用 VSCode 打开某个文本文件（列表摘要里 `editorOpenable` 为 true 的那些） */
   onOpenInEditor: (file: FileEntry) => void;
-  /**
-   * 用外部播放器打开某条视频：给了就在视频名右侧画一枚播放器图标（与网格瓦片体积旁那枚同一入口），
-   * 不给就只剩点名称进预览弹窗。
-   */
-  onOpenExternalVideo?: (path: string) => void;
-  /** 外部播放器名：那枚图标的图标与提示文案都取自它 */
-  videoApp?: string;
 };

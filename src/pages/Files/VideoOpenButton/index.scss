@@ -1,0 +1,5 @@
+/* 播放器图标做按钮内容：尺寸由组件给，这里只压掉基线缝隙与四角 */
+.icon {
+  display: block;
+  border-radius: 3px;
+}

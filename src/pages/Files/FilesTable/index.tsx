@@ -272,7 +272,6 @@ const FilesTable = memo(
               listLoading={listLoading}
               loadingFolder={loadingFolder}
               onOpenApp={onOpenApp}
-              onOpenExternalVideo={onOpenExternalVideo}
               onOpenFolder={onOpenFolder}
               onOpenImage={onOpenImage}
               onOpenInEditor={onOpenInEditor}
@@ -280,7 +279,6 @@ const FilesTable = memo(
               onOpenVideo={onOpenVideo}
               row={row}
               tipsOff={tipsOff}
-              videoApp={videoApp}
             />
           </FreeTable.Td>
           {!grouped && (
@@ -294,11 +292,15 @@ const FilesTable = memo(
                 bare
                 docked={file !== null && dockedMediaPaths.has(file.path)}
                 entry={entry}
+                externalApp={videoApp}
                 onEdit={onEdit}
                 onMinimizeToDock={
                   file === null
                     ? undefined
                     : (sourceEl) => onMinimizeFileToDock(file, sourceEl)
+                }
+                onOpenExternal={
+                  file === null ? undefined : () => onOpenExternalVideo(file.path)
                 }
                 onRemoveFromDock={
                   file === null ? undefined : () => onRemoveFileFromDock(file)

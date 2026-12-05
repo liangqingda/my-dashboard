@@ -13,6 +13,30 @@ const VERSION_ENDPOINT = '/version.json';
 /** 提示条的 id：同一个版本只挂一条，重复弹会叠成一摞 */
 const NOTICE_ID = 'build-update';
 
+/**
+ * 已经处理过的那一版（点了刷新，或直接关掉提示）。
+ *
+ * 只在内存里去重不够：关掉提示后整页再进来一次 `notifiedRef` 就是新的，
+ * 同一版又会弹一遍——「刚点过又提示」就是这么来的。记在本地，换版本时键自然失配。
+ */
+const DISMISSED_KEY = 'app:build-notice-dismissed';
+
+const readDismissedBuildId = (): string | null => {
+  try {
+    return localStorage.getItem(DISMISSED_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const markDismissedBuildId = (buildId: string): void => {
+  try {
+    localStorage.setItem(DISMISSED_KEY, buildId);
+  } catch {
+    /* 存储不可用（隐私模式 / 禁用存储）也不该反过来变成反复打扰，最差只是本页内去重 */
+  }
+};
+
 /** 读一次远端版本；端点缺失 / 断网 / 被取消都回 null（查不到就当没有新版本） */
 const readRemoteBuildId = async (signal: AbortSignal): Promise<string | null> => {
   try {
@@ -46,19 +70,34 @@ const readRemoteBuildId = async (signal: AbortSignal): Promise<string | null> =>
   }
 };
 
-/** 弹一条常驻提示：不自动收，点「刷新」才走，免得提示在用户看完之前自己消失 */
-const showUpdateNotice = (): void => {
+/**
+ * 弹一条常驻提示：不自动收，点「刷新」才走，免得提示在用户看完之前自己消失。
+ *
+ * 无论走哪条路（点刷新 / 点 × 关掉）都把这一版记成「处理过」：刷新没拿到新产物时
+ * 页面还是旧版，不记的话下一次进前台又会弹同一条。
+ */
+const showUpdateNotice = (buildId: string): void => {
   notify({
     autoClose: false,
     id: NOTICE_ID,
     message: (
       <Group gap="sm" wrap="nowrap">
         <Text size="sm">新版本已经构建好，刷新后生效</Text>
-        <Button onClick={reloadPage} size="compact-sm" variant="light">
+        <Button
+          onClick={() => {
+            markDismissedBuildId(buildId);
+            reloadPage();
+          }}
+          size="compact-sm"
+          variant="light"
+        >
           刷新
         </Button>
       </Group>
     ),
+    onClose: () => {
+      markDismissedBuildId(buildId);
+    },
     title: '页面已更新',
   });
 };
@@ -71,20 +110,31 @@ const showUpdateNotice = (): void => {
  * 不自动刷新——程序坞窗口、视频进度都活在这份内存里，刷不刷由用户决定。
  */
 const BuildUpdateNotice = () => {
-  /** 已经提示过就不再查也不再弹：同一版只提醒一次 */
-  const notifiedRef = useRef(false);
+  /**
+   * 已经处理过的那一版（提示过 / 用户关掉）：同一版只处理一次。
+   * 记的是版本号而不是布尔值——关掉之后又来一版新的，还得能提示。
+   */
+  const handledRef = useRef<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
 
     const check = async (): Promise<void> => {
-      if (notifiedRef.current) {
-        return;
-      }
-
       const buildId = await readRemoteBuildId(controller.signal);
 
       if (buildId === null || buildId === __BUILD_ID__) {
+        return;
+      }
+
+      /** 这一版这次已经处理过：不在同一份页面里反复弹；换一版仍会重新判断 */
+      if (handledRef.current === buildId) {
+        return;
+      }
+
+      /** 这一版点过刷新 / 关过提示：不再打扰，等下一版构建再说 */
+      if (buildId === readDismissedBuildId()) {
+        handledRef.current = buildId;
+
         return;
       }
 
@@ -92,8 +142,8 @@ const BuildUpdateNotice = () => {
        * 焦点与可见性几乎同时到，两次检查可能都在途：这里再写一次也没关系，
        * `notify` 用同一个 id，后来的会原地替换而不是叠一条。
        */
-      notifiedRef.current = true;
-      showUpdateNotice();
+      handledRef.current = buildId;
+      showUpdateNotice(buildId);
     };
 
     const onVisibilityChange = (): void => {

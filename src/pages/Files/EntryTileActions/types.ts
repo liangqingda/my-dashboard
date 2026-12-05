@@ -28,6 +28,13 @@ export type EntryTileActionsProps = {
   onMinimizeToDock?: (sourceEl: HTMLElement | null) => void;
   /** 把这条媒体从程序坞移除（这条已在坞里时，那颗按钮换这个去向） */
   onRemoveFromDock?: () => void;
+  /**
+   * 用外部播放器打开这条视频（只有视频条目会画这颗，图标是播放器的应用图标）；
+   * 绕开预览弹窗直接交给外部应用。
+   */
+  onOpenExternal?: () => void;
+  /** 外部播放器名：那颗按钮的图标与提示文案都取自它 */
+  externalApp?: string;
   /** 这条已在待拖拽区里：那一颗按钮换成「从待拖拽区移出」并亮成强调色 */
   pending?: boolean;
   /**

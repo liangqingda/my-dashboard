@@ -8,20 +8,6 @@
   min-width: 0;
 }
 
-/* 视频名称与播放器小图标同一行：图标贴在名称右侧，名称仍吃满剩余宽度 */
-.nameRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  min-width: 0;
-}
-
-.nameRow .nameButton {
-  flex: 1 1 auto;
-  width: auto;
-}
-
 /* 文件夹名称整块可点：外观与文件名称保持一致，只在 hover 时给一个可点的反馈 */
 .openingSpinner {
   flex: 0 0 auto;

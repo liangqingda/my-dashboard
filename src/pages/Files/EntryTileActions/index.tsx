@@ -30,6 +30,7 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import { cx } from '@/utils/cx';
 
 import { ENTRY_KIND_LABELS } from '../constants';
+import VideoOpenButton from '../VideoOpenButton';
 
 import type { EntryTileActionsProps, EntryTileKind } from './types';
 
@@ -53,8 +54,10 @@ const EntryTileActions = memo(
     bare = false,
     docked = false,
     entry,
+    externalApp,
     onEdit,
     onMinimizeToDock,
+    onOpenExternal,
     onRemoveFromDock,
     onRequestDelete,
     onSetSiteBackground,
@@ -76,8 +79,10 @@ const EntryTileActions = memo(
     }
 
     const label = ENTRY_KIND_LABELS[kind];
-    const isMedia = isFile && (entry.category === 'image' || entry.category === 'video');
+    const isMedia =
+      isFile && (entry.category === 'image' || entry.category === 'video');
     const isImage = isFile && entry.category === 'image';
+    const isVideo = isFile && entry.category === 'video';
     /** 瓦片压在缩略图上用媒体浅字档；表格裸排走普通自适应色，不固定浅字 */
     const onMedia = !bare;
 
@@ -155,8 +160,20 @@ const EntryTileActions = memo(
       return pendingAction === null ? null : shell(pendingAction);
     }
 
+    /** 视频第一个动作：用外部播放器打开（图标就是播放器自己的图标） */
+    const externalAction =
+      isVideo && onOpenExternal !== undefined && externalApp !== undefined ? (
+        <VideoOpenButton
+          app={externalApp}
+          name={entry.name}
+          onOpen={onOpenExternal}
+          tipDark={onMedia}
+        />
+      ) : null;
+
     return shell(
       <>
+        {externalAction}
         {dockAction}
         {isImage && onSetWallpaper ? (
           <FreeIconAction

@@ -12,7 +12,6 @@ import { fileThumbUrl, videoAppIconUrl } from '@/utils/media-urls';
 import { DEFAULT_THUMB_SIZE } from '@/utils/thumb-size';
 
 import EntryTileActions from '../EntryTileActions';
-import VideoOpenBadge from '../VideoOpenBadge';
 import {
   CATEGORY_ICONS,
   FILE_CATEGORY_LABELS,
@@ -86,11 +85,6 @@ const FileTile = memo(
     const usesCategoryIcon =
       (isVideo && videoThumbStyle === 'icon') ||
       (file.category === 'image' && imageThumbStyle === 'icon');
-    /**
-     * 视频封面不是「应用图标」那一档（帧 / 默认图标）时，播放器图标缩到体积右侧；
-     * 这枚小图标可点，点它就绕开弹窗、直接交给外部应用。
-     */
-    const showsAppBadge = isVideo && !usesAppIcon;
     /** 图源加载失败（转码不出来 / 播放器没图标）后改回分类图标，不再重试 */
     const [thumbFailed, setThumbFailed] = useState(false);
     /**
@@ -198,13 +192,6 @@ const FileTile = memo(
                 stroke={1.2}
               />
             ) : null}
-            {showsAppBadge && videoApp !== undefined && onOpenExternal ? (
-              <VideoOpenBadge
-                app={videoApp}
-                name={file.name}
-                onOpen={() => onOpenExternal(file.path)}
-              />
-            ) : null}
           </span>
         </span>
       </>
@@ -265,8 +252,12 @@ const FileTile = memo(
           className={styles.actions}
           docked={docked}
           entry={file}
+          externalApp={videoApp}
           onEdit={onEdit}
           onMinimizeToDock={onMinimizeToDock}
+          onOpenExternal={
+            onOpenExternal ? () => onOpenExternal(file.path) : undefined
+          }
           onRemoveFromDock={onRemoveFromDock}
           onRequestDelete={() => onRequestDelete?.()}
           onSetSiteBackground={onSetSiteBackground}
