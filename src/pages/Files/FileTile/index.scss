@@ -147,22 +147,6 @@
 }
 
 /* 缩到体积右侧的播放器图标：与体积同一行垂直居中，不加分割线 */
-.appBadge {
-  display: block;
-  width: 22px;
-  height: 22px;
-  align-self: center;
-  border-radius: 5px;
-  object-fit: contain;
-}
-
-/* 体积旁的小播放器图标：自己是一枚按钮，点一下就交给外部应用打开 */
-.appBadgeButton {
-  display: flex;
-  padding: 0;
-  border-radius: 4px;
-}
-
 /* 体积旁的图片图标：缩略图看不出类型时补一枚分类图标，尺寸与播放器小图标同档 */
 .imageBadge {
   flex: 0 0 auto;

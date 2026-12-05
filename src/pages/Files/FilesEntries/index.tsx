@@ -193,6 +193,7 @@ const FilesEntries = ({
           onEditEntry={onEditEntry}
           onMinimizeFileToDock={onMinimizeFileToDock}
           onOpenApp={onOpenApp}
+          onOpenExternalVideo={onOpenExternalVideo}
           onOpenFolder={onOpenFolder}
           onOpenImage={onOpenImage}
           onOpenInEditor={onOpenInEditor}
@@ -211,6 +212,7 @@ const FilesEntries = ({
           rows={rows}
           selectOrder={selectOrder}
           tipsOff={tipsOff}
+          videoApp={videoApp}
         />
       )}
 

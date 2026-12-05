@@ -1,8 +1,8 @@
 /**
  * 目录表格：一行一个条目，三列「名称 / 类别 / 操作」，文件夹在前、应用其次、文件在后。
  * 行可拖拽（应用除外，移动 .app 会破坏系统登记），文件夹行是放置目标；
- * 操作列与网格瓦片同一套（程序坞 / 墙纸 / 网站背景 / 重命名 / 删除），应用只有卸载一项；
- * 「加入 / 移出待拖拽区」那颗只在瓦片上，表格攒批仍走 ⌘ / Shift + 点击。
+ * 操作列的按钮与网格瓦片同一套、同一份判定（都交给 `EntryTileActions` 按 `entry` 派生），
+ * 应用只有卸载一项；视频「用 xx 打开」跟名称走（`VideoOpenBadge`），其余按钮站操作列。
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
  * 分组模式下按「文件夹 → 应用 → 文件分类」切成纵向分段，段标题整行可点折叠，行内垂直居中、水平靠左。
  */
@@ -48,6 +48,15 @@ const categoryLabel = (row: FilesRow): string => {
   return FILE_CATEGORY_LABELS[row.file.category];
 };
 
+/** 攒批只收文件夹与文件：应用整包移动会破坏系统登记，不进待拖拽区 */
+const pendingTargetOf = (row: FilesRow): FileEntry | FolderEntry | null => {
+  if (row.kind === 'app') {
+    return null;
+  }
+
+  return row.kind === 'folder' ? row.folder : row.file;
+};
+
 const FilesTable = memo(
   ({
     collapsedGroups,
@@ -70,6 +79,7 @@ const FilesTable = memo(
     onEditEntry,
     onMinimizeFileToDock,
     onOpenApp,
+    onOpenExternalVideo,
     onOpenFolder,
     onOpenImage,
     onOpenInEditor,
@@ -88,6 +98,7 @@ const FilesTable = memo(
     pendingPaths,
     rows,
     tipsOff,
+    videoApp,
   }: FilesTableProps) => {
     /** 空白处落手＝搬进当前这一层（与网格共用一套判定） */
     const blank = useBlankDrop(onDropBlank);
@@ -199,6 +210,9 @@ const FilesTable = memo(
         categoryText = BLOCKED_HINT;
       }
 
+      /** 待拖拽那颗按钮要条目本体（应用没有这一颗） */
+      const pendingTarget = pendingTargetOf(row);
+
       let onEdit: (() => void) | undefined;
       let onRequestDelete: () => void;
 
@@ -258,6 +272,7 @@ const FilesTable = memo(
               listLoading={listLoading}
               loadingFolder={loadingFolder}
               onOpenApp={onOpenApp}
+              onOpenExternalVideo={onOpenExternalVideo}
               onOpenFolder={onOpenFolder}
               onOpenImage={onOpenImage}
               onOpenInEditor={onOpenInEditor}
@@ -265,6 +280,7 @@ const FilesTable = memo(
               onOpenVideo={onOpenVideo}
               row={row}
               tipsOff={tipsOff}
+              videoApp={videoApp}
             />
           </FreeTable.Td>
           {!grouped && (
@@ -294,6 +310,22 @@ const FilesTable = memo(
                 onSetWallpaper={
                   file === null ? undefined : () => onSetWallpaper(file)
                 }
+                onTogglePending={
+                  pendingTarget === null
+                    ? undefined
+                    : (sourceEl) => {
+                        if (sourceEl === null) {
+                          return;
+                        }
+
+                        onTogglePending(
+                          pendingTarget,
+                          sourceEl.getBoundingClientRect(),
+                        );
+                      }
+                }
+                onlyPending={pendingActive}
+                pending={pendingSet.has(entry.path)}
               />
             </FreeTable.ActionGroup>
           </FreeTable.ActionTd>

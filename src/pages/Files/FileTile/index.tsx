@@ -12,6 +12,7 @@ import { fileThumbUrl, videoAppIconUrl } from '@/utils/media-urls';
 import { DEFAULT_THUMB_SIZE } from '@/utils/thumb-size';
 
 import EntryTileActions from '../EntryTileActions';
+import VideoOpenBadge from '../VideoOpenBadge';
 import {
   CATEGORY_ICONS,
   FILE_CATEGORY_LABELS,
@@ -92,8 +93,6 @@ const FileTile = memo(
     const showsAppBadge = isVideo && !usesAppIcon;
     /** 图源加载失败（转码不出来 / 播放器没图标）后改回分类图标，不再重试 */
     const [thumbFailed, setThumbFailed] = useState(false);
-    /** 体积旁的小播放器图标同样取不到就只留体积，不占空位 */
-    const [appBadgeFailed, setAppBadgeFailed] = useState(false);
     /**
      * 文本类文件整块可点＝交给 VSCode；提示只在指针停上来时挂（列表里几百片瓦片，
      * 常驻 Tooltip 等于常驻几百套定位实例，见 `useHoverIntent`）。
@@ -199,30 +198,12 @@ const FileTile = memo(
                 stroke={1.2}
               />
             ) : null}
-            {showsAppBadge && !appBadgeFailed ? (
-              <Tooltip label={`用 ${videoApp} 打开`} withArrow>
-                <UnstyledButton
-                  aria-label={`用 ${videoApp} 打开 ${file.name}`}
-                  className={styles.appBadgeButton}
-                  component="span"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onOpenExternal?.(file.path);
-                  }}
-                >
-                  <img
-                    alt=""
-                    className={styles.appBadge}
-                    decoding="async"
-                    draggable={false}
-                    height={22}
-                    loading="lazy"
-                    onError={() => setAppBadgeFailed(true)}
-                    src={videoAppIconUrl(videoApp)}
-                    width={22}
-                  />
-                </UnstyledButton>
-              </Tooltip>
+            {showsAppBadge && videoApp !== undefined && onOpenExternal ? (
+              <VideoOpenBadge
+                app={videoApp}
+                name={file.name}
+                onOpen={() => onOpenExternal(file.path)}
+              />
             ) : null}
           </span>
         </span>

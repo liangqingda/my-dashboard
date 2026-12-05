@@ -58,6 +58,13 @@ export type FilesTableProps = {
   onOpenMarkdown: (file: FileEntry) => void;
   /** 用 VSCode 打开某个文本文件（点名称交给 VSCode） */
   onOpenInEditor: (file: FileEntry) => void;
+  /**
+   * 用外部播放器打开某条视频：名称右侧那枚播放器图标，与网格瓦片体积旁那枚同一个入口、
+   * 同一个回调，只是站位不同。
+   */
+  onOpenExternalVideo: (path: string) => void;
+  /** 外部播放器名：那枚图标的图标与提示文案都取自它 */
+  videoApp: string;
   /** 开始拖拽一条目：路径用于移动，名字用于移动弹窗标题 */
   onDragStartEntry: (entry: FolderEntry | FileEntry) => void;
   /** 拖拽结束 */

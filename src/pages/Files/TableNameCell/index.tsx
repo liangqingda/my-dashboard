@@ -16,6 +16,7 @@ import { cx } from '@/utils/cx';
 import AppIcon from '../AppIcon';
 import { CATEGORY_ICONS, FILE_CATEGORY_LABELS } from '../constants';
 import { entryOf } from '../utils/entries-view';
+import VideoOpenBadge from '../VideoOpenBadge';
 
 import type { TableNameCellProps } from './types';
 
@@ -26,6 +27,7 @@ const TableNameCell = ({
   listLoading,
   loadingFolder,
   onOpenApp,
+  onOpenExternalVideo,
   onOpenFolder,
   onOpenImage,
   onOpenInEditor,
@@ -33,6 +35,7 @@ const TableNameCell = ({
   onOpenVideo,
   row,
   tipsOff,
+  videoApp,
 }: TableNameCellProps) => {
   /** 文本类文件的 hover 提示只在被指到时挂，表格几百行不各常驻一套 Tooltip */
   const [editorTipVisible, editorTipHandlers] = useHoverIntent();
@@ -139,8 +142,7 @@ const TableNameCell = ({
     row.file.category === 'markdown'
   ) {
     const { category, name: fileName } = row.file;
-
-    return (
+    const nameButton = (
       <UnstyledButton
         aria-label={`预览${FILE_CATEGORY_LABELS[category]} ${fileName}`}
         className={styles.nameButton}
@@ -160,6 +162,26 @@ const TableNameCell = ({
       >
         {content}
       </UnstyledButton>
+    );
+
+    /** 视频名称后面跟一枚播放器图标：与网格瓦片体积旁那枚同一个入口，点它绕开弹窗直接外部打开 */
+    if (category !== 'video' || onOpenExternalVideo === undefined) {
+      return nameButton;
+    }
+
+    return (
+      <span className={styles.nameRow}>
+        {nameButton}
+        {videoApp === undefined ? null : (
+          <VideoOpenBadge
+            app={videoApp}
+            component="button"
+            name={fileName}
+            onOpen={() => onOpenExternalVideo(row.file.path)}
+            size={18}
+          />
+        )}
+      </span>
     );
   }
 
