@@ -88,11 +88,10 @@
       "HOMEBREW_NO_AUTO_UPDATE": "1",
       "HOMEBREW_NO_ANALYTICS": "1"
     },
-    "autoStart": true,
     "startCmd": [
       "/bin/zsh",
       "-lc",
-      "exec /opt/homebrew/bin/brew services start postgresql@18"
+      "exec /opt/homebrew/bin/brew services run postgresql@18"
     ],
     "stopCmd": [
       "/bin/zsh",
@@ -100,6 +99,7 @@
       "launchctl bootout gui/$(id -u)/sh.brew.postgresql@18 2>/dev/null; launchctl bootout gui/$(id -u)/homebrew.mxcl.postgresql@18 2>/dev/null; exec /opt/homebrew/bin/brew services stop postgresql@18"
     ],
     "successMarkers": [
+      "successfully ran",
       "successfully started",
       "is already started",
       "succeeded"
