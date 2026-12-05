@@ -7,6 +7,7 @@ import FreeModal from '@/components/modals/FreeModal';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
+import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { recordDockId } from '@/dock/utils/dock-content';
 
 import RecordDetailBody from '../RecordDetailBody';
@@ -46,6 +47,19 @@ const RecordDetailModal = ({
   );
   /** 换块滑动是否进行中：进行中先压住正文的取数转圈，滑完再放出来 */
   const [switching, setSwitching] = useState(false);
+  const [slideDirection, stepWithDirection] = useSlideDirection();
+  const navWithDirection =
+    nav === undefined
+      ? undefined
+      : {
+          ...nav,
+          onNext: nav.onNext
+            ? () => stepWithDirection('next', () => nav.onNext?.())
+            : null,
+          onPrevious: nav.onPrevious
+            ? () => stepWithDirection('prev', () => nav.onPrevious?.())
+            : null,
+        };
 
   /**
    * 程序坞描述：只存 ID 与标题，正文由恢复窗口按 ID 自取（列表摘要里的标题够撑起 header）；
@@ -96,7 +110,7 @@ const RecordDetailModal = ({
           </FreeIconAction>
         )
       }
-      nav={recordId === null ? undefined : nav}
+      nav={recordId === null ? undefined : navWithDirection}
       onClose={onClose}
       onRequestDelete={onRequestDelete ?? null}
       opened={recordId !== null}
@@ -107,8 +121,8 @@ const RecordDetailModal = ({
     >
       {recordId === null ? null : (
         <PreviewSwitch
+          direction={slideDirection}
           enabled
-          index={nav?.index ?? 0}
           onSwitchingChange={setSwitching}
           switchKey={recordId}
         >

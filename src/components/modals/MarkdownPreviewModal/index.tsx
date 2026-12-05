@@ -22,6 +22,7 @@ import FreeModal from '@/components/modals/FreeModal';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import { markdownDockId } from '@/dock/utils/dock-content';
+import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useSettings } from '@/settings/hooks/useSettings';
 
 import type { MarkdownPreviewModalProps, PreviewPanel } from './types';
@@ -71,6 +72,7 @@ const MarkdownPreviewModal = ({
 }: MarkdownPreviewModalProps) => {
   /* header 就近弹层：同一时刻只开一块，换篇 / 刷新 / 进编辑 / 关窗时统一收起。 */
   const [panel, setPanel] = useState<PreviewPanel | null>(null);
+  const [slideDirection, stepWithDirection] = useSlideDirection();
 
   /** 这一页的偏好命名空间：同一个弹窗挂在不同页面时各记各的（页面标识由调用方给） */
   const storageKey = mainPreviewStorageKey(storageScope);
@@ -132,6 +134,16 @@ const MarkdownPreviewModal = ({
 
   const withPanelsClosed = (action: (() => void) | null | undefined) =>
     withSideEffect(closeOverlays, action);
+
+  /** 翻篇回调顺带记下方向：换块舞台按这个播，不再按序号猜 */
+  const stepNext = withPanelsClosed(onNext);
+  const stepPrevious = withPanelsClosed(onPrevious);
+  const goNext = stepNext
+    ? () => stepWithDirection('next', stepNext)
+    : null;
+  const goPrevious = stepPrevious
+    ? () => stepWithDirection('prev', stepPrevious)
+    : null;
 
   /** header 弹层快捷键（`a` / `s` / `r`）与筛选面板的命中导航，键位口径收在 hook 里 */
   const header = usePreviewHeaderActions({
@@ -310,8 +322,8 @@ const MarkdownPreviewModal = ({
                 disabled: editing.editing,
                 index: position.index,
                 nextLabel: '下一篇',
-                onNext: withPanelsClosed(onNext) ?? null,
-                onPrevious: withPanelsClosed(onPrevious) ?? null,
+                onNext: goNext,
+                onPrevious: goPrevious,
                 previousLabel: '上一篇',
                 shortcutHint: '[ / ← · ] / →',
                 total: position.total,
@@ -348,9 +360,8 @@ const MarkdownPreviewModal = ({
           opened={opened}
           scrollMemoryKey={dockIdentity}
           storageKey={storageKey}
-          switchIndex={position?.index}
+          switchDirection={slideDirection}
           switchKey={dockIdentity}
-          switchTotal={position?.total}
         />
       </FreeModal>
 

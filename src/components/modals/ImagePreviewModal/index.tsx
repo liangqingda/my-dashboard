@@ -38,7 +38,7 @@ import FreeModal from '@/components/modals/FreeModal';
 import HeaderDivider from '@/components/modals/FreeModal/HeaderDivider';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
-import type { PreviewSwitchDirection } from '@/components/panels/PreviewSwitch/types';
+import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import { useStoredField } from '@/hooks/useStoredField';
 import { useSettings } from '@/settings/hooks/useSettings';
@@ -104,12 +104,7 @@ const ImagePreviewModal = ({
   /** 裁剪编码要重新读这张图的原始像素：节点由弹窗持有，舞台只用它 */
   const imageRef = useRef<HTMLImageElement | null>(null);
 
-  /**
-   * 这一趟换图的方向：只有两张时序号变化在前后翻下完全一样，必须由点 / 按下的那一下明说。
-   * 记的是目标图的 id，换图之后 `switchKey` 对得上才认。
-   */
-  const [switchDirection, setSwitchDirection] =
-    useState<PreviewSwitchDirection | null>(null);
+  const [slideDirection, stepWithDirection, stepToward] = useSlideDirection();
 
   /** 裁剪保存方式：按页面持久化，默认替换源文件 */
   const [cropMode, setCropMode] = useStoredField(
@@ -125,6 +120,13 @@ const ImagePreviewModal = ({
   );
 
   const index = items.findIndex((item) => item.id === activeId);
+
+  /** 选集里直接点某一条：跳选的方向按目标在原位置的哪一边定（舞台不自己比序号） */
+  const jumpToItem = (id: string) =>
+    stepToward(index, items.findIndex((item) => item.id === id), () =>
+      onSelect(id),
+    );
+
   const activeItem = index >= 0 ? items[index] : null;
 
   const crop = useImageCrop({
@@ -174,14 +176,6 @@ const ImagePreviewModal = ({
     ? items[(index - 1 + items.length) % items.length]
     : null;
   const nextItem = canCycle ? items[(index + 1) % items.length] : null;
-
-  const goToItem = (
-    item: { id: string },
-    direction: PreviewSwitchDirection['direction'],
-  ) => {
-    setSwitchDirection({ switchKey: item.id, direction });
-    onSelect(item.id);
-  };
 
   /*
    * 普通窗按图片固有比例收框：宽度与高度都从同一个比例算，画面正好填满框体。
@@ -297,7 +291,7 @@ const ImagePreviewModal = ({
             onPanelChange={setPanel}
             onPickCropDir={onPickCropDir}
             onSaveCrop={saveCrop}
-            onSelect={onSelect}
+            onSelect={jumpToItem}
             panel={panel}
             popoverZIndex={popoverZIndex}
             tipDark
@@ -330,8 +324,12 @@ const ImagePreviewModal = ({
         disabled: cropping,
         index: index + 1,
         nextLabel: '下一张图片（]）',
-        onNext: nextItem ? () => goToItem(nextItem, 'next') : null,
-        onPrevious: previousItem ? () => goToItem(previousItem, 'prev') : null,
+        onNext: nextItem
+          ? () => stepWithDirection('next', () => onSelect(nextItem.id))
+          : null,
+        onPrevious: previousItem
+          ? () => stepWithDirection('prev', () => onSelect(previousItem.id))
+          : null,
         previousLabel: '上一张图片（[）',
         shortcutHint: '[ · ← · →]',
         total: items.length,
@@ -356,10 +354,8 @@ const ImagePreviewModal = ({
         onDoubleClick={handleStageDoubleClick}
       >
         <PreviewSwitch
-          count={items.length}
-          direction={switchDirection ?? undefined}
+          direction={slideDirection}
           enabled={opened}
-          index={index}
           onSwitchingChange={setSwitching}
           switchKey={activeItem.id}
         >

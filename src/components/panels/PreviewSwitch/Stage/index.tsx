@@ -18,7 +18,6 @@ import {
   SLIDE_EXIT_PAD,
   SLIDE_IN_DURATION,
   SLIDE_OUT_DURATION,
-  resolveSlideDirection,
   settleSlide,
 } from '@/utils/motion-slide';
 
@@ -52,15 +51,7 @@ class PreviewSwitchStage extends Component<
     previous: PreviewSwitchStageProps,
   ): PreviewSwitchSlide | null {
     const { current: layer } = this.layerRef;
-    const {
-      count,
-      direction,
-      enabled,
-      index = 0,
-      motion,
-      switchKey,
-    } = this.props;
-    const previousIndex = previous.index ?? 0;
+    const { direction, enabled, motion, switchKey } = this.props;
 
     /*
      * `previous.enabled` 也要为真：关着时换过一篇、或「从关到开」同时换，都不该在
@@ -77,10 +68,7 @@ class PreviewSwitchStage extends Component<
     }
 
     return {
-      direction:
-        direction !== undefined && direction.switchKey === switchKey
-          ? direction.direction
-          : resolveSlideDirection(previousIndex, index, count),
+      direction,
       snapshot: snapshotPreviewContent(layer),
     };
   }

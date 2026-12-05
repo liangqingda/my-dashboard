@@ -44,9 +44,8 @@ const PreviewWorkspace = ({
   opened,
   scrollMemoryKey,
   storageKey,
-  switchIndex,
+  switchDirection,
   switchKey,
-  switchTotal,
 }: PreviewWorkspaceProps) => {
   /** 正文节点：滚动跟踪、阅读位置与点目录定位都读它 */
   const bodyRef = useRef<HTMLElement | null>(null);
@@ -179,9 +178,8 @@ const PreviewWorkspace = ({
       />
       <PreviewSwitch
         className={styles.pane}
-        count={switchTotal}
+        direction={switchDirection}
         enabled={opened}
-        index={switchIndex}
         onSwitchingChange={setSwitching}
         switchKey={switchKey}
       >

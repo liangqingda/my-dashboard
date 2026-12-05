@@ -41,7 +41,6 @@
 | 等一段 Web Animation 收场（`finished` 可能永不 settle，按「时长 + 余量」兜底放行） | `@/utils/motion-settle` 的 `settleAnimation(animation, duration, keepTerminal?)`（新写带 `fill: both` 的动画，收尾清理都挂它） |
 | 过渡 / 动画的缓动曲线（Web Animations 用） | `@/utils/motion-easing` 的 `MOTION_EASING`（与 `--app-ease-*` 同值；新写动画不许裸写 `cubic-bezier`，选档见 `docs/motion.md`） |
 | 左右换位滑动的时长、起步遮挡、方向几何与动画（程序坞换窗与预览换块同一份） | `@/utils/motion-slide` 的 `playSlideIn` / `playSlideOut` / `settleSlide` / `slideEnterOffset` / `slideExitOffset` / `clearSlideStyles`，常量 `SLIDE_IN_DURATION` · `SLIDE_OUT_DURATION` · `SLIDE_EDGE` · `SLIDE_EXIT_PAD` · `SLIDE_IN_EASING`（起步遮挡可按调用方给，程序坞压得更宽） |
-| 换块序号判方向（首尾相接的列表要认出「最后一个再往后回到第一个」） | `@/utils/motion-slide` 的 `resolveSlideDirection(previousIndex, index, count?)`（不给 `count` 只按序号大小判） |
 | 「用户从哪一点打开的」记录（`pointerdown` / 键盘回退、过期判定） | `@/utils/pointer-origin` 的 `readPointerOrigin()` / `resolveOriginRect(origin)` |
 | 关窗时「缩回落点」的曲线（回弹 → 收到目标 → 透明度退；弹窗与程序坞共用） | `@/utils/motion-shrink` 的 `shrinkToRectAnimation(content, target, { duration, minScale? })`（时长与收尾归调用方） |
 | 关窗落点（没换过内容 → 打开点；换过内容 → 页面上标了 `data-content-anchor` 的瓦片 / 行） | `@/utils/content-anchor` 的 `resolveCloseAnchorRect(origin, switchedContentKey?)`（两个关窗路径共用；内容键由 `@/dock/utils/dock-content` 的 `dockContentKey(id)` 取） |

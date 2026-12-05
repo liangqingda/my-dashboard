@@ -25,6 +25,7 @@ import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import FreeModal, { MODAL_HEADER_SELECTOR, useDockWindowFromIcon } from '@/components/modals/FreeModal';
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
+import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
@@ -39,6 +40,7 @@ import { useMediaGate } from './hooks/useMediaGate';
 import { useVideoResume } from './hooks/useVideoResume';
 import { useVideoOverlays } from './hooks/useVideoOverlays';
 import { useVideoSettings } from './hooks/useVideoSettings';
+import { useVideoStepNav } from './hooks/useVideoStepNav';
 import { useVideoViewport } from './hooks/useVideoViewport';
 import type { VideoPreviewModalProps } from './types';
 import { createVideoDock } from './utils/dock';
@@ -70,6 +72,7 @@ const VideoPreviewModal = ({
 }: VideoPreviewModalProps) => {
   /** 换块滑动是否进行中：进行中先压住新片的读取 / 缓冲提示，滑完再放出来 */
   const [switching, setSwitching] = useState(false);
+  const [slideDirection, stepWithDirection, stepToward] = useSlideDirection();
   /** 设置面板 / 选集 / 选集快捷键的时序都归 `useVideoOverlays` */
   const {
     closeOverlay,
@@ -242,6 +245,22 @@ const VideoPreviewModal = ({
   /** 只有点图标打开的才是坞窗口径；页面点开接管的按页面窗算（翻篇切页面列表、方括号照常） */
   const dockWindow = useDockWindowFromIcon(dockOrigin);
 
+  /**
+   * 控制栏那两颗箭头与方括号的去向：页面窗与实体方向键同一套口径；
+   * 程序坞窗的实体方向键按播放 / 全屏与否切换，这两颗箭头仍按 `arrowMode`。
+   */
+  const { jumpToItem, navShortcutHint, playerNav } = useVideoStepNav({
+    arrowMode: settings.arrowMode,
+    dockWindow,
+    index,
+    items,
+    onSelect,
+    seekBy,
+    seekStep: settings.seekStep,
+    stepToward,
+    stepWithDirection,
+  });
+
   /** 关窗：先退出整屏全屏，再真正关闭，避免弹窗没了页面还停在全屏 */
   const requestClose = () => {
     if (document.fullscreenElement === null) {
@@ -294,27 +313,6 @@ const VideoPreviewModal = ({
   const seekEnabled = dockWindow
     ? playing || paintedFullscreen
     : settings.arrowMode === 'seek';
-  /** 方括号键位提示：坞窗里没有这套键，返回空串 */
-  const bracketHint = (keys: string) => (dockWindow ? '' : `（${keys}）`);
-  /** 方向键快进时翻篇只剩方括号；tooltip 跟着改口径 */
-  const navShortcutHint =
-    settings.arrowMode === 'seek' ? '[ · ]' : '[ / ← · ] / →';
-  /**
-   * 控制栏那两颗箭头按已存的 `arrowMode`：页面窗与实体方向键同一套去向；
-   * 程序坞窗的实体方向键按播放 / 全屏与否切换，这两颗箭头仍按这条（设置里没有这一项可改）。
-   */
-  const stepSeek = settings.arrowMode === 'seek';
-  /** 翻篇与选集点选都直接走 `onSelect`：切换序号由 `usePreviewList` 统一加，这里不再包一层 */
-  const navBackward = previousItem ? () => onSelect(previousItem.id) : null;
-  const navForward = nextItem ? () => onSelect(nextItem.id) : null;
-  const stepBackward = stepSeek ? () => seekBy('backward') : navBackward;
-  const stepForward = stepSeek ? () => seekBy('forward') : navForward;
-  const stepPreviousLabel = stepSeek
-    ? `后退 ${settings.seekStep} 秒（←）`
-    : `上一个视频${bracketHint('[')}`;
-  const stepNextLabel = stepSeek
-    ? `前进 ${settings.seekStep} 秒（→）`
-    : `下一个视频${bracketHint(']')}`;
   /**
    * 只有普通窗才按片源比例收框：网页全屏 / 整屏全屏要的就是铺满屏幕，
    * 屏幕比例由设备定，收框反而在屏幕边上留一圈弹窗底。
@@ -341,7 +339,7 @@ const VideoPreviewModal = ({
         onOpenExternal ? () => onOpenExternal(activeItem.id) : undefined
       }
       onPickDir={onPickDir}
-      onSelect={onSelect}
+      onSelect={jumpToItem}
       onSettingsChangeOpened={setSettingsOpen}
       onToggleViewportFullscreen={toggleViewportFullscreen}
       popoverZIndex={popoverZIndex}
@@ -352,14 +350,6 @@ const VideoPreviewModal = ({
       viewportFullscreen={viewportFullscreen}
     />
   );
-
-  /** 播放器控制栏的两颗箭头：seek / 翻篇两种语义由调用方给 */
-  const playerNav = {
-    nextLabel: stepNextLabel,
-    onNext: stepForward,
-    onPrevious: stepBackward,
-    previousLabel: stepPreviousLabel,
-  };
 
   /**
    * 程序坞描述：整个目录与当前段都进快照，换页 / 刷新后仍能重开；
@@ -418,8 +408,12 @@ const VideoPreviewModal = ({
       }}
       nav={{
         index: index + 1,
-        onNext: nextItem ? () => onSelect(nextItem.id) : null,
-        onPrevious: previousItem ? () => onSelect(previousItem.id) : null,
+        onNext: nextItem
+          ? () => stepWithDirection('next', () => onSelect(nextItem.id))
+          : null,
+        onPrevious: previousItem
+          ? () => stepWithDirection('prev', () => onSelect(previousItem.id))
+          : null,
         shortcutHint: dockWindow ? '' : navShortcutHint,
         total: items.length,
       }}
@@ -444,8 +438,8 @@ const VideoPreviewModal = ({
     >
       <div className={styles.stage}>
         <PreviewSwitch
+          direction={slideDirection}
           enabled={opened}
-          index={index}
           onSwitchingChange={setSwitching}
           switchKey={activeItem.id}
         >

@@ -17,10 +17,8 @@ import type { PreviewSwitchProps } from './types';
 const PreviewSwitch = ({
   children,
   className,
-  count,
   direction,
   enabled = true,
-  index = 0,
   onSwitchingChange,
   switchKey,
 }: PreviewSwitchProps) => {
@@ -31,10 +29,8 @@ const PreviewSwitch = ({
   return (
     <PreviewSwitchStage
       className={className}
-      count={count}
       direction={direction}
       enabled={enabled}
-      index={index}
       motion={motion}
       onSwitchingChange={onSwitchingChange}
       switchKey={switchKey}

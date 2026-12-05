@@ -9,6 +9,7 @@ import type {
   MarkdownOutlineHeading,
   MarkdownOutlineNode,
 } from '@/utils/markdown-outline';
+import type { SlideDirection } from '@/utils/motion-slide';
 
 import type { ProseFontScale } from './hooks/useProseFontScale';
 import type {
@@ -444,10 +445,8 @@ export type PreviewWorkspaceProps = {
   scrollMemoryKey: string;
   /** 这一篇的换块键：与 `scrollMemoryKey` 同源，换一篇时正文按滑动换过去 */
   switchKey: string;
-  /** 这一篇在来源列表里的序号：只用来判换块方向（变大即往后翻） */
-  switchIndex?: number;
-  /** 来源列表的总数：首尾相接时靠它认出「最后一个再往后回到第一个」，不给方向会判反 */
-  switchTotal?: number;
+  /** 这一趟换篇的方向：由翻篇的那一下明说，舞台不再按序号猜 */
+  switchDirection: SlideDirection;
   /** 全屏预览：目录全展开、正文放大 */
   fullscreen: boolean;
   /** 这层预览的偏好命名空间：目录收起状态存在里面 */
