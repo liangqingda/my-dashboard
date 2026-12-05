@@ -7,12 +7,14 @@
   border-bottom: 0;
 }
 
+/* 开机自启标记：与状态徽标、端口 tag 同一档字号与行高，整行高度才对得齐 */
 .autoStart {
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--app-accent-soft);
   color: var(--app-accent);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  line-height: 1.4;
   white-space: nowrap;
 }
 
@@ -60,26 +62,20 @@
   gap: 8px;
 }
 
-/* 标题右侧的 tag：端口与检查项同一种形态，等宽字体便于对齐数字 */
+/* 标题右侧的 tag：与状态徽标、开机自启同档字号与行高，中英文混排高度才一致 */
 .tag,
-.tagOk,
 .tagMissing {
   padding: 1px 7px;
   border-radius: 999px;
   border: 1px solid var(--app-line);
   color: var(--app-ink-faint);
   font-family: var(--mantine-font-family-monospace);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  line-height: 1.4;
   white-space: nowrap;
 }
 
-/* 探测通过：绿色描边，和「开机自启」的实底区分 */
-.tagOk {
-  border-color: var(--app-status-ok);
-  color: var(--app-status-ok);
-}
-
-/* 探测未通过：虚线边框加警示色 */
+/* 探测未通过才警示：正常端口与检查项保持同一档灰，不额外强调 */
 .tagMissing {
   border-style: dashed;
   border-color: var(--app-status-danger);

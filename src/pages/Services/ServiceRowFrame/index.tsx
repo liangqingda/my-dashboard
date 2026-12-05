@@ -7,14 +7,9 @@ import type { ServiceRowFrameProps } from './types';
 
 import styles from './index.scss';
 
-/** 按探测结果取 tag 样式：无探测用中性描边，通过用绿色，未通过用警示虚线 */
-const resolveTagClass = (tag: RowTag): string => {
-  if (tag.ok === undefined) {
-    return styles.tag;
-  }
-
-  return tag.ok ? styles.tagOk : styles.tagMissing;
-};
+/** 按探测结果取 tag 样式：正常与不探测同一档，只有未通过才警示 */
+const resolveTagClass = (tag: RowTag): string =>
+  tag.ok === false ? styles.tagMissing : styles.tag;
 
 /** 一组 tag：端口与检查项共用，顺序与调用方给的一致 */
 const renderTags = (tags: RowTag[]) =>
