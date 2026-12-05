@@ -23,6 +23,12 @@ export type ImagePreviewItem = PreviewItem & {
 /** 裁剪的保存方式：覆盖源文件 / 另存到所选目录下的「- 裁剪」目录 */
 export type ImageCropMode = 'replace' | 'copy';
 
+/**
+ * header 的就近弹层：同一时刻只开一块（图片列表 / 裁剪设置）。
+ * 状态由弹窗持有——列表快捷键（`L`）与「弹层开着时 header 恒可见」都在那一层。
+ */
+export type ImagePreviewPanel = 'list' | 'settings';
+
 /** 保存一张裁剪结果：路径、编码后的图、保存方式与另存父目录 */
 export type ImageCropRequest = {
   /** 源文件绝对路径（`items` 里的 id） */

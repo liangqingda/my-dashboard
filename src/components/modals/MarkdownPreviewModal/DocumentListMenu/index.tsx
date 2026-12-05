@@ -41,6 +41,7 @@ const DocumentListMenu = ({
     onChange={onChangeOpened}
     opened={opened}
     padding={MENU_PADDING}
+    shortcut="L"
     width={MENU_WIDTH}
     zIndex={zIndex}
   >

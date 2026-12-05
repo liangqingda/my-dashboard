@@ -22,8 +22,8 @@
  *   翻篇 / 全屏 / 删除 / 空格 / 点遮罩全部让位；`Esc` 先退裁剪（由外壳 `onRequestEscape` 接管）、
  *   `Enter` 保存。真正写盘（覆盖源文件 / 另存到所选目录下的「- 裁剪」目录）归调用方 `onCrop`；
  * - 裁剪设置：header 的设置图标开一层，选「保存方式」与另存父目录，偏好按页面存进 localStorage；
- * - 键盘：`[` / `]` 与 `←` / `→` 都翻篇，`F` 全屏，`Esc` 退出 / 关窗，`Delete` 触发删除确认，
- *   空格关窗（与其它弹窗一致，只有视频弹窗把空格让给了播放）；删除确认开着时整组快捷键收掉；
+ * - 键盘：`[` / `]` 与 `←` / `→` 都翻篇，`L` 开合图片列表，`F` 全屏，`Esc` 退出 / 关窗，
+ *   `Delete` 触发删除确认，空格关窗（与其它弹窗一致，只有视频弹窗把空格让给了播放）；删除确认开着时整组快捷键收掉；
  * - header 的「设为桌面墙纸」「设为网站背景」只打开二次确认层，真正改系统桌面 / 站点背景归页面的确认层，
  * - 全屏走浏览器 Fullscreen API，与视频预览同一份 `useBrowserFullscreen`。
  */
@@ -56,7 +56,7 @@ import { useImageCrop } from './hooks/use-image-crop';
 import ImageBackgroundActions from './ImageBackgroundActions';
 import ImageEntryActions from './ImageEntryActions';
 import { ImageHeaderActions } from './ImageHeaderActions';
-import type { ImagePreviewModalProps } from './types';
+import type { ImagePreviewModalProps, ImagePreviewPanel } from './types';
 
 import styles from './index.scss';
 
@@ -87,8 +87,11 @@ const ImagePreviewModal = ({
   /** 程序坞窗口层级 1000，图片列表 / 裁剪设置弹层要抬到它上面 */
   const popoverZIndex = DOCK_POPOVER_Z_INDEX;
 
-  /** header 的弹层（图片列表 / 裁剪设置）是否开着：开着时 header 恒可见 */
-  const [actionsOpen, setActionsOpen] = useState(false);
+  /**
+   * header 的就近弹层（图片列表 / 裁剪设置）：同一时刻只开一块。
+   * 状态在这一层，是因为「弹层开着时 header 恒可见」与列表快捷键（`L`，键位在外壳）都要读它。
+   */
+  const [panel, setPanel] = useState<ImagePreviewPanel | null>(null);
   /** 换块滑动是否进行中：进行中先压住新图的加载提示，滑完再放出来 */
   const [switching, setSwitching] = useState(false);
   /**
@@ -139,7 +142,7 @@ const ImagePreviewModal = ({
    * 顺手收起弹层，下次打开先看整幅图。
    */
   const requestClose = () => {
-    setActionsOpen(false);
+    setPanel(null);
 
     if (document.fullscreenElement === null) {
       onClose();
@@ -275,10 +278,11 @@ const ImagePreviewModal = ({
             items={items}
             onCropDirChange={setCropDir}
             onCropModeChange={setCropMode}
-            onOverlayChange={setActionsOpen}
+            onPanelChange={setPanel}
             onPickCropDir={onPickCropDir}
             onSaveCrop={saveCrop}
             onSelect={onSelect}
+            panel={panel}
             popoverZIndex={popoverZIndex}
             tipDark
           />
@@ -291,7 +295,7 @@ const ImagePreviewModal = ({
        * 弹层、删除确认与裁剪开着时恒可见（那几种状态下要操作的就是 header 上的东西）。
        */
       headerOverlay={{
-        suspended: actionsOpen || blocked || cropping,
+        suspended: panel !== null || blocked || cropping,
       }}
       nav={{
         disabled: cropping,
@@ -310,6 +314,12 @@ const ImagePreviewModal = ({
           : () => onRequestDelete(activeItem.id)
       }
       onRequestEscape={cropping ? crop.cancel : undefined}
+      /* 列表快捷键（`L`）：与点 header 那颗「图片列表」同一条路；裁剪态没有列表按钮，键也收掉 */
+      onToggleList={
+        cropping
+          ? undefined
+          : () => setPanel((prev) => (prev === 'list' ? null : 'list'))
+      }
       opened={opened}
       overlayTone="dark"
       shortcutsEnabled={!blocked}

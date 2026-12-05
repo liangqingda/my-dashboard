@@ -5,7 +5,7 @@
  * 键盘：空格按设置（播放 / 暂停、收进程序坞、关闭弹窗），`Enter` 截图，`m` 静音，
  * `[` `]` 翻篇（仅页面窗），`←` `→` 快进 / 后退（页面窗可按设置改为翻篇，
  * 程序坞窗只在播放中或全屏时快进、暂停时切坞窗口），
- * `F` 整屏全屏，`Delete` 删除；双击画面切整屏，单击播放 / 暂停要等一个双击窗口。
+ * `F` 整屏全屏，`Delete` 删除，`L` 开合选集；双击画面切整屏，单击播放 / 暂停要等一个双击窗口。
  * header 与控制栏默认藏着，指针活动才浮出；设置面板含步长、空格去向、悬停帧预览开关与大小、
  * 截图目录与「截图后显示 / 进坞」（方向键去向只在页面窗出现，程序坞窗按播放 / 全屏与否自动换去向）。
  * 页面窗打开时不读盘（只摆封面）：播放 / 截图 / 方向键那一下才挂地址；
@@ -326,6 +326,7 @@ const VideoPreviewModal = ({
       activeId={activeItem.id}
       capturing={capturing}
       dockWindow={dockWindow}
+      episodeOpen={episodeOpen}
       externalApp={externalApp}
       items={items}
       onCapture={
@@ -423,6 +424,8 @@ const VideoPreviewModal = ({
       onRequestDelete={onRequestDelete ? requestDelete : null}
       /* 程序坞窗在播放中 / 全屏时由媒体吃方向键，暂停时让回切坞窗口；页面窗按设置 */
       onSeek={seekEnabled ? seekBy : undefined}
+      /* 列表快捷键（`L`）：与点控制栏那颗「选集」同一条路，键位归 `FreeModal` */
+      onToggleList={() => setEpisodeOpen((prev) => !prev)}
       opened={opened}
       overlayTone="dark"
       /* 空格去向由本窗设置决定：翻到坞外也不改口径，不因图标 hover 态切去装回 */

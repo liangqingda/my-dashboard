@@ -161,6 +161,14 @@ const MarkdownPreviewModal = ({
   /** 编辑态（含草稿预览）收掉阅读类操作与全屏入口（铺满外观保留，见 `fullscreen.showToggle`） */
   const documentActionsVisible = !editing.editing;
   /*
+   * 列表快捷键（`L`）：键位归外壳，这里只给开合动作——与点那颗列表按钮同一条路，
+   * 已开列表就收起、开着别的弹层就切到列表。没有可列的文档时不挂这个键。
+   */
+  const toggleListShortcut =
+    documentActionsVisible && documents !== undefined && documents.items.length > 0
+      ? () => setPanel(panel === 'list' ? null : 'list')
+      : undefined;
+  /*
    * 编辑与删除自成一组（组前一条竖线）：有落盘能力、正文也回来了才给「编辑」入口；
    * 没有这个入口又不在编辑态时，这组一个按钮都没有，整组不渲染——空壳会让那条竖线变成孤线。
    */
@@ -315,6 +323,7 @@ const MarkdownPreviewModal = ({
             ? (withPanelsClosed(removal.request) ?? null)
             : null
         }
+        onToggleList={toggleListShortcut}
         opened={opened}
         shortcutsEnabled={!loading && !interactions.subPreviewOpen && !removal.confirming}
         surfaceId={dockOrigin === 'dock' ? dockId : undefined}

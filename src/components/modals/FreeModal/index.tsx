@@ -100,6 +100,7 @@ const FreeModal = ({
   onRequestEscape,
   onCapture,
   onSeek,
+  onToggleList,
   opened,
   overlayTone = 'light',
   restoreOwnerOnSpace = true,
@@ -278,6 +279,7 @@ const FreeModal = ({
     onSeek,
     onToggleDock: dockShortcut,
     onToggleFullscreen,
+    onToggleList,
     onTogglePlay: media?.onTogglePlay,
   });
 

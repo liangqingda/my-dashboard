@@ -3,12 +3,11 @@
  * 编辑 + 删除自成一组（`ImageEntryActions`）、背景两颗自成一组（`ImageBackgroundActions`），
  * 都由弹窗排在主组右边、组间画竖线——所以这里只管「看哪些图、裁这一张」。
  *
- * 两层弹层的开合归这里持有（列表与设置互斥，开一层就收另一层），再向上报一个
- * 「有没有弹层开着」——弹窗据此让 header 恒可见、并决定遮罩点击的语义。
+ * 两层弹层的开合归弹窗持有（列表快捷键 `L` 与「弹层开着时 header 恒可见」都在那一层），
+ * 这里只把按钮接上；列表与设置互斥由弹窗那份单一状态天然保证。
  * 裁剪写盘归弹窗（它持有图片节点），这里只负责入口与两颗按钮。
  */
 
-import { useState } from 'react';
 import {
   IconCheck,
   IconCrop,
@@ -20,7 +19,11 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import type { UseImageCropResult } from '../hooks/use-image-crop';
 import ImageCropSettings from '../ImageCropSettings';
 import ImageListMenu from '../ImageListMenu';
-import type { ImageCropMode, ImagePreviewItem } from '../types';
+import type {
+  ImageCropMode,
+  ImagePreviewItem,
+  ImagePreviewPanel,
+} from '../types';
 
 /** 与 header 那排图标同一档 */
 const ICON_SIZE = 15;
@@ -55,8 +58,10 @@ export type ImageHeaderActionsProps = {
   onSaveCrop: () => void;
   /** 弹层层级：程序坞窗口里抬到窗口之上 */
   popoverZIndex?: number;
-  /** 任一弹层开合：弹窗据此让 header 恒可见 */
-  onOverlayChange: (open: boolean) => void;
+  /** 当前开着的 header 弹层（图片列表 / 裁剪设置），同一时刻只有一块 */
+  panel: ImagePreviewPanel | null;
+  /** 开合 header 弹层 */
+  onPanelChange: (panel: ImagePreviewPanel | null) => void;
   /** tip 固定深底浅字 */
   tipDark?: boolean;
 };
@@ -69,43 +74,18 @@ export const ImageHeaderActions = ({
   cropMode,
   onCropDirChange,
   onCropModeChange,
-  onOverlayChange,
+  onPanelChange,
   onPickCropDir,
   onSaveCrop,
   onSelect,
+  panel,
   popoverZIndex,
   tipDark = false,
   items,
 }: ImageHeaderActionsProps) => {
-  const [listOpen, setListOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-
-  /** 两层弹层互斥：开一层就把另一层收掉，header 只该有一个「正在操作」的弹层 */
-  const changeListOpen = (next: boolean) => {
-    setListOpen(next);
-
-    if (next) {
-      setSettingsOpen(false);
-    }
-
-    onOverlayChange(next || settingsOpen);
-  };
-
-  const changeSettingsOpen = (next: boolean) => {
-    setSettingsOpen(next);
-
-    if (next) {
-      setListOpen(false);
-    }
-
-    onOverlayChange(next || listOpen);
-  };
-
   /** 进裁剪：能不能裁由入口的禁用态表达，这里只负责收掉弹层、开始会话 */
   const startCrop = () => {
-    setListOpen(false);
-    setSettingsOpen(false);
-    onOverlayChange(false);
+    onPanelChange(null);
     crop.start();
   };
 
@@ -138,9 +118,9 @@ export const ImageHeaderActions = ({
       <ImageListMenu
         activeId={activeId}
         items={items}
-        onChangeOpened={changeListOpen}
+        onChangeOpened={(next) => onPanelChange(next ? 'list' : null)}
         onSelect={onSelect}
-        opened={listOpen}
+        opened={panel === 'list'}
         tipDark={tipDark}
         zIndex={popoverZIndex}
       />
@@ -164,9 +144,9 @@ export const ImageHeaderActions = ({
             mode={cropMode}
             onChangeCropDir={onCropDirChange}
             onChangeMode={onCropModeChange}
-            onChangeOpened={changeSettingsOpen}
+            onChangeOpened={(next) => onPanelChange(next ? 'settings' : null)}
             onPickDir={onPickCropDir}
-            opened={settingsOpen}
+            opened={panel === 'settings'}
             tipDark={tipDark}
             zIndex={popoverZIndex}
           />

@@ -43,6 +43,7 @@ const ImageListMenu = ({
     opened={opened}
     padding={MENU_PADDING}
     position="bottom"
+    shortcut="L"
     tipDark={tipDark}
     width={MENU_WIDTH}
     zIndex={zIndex}

@@ -5,11 +5,13 @@
  * 按钮与弹层都走公共的 `IconPopoverButton`：弹层开着时按钮像设置那颗一样保持主色（`active`），
  * 一眼看得出这一层是它开出来的；弹层开在按钮正上方（控制栏贴着画面下沿，向下会顶出屏幕）。
  *
+ * 开合状态归弹窗持有：列表快捷键（`L`，键位在 `FreeModal`）与「弹层开着时控制栏不收起」
+ * 都要读它，这里只接按钮与点选。
+ *
  * 不做常驻列表：B 站式播放器把目录收进这一层，舞台始终只留画面；条目怎么排、怎么滚归
  * `PreviewItemList`（与图片预览的图片列表同一份），这里只管按钮、落点与开合。
  */
 
-import { useState } from 'react';
 import { IconPlaylist } from '@tabler/icons-react';
 
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
@@ -32,45 +34,36 @@ const VideoEpisodeMenu = ({
   items,
   onChangeOpened,
   onSelect,
+  opened,
   tipDark = false,
   zIndex,
-}: VideoEpisodeMenuProps) => {
-  /** 开合由按钮点击切换；点外部 / Esc 由弹层壳收回并回写这里 */
-  const [opened, setOpened] = useState(false);
-
-  /** 开合同时上报上层：上层据此判断「有没有弹层开着」，点画面只收弹层、不切播放 */
-  const applyOpened = (next: boolean) => {
-    setOpened(next);
-    onChangeOpened?.(next);
-  };
-
-  return (
-    <IconPopoverButton
-      active={opened}
-      hint={`选集（共 ${items.length} 条）`}
-      icon={<IconPlaylist size={ICON_SIZE} stroke={ICON_STROKE} />}
-      label="选集"
-      offset={4}
-      onChange={applyOpened}
-      opened={opened}
-      padding={MENU_PADDING}
-      /* 正上方居中：按钮落在弹层底边中点，而不是贴着弹层右角 */
-      position="top"
+}: VideoEpisodeMenuProps) => (
+  <IconPopoverButton
+    active={opened}
+    hint={`选集（共 ${items.length} 条）`}
+    icon={<IconPlaylist size={ICON_SIZE} stroke={ICON_STROKE} />}
+    label="选集"
+    offset={4}
+    onChange={onChangeOpened}
+    opened={opened}
+    padding={MENU_PADDING}
+    /* 正上方居中：按钮落在弹层底边中点，而不是贴着弹层右角 */
+    position="top"
+    shortcut="L"
+    tipDark={tipDark}
+    width={MENU_WIDTH}
+    zIndex={zIndex}
+  >
+    <PreviewItemList
+      activeId={activeId}
+      items={items}
+      onSelect={(id) => {
+        onSelect(id);
+        onChangeOpened(false);
+      }}
       tipDark={tipDark}
-      width={MENU_WIDTH}
-      zIndex={zIndex}
-    >
-      <PreviewItemList
-        activeId={activeId}
-        items={items}
-        onSelect={(id) => {
-          onSelect(id);
-          applyOpened(false);
-        }}
-        tipDark={tipDark}
-      />
-    </IconPopoverButton>
-  );
-};
+    />
+  </IconPopoverButton>
+);
 
 export default VideoEpisodeMenu;

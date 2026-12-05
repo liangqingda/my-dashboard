@@ -25,6 +25,7 @@ const VideoFooterActions = ({
   activeId,
   capturing,
   dockWindow,
+  episodeOpen,
   externalApp,
   items,
   onCapture,
@@ -54,6 +55,7 @@ const VideoFooterActions = ({
         items={items}
         onChangeOpened={onEpisodeChangeOpened}
         onSelect={onSelect}
+        opened={episodeOpen}
         tipDark={tipDark}
         zIndex={popoverZIndex}
       />

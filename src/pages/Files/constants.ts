@@ -137,6 +137,7 @@ export const FILES_SHORTCUTS: readonly FilesShortcut[] = [
   { action: '清空待拖拽区 / 关闭弹窗', keys: ['Esc'] },
   { action: '回到上一级目录', keys: ['⌘', '↑'] },
   { action: '移动弹窗里收藏 / 取消收藏当前目录', keys: ['C'] },
+  { action: '预览图片 / 视频里开合内容列表（图片列表 / 选集）', keys: ['L'] },
 ];
 
 /** 分组键的固定顺序：文件夹 → 应用 → 文件分类，与平铺顺序一致 */

@@ -15,6 +15,8 @@
  *   翻篇只剩方括号，切坞条目改走 `⌘←` / `⌘→`）；程序坞视频窗只在播放中或全屏时给，
  *   暂停时没给，落到下面那支用 `arrowNav` 切程序坞条目；普通弹窗默认同方括号翻篇；
  * - **`F` 全屏开关**（有全屏按钮时）；
+ * - **`L` 开合内容列表**（调用方给了 `onToggleList` 时）：Markdown 文件列表 / 图片列表 / 视频选集
+ *   都走这一个键，弹层与开合状态归调用方；
  * - **`M` 切程序坞**（能收坞的窗）：已收录 -> 从程序坞移除，未收录 -> 加入（按系统设置那一档），
  *   与 header 那颗横线按钮同一动作；媒体窗（视频预览）也一样——静音只有播放器控制栏的音量按钮，
  *   外壳不占这个键。**`S` 显隐面板**（视频预览的目录列）、**`Enter` 截图**都是调用方给了动作才生效；
@@ -59,8 +61,11 @@ const ARROW_SEEK_DIRECTION: Record<string, FreeModalSeekDirection | undefined> =
 /** 复制键 */
 const COPY_KEY = 'c';
 
-/** 静音键 */
+/** 切程序坞键 */
 const DOCK_KEY = 'm';
+
+/** 内容列表键：三扇预览弹窗共用（Markdown 文件列表 / 图片列表 / 视频选集） */
+const LIST_KEY = 'l';
 
 /** 截图键：回车 */
 const CAPTURE_KEY = 'Enter';
@@ -110,6 +115,11 @@ type ModalShortcutsParams = {
   onToggleDock?: () => void;
   /** 截当前画面（`Enter`，视频预览用来存帧）；不传则该键不动作 */
   onCapture?: () => void;
+  /**
+   * 开合「这一窗的内容列表」（`L`）：三扇预览弹窗共用这一个键，
+   * 弹层与开合状态归业务，外壳只管键位；不传则该键不动作。
+   */
+  onToggleList?: () => void;
   /** 方向键快进 / 后退：传了之后 ← / → 一律归它，翻篇与切坞条目都不再吃方向键 */
   onSeek?: (direction: FreeModalSeekDirection) => void;
   /** 复制能力：要写进剪贴板的文本；不传表示没有复制按钮 */
@@ -147,6 +157,7 @@ export const useModalShortcuts = ({
   onToggleFullscreen,
   onCapture,
   onToggleDock,
+  onToggleList,
   onTogglePlay,
 }: ModalShortcutsParams): void => {
   useEffect(() => {
@@ -245,6 +256,17 @@ export const useModalShortcuts = ({
       if (event.key.toLowerCase() === 'f' && onToggleFullscreen) {
         event.preventDefault();
         onToggleFullscreen();
+
+        return;
+      }
+
+      /*
+       * `l` 开合内容列表：预览弹窗的「这一窗有哪几条」都收在同一层弹层里，
+       * 键位与 tooltip 标注一起归这里，业务只给开合动作。
+       */
+      if (event.key.toLowerCase() === LIST_KEY && onToggleList) {
+        event.preventDefault();
+        onToggleList();
 
         return;
       }
@@ -350,6 +372,7 @@ export const useModalShortcuts = ({
     onSpaceClose,
     onToggleDock,
     onToggleFullscreen,
+    onToggleList,
     onTogglePlay,
   ]);
 };
