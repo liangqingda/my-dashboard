@@ -61,7 +61,7 @@ export type DockWindowSlot = {
   direction?: DockSlideDirection;
   /** 当前阶段；`closing` 时动画结束才卸载，`parked` 表示收进程序坞但实例留着 */
   phase: 'opening' | 'closing' | 'parked';
-  /** 这一份实例里的媒体已经就绪（能直接播）：停泊时图标据此点亮「点开即播」的标记 */
+  /** 这一份实例里的媒体已经就绪（能直接播）：停泊时图标据此点亮「点开即看」的标记 */
   mediaReady?: boolean;
   /**
    * 这扇窗是被页面里点开接管的，还是点了程序坞图标打开的：窗内翻篇口径按它分

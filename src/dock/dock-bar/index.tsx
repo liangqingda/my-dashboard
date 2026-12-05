@@ -224,12 +224,12 @@ const DockBar = () => {
                 const receiving = receivingIds.includes(entry.id);
                 /** 停着但实例还在：再点不重新取数 */
                 const parked = parkedEntryIds.includes(entry.id);
-                /** 停着的那份已经解出元数据、点开即播：才点亮就绪次级小点 */
+                /** 停着的那份已经解出元数据、点开不用重读：才点亮就绪次级小点 */
                 const warm = warmEntryIds.includes(entry.id);
                 let keptHint = '';
 
                 if (parked && !active) {
-                  keptHint = warm ? '（已就绪，点开即播）' : '（保留中，仍在读取）';
+                  keptHint = warm ? '（已就绪，点开即看）' : '（保留中，未读取）';
                 }
 
                 const label = resolveEntryLabel({

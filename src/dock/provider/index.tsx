@@ -315,8 +315,9 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   const hostSlots = windowSlot === null ? liveParked : [...liveParked, windowSlot];
 
   /*
-   * 停着且已经能播的那几条：图标挂半透明次级小点、tip 写「点开即播」。
-   * 只停着还没解出元数据的（刚收进来、后台仍在读）挂最暗的次级点，亮度都压在激活主标记之下。
+   * 停着且已经能播的那几条：图标挂半透明次级小点、tip 写「点开即看」。
+   * 只停着还没解出元数据的（刚收进来、还没读过盘或没解出来）挂最暗的次级点，
+   * 亮度都压在激活主标记之下。
    */
   const warmEntryIds = liveParked
     .filter((slot) => slot.mediaReady === true)

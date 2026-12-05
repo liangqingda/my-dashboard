@@ -8,8 +8,8 @@
  * `F` 整屏全屏，`Delete` 删除，`L` 开合选集；双击画面切整屏，单击播放 / 暂停要等一个双击窗口。
  * header 与控制栏默认藏着，指针活动才浮出；设置面板含步长、空格去向、悬停帧预览开关与大小、
  * 截图目录与「截图后显示 / 进坞」（方向键去向只在页面窗出现，程序坞窗按播放 / 全屏与否自动换去向）。
- * 页面窗打开时不读盘（只摆封面）：播放 / 截图 / 方向键那一下才挂地址；
- * 点图标打开的坞窗不懒，仍按「点回来立刻能播」走（见 `hooks/useMediaGate`）。
+ * 打开不读盘（页面窗与程序坞恢复窗同一口径）：只摆封面，播放 / 截图 / 方向键那一下才挂地址；
+ * 坞窗的保活实例已经读过的不受影响（地址挂上就不再摘，见 `FreeVideo` 与 `hooks/useMediaGate`）。
  */
 
 import { useCallback, useRef, useState } from 'react';
@@ -98,16 +98,10 @@ const VideoPreviewModal = ({
   /** 当前可见那一支的元素：可见的那支才挂上来，键盘、截图、静音、停泊暂停都读它 */
   const videoRef = useRef<HTMLVideoElement | null>(null);
   /**
-   * 打开不读盘：页里点开的窗只摆封面，第一次真要画面（播放 / 截图 / 方向键）才挂地址；
-   * 闸门按窗算——放行过之后，这一扇窗里再翻到的片子按原口径直接加载。
-   * 点图标打开的坞窗不懒——那扇窗的承诺就是「点回来立刻能播」，图标上的热标记也靠打开即就绪。
+   * 打开不读盘：只摆封面，第一次真要画面（播放 / 截图 / 方向键）才挂地址——坞窗与页面窗同一口径。
+   * 收坞保活的那一扇（`keepMounted`）由闸门留着放行（`persist`），接回来仍带着缓冲。
    */
-  const lazyLoad = dockOrigin !== 'dock';
-  /**
-   * 懒加载闸门：播放意图、截图等待与放行都收在它里面。
-   * 弹窗在页面里常驻，关窗不卸载，所以放行状态按 `opened` 在关窗那一刻收回（见 hook）。
-   */
-  const mediaGate = useMediaGate({ lazy: lazyLoad, onReady: onMediaReady, opened, videoRef });
+  const mediaGate = useMediaGate({ lazy: true, opened, onReady: onMediaReady, persist: keepMounted, videoRef });
 
   /** 全站设置里的「续播」：关掉时程序坞窗接回来也要回片头（见 `useRestartOnOpen`） */
   const { resumePlayback, videoFullscreen } = useSettings().settings;
@@ -460,7 +454,7 @@ const VideoPreviewModal = ({
                 expanded={paintedFullscreen}
                 hideControlsOnSelector={MODAL_HEADER_SELECTOR}
                 key={anchorItem.id}
-                lazyLoad={lazyLoad}
+                lazyLoad
                 /* 放行只认可见那一支：翻走的锚点别跟着读一遍盘，切回来再看它要不要读 */
                 loadRequest={anchor.visible && mediaGate.loadRequest}
                 nav={anchor.visible ? playerNav : undefined}
@@ -494,7 +488,7 @@ const VideoPreviewModal = ({
                 expanded={paintedFullscreen}
                 hideControlsOnSelector={MODAL_HEADER_SELECTOR}
                 key={activeItem.id}
-                lazyLoad={lazyLoad}
+                lazyLoad
                 loadRequest={mediaGate.loadRequest}
                 nav={playerNav}
                 onAspectChange={setVideoAspect}

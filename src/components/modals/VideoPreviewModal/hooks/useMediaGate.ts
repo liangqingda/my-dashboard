@@ -8,12 +8,13 @@
  * - **要画面才谈得上结果**：截图得等这一片解出帧（`waitReady`），等不到返回 `false`，
  *   由截图自己按原口径提示「还没解出画面」；方向键快进没有可挪的时间点，只负责把片子读起来。
  *
- * 程序坞恢复窗（`dockOrigin: 'dock'`）不懒：那扇窗的承诺是「点回来立刻能播」，
- * 它的热标记也靠打开即就绪。判据由调用方按 `lazy` 传进来，闸门只管放行与等待。
+ * 程序坞恢复窗与页面窗同一口径（打开只摆封面，播放 / 截图 / 方向键那一下才放行）；
+ * 判据由调用方按 `lazy` 传进来，闸门只管放行与等待。保活实例（`persist`）的放行不随收起收回。
  *
  * 放行按**一次打开**算，不按组件实例：弹窗在页面里常驻（关掉只是不再渲染内容），
  * 状态不会随卸载复位——所以关窗那一刻要把放行收回，否则第一次放过行之后，
- * 之后每次新开预览都会带着「已放行」直接挂地址读盘。
+ * 之后每次新开预览都会带着「已放行」直接挂地址读盘。收坞保活的窗（`persist`）例外：
+ * 元素不卸载，收起来那一下把放行收走就等于把已经读过的一段扔掉。
  */
 
 import type { RefObject } from 'react';
@@ -23,13 +24,18 @@ import { MEDIA_READY_TIMEOUT, READY_STATE_WITH_FRAME } from '../constants';
 import type { VideoReadySource } from '../types';
 
 type UseMediaGateParams = {
-  /** 这一扇窗是不是懒加载：程序坞恢复窗传 `false`，闸门全程放行 */
+  /** 这一扇窗是不是懒加载：页面窗与程序坞恢复窗都传 `true`；`false` 时闸门全程放行 */
   lazy: boolean;
   /** 弹窗此刻开着没有：转假就是这一次打开结束，放行状态归零，下次打开重新懒 */
   opened: boolean;
+  /**
+   * 收坞保活（元素不卸载）：关窗那一刻**不收回放行**——同一支 `<video>` 还挂着地址与缓冲，
+   * 收回来就等于把读过的那一段一起扔掉。页面窗关掉即卸载，用默认 `false`，每次重新懒。
+   */
+  persist?: boolean;
   /** 当前可见那一支的播放器元素：只由可见的那一支挂上来 */
   videoRef: RefObject<HTMLVideoElement | null>;
-  /** 就绪要往上报的那一层（坞窗拿它点亮「点开即播」的热标记）：闸门先叫醒在等的，再转给它 */
+  /** 就绪要往上报的那一层（坞窗拿它点亮「点开即看」的热标记）：闸门先叫醒在等的，再转给它 */
   onReady?: (source: VideoReadySource) => void;
 };
 
@@ -54,6 +60,7 @@ export const useMediaGate = ({
   lazy,
   onReady,
   opened,
+  persist = false,
   videoRef,
 }: UseMediaGateParams): UseMediaGateResult => {
   const [loadRequest, setLoadRequest] = useState(false);
@@ -70,7 +77,7 @@ export const useMediaGate = ({
   if (wasOpened !== opened) {
     setWasOpened(opened);
 
-    if (!opened) {
+    if (!opened && !persist) {
       setLoadRequest(false);
     }
   }

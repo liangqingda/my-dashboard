@@ -155,7 +155,7 @@ export type DockContextValue = {
    */
   parkedEntryIds: readonly string[];
   /**
-   * 停着、且媒体已经就绪的那几条 id：图标上挂半透明小点，tip 写「点开即播」。
+   * 停着、且媒体已经就绪的那几条 id：图标上挂半透明小点，tip 写「点开即看」。
    * 只停着还没解出元数据的不在里面——「收进去」不等于「能播」。
    */
   warmEntryIds: readonly string[];

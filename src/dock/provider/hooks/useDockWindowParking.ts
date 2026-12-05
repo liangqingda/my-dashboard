@@ -116,7 +116,7 @@ export const useDockWindowParking = ({
     slot: {
       ...slot,
       contentEntry: ownerEntryOf(slot),
-      /* 图标上的「点开即播」按收起这一刻的事实算，不依赖事后汇报 */
+      /* 图标上的「点开即看」按收起这一刻的事实算，不依赖事后汇报 */
       mediaReady: isDockSurfacePlayable(slot.entry.id),
       phase: 'parked',
       removeOnExit: false,
