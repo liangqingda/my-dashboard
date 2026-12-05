@@ -416,6 +416,12 @@ html[data-mantine-color-scheme='dark'] {
 }
 
 :root {
+  /*
+   * 全站字号随视口宽度流体缩放：动根字号（rem 基准），组件库与自有 scss 里的 rem
+   * 字号、间距、行高一起等比连锁；上下限由 clamp 兜底。
+   * 下限 14px 保小屏可读，上限 18px 防大屏疏空；流体段以 16px 为锚，斜率 0.25vw。
+   */
+  font-size: clamp(14px, calc(12.5px + 0.25vw), 18px);
   color: var(--app-ink);
   background: var(--app-bg);
   font-family:
