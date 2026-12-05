@@ -166,7 +166,7 @@ export const matchesFilter = (
   category: ServiceCategory,
   filter: ServiceFilter,
 ): boolean => {
-  if (filter === null) {
+  if (filter === null || filter === 'registered') {
     return true;
   }
 
@@ -186,12 +186,17 @@ export const matchesFilter = (
 export const isRuntimeUnavailableRow = (row: RuntimeRowView): boolean =>
   row.status.label === '不可用';
 
-/** 运行时条目是否在当前筛选下可见：兜底不可用条目始终可见 */
+/**
+ * 运行时条目是否在当前筛选下可见：
+ * 兜底不可用条目始终可见；「登记服务」态只看登记服务，运行时条目整体隐藏。
+ */
 export const runtimeRowVisible = (
   row: RuntimeRowView,
   filter: ServiceFilter,
 ): boolean =>
-  isRuntimeUnavailableRow(row) || matchesFilter(classifyRuntimeRow(row), filter);
+  filter === 'registered'
+    ? isRuntimeUnavailableRow(row)
+    : matchesFilter(classifyRuntimeRow(row), filter);
 
 /** 由运行时信息 / 读取失败原因组装展示条目；两者都没有时为空数组 */
 export const resolveRuntimeRows = (
@@ -211,10 +216,11 @@ export const resolveRuntimeRows = (
 };
 
 /**
- * 标题栏右侧的一组指标：连接状态 + 上次更新、运行 / 停止 / 异常 / 开机自启。
+ * 标题栏右侧的一组指标：连接状态 + 上次更新、登记服务、运行 / 停止 / 异常 / 开机自启。
  * 标签 / 竖线分隔 / 数值配色与截断由外壳 `MenuContentLayout` 统一，这里只按数据拼数组。
  *
- * 运行数走强调绿、异常走状态红；可筛选条目挂上 `onToggle`，再点当前项取消筛选。
+ * 「登记服务」切到只看登记服务、隐藏运行时条目；运行数走强调绿、异常走状态红；
+ * 可筛选条目挂上 `onToggle`，再点当前项取消筛选。
  */
 export const describeServiceStats = ({
   serviceCount,
@@ -245,7 +251,12 @@ export const describeServiceStats = ({
       tone: agentOnline ? 'ok' : 'danger',
       value: `${agentOnline ? '已连接' : '已离线'} · ${updatedLabel}`,
     },
-    { label: '登记服务', value: String(serviceCount) },
+    {
+      label: '登记服务',
+      value: String(serviceCount),
+      active: filter === 'registered',
+      onToggle: toggle('registered'),
+    },
     {
       label: '运行',
       tone: 'ok',
