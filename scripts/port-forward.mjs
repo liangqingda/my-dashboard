@@ -18,6 +18,21 @@ const HTTPS_PORT = 443;
 const HTTP_PORT = 80;
 const SITE_HOST = 'dashboard.com';
 
+/**
+ * 端口被另一份实例占用时安静退出，不抛未处理 error 刷崩溃栈：
+ * 占用方继续服务，launchd 的 KeepAlive 不会反复拉起空转进程。
+ */
+function bindQuietly(server, port, label) {
+  server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`[forward] ${label} 端口 ${port} 已被占用，现有实例继续服务，本进程退出`);
+      process.exit(0);
+    }
+    throw error;
+  });
+  return server;
+}
+
 /* 兼容旧 plist（曾传 `80 4173`）：只认大于 1024 的那个当目标端口 */
 const targetPort =
   process.argv
@@ -34,7 +49,7 @@ const tlsForwarder = net.createServer((client) => {
   upstream.on('error', () => client.destroy());
 });
 
-tlsForwarder.listen(HTTPS_PORT, HOST, () => {
+bindQuietly(tlsForwarder, HTTPS_PORT, '443 转发').listen(HTTPS_PORT, HOST, () => {
   console.log(`forwarding ${HOST}:${HTTPS_PORT} -> ${HOST}:${targetPort} (tls)`);
 });
 
@@ -43,6 +58,6 @@ const redirector = http.createServer((req, res) => {
   res.end();
 });
 
-redirector.listen(HTTP_PORT, HOST, () => {
+bindQuietly(redirector, HTTP_PORT, '80 跳转').listen(HTTP_PORT, HOST, () => {
   console.log(`redirecting ${HOST}:${HTTP_PORT} -> https://${SITE_HOST}`);
 });
