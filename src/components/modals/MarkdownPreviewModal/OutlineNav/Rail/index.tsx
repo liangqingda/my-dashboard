@@ -3,13 +3,15 @@
  *
  * 与页面主导航的窄轨同一套口径——收起不是归零，留一列只露图标的窄轨（48px）。
  * 只列**最外层的父级标题**（子标题不进轨，要看得展开那一列），每项只露图标：
- * 图标取标题行首的 emoji（英语笔记的标题都以 emoji 打头），没有才回退到默认的标题图标；
- * 标题全文挂在悬停浮层里（轨里没有文字，这是唯一的可读名）。
+ * 图标取标题行首的 emoji（英语笔记的标题都以 emoji 打头），没有才回退到默认的标题图标。
+ * 轨里没有文字，所以悬停浮层要补两件事：这一颗是哪一节（父级一行），
+ * 以及这一组里还有哪些子标题（引导线下缩进列出，点哪一行都跳到那一节）；
+ * 点浮层里的行会把它重新挂载成关闭态——浮层是自管开合的，不这么做它会一直盖住刚跳过去的那一段。
  * 轨常驻挂载，收起 / 展开只切透明度与 `visibility`：列宽在 184 / 232 与 48 之间过渡时，
  * 图标不跟着重新居中（轨固定贴列左缘、宽 48px，见 `index.scss`）。
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { HoverCard, UnstyledButton } from '@mantine/core';
 import { IconHash } from '@tabler/icons-react';
 
@@ -19,14 +21,19 @@ import { cx } from '@/utils/cx';
 import type { OutlineNavRailProps } from '../../types';
 import { findOutlineKeyPath, revealRowInScroller } from '../utils';
 
-import { RAIL_FLYOUT_WIDTH, RAIL_ICON_SIZE } from './constants';
-import { leadingHeadingIcon } from './utils';
+import {
+  RAIL_FLYOUT_CHILD_INDENT,
+  RAIL_FLYOUT_DEPTH_STEP,
+  RAIL_FLYOUT_WIDTH,
+  RAIL_ICON_SIZE,
+} from './constants';
+import { leadingHeadingIcon, listSubtreeRows } from './utils';
 
 import styles from './index.scss';
 
 /**
  * 标题浮层：轨里只剩图标，浮层是唯一能读到「这一颗是哪一节」的地方。
- * 位置、宽度与主导航的单项浮层一致；层级抬到弹窗内就近弹层那一档——
+ * 位置、宽度与主导航的分组浮层一致；层级抬到弹窗内就近弹层那一档——
  * 程序坞恢复出来的窗比普通弹窗高一层，门户里用默认档会被窗压住。
  */
 const FLYOUT_PROPS = {
@@ -57,6 +64,11 @@ const OutlineNavRail = ({
     return path.length > 0 ? path[0] : null;
   }, [activeIndex, nodes]);
   const activeRef = useRef<HTMLButtonElement | null>(null);
+  /**
+   * 浮层的版本号：`HoverCard` 自己管开合，没有「现在关掉」的入口，
+   * 改一次 key 让它以关闭态重新挂载就是唯一能收起的办法（见文件头）。
+   */
+  const [flyoutVersion, setFlyoutVersion] = useState(0);
 
   /** 当前小节滚进轨的可视区：目录长时点亮的父级不该藏在滚动区外 */
   useEffect(() => {
@@ -65,16 +77,23 @@ const OutlineNavRail = ({
     }
   }, [activeRootKey, collapsed]);
 
+  /** 点浮层里的标题：跳过去，顺手把浮层收掉 */
+  const jumpFromFlyout = (index: number) => {
+    onSelect(index);
+    setFlyoutVersion((version) => version + 1);
+  };
+
   return (
     <div className={cx(styles.rail, collapsed && styles.railOpen)}>
       {nodes.map((node) => {
         const active = node.heading.key === activeRootKey;
         const icon = leadingHeadingIcon(node.heading.text);
+        const rows = listSubtreeRows(node.children);
 
         return (
           <HoverCard
             {...FLYOUT_PROPS}
-            key={node.heading.key}
+            key={`${node.heading.key}:${flyoutVersion}`}
           >
             <HoverCard.Target>
               <UnstyledButton
@@ -101,7 +120,38 @@ const OutlineNavRail = ({
                 )}
               </UnstyledButton>
             </HoverCard.Target>
-            <HoverCard.Dropdown className={styles.flyout}>{node.heading.text}</HoverCard.Dropdown>
+            <HoverCard.Dropdown className={styles.flyout}>
+              <UnstyledButton
+                className={cx(styles.flyoutRow, styles.flyoutParent)}
+                disabled={disabled}
+                onClick={() => jumpFromFlyout(node.index)}
+                type="button"
+              >
+                {node.heading.text}
+              </UnstyledButton>
+              {rows.length > 0 ? (
+                <div className={styles.flyoutChildren}>
+                  {rows.map(({ depth, node: child }) => (
+                    <UnstyledButton
+                      className={cx(
+                        styles.flyoutRow,
+                        child.index === activeIndex && styles.flyoutRowActive,
+                      )}
+                      disabled={disabled}
+                      key={child.heading.key}
+                      onClick={() => jumpFromFlyout(child.index)}
+                      style={{
+                        paddingInlineStart:
+                          RAIL_FLYOUT_CHILD_INDENT + (depth - 1) * RAIL_FLYOUT_DEPTH_STEP,
+                      }}
+                      type="button"
+                    >
+                      {child.heading.text}
+                    </UnstyledButton>
+                  ))}
+                </div>
+              ) : null}
+            </HoverCard.Dropdown>
           </HoverCard>
         );
       })}

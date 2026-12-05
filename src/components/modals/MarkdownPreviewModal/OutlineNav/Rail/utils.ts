@@ -1,10 +1,8 @@
 /**
- * 图标轨的图标来源：目录项没有自带图标，标题文本行首的那个 emoji 就是它的图标。
- *
- * 英语笔记的标题几乎都以 emoji 打头（`## 📋 基础信息`、`## 🧩 练习「serve…」`），
- * 取出来当图标既不必另加字段，也与目录列里读到的行首符号一致；
- * 没有 emoji 的标题由调用方回退到默认的标题图标。
+ * 图标轨的两处纯计算：图标从标题行首取，浮层里的子标题按层级摊平。
  */
+
+import type { MarkdownOutlineNode } from '@/utils/markdown-outline';
 
 /**
  * 行首图标：一个 emoji，连同它的变体选择符（`️`）、键帽、肤色修饰与 ZWJ 组合算作一个。
@@ -21,3 +19,30 @@ const LEADING_EMOJI =
  */
 export const leadingHeadingIcon = (text: string): string | null =>
   text.match(LEADING_EMOJI)?.[0] ?? null;
+
+/** 浮层里的一行子标题：节点本身 + 它相对父级的层级 */
+export type OutlineSubtreeRow = {
+  /** 这一行的子标题 */
+  node: MarkdownOutlineNode;
+  /** 相对父级的层级：直接子标题为 1，孙标题为 2，依此类推 */
+  depth: number;
+};
+
+/**
+ * 把一个父级下面的整棵子树摊平成浮层里的行序列（先父后子、同层按正文顺序）。
+ *
+ * 浮层里没有折叠箭头，层级只能靠缩进表达，所以每一行都带上它相对父级的层级；
+ * 只摊子标题——父级那一行由调用方单独渲染（字号更重、可点入这一节）。
+ *
+ * @param nodes 父级节点的子标题
+ * @param depth 起始层级（从 1 开始，递归时逐层加一）
+ * @returns 按渲染顺序排好的行
+ */
+export const listSubtreeRows = (
+  nodes: MarkdownOutlineNode[],
+  depth = 1,
+): OutlineSubtreeRow[] =>
+  nodes.flatMap((node) => [
+    { depth, node },
+    ...listSubtreeRows(node.children, depth + 1),
+  ]);
