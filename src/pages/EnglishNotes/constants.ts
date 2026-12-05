@@ -172,9 +172,14 @@ export const ALL_CATEGORIES = '__all__';
 export const UNCATEGORIZED_CATEGORY = '__uncategorized__';
 
 /**
- * 列表筛选的存储键：时间范围、指定日期、分类分三个键存。
+ * 列表筛选的存储键：关键词、时间范围、指定日期、分类分四个键存。
  * 和预览筛选一样黏住——刷新页面重新进入仍沿用上次的条件。
  */
+export const NOTES_FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'notes-filter-keyword',
+);
+
 export const NOTES_FILTER_RANGE_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,
   'notes-filter-range',

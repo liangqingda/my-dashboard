@@ -1,13 +1,15 @@
 /**
  * 英语列表的筛选面板（页面 header 的筛选按钮点开就是这个）。
  *
- * 时间范围一档下拉 + 指定日期时出现的日历 + 分类一档下拉，改动即时生效、不用点「应用」。
- * 面板本身无状态：条件由页面持有并持久化（见 `hooks/useNotesFilter`），
- * 这里只把改动交回去——「刷新页面仍沿用上次的条件」因此只有一处实现。
- * 与预览弹窗里的正文筛选（`NoteFilter`）互不相干：这一份只决定列表显示哪些笔记。
+ * 关键词一档输入 + 时间范围一档下拉 + 指定日期时出现的日历 + 分类一档下拉，
+ * 改动即时生效、不用点「应用」。面板本身无状态：条件由页面持有并持久化
+ * （见 `hooks/useNotesFilter`），这里只把改动交回去——「刷新页面仍沿用上次的条件」
+ * 因此只有一处实现。与预览弹窗里的正文筛选（`NoteFilter`）互不相干：
+ * 这一份只决定列表显示哪些笔记。
  *
- * 两个下拉与底部收尾都走公共的 `FreeSelectField` / `FreePanelFooter`，
- * 这一页只定「筛什么」。日历用 `@mantine/dates` 的 `DatePicker`（内联渲染、不带自己的弹层）：
+ * 关键词框挂 `autoFocus`：弹层一打开就能直接打字；两个下拉与底部收尾都走公共的
+ * `FreeSelectField` / `FreePanelFooter`，这一页只定「筛什么」。日历用
+ * `@mantine/dates` 的 `DatePicker`（内联渲染、不带自己的弹层）：
  * 面板本身就是一个弹层，里面再套一层 Portal 会被判成「点在外面」而把面板收掉。
  */
 
@@ -15,8 +17,10 @@ import { Stack } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import dayjs from 'dayjs';
 
-import FreePanelFooter from '@/components/panels/FreePanelFooter';
+import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
+import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
+import FreePanelFooter from '@/components/panels/FreePanelFooter';
 
 import { ALL_CATEGORIES, NOTES_FILTER_RANGE_CODEC, UNCATEGORIZED_CATEGORY } from '../constants';
 
@@ -29,8 +33,10 @@ const NotesFilter = ({
   categoryKey,
   categories,
   date,
+  keyword,
   onCategoryChange,
   onDateChange,
+  onKeywordChange,
   onRangeChange,
   onReset,
   range,
@@ -48,10 +54,22 @@ const NotesFilter = ({
   /** 当前分类在下拉里的取值：空串（不按分类筛）落回「全部分类」 */
   const categoryValue = categoryKey === '' ? ALL_CATEGORIES : categoryKey;
   /** 有没有条件生效：没有时「重置」置灰，点了也没东西可清 */
-  const active = range !== 'all' || categoryKey !== '';
+  const active =
+    range !== 'all' || categoryKey !== '' || keyword.trim() !== '';
 
   return (
     <Stack gap="sm">
+      <FreeSearchInput
+        ariaLabel="关键词"
+        autoFocus
+        clearLabel="清空关键词"
+        label="关键词"
+        onChange={onKeywordChange}
+        placeholder="文件名、知识点里搜"
+        styles={PANEL_FIELD_STYLES}
+        value={keyword}
+      />
+
       <FreeSelectField
         data={RANGE_SELECT_DATA}
         label="时间范围"

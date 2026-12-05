@@ -1,5 +1,5 @@
 /**
- * 英语列表的筛选条件（时间范围 + 指定日期 + 分类）。
+ * 英语列表的筛选条件（关键词 + 时间范围 + 指定日期 + 分类）。
  *
  * 条件记在 localStorage 里：刷新页面重新进入仍沿用上次的选择；
  * 筛选本身是纯函数（见 `utils/filter-notes`），这里只管状态、持久化与「没条件就不筛」。
@@ -15,6 +15,7 @@ import type { NoteSummary, NotesTimeRange, UseNotesFilterResult } from '../types
 import {
   NOTES_FILTER_CATEGORY_STORAGE_KEY,
   NOTES_FILTER_DATE_STORAGE_KEY,
+  NOTES_FILTER_KEYWORD_STORAGE_KEY,
   NOTES_FILTER_RANGE_CODEC,
   NOTES_FILTER_RANGE_STORAGE_KEY,
   TEXT_CODEC,
@@ -22,6 +23,10 @@ import {
 import { filterNotes, isNotesFilterActive } from '../utils/filter-notes';
 
 export const useNotesFilter = (): UseNotesFilterResult => {
+  const [keyword, setKeyword] = useStoredState<string>(
+    NOTES_FILTER_KEYWORD_STORAGE_KEY,
+    TEXT_CODEC,
+  );
   const [range, setRangeState] = useStoredState<NotesTimeRange>(
     NOTES_FILTER_RANGE_STORAGE_KEY,
     NOTES_FILTER_RANGE_CODEC,
@@ -47,28 +52,32 @@ export const useNotesFilter = (): UseNotesFilterResult => {
     [date, setDate, setRangeState],
   );
 
-  const active = isNotesFilterActive({ categoryKey, date, range });
+  const active = isNotesFilterActive({ categoryKey, date, keyword, range });
 
   const apply = useCallback(
-    (notes: NoteSummary[]) => filterNotes(notes, { categoryKey, date, range }),
-    [categoryKey, date, range],
+    (notes: NoteSummary[]) =>
+      filterNotes(notes, { categoryKey, date, keyword, range }),
+    [categoryKey, date, keyword, range],
   );
 
   const reset = useCallback(() => {
+    setKeyword('');
     setRangeState('all');
     setDate('');
     setCategoryKey('');
-  }, [setCategoryKey, setDate, setRangeState]);
+  }, [setCategoryKey, setDate, setKeyword, setRangeState]);
 
   return {
     active,
     apply,
     categoryKey,
     date,
+    keyword,
     range,
     reset,
     setCategoryKey,
     setDate,
+    setKeyword,
     setRange,
   };
 };

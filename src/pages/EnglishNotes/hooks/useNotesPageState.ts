@@ -74,7 +74,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   /** 列表筛选弹层是否打开：由页面持有，切视图、刷新时不留下一个悬着的面板 */
   const [notesFilterOpen, setNotesFilterOpen] = useState(false);
 
-  /** 列表筛选条件（时间范围 + 指定日期 + 分类）：条件持久化在 hook 里 */
+  /** 列表筛选条件（关键词 + 时间范围 + 指定日期 + 分类）：条件持久化在 hook 里 */
   const notesFilter = useNotesFilter();
   const { apply: applyNotesFilter, categoryKey: notesFilterCategoryKey } =
     notesFilter;

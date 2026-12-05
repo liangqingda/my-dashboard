@@ -44,20 +44,23 @@ const English = () => {
       <MenuContentLayout
         actions={
           <>
-            {/* 筛选图标按钮：与预览弹窗的筛选同一个组件，弹层里换成本页的两个筛选项 */}
+            {/* 筛选图标按钮：与预览弹窗的筛选同一个组件，弹层里换成本页的筛选项 */}
             <FilterButton
               active={notesFilter.active}
               label="筛选笔记"
               onChange={state.setNotesFilterOpen}
               opened={notesFilterOpen}
+              shortcut="S"
               width={288}
             >
               <NotesFilter
                 categories={plan.columns}
                 categoryKey={notesFilter.categoryKey}
                 date={notesFilter.date}
+                keyword={notesFilter.keyword}
                 onCategoryChange={notesFilter.setCategoryKey}
                 onDateChange={notesFilter.setDate}
+                onKeywordChange={notesFilter.setKeyword}
                 onRangeChange={notesFilter.setRange}
                 onReset={notesFilter.reset}
                 range={notesFilter.range}
@@ -76,6 +79,7 @@ const English = () => {
           </>
         }
         fill
+        onToggleFilter={() => state.setNotesFilterOpen(!notesFilterOpen)}
         title="英语笔记"
       >
         {error ? (

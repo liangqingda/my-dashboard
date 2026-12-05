@@ -291,8 +291,10 @@ export type UseNoteFilterResult = {
  */
 export type NotesTimeRange = 'all' | 'hour' | 'day' | 'week' | 'month' | 'date';
 
-/** 列表筛选条件：时间范围 + 指定日期 + 分类 */
+/** 列表筛选条件：关键词 + 时间范围 + 指定日期 + 分类 */
 export type NotesFilterCondition = {
+  /** 关键词；空串表示不按关键词筛，匹配文件名与目标知识点 */
+  keyword: string;
   /** 时间范围 */
   range: NotesTimeRange;
   /** 指定日期，`YYYY-MM-DD`；只有 `range === 'date'` 时参与筛选，其余档位保留上次选的那天 */
@@ -341,7 +343,7 @@ export type UseNotesPageStateResult = {
   sortBy: (key: NoteSortKey) => void;
   /** 展示形式 hook：看板 / 表格、挂载状态与切换 */
   viewMode: UseNotesViewModeResult;
-  /** 列表筛选条件与动作（时间范围 + 指定日期 + 分类） */
+  /** 列表筛选条件与动作（关键词 + 时间范围 + 指定日期 + 分类） */
   notesFilter: UseNotesFilterResult;
   /** 列表筛选弹层是否打开 */
   notesFilterOpen: boolean;
@@ -371,6 +373,8 @@ export type UseNotesPageStateResult = {
 
 /** 列表筛选 hook 暴露的状态与动作（见 `hooks/useNotesFilter.ts`） */
 export type UseNotesFilterResult = {
+  /** 当前关键词；空串表示不按关键词筛 */
+  keyword: string;
   /** 当前时间范围 */
   range: NotesTimeRange;
   /** 当前指定日期 */
@@ -379,13 +383,15 @@ export type UseNotesFilterResult = {
   categoryKey: string;
   /** 是否有条件生效（决定 header 筛选图标的高亮与空结果文案） */
   active: boolean;
+  /** 改关键词（写回 localStorage） */
+  setKeyword: (keyword: string) => void;
   /** 改时间范围（写回 localStorage；切到「指定日期」时补上今天的日期） */
   setRange: (range: NotesTimeRange) => void;
   /** 改指定日期（写回 localStorage） */
   setDate: (date: string) => void;
   /** 改分类（写回 localStorage） */
   setCategoryKey: (key: string) => void;
-  /** 清空条件：回到「全部时间 + 全部分类」 */
+  /** 清空条件：回到「无关键词 + 全部时间 + 全部分类」 */
   reset: () => void;
   /** 按当前条件过滤笔记摘要：没条件时原样返回 */
   apply: (notes: NoteSummary[]) => NoteSummary[];

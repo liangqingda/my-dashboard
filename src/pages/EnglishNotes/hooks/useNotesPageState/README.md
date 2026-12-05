@@ -9,7 +9,7 @@
 | 列表摘要取数、刷新 / 静默重载、单篇摘要回灌 | `useEnglishNotes` |
 | 当前打开的那一篇：取正文、保存、刷新、删除 | `useActiveNote` |
 | 看板 / 表格视图切换与挂载保留 | `useNotesViewMode` |
-| 列表筛选（时间范围 + 指定日期 + 分类） | `useNotesFilter` |
+| 列表筛选（关键词 + 时间范围 + 指定日期 + 分类） | `useNotesFilter` |
 | 预览正文筛选（范围 + 关键词） | `useNotePreviewFilter`（经 `useNotePreviewFilter.tsx` 装配成弹窗筛选槽） |
 
 ## 派生口径
