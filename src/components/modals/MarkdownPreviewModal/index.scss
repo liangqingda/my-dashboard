@@ -177,6 +177,21 @@
   margin-bottom: 4px;
 }
 
+/*
+ * 外层列表项内嵌的下一层列表：对话台词项下面紧跟中文译文项，讲解例句项下面紧跟补充例句。
+ * 外层 li 不再额外留底间距把内层往下顶，内层列表底部收到一档，让「外层 + 内层」成一组；
+ * 组与组之间的呼吸感由外层列表自身的间距保留。故事段落译文是独立 <p>，不走这条。
+ */
+.prose li > ul,
+.prose li > ol {
+  margin: 0 0 6px;
+}
+
+.prose li:has(> ul),
+.prose li:has(> ol) {
+  margin-bottom: 0;
+}
+
 /* 加粗只换颜色、不加字重：用夹在正文与标题之间的 --app-ink-strong，避免和标题一样亮 */
 .prose strong {
   color: var(--app-ink-strong);
