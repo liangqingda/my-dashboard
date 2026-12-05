@@ -58,23 +58,45 @@
   background: none;
   color: var(--app-ink-faint);
   cursor: pointer;
-  transition: color var(--app-nav-row-transition);
+  transition:
+    background-color var(--app-nav-row-transition),
+    color var(--app-nav-row-transition);
 }
 
-/* hover 只染主色、不铺底色：与目录列的展开态同一条口径 */
+/* hover：最浅一档底色 + 染主色，与全站图标按钮（`FreeIconAction`）同一套手感 */
 .row:hover {
+  background: var(--app-surface-hover);
   color: var(--app-accent);
 }
 
-/* 当前所在小节：与展开态的选中同口径，只换字色 */
+/*
+ * 点亮的父级：emoji 是彩色字形，`color` 对它不起作用，只染字色等于这一项没有选中态。
+ * 所以这一处用最浅一档主色底（`--app-accent-soft`）当选中标记——与全站「主色浅底」
+ * 的表达一致，默认图标同时也跟着染主色。
+ */
 .rowActive,
 .rowActive:hover {
+  background: var(--app-accent-soft);
   color: var(--app-accent);
 }
 
 /* disabled 的块不响应 hover，指针不要留在 pointer 上 */
 .row:disabled {
   cursor: default;
+}
+
+/* disabled 时 hover 也不给底色：置灰是「这一段不能跳」，不是可点提示 */
+.row:disabled:hover {
+  background: none;
+}
+
+/*
+ * 行首 emoji 直接当图标用：字号定在这一档，与默认图标（17px）视觉高度对齐；
+ * 行高收成 1，免得 emoji 自带的行高把 32px 的行撑开。
+ */
+.emoji {
+  font-size: 16px;
+  line-height: 1;
 }
 
 /* 标题浮层：一行标题看全，排版与展开态的目录行同一套字 */

@@ -500,7 +500,7 @@ export type PreviewHeaderActionsProps = {
 
 /** 标题目录收起后的图标轨：一列图标块，点一下跳到那一节标题 */
 export type OutlineNavRailProps = {
-  /** 目录树（顶层节点）：轨里按文档顺序摊平再排，层级靠图标大小区分 */
+  /** 目录树（顶层节点）：轨里只列这一层，子标题不进轨 */
   nodes: MarkdownOutlineNode[];
   /** 当前小节是第几条标题（-1 表示还判不出） */
   activeIndex: number;
