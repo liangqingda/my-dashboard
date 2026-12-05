@@ -173,17 +173,14 @@ const FilesTable = memo(
       const isFolder = row.kind === 'folder';
       const isApp = row.kind === 'app';
       const dragging = !isApp && dragPaths.includes(entry.path);
-      /** 图片 / 视频行才有程序坞那颗按钮，与网格瓦片同一条口径 */
-      const mediaFile =
-        row.kind === 'file' &&
-        (row.file.category === 'image' || row.file.category === 'video')
-          ? row.file
-          : null;
+      /**
+       * 文件行才可能带媒体动作：这里只把文件本体递下去，
+       * 图片 / 视频 / 系统应用该有哪几颗按钮由 `EntryTileActions` 按 `entry` 派生，本行不判分类
+       */
+      const file = row.kind === 'file' ? row.file : null;
       const dropActive = isFolder && dropTarget === entry.path;
       /** 它自己在待拖拽区里：这一行不接这一手，与网格同一口径 */
       const dropBlocked = isFolder && dropBlockedPath === entry.path;
-      /** 系统自带应用只展示与打开：网格不画动作组，这里也不画，别给一颗删不掉的卸载 */
-      const isSystemApp = row.kind === 'app' && row.app.system;
       /** 这一行就是这次搬家的落点：`done / total` 直接画在行里 */
       const receivingProgress =
         isFolder &&
@@ -276,37 +273,29 @@ const FilesTable = memo(
             </FreeTable.Td>
           )}
           <FreeTable.ActionTd className={styles.actionWidth}>
-            {isSystemApp ? null : (
-              <FreeTable.ActionGroup>
-                <EntryTileActions
-                  bare
-                  docked={mediaFile !== null && dockedMediaPaths.has(mediaFile.path)}
-                  kind={row.kind}
-                  onEdit={onEdit}
-                  onMinimizeToDock={
-                    mediaFile === null
-                      ? undefined
-                      : (sourceEl) => onMinimizeFileToDock(mediaFile, sourceEl)
-                  }
-                  onRemoveFromDock={
-                    mediaFile === null
-                      ? undefined
-                      : () => onRemoveFileFromDock(mediaFile)
-                  }
-                  onRequestDelete={onRequestDelete}
-                  onSetSiteBackground={
-                    row.kind === 'file' && row.file.category === 'image'
-                      ? () => onSetSiteBackground(row.file)
-                      : undefined
-                  }
-                  onSetWallpaper={
-                    row.kind === 'file' && row.file.category === 'image'
-                      ? () => onSetWallpaper(row.file)
-                      : undefined
-                  }
-                />
-              </FreeTable.ActionGroup>
-            )}
+            <FreeTable.ActionGroup>
+              <EntryTileActions
+                bare
+                docked={file !== null && dockedMediaPaths.has(file.path)}
+                entry={entry}
+                onEdit={onEdit}
+                onMinimizeToDock={
+                  file === null
+                    ? undefined
+                    : (sourceEl) => onMinimizeFileToDock(file, sourceEl)
+                }
+                onRemoveFromDock={
+                  file === null ? undefined : () => onRemoveFileFromDock(file)
+                }
+                onRequestDelete={onRequestDelete}
+                onSetSiteBackground={
+                  file === null ? undefined : () => onSetSiteBackground(file)
+                }
+                onSetWallpaper={
+                  file === null ? undefined : () => onSetWallpaper(file)
+                }
+              />
+            </FreeTable.ActionGroup>
           </FreeTable.ActionTd>
         </FreeTable.Tr>
       );

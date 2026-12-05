@@ -61,13 +61,11 @@ const AppTile = memo(
       </span>
     </UnstyledButton>
 
-    {app.system ? null : (
-      <EntryTileActions
-        className={styles.actions}
-        kind="app"
-        onRequestDelete={onRequestUninstall}
-      />
-    )}
+    <EntryTileActions
+      className={styles.actions}
+      entry={app}
+      onRequestDelete={onRequestUninstall}
+    />
   </div>
   ),
 );

@@ -212,28 +212,16 @@ const DirectoryGrid = ({
       onDragEnd={onDragEnd}
       onDragStartEntry={() => onDragStartEntry(file)}
       onEdit={() => onEditEntry(file)}
-      onMinimizeToDock={
-        file.category === 'video' || file.category === 'image'
-          ? (sourceEl) => onMinimizeFileToDock(file, sourceEl)
-          : undefined
-      }
+      onMinimizeToDock={(sourceEl) => onMinimizeFileToDock(file, sourceEl)}
       onOpen={previewHandler(file, onOpenVideo, onOpenImage, onOpenMarkdown)}
       onOpenExternal={onOpenExternalVideo}
       onOpenInEditor={
         file.editorOpenable ? () => onOpenInEditor(file) : undefined
       }
-      onRemoveFromDock={
-        file.category === 'video' || file.category === 'image'
-          ? () => onRemoveFileFromDock(file)
-          : undefined
-      }
+      onRemoveFromDock={() => onRemoveFileFromDock(file)}
       onRequestDelete={() => onRequestDeleteEntry(file.path)}
-      onSetSiteBackground={
-        file.category === 'image' ? () => onSetSiteBackground(file) : undefined
-      }
-      onSetWallpaper={
-        file.category === 'image' ? () => onSetWallpaper(file) : undefined
-      }
+      onSetSiteBackground={() => onSetSiteBackground(file)}
+      onSetWallpaper={() => onSetWallpaper(file)}
       onTogglePending={(sourceEl) =>
         onTogglePending(file, sourceEl?.getBoundingClientRect())
       }

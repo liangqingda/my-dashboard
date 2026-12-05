@@ -1,19 +1,17 @@
 /**
- * 瓦片右上角浮出的操作按钮组：文件夹 / 文件是重命名 + 删除（图片另加「设为桌面墙纸」
- * 与「设为网站背景」两颗），应用只有卸载一项；文件夹 / 文件另有一颗「加入 / 移出待拖拽区」。
- * 图片 / 视频的程序坞按钮只有一颗，按条目状态换去向：
- * 未收录是「加入程序坞」，已收录换成「从程序坞移除」——对着同一条内容，「加入」已经没有事可做。
- * 用图标按钮（`sm` 档 + 16px 图标，与标题栏同档，压在缩略图上不必抢占视野）。
- * 瓦片形态整组坐在一层半透明深底片上（`--app-glass-chip-media` + `tipDark` 浅图标，不随主题与浓度变）：
- * 缩略图明暗不可控，深底浅字才能让按钮对任何照片都保持同一份对比——但它只是「可读」的底，
- * 不到压一块黑的程度。这层不挂 `backdrop-filter`——瓦片几百片，逐片一层模糊会把合成层按条目拖上去（
- * `opacity: 0` 的模糊元素也建层），用描边 + 轻阴影顶替原来的分离感。
- * `bare` 是表格形态：底片只服务缩略图这种明暗不可控的背景，表格行内不需要，传 `bare` 后按钮裸排，
- * 对齐与组内间距交给 `FreeTable` 的操作列组件。
- * 按钮挂一句极短的悬停提示（`tooltipLabel`，如「重命名」「删除」）：图标小、又压在缩略图上，
- * 光看图猜不出是哪一项；完整含义仍留在 `aria-label` 给读屏。点击各自吞掉冒泡，
- * 避免触发瓦片本体的打开行为。
- * 显隐由瓦片外壳 hover 控制，本组件只负责按钮与定位排布（表格视图传 `bare` + 自己的定位类，让按钮常态可见）。
+ * 瓦片 / 表格行右上角的操作按钮组。
+ *
+ * **哪几颗按钮由 `entry` 派生，判定只在这里一份**：视图（网格瓦片、表格行）只提供回调，
+ * 不再各自判「这是不是图片 / 视频 / 系统应用」。以前两套视图各写一遍，结果表格漏了程序坞、
+ * 系统应用多了一颗卸载——同一件事写两遍就一定会漂。
+ *
+ * 规则：
+ * - 文件夹：重命名 + 删除，另有可选的「加入 / 移出待拖拽区」；
+ * - 文件：重命名 + 删除；图片另有墙纸 / 网站背景；图片与视频另有程序坞（一颗，按条目状态换去向）；
+ * - 应用：只有卸载；系统自带应用整组不画（别给一颗删不掉的卸载）。
+ *
+ * 其余：图标按钮 `sm` 档 + 16px；瓦片形态坐在一层半透明深底片上（`--app-glass-chip-media` + `tipDark`），
+ * 表格形态传 `bare` 裸排、常态可见、普通自适应色。点击各自吞掉冒泡，避免触发瓦片本体的打开行为。
  */
 
 import { memo } from 'react';
@@ -33,7 +31,7 @@ import { cx } from '@/utils/cx';
 
 import { ENTRY_KIND_LABELS } from '../constants';
 
-import type { EntryTileActionsProps } from './types';
+import type { EntryTileActionsProps, EntryTileKind } from './types';
 
 import styles from './index.scss';
 
@@ -54,7 +52,7 @@ const EntryTileActions = memo(
   ({
     bare = false,
     docked = false,
-    kind,
+    entry,
     onEdit,
     onMinimizeToDock,
     onRemoveFromDock,
@@ -66,13 +64,32 @@ const EntryTileActions = memo(
     pending = false,
     className,
   }: EntryTileActionsProps) => {
+    /** 条目形态从本体派生：视图不再传 kind，也就不存在两边各判一次 */
+    const isFile = 'category' in entry;
+    const isApp = 'system' in entry;
+    let kind: EntryTileKind = 'folder';
+
+    if (isApp) {
+      kind = 'app';
+    } else if (isFile) {
+      kind = 'file';
+    }
+
     const label = ENTRY_KIND_LABELS[kind];
+    const isMedia = isFile && (entry.category === 'image' || entry.category === 'video');
+    const isImage = isFile && entry.category === 'image';
     /** 瓦片压在缩略图上用媒体浅字档；表格裸排走普通自适应色，不固定浅字 */
     const onMedia = !bare;
-    /** 程序坞那颗按钮：已收录就换去向（移除），未收录才是收进去；两者都不给就不画 */
+
+    /** 系统自带应用只展示与打开：整组不画 */
+    if (isApp && entry.system) {
+      return null;
+    }
+
+    /** 程序坞那颗按钮只有一颗，按条目状态换去向；图片 / 视频才有 */
     let dockAction: ReactNode = null;
 
-    if (docked && onRemoveFromDock) {
+    if (isMedia && docked && onRemoveFromDock) {
       dockAction = (
         <FreeIconAction
           label="从程序坞移除"
@@ -86,7 +103,7 @@ const EntryTileActions = memo(
           <IconWindowOff size={ACTION_ICON_SIZE} />
         </FreeIconAction>
       );
-    } else if (onMinimizeToDock) {
+    } else if (isMedia && onMinimizeToDock) {
       dockAction = (
         <FreeIconAction
           label="加入程序坞"
@@ -127,11 +144,7 @@ const EntryTileActions = memo(
     /** 两种形态共用同一块底片：整组按钮，或待拖拽模式下只剩的这一颗；表格档去掉底片 */
     const shell = (content: ReactNode) => (
       <div
-        className={cx(
-          styles.actions,
-          bare && styles.bare,
-          className,
-        )}
+        className={cx(styles.actions, bare && styles.bare, className)}
         data-tile-actions="true"
       >
         {content}
@@ -145,7 +158,7 @@ const EntryTileActions = memo(
     return shell(
       <>
         {dockAction}
-        {onSetWallpaper ? (
+        {isImage && onSetWallpaper ? (
           <FreeIconAction
             label="设为桌面墙纸"
             onClick={(event) => {
@@ -158,7 +171,7 @@ const EntryTileActions = memo(
             <IconWallpaper size={ACTION_ICON_SIZE} />
           </FreeIconAction>
         ) : null}
-        {onSetSiteBackground ? (
+        {isImage && onSetSiteBackground ? (
           <FreeIconAction
             label="设为网站背景"
             onClick={(event) => {
@@ -172,7 +185,7 @@ const EntryTileActions = memo(
           </FreeIconAction>
         ) : null}
         {pendingAction}
-        {onEdit ? (
+        {isApp || onEdit === undefined ? null : (
           <FreeIconAction
             label={`重命名${label}`}
             onClick={(event) => {
@@ -185,9 +198,9 @@ const EntryTileActions = memo(
           >
             <IconPencil size={ACTION_ICON_SIZE} />
           </FreeIconAction>
-        ) : null}
+        )}
         <FreeIconAction
-          label={kind === 'app' ? '卸载应用' : `删除${label}`}
+          label={isApp ? '卸载应用' : `删除${label}`}
           onClick={(event) => {
             event.stopPropagation();
             onRequestDelete();
@@ -195,7 +208,7 @@ const EntryTileActions = memo(
           size="sm"
           tipDark={onMedia}
           tone="danger"
-          tooltipLabel={kind === 'app' ? '卸载' : '删除'}
+          tooltipLabel={isApp ? '卸载' : '删除'}
         >
           <IconTrash size={ACTION_ICON_SIZE} />
         </FreeIconAction>

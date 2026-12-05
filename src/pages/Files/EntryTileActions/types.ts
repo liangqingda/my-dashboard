@@ -1,27 +1,32 @@
 /**
- * 瓦片右上角操作按钮组的 props。
+ * 瓦片 / 表格行操作按钮组的 props。
+ *
+ * 按钮画哪几颗由 `entry` 在组件内部派生（分类、是否系统应用），视图只给回调；
+ * 不要在调用方再按 `category` / `system` 判一遍——那样两套视图就会各长一套规则。
  */
+
+import type { AppEntry, FileEntry, FolderEntry } from '../types';
 
 /** 条目类型：决定按钮 tooltip 与确认弹窗文案 */
 export type EntryTileKind = 'folder' | 'file' | 'app';
 
 /** 操作按钮组的入参 */
 export type EntryTileActionsProps = {
-  /** 条目类型：文件夹 / 文件 / 应用 */
-  kind: EntryTileKind;
-  /** 这条内容的预览已经在程序坞里：程序坞那颗按钮换成「从程序坞移除」 */
+  /** 这一条的本体：按钮集合按它的类型 / 分类 / 是否系统应用派生 */
+  entry: FolderEntry | FileEntry | AppEntry;
+  /** 这条媒体的预览已经在程序坞里：程序坞那颗按钮换成「从程序坞移除」 */
   docked?: boolean;
-  /** 重命名本条；应用不给改名入口，不传就不画 */
+  /** 重命名本条（应用没有改名入口，传了也不会画） */
   onEdit?: () => void;
-  /** 请求删除本条（先弹二次确认）；应用是「卸载」 */
+  /** 请求删除本条（先弹二次确认）；应用是「卸载」，系统自带应用整组不画 */
   onRequestDelete: () => void;
-  /** 请求把这张图片设为桌面墙纸（先弹二次确认）；只有图片条目会传，不传就不画 */
+  /** 请求把这张图片设为桌面墙纸（先弹二次确认）；只有图片条目会画这颗 */
   onSetWallpaper?: () => void;
-  /** 请求把这张图片设为网站背景（先弹二次确认）；只有图片条目会传，不传就不画 */
+  /** 请求把这张图片设为网站背景（先弹二次确认）；只有图片条目会画这颗 */
   onSetSiteBackground?: () => void;
-  /** 直接把这条媒体加入程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */
+  /** 直接把这条媒体加入程序坞（只有图片 / 视频会画这颗）；`sourceEl` 是飞行起点 */
   onMinimizeToDock?: (sourceEl: HTMLElement | null) => void;
-  /** 把这条媒体从程序坞移除 */
+  /** 把这条媒体从程序坞移除（这条已在坞里时，那颗按钮换这个去向） */
   onRemoveFromDock?: () => void;
   /** 这条已在待拖拽区里：那一颗按钮换成「从待拖拽区移出」并亮成强调色 */
   pending?: boolean;

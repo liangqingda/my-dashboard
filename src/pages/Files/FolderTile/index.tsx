@@ -162,7 +162,7 @@ const FolderTile = memo(
 
       <EntryTileActions
         className={styles.actions}
-        kind="folder"
+        entry={folder}
         onEdit={() => onEdit?.()}
         onRequestDelete={() => onRequestDelete?.()}
         onTogglePending={onTogglePending}

@@ -283,23 +283,13 @@ const FileTile = memo(
         <EntryTileActions
           className={styles.actions}
           docked={docked}
-          kind="file"
-          onEdit={() => onEdit?.()}
-          onMinimizeToDock={
-            isMedia && onMinimizeToDock
-              ? (sourceEl) => onMinimizeToDock(sourceEl)
-              : undefined
-          }
-          onRemoveFromDock={
-            docked && isMedia && onRemoveFromDock
-              ? () => onRemoveFromDock()
-              : undefined
-          }
+          entry={file}
+          onEdit={onEdit}
+          onMinimizeToDock={onMinimizeToDock}
+          onRemoveFromDock={onRemoveFromDock}
           onRequestDelete={() => onRequestDelete?.()}
-          onSetSiteBackground={
-            onSetSiteBackground ? () => onSetSiteBackground() : undefined
-          }
-          onSetWallpaper={onSetWallpaper ? () => onSetWallpaper() : undefined}
+          onSetSiteBackground={onSetSiteBackground}
+          onSetWallpaper={onSetWallpaper}
           onTogglePending={onTogglePending}
           onlyPending={hideActions}
           pending={pending}
