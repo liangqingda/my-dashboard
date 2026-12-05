@@ -2,7 +2,7 @@
   {
     "id": "my-dashboard",
     "name": "my-dashboard",
-    "description": "个人工作台",
+    "description": "本仓库的 Vite 开发服务器（带 HMR）；生产预览走 4173，经 dashboard.com 入口访问",
     "cwd": "/Users/lqd/projects/my-dashboard",
     "port": 3000,
     "url": "http://localhost:3000",

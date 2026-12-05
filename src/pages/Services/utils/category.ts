@@ -12,6 +12,8 @@ import type {
 type ClassifiableService = Pick<ServiceCategory, 'running' | 'autoStart'> & {
   build: 'ok' | 'fail' | 'starting' | 'stopped' | 'unknown';
   deployOutcome: 'success' | 'failed' | null;
+  /** 工作台自身：不可单独停止，停掉当前页面就打不开 */
+  canStop: boolean;
 };
 
 /** 已登记服务 → 归类口径：运行 / 异常 / 开机自启 */
@@ -22,6 +24,10 @@ export const classifyService = (
   failed: service.build === 'fail' || service.deployOutcome === 'failed',
   autoStart: service.autoStart,
 });
+
+/** 登记服务是否属于本站自身（工作台 dev 进程），与外部登记服务分组区分 */
+export const isOwnService = (service: Pick<ClassifiableService, 'canStop'>) =>
+  !service.canStop;
 
 /** 运行时条目 → 归类口径：徽标绿 / 警告算运行，红 / 灰算停止；红算异常 */
 export const classifyRuntimeRow = (row: RuntimeRowView): ServiceCategory => ({

@@ -7,6 +7,7 @@ import RuntimeRows from '../RuntimeRows';
 import ServiceRow from '../ServiceRow';
 import {
   classifyService,
+  isOwnService,
   matchesFilter,
   resolveRuntimeRows,
   runtimeRowVisible,
@@ -28,10 +29,18 @@ const ServicesManager = ({
   const visibleServices = services.filter((service) =>
     matchesFilter(classifyService(service), filter),
   );
+  /** 本站自身的 dev 进程与运行时三层归一组，其余登记服务归另一组 */
+  const ownServices = visibleServices.filter(isOwnService);
+  const externalServices = visibleServices.filter(
+    (service) => !isOwnService(service),
+  );
   /** 空态判定要两类条目一起算：运行时还有可见条目时，不显示「无符合条目」 */
-  const visibleRuntimeCount = resolveRuntimeRows(info, agentOnline, infoError).filter(
+  const visibleRuntimeRows = resolveRuntimeRows(info, agentOnline, infoError).filter(
     (row) => runtimeRowVisible(row, filter),
-  ).length;
+  );
+  const visibleRuntimeCount = visibleRuntimeRows.length;
+  /** 本站组在运行时全被筛掉、且自身 dev 也不可见时，整组隐藏，避免孤立标题 */
+  const ownGroupVisible = visibleRuntimeCount > 0 || ownServices.length > 0;
   const emptyAfterFilter =
     !loading &&
     filter !== null &&
@@ -43,7 +52,44 @@ const ServicesManager = ({
       <OfflineAlert />
       <div aria-busy={loading} className={styles.list}>
         {loading && <Text className={styles.empty}>正在读取服务…</Text>}
-        <RuntimeRows filter={filter} info={info} infoError={infoError} />
+
+        {ownGroupVisible && (
+          <section className={styles.group}>
+            <Text className={styles.groupTitle}>本站服务</Text>
+            <RuntimeRows filter={filter} info={info} infoError={infoError} />
+            {ownServices.map((service) => (
+              <ServiceRow
+                busy={busy}
+                key={service.id}
+                offline={!agentOnline}
+                onDeploy={deploy}
+                onRestart={restart}
+                onStart={start}
+                onStop={stop}
+                service={service}
+              />
+            ))}
+          </section>
+        )}
+
+        {externalServices.length > 0 && (
+          <section className={styles.group}>
+            <Text className={styles.groupTitle}>其它登记服务</Text>
+            {externalServices.map((service) => (
+              <ServiceRow
+                busy={busy}
+                key={service.id}
+                offline={!agentOnline}
+                onDeploy={deploy}
+                onRestart={restart}
+                onStart={start}
+                onStop={stop}
+                service={service}
+              />
+            ))}
+          </section>
+        )}
+
         {!loading && agentOnline && services.length === 0 && (
           <Text c="dimmed" className={styles.empty}>
             暂无已登记的服务。
@@ -59,18 +105,6 @@ const ServicesManager = ({
             没有符合当前筛选的条目。
           </Text>
         )}
-        {visibleServices.map((service) => (
-          <ServiceRow
-            busy={busy}
-            key={service.id}
-            offline={!agentOnline}
-            onDeploy={deploy}
-            onRestart={restart}
-            onStart={start}
-            onStop={stop}
-            service={service}
-          />
-        ))}
       </div>
     </div>
   );

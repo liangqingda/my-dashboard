@@ -23,6 +23,7 @@ export {
 export {
   classifyRuntimeRow,
   classifyService,
+  isOwnService,
   isRuntimeUnavailableRow,
   matchesFilter,
   runtimeRowVisible,

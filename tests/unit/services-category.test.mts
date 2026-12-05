@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
   classifyRuntimeRow,
   classifyService,
+  isOwnService,
   matchesFilter,
   runtimeRowVisible,
   summarizeCategories,
@@ -32,6 +33,7 @@ describe('服务页归类口径', () => {
         autoStart: true,
         build: 'ok',
         deployOutcome: null,
+        canStop: true,
       }),
       { running: true, failed: false, autoStart: true },
     );
@@ -42,9 +44,15 @@ describe('服务页归类口径', () => {
         autoStart: false,
         build: 'fail',
         deployOutcome: 'failed',
+        canStop: true,
       }),
       { running: false, failed: true, autoStart: false },
     );
+  });
+
+  it('不可停止的登记服务判为本站自身，可停止的归外部登记服务', () => {
+    assert.equal(isOwnService({ canStop: false }), true);
+    assert.equal(isOwnService({ canStop: true }), false);
   });
 
   it('运行时条目跟随行上的自启标记，不再被一刀切 false', () => {
@@ -61,9 +69,9 @@ describe('服务页归类口径', () => {
 
   it('开机自启筛选只保留自启条目，计数一并纳入运行时条目', () => {
     const categories = [
-      classifyService({ running: true, autoStart: true, build: 'ok', deployOutcome: null }),
+      classifyService({ running: true, autoStart: true, build: 'ok', deployOutcome: null, canStop: true }),
       classifyRuntimeRow(runtimeRow()),
-      classifyService({ running: true, autoStart: false, build: 'ok', deployOutcome: null }),
+      classifyService({ running: true, autoStart: false, build: 'ok', deployOutcome: null, canStop: true }),
     ];
 
     const summary = summarizeCategories(categories);

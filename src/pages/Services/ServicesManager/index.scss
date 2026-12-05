@@ -16,6 +16,18 @@
   overflow: hidden;
 }
 
+/* 分组段：组间只留一道细亮线，标题压在段首 */
+.group + .group {
+  border-top: 1px solid var(--app-line);
+}
+
+.groupTitle {
+  padding: 10px 16px 4px;
+  color: var(--app-ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 .empty {
   padding: var(--app-space-lg);
 }
