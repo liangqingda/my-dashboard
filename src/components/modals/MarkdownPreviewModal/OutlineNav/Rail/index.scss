@@ -1,0 +1,97 @@
+/* 标题目录收起后的图标轨：与页面主导航的窄轨同一套尺寸（48px 轨 / 32px 图标块） */
+
+/*
+ * 轨本身：绝对定位贴着列左缘、固定 48px 宽——列宽在 184 / 232 与 48 之间过渡时，
+ * 图标不跟着重新居中，只在原地淡入淡出。常驻挂载，显隐交给 `.railOpen`。
+ * 字号、层级这些参数都在图标尺寸里（`constants.ts`），这里只管排布。
+ */
+.rail {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  display: flex;
+  width: 48px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* 窄轨只有 48px，滚动条会把图标挤歪，两种引擎都整条收掉 */
+  scrollbar-width: none;
+  opacity: 0;
+  visibility: hidden;
+  /* 隐藏时整条不接指针：轨比文字列晚淡出，别在这段时间里截走上方几行的 hover */
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--app-ease-standard),
+    visibility 160ms;
+}
+
+.rail::-webkit-scrollbar {
+  width: 0;
+}
+
+/*
+ * 收起态：淡入晚 140ms 起手——文字列淡出要 160ms，等它基本淡完图标再显形，
+ * 两者就不会在 48px 这一窄条里叠在一起；`pointer-events` 立刻恢复，收起后马上可点。
+ * 展开时这一档的延迟随类名一起撤掉，淡出立刻开始。
+ */
+.railOpen {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 140ms;
+}
+
+/* 单颗图标：32px 见方，与主导航窄轨的行同尺寸 */
+.row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--app-ink-faint);
+  cursor: pointer;
+  transition: color var(--app-nav-row-transition);
+}
+
+/* hover 只染主色、不铺底色：与目录列的展开态同一条口径 */
+.row:hover {
+  color: var(--app-accent);
+}
+
+/* 当前所在小节：与展开态的选中同口径，只换字色 */
+.rowActive,
+.rowActive:hover {
+  color: var(--app-accent);
+}
+
+/* disabled 的块不响应 hover，指针不要留在 pointer 上 */
+.row:disabled {
+  cursor: default;
+}
+
+/* 标题浮层：一行标题看全，排版与展开态的目录行同一套字 */
+.flyout {
+  padding: 6px 8px;
+  border-radius: var(--app-nav-row-radius);
+  color: var(--app-ink-soft);
+  font-family: var(--app-serif);
+  font-size: 0.805rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: var(--app-float-shadow-popover);
+}
+
+/* 减弱动效时收起 / 展开直接到位，不做淡入淡出 */
+@media (prefers-reduced-motion: reduce) {
+  .rail {
+    transition: none;
+  }
+}

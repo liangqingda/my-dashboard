@@ -1,5 +1,6 @@
 /**
- * 标题导航的 DOM 操作：树里定位某个下标对应节点的 key 路径，以及把高亮行滚进目录可视区。
+ * 标题导航的树操作与 DOM 操作：把树摊平成一列、树里定位某个下标对应节点的 key 路径，
+ * 以及把高亮行滚进目录可视区。
  */
 
 import type { MarkdownOutlineNode } from '@/utils/markdown-outline';
@@ -49,6 +50,32 @@ export const findOutlineKeyPath = (
   }
 
   return path.slice(0, depth);
+};
+
+/**
+ * 把目录树按文档顺序摊平成一列：父标题在前，紧跟它自己的子标题。
+ *
+ * 收起后的图标轨没有缩进可依，只能靠「一列从上往下」交代顺序，所以先摊平再渲染。
+ * 标题树很浅（h1–h4），直接递归；结果用下标追加，不走数组变异的 push。
+ *
+ * @param nodes 目录树（顶层节点）
+ * @returns 深度优先（文档顺序）的扁平节点列表
+ */
+export const flattenOutlineNodes = (
+  nodes: MarkdownOutlineNode[],
+): MarkdownOutlineNode[] => {
+  const flat: MarkdownOutlineNode[] = [];
+
+  const walk = (level: MarkdownOutlineNode[]) => {
+    for (const node of level) {
+      flat[flat.length] = node;
+      walk(node.children);
+    }
+  };
+
+  walk(nodes);
+
+  return flat;
 };
 
 /** 往上找最近的、纵向可滚动的祖先 */

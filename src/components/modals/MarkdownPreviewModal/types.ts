@@ -498,6 +498,20 @@ export type PreviewHeaderActionsProps = {
   onKeepEditing: () => void;
 };
 
+/** 标题目录收起后的图标轨：一列图标块，点一下跳到那一节标题 */
+export type OutlineNavRailProps = {
+  /** 目录树（顶层节点）：轨里按文档顺序摊平再排，层级靠图标大小区分 */
+  nodes: MarkdownOutlineNode[];
+  /** 当前小节是第几条标题（-1 表示还判不出） */
+  activeIndex: number;
+  /** 目录列是否已收起：收起才显形；展开时藏起来但常驻挂载，宽度动画期间不重排 */
+  collapsed: boolean;
+  /** 编辑态下禁用跳转 */
+  disabled: boolean;
+  /** 点击某一条标题；参数是标题在正文里的下标 */
+  onSelect: (index: number) => void;
+};
+
 /** 标题目录 sidebar 的入参 */
 export type OutlineNavProps = {
   /** 文档内标题列表：传的就是屏上正文的那一份（筛选时按筛后正文算，目录与内容一致） */

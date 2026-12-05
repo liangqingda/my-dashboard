@@ -2,9 +2,8 @@
  * 面板右边缘的收起 / 展开按钮：始终压在右侧那条分界线上，平时不显形，
  * hover / 按下才浮出一条短竖线，点一下开合。
  *
- * 面板收起后还有宽度（收成图标轨）时，热区与展开态一模一样、不另画箭头——分界线还在，
- * 用户照样找得到这条边。面板宽度归零时（弹窗的标题目录列）连边都没了，才改铺一条
- * 带右向箭头的窄轨兜住入口。
+ * 面板收起后都还留着宽度（主导航与弹窗目录列都收成图标轨），右边缘那条分界线一直在，
+ * 所以收起态只有一种画法：热区与展开态完全一样、不另画箭头——这条边本身就是入口。
  *
  * 只负责外观与点击；收起状态由调用方持有（主导航存 `app:sidebar`，弹窗目录列存在这一层预览的
  * 偏好对象里）。面板宽度固定，边缘不承担拖拽改宽，所以这里是一个普通按钮，
@@ -14,9 +13,6 @@
  */
 
 import { UnstyledButton } from '@mantine/core';
-import { IconChevronRight } from '@tabler/icons-react';
-
-import { cx } from '@/utils/cx';
 
 import type { PanelCollapseHandleProps } from './types';
 
@@ -24,7 +20,6 @@ import styles from './index.scss';
 
 const PanelCollapseHandle = ({
   collapsed,
-  collapsedStyle = 'inset',
   hidden = false,
   name,
   onToggle,
@@ -33,19 +28,14 @@ const PanelCollapseHandle = ({
     return null;
   }
 
-  /** 归零式收起：连条边都没了，只剩这条窄轨可以摸，得露个箭头当入口 */
-  const showArrow = collapsed && collapsedStyle === 'inset';
-
   return (
     <UnstyledButton
       aria-expanded={!collapsed}
       aria-label={`${collapsed ? '展开' : '收起'}${name}`}
-      className={cx(styles.handle, showArrow && styles.handleCollapsed)}
+      className={styles.handle}
       onClick={onToggle}
       type="button"
-    >
-      {showArrow ? <IconChevronRight aria-hidden size={13} /> : null}
-    </UnstyledButton>
+    />
   );
 };
 
