@@ -101,6 +101,7 @@ const TableNameCell = ({
       <UnstyledButton
         aria-label={`打开文件夹 ${row.folder.name}`}
         className={styles.nameButton}
+        data-dock-source="true"
         disabled={opening}
         onClick={(event) => {
           event.stopPropagation();
@@ -119,6 +120,7 @@ const TableNameCell = ({
       <UnstyledButton
         aria-label={`打开 ${row.app.name}`}
         className={styles.nameButton}
+        data-dock-source="true"
         disabled={launchingApp === row.app.path}
         onClick={(event) => {
           event.stopPropagation();
@@ -142,6 +144,7 @@ const TableNameCell = ({
       <UnstyledButton
         aria-label={`预览${FILE_CATEGORY_LABELS[category]} ${fileName}`}
         className={styles.nameButton}
+        data-dock-source="true"
         onClick={(event) => {
           event.stopPropagation();
 
@@ -166,6 +169,7 @@ const TableNameCell = ({
         <UnstyledButton
           aria-label={`用 VSCode 打开 ${row.file.name}`}
           className={styles.nameButton}
+          data-dock-source="true"
           onClick={(event) => {
             event.stopPropagation();
             onOpenInEditor(row.file);
@@ -189,7 +193,11 @@ const TableNameCell = ({
     );
   }
 
-  return <div className={styles.nameCell}>{content}</div>;
+  return (
+    <div className={styles.nameCell} data-dock-source="true">
+      {content}
+    </div>
+  );
 };
 
 export default TableNameCell;

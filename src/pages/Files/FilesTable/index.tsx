@@ -1,7 +1,8 @@
 /**
  * 目录表格：一行一个条目，三列「名称 / 类别 / 操作」，文件夹在前、应用其次、文件在后。
  * 行可拖拽（应用除外，移动 .app 会破坏系统登记），文件夹行是放置目标；
- * 重命名 / 删除走与瓦片同一组按钮，应用只有卸载一项。
+ * 操作列与网格瓦片同一套（程序坞 / 墙纸 / 网站背景 / 重命名 / 删除），应用只有卸载一项；
+ * 「加入 / 移出待拖拽区」那颗只在瓦片上，表格攒批仍走 ⌘ / Shift + 点击。
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
  * 分组模式下按「文件夹 → 应用 → 文件分类」切成纵向分段，段标题整行可点折叠，行内垂直居中、水平靠左。
  */
@@ -49,6 +50,7 @@ const FilesTable = memo(
     collapsedGroups,
     dragPaths,
     dropTarget,
+    dockedMediaPaths,
     emptyText,
     folderProgress,
     grouped,
@@ -62,12 +64,14 @@ const FilesTable = memo(
     onDropBlank,
     onDropFolder,
     onEditEntry,
+    onMinimizeFileToDock,
     onOpenApp,
     onOpenFolder,
     onOpenImage,
     onOpenInEditor,
     onOpenMarkdown,
     onOpenVideo,
+    onRemoveFileFromDock,
     onRequestDeleteEntry,
     onRequestUninstallApp,
     onSelectRange,
@@ -165,6 +169,12 @@ const FilesTable = memo(
       const isFolder = row.kind === 'folder';
       const isApp = row.kind === 'app';
       const dragging = !isApp && dragPaths.includes(entry.path);
+      /** 图片 / 视频行才有程序坞那颗按钮，与网格瓦片同一条口径 */
+      const mediaFile =
+        row.kind === 'file' &&
+        (row.file.category === 'image' || row.file.category === 'video')
+          ? row.file
+          : null;
       const dropActive = isFolder && dropTarget === entry.path;
       /** 这一行就是这次搬家的落点：`done / total` 直接画在行里 */
       const receivingProgress =
@@ -251,8 +261,19 @@ const FilesTable = memo(
             <FreeTable.ActionGroup>
               <EntryTileActions
                 bare
+                docked={mediaFile !== null && dockedMediaPaths.has(mediaFile.path)}
                 kind={row.kind}
                 onEdit={onEdit}
+                onMinimizeToDock={
+                  mediaFile === null
+                    ? undefined
+                    : (sourceEl) => onMinimizeFileToDock(mediaFile, sourceEl)
+                }
+                onRemoveFromDock={
+                  mediaFile === null
+                    ? undefined
+                    : () => onRemoveFileFromDock(mediaFile)
+                }
                 onRequestDelete={onRequestDelete}
                 onSetSiteBackground={
                   row.kind === 'file' && row.file.category === 'image'

@@ -40,6 +40,16 @@ import styles from './index.scss';
 /** 浮层按钮里的图标尺寸：跟着 `sm` 档按钮走 */
 const ACTION_ICON_SIZE = 16;
 
+/**
+ * 飞入程序坞的起点：网格里整张瓦片就是起点；表格里整行是 `<tr>`，拷成固定定位的浮块会散架，
+ * 行内名称格带 `data-dock-source`，改从那一块起飞。
+ */
+const dockSourceOf = (el: HTMLElement): HTMLElement | null => {
+  const entry = el.closest<HTMLElement>('[data-entry-path]');
+
+  return entry?.querySelector<HTMLElement>('[data-dock-source]') ?? entry;
+};
+
 const EntryTileActions = memo(
   ({
     bare = false,
@@ -82,9 +92,7 @@ const EntryTileActions = memo(
           label="加入程序坞"
           onClick={(event) => {
             event.stopPropagation();
-            onMinimizeToDock(
-              event.currentTarget.closest<HTMLElement>('[data-entry-path]'),
-            );
+            onMinimizeToDock(dockSourceOf(event.currentTarget));
           }}
           size="sm"
           tipDark={onMedia}

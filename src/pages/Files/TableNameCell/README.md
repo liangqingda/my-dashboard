@@ -8,6 +8,8 @@ hover 时提示「点击通过 VSCode 打开」，其余文件只展示文字。
 
 - 图标回落口径与网格瓦片一致：应用走真实图标，取不到时回落通用图标。
 - 名称省略走 `FreeTruncatedText`，不自己写 `text-overflow: ellipsis`。
+- 每一档根节点都带 `data-dock-source`：表格行是 `<tr>`，直接拷成飞入浮块会散架，
+  `EntryTileActions` 的「加入程序坞」拿这一块当飞行起点（网格那边拿整张瓦片）。
 
 ## 坑
 

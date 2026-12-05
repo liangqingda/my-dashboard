@@ -175,6 +175,7 @@ const FilesEntries = ({
       ) : (
         <FilesTable
           collapsedGroups={collapsedGroups}
+          dockedMediaPaths={dockedMediaPaths}
           dragPaths={dragPaths}
           dropTarget={dropTarget}
           emptyText={emptyText}
@@ -189,12 +190,14 @@ const FilesEntries = ({
           onDragStartEntry={onDragStartEntry}
           onDropFolder={onDropFolder}
           onEditEntry={onEditEntry}
+          onMinimizeFileToDock={onMinimizeFileToDock}
           onOpenApp={onOpenApp}
           onOpenFolder={onOpenFolder}
           onOpenImage={onOpenImage}
           onOpenInEditor={onOpenInEditor}
           onOpenMarkdown={onOpenMarkdown}
           onOpenVideo={onOpenVideo}
+          onRemoveFileFromDock={onRemoveFileFromDock}
           onRequestDeleteEntry={onRequestDeleteEntry}
           onRequestUninstallApp={onRequestUninstallApp}
           onSelectRange={onSelectRange}

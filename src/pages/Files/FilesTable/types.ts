@@ -78,6 +78,12 @@ export type FilesTableProps = {
   onSetWallpaper: (file: FileEntry) => void;
   /** 请求把某张图片设为网站背景（先弹二次确认；只有图片行有这颗按钮） */
   onSetSiteBackground: (file: FileEntry) => void;
+  /** 预览已经在程序坞里的媒体路径：媒体行那颗按钮据此换成「从程序坞移除」 */
+  dockedMediaPaths: ReadonlySet<string>;
+  /** 把某条媒体直接收进程序坞（图片 / 视频行才有这颗按钮） */
+  onMinimizeFileToDock: (file: FileEntry, sourceEl: HTMLElement | null) => void;
+  /** 把某条媒体从程序坞移除（这条已在坞里时，那颗按钮换这个去向） */
+  onRemoveFileFromDock: (file: FileEntry) => void;
   /** 拖拽进行中：名称一律不弹 hover 提示（提示会挡在拖拽物上） */
   tipsOff: boolean;
   /** 待拖拽区非空：点条目变成加入 / 移除，不再打开 */
