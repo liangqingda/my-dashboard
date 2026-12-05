@@ -23,6 +23,7 @@ import type { CSSProperties, MouseEvent } from 'react';
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
 import FreeModal from '@/components/modals/FreeModal';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
+import type { PreviewSwitchDirection } from '@/components/panels/PreviewSwitch/types';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { cx } from '@/utils/cx';
@@ -97,6 +98,20 @@ const SectionPreview = ({
   const next = canSwitch
     ? peers[cursor === peers.length - 1 ? 0 : cursor + 1]
     : null;
+  /**
+   * 这一趟换块的方向：只有两条时序号变化在前后翻下完全一样，必须由点下的那一下明说。
+   * 记的是目标位置（新的 `cursor`），换段之后 `switchKey` 对得上才认。
+   */
+  const [switchDirection, setSwitchDirection] =
+    useState<PreviewSwitchDirection | null>(null);
+
+  const goToPeer = (
+    target: number,
+    direction: PreviewSwitchDirection['direction'],
+  ) => {
+    setSwitchDirection({ switchKey: String(peers.indexOf(target)), direction });
+    onIndexChange(target);
+  };
 
   /**
    * 全屏与字号都是「怎么看」的偏好：页面弹窗按入口各记一套；
@@ -229,8 +244,9 @@ const SectionPreview = ({
           : {
               index: cursor + 1,
               nextLabel,
-              onNext: next === null ? null : () => onIndexChange(next),
-              onPrevious: previous === null ? null : () => onIndexChange(previous),
+              onNext: next === null ? null : () => goToPeer(next, 'next'),
+              onPrevious:
+                previous === null ? null : () => goToPeer(previous, 'prev'),
               previousLabel,
               total: peers.length,
             }
@@ -255,6 +271,7 @@ const SectionPreview = ({
         <PreviewSwitch
           className={previewStyles.pane}
           count={peers.length}
+          direction={switchDirection ?? undefined}
           enabled={section !== null}
           index={cursor}
           switchKey={String(cursor)}

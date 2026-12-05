@@ -19,6 +19,12 @@ export type PreviewSwitchProps = {
    */
   count?: number;
   /**
+   * 调用方明说的这一趟方向（`switchKey` 与目标一致才认）。只有两条时序号变化在
+   * 「往后翻」与「往前翻」两种意图下完全一样，靠 `index` 与 `count` 判不出来——
+   * 会首尾贯穿的两条列表必须由按下 / 点下的那一下把方向带过来。
+   */
+  direction?: PreviewSwitchDirection;
+  /**
    * 是否允许播切换：弹窗关着 / 这一层还没亮出来时传 `false`，
    * 否则「从关到开」会被当成换了一块、在隐藏的框里白跑一趟。
    */
@@ -39,6 +45,14 @@ export type PreviewSwitchProps = {
 export type PreviewSwitchStageProps = PreviewSwitchProps & {
   /** 这一趟要不要真的播（设置选了滑动、且没要求减少动效） */
   motion: boolean;
+};
+
+/** 调用方明说的方向：`switchKey` 是这一趟要换到的目标，方向只对得上这个目标时生效 */
+export type PreviewSwitchDirection = {
+  /** 目标块的 `switchKey`：对不上说明是上一趟留下的，不能拿来用 */
+  switchKey: string;
+  /** 这一趟往哪边翻 */
+  direction: SlideDirection;
 };
 
 /** 一趟换块：方向 + 提交前拍下的内容快照 */

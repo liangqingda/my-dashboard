@@ -52,7 +52,14 @@ class PreviewSwitchStage extends Component<
     previous: PreviewSwitchStageProps,
   ): PreviewSwitchSlide | null {
     const { current: layer } = this.layerRef;
-    const { count, enabled, index = 0, motion, switchKey } = this.props;
+    const {
+      count,
+      direction,
+      enabled,
+      index = 0,
+      motion,
+      switchKey,
+    } = this.props;
     const previousIndex = previous.index ?? 0;
 
     /*
@@ -70,7 +77,10 @@ class PreviewSwitchStage extends Component<
     }
 
     return {
-      direction: resolveSlideDirection(previousIndex, index, count),
+      direction:
+        direction !== undefined && direction.switchKey === switchKey
+          ? direction.direction
+          : resolveSlideDirection(previousIndex, index, count),
       snapshot: snapshotPreviewContent(layer),
     };
   }

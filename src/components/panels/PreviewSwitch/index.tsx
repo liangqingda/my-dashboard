@@ -18,6 +18,7 @@ const PreviewSwitch = ({
   children,
   className,
   count,
+  direction,
   enabled = true,
   index = 0,
   onSwitchingChange,
@@ -31,6 +32,7 @@ const PreviewSwitch = ({
     <PreviewSwitchStage
       className={className}
       count={count}
+      direction={direction}
       enabled={enabled}
       index={index}
       motion={motion}
