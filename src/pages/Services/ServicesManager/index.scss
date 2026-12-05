@@ -4,24 +4,9 @@
   gap: var(--app-space-md);
 }
 
-/*
- * 服务列表：平时是白卡片；设了网站背景时换 `--app-content-panel-bg` 那档浅玻璃，
- * 底图从整块内容区下面透出来（边框仍负责把这一块圈住）。
- */
-.list {
-  min-width: 0;
-  border: 1px solid var(--app-line);
-  border-radius: var(--mantine-radius-md);
+/* 分组标题行：整行跨列，压在段首 */
+.groupRow .groupTitle {
   background: var(--app-content-panel-bg);
-  overflow: hidden;
-}
-
-/* 分组段：组间只留一道细亮线，标题压在段首 */
-.group + .group {
-  border-top: 1px solid var(--app-line);
-}
-
-.groupTitle {
   padding: 10px 16px 4px;
   color: var(--app-ink-soft);
   font-size: 0.78rem;

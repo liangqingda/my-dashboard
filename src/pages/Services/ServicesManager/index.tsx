@@ -1,5 +1,6 @@
 import { Text } from '@mantine/core';
 
+import FreeTable from '@/components/tables/FreeTable';
 import { useServices } from '@/services/hooks/useServices';
 
 import OfflineAlert from '../OfflineAlert';
@@ -16,6 +17,8 @@ import {
 import type { ServicesManagerProps } from './types';
 
 import styles from './index.scss';
+
+const COLSPAN = 4;
 
 const ServicesManager = ({
   agentOnline,
@@ -47,65 +50,93 @@ const ServicesManager = ({
     visibleServices.length === 0 &&
     visibleRuntimeCount === 0;
 
+  const serviceRows = (list: typeof ownServices) =>
+    list.map((service) => (
+      <ServiceRow
+        busy={busy}
+        key={service.id}
+        offline={!agentOnline}
+        onDeploy={deploy}
+        onRestart={restart}
+        onStart={start}
+        onStop={stop}
+        service={service}
+      />
+    ));
+
   return (
     <div className={styles.manager}>
       <OfflineAlert />
-      <div aria-busy={loading} className={styles.list}>
-        {loading && <Text className={styles.empty}>正在读取服务…</Text>}
+      <FreeTable className={styles.table} stickyHeader={false}>
+        <FreeTable.Thead>
+          <FreeTable.Tr>
+            <FreeTable.Th>名称</FreeTable.Th>
+            <FreeTable.Th>说明</FreeTable.Th>
+            <FreeTable.Th>端口</FreeTable.Th>
+            <FreeTable.ActionTh>操作</FreeTable.ActionTh>
+          </FreeTable.Tr>
+        </FreeTable.Thead>
+        <FreeTable.Tbody>
+          {loading && (
+            <FreeTable.Tr>
+              <FreeTable.Td colSpan={COLSPAN}>
+                <Text className={styles.empty}>正在读取服务…</Text>
+              </FreeTable.Td>
+            </FreeTable.Tr>
+          )}
 
-        {ownGroupVisible && (
-          <section className={styles.group}>
-            <Text className={styles.groupTitle}>本站服务</Text>
-            <RuntimeRows filter={filter} info={info} infoError={infoError} />
-            {ownServices.map((service) => (
-              <ServiceRow
-                busy={busy}
-                key={service.id}
-                offline={!agentOnline}
-                onDeploy={deploy}
-                onRestart={restart}
-                onStart={start}
-                onStop={stop}
-                service={service}
-              />
-            ))}
-          </section>
-        )}
+          {ownGroupVisible && (
+            <>
+              <FreeTable.Tr className={styles.groupRow}>
+                <FreeTable.Td className={styles.groupTitle} colSpan={COLSPAN}>
+                  本站服务
+                </FreeTable.Td>
+              </FreeTable.Tr>
+              <RuntimeRows filter={filter} info={info} infoError={infoError} />
+              {serviceRows(ownServices)}
+            </>
+          )}
 
-        {externalServices.length > 0 && (
-          <section className={styles.group}>
-            <Text className={styles.groupTitle}>其它登记服务</Text>
-            {externalServices.map((service) => (
-              <ServiceRow
-                busy={busy}
-                key={service.id}
-                offline={!agentOnline}
-                onDeploy={deploy}
-                onRestart={restart}
-                onStart={start}
-                onStop={stop}
-                service={service}
-              />
-            ))}
-          </section>
-        )}
+          {externalServices.length > 0 && (
+            <>
+              <FreeTable.Tr className={styles.groupRow}>
+                <FreeTable.Td className={styles.groupTitle} colSpan={COLSPAN}>
+                  其它登记服务
+                </FreeTable.Td>
+              </FreeTable.Tr>
+              {serviceRows(externalServices)}
+            </>
+          )}
 
-        {!loading && agentOnline && services.length === 0 && (
-          <Text c="dimmed" className={styles.empty}>
-            暂无已登记的服务。
-          </Text>
-        )}
-        {!loading && !agentOnline && services.length === 0 && (
-          <Text c="dimmed" className={styles.empty}>
-            恢复连接后显示服务列表。
-          </Text>
-        )}
-        {emptyAfterFilter && (
-          <Text c="dimmed" className={styles.empty}>
-            没有符合当前筛选的条目。
-          </Text>
-        )}
-      </div>
+          {!loading && agentOnline && services.length === 0 && (
+            <FreeTable.Tr>
+              <FreeTable.Td colSpan={COLSPAN}>
+                <Text c="dimmed" className={styles.empty}>
+                  暂无已登记的服务。
+                </Text>
+              </FreeTable.Td>
+            </FreeTable.Tr>
+          )}
+          {!loading && !agentOnline && services.length === 0 && (
+            <FreeTable.Tr>
+              <FreeTable.Td colSpan={COLSPAN}>
+                <Text c="dimmed" className={styles.empty}>
+                  恢复连接后显示服务列表。
+                </Text>
+              </FreeTable.Td>
+            </FreeTable.Tr>
+          )}
+          {emptyAfterFilter && (
+            <FreeTable.Tr>
+              <FreeTable.Td colSpan={COLSPAN}>
+                <Text c="dimmed" className={styles.empty}>
+                  没有符合当前筛选的条目。
+                </Text>
+              </FreeTable.Td>
+            </FreeTable.Tr>
+          )}
+        </FreeTable.Tbody>
+      </FreeTable>
     </div>
   );
 };
