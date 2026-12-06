@@ -30,11 +30,15 @@ const POINT_SIZE = 28;
 /**
  * 超过这个尺寸的可点目标改按指针点算：整行、整块表格点下去，
  * 从整块中间长出来看不出「是从哪一下开始的」。
+ * 折叠标题只占一行，标题再长也按标题行本体回落，不放宽这条上限。
  */
 const MAX_ANCHOR_SIZE = 320;
 
-/** `closest` 认的可点目标：原生按钮 / 链接 / 显式声明，够覆盖瓦片与自定义行按钮 */
-const ANCHOR_SELECTOR = 'button, a, [role="button"], [data-motion-anchor]';
+/**
+ * `closest` 认的可点目标：原生按钮 / 链接 / 折叠标题 / 显式声明，
+ * 够覆盖瓦片、自定义行按钮与 Markdown 里的 `<details>` 折叠块。
+ */
+const ANCHOR_SELECTOR = 'button, a, summary, [role="button"], [data-motion-anchor]';
 
 let lastOrigin: PointerOrigin | null = null;
 let tracking = false;
