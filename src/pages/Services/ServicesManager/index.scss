@@ -5,14 +5,15 @@
 }
 
 /*
- * 服务列表：平时是白卡片；设了网站背景时换 `--app-content-panel-bg` 那档浅玻璃，
- * 底图从整块内容区下面透出来（边框仍负责把这一块圈住）。
+ * 服务列表：凹槽底与文件页网格同一档（平时比页面底色深、比条目本身浅），
+ * 不再铺纯白卡片——亮色下白块贴在画布上和条目糊成一片；
+ * 设了网站背景时换 `--app-content-well-bg` 那档浅玻璃，底图从整块内容区下面透出来。
  */
 .list {
   min-width: 0;
   border: 1px solid var(--app-line);
   border-radius: var(--mantine-radius-md);
-  background: var(--app-content-panel-bg);
+  background: var(--app-content-well-bg);
   overflow: hidden;
 }
 
