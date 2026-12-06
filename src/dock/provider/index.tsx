@@ -16,6 +16,7 @@ import {
   dockEntryIdsOfDeletedContent,
   withoutDeletedMediaItem,
 } from '../utils/dock-deletion';
+import { isSameDockedNote } from '../utils/dock-content';
 import { DOCK_ENTRIES_CODEC } from '../utils/dock-entries';
 import { notifyDockPersistFailed } from '../utils/dock-notice';
 import { prefetchDockWindows } from '../windows/registry';
@@ -280,10 +281,22 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
    * 翻到坞外内容时哪颗都不亮。
    */
   const iconOwned = windowSlot?.openedFrom === 'dock';
+  /**
+   * 窗里正显示的这条在坞里是哪一格：先按 id 认（窗自己上报的那份）；
+   * 认不到再按「同一篇」认一次——老条目的 id 是按标题拼的，窗上报的是带相对路径的那份，
+   * 只按 id 比会让图标既不长亮标记、又误落到「翻到坞外」的 hover 态。
+   */
+  const contentEntry = windowSlot?.contentEntry ?? null;
+  const dockedContentId =
+    windowActiveEntryId ??
+    (contentEntry?.kind === 'markdown-preview'
+      ? (entries.find((entry) => isSameDockedNote(entry, contentEntry.snapshot))
+          ?.id ?? null)
+      : null);
   const activeEntryId =
     windowSlot === null
       ? modalEntryId
-      : windowActiveEntryId ?? (iconOwned ? windowOwnerId : null);
+      : dockedContentId ?? (iconOwned ? windowOwnerId : null);
   /*
    * 窗里翻到一条程序坞里没有的内容：窗挂着的那颗图标在激活之上再叠一层 hover 态
    * （放大 + 图标阴影 + 「点击恢复」的 tip），提示点它能装回自己的内容；
@@ -291,7 +304,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
    * 同样只属于点图标打开的窗：页面唤起的窗没有「挂着哪颗图标」这回事。
    */
   const hoverEntryId =
-    iconOwned && windowEntryId !== null && windowActiveEntryId === null
+    iconOwned && windowEntryId !== null && dockedContentId === null
       ? windowOwnerId
       : null;
 

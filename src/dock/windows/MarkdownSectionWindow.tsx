@@ -107,7 +107,8 @@ const MarkdownSectionWindowBody = ({
     }
 
     const draft = markdownDockDraft({
-      relativePath: snapshot.relativePath,
+      /* 老快照没有相对路径：用窗里解析出来的这一篇补上，条目 id 才和页面收的对得上 */
+      relativePath: snapshot.relativePath ?? note.relativePath,
       storageScope: snapshot.storageScope,
       title: snapshot.noteTitle,
     });
@@ -184,7 +185,7 @@ const MarkdownSectionWindowBody = ({
 
   return (
     <SectionPreview
-      backHint="返回整篇预览；坞里没有就收进一条"
+      backHint={`返回整篇预览：${snapshot.noteTitle}（坞里没有将会收入并打开）`}
       dock={dock}
       dockId={entry.id}
       dockOrigin="dock"
