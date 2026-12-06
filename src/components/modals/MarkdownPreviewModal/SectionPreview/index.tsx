@@ -69,6 +69,7 @@ const SectionPreview = ({
   dockId,
   dockOrigin = 'page',
   nextLabel = '下一个区块',
+  onBack,
   onClose,
   onIndexChange,
   memoryScope,
@@ -211,7 +212,11 @@ const SectionPreview = ({
 
   return (
     <FreeModal
-      back={parentPreview ? { label: '返回整篇预览' } : undefined}
+      back={
+        parentPreview
+          ? { label: '返回整篇预览', onClick: onBack }
+          : undefined
+      }
       closeLabel="关闭区块预览"
       /* 字号面板开着时 Esc 只收面板，不连这一层预览一起关（与主预览同一口径） */
       closeOnEscape={!fontOpened}

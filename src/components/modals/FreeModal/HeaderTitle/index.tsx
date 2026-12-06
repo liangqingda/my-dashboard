@@ -94,7 +94,7 @@ const HeaderTitle = ({
         <>
           <FreeIconAction
             label={back.label ?? '返回'}
-            onClick={onClose}
+            onClick={back.onClick ?? onClose}
             tipDark={tipDark}
             tooltipLabel={back.label ?? '返回'}
           >

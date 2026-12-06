@@ -208,7 +208,7 @@
 | `beforeMinimize` | 收起前先做的动作（可异步）：全屏 / 网页全屏先退出，完成后再量落点；程序坞恢复窗因此总能回到普通尺寸 |
 | `title` | header 标题（`ReactNode`），通常是文件名 / 条目名 |
 | `nav` | `FreeModalNav`：`index`（从 1 起）、`total`、`onPrevious` / `onNext`（到头传 `null` 置灰）、`previousLabel` / `nextLabel`、`shortcutHint`（只进 tooltip）、`disabled`（整组禁用，如编辑中） |
-| `back` | `FreeModalBack`：`{ label }`；给了就在 header 最左（翻页之前、一条竖线隔开）画「返回上一层」，动作与行尾 X 同一口径——收掉这一层、底下那层还留着。只给叠在父弹窗之上的那一层（如整篇预览里点开的子区块预览）；独立打开的窗没有父级，不传 |
+| `back` | `FreeModalBack`：`{ label, onClick }`；给了就在 header 最左（翻页之前、一条竖线隔开）画「返回上一层」。`onClick` 不给时与行尾 X 同一口径——收掉这一层、底下那层还留着；返回的是另一扇窗时（如坞里的子区块窗回到同笔记的整篇预览）由调用方给动作。只给「有上一级可回」的那一层，没有父级不传 |
 | `headerActions` | 第一组操作（阅读类：复制、筛选、刷新…） |
 | `headerTail` | 页面定制操作的末尾位（通常是删除）；`headerSecondary` 在时它归第二组（排在组间竖线之后、全屏之前） |
 | `headerSecondary` | 第二组页面定制操作（如编辑流程）：与 `headerActions` 之间画一条组间竖线、自成一组，在全屏之前 |
