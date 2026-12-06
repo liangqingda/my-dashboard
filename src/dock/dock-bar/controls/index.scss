@@ -44,7 +44,7 @@
 
 /*
  * 仍有程序坞展示时控件也先虚化，指针落到列内按钮上、真在挑按钮了才实体化。
- * 不按 :hover 判：`:hover` 命中的是整列，连常驻的回到顶部、按钮之间的间隙一起算。
+ * 不按 :hover 判：`:hover` 命中的是整列盒，展开时预留出来的空白区也一起算，指针飘到空处照样亮。
  */
 .dockControls[data-dock-dim='true']:not([data-controls-revealed='true']):not(
   [data-controls-pinned='true']
@@ -54,7 +54,8 @@
 
 /*
  * 指针压到列内某颗按钮本体上：把这一列所有可见按钮抬到实体不透明——透明度拉满、字色升到 ink、
- * 底色压到接近实色，去掉半透明发虚的观感；落在间隙里不进这一档；单颗 hover / 激活态仍走下面各自更实的一档。
+ * 底色压到接近实色，去掉半透明发虚的观感；相邻两颗之间的空隙算在它们身上，展开时预留的
+ * 空白区才不进这一档；单颗 hover / 激活态仍走下面各自更实的一档。
  * 收起叠在开关背后的按钮不收在这一档：它们弹出前不拦指针、也看不见，抬亮没有意义。
  */
 .dockControls[data-controls-hovered='true'] .dockControl:not([data-stacked='true']) {
@@ -101,6 +102,18 @@
     background 180ms var(--app-ease-standard),
     border-color 180ms var(--app-ease-standard),
     opacity 160ms var(--app-ease-standard);
+}
+
+/*
+ * 相邻两颗之间的空隙算进命中区：上下各外扩半格，再补上 1px 描线——绝对定位按内边距盒算，
+ * 少补这 1px 就会在缝中间留一条窄缝，指针停在那里照样掉回常态。
+ * 这样从一颗滑到另一颗时始终落在某一颗上，整列不会在过缝那一瞬闪一下。
+ * 收起中的按钮 `pointer-events` 为 none，外扩区跟着不拦指针，不会替它们接住指针。
+ */
+.dockControl::before {
+  position: absolute;
+  inset: calc(var(--dock-control-gap) * -0.5 - 1px) 0;
+  content: '';
 }
 
 /* 清空程序坞是删除类动作：图标走危险色，形状与玻璃底仍和其它控制钮一致 */
