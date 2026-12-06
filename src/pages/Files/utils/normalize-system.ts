@@ -3,9 +3,11 @@
  * 与条目归一化分开，`normalize.ts` 只留目录清单自身的字段。
  */
 
+import { isObject } from '@/utils/is-object';
+
 import type { DirSpace, MemorySpace, VolumeSpace } from '../types';
 
-import { asString, isObject } from './normalize-primitives';
+import { asString } from './normalize-primitives';
 
 /** 归一化一个卷的剩余空间；挂载点或可用字节缺失时按「读不到」返回 null */
 const normalizeVolume = (raw: unknown): VolumeSpace | null => {

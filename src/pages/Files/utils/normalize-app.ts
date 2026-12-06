@@ -3,9 +3,11 @@
  * 从 `normalize.ts` 拆出来只为单个文件别膨胀；取值口径与那边一致。
  */
 
+import { isObject } from '@/utils/is-object';
+
 import type { AppResidue, AppResidueReport, AppUninstallResult } from '../types';
 
-import { asString, isObject } from './normalize-primitives';
+import { asString } from './normalize-primitives';
 
 /** 归一化一条残留；路径缺失时丢弃 */
 const normalizeResidue = (raw: unknown): AppResidue | null => {

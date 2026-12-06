@@ -6,8 +6,8 @@
  * 这里只发请求、把回执收窄；静态构建下这些接口不存在，直接给出可读的错。
  */
 
-import { localRequestInit, isLocalCapable } from '@/utils/app-mode';
-import { readHttpErrorMessage } from '@/utils/error';
+import { isLocalCapable } from '@/utils/app-mode';
+import { fetchJson } from '@/utils/http';
 
 import type { VideoAppOption } from '../types';
 
@@ -39,27 +39,12 @@ const normalizeVideoApps = (payload: unknown): VideoAppOption[] | null => {
 };
 
 /** 真正发请求那一步：缓存只包这一层，失败时能整块丢掉重来 */
-const requestVideoApps = async (): Promise<VideoAppOption[]> => {
-  const response = await fetch(VIDEO_APPS_ENDPOINT, localRequestInit());
-
-  if (!response.ok) {
-    throw new Error(
-      await readHttpErrorMessage(
-        response,
-        `读取播放器列表失败（HTTP ${response.status}）`,
-      ),
-    );
-  }
-
-  const payload: unknown = await response.json();
-  const apps = normalizeVideoApps(payload);
-
-  if (apps === null) {
-    throw new Error('播放器列表格式不符合预期');
-  }
-
-  return apps;
-};
+const requestVideoApps = (): Promise<VideoAppOption[]> =>
+  fetchJson(VIDEO_APPS_ENDPOINT, {
+    failureMessage: '读取播放器列表失败',
+    parse: normalizeVideoApps,
+    payloadLabel: '播放器列表',
+  });
 
 /**
  * 页面级缓存：扫应用目录要读十几个 `Info.plist`，设置面板反复开关不该每次都重扫。

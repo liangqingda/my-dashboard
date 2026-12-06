@@ -7,6 +7,8 @@ import path from 'node:path';
 
 import type { Dirent } from 'node:fs';
 
+import { isObject } from './is-object.ts';
+
 /** 笔记目录（相对记录仓库根目录） */
 export const NOTES_DIR = 'learning-record-notes';
 
@@ -408,10 +410,6 @@ export type CategoryConfigEntry = {
   /** 是否不在看板与表格里展示（如套题 `paper`）；缺省即展示 */
   hidden: boolean;
 };
-
-/** 判断解析后的 JSON 是不是普通对象 */
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** 把清单里的单项归一化；键或标题缺失时丢弃，不让脏数据混进列标题 */
 const normalizeCategoryEntry = (raw: unknown): CategoryConfigEntry | null => {

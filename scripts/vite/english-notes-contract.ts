@@ -13,6 +13,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { isObject } from './is-object.ts';
+
 /** 契约文件（相对记录仓库根目录） */
 export const CONTRACT_FILE = 'contract.json';
 
@@ -36,10 +38,6 @@ export type RepoExpectation = {
   deleteNote: ContractCommand;
   deleteRecord: ContractCommand;
 };
-
-/** 判断解析后的 JSON 是不是普通对象 */
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** 取一个非空字符串字段；其它一律当作缺失 */
 const readText = (value: unknown): string | null =>

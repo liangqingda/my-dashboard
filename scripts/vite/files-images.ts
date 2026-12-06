@@ -18,6 +18,7 @@ import { promisify } from 'node:util';
 // 显式 `.ts`：单测用 Node 原生类型剥离直接跑这一层，不经过 Vite 的 `.js → .ts` 解析
 import { ensureLocalDownloaded } from './files-cloud.ts';
 import { isImageFileName } from './files-store.ts';
+import { errorCode, withCode } from './http-error.ts';
 
 const execFileAsync = promisify(execFile);
 
@@ -63,21 +64,6 @@ export type ImageFile = {
   /** 修改时间（毫秒）：预览派生图的缓存键要它 */
   updatedMs: number;
 };
-
-/** 带 `code` 的错误：路由壳据此归类成 HTTP 状态码 */
-const withCode = (message: string, code: string): Error => {
-  const error = new Error(message) as Error & { code?: string };
-
-  error.code = code;
-
-  return error;
-};
-
-/** 取 Node 错误上的 `code`；不是错误对象时返回空串 */
-const errorCode = (error: unknown): string =>
-  error && typeof error === 'object' && 'code' in error
-    ? String((error as { code: unknown }).code)
-    : '';
 
 /**
  * 校验一个图片文件入参：必须是绝对路径、必须存在、必须是常规文件、扩展名必须属于图片分类。

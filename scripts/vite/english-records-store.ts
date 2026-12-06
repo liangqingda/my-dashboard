@@ -10,6 +10,8 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
+import { isObject } from './is-object.ts';
+
 /** 学习中记录目录（相对记录仓库根目录，与契约 `recordsDir` 同一来源） */
 export const RECORDS_DIR = 'learning-records';
 
@@ -89,10 +91,6 @@ export type RecordDetail = RecordSummary & {
   /** 逐次复习记录，新的在前 */
   reviewHistory: ReviewHistoryEntry[];
 };
-
-/** 判断解析后的 JSON 是不是普通对象 */
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** 取非空字符串；其它一律当空串 */
 const asText = (value: unknown): string =>

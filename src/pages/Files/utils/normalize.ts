@@ -4,6 +4,8 @@
  * 结构不合格到无法凑出核心字段时返回 null，调用方按「数据格式不符合预期」收口。
  */
 
+import { isObject } from '@/utils/is-object';
+
 import { FILE_CATEGORY_OPTIONS } from '../constants';
 import type {
   AppEntry,
@@ -15,7 +17,7 @@ import type {
   VolumeHolder,
 } from '../types';
 
-import { asNumber, asString, isObject } from './normalize-primitives';
+import { asNumber, asString } from './normalize-primitives';
 import { normalizeMemory, normalizeSpace } from './normalize-system';
 
 /** 分类键的合法取值，用于归一化服务端回来的分类字段 */
@@ -185,14 +187,6 @@ export const normalizeCaptureResponse = (
   return name.length > 0
     ? { name, path: isObject(capture) ? asString(capture.path) : '' }
     : null;
-};
-
-/** 归一化 `{ wallpaper }` 换墙纸响应体：返回实际铺上的图片路径，格式不对返回 null */
-export const normalizeWallpaperResponse = (payload: unknown): string | null => {
-  const wallpaper = isObject(payload) ? payload.wallpaper : null;
-  const filePath = isObject(wallpaper) ? asString(wallpaper.path) : '';
-
-  return filePath.length > 0 ? filePath : null;
 };
 
 /** 进程号数组：只留正整数，其余丢掉 */

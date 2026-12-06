@@ -10,24 +10,10 @@ import path from 'node:path';
 
 import { ensureLocalDownloaded } from './files-cloud.ts';
 import { isMarkdownFileName } from './files-store.ts';
+import { errorCode, withCode } from './http-error.ts';
 
 /** 单篇上限：再大就不在浏览器里硬啃，提示改用编辑器（这一页不给 Markdown 挂 VSCode 入口，别承诺按钮） */
 const MAX_MARKDOWN_BYTES = 8 * 1024 * 1024;
-
-/** 带 `code` 的错误：路由壳据此归类成 HTTP 状态码 */
-const withCode = (message: string, code: string): Error => {
-  const error = new Error(message) as Error & { code?: string };
-
-  error.code = code;
-
-  return error;
-};
-
-/** 取 Node 错误上的 `code`；不是错误对象时返回空串 */
-const errorCode = (error: unknown): string =>
-  error && typeof error === 'object' && 'code' in error
-    ? String((error as { code: unknown }).code)
-    : '';
 
 /**
  * 读一篇 Markdown 的正文。

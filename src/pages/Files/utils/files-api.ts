@@ -11,8 +11,8 @@ import type {
   ImageCropRequest,
   ImageCropResult,
 } from '@/components/modals/ImagePreviewModal/types';
-import { isLocalCapable, localRequestInit } from '@/utils/app-mode';
-import { readHttpErrorMessage } from '@/utils/error';
+import { isLocalCapable } from '@/utils/app-mode';
+import { fetchJson, fetchResponse } from '@/utils/http';
 
 import type {
   AppResidueReport,
@@ -33,7 +33,6 @@ import {
   normalizeEntryResponse,
   normalizeListingResponse,
   normalizeRenamedEntry,
-  normalizeWallpaperResponse,
 } from './normalize';
 
 const LIST_ENDPOINT = '/api/files';
@@ -50,13 +49,45 @@ const UNINSTALL_APP_ENDPOINT = '/api/files/uninstall-app';
 const EJECT_ENDPOINT = '/api/files/eject';
 const WALLPAPER_ENDPOINT = '/api/files/wallpaper';
 
-/** 解析响应里的 JSON；格式不对时抛错，调用方给统一文案 */
-const readJson = async (response: Response): Promise<unknown> => {
-  try {
-    return await response.json();
-  } catch {
-    throw new Error('目录数据不是有效的 JSON');
+/** 纯静态托管没有这些接口：写盘前先挡掉，别等到 404 才说 */
+const assertWritable = (): void => {
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，不能操作本地目录');
   }
+};
+
+/** 目录写请求的选项：回包形状由调用方的 `parse` 认，认不出就给固定文案 */
+type FolderWriteOptions<T> = {
+  body: Record<string, unknown>;
+  payloadLabel: string;
+  parse: (payload: unknown) => T | null;
+  signal?: AbortSignal;
+};
+
+/** 目录写请求：校验回包形状，返回页面直接消费的形状 */
+const postFolder = async <T>(
+  endpoint: string,
+  write: FolderWriteOptions<T>,
+): Promise<T> => {
+  assertWritable();
+
+  return fetchJson<T>(endpoint, {
+    body: write.body,
+    failureMessage: '操作失败',
+    method: 'POST',
+    parse: write.parse,
+    payloadLabel: write.payloadLabel,
+    signal: write.signal,
+  });
+};
+
+/** 只关心成没成的目录写请求：回包内容不校验 */
+const postFolderCommand = async (
+  endpoint: string,
+  body: Record<string, unknown>,
+): Promise<void> => {
+  assertWritable();
+  await fetchResponse(endpoint, { body, failureMessage: '操作失败', method: 'POST' });
 };
 
 /**
@@ -72,164 +103,89 @@ export const fetchFileDir = async (
   }
 
   const query = dir ? `?dir=${encodeURIComponent(dir)}` : '';
-  const response = await fetch(`${LIST_ENDPOINT}${query}`, {
-    ...localRequestInit(),
+
+  return fetchJson<DirListing>(`${LIST_ENDPOINT}${query}`, {
+    failureMessage: '读取目录失败',
+    parse: normalizeListingResponse,
+    payloadLabel: '目录数据',
     signal,
   });
-
-  if (!response.ok) {
-    throw new Error(
-      await readHttpErrorMessage(response, `读取目录失败（HTTP ${response.status}）`),
-    );
-  }
-
-  const payload = await readJson(response);
-  const listing = normalizeListingResponse(payload);
-
-  if (listing === null) {
-    throw new Error('目录数据格式不符合预期');
-  }
-
-  return listing;
-};
-
-/** POST JSON 写请求：统一开发态守卫与错误文案收口 */
-const postJson = async (
-  endpoint: string,
-  body: Record<string, unknown>,
-  signal?: AbortSignal,
-): Promise<unknown> => {
-  if (!isLocalCapable()) {
-    throw new Error('当前宿主没有本机接口，不能操作本地目录');
-  }
-
-  const response = await fetch(endpoint, {
-    ...localRequestInit(),
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      await readHttpErrorMessage(response, `操作失败（HTTP ${response.status}）`),
-    );
-  }
-
-  return readJson(response);
 };
 
 /** 在当前目录下新建文件夹；返回新建条目，默认名重名由后端追加序号 */
-export const createFolder = async (
+export const createFolder = (
   dir: string,
   signal?: AbortSignal,
-): Promise<FolderEntry> => {
-  const payload = await postJson(NEW_FOLDER_ENDPOINT, { dir }, signal);
-  const entry = normalizeEntryResponse(payload);
-
-  if (entry === null) {
-    throw new Error('目录数据格式不符合预期');
-  }
-
-  return entry;
-};
+): Promise<FolderEntry> =>
+  postFolder(NEW_FOLDER_ENDPOINT, {
+    body: { dir },
+    parse: normalizeEntryResponse,
+    payloadLabel: '目录数据',
+    signal,
+  });
 
 /** 重命名一条条目；返回重命名后的路径与名字。同名冲突由后端拒绝 */
-export const renameEntry = async (
+export const renameEntry = (
   pathValue: string,
   name: string,
-): Promise<{ name: string; path: string }> => {
-  const payload = await postJson(RENAME_ENDPOINT, { path: pathValue, name });
-  const entry = normalizeRenamedEntry(payload);
-
-  if (entry === null) {
-    throw new Error('目录数据格式不符合预期');
-  }
-
-  return entry;
-};
+): Promise<{ name: string; path: string }> =>
+  postFolder(RENAME_ENDPOINT, {
+    body: { name, path: pathValue },
+    parse: normalizeRenamedEntry,
+    payloadLabel: '目录数据',
+  });
 
 /** 把一条条目移入目标文件夹；同名冲突 / 移入自身后代由后端拒绝 */
-export const moveEntry = async (
-  source: string,
-  targetDir: string,
-): Promise<void> => {
-  await postJson(MOVE_ENDPOINT, { source, targetDir });
-};
+export const moveEntry = (source: string, targetDir: string): Promise<void> =>
+  postFolderCommand(MOVE_ENDPOINT, { source, targetDir });
 
 /**
  * 推出当前目录所在的外接盘：中间件先释放本站打开的读流再安全卸载；
  * 被别的程序占着时回占用清单，带 `killPids` 再调一次表示「这些进程用户同意结束」。
  * 成功与否都按结果类型返回，只有真正的请求失败（非 2xx）才抛错。
  */
-export const ejectVolume = async (
+export const ejectVolume = (
   dir: string,
   killPids: readonly number[] = [],
-): Promise<EjectVolumeResult> => {
-  const payload = await postJson(EJECT_ENDPOINT, { dir, killPids });
-  const result = normalizeEjectPayload(payload);
-
-  if (result === null) {
-    throw new Error('推出回执格式不符合预期');
-  }
-
-  return result;
-};
+): Promise<EjectVolumeResult> =>
+  postFolder(EJECT_ENDPOINT, {
+    body: { dir, killPids },
+    parse: normalizeEjectPayload,
+    payloadLabel: '推出回执',
+  });
 
 /** 删除一条条目；文件夹连同内部内容递归删除，不可恢复 */
-export const deleteEntry = async (pathValue: string): Promise<void> => {
-  await postJson(DELETE_ENDPOINT, { path: pathValue });
-};
+export const deleteEntry = (pathValue: string): Promise<void> =>
+  postFolderCommand(DELETE_ENDPOINT, { path: pathValue });
 
-/**
- * 把一帧 PNG 截图写进目标目录（空串 = 用户桌面）；返回实际文件名（同秒重名后端会追加序号）。
- */
 /**
  * 把一帧 PNG 截图写进 `dir`（缺省桌面），返回文件名与落盘绝对路径。
  * 绝对路径用于把这张截图直接收进程序坞：坞条目只存路径，名称与取图地址由路径推导。
  */
-export const captureVideoFrame = async (
+export const captureVideoFrame = (
   dataUrl: string,
   dir: string,
-): Promise<{ name: string; path: string }> => {
-  const payload = await postJson(
-    CAPTURE_ENDPOINT,
-    dir.length > 0 ? { dataUrl, dir } : { dataUrl },
-  );
-  const capture = normalizeCaptureResponse(payload);
-
-  if (capture === null) {
-    throw new Error('截图回执格式不符合预期');
-  }
-
-  return capture;
-};
+): Promise<{ name: string; path: string }> =>
+  postFolder(CAPTURE_ENDPOINT, {
+    body: dir.length > 0 ? { dataUrl, dir } : { dataUrl },
+    parse: normalizeCaptureResponse,
+    payloadLabel: '截图回执',
+  });
 
 /** 保存一张图片的裁剪结果（`replace` 覆盖源文件 / `copy` 另存到「- 裁剪」目录），返回落盘位置与文件名 */
-export const cropImage = async (
-  request: ImageCropRequest,
-): Promise<ImageCropResult> => {
-  const result = normalizeCropResponse(await postJson(CROP_ENDPOINT, request));
-
-  if (result === null) {
-    throw new Error('裁剪回执格式不符合预期');
-  }
-
-  return result;
-};
+export const cropImage = (request: ImageCropRequest): Promise<ImageCropResult> =>
+  postFolder(CROP_ENDPOINT, {
+    body: request,
+    parse: normalizeCropResponse,
+    payloadLabel: '裁剪回执',
+  });
 
 /**
  * 把一张本机图片设为桌面墙纸：中间件校验图片后交给 System Events 铺满所有桌面。
  * 失败抛错（如系统没给自动化授权），由调用方弹提示。
  */
-export const setDesktopWallpaper = async (pathValue: string): Promise<void> => {
-  const payload = await postJson(WALLPAPER_ENDPOINT, { path: pathValue });
-
-  if (normalizeWallpaperResponse(payload) === null) {
-    throw new Error('换墙纸回执格式不符合预期');
-  }
-};
+export const setDesktopWallpaper = (pathValue: string): Promise<void> =>
+  postFolderCommand(WALLPAPER_ENDPOINT, { path: pathValue });
 
 /**
  * 应用图标的地址：中间件按需把 `.app` 里的 `.icns` 转成 PNG；
@@ -250,47 +206,31 @@ export const fetchAppResidues = async (
     throw new Error('当前宿主没有本机接口，读不到本地目录');
   }
 
-  const response = await fetch(
+  return fetchJson<AppResidueReport>(
     `${APP_RESIDUE_ENDPOINT}?path=${encodeURIComponent(pathValue)}`,
-    { ...localRequestInit(), signal },
+    {
+      failureMessage: '读取应用残留失败',
+      parse: normalizeAppResidueResponse,
+      payloadLabel: '应用残留数据',
+      signal,
+    },
   );
-
-  if (!response.ok) {
-    throw new Error(
-      await readHttpErrorMessage(response, `读取应用残留失败（HTTP ${response.status}）`),
-    );
-  }
-
-  const report = normalizeAppResidueResponse(await readJson(response));
-
-  if (report === null) {
-    throw new Error('应用残留数据格式不符合预期');
-  }
-
-  return report;
 };
 
 /**
  * 打开一个应用包：中间件校验 `.app` 后交给系统 `open`，等价于在 Finder 里双击。
  * 只负责发起，成功与否由启动的窗口体现；失败抛错由调用方弹提示。
  */
-export const openApp = async (pathValue: string): Promise<void> => {
-  await postJson(OPEN_APP_ENDPOINT, { path: pathValue });
-};
+export const openApp = (pathValue: string): Promise<void> =>
+  postFolderCommand(OPEN_APP_ENDPOINT, { path: pathValue });
 
 /**
  * 卸载一个应用包：中间件删整包并清理残留，权限不足时会弹一次 macOS 授权窗。
  * 返回逐项结果，由调用方决定提示「已卸载」还是「部分残留未删掉」。
  */
-export const uninstallApp = async (
-  pathValue: string,
-): Promise<AppUninstallResult> => {
-  const payload = await postJson(UNINSTALL_APP_ENDPOINT, { path: pathValue });
-  const result = normalizeAppUninstallResponse(payload);
-
-  if (result === null) {
-    throw new Error('卸载回执格式不符合预期');
-  }
-
-  return result;
-};
+export const uninstallApp = (pathValue: string): Promise<AppUninstallResult> =>
+  postFolder(UNINSTALL_APP_ENDPOINT, {
+    body: { path: pathValue },
+    parse: normalizeAppUninstallResponse,
+    payloadLabel: '卸载回执',
+  });

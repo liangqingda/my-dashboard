@@ -3,8 +3,7 @@
  * 只在带本机中间件的宿主可用（纯静态托管没有这些接口）；失败沿用 HTTP 错误文案。
  */
 
-import { localRequestInit } from '@/utils/app-mode';
-import { readHttpErrorMessage } from '@/utils/error';
+import { fetchJson } from '@/utils/http';
 
 const OPEN_ENDPOINT = '/api/files/open';
 const OPEN_EDITOR_ENDPOINT = '/api/files/open-editor';
@@ -25,36 +24,18 @@ const normalizeOpenAppResponse = (payload: unknown): string | null => {
  * 向「外部打开」接口发一次请求，返回实际用上的应用名。
  * 三个入口只差路径与回执文案，请求与回执校验收在这里一份。
  */
-const requestOpen = async (
+const requestOpen = (
   endpoint: string,
   body: Record<string, string>,
   failureLabel: string,
-): Promise<string> => {
-  const response = await fetch(endpoint, {
-    ...localRequestInit(),
-    body: JSON.stringify(body),
-    headers: { 'Content-Type': 'application/json' },
+): Promise<string> =>
+  fetchJson(endpoint, {
+    body,
+    failureMessage: failureLabel,
     method: 'POST',
+    parse: normalizeOpenAppResponse,
+    payloadLabel: `${failureLabel}的回执`,
   });
-
-  if (!response.ok) {
-    throw new Error(
-      await readHttpErrorMessage(
-        response,
-        `${failureLabel}（HTTP ${response.status}）`,
-      ),
-    );
-  }
-
-  const payload: unknown = await response.json();
-  const app = normalizeOpenAppResponse(payload);
-
-  if (app === null) {
-    throw new Error(`${failureLabel}：回执格式不符合预期`);
-  }
-
-  return app;
-};
 
 /**
  * 用外部播放器打开一个视频：给定的应用优先，其次 IINA，再回落系统默认应用。

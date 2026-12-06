@@ -15,6 +15,8 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
+import { errorCode, withCode } from './http-error.ts';
+
 const execFileAsync = promisify(execFile);
 
 /** 列表里的一条应用包 */
@@ -109,12 +111,6 @@ export const isSystemAppPath = (realPath: string): boolean =>
   realPath.startsWith('/usr/') ||
   realPath === '/';
 
-/** 取 Node 错误上的 `code` 字段；不是错误对象时返回空串 */
-const errorCode = (error: unknown): string =>
-  error && typeof error === 'object' && 'code' in error
-    ? String((error as { code: unknown }).code)
-    : '';
-
 /** 路径是否存在（跟随符号链接） */
 const pathExists = async (target: string): Promise<boolean> => {
   try {
@@ -193,15 +189,6 @@ export const readAppBundleInfo = async (
   }
 };
 
-/** 带错误码的校验错误：路由层按 `statusForReadError` 转成 HTTP 状态 */
-const appError = (message: string, code: string): Error => {
-  const error = new Error(message) as Error & { code?: string };
-
-  error.code = code;
-
-  return error;
-};
-
 /**
  * 解析并校验一个应用包：必须是存在的 `.app` 目录（允许是符号链接）。
  * 不是应用包时抛可读错误，路由层按 400/404 收口。
@@ -212,7 +199,7 @@ export const inspectAppBundle = async (
   const bundlePath = path.resolve(input);
 
   if (!isAppBundleName(path.basename(bundlePath))) {
-    throw appError('只能操作 .app 应用包', 'EINVAL');
+    throw withCode('只能操作 .app 应用包', 'EINVAL');
   }
 
   let info;
@@ -220,11 +207,11 @@ export const inspectAppBundle = async (
   try {
     info = await stat(bundlePath);
   } catch {
-    throw appError(`应用不存在：${bundlePath}`, 'ENOENT');
+    throw withCode(`应用不存在：${bundlePath}`, 'ENOENT');
   }
 
   if (!info.isDirectory()) {
-    throw appError('这不是应用包目录', 'ENOTDIR');
+    throw withCode('这不是应用包目录', 'ENOTDIR');
   }
 
   const realPath = await realpath(bundlePath).catch(() => bundlePath);
@@ -251,7 +238,7 @@ export const launchAppBundle = async (
   try {
     await execFileAsync('open', [realPath], { timeout: 15_000 });
   } catch (error) {
-    throw appError(
+    throw withCode(
       `无法打开应用：${error instanceof Error ? error.message : realPath}`,
       errorCode(error) || 'EIO',
     );
@@ -532,7 +519,7 @@ export const uninstallAppBundle = async (
   const report = await scanAppResidues(input, home);
 
   if (report.app.system) {
-    throw appError('系统自带应用不能卸载', 'EINVAL');
+    throw withCode('系统自带应用不能卸载', 'EINVAL');
   }
 
   // 退出要用真实路径匹配进程，`scanAppResidues` 只回传了调用方路径，这里再解析一次

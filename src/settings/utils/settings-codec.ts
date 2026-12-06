@@ -5,6 +5,7 @@
  * 其余偏好照常保留（毛玻璃浓度被写成 `abc` 不该顺手把背景也清掉）。
  */
 
+import { isObject } from '@/utils/is-object';
 import type { StoredCodec } from '@/utils/local-storage';
 
 import {
@@ -15,9 +16,6 @@ import {
   GLASS_STRENGTH_MIN,
 } from '../constants';
 import type { AppSettings, DockButtonMode, SwitchMotionMode } from '../types';
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** 收坞口径只有两档，脏值回落「只加入程序坞」 */
 const readDockButton = (value: unknown): DockButtonMode =>

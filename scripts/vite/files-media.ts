@@ -16,6 +16,7 @@ import type { ReadStream } from 'node:fs';
 import { ensureLocalDownloaded } from './files-cloud.ts';
 import { openTrackedStream } from './files-handles.ts';
 import { isVideoFileName } from './files-store.ts';
+import { errorCode, withCode } from './http-error.ts';
 
 /** 视频扩展名 → MIME；认不出的一律 `application/octet-stream`，让浏览器按嗅探处理 */
 const VIDEO_MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
@@ -53,21 +54,6 @@ export type VideoFile = {
   /** 给响应头的 Content-Type */
   mime: string;
 };
-
-/** 带 `code` 的错误：路由壳据此归类成 HTTP 状态码 */
-const withCode = (message: string, code: string): Error => {
-  const error = new Error(message) as Error & { code?: string };
-
-  error.code = code;
-
-  return error;
-};
-
-/** 取 Node 错误上的 `code`；不是错误对象时返回空串 */
-const errorCode = (error: unknown): string =>
-  error && typeof error === 'object' && 'code' in error
-    ? String((error as { code: unknown }).code)
-    : '';
 
 /**
  * 校验一个视频文件入参：必须是绝对路径、必须存在、必须是常规文件、扩展名必须属于视频分类。

@@ -11,8 +11,8 @@ import type {
   RuntimeInfo,
   ServiceStatus,
 } from '@/services/types';
-import { isLocalCapable, localRequestInit } from '@/utils/app-mode';
-import { readHttpErrorMessage } from '@/utils/error';
+import { isLocalCapable } from '@/utils/app-mode';
+import { fetchResponse, HttpError } from '@/utils/http';
 
 /** agent 基础路径（经 Vite 代理转发到本机 agent） */
 const BASE = '/api';
@@ -64,8 +64,11 @@ async function fetchSession(): Promise<Response> {
   return load();
 }
 
-/** A rejected token is safe to retry: authorization runs before any side effect. */
-async function request<T>(
+/**
+ * A rejected token is safe to retry: authorization runs before any side effect.
+ * 状态码与业务码由 `fetchResponse` 统一收口，这里只处理「令牌失效」这一次重试。
+ */
+async function requestAgent<T>(
   path: string,
   init?: RequestInit,
   retry = true,
@@ -82,35 +85,23 @@ async function request<T>(
     }
   }
 
-  const response = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers,
-    signal: init?.signal ?? AbortSignal.timeout(mutation ? 75_000 : 10_000),
-  });
+  let response: Response;
 
-  if (!response.ok) {
-    let message = `请求失败（HTTP ${response.status}）`;
-    let code: string | undefined;
-
-    try {
-      const body = (await response.json()) as {
-        message?: string;
-        code?: string;
-      };
-
-      message = body.message ?? message;
-      ({ code } = body);
-    } catch {
-      /* Keep the HTTP status for non-JSON responses. */
-    }
-
-    if (code === 'INVALID_TOKEN' && retry) {
+  try {
+    response = await fetchResponse(`${BASE}${path}`, {
+      headers,
+      method: init?.method,
+      signal: init?.signal ?? AbortSignal.timeout(mutation ? 75_000 : 10_000),
+      failureMessage: '请求失败',
+    });
+  } catch (error) {
+    if (error instanceof HttpError && error.code === 'INVALID_TOKEN' && retry) {
       session = undefined;
 
-      return request<T>(path, init, false);
+      return requestAgent<T>(path, init, false);
     }
 
-    throw new Error(message);
+    throw error;
   }
 
   if (path === '/agent/restart') {
@@ -122,7 +113,7 @@ async function request<T>(
 
 /** 获取所有服务的状态快照 */
 export const fetchServices = (): Promise<ServiceStatus[]> =>
-  request<ServiceStatus[]>('/services');
+  requestAgent<ServiceStatus[]>('/services');
 
 /**
  * 获取运行时信息（宿主模式与端口、入口层 443 / 80 / 证书）。
@@ -131,7 +122,7 @@ export const fetchServices = (): Promise<ServiceStatus[]> =>
  * @param signal 取消信号：新请求顶替或页面卸载时作废这次读取
  */
 export const fetchRuntime = (signal?: AbortSignal): Promise<RuntimeInfo> =>
-  request<RuntimeInfo>('/runtime', signal ? { signal } : undefined);
+  requestAgent<RuntimeInfo>('/runtime', signal ? { signal } : undefined);
 
 /**
  * 触发一次生产构建：宿主中间件执行 `vite build`，产物落回 `dist/`，刷新页面即生效。
@@ -144,16 +135,12 @@ export const buildApp = async (): Promise<BuildOutcome> => {
     throw new Error('当前宿主没有本机接口，无法构建');
   }
 
-  const response = await fetch('/api/build', {
-    method: 'POST',
+  const response = await fetchResponse('/api/build', {
+    failureMessage: '构建请求失败',
     headers: { 'X-Dashboard-Request': '1' },
-    ...localRequestInit(),
+    method: 'POST',
     signal: AbortSignal.timeout(200_000),
   });
-
-  if (!response.ok) {
-    throw new Error(await readHttpErrorMessage(response, '构建请求失败'));
-  }
 
   return (await response.json()) as BuildOutcome;
 };
@@ -165,56 +152,56 @@ export const fetchServiceLog = (
   kind: LogKind = 'service',
   signal?: AbortSignal,
 ) =>
-  request<{ id: string; log: string; lines: number }>(
+  requestAgent<{ id: string; log: string; lines: number }>(
     `/services/${encodeURIComponent(id)}/log?lines=${lines}&kind=${kind}`,
     { signal },
   );
 
 /** 清空单个服务的日志文件 */
 export const clearServiceLog = (id: string, kind: LogKind = 'service') =>
-  request<{ id: string; cleared: boolean }>(
+  requestAgent<{ id: string; cleared: boolean }>(
     `/services/${encodeURIComponent(id)}/log/clear?kind=${kind}`,
     { method: 'POST' },
   );
 
 /** 获取 ~/.zshrc 中的全局 CLI 命令（自动发现新增命令） */
 export const fetchCliCommands = () =>
-  request<{ commands: CliCommand[]; source: string }>('/cli-commands');
+  requestAgent<{ commands: CliCommand[]; source: string }>('/cli-commands');
 
 /** 启动服务 */
 export const startService = (id: string) =>
-  request<{ id: string; started?: boolean; alreadyRunning?: boolean }>(
+  requestAgent<{ id: string; started?: boolean; alreadyRunning?: boolean }>(
     `/services/${encodeURIComponent(id)}/start`,
     { method: 'POST' },
   );
 
 /** 停止服务 */
 export const stopService = (id: string) =>
-  request<{ id: string; stopped?: boolean; remaining?: number[] }>(
+  requestAgent<{ id: string; stopped?: boolean; remaining?: number[] }>(
     `/services/${encodeURIComponent(id)}/stop`,
     { method: 'POST' },
   );
 
 export const restartService = (id: string) =>
-  request<{ id: string; started?: boolean }>(
+  requestAgent<{ id: string; started?: boolean }>(
     `/services/${encodeURIComponent(id)}/restart`,
     { method: 'POST' },
   );
 
 /** 重新部署服务（如构建并上传到 CloudBase） */
 export const deployService = (id: string) =>
-  request<{ id: string; deploying: boolean; alreadyDeploying?: boolean }>(
+  requestAgent<{ id: string; deploying: boolean; alreadyDeploying?: boolean }>(
     `/services/${encodeURIComponent(id)}/deploy`,
     { method: 'POST' },
   );
 
 /** 重启本地 agent；接口在新进程就绪后返回。 */
 export const restartAgent = () =>
-  request<{ restarted: boolean }>('/agent/restart', { method: 'POST' });
+  requestAgent<{ restarted: boolean }>('/agent/restart', { method: 'POST' });
 
 /** 通过开发服务器启动 agent，等待其就绪。 */
 export const startAgent = () =>
-  request<{ started: boolean }>('/agent/start', { method: 'POST' });
+  requestAgent<{ started: boolean }>('/agent/start', { method: 'POST' });
 
 /** 探一次健康检查：代理还没恢复时 fetch 会直接抛错 */
 const probeHealth = async (): Promise<boolean> => {

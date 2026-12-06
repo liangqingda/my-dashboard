@@ -3,9 +3,6 @@
  * 只服务同目录的 `normalize*.ts`，业务判断留在各自文件里。
  */
 
-export const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
 export const asString = (value: unknown): string =>
   typeof value === 'string' ? value : '';
 

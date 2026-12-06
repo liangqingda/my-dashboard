@@ -77,6 +77,7 @@ import { readMemorySpace } from './files-memory.js';
 import { readDirSpace } from './files-space.js';
 import { ejectVolume } from './files-volume.js';
 import { setDesktopWallpaper, warmWallpaperHelper } from './files-wallpaper.js';
+import { errorCode } from './http-error.js';
 
 /** 截图请求体上限：一帧 PNG 的 base64 通常几 MB，留出余量但拒绝超大载荷 */
 const CAPTURE_BODY_LIMIT = 40 * 1024 * 1024;
@@ -84,15 +85,33 @@ const CAPTURE_BODY_LIMIT = 40 * 1024 * 1024;
 /** 裁剪请求体上限：高分辨率 PNG 的 base64 比截图更大，另留一档 */
 const CROP_BODY_LIMIT = 80 * 1024 * 1024;
 
-/** 统一的 JSON 错误响应 */
+/** 统一的 JSON 错误响应：带了 `code` 就一起回给页面（见 `http-error.ts` 的口径） */
 const sendJsonError = (
   res: import('node:http').ServerResponse,
   status: number,
   message: string,
+  code?: string,
 ): void => {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.end(JSON.stringify({ message }));
+  res.end(JSON.stringify(code ? { code, message } : { message }));
+};
+
+/**
+ * 路由里的「读盘 / 调系统失败」收口：状态按错误码归类，回包带 `code`。
+ * 各处不再自己写 `error instanceof Error ? error.message : 兜底`。
+ */
+const sendErrorResponse = (
+  res: import('node:http').ServerResponse,
+  error: unknown,
+  failureMessage: string,
+): void => {
+  sendJsonError(
+    res,
+    statusForReadError(error),
+    error instanceof Error ? error.message : failureMessage,
+    errorCode(error),
+  );
 };
 
 /**
@@ -253,11 +272,7 @@ const serveVideoContent = async (
 
     pipeToResponse(res, openVideoStream(video, range), '读取视频失败');
   } catch (error) {
-    sendJsonError(
-      res,
-      statusForReadError(error),
-      error instanceof Error ? error.message : '读取视频失败',
-    );
+    sendErrorResponse(res, error, '读取视频失败');
   }
 };
 
@@ -293,11 +308,7 @@ const serveImageContent = async (
 
     pipeToResponse(res, openTrackedStream(image.path), '读取图片失败');
   } catch (error) {
-    sendJsonError(
-      res,
-      statusForReadError(error),
-      error instanceof Error ? error.message : '读取图片失败',
-    );
+    sendErrorResponse(res, error, '读取图片失败');
   }
 };
 
@@ -348,11 +359,7 @@ const serveDerivedImage = async (
 
     pipeToResponse(res, openTrackedStream(target), failureMessage);
   } catch (error) {
-    sendJsonError(
-      res,
-      statusForReadError(error),
-      error instanceof Error ? error.message : failureMessage,
-    );
+    sendErrorResponse(res, error, failureMessage);
   }
 };
 
@@ -474,12 +481,7 @@ export const files = (): Plugin => ({
 
           res.end(JSON.stringify({ report }));
         } catch (error) {
-          res.statusCode = statusForReadError(error);
-          res.end(
-            JSON.stringify({
-              message: error instanceof Error ? error.message : '读取应用残留失败',
-            }),
-          );
+          sendErrorResponse(res, error, '读取应用残留失败');
         }
 
         return;
@@ -507,13 +509,7 @@ export const files = (): Plugin => ({
 
           res.end(JSON.stringify({ markdown }));
         } catch (error) {
-          res.statusCode = statusForReadError(error);
-          res.end(
-            JSON.stringify({
-              message:
-                error instanceof Error ? error.message : '读取 Markdown 失败',
-            }),
-          );
+          sendErrorResponse(res, error, '读取 Markdown 失败');
         }
 
         return;
@@ -544,13 +540,7 @@ export const files = (): Plugin => ({
 
           res.end(JSON.stringify({ picked }));
         } catch (error) {
-          res.statusCode = statusForReadError(error);
-          res.end(
-            JSON.stringify({
-              message:
-                error instanceof Error ? error.message : '选择目录失败',
-            }),
-          );
+          sendErrorResponse(res, error, '选择目录失败');
         }
 
         return;
@@ -570,11 +560,7 @@ export const files = (): Plugin => ({
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.end(JSON.stringify({ apps }));
         } catch (error) {
-          sendJsonError(
-            res,
-            statusForReadError(error),
-            error instanceof Error ? error.message : '读取播放器列表失败',
-          );
+          sendErrorResponse(res, error, '读取播放器列表失败');
         }
 
         return;
@@ -604,13 +590,7 @@ export const files = (): Plugin => ({
 
           res.end(JSON.stringify({ app }));
         } catch (error) {
-          res.statusCode = statusForReadError(error);
-          res.end(
-            JSON.stringify({
-              message:
-                error instanceof Error ? error.message : '外部打开失败',
-            }),
-          );
+          sendErrorResponse(res, error, '外部打开失败');
         }
 
         return;
@@ -641,13 +621,7 @@ export const files = (): Plugin => ({
 
           res.end(JSON.stringify({ app }));
         } catch (error) {
-          res.statusCode = statusForReadError(error);
-          res.end(
-            JSON.stringify({
-              message:
-                error instanceof Error ? error.message : '用 VSCode 打开失败',
-            }),
-          );
+          sendErrorResponse(res, error, '用 VSCode 打开失败');
         }
 
         return;
@@ -674,13 +648,7 @@ export const files = (): Plugin => ({
 
           res.end(JSON.stringify({ app }));
         } catch (error) {
-          res.statusCode = statusForReadError(error);
-          res.end(
-            JSON.stringify({
-              message:
-                error instanceof Error ? error.message : '在访达中打开失败',
-            }),
-          );
+          sendErrorResponse(res, error, '在访达中打开失败');
         }
 
         return;
@@ -781,13 +749,7 @@ export const files = (): Plugin => ({
             res.end(JSON.stringify({ result }));
           }
         } catch (error) {
-          res.statusCode = statusForReadError(error);
-          res.end(
-            JSON.stringify({
-              message:
-                error instanceof Error ? error.message : '操作失败',
-            }),
-          );
+          sendErrorResponse(res, error, '操作失败');
         }
 
         return;
@@ -812,13 +774,7 @@ export const files = (): Plugin => ({
 
         res.end(JSON.stringify({ listing: { ...listing, space, memory } }));
       } catch (error) {
-        res.statusCode = statusForReadError(error);
-        res.end(
-          JSON.stringify({
-            message:
-              error instanceof Error ? error.message : '读取目录失败',
-          }),
-        );
+        sendErrorResponse(res, error, '读取目录失败');
       }
     });
   }),

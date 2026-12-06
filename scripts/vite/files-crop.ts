@@ -18,6 +18,7 @@ import path from 'node:path';
 // 显式 `.ts`：单测用 Node 原生类型剥离直接跑这一层，不经过 Vite 的 `.js → .ts` 解析
 import { openImageFile } from './files-images.ts';
 import { resolveDir } from './files-store.ts';
+import { errorCode, withCode } from './http-error.ts';
 
 /** 裁剪的保存方式：覆盖源文件 / 另存到新目录 */
 export type CropMode = 'replace' | 'copy';
@@ -47,21 +48,6 @@ const ENCODING_BY_EXTENSION: Readonly<Record<string, string>> = {
 
 /** 同一目录下最多尝试的连续编号：正常远近够用，撞满说明有人在并发灌文件 */
 const COPY_ATTEMPT_LIMIT = 50;
-
-/** 带 `code` 的错误：路由壳按它归类 HTTP 状态码 */
-const withCode = (message: string, code: string): Error => {
-  const error = new Error(message) as Error & { code?: string };
-
-  error.code = code;
-
-  return error;
-};
-
-/** 取 Node 错误上的 `code`；不是错误对象时返回空串 */
-const errorCode = (error: unknown): string =>
-  error && typeof error === 'object' && 'code' in error
-    ? String((error as { code: unknown }).code)
-    : '';
 
 /** 正则里的普通字符串转义（文件名里可能有 `. + ( )` 这类字符） */
 const escapeRegExp = (value: string): string =>

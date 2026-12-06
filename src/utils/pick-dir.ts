@@ -5,15 +5,16 @@
  * 取消返回 `{ cancelled: true }`，不当作错误。
  */
 
-import { isLocalCapable, localRequestInit } from '@/utils/app-mode';
-import { readHttpErrorMessage } from '@/utils/error';
+import { isLocalCapable } from '@/utils/app-mode';
+import { fetchJson } from '@/utils/http';
+import { isObject } from '@/utils/is-object';
 
 /** 选择器返回值：选中给绝对路径，取消给 cancelled */
 export type PickedDir = { path: string } | { cancelled: true };
 
 /** 归一化选择器返回的那一条；格式不对返回 null，调用方按错误态处理 */
 const normalizePicked = (raw: unknown): PickedDir | null => {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+  if (!isObject(raw)) {
     return null;
   }
 
@@ -21,7 +22,7 @@ const normalizePicked = (raw: unknown): PickedDir | null => {
     return { cancelled: true };
   }
 
-  const path = 'path' in raw && typeof raw.path === 'string' ? raw.path : '';
+  const path = typeof raw.path === 'string' ? raw.path : '';
 
   return path ? { path } : null;
 };
@@ -40,32 +41,14 @@ export const pickDirResult = async (
     throw new Error('当前宿主没有本机接口，不能调起目录选择框');
   }
 
-  const response = await fetch('/api/files/pick-dir', {
-    ...localRequestInit(),
+  return fetchJson<PickedDir>('/api/files/pick-dir', {
+    body: defaultDir ? { dir: defaultDir } : {},
+    failureMessage: '选择目录失败',
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(defaultDir ? { dir: defaultDir } : {}),
+    parse: (payload) => normalizePicked(isObject(payload) ? payload.picked : null),
+    payloadLabel: '目录数据',
     signal,
   });
-
-  if (!response.ok) {
-    throw new Error(
-      await readHttpErrorMessage(response, `选择目录失败（HTTP ${response.status}）`),
-    );
-  }
-
-  const payload: unknown = await response.json();
-  const rawPicked =
-    typeof payload === 'object' && payload !== null && 'picked' in payload
-      ? (payload).picked
-      : null;
-  const picked = normalizePicked(rawPicked);
-
-  if (picked === null) {
-    throw new Error('目录数据格式不符合预期');
-  }
-
-  return picked;
 };
 
 /** 同 `pickDirResult`，只要选中的路径；取消返回 null */

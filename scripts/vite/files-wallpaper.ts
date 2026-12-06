@@ -22,6 +22,7 @@ import { promisify } from 'node:util';
 
 // 显式 `.ts`：单测用 Node 原生类型剥离直接跑这一层，不经过 Vite 的 `.js → .ts` 解析
 import { openImageFile } from './files-images.ts';
+import { withCode } from './http-error.ts';
 
 const execFileAsync = promisify(execFile);
 
@@ -158,15 +159,6 @@ print(updated)
 
 /** 编译只跑一次：并发点击共用同一个 Promise，失败记成 null，之后不再重试 */
 let buildTask: Promise<string | null> | null = null;
-
-/** 带 `code` 的错误：路由壳据此归类成 HTTP 状态码 */
-const withCode = (message: string, code: string): Error => {
-  const error = new Error(message) as Error & { code?: string };
-
-  error.code = code;
-
-  return error;
-};
 
 /** 取命令错误的 stdout / stderr / message，拼成一段用于归类文案的文本 */
 const errorText = (error: unknown): string => {

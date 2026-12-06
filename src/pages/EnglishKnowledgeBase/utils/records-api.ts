@@ -6,8 +6,9 @@
  * 列表只取摘要：详情按 ID 按需取，不在首屏陪跑一堆讲解正文（见 `docs/local-repo-data.md`）。
  */
 
-import { isLocalCapable, localRequestInit } from '@/utils/app-mode';
-import { readHttpErrorMessage } from '@/utils/error';
+import { isLocalCapable } from '@/utils/app-mode';
+import { fetchJson, fetchResponse, readJson } from '@/utils/http';
+import { isObject } from '@/utils/is-object';
 
 import type {
   DeleteRecordResult,
@@ -29,9 +30,6 @@ const recordsEndpoint = (): string =>
  * `RECORDS_DETAIL_DIR`、存档模块的 `recordDetailPath` 是同一个口径；改目录时三处一起改。
  */
 const DETAIL_DIR = 'english-records';
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const asString = (value: unknown): string =>
   typeof value === 'string' ? value : '';
@@ -161,15 +159,6 @@ const normalizeDetail = (raw: unknown): RecordDetail | null => {
   };
 };
 
-/** 解析响应里的 JSON；格式不对时抛错，调用方给统一文案 */
-const readJson = async (response: Response): Promise<unknown> => {
-  try {
-    return await response.json();
-  } catch {
-    throw new Error('记录数据不是有效的 JSON');
-  }
-};
-
 /**
  * 读取两个记录目录的全部摘要（插件已按更新时间倒序排好）。
  * 每次调用都会重新取数，仓库更新后刷新即可看到最新内容。
@@ -177,24 +166,14 @@ const readJson = async (response: Response): Promise<unknown> => {
 export const fetchReviewRecords = async (
   signal?: AbortSignal,
 ): Promise<ReviewSnapshot> => {
-  const response = await fetch(recordsEndpoint(), {
-    ...localRequestInit(),
+  const payload = await fetchJson<Record<string, unknown>>(recordsEndpoint(), {
+    failureMessage: isLocalCapable()
+      ? '读取记录失败'
+      : '没有找到构建时生成的记录索引，请重新执行构建',
+    parse: (raw) => (isObject(raw) ? raw : null),
+    payloadLabel: '记录数据',
     signal,
   });
-
-  if (!response.ok) {
-    throw new Error(
-      isLocalCapable()
-        ? `读取记录失败（HTTP ${response.status}）`
-        : '没有找到构建时生成的记录索引，请重新执行构建',
-    );
-  }
-
-  const payload = await readJson(response);
-
-  if (!isObject(payload)) {
-    throw new Error('记录数据格式不符合预期');
-  }
 
   return {
     categories: normalizeCategories(payload.categories),
@@ -230,27 +209,29 @@ export const fetchRecordDetail = async (
   id: string,
   signal?: AbortSignal,
 ): Promise<RecordDetail | null> => {
-  const url = isLocalCapable()
+  const local = isLocalCapable();
+  const url = local
     ? `${recordsEndpoint()}?id=${encodeURIComponent(id)}`
     : `/${detailPath(id)}`;
-  const response = await fetch(url, { ...localRequestInit(), signal });
+  const response = await fetchResponse(url, {
+    allowNotFound: true,
+    failureMessage: '读取记录详情失败',
+    signal,
+  });
 
+  // 刚被删掉的记录是常态：404 按「没有这一条」处理，调用方不需要分辨版本
   if (response.status === 404) {
     return null;
   }
 
-  if (!response.ok) {
-    throw new Error(`读取记录详情失败（HTTP ${response.status}）`);
-  }
-
-  const payload = await readJson(response);
+  const payload = await readJson(response, '记录详情');
 
   if (!isObject(payload)) {
     throw new Error('记录详情格式不符合预期');
   }
 
   // 中间件返回 `{ record }`；静态产物本身就是详情对象
-  return normalizeDetail(isLocalCapable() ? payload.record : payload);
+  return normalizeDetail(local ? payload.record : payload);
 };
 
 /** 归一化提交结果：只收字符串与布尔，认不出的字段不下发 */
@@ -280,18 +261,12 @@ export const deleteReviewRecord = async (
     throw new Error('当前宿主没有本机接口，不能删除记录');
   }
 
-  const response = await fetch(
+  const response = await fetchResponse(
     `${recordsEndpoint()}?${new URLSearchParams({ id }).toString()}`,
-    { ...localRequestInit(), method: 'DELETE' },
+    { failureMessage: '删除失败', method: 'DELETE' },
   );
 
-  if (!response.ok) {
-    throw new Error(
-      await readHttpErrorMessage(response, `删除失败（HTTP ${response.status}）`),
-    );
-  }
-
-  const payload = await readJson(response);
+  const payload = await readJson(response, '删除结果');
 
   if (!isObject(payload) || !isObject(payload.record)) {
     throw new Error('删除接口没有返回记录信息');

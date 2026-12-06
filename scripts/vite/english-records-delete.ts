@@ -12,6 +12,8 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
+import { isObject } from './is-object.ts';
+
 const runPython = promisify(execFile);
 
 /** 记录仓库里那个脚本的相对路径（契约 `commands.deleteRecord.script` 同一处来源） */
@@ -39,10 +41,6 @@ export type DeletedRecord = {
   /** 同知识点的笔记还在时的路径（脚本只删记录、不动笔记）；没有笔记为 null */
   noteFile: string | null;
 };
-
-/** 判断解析后的 JSON 是不是普通对象 */
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
  * 把脚本失败的原因翻成一行人话。

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 import { useStoredState } from '@/hooks/useStoredState';
+import { isObject } from '@/utils/is-object';
 import type { StoredCodec } from '@/utils/local-storage';
 
 import {
@@ -11,9 +12,6 @@ import {
 } from '../constants';
 import type { FavoriteEntry } from '../types';
 import { seedDefaultFavorites } from '../utils/seed-favorites';
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** 固定项排在前、非固定项在后；两组各自保持原有顺序 */
 const groupPinnedFirst = (list: FavoriteEntry[]): FavoriteEntry[] => [

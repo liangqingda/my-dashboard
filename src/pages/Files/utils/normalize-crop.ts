@@ -4,8 +4,9 @@
  */
 
 import type { ImageCropResult } from '@/components/modals/ImagePreviewModal/types';
+import { isObject } from '@/utils/is-object';
 
-import { asString, isObject } from './normalize-primitives';
+import { asString } from './normalize-primitives';
 
 /** 归一化 `{ crop }`：替换回来的是原路径，另存回来的是新目录里的新文件名 */
 export const normalizeCropResponse = (

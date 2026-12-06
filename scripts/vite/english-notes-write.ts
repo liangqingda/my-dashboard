@@ -15,6 +15,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
+import { isObject } from './is-object.ts';
+
 const runPython = promisify(execFile);
 
 /**
@@ -39,10 +41,6 @@ export type NoteWriteResult = {
 
 /** 拼进报错提示的问题条数上限：再多页面也读不完 */
 const MAX_ISSUES = 3;
-
-/** 判断解析后的 JSON 是不是普通对象 */
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** 取校验报告里的问题；取不到就当作没有细节 */
 const readIssues = (payload: unknown): NoteIssue[] => {

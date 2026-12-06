@@ -10,23 +10,10 @@ import { spawn } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 
+import { errorCode, withCode } from './http-error.ts';
+
 /** 首选的外部播放器（macOS 下按应用名调起，不写死安装路径） */
 const PREFERRED_PLAYER = 'IINA';
-
-/** 带 `code` 的错误：路由壳据此归类成 HTTP 状态码 */
-const withCode = (message: string, code: string): Error => {
-  const error = new Error(message) as Error & { code?: string };
-
-  error.code = code;
-
-  return error;
-};
-
-/** 取 Node 错误上的 `code`；不是错误对象时返回空串 */
-const errorCode = (error: unknown): string =>
-  error && typeof error === 'object' && 'code' in error
-    ? String((error as { code: unknown }).code)
-    : '';
 
 /** 可打开路径的类型：常规文件 / 文件夹 */
 type OpenableKind = 'file' | 'dir';

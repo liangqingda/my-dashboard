@@ -48,12 +48,26 @@
 - 构建只换 `dist/`，宿主进程与插件不动，刷新页面即生效；不需要也不应该重启 preview。
 - 超时 180 秒（`BUILD_TIMEOUT_MS`），超时杀掉子进程按失败处理；输出只留尾部 4KB。
 
+## 失败回包：`{ message, code? }`
+
+本机接口的失败一律回 JSON 对象：`message` 是能直接给用户看的一句人话，`code` 是机器可分辨的
+错误码（有就带，没有就省掉）。前端统一由 `@/utils/http` 的 `HttpError` 接住，`status` 与 `code`
+一起带出来，调用方按需分支（例如 agent 的 `INVALID_TOKEN` 触发一次重连重试）。
+
+- 读盘 / 调系统失败的错误码沿用系统语义：`ENOENT`（不存在）、`EACCES` / `EPERM`（没权限）、
+  `EEXIST`（重名）、`EINVAL`（请求不合法）、`EFBIG`（太大）、`EIO`（其它）。
+- 自造的业务码只有契约类：`CONTRACT_MISMATCH`（记录仓库 `contract.json` 与代码对不上）。
+- 造错误用 `scripts/vite/http-error.ts` 的 `withCode(message, code)`，取码用 `errorCode(error)`；
+  不要在各自模块再抄一份。路由壳用 `files.ts` 的 `sendErrorResponse(res, error, 兜底文案)` 统一收口，
+  它会按 `statusForReadError` 归类状态码并把 `code` 写进回包。
+
 ## 前端判定
 
 - 唯一入口是 `@/utils/app-mode` 的 `isLocalCapable()`；入口在渲染前调用一次
   `detectLocalCapability()`，把结果写进模块状态。渲染前探测是为了避免先画一帧「不支持」再跳变。
 - **模块顶层常量不能直接调 `isLocalCapable()`**：模块加载早于入口探测，那一刻永远是 `false`。
-  请求口径统一用 `localRequestInit()`，端点地址写成函数（如 `notesEndpoint()`），在调用时求值。
+  请求口径统一走 `@/utils/http`（内部合并 `localRequestInit()`），端点地址写成函数
+  （如 `notesEndpoint()`），在调用时求值。
 - 新增一个依赖本机接口的能力时：先判 `isLocalCapable()`，不可用时抛一条**说明当前宿主没有该接口**
   的人话错误，页面据此显示只读态；不要静默返回空数据。
 

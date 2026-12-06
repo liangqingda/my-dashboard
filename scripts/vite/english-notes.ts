@@ -14,6 +14,8 @@ import {
   readNote,
   toNoteDetail,
 } from './english-notes-store.js';
+import { errorCode } from './http-error.ts';
+import { isObject } from './is-object.ts';
 import { bothServers } from './middleware-host.ts';
 
 /** 构建产物里列表索引的文件名（只含摘要与分类清单） */
@@ -24,10 +26,6 @@ export const NOTES_INDEX_FILE = 'english-notes.index.json';
  * 与笔记目录同名不同层：这个在构建产物里，那个在记录仓库里。
  */
 export const NOTES_BODY_DIR = 'english-notes';
-
-/** 判断解析后的 JSON 是不是普通对象 */
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
  * 把删除失败的原因翻成页面能直接显示的一句话。
@@ -180,7 +178,9 @@ export const englishNotes = (root: string): Plugin => {
 
         if (currentIssue !== null) {
           res.statusCode = 500;
-          res.end(JSON.stringify({ message: currentIssue }));
+          res.end(
+            JSON.stringify({ code: 'CONTRACT_MISMATCH', message: currentIssue }),
+          );
 
           return;
         }
@@ -194,7 +194,7 @@ export const englishNotes = (root: string): Plugin => {
 
               if (!note) {
                 res.statusCode = 404;
-                res.end(JSON.stringify({ message: '这篇笔记不存在' }));
+                res.end(JSON.stringify({ code: 'ENOENT', message: '这篇笔记不存在' }));
 
                 return;
               }
@@ -216,6 +216,7 @@ export const englishNotes = (root: string): Plugin => {
             res.statusCode = 500;
             res.end(
               JSON.stringify({
+                code: errorCode(error) || 'EIO',
                 message:
                   error instanceof Error ? error.message : '读取英语笔记失败',
               }),
@@ -270,6 +271,7 @@ export const englishNotes = (root: string): Plugin => {
             res.statusCode = 400;
             res.end(
               JSON.stringify({
+                code: errorCode(error) || 'EINVAL',
                 message:
                   error instanceof Error ? error.message : '写入英语笔记失败',
               }),
@@ -320,7 +322,12 @@ export const englishNotes = (root: string): Plugin => {
             );
           } catch (error) {
             res.statusCode = 400;
-            res.end(JSON.stringify({ message: deleteFailureMessage(error) }));
+            res.end(
+              JSON.stringify({
+                code: errorCode(error) || 'EIO',
+                message: deleteFailureMessage(error),
+              }),
+            );
           }
 
           return;

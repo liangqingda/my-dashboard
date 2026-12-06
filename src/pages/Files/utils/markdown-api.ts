@@ -3,12 +3,17 @@
  * 与列表 / 媒体接口同一套开发态守卫与错误文案口径；正文读进内存后交给弹窗渲染。
  */
 
-import { localRequestInit, isLocalCapable } from '@/utils/app-mode';
-import { readHttpErrorMessage } from '@/utils/error';
-
-import { isObject } from './normalize-primitives';
+import { isLocalCapable } from '@/utils/app-mode';
+import { fetchJson } from '@/utils/http';
+import { isObject } from '@/utils/is-object';
 
 const MARKDOWN_ENDPOINT = '/api/files/markdown';
+
+/** 回包里只有 `markdown` 一个字段：认不出就是格式不对 */
+const parseMarkdown = (payload: unknown): string | null =>
+  isObject(payload) && typeof payload.markdown === 'string'
+    ? payload.markdown
+    : null;
 
 /**
  * 读一篇 Markdown 的正文：内置预览弹窗按路径取整篇。
@@ -22,31 +27,13 @@ export const fetchMarkdown = async (
     throw new Error('当前宿主没有本机接口，读不到本地文件');
   }
 
-  const response = await fetch(
+  return fetchJson(
     `${MARKDOWN_ENDPOINT}?path=${encodeURIComponent(pathValue)}`,
-    { ...localRequestInit(), signal },
+    {
+      failureMessage: '读取 Markdown 失败',
+      parse: parseMarkdown,
+      payloadLabel: 'Markdown 回执',
+      signal,
+    },
   );
-
-  if (!response.ok) {
-    throw new Error(
-      await readHttpErrorMessage(
-        response,
-        `读取 Markdown 失败（HTTP ${response.status}）`,
-      ),
-    );
-  }
-
-  let payload: unknown;
-
-  try {
-    payload = await response.json();
-  } catch {
-    throw new Error('Markdown 回执不是有效的 JSON');
-  }
-
-  if (!isObject(payload) || typeof payload.markdown !== 'string') {
-    throw new Error('Markdown 回执格式不符合预期');
-  }
-
-  return payload.markdown;
 };

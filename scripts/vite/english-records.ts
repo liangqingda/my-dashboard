@@ -26,6 +26,7 @@ import {
   recordDetailPath,
   toRecordSummary,
 } from './english-records-store.js';
+import { errorCode } from './http-error.ts';
 import { bothServers } from './middleware-host.ts';
 
 /** 构建产物里列表索引的文件名（分类清单 + 摘要） */
@@ -106,7 +107,9 @@ export const englishRecords = (root: string): Plugin => {
 
         if (currentIssue !== null) {
           res.statusCode = 500;
-          res.end(JSON.stringify({ message: currentIssue }));
+          res.end(
+            JSON.stringify({ code: 'CONTRACT_MISMATCH', message: currentIssue }),
+          );
 
           return;
         }
@@ -120,7 +123,7 @@ export const englishRecords = (root: string): Plugin => {
 
               if (detail === null) {
                 res.statusCode = 404;
-                res.end(JSON.stringify({ message: '这条记录不存在' }));
+                res.end(JSON.stringify({ code: 'ENOENT', message: '这条记录不存在' }));
 
                 return;
               }
@@ -140,6 +143,7 @@ export const englishRecords = (root: string): Plugin => {
             res.statusCode = 500;
             res.end(
               JSON.stringify({
+                code: errorCode(error) || 'EIO',
                 message:
                   error instanceof Error ? error.message : '读取记录失败',
               }),
@@ -176,6 +180,7 @@ export const englishRecords = (root: string): Plugin => {
             res.statusCode = 400;
             res.end(
               JSON.stringify({
+                code: errorCode(error) || 'EINVAL',
                 message:
                   error instanceof Error ? error.message : '删除记录失败',
               }),

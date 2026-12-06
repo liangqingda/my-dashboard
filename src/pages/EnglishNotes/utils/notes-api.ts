@@ -6,7 +6,9 @@
  * 列表只取摘要：正文按名按需取，不再随列表整包下发（见 docs/local-repo-data.md）。
  */
 
-import { isLocalCapable, localRequestInit } from '@/utils/app-mode';
+import { isLocalCapable } from '@/utils/app-mode';
+import { fetchJson, fetchResponse, readJson } from '@/utils/http';
+import { isObject } from '@/utils/is-object';
 
 import type {
   DeletedNoteResult,
@@ -40,9 +42,6 @@ const encodeNotePath = (name: string): string =>
     .split('/')
     .map((segment) => encodeURIComponent(segment))
     .join('/');
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const asString = (value: unknown): string =>
   typeof value === 'string' ? value : '';
@@ -116,15 +115,6 @@ const normalize = (payload: RawNotesPayload): EnglishNotesSnapshot => ({
     : [],
 });
 
-/** 解析响应里的 JSON；格式不对时抛错，调用方给统一文案 */
-const readJson = async (response: Response): Promise<unknown> => {
-  try {
-    return await response.json();
-  } catch {
-    throw new Error('笔记数据不是有效的 JSON');
-  }
-};
-
 /**
  * 读取 learning-record-notes 下的全部笔记摘要。
  * 每次调用都会重新取数，仓库更新后刷新即可看到最新内容。
@@ -132,26 +122,16 @@ const readJson = async (response: Response): Promise<unknown> => {
 export const fetchEnglishNotes = async (
   signal?: AbortSignal,
 ): Promise<EnglishNotesSnapshot> => {
-  const response = await fetch(notesEndpoint(), {
-    ...localRequestInit(),
+  const payload = await fetchJson<RawNotesPayload>(notesEndpoint(), {
+    failureMessage: isLocalCapable()
+      ? '读取笔记失败'
+      : '没有找到构建时生成的笔记索引，请重新执行构建',
+    parse: (raw) => (isObject(raw) ? (raw as RawNotesPayload) : null),
+    payloadLabel: '笔记数据',
     signal,
   });
 
-  if (!response.ok) {
-    throw new Error(
-      isLocalCapable()
-        ? `读取笔记失败（HTTP ${response.status}）`
-        : '没有找到构建时生成的笔记索引，请重新执行构建',
-    );
-  }
-
-  const payload = await readJson(response);
-
-  if (!isObject(payload)) {
-    throw new Error('笔记数据格式不符合预期');
-  }
-
-  return normalize(payload as RawNotesPayload);
+  return normalize(payload);
 };
 
 /** 开发态单篇接口的归一化：正文必须有，摘要字段缺了按空串处理 */
@@ -178,68 +158,32 @@ export const fetchEnglishNote = async (
   name: string,
   signal?: AbortSignal,
 ): Promise<NoteBody | null> => {
-  if (isLocalCapable()) {
-    const response = await fetch(
-      `${notesEndpoint()}?name=${encodeURIComponent(name)}`,
-      { ...localRequestInit(), signal },
-    );
+  const local = isLocalCapable();
+  const url = local
+    ? `${notesEndpoint()}?name=${encodeURIComponent(name)}`
+    : `/${BODY_DIR}/${encodeNotePath(name)}`;
+  const response = await fetchResponse(url, {
+    allowNotFound: true,
+    failureMessage: '读取笔记失败',
+    signal,
+  });
 
-    if (response.status === 404) {
-      return null;
-    }
-
-    if (!response.ok) {
-      throw new Error(`读取笔记失败（HTTP ${response.status}）`);
-    }
-
-    const payload = await readJson(response);
-
-    if (!isObject(payload)) {
-      throw new Error('笔记数据格式不符合预期');
-    }
-
-    return normalizeBody((payload as RawNotePayload).note, name);
-  }
-
-  const response = await fetch(
-    `/${BODY_DIR}/${encodeNotePath(name)}`,
-    { ...localRequestInit(), signal },
-  );
-
+  // 刚好被删掉是常态：404 按「没有这一篇」处理，调用方不需要分辨版本
   if (response.status === 404) {
     return null;
   }
 
-  if (!response.ok) {
-    throw new Error(`读取笔记失败（HTTP ${response.status}）`);
+  if (!local) {
+    return { content: await response.text(), name, summary: null };
   }
 
-  return { content: await response.text(), name, summary: null };
-};
+  const payload = await readJson(response, '笔记数据');
 
-/**
- * 读失败响应里的 `message`；响应不是 JSON 时保留默认文案。
- * 保存与删除共用：两边都只有一个「HTTP 状态 + 人话原因」的失败体。
- */
-const readErrorMessage = async (
-  response: Response,
-  fallback: string,
-): Promise<string> => {
-  try {
-    const payload: unknown = await response.json();
-
-    if (
-      isObject(payload) &&
-      typeof payload.message === 'string' &&
-      payload.message
-    ) {
-      return payload.message;
-    }
-  } catch {
-    // 响应不是 JSON 时保留默认文案。
+  if (!isObject(payload)) {
+    throw new Error('笔记数据格式不符合预期');
   }
 
-  return fallback;
+  return normalizeBody((payload as RawNotePayload).note, name);
 };
 
 /**
@@ -250,41 +194,36 @@ export const saveEnglishNote = async (
   name: string,
   content: string,
 ): Promise<SavedNoteResult> => {
-  const response = await fetch('/api/english/notes', {
-    body: JSON.stringify({ content, name }),
-    headers: { 'Content-Type': 'application/json' },
+  const response = await fetchResponse('/api/english/notes', {
+    body: { content, name },
+    failureMessage: isLocalCapable()
+      ? '保存失败'
+      : '当前宿主没有本机接口，不能保存笔记',
     method: 'PUT',
   });
 
-  if (response.ok) {
-    try {
-      const payload: unknown = await response.json();
+  try {
+    const payload: unknown = await response.json();
 
-      if (isObject(payload) && isObject(payload.commit)) {
-        const { commit } = payload;
+    if (isObject(payload) && isObject(payload.commit)) {
+      const { commit } = payload;
 
-        return {
-          commitError:
-            typeof commit.error === 'string' ? commit.error : undefined,
-          commitHash:
-            typeof commit.hash === 'string' ? commit.hash : undefined,
-        };
-      }
-    } catch {
-      // 返回值不是 JSON 时按「已写入但没提交」处理。
+      return {
+        commitError:
+          typeof commit.error === 'string' ? commit.error : undefined,
+        commitHash:
+          typeof commit.hash === 'string' ? commit.hash : undefined,
+      };
     }
-
-    return {};
+  } catch {
+    // 返回值不是 JSON 时按「已写入但没提交」处理。
   }
 
-  if (!isLocalCapable()) {
-    throw new Error('当前宿主没有本机接口，不能保存笔记');
-  }
-
-  throw new Error(
-    await readErrorMessage(response, `保存失败（HTTP ${response.status}）`),
-  );
+  return {};
 };
+
+/** 删除回执读不出来时结果不明：不猜删没删掉，让用户刷新确认 */
+const DELETE_RESULT_ERROR = '删除结果读不出来，请刷新列表确认删没删掉';
 
 /**
  * 删除一篇笔记：插件按 `mode` 决定删 Markdown、删 Record 还是两边都删，
@@ -308,27 +247,21 @@ export const deleteEnglishNote = async (
     query.set('mode', mode);
   }
 
-  const response = await fetch(`${notesEndpoint()}?${query.toString()}`, {
-    ...localRequestInit(),
-    method: 'DELETE',
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      await readErrorMessage(response, `删除失败（HTTP ${response.status}）`),
-    );
-  }
+  const response = await fetchResponse(
+    `${notesEndpoint()}?${query.toString()}`,
+    { failureMessage: '删除失败', method: 'DELETE' },
+  );
 
   let payload: unknown;
 
   try {
     payload = await response.json();
   } catch {
-    throw new Error('删除结果读不出来，请刷新列表确认删没删掉');
+    throw new Error(DELETE_RESULT_ERROR);
   }
 
   if (!isObject(payload)) {
-    throw new Error('删除结果读不出来，请刷新列表确认删没删掉');
+    throw new Error(DELETE_RESULT_ERROR);
   }
 
   const commit = isObject(payload.commit) ? payload.commit : null;

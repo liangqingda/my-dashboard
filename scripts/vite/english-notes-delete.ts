@@ -13,6 +13,8 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
+import { isObject } from './is-object.ts';
+
 const runPython = promisify(execFile);
 
 /**
@@ -60,10 +62,6 @@ const MODE_FLAGS: Record<DeleteNoteMode, readonly string[]> = {
   markdown: ['--keep-record'],
   record: ['--keep-note'],
 };
-
-/** 判断解析后的 JSON 是不是普通对象 */
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
  * 把脚本失败的原因翻成一行人话。

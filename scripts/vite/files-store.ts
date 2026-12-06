@@ -17,6 +17,7 @@ import type { Dirent } from 'node:fs';
 import { describeAppEntry, isAppBundleName } from './files-apps.ts';
 import { isCloudPlaceholder } from './files-cloud.ts';
 import { pickNativeDirectory } from './files-picker.ts';
+import { errorCode } from './http-error.ts';
 import type { AppEntry } from './files-apps.ts';
 
 const execFileAsync = promisify(execFile);
@@ -260,12 +261,6 @@ export const resolveDir = (input: string): string => {
 
   return path.resolve(trimmed);
 };
-
-/** 取 Node 错误上的 `code` 字段；不是错误对象时返回空串 */
-const errorCode = (error: unknown): string =>
-  error && typeof error === 'object' && 'code' in error
-    ? String((error as { code: unknown }).code)
-    : '';
 
 /** 同名冲突：目标位置已有同名条目，调用方按 409 收口，不覆盖 */
 export class EntryConflictError extends Error {
