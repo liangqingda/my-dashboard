@@ -1,6 +1,7 @@
 /*
- * 勾选项：整项是可点 / 可 hover 的区域（不是只有方框），所以给一层浅底 + 圆角 + 小手；
- * 方框与文字的纵向对齐在 Mantine 的 body 上兜住（见 index.tsx 的说明）。
+ * 勾选项（复选框 / 单选框共用一套）：带标签时整项是可点 / 可 hover 的区域（不是只有方框），
+ * 所以给一层浅底 + 圆角 + 小手；裸标记（筛选面板里那种行内指示位）不套这一层，热区归所在行。
+ * 方框与文字的间距、纵向对齐见 index.tsx 的说明。
  */
 .root {
   flex: 0 0 auto;
@@ -41,4 +42,13 @@
   font-size: 0.8125rem;
   line-height: 16px;
   white-space: nowrap;
+}
+
+/*
+ * 方框与文字之间 6px：组件库按 --label-offset-start 给 12px（`sm` 档），一词标签配 16px 方框时
+ * 散得像两截。那条规则的权重与这里同档、又压在同一元素上，所以这里从 root 收紧一层（0,2,0）
+ * 直接写 padding，不跟它的自定义属性抢先后。
+ */
+.root .label {
+  padding-inline-start: 6px;
 }

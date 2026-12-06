@@ -15,7 +15,7 @@
 
 import { Checkbox, Group, Text } from '@mantine/core';
 
-import FreeCheckbox from '@/components/fields/FreeCheckbox';
+import FreeChoice from '@/components/fields/FreeChoice';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 
 import type { DeleteConfirmProps } from '../types';
@@ -71,7 +71,8 @@ const DeleteConfirm = ({
         >
           <Group gap={4} wrap="wrap">
             {choices.map((choice) => (
-              <FreeCheckbox
+              <FreeChoice
+                control="checkbox"
                 disabled={loading}
                 hint={choice.hint}
                 key={choice.key}

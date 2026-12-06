@@ -25,7 +25,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
 import { Text } from '@mantine/core';
 
-import FreeCheckbox from '@/components/fields/FreeCheckbox';
+import FreeChoice from '@/components/fields/FreeChoice';
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
 import FreeModal from '@/components/modals/FreeModal';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
@@ -232,8 +232,9 @@ const SectionPreview = ({
         <>
           {/* 聚焦勾选框（如「只看错题」）：这一段不适用时整颗不出现，不露一个勾了也不变的开关 */}
           {focus.visible ? (
-            <FreeCheckbox
+            <FreeChoice
               checked={focus.checked}
+              control="checkbox"
               hint={sectionFocus?.hint}
               label={sectionFocus?.label ?? ''}
               onChange={focus.setChecked}

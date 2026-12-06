@@ -5,16 +5,10 @@
  * 底部重置把分类退回全选并清空关键词。
  */
 
-import {
-  Checkbox,
-  Divider,
-  Group,
-  Radio,
-  Stack,
-  UnstyledButton,
-} from '@mantine/core';
+import { Divider, Group, Stack, UnstyledButton } from '@mantine/core';
 
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
+import FreeChoice from '@/components/fields/FreeChoice';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
 
@@ -83,16 +77,13 @@ const TypeFilterPanel = ({
       <Stack gap={2}>
         <UnstyledButton className={styles.row} onClick={pickAll}>
           <Group gap="xs" wrap="nowrap">
-            {mode === 'multi' ? (
-              <Checkbox
-                checked={allSelected}
-                indeterminate={partiallySelected}
-                readOnly
-                size="xs"
-              />
-            ) : (
-              <Radio checked={allSelected} readOnly size="xs" />
-            )}
+            {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
+            <FreeChoice
+              checked={allSelected}
+              control={mode === 'multi' ? 'checkbox' : 'radio'}
+              indeterminate={partiallySelected}
+              readOnly
+            />
             <span>{TYPE_FILTER_ALL_LABEL}</span>
           </Group>
         </UnstyledButton>
@@ -106,11 +97,15 @@ const TypeFilterPanel = ({
             onClick={() => pick(value)}
           >
             <Group gap="xs" wrap="nowrap">
-              {mode === 'multi' ? (
-                <Checkbox checked={selected.includes(value)} readOnly size="xs" />
-              ) : (
-                <Radio checked={isSingleChoice(selected, value)} readOnly size="xs" />
-              )}
+              <FreeChoice
+                checked={
+                  mode === 'multi'
+                    ? selected.includes(value)
+                    : isSingleChoice(selected, value)
+                }
+                control={mode === 'multi' ? 'checkbox' : 'radio'}
+                readOnly
+              />
               <span>{FILE_CATEGORY_LABELS[value]}</span>
             </Group>
           </UnstyledButton>

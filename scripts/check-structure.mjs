@@ -12,7 +12,7 @@
  *     包内容，页面样式不得再定义 .page
  *  6. Modal 只许出现在封装壳（FreeModal）里，业务侧不得直连 Mantine Modal
  *  7. 键盘监听只许出现在外壳 / 布局：业务页面与业务弹窗不得自己 addEventListener('keydown')
- *  7.1 Free 层是唯一入口：Modal / Table / TextInput / ActionIcon / react-markdown 只许在对应的
+ *  7.1 Free 层是唯一入口：Modal / Table / TextInput / ActionIcon / Checkbox / Radio / react-markdown 只许在对应的
  *      Free 组件里直连，别处直连就是绕层（例外登记在 FREE_LAYER_OWNERS[].allowFiles，且必须同时写进 docs/ui-components.md）
  *  7.2 每个公共组件目录必须有 README.md：契约（锁了什么、props、坑）跟代码走
  *  7.3 单行省略只许出自 FreeTruncatedText：别处写 text-overflow: ellipsis 就是两套口径
@@ -461,6 +461,22 @@ const FREE_LAYER_OWNERS = [
     hint: '普通单行输入框走 @/components/fields/FreeInput；带搜索语义的走 FreeSearchInput，业务不要直连 Mantine TextInput',
     allowFiles: ['components/fields/FreeSearchInput/index.tsx'],
   },
+  {
+    symbol: 'Checkbox',
+    owner: 'components/fields/FreeChoice/index.tsx',
+    hint: '勾选项一律走 @/components/fields/FreeChoice（control="checkbox"）：方框尺寸、与文字的 6px 间距、热区与 tooltip 都在它里面',
+    // 例外只有删除确认层：它要用 Checkbox.Group 管勾选集合，标记本身仍然走 FreeChoice，
+    // 组（值集合 + 变化）这一层不另封
+    allowFiles: [
+      'components/modals/MarkdownPreviewModal/DeleteConfirm/index.tsx',
+    ],
+  },
+  {
+    symbol: 'Radio',
+    owner: 'components/fields/FreeChoice/index.tsx',
+    hint: '单选项一律走 @/components/fields/FreeChoice（control="radio"）：与复选框共用同一套外观与热区，别自己拼 Mantine Radio',
+    allowFiles: [],
+  },
 ];
 
 /** 匹配 `import { … } from '@mantine/core'`（含多行） */
@@ -772,5 +788,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / react-markdown）、提示唯一入口（notify）、换块方向唯一入口、单行省略归属、键位归属与入口文档索引符合约定',
+  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / Checkbox / Radio / react-markdown）、提示唯一入口（notify）、换块方向唯一入口、单行省略归属、键位归属与入口文档索引符合约定',
 );

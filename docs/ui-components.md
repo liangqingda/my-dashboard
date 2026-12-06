@@ -33,7 +33,7 @@
 | 搜索框（左搜索图标 + 一键清空） | `FreeSearchInput` |
 | 多行输入（普通表单） | `Textarea` |
 | 下拉单选 / 多选 | `Select` / `MultiSelect` |
-| 勾选（多选集合里的一项，或单个布尔勾选） | `FreeCheckbox`（整项可点 / 可 hover 的「方框 + 一词标签」，样式与热区全站一份，别自己拼 `Checkbox` + `Tooltip` + classNames；放进 `Checkbox.Group` 时只传 `value`，语义归调用方） |
+| 勾选 / 单选（一个标记 + 一词标签，或行内裸标记） | `FreeChoice`（复选框与单选框是同一个组件的 `control` 两档：方框尺寸、与文字的 6px 间距、悬停底与可点区全站一份，别自己拼 `Checkbox` / `Radio` + `Tooltip` + classNames；带 `label` 是可点的一项、不给 `label` 是行内指示位；进组只传 `value`，语义归调用方） |
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
 | 弹层设置面板里的字段（标题 + 控件，可带当前值、可整行、可紧凑随内容宽） | `FreePanelField` |
 | 弹层面板里的字段（标题 + 下拉 + 一行口径说明） | `FreeSelectField` |
@@ -54,6 +54,10 @@
 **弹窗只有一扇壳**：`Modal` **只允许**出现在 `src/components/modals/FreeModal` 内部，页面 / 业务组件
 一律 `@/components/modals/FreeModal`（二次确认再基于它封 `ConfirmModal`），不 import Mantine `Modal`、
 也不 import `Modal.Root` 自己拼 header。`scripts/check-structure.mjs` 会扫这一条，命中即 lint 失败。
+
+**勾选 / 单选只有一个形态**：Mantine `Checkbox` / `Radio` 只许在 `FreeChoice` 里直连，别处再 import 一次
+就是两套热区与间距。唯一例外是删除确认层（`MarkdownPreviewModal/DeleteConfirm`）：它要用
+`Checkbox.Group` 管勾选集合，登记在 `check-structure` 的 `allowFiles` 里；标记本身仍走 `FreeChoice`。
 
 ## 遮罩与浮层玻璃
 
