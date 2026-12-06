@@ -33,6 +33,7 @@ import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 
 import { useDockOptional } from '../hooks/useDock';
 import type { DockWindowProps } from '../types';
+import { markdownDockDraft } from '../utils/dock-content';
 
 import { useDockMarkdownNote } from './hooks/useDockMarkdownNote';
 
@@ -80,16 +81,43 @@ const MarkdownSectionWindowBody = ({
   const note = useDockMarkdownNote({ title: snapshot.noteTitle });
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const dockContext = useDockOptional();
-  /**
-   * 这一篇的整篇预览还在坞里时，子区块窗就有「返回」可去：切回那一扇（条目仍留在坞里）。
-   * 找不到就当作没有父级，header 只留 X——不为了画这颗按钮去凭空造一条整篇条目。
-   */
+  /** 坞里同一篇的整篇预览（同页面标识 + 同笔记名）：有它就切过去，没有就现收一条 */
   const parentNote = dockContext?.entries.find(
     (item) =>
       item.kind === 'markdown-preview' &&
       item.snapshot.storageScope === snapshot.storageScope &&
       item.snapshot.title === snapshot.noteTitle,
   );
+
+  /**
+   * 返回整篇预览：坞里收着这一篇就切到那一扇；没收着就按同一份快照现收一条整篇再切过去——
+   * 子区块只是这一篇里的一段，返回的落点该是整篇，而不是「什么都没有」。
+   * 坞满收不进去时退回收回这一窗，提示由 `collect` 自己发。
+   */
+  const backToNote = () => {
+    if (dockContext === null) {
+      onRequestClose();
+      return;
+    }
+
+    if (parentNote !== undefined) {
+      dockContext.restore(parentNote.id);
+      return;
+    }
+
+    const draft = markdownDockDraft({
+      relativePath: snapshot.relativePath,
+      storageScope: snapshot.storageScope,
+      title: snapshot.noteTitle,
+    });
+
+    if (dockContext.collect(draft)) {
+      dockContext.restore(draft.id);
+      return;
+    }
+
+    onRequestClose();
+  };
 
   const resolved = useMemo<ResolvedSection | null>(() => {
     const markdown = note.content ?? '';
@@ -163,11 +191,7 @@ const MarkdownSectionWindowBody = ({
         snapshot.storageScope,
         snapshot.noteTitle,
       )}
-      onBack={
-        parentNote && dockContext
-          ? () => dockContext.restore(parentNote.id)
-          : undefined
-      }
+      onBack={backToNote}
       onClose={onRequestClose}
       onIndexChange={setPickedIndex}
       peers={resolved?.peers ?? []}

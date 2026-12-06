@@ -62,6 +62,12 @@ export type CliCommandsDockSnapshot = Record<string, never>;
 export type MarkdownSectionDockSnapshot = {
   /** 来源笔记标题：后备路径按它取回整篇 */
   noteTitle: string;
+  /**
+   * 来源笔记的相对路径：这一篇的整篇条目 id 按它派生，
+   * 于是「返回整篇预览」现收的那一条与页面收进来的是同一条，不会在坞里落成两个图标。
+   * 老条目不迁移，缺席时按标题派生。
+   */
+  relativePath?: string;
   /** 页面偏好命名空间（路由标识）：子预览的全屏 / 字号 / 目录收起按它分组 */
   storageScope: string;
   /** 子预览入口：锚点区块 / 折叠块正文 */

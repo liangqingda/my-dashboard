@@ -141,6 +141,9 @@ const decodeEntry = (value: unknown): DockEntry | null => {
             kind: 'markdown-section',
             snapshot: {
               noteTitle: snapshot.noteTitle,
+              ...(isText(snapshot.relativePath)
+                ? { relativePath: snapshot.relativePath }
+                : {}),
               storageScope: snapshot.storageScope,
               variant,
               blockKey: snapshot.blockKey,

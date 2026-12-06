@@ -35,6 +35,7 @@ const PreviewOverlays = ({
   dockable,
   dockOrigin = 'page',
   remove,
+  relativePath,
   removal,
   storageScope,
   title,
@@ -67,6 +68,7 @@ const PreviewOverlays = ({
           origin: 'page',
           snapshot: {
             noteTitle: title,
+            ...(relativePath === undefined ? {} : { relativePath }),
             storageScope,
             variant: 'anchor',
             blockKey: anchorSection.anchor,
@@ -85,6 +87,7 @@ const PreviewOverlays = ({
           origin: 'page',
           snapshot: {
             noteTitle: title,
+            ...(relativePath === undefined ? {} : { relativePath }),
             storageScope,
             variant: 'details',
             blockKey: detailSection.key,
