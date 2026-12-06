@@ -54,7 +54,7 @@ const ReconnectAgentButton = () => {
       await refresh();
       notify({
         title: 'agent 已重启',
-        message: '已加载最新配置和代码',
+        message: '已按最新服务清单与 agent 代码重新启动，服务状态已刷新',
         color: 'teal',
       });
     } catch (err) {
