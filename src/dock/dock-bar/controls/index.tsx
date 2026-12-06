@@ -3,8 +3,9 @@
  * 其余按钮平时整颗压在开关正后方，指针落到开关那颗上，才沿槽位从开关背后弹出来。
  * 以后再加控件只往这一列里塞，槽位按距离开关从下往上排。
  *
- * 指针压到列内任意一颗按钮本体上即弹出收起的编辑 / 清空，并把整列可见按钮抬到实体不透明；
- * 落在按钮间隙里不亮也不弹；单颗 hover / 激活再走更实的一档。
+ * 指针压到列内任意一颗按钮本体上，整列可见按钮就抬到实体不透明，落在按钮间隙里不亮；
+ * 收起的编辑 / 清空只由压着它们的那一颗（最下面的开关）带出来，hover 其余按钮不弹；
+ * 单颗 hover / 激活再走更实的一档。
  *
  * 「回到顶部」是这一列里唯一的常驻实体：页面内容滚过一段距离才出现，出现后不压常态低透明度、
  * 不随程序坞一起虚化，也从不收进开关背后；弹出的按钮从开关背后往上钻时把它顶上去。
@@ -60,9 +61,11 @@ const DockControls = ({
   const pushSlots = open && (revealed || editing) ? EDIT_SLOT : 0;
 
   /**
-   * 指针落到列内任意一颗可见按钮上即抬亮整列、并弹出收起的编辑 / 清空（开关、回到顶部都算入口）；
-   * 落在按钮之间的间隙里不亮也不弹。弹出来以后就不再看来路，指针移到弹出的按钮上也得留着，
-   * 整列离开才收回。
+   * 两件事分开判：
+   * 明显化——指针落到列内任意一颗可见按钮本体上，整列抬到实体不透明；落在按钮之间的间隙里不亮。
+   * 弹出——只认收起按钮压着的那一颗（最下面的开关）：回到顶部、已弹出的按钮各干各的事，
+   * 落上去不该顺手把收起的编辑 / 清空叫出来。弹出来以后就不再看来路，指针移到弹出的按钮上
+   * 也得留着，整列离开才收回。
    * 这一列收起着时也照样记：点开关展开的那一刻指针就在开关上，按钮直接跟着出来。
    */
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -72,15 +75,16 @@ const DockControls = ({
       return;
     }
 
-    const hitButton = target.closest(`.${styles.dockControl}`) !== null;
+    const control = target.closest(`.${styles.dockControl}`);
 
-    setHovered(hitButton);
+    setHovered(control !== null);
 
     if (revealed || editing) {
       return;
     }
 
-    if (!hitButton) {
+    // 收起按钮压在开关背后，只有开关算弹出入口；其余按钮（含回到顶部）落上去只明显化
+    if (!control?.hasAttribute('data-dock-anchor')) {
       return;
     }
 

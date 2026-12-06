@@ -153,8 +153,8 @@
 }
 
 /*
- * 弹出：指针落到列内任意一颗按钮上、或编辑模式钉住，收起的按钮才回到自己的槽位、
- * 从开关背后弹出来；按钮之间的间隙不触发。
+ * 弹出：指针落到收起按钮压着的那一颗（最下面的开关）上、或编辑模式钉住，收起的按钮才回到
+ * 自己的槽位、从开关背后弹出来；落在其余按钮与按钮之间的间隙都不触发。
  */
 .dockControls[data-controls-revealed='true'] .dockControl[data-stacked='true'],
 .dockControls[data-controls-pinned='true'] .dockControl[data-stacked='true'] {
