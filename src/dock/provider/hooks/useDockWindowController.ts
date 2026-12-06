@@ -17,7 +17,7 @@ import {
   removeDockEntry,
   upsertDockEntry,
 } from '../../utils/dock-entries';
-import { findDockSurface, prepareWindowOutgoing } from '../../utils/dock-motion';
+import { prepareDockWindowOutgoing } from '../../utils/dock-motion';
 import { notifyDockFull, notifyDockKindFull } from '../../utils/dock-notice';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
 import { adoptDockWindow } from '../adopt-dock-window';
@@ -219,7 +219,7 @@ export const useDockWindowController = ({
        */
       parkImmediate(current);
       // 原地切换只清上一趟可能留下的离场层，不再给这一趟造克隆
-      prepareWindowOutgoing(inPlace ? null : findDockSurface(current.entry.id));
+      prepareDockWindowOutgoing(inPlace ? null : current.entry.id);
 
       writeWindowEntry(entry.id);
       writeWindowOwner(entry.id);

@@ -61,10 +61,20 @@ export const waitForFrames = async <T>(
   return attempt(Math.max(1, frames));
 };
 
+/**
+ * 这个 `data-dock-surface` 该由谁提供：`dock` 是程序坞窗口自己的框体，`page` 是页面弹窗。
+ * 两者可能同 id（页面里点开的那一条也收在坞里），只看 id 会量到另一扇窗上去。
+ */
+export type DockSurfaceOwner = 'dock' | 'page';
+
 /** 同一 id 的弹窗根节点可能不止一个：关闭后组件库只卸载内容框，空壳根节点还在 DOM 里 */
-const dockRootsOf = (id: string): HTMLElement[] => [
-  ...document.querySelectorAll<HTMLElement>('[data-dock-surface]'),
-].filter((candidate) => candidate.dataset.dockSurface === id);
+const dockRootsOf = (id: string, owner?: DockSurfaceOwner): HTMLElement[] =>
+  [...document.querySelectorAll<HTMLElement>('[data-dock-surface]')].filter(
+    (candidate) =>
+      candidate.dataset.dockSurface === id &&
+      (owner === undefined ||
+        candidate.hasAttribute('data-dock-window') === (owner === 'dock')),
+  );
 
 /** 根节点里真挂着内容框：空壳（关掉的弹窗）没有 */
 const hasContent = (root: HTMLElement): boolean =>
@@ -73,9 +83,15 @@ const hasContent = (root: HTMLElement): boolean =>
 /**
  * 窗口的根节点（含遮罩层）：只认挂着内容框的那一个；
  * 多个都挂着时取最后挂进 DOM 的——新窗总排在旧壳之后。
+ *
+ * `owner` 传了就只有这一种框体：程序坞窗口的动画不能被同 id 的页面弹窗抢走，
+ * 页面弹窗收起也一样（量到坞窗上，收的就是另一扇）。
  */
-export const findDockRoot = (id: string): HTMLElement | null => {
-  const roots = dockRootsOf(id);
+export const findDockRoot = (
+  id: string,
+  owner?: DockSurfaceOwner,
+): HTMLElement | null => {
+  const roots = dockRootsOf(id, owner);
 
   return roots.findLast(hasContent) ?? roots.at(-1) ?? null;
 };
@@ -84,8 +100,12 @@ export const findDockRoot = (id: string): HTMLElement | null => {
  * 窗口框体：入口是弹窗根节点上的 `data-dock-surface`；
  * Mantine 把内容框渲染成 `<section role="dialog">`，按它取动画对象。
  */
-export const findDockSurface = (id: string): HTMLElement | null =>
-  findDockRoot(id)?.querySelector<HTMLElement>('section[role="dialog"]') ?? null;
+export const findDockSurface = (
+  id: string,
+  owner?: DockSurfaceOwner,
+): HTMLElement | null =>
+  findDockRoot(id, owner)?.querySelector<HTMLElement>('section[role="dialog"]') ??
+  null;
 
 /** 程序坞里的一个项目 */
 export const findDockItem = (id: string): HTMLElement | null => {
@@ -254,6 +274,11 @@ export const prepareWindowOutgoing = (source: HTMLElement | null): void => {
   document.body.appendChild(clone);
 
   pendingOutgoing = clone;
+};
+
+/** 换窗那一刻的旧窗离场层：框体只认坞窗自己那扇（同 id 的页面弹窗不是它） */
+export const prepareDockWindowOutgoing = (id: string | null): void => {
+  prepareWindowOutgoing(id === null ? null : findDockSurface(id, 'dock'));
 };
 
 /** 新窗宿主接手旧窗离场层：取走即清空交接位，播完由它销毁 */

@@ -83,7 +83,10 @@ export const useDockMinimize = ({
       // 程序坞窗口的根节点按 surfaceId 找（翻篇后它与当前内容的条目 id 已经不同）
       const accepted = context.minimize(
         descriptor,
-        findDockSurface(descriptor.surfaceId ?? descriptor.id),
+        findDockSurface(
+          descriptor.surfaceId ?? descriptor.id,
+          descriptor.origin,
+        ),
       );
 
       /*
@@ -142,6 +145,21 @@ export const useDockMinimize = ({
   }, []);
 
   /**
+   * 同一内容改由程序坞窗口显示时把这一扇就地收掉：**不飞入图标、不动条目**。
+   * 页面弹窗此刻压在坞窗层下面，跑一趟飞入反而会从遮罩上飞出去；
+   * 只收页面弹窗（`origin = page`），坞窗自己没有这一说。
+   */
+  const dismiss = useCallback(() => {
+    const descriptor = dockRef.current;
+
+    if (descriptor === undefined || descriptor.origin === 'dock') {
+      return;
+    }
+
+    (onMinimizeRef.current ?? onCloseRef.current)();
+  }, []);
+
+  /**
    * 条目已经在坞里时刷新它，但**不跑到图标去**：关闭的落点仍归窗口自己（打开点，换过篇按现在这一条），
    * 飞到图标只属于 header 那颗「收起到程序坞」按钮。`sourceEl` 传 null 就是「不飞」。
    */
@@ -172,8 +190,13 @@ export const useDockMinimize = ({
       return undefined;
     }
 
-    return context.registerModal({ id: dockId, minimize });
-  }, [dockDisabled, dockId, minimize, opened]);
+    return context.registerModal({
+      dismiss,
+      id: dockId,
+      minimize,
+      origin: dock?.origin ?? 'page',
+    });
+  }, [dismiss, dock?.origin, dockDisabled, dockId, minimize, opened]);
 
   /*
    * 已收录：页面弹窗看内容那条，程序坞窗口看它挂着的图标那条（`windowOwnerId`，

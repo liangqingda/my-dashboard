@@ -273,8 +273,18 @@ export type DockContextValue = {
 export type DockModalRegistration = {
   /** 与程序坞条目同源的稳定 id */
   id: string;
+  /**
+   * 这一扇是谁开的：同一内容页面弹窗与坞窗都可能开着、id 相同，
+   * 恢复时按用途挑——收起找坞窗那一扇，接管找页面那一扇。
+   */
+  origin: 'dock' | 'page';
   /** 点图标 / 同 id 恢复：把这一扇收回程序坞（条目保留） */
   minimize: () => void;
+  /**
+   * 同一内容改由程序坞窗口显示：页面这一扇就地收掉（不跑飞入、不动条目）。
+   * 坞窗自己返回空动作。
+   */
+  dismiss: () => void;
 };
 
 /** 由业务侧直接交给程序坞的一条：`page` / `createdAt` 由程序坞补 */

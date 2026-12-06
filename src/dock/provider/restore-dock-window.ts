@@ -3,6 +3,9 @@
  * - 窗里正显示这一条内容：再点它的图标就是收回程序坞；
  * - 窗挂在这颗图标上、只是内容被翻到程序坞外了：装回这条的快照，不收起；
  * - 其它条目：不先回坞再出来，按程序坞顺序整屏滑动切过去。
+ *
+ * 同一内容只留一扇：页面里那扇还开着时，坞窗接管这一条之前先把它就地收掉
+ * （`dismiss`，不跑飞入）——两扇同 id 同时挂着，动画会量到遮罩下面那扇上去。
  */
 
 import type { MutableRefObject } from 'react';
@@ -78,17 +81,35 @@ export const restoreDockWindow = ({
 
   const { current } = windowRef;
 
+  /** 页面里开着的那一扇（同内容才可能同 id） */
+  const pageModal = modalStack.current.find(
+    (candidate) => candidate.id === id && candidate.origin === 'page',
+  );
+  /** 坞窗自己那一扇（同内容才可能同 id） */
+  const dockWindowModal = modalStack.current.find(
+    (candidate) => candidate.id === id && candidate.origin === 'dock',
+  );
+
+  /**
+   * 这一条马上要由坞窗显示：页面里那扇同内容的弹窗先就地收掉。
+   * 不收的话同一内容两扇同屏——宿主会量到页面那扇的框体，滑动动画作用在遮罩下面那扇上，
+   * 真正的坞窗停在起手几何上不动（用户看到的就是「切过去没有动画」）。
+   * 不走 `minimize`：那一趟会从页面弹窗飞一颗图标出来，而这一条本来就已经在坞里了。
+   * 每次现查登记：走到这一步可能已经隔了一趟异步加载，用户中途把那扇关了就什么都不做。
+   */
+  const handOverToWindow = () => {
+    modalStack.current
+      .find((candidate) => candidate.id === id && candidate.origin === 'page')
+      ?.dismiss();
+  };
+
   if (current === null) {
     /*
      * 页面里的同一扇弹窗已经开着（条目在程序坞里所以图标是激活的）：
      * 再点图标就是把它收回程序坞，不能又装一扇程序坞窗口出来。
      */
-    const registration = modalStack.current.find(
-      (candidate) => candidate.id === id,
-    );
-
-    if (registration !== undefined) {
-      registration.minimize();
+    if (pageModal !== undefined) {
+      pageModal.minimize();
 
       return;
     }
@@ -102,12 +123,8 @@ export const restoreDockWindow = ({
     // 窗里正显示这一条：点它的图标就是把这一窗收回程序坞
     if (contentIdRef.current === id) {
       // 走登记的收起动作：翻篇后的最新快照只有这一窗的描述符知道
-      const registration = modalStack.current.find(
-        (candidate) => candidate.id === id,
-      );
-
-      if (registration !== undefined) {
-        registration.minimize();
+      if (dockWindowModal !== undefined) {
+        dockWindowModal.minimize();
       } else {
         /* 没登记收起动作时按这一窗怎么唤起的收场：页面唤起的按页面口径关掉，别收进停泊表 */
         beginClosing(
@@ -129,6 +146,7 @@ export const restoreDockWindow = ({
      * 装回内容的同时把归属切回坞口径（窗内翻篇从此切坞条目）。
      */
     if (ownerIdRef.current === id || current.entry.id === id) {
+      handOverToWindow();
       resetContent(entry, current.openedFrom === 'page' ? 'dock' : undefined);
 
       return;
@@ -150,6 +168,8 @@ export const restoreDockWindow = ({
       return;
     }
 
+    // 组件真到了才收页面那扇：加载失败时不能再把用户眼前这扇弹窗也收走
+    handOverToWindow();
     activateEntry(entry, Component, openedFrom, anchor, switchInPlace, direction);
   });
 };

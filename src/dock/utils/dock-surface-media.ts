@@ -15,7 +15,7 @@ import { findDockSurface } from './dock-motion';
  * @param id 程序坞条目的 id（与框体 `data-dock-surface` 同值）
  */
 export const isDockSurfacePlayable = (id: string): boolean => {
-  const surface = findDockSurface(id);
+  const surface = findDockSurface(id, 'dock');
 
   if (surface === null) {
     return false;

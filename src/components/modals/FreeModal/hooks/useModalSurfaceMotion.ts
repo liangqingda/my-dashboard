@@ -114,6 +114,15 @@ export const useModalSurfaceMotion = ({
 
   if (dockSurfaceId !== undefined && opened) {
     surfaceProps['data-dock-surface'] = dockSurfaceId;
+
+    /*
+     * 程序坞窗口自己的框体再挂一道：同一内容可能页面弹窗与坞窗各开一扇（id 相同），
+     * 宿主只能量到自己这一扇。二层弹窗（宿主子树里的子区块预览）也带 `surfaceId`，
+     * 但不带 `origin: 'dock'`，不算坞窗框体。
+     */
+    if (dock?.origin === 'dock') {
+      surfaceProps['data-dock-window'] = '';
+    }
   }
 
   return { isClosing, requestClose, surfaceProps };

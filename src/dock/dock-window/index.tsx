@@ -181,14 +181,14 @@ const DockWindowHost = ({
      * 框体由弹窗组件渲染，可能晚一两帧才挂，所以找到之后要再补一次。
      */
     const captureSlideFrame = () => {
-      const content = findDockSurface(entryId);
+      const content = findDockSurface(entryId, 'dock');
 
       if (content !== null) {
         content.style.transformOrigin = 'center';
         content.style.transform = `translate3d(${slideOffset(content, direction)}px, 0, 0)`;
       }
 
-      const root = findDockRoot(entryId);
+      const root = findDockRoot(entryId, 'dock');
       const overlay = findDockOverlay(root);
 
       if (overlay !== null) {
@@ -227,7 +227,7 @@ const DockWindowHost = ({
       phase !== 'opening' || resetsInPlace
         ? null
         : window.setTimeout(() => {
-            const content = findDockSurface(entryId);
+            const content = findDockSurface(entryId, 'dock');
 
             if (content !== null) {
               clearSurfaceMotion(content);
@@ -237,7 +237,7 @@ const DockWindowHost = ({
     const run = async () => {
       // 窗已经开着、只是把内容换回它自己那条：不动几何，把上一趟收起留下的终态剥掉就结束
       if (resetsInPlace) {
-        const content = findDockSurface(entryId);
+        const content = findDockSurface(entryId, 'dock');
 
         if (content !== null) {
           clearSurfaceMotion(content);
@@ -246,7 +246,9 @@ const DockWindowHost = ({
         return;
       }
 
-      const content = await waitForFrames(() => findDockSurface(entryId));
+      const content = await waitForFrames(() =>
+        findDockSurface(entryId, 'dock'),
+      );
 
       if (content === null) {
         outgoing?.remove();
@@ -264,7 +266,7 @@ const DockWindowHost = ({
         return;
       }
 
-      const root = findDockRoot(entryId);
+      const root = findDockRoot(entryId, 'dock');
 
       if (phase === 'opening') {
         // 复用 / 重新展开的壳上可能挂着上一趟收起的残留终态：滑入前先剥干净，别让旧缩放压着新框体

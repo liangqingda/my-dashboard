@@ -17,7 +17,7 @@ import type { PointerOrigin } from '@/utils/pointer-origin';
 import { PARKED_WINDOW_TTL_MS } from '../../constants';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry, DockWindowOpenedFrom } from '../../types';
-import { findDockSurface, prepareWindowOutgoing } from '../../utils/dock-motion';
+import { prepareDockWindowOutgoing } from '../../utils/dock-motion';
 import type { DockSlideDirection } from '../../utils/dock-motion';
 import { slideDirectionOf } from '../../utils/dock-slide';
 import { isDockSurfacePlayable } from '../../utils/dock-surface-media';
@@ -290,9 +290,7 @@ export const useDockWindowParking = ({
      * 全屏中原地切换只清掉上一趟残留，不造离场层。
      */
     if (current !== null && current.entry.id !== id) {
-      prepareWindowOutgoing(
-        inPlace ? null : findDockSurface(current.entry.id),
-      );
+      prepareDockWindowOutgoing(inPlace ? null : current.entry.id);
     }
 
     commit(parkedRef.current.filter((item) => item.slot.entry.id !== id));
