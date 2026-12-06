@@ -82,6 +82,10 @@
 - 写接口的来源校验统一用 `isSameOrigin()`（`scripts/vite/middleware-host.ts`）：比 `Origin`
   与请求主机的主机名，不写死协议，并且兼顾 HTTP/2 的 `:authority` 伪头（h2 下没有 `headers.host`）。
   别在各自中间件里另写一份 `http://${headers.host}` 判断——换到 https 后会让所有 POST 静默 403。
+- preview 进程不热更新插件 / 中间件源码：改 `scripts/vite/*` 或新增 `/api` 路由后，正在跑的
+  preview 仍挂着改前的路由表，要重启宿主进程才生效（launchd 托管：
+  `launchctl kickstart -k gui/<uid>/com.mydashboard.preview`，KeepAlive 自动拉起）。
+  前端 `dist/` 改动刷新页面即可，与中间件源码改动不是一条重启口径。
 
 ## 用法
 
