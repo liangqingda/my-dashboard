@@ -3,8 +3,8 @@
  * 其余按钮平时整颗压在开关正后方，指针落到开关那颗上，才沿槽位从开关背后弹出来。
  * 以后再加控件只往这一列里塞，槽位按距离开关从下往上排。
  *
- * 指针落到列内任意一颗按钮上即弹出收起的编辑 / 清空，并把整列可见按钮抬到实体不透明；
- * 单颗 hover / 激活再走更实的一档。
+ * 指针压到列内任意一颗按钮本体上即弹出收起的编辑 / 清空，并把整列可见按钮抬到实体不透明；
+ * 落在按钮间隙里不亮也不弹；单颗 hover / 激活再走更实的一档。
  *
  * 「回到顶部」是这一列里唯一的常驻实体：页面内容滚过一段距离才出现，出现后不压常态低透明度、
  * 不随程序坞一起虚化，也从不收进开关背后；弹出的按钮从开关背后往上钻时把它顶上去。
@@ -54,29 +54,33 @@ const DockControls = ({
   const { backToTop, visible: backToTopVisible } = usePageBackToTop();
   /** 收起的按钮是否弹出：由指针落点决定，整列离开才收回 */
   const [revealed, setRevealed] = useState(false);
-  /** 指针是否落在整列上：落进来就把这一列所有按钮一起抬亮，离开才回落 */
+  /** 指针是否压在某颗可见按钮上：压到按钮本体才抬亮，落在间隙里不亮，离开整列回落 */
   const [hovered, setHovered] = useState(false);
   /** 弹出时把回到顶部顶上去：弹出的按钮有几颗就顶几格（编辑在最上面，正好顶到它之上） */
   const pushSlots = open && (revealed || editing) ? EDIT_SLOT : 0;
 
   /**
-   * 指针落到列内任意一颗可见按钮上即弹出收起的编辑 / 清空（开关、回到顶部都算入口）；
-   * 落在按钮之间的间隙里不弹。弹出来以后就不再看来路，指针移到弹出的按钮上也得留着，
+   * 指针落到列内任意一颗可见按钮上即抬亮整列、并弹出收起的编辑 / 清空（开关、回到顶部都算入口）；
+   * 落在按钮之间的间隙里不亮也不弹。弹出来以后就不再看来路，指针移到弹出的按钮上也得留着，
    * 整列离开才收回。
    * 这一列收起着时也照样记：点开关展开的那一刻指针就在开关上，按钮直接跟着出来。
    */
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (revealed || editing) {
-      return;
-    }
-
     const { target } = event;
 
     if (!(target instanceof Element)) {
       return;
     }
 
-    if (target.closest(`.${styles.dockControl}`) === null) {
+    const hitButton = target.closest(`.${styles.dockControl}`) !== null;
+
+    setHovered(hitButton);
+
+    if (revealed || editing) {
+      return;
+    }
+
+    if (!hitButton) {
       return;
     }
 
@@ -87,11 +91,6 @@ const DockControls = ({
   const handlePointerLeave = () => {
     setRevealed(false);
     setHovered(false);
-  };
-
-  /** 指针落进整列：先把这一列整体抬亮，落点再由 `handlePointerMove` 单独判是否弹出收起按钮 */
-  const handlePointerEnter = () => {
-    setHovered(true);
   };
 
   /** tip 末尾的键位标注：与全站快捷键同读一份登记，改键位不会留下「按得动、tip 还是旧的」 */
@@ -119,7 +118,6 @@ const DockControls = ({
       data-controls-pinned={editing ? 'true' : undefined}
       data-controls-revealed={revealed ? 'true' : undefined}
       data-dock-dim={dim ? 'true' : undefined}
-      onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onPointerMove={handlePointerMove}
       style={
