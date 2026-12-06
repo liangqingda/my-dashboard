@@ -5,7 +5,7 @@
 
 ## 职责边界
 
-- 只管这一颗按钮：图标取 `videoAppIconUrl(app)`，提示写「用播放器打开」，读屏写「用 xx 打开 <文件名>」，
+- 只管这一颗按钮：图标取 `videoAppIconUrl(app)`，提示写「用 <app> 打开」，读屏写「用 <app> 打开 <文件名>」，
   点击 `stopPropagation` 后回调 `onOpen`。
 - **什么时候有它由 `EntryTileActions` 按条目判**（视频 + 调用方给了 `onOpenExternal`），本组件不判分类；
   两套视图共用同一个回调 `openVideoExternal`，按钮集合与位置都在同一组里。

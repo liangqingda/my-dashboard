@@ -39,7 +39,7 @@ const VideoOpenButton = ({
       }}
       size="sm"
       tipDark={tipDark}
-      tooltipLabel="用播放器打开"
+      tooltipLabel={`用 ${app} 打开`}
     >
       <img
         alt=""
