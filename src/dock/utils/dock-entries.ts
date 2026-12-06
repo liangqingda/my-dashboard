@@ -16,6 +16,7 @@ import type {
   MediaDockItem,
 } from '../types';
 
+import { collapseSameNoteEntries, dropSameNoteEntries } from './dock-note-merge';
 import { sortDockEntriesByKind } from './dock-groups';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -186,8 +187,9 @@ export const normalizeDockEntries = (value: unknown): DockEntry[] => {
     }
   }
 
+  /* 同一篇笔记只留一条：老条目按标题拼 id，合并规则见 `dock-note-merge` */
   return sortDockEntriesByKind(
-    [...latestById.values()]
+    collapseSameNoteEntries([...latestById.values()])
       .toSorted((left, right) => left.createdAt - right.createdAt)
       .slice(-MAX_DOCK_ENTRIES),
   );
@@ -226,13 +228,19 @@ export const upsertDockEntry = (
     };
   }
 
+  /* 同一篇笔记只留一颗图标：老条目按标题拼 id、新条目按相对路径拼，收新的换掉旧的那条 */
+  const kept =
+    entry.kind === 'markdown-preview'
+      ? dropSameNoteEntries(entries, entry)
+      : entries;
+
   /*
    * 视频这类收进来一定占一份停泊保活：格位与保活份数同取系统设置的「视频缓存上限」
    * （`dockVideoLimit`），占满就拒收——否则坞里会多出一颗「图标在、实例早被挤掉」的冷图标。
    * 别的类别只受整坞条数约束。
    */
   const kindLimit = dockKindEntryLimit(entry.kind, videoLimit);
-  const sameKindCount = entries.filter(
+  const sameKindCount = kept.filter(
     (candidate) => candidate.kind === entry.kind,
   ).length;
 
@@ -244,12 +252,12 @@ export const upsertDockEntry = (
     };
   }
 
-  if (entries.length >= MAX_DOCK_ENTRIES) {
+  if (kept.length >= MAX_DOCK_ENTRIES) {
     return { entries: [...entries], accepted: false };
   }
 
   return {
-    entries: sortDockEntriesByKind([...entries, entry]),
+    entries: sortDockEntriesByKind([...kept, entry]),
     accepted: true,
   };
 };

@@ -65,6 +65,7 @@ const FULLSCREEN_CONTENT_STYLE: CSSProperties = {
 
 /** 两个入口各记一套阅读偏好：锚点预览与折叠块预览互不影响 */
 const SectionPreview = ({
+  backHint,
   dock,
   dockId,
   dockOrigin = 'page',
@@ -211,7 +212,7 @@ const SectionPreview = ({
 
   return (
     <FreeModal
-      back={{ label: '返回整篇预览', onClick: onBack }}
+      back={{ hint: backHint, label: '返回整篇预览', onClick: onBack }}
       closeLabel="关闭区块预览"
       /* 字号面板开着时 Esc 只收面板，不连这一层预览一起关（与主预览同一口径） */
       closeOnEscape={!fontOpened}

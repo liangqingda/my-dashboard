@@ -130,7 +130,7 @@ const NotesTable = memo(({
                   <FreeTable.ActionGroup>
                     <NoteRowActions
                       bare
-                      docked={dockedNoteKeys.has(relativePath)}
+                      docked={dockedNoteKeys.has(row.note.name)}
                       onToggleDock={(sourceEl) =>
                         onToggleDock(row.note.name, sourceEl)
                       }

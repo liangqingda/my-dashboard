@@ -406,6 +406,11 @@ export type SectionPreviewProps = {
   /** 下一个按钮的文案，默认「下一个区块」 */
   nextLabel?: string;
   /**
+   * 返回按钮的 tooltip 补充（`label` 仍是「返回整篇预览」）：坞里那颗要顺手说清
+   * 「坞里没有就收进一条」，不靠事后弹通知解释。
+   */
+  backHint?: string;
+  /**
    * 「返回整篇预览」点下去做什么：不给就收掉这一层（与行尾 X 同一口径）。
    * 页面里那两层靠默认；程序坞里的子区块窗恒传——坞里有同一篇的整篇预览就切过去，
    * 没有就现收一条整篇再切过去（见 `MarkdownSectionWindow`）。

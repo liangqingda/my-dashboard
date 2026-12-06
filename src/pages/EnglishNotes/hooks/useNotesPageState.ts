@@ -9,7 +9,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useDock } from '@/dock/hooks/useDock';
-import { markdownDockDraft, markdownDockId } from '@/dock/utils/dock-content';
+import {
+  isSameDockedNote,
+  markdownDockDraft,
+} from '@/dock/utils/dock-content';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import { DEFAULT_NOTE_SORT, NOTES_STORAGE_SCOPE } from '../constants';
@@ -175,17 +178,25 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
    */
   const toggleNoteDock = useCallback(
     (name: string, sourceEl: HTMLElement | null) => {
-      const relativePath = getNoteRelativePath(name);
-
-      if (dockedNoteKeys.has(relativePath)) {
-        dock.remove(markdownDockId(NOTES_STORAGE_SCOPE, relativePath));
+      if (dockedNoteKeys.has(name)) {
+        /* 按笔记身份删，不按 id 猜：同一篇可能有两条（老条目按标题拼 id），一并清掉 */
+        for (const entry of dock.entries) {
+          if (
+            isSameDockedNote(entry, {
+              storageScope: NOTES_STORAGE_SCOPE,
+              title: name,
+            })
+          ) {
+            dock.remove(entry.id);
+          }
+        }
 
         return;
       }
 
       dock.collect(
         markdownDockDraft({
-          relativePath,
+          relativePath: getNoteRelativePath(name),
           storageScope: NOTES_STORAGE_SCOPE,
           title: name,
         }),

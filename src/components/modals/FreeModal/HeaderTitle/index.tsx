@@ -96,7 +96,7 @@ const HeaderTitle = ({
             label={back.label ?? '返回'}
             onClick={back.onClick ?? onClose}
             tipDark={tipDark}
-            tooltipLabel={back.label ?? '返回'}
+            tooltipLabel={back.hint ?? back.label ?? '返回'}
           >
             <IconArrowLeft size={STEP_ICON_SIZE} stroke={ICON_STROKE} />
           </FreeIconAction>

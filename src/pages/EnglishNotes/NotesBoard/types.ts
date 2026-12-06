@@ -14,7 +14,7 @@ export type NotesBoardProps = {
   error: string | null;
   /** 列表筛选是否生效：生效时空态说「没有符合条件的笔记」 */
   filtered?: boolean;
-  /** 整篇预览已经在程序坞里的笔记键（相对路径）：行尾那颗按钮据此换去向 */
+  /** 整篇预览已经在程序坞里的笔记名：行尾那颗按钮据此换去向 */
   dockedNoteKeys: ReadonlySet<string>;
   /** 打开某一篇笔记的预览 */
   onOpen: (name: string) => Promise<void>;

@@ -47,6 +47,8 @@ export type FreeModalNav = {
 export type FreeModalBack = {
   /** 按钮文案，同时进 tooltip 与 `aria-label`，默认「返回」 */
   label?: string;
+  /** tooltip 要补充的话（`label` 仍作 `aria-label`）：动作有额外后果时写在这里，别另弹通知 */
+  hint?: string;
   /** 点它的动作，默认与行尾 X 同一口径（收掉这一层）；返回的是另一扇窗时由调用方给 */
   onClick?: () => void;
 };

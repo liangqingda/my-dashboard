@@ -6,7 +6,7 @@
  * 别在手写字符串——拼法一旦分叉，判断就永远不命中。
  */
 
-import type { DockEntryDraft } from '../types';
+import type { DockEntry, DockEntryDraft } from '../types';
 
 /** 视频 / 图片这类媒体条目：`<kind>:<页面标识>:<当前那一条的路径>` */
 export const videoDockId = (storageScope: string, path: string): string =>
@@ -18,6 +18,19 @@ export const imageDockId = (storageScope: string, path: string): string =>
 /** 笔记：`<页面标识>:<相对路径>`，没有相对路径时退回标题（恢复窗按它重取正文） */
 export const markdownDockId = (storageScope: string, key: string): string =>
   `markdown-preview:${storageScope}:${key}`;
+
+/**
+ * 同一篇笔记的整篇预览：页面标识 + 笔记名就是这一篇的身份。
+ * 相对路径是后加的（老条目只有标题），同一篇因此可能被拼出两个 id——
+ * 判「这一篇是不是已经在坞里」一律按这份内容身份，不比 id。
+ */
+export const isSameDockedNote = (
+  entry: DockEntry,
+  note: { storageScope: string; title: string },
+): boolean =>
+  entry.kind === 'markdown-preview' &&
+  entry.snapshot.storageScope === note.storageScope &&
+  entry.snapshot.title === note.title;
 
 /** 记录详情：只有 `recordId` 一条身份 */
 export const recordDockId = (recordId: string): string =>

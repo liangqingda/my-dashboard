@@ -1,7 +1,6 @@
 import { memo } from 'react';
 
 import NotesPlaceholder from '../NotesPlaceholder';
-import { getNoteRelativePath } from '../utils/notes';
 
 import type { NotesBoardProps } from './types';
 import NoteItem from './NoteItem';
@@ -66,7 +65,7 @@ const NotesBoard = memo(({
                 {column.notes.map((note) => (
                   <NoteItem
                     category={column.key}
-                    docked={dockedNoteKeys.has(getNoteRelativePath(note.name))}
+                    docked={dockedNoteKeys.has(note.name)}
                     key={note.name}
                     note={note}
                     onOpen={onOpen}

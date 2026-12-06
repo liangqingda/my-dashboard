@@ -363,7 +363,7 @@ export type UseNotesPageStateResult = {
   openFromDocuments: (name: string) => void;
   /** 在当前作用域里循环切上一篇 / 下一篇 */
   step: (delta: number) => void;
-  /** 当前在坞里的整篇笔记键集合：列表行据此换「加入 / 移除」去向 */
+  /** 当前在坞里的整篇笔记名集合（按笔记名认，同一篇的 id 有新旧两种拼法）：列表行据此换「加入 / 移除」去向 */
   dockedNoteKeys: ReadonlySet<string>;
   /** 列表行上的「加入 / 移出程序坞」；已在坞里就只摘条目 */
   toggleNoteDock: (name: string, sourceEl: HTMLElement | null) => void;

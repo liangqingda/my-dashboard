@@ -1,16 +1,17 @@
 /**
  * 列表与程序坞的对照：本页的整篇笔记预览，哪几篇已经在坞里。
  *
- * 条目身份是 `markdown-preview:<页面标识>:<相对路径>`（见 `@/dock/utils/dock-content`），
- * 这里只按快照取回定位——页面标识不是本页的不算，子区块预览这类别的窗口种类也不算。
- * 快照没有相对路径时退回标题，与拼条目 id 时的兜底一致。
+ * 判定按**笔记名**（快照标题），不比条目 id：同一篇的 id 可能有两种拼法
+ * （老条目只有标题、新条目带相对路径），按 id 比会把同一篇认成「不在坞里」，
+ * 于是列表上再收一次就长出两个一模一样的图标。页面标识不是本页的不算，
+ * 子区块预览这类别的窗口种类也不算。
  */
 
 import type { DockEntry } from '@/dock/types';
 
 import { NOTES_STORAGE_SCOPE } from '../constants';
 
-/** 本页已在程序坞里的整篇笔记键（相对路径；快照缺省时是标题，与条目 id 同源）集合 */
+/** 本页已在程序坞里的整篇笔记名集合 */
 export const collectDockedNoteKeys = (
   entries: readonly DockEntry[],
 ): ReadonlySet<string> => {
@@ -24,7 +25,7 @@ export const collectDockedNoteKeys = (
       continue;
     }
 
-    keys.add(entry.snapshot.relativePath ?? entry.snapshot.title);
+    keys.add(entry.snapshot.title);
   }
 
   return keys;

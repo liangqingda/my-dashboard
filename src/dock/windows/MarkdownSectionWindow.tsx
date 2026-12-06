@@ -33,8 +33,7 @@ import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 
 import { useDockOptional } from '../hooks/useDock';
 import type { DockWindowProps } from '../types';
-import { markdownDockDraft } from '../utils/dock-content';
-import { notifyDockParentCollected } from '../utils/dock-notice';
+import { isSameDockedNote, markdownDockDraft } from '../utils/dock-content';
 
 import { useDockMarkdownNote } from './hooks/useDockMarkdownNote';
 
@@ -83,17 +82,17 @@ const MarkdownSectionWindowBody = ({
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const dockContext = useDockOptional();
   /** 坞里同一篇的整篇预览（同页面标识 + 同笔记名）：有它就切过去，没有就现收一条 */
-  const parentNote = dockContext?.entries.find(
-    (item) =>
-      item.kind === 'markdown-preview' &&
-      item.snapshot.storageScope === snapshot.storageScope &&
-      item.snapshot.title === snapshot.noteTitle,
+  const parentNote = dockContext?.entries.find((item) =>
+    isSameDockedNote(item, {
+      storageScope: snapshot.storageScope,
+      title: snapshot.noteTitle,
+    }),
   );
 
   /**
    * 返回整篇预览：坞里收着这一篇就切到那一扇；没收着就按同一份快照现收一条整篇再切过去——
    * 子区块只是这一篇里的一段，返回的落点该是整篇，而不是「什么都没有」。
-   * 这一条不是用户自己按的收坞键，收成功后给一句「替你收进来了一条」的说明。
+   * 「会替你收一条」写在按钮的 tooltip 里（`backHint`），不另外弹通知。
    * 坞满收不进去时退回收回这一窗，提示由 `collect` 自己发。
    */
   const backToNote = () => {
@@ -114,7 +113,6 @@ const MarkdownSectionWindowBody = ({
     });
 
     if (dockContext.collect(draft)) {
-      notifyDockParentCollected();
       dockContext.restore(draft.id);
       return;
     }
@@ -186,6 +184,7 @@ const MarkdownSectionWindowBody = ({
 
   return (
     <SectionPreview
+      backHint="返回整篇预览；坞里没有就收进一条"
       dock={dock}
       dockId={entry.id}
       dockOrigin="dock"
