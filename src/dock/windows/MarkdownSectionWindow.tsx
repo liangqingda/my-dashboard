@@ -34,6 +34,7 @@ import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import { useDockOptional } from '../hooks/useDock';
 import type { DockWindowProps } from '../types';
 import { markdownDockDraft } from '../utils/dock-content';
+import { notifyDockParentCollected } from '../utils/dock-notice';
 
 import { useDockMarkdownNote } from './hooks/useDockMarkdownNote';
 
@@ -92,6 +93,7 @@ const MarkdownSectionWindowBody = ({
   /**
    * 返回整篇预览：坞里收着这一篇就切到那一扇；没收着就按同一份快照现收一条整篇再切过去——
    * 子区块只是这一篇里的一段，返回的落点该是整篇，而不是「什么都没有」。
+   * 这一条不是用户自己按的收坞键，收成功后给一句「替你收进来了一条」的说明。
    * 坞满收不进去时退回收回这一窗，提示由 `collect` 自己发。
    */
   const backToNote = () => {
@@ -112,6 +114,7 @@ const MarkdownSectionWindowBody = ({
     });
 
     if (dockContext.collect(draft)) {
+      notifyDockParentCollected();
       dockContext.restore(draft.id);
       return;
     }
