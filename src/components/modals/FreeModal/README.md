@@ -149,9 +149,9 @@
 由 Provider 按图标做，见 `docs/dock.md`。
 
 - **打开点**是应用级单例记录（`@/utils/pointer-origin`），`main.tsx` 启动时装监听：`pointerdown`
-  捕获阶段记下最近点击的可点目标（`button` / `a` / `summary` / `[role="button"]` /
-  `[data-motion-anchor]`），键盘 `click`（`detail === 0`）回退到聚焦元素；超过 500ms 视为过期。
-  业务侧打开弹窗不传 ref，也不在调用点各记一份。
+  捕获阶段记下最近点击的可点目标（`button` / `a` / `[role="button"]` / `[data-motion-anchor]`），
+  键盘 `click`（`detail === 0`）回退到聚焦元素；超过 500ms 视为过期。业务侧打开弹窗不传 ref，
+  也不在调用点各记一份。
 - **几何与程序坞同一套**：算式在 `@/utils/motion-geometry`（`shiftBetweenRects`），中心位移 +
   取较小一维等比缩放，起点缩到 `MODAL_MIN_ORIGIN_SCALE` 为止。
 - **关闭先动画、后 `onClose`**：`requestClose` 播 220ms 反向动画，播完才调 `onClose`，所以
