@@ -3,6 +3,9 @@
  * 其余按钮平时整颗压在开关正后方，指针落到开关那颗上，才沿槽位从开关背后弹出来。
  * 以后再加控件只往这一列里塞，槽位按距离开关从下往上排。
  *
+ * 指针落进整列就先把这一列所有可见按钮一起抬亮（不等到压到某一颗上）；单颗 hover /
+ * 激活再走各自更实的一档。
+ *
  * 「回到顶部」是这一列里唯一的例外：页面内容滚过一段距离才出现，出现后常驻实体——
  * 不压成常态低透明度（不随程序坞一起虚化），也从不收进开关背后；弹出的按钮从开关背后
  * 往上钻时把它顶上去。指针落在它自己身上不算「要弹出收起的按钮」，不触发那一下。
@@ -58,6 +61,8 @@ const DockControls = ({
   const { backToTop, visible: backToTopVisible } = usePageBackToTop();
   /** 收起的按钮是否弹出：由指针落点决定，整列离开才收回 */
   const [revealed, setRevealed] = useState(false);
+  /** 指针是否落在整列上：落进来就把这一列所有按钮一起抬亮，离开才回落 */
+  const [hovered, setHovered] = useState(false);
   /** 弹出时把回到顶部顶上去：弹出的按钮有几颗就顶几格（编辑在最上面，正好顶到它之上） */
   const pushSlots = open && (revealed || editing) ? EDIT_SLOT : 0;
 
@@ -87,6 +92,12 @@ const DockControls = ({
   /** 整列离开才收回：指针在按钮之间的空隙里移动时不断，才能从开关一路滑到弹出的按钮上 */
   const handlePointerLeave = () => {
     setRevealed(false);
+    setHovered(false);
+  };
+
+  /** 指针落进整列：先把这一列整体抬亮，落点再由 `handlePointerMove` 单独判是否弹出收起按钮 */
+  const handlePointerEnter = () => {
+    setHovered(true);
   };
 
   /** tip 末尾的键位标注：与全站快捷键同读一份登记，改键位不会留下「按得动、tip 还是旧的」 */
@@ -109,10 +120,12 @@ const DockControls = ({
     <div
       className={styles.dockControls}
       data-controls-hidden={hidden ? 'true' : undefined}
+      data-controls-hovered={hovered ? 'true' : undefined}
       data-controls-open={open ? 'true' : undefined}
       data-controls-pinned={editing ? 'true' : undefined}
       data-controls-revealed={revealed ? 'true' : undefined}
       data-dock-dim={dim ? 'true' : undefined}
+      onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onPointerMove={handlePointerMove}
       style={

@@ -53,6 +53,22 @@
 }
 
 /*
+ * 指针落进整列：不等到压到某一颗按钮上，先把这一列所有可见按钮一起抬一档——
+ * 常态透明度 0.42 → 0.78，字色从 ink-soft 升到 ink；单颗 hover / 激活态仍走下面各自规则。
+ * 收起叠在开关背后的按钮不收在这一档：它们弹出前不拦指针、也看不见，抬亮没有意义。
+ */
+.dockControls[data-controls-hovered='true'] .dockControl:not([data-stacked='true']) {
+  --dock-control-alpha: 0.78;
+  color: var(--app-ink);
+}
+
+.dockControls[data-controls-hovered='true'] .dockControl[data-danger='true']:not(
+    [data-stacked='true']
+  ) {
+  color: var(--app-status-danger);
+}
+
+/*
  * 单个控制按钮：最下面的开关收起时是程序坞图标，展开后变成向下收起的箭头。
  * 字色 / 底色 / 描线全走站点令牌，跟着亮暗主题反转——早先写死白字 + 半透明白玻璃，
  * 亮色画布上白图标压在白玻璃里只剩轮廓，几乎看不见。
