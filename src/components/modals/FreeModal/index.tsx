@@ -5,14 +5,7 @@
 
 import { FocusTrap, Modal } from '@mantine/core';
 import { useCallback, useState } from 'react';
-import {
-  IconMaximize,
-  IconMinimize,
-} from '@tabler/icons-react';
 
-import FreeIconAction from '@/components/buttons/FreeIconAction';
-import GroupDivider from '@/components/buttons/GroupDivider';
-import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import {
   DOCK_WINDOW_GAP,
   DOCK_WINDOW_Z_INDEX,
@@ -21,9 +14,7 @@ import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context'
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
-import CloseAction from './CloseAction';
-import DockAction from './DockAction';
-import HeaderNav from './HeaderNav';
+import HeaderTitle from './HeaderTitle';
 import { useAutoHideHeader } from './hooks/useAutoHideHeader';
 import { useDeferredListToggle } from './hooks/useDeferredListToggle';
 import { useDockNav } from './hooks/useDockNav';
@@ -38,13 +29,6 @@ import { HEADER_REVEAL_DURATION, MODAL_FADE_DURATION } from './constants';
 import type { FreeModalProps } from './types';
 
 import styles from './index.scss';
-
-/** header 图标的尺寸与线宽：翻页、全屏、关闭同一档 */
-const ICON_SIZE = 15;
-const STEP_ICON_SIZE = 16, ICON_STROKE = 1.9;
-
-/** 翻页的默认快捷键提示，只进 tooltip */
-const NAV_SHORTCUT_HINT = '[ / ← · ] / →';
 
 /** header 选择器：给「指针停在 header 上就别自动收起」用，业务侧也拿它收播放器控制栏 */
 export const MODAL_HEADER_SELECTOR = `.${styles.header}`;
@@ -71,6 +55,7 @@ export const useDockWindowFromIcon = (
 
 /** 弹窗外壳：业务侧只管标题、右侧操作与正文，header 排布与固定按钮都在这里 */
 const FreeModal = ({
+  back,
   beforeMinimize,
   bodyClassName,
   centered = true,
@@ -118,7 +103,6 @@ const FreeModal = ({
    * 全屏切换入口：`showToggle: false` 时不画按钮（切换入口暂时该收掉时用，如编辑态），
    * 但只要给了 `onToggle`，`F` 快捷键照常生效；尺寸由 `active` 单独决定，两件事分开。
    */
-  const fullscreenToggleVisible = fullscreen?.showToggle !== false;
   const onToggleFullscreen = fullscreen?.onToggle;
 
   /** 收坞 / 移除 / 关闭三件事的入口：header 按钮、`M`、行尾 X 各取一份 */
@@ -329,17 +313,6 @@ const FreeModal = ({
     }
   };
 
-  const navHint = headerNav?.shortcutHint ?? NAV_SHORTCUT_HINT;
-
-  const tip = (label: string): string => `${label}（${navHint}）`;
-
-  const hasCustomActions = Boolean(headerActions || headerTail || headerSecondary);
-  /** 第二组操作自成一组：与第一组都有内容时，两组之间画一条竖线（一边空着就不画，免得留孤线） */
-  const secondarySplit = Boolean(headerActions && headerSecondary);
-  const hasFixedActions = Boolean(
-    (fullscreen && fullscreenToggleVisible) || canMinimize,
-  );
-
   return (
     <Modal
       centered={centered}
@@ -399,73 +372,24 @@ const FreeModal = ({
       }}
       styles={{ content: contentStyle }}
       title={
-        <div className={styles.titleRow}>
-          {headerNav ? (
-            <HeaderNav
-              iconSize={STEP_ICON_SIZE}
-              iconStroke={ICON_STROKE}
-              nav={headerNav}
-              tip={tip}
-              tipDark={tipDark}
-            />
-          ) : null}
-          <FreeTruncatedText
-            className={styles.fileName}
-            inline
-            position="bottom"
-            text={title}
-            tipDark={tipDark}
-          />
-          <span className={styles.titleGap} />
-          {headerActions ? (
-            <div className={styles.actions}>{headerActions}</div>
-          ) : null}
-          {secondarySplit ? <GroupDivider isOnMedia={tipDark} /> : null}
-          {headerSecondary}
-          {headerTail}
-          {/* 页面定制操作与弹窗固定操作分成两组，不让业务按钮和全屏 / 收录挤在一起 */}
-          {hasCustomActions && hasFixedActions ? (
-            <GroupDivider isOnMedia={tipDark} />
-          ) : null}
-          {fullscreen && fullscreenToggleVisible ? (
-            <FreeIconAction
-              label={fullscreen.active ? '退出全屏' : '全屏'}
-              onClick={fullscreen.onToggle}
-              tipDark={tipDark}
-              tooltipLabel={fullscreen.active ? '退出全屏（F）' : '全屏（F）'}
-            >
-              {fullscreen.active ? (
-                <IconMinimize size={ICON_SIZE} stroke={ICON_STROKE} />
-              ) : (
-                <IconMaximize size={ICON_SIZE} stroke={ICON_STROKE} />
-              )}
-            </FreeIconAction>
-          ) : null}
-          {canMinimize ? (
-            <DockAction
-              collectOnly={collectOnly}
-              collected={contentDocked}
-              disabled={dock?.disabled === true}
-              iconSize={ICON_SIZE}
-              iconStroke={ICON_STROKE}
-              onClick={handleDockAction}
-              tipDark={tipDark}
-            />
-          ) : null}
-          {/* 关闭前只画一条分界；没有关闭按钮或右侧没图标时不画，免得留孤线 */}
-          {closeButton && (hasCustomActions || hasFixedActions) ? (
-            <GroupDivider isOnMedia={tipDark} />
-          ) : null}
-          {closeButton ? (
-            <CloseAction
-              iconSize={ICON_SIZE}
-              iconStroke={ICON_STROKE}
-              label={closeLabel}
-              onClick={closeAction}
-              tipDark={tipDark}
-            />
-          ) : null}
-        </div>
+        <HeaderTitle
+          back={back}
+          canMinimize={canMinimize}
+          closeButton={closeButton}
+          closeLabel={closeLabel}
+          collectOnly={collectOnly}
+          collected={contentDocked}
+          dockDisabled={dock?.disabled === true}
+          fullscreen={fullscreen}
+          headerActions={headerActions}
+          headerSecondary={headerSecondary}
+          headerTail={headerTail}
+          nav={headerNav}
+          onClose={closeAction}
+          onDockAction={handleDockAction}
+          tipDark={tipDark}
+          title={title}
+        />
       }
       /*
        * 组件库这条过渡全程交给这里的两支动画（`useModalMotion`）：开窗直接从打开点长，

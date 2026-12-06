@@ -31,11 +31,13 @@
   在窗外挪鼠标不该把标题栏顶出来（`surfaceSelector`，外壳自己按 `MODAL_CONTENT_SELECTOR` 给）。
   两个选择器都从本组件导出（`MODAL_HEADER_SELECTOR` / `MODAL_CONTENT_SELECTOR`），业务侧要判断
   「指针在哪一层」时用它们，不要去挑 CSS module 的哈希类名。普通流 header 仍是实心 chrome 底。
-- **header 里的按钮**：翻页、全屏、收坞与关闭都走 `FreeIconAction`（`size="sm"`、语气恒为 `normal`、
+- **header 里的按钮**：返回、翻页、全屏、收坞与关闭都走 `FreeIconAction`（`size="sm"`、语气恒为 `normal`、
   tip 与 `aria-label` 同句，键位提示走 `tooltipLabel`），**外壳不自维护图标按钮样式**。
   组件库原生关闭按钮一律关掉（`withCloseButton={false}`），X 由 `CloseAction` 统一画在行尾。
-- **header 的顺序与间距**：翻页与计数 → 标题 → `headerActions` → **组间竖线** → `headerSecondary`
+- **header 的顺序与间距**：（可选）返回 → **组间竖线** → 翻页与计数 → 标题 → `headerActions` → **组间竖线** → `headerSecondary`
   → `headerTail` → **组间竖线** → 全屏 → 收坞按钮 → 竖线 → **X**。X 永远在最后一个位置，所有弹窗一致。
+  `back` 只在叠在父弹窗之上的那一层给（见 props），位置固定在最左；返回与翻页是两件事
+  （离开这一层 / 在这一层里翻），所以中间隔着竖线；没有翻页组时不画这条线。
   `headerActions` 里的按钮**彼此固定 8px 间距**（`.actions` 的 `gap: 8px`）：这是全站弹窗 header 操作的统一口径，
   业务侧直接铺自己的图标按钮，不要再包一层窄 gap 的 `Group` 去覆盖它。标题与右侧操作组之间恒留 20px
   （`.titleGap`），标题单行不换行、放不下才省略（hover 看全名），宽度再窄也压不到按钮上。
@@ -206,6 +208,7 @@
 | `beforeMinimize` | 收起前先做的动作（可异步）：全屏 / 网页全屏先退出，完成后再量落点；程序坞恢复窗因此总能回到普通尺寸 |
 | `title` | header 标题（`ReactNode`），通常是文件名 / 条目名 |
 | `nav` | `FreeModalNav`：`index`（从 1 起）、`total`、`onPrevious` / `onNext`（到头传 `null` 置灰）、`previousLabel` / `nextLabel`、`shortcutHint`（只进 tooltip）、`disabled`（整组禁用，如编辑中） |
+| `back` | `FreeModalBack`：`{ label }`；给了就在 header 最左（翻页之前、一条竖线隔开）画「返回上一层」，动作与行尾 X 同一口径——收掉这一层、底下那层还留着。只给叠在父弹窗之上的那一层（如整篇预览里点开的子区块预览）；独立打开的窗没有父级，不传 |
 | `headerActions` | 第一组操作（阅读类：复制、筛选、刷新…） |
 | `headerTail` | 页面定制操作的末尾位（通常是删除）；`headerSecondary` 在时它归第二组（排在组间竖线之后、全屏之前） |
 | `headerSecondary` | 第二组页面定制操作（如编辑流程）：与 `headerActions` 之间画一条组间竖线、自成一组，在全屏之前 |

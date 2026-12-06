@@ -118,6 +118,7 @@ const PreviewOverlays = ({
         nextLabel="下一个锚点区块"
         onClose={anchorBlock.close}
         onIndexChange={anchorBlock.setIndex}
+        parentPreview
         peers={anchorPeers}
         previousLabel="上一个锚点区块"
         sections={anchorBlocks}
@@ -134,6 +135,7 @@ const PreviewOverlays = ({
         nextLabel="下一个折叠块"
         onClose={detailBlock.close}
         onIndexChange={detailBlock.setIndex}
+        parentPreview
         peers={detailPeers}
         previousLabel="上一个折叠块"
         sections={detailBlocks}

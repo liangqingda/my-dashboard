@@ -405,6 +405,12 @@ export type SectionPreviewProps = {
   previousLabel?: string;
   /** 下一个按钮的文案，默认「下一个区块」 */
   nextLabel?: string;
+  /**
+   * 这一层是否叠在整篇预览之上（`PreviewOverlays` 打开的两层子预览）：是则在 header 最左
+   * 给一颗「返回整篇预览」，点它收掉这一层、回到底下那一篇（与行尾 X 同一口径）。
+   * 程序坞里单独打开的区块窗没有父级，不传。
+   */
+  parentPreview?: boolean;
   /** 关闭子预览 */
   onClose: () => void;
   /** 换到第 index 段 */

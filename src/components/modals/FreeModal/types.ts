@@ -40,6 +40,15 @@ export type FreeModalNav = {
   disabled?: boolean;
 };
 
+/**
+ * header 最左的「返回上一层」：叠在另一扇弹窗之上的那一层传（如整篇预览里点开的子区块预览）。
+ * 动作与行尾 X 同一口径——收掉这一层，底下那一层还留着；图标与文案只是把层级说清楚。
+ */
+export type FreeModalBack = {
+  /** 按钮文案，同时进 tooltip 与 `aria-label`，默认「返回」 */
+  label?: string;
+};
+
 /** 全屏开关由调用方持有（状态要参与正文排版），这里只给按钮 */
 export type FreeModalFullscreen = {
   /** 当前是否铺满视口 */
@@ -153,6 +162,11 @@ export type FreeModalProps = {
   onSeek?: (direction: FreeModalSeekDirection) => void;
   /** 翻页与计数；不传则 header 只有标题 */
   nav?: FreeModalNav;
+  /**
+   * header 最左的「返回上一层」按钮（排在翻页之前，与翻页组之间画一条竖线）：
+   * 只有叠在父弹窗之上的那一层传，动作与 X 同一口径。
+   */
+  back?: FreeModalBack;
   /** header 右侧第一组操作（阅读类：复制、筛选、刷新…） */
   headerActions?: ReactNode;
   /** 第二组的末尾位（如删除）：排在组间竖线之后、全屏之前 */
