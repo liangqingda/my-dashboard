@@ -52,22 +52,27 @@
   --dock-control-dim: 0.46;
 }
 
-/* 单个控制按钮：最下面的开关收起时是程序坞图标，展开后变成向下收起的箭头 */
+/*
+ * 单个控制按钮：最下面的开关收起时是程序坞图标，展开后变成向下收起的箭头。
+ * 字色 / 底色 / 描线全走站点令牌，跟着亮暗主题反转——早先写死白字 + 半透明白玻璃，
+ * 亮色画布上白图标压在白玻璃里只剩轮廓，几乎看不见。
+ * 底色取 `--app-surface` 的不透明玻璃、描线取 `--app-line`，再压一层墨色软影把按钮从画布上托出来。
+ */
 .dockControl {
   --dock-control-alpha: 0.42;
   position: relative;
   display: grid;
   width: var(--dock-control-size);
   height: var(--dock-control-size);
-  color: #fff;
+  color: var(--app-ink-soft);
   pointer-events: auto;
   place-items: center;
-  background: rgb(255 255 255 / 9%);
-  border: 1px solid rgb(255 255 255 / 18%);
+  background: color-mix(in srgb, var(--app-surface) 72%, transparent);
+  border: 1px solid var(--app-line);
   border-radius: 12px;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 20%),
-    0 4px 14px rgb(0 0 0 / 14%);
+    inset 0 1px 0 rgb(255 255 255 / 12%),
+    0 4px 14px rgb(23 37 34 / 18%);
   /* 虚化靠整组下发的乘子，不是给整组压 opacity：压在上面，子级再怎么设都提不回来 */
   opacity: calc(var(--dock-control-alpha) * var(--dock-control-dim));
   -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -83,6 +88,10 @@
 
 /* 清空程序坞是删除类动作：图标走危险色，形状与玻璃底仍和其它控制钮一致 */
 .dockControl[data-danger='true'] {
+  color: var(--app-status-danger);
+}
+
+.dockControl[data-danger='true']:hover:not(:disabled) {
   color: var(--app-status-danger);
 }
 
@@ -140,14 +149,16 @@
 
 .dockControl:hover:not(:disabled) {
   --dock-control-alpha: 1;
-  background: rgb(255 255 255 / 24%);
-  border-color: rgb(255 255 255 / 42%);
+  color: var(--app-ink);
+  background: color-mix(in srgb, var(--app-surface) 88%, transparent);
+  border-color: var(--app-line-strong);
   transform: translateY(-1px);
 }
 
 .dockControl[data-active='true'] {
-  background: rgb(255 255 255 / 22%);
-  border-color: rgb(255 255 255 / 40%);
+  color: var(--app-ink);
+  background: color-mix(in srgb, var(--app-surface) 82%, transparent);
+  border-color: var(--app-line-strong);
   opacity: 0.88;
 }
 
@@ -167,10 +178,10 @@
   padding: 0 4px;
   font-size: 10px;
   line-height: 1;
-  color: #fff;
+  color: var(--app-ink);
   place-items: center;
-  background: rgb(29 31 30 / 82%);
-  border: 1px solid rgb(255 255 255 / 35%);
+  background: var(--app-surface);
+  border: 1px solid var(--app-line-strong);
   border-radius: 9px;
 }
 
