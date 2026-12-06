@@ -57,6 +57,10 @@ export type FolderTileProps = {
   onDrop?: () => void;
   /** 重命名这个文件夹 */
   onEdit?: () => void;
+  /** 用 VSCode 打开这个文件夹（整层作为工作目录）；不传就没有那颗按钮 */
+  onOpenInEditor?: () => void;
+  /** 在访达中打开这个文件夹；不传就没有那颗按钮 */
+  onOpenInFinder?: () => void;
   /**
    * 把这一条加入 / 移出待拖拽区；`sourceEl` 是整张瓦片，加入时用作飞入动画的起点。
    * 不传就没有那颗按钮。

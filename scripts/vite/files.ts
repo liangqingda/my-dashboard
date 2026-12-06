@@ -28,7 +28,9 @@
  * - `GET /api/files/video-apps`：列出能播放视频的本机应用（`open -a` 用应用名），供设置里选外部播放器；
  * - `GET /api/files/markdown?path=<绝对路径>`：读一篇 Markdown 的正文，供文件页的内置预览；
  * - `POST /api/files/open`：body `{ path, app? }` 用外部播放器打开（`app` 优先，其次 IINA，再回落系统默认），返回 `{ app }`；
- * - `POST /api/files/open-editor`：body `{ path }` 用 VSCode 打开一个文本文件，返回实际用上的应用名。
+ * - `POST /api/files/open-editor`：body `{ path, kind? }` 用 VSCode 打开一个文本文件或文件夹（`kind: 'folder'`），
+ *   返回实际用上的应用名；
+ * - `POST /api/files/open-folder`：body `{ path }` 在访达中打开一个文件夹，返回 `{ app: 'Finder' }`。
  *
  * 写操作与媒体接口仅限开发服务器中间件，静态构建不带这些接口；列表只给摘要，视频内容按需流式读取。
  */
@@ -53,7 +55,12 @@ import {
   saveCapture,
   videoEtag,
 } from './files-media.js';
-import { openExternalFile, openFileInVSCode } from './files-open.js';
+import {
+  openExternalFile,
+  openFileInVSCode,
+  openFolderInFinder,
+  openFolderInVSCode,
+} from './files-open.js';
 import { warmNativePicker } from './files-picker.js';
 import { listVideoApps, videoAppBundlePath } from './files-video-apps.js';
 import {
@@ -626,7 +633,11 @@ export const files = (): Plugin => ({
 
         try {
           const body = await readJsonBody(req);
-          const app = await openFileInVSCode(bodyString(body, 'path'));
+          const target = bodyString(body, 'path');
+          const app =
+            bodyString(body, 'kind') === 'folder'
+              ? await openFolderInVSCode(target)
+              : await openFileInVSCode(target);
 
           res.end(JSON.stringify({ app }));
         } catch (error) {
@@ -635,6 +646,39 @@ export const files = (): Plugin => ({
             JSON.stringify({
               message:
                 error instanceof Error ? error.message : '用 VSCode 打开失败',
+            }),
+          );
+        }
+
+        return;
+      }
+
+      if (pathname === '/open-folder') {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+          return;
+        }
+
+        if (!isSameOrigin(req)) {
+          res.statusCode = 403;
+          res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
+
+          return;
+        }
+
+        try {
+          const body = await readJsonBody(req);
+          const app = await openFolderInFinder(bodyString(body, 'path'));
+
+          res.end(JSON.stringify({ app }));
+        } catch (error) {
+          res.statusCode = statusForReadError(error);
+          res.end(
+            JSON.stringify({
+              message:
+                error instanceof Error ? error.message : '在访达中打开失败',
             }),
           );
         }

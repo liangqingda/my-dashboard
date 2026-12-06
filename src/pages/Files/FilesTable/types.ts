@@ -56,8 +56,10 @@ export type FilesTableProps = {
   onOpenImage: (file: FileEntry) => void;
   /** 打开某篇 Markdown（点名称交给内置预览弹窗） */
   onOpenMarkdown: (file: FileEntry) => void;
-  /** 用 VSCode 打开某个文本文件（点名称交给 VSCode） */
-  onOpenInEditor: (file: FileEntry) => void;
+  /** 用 VSCode 打开某个条目：文本类文件点名称交给 VSCode，文件夹由操作列那颗按钮交给它 */
+  onOpenInEditor: (entry: FolderEntry | FileEntry) => void;
+  /** 在访达中打开某个文件夹（操作列那颗按钮） */
+  onOpenInFinder: (folder: FolderEntry) => void;
   /**
    * 用外部播放器打开某条视频：名称右侧那枚播放器图标，与网格瓦片体积旁那枚同一个入口、
    * 同一个回调，只是站位不同。

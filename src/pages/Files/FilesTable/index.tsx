@@ -83,6 +83,7 @@ const FilesTable = memo(
     onOpenFolder,
     onOpenImage,
     onOpenInEditor,
+    onOpenInFinder,
     onOpenMarkdown,
     onOpenVideo,
     onRemoveFileFromDock,
@@ -215,6 +216,9 @@ const FilesTable = memo(
 
       let onEdit: (() => void) | undefined;
       let onRequestDelete: () => void;
+      /** 文件夹的外部入口：交给 VSCode 或在访达里打开；应用包没有这两个去处 */
+      let onOpenFolderInEditor: (() => void) | undefined;
+      let onOpenFolderInFinder: (() => void) | undefined;
 
       if (row.kind === 'app') {
         onRequestDelete = () => onRequestUninstallApp(row.app);
@@ -223,6 +227,13 @@ const FilesTable = memo(
 
         onEdit = () => onEditEntry(editable);
         onRequestDelete = () => onRequestDeleteEntry(editable.path);
+
+        if (row.kind === 'folder') {
+          const { folder } = row;
+
+          onOpenFolderInEditor = () => onOpenInEditor(folder);
+          onOpenFolderInFinder = () => onOpenInFinder(folder);
+        }
       }
 
       return (
@@ -302,6 +313,8 @@ const FilesTable = memo(
                 onOpenExternal={
                   file === null ? undefined : () => onOpenExternalVideo(file.path)
                 }
+                onOpenFolderInEditor={onOpenFolderInEditor}
+                onOpenFolderInFinder={onOpenFolderInFinder}
                 onRemoveFromDock={
                   file === null ? undefined : () => onRemoveFileFromDock(file)
                 }

@@ -28,42 +28,65 @@ const errorCode = (error: unknown): string =>
     ? String((error as { code: unknown }).code)
     : '';
 
+/** 可打开路径的类型：常规文件 / 文件夹 */
+type OpenableKind = 'file' | 'dir';
+
+/** 这类路径在报错文案里的叫法 */
+const OPENABLE_LABELS = { dir: '文件夹', file: '文件' } as const;
+
 /**
- * 校验一个可打开的文件：必须是绝对路径、必须存在、必须是常规文件。
- * 相对路径不收——拼到进程 cwd 上打开的不是用户点的那一个。
+ * 校验一个可打开的路径：必须是绝对路径、必须存在、类型要对得上
+ * （文件要常规文件，文件夹要目录）。相对路径不收——拼到进程 cwd 上打开的不是用户点的那一个。
  */
-export const resolveOpenableFile = async (input: string): Promise<string> => {
+const resolveOpenablePath = async (
+  input: string,
+  kind: OpenableKind,
+): Promise<string> => {
+  const label = OPENABLE_LABELS[kind];
   const trimmed = input.trim();
 
   if (!trimmed) {
-    throw withCode('缺少文件路径', 'ENOENT');
+    throw withCode(`缺少${label}路径`, 'ENOENT');
   }
 
   if (!path.isAbsolute(trimmed)) {
-    throw withCode('文件路径必须是绝对路径', 'EINVAL');
+    throw withCode(`${label}路径必须是绝对路径`, 'EINVAL');
   }
 
-  const filePath = path.resolve(trimmed);
+  const resolvedPath = path.resolve(trimmed);
 
   let info;
 
   try {
-    info = await stat(filePath);
+    info = await stat(resolvedPath);
   } catch (error) {
     const code = errorCode(error) || 'ENOENT';
 
     throw withCode(
-      code === 'ENOENT' ? `文件不存在：${filePath}` : '读取文件失败',
+      code === 'ENOENT' ? `${label}不存在：${resolvedPath}` : `读取${label}失败`,
       code,
     );
   }
 
-  if (!info.isFile()) {
-    throw withCode('文件路径不是常规文件', 'EINVAL');
+  const matches = kind === 'dir' ? info.isDirectory() : info.isFile();
+
+  if (!matches) {
+    throw withCode(
+      kind === 'dir' ? '路径不是文件夹' : '路径不是常规文件',
+      'EINVAL',
+    );
   }
 
-  return filePath;
+  return resolvedPath;
 };
+
+/** 校验一个可打开的文件（文件本身要交给外部应用时用） */
+export const resolveOpenableFile = async (input: string): Promise<string> =>
+  resolveOpenablePath(input, 'file');
+
+/** 校验一个可打开的文件夹（交给 VSCode / 访达前用） */
+export const resolveOpenableFolder = async (input: string): Promise<string> =>
+  resolveOpenablePath(input, 'dir');
 
 /** 调一次 `open`；非 0 退出码按失败处理（找不到指定应用也是非 0） */
 const runOpen = (args: readonly string[]): Promise<void> =>
@@ -131,21 +154,28 @@ export const openExternalFile = async (
 const EDITOR_APPS = ['Visual Studio Code', 'Visual Studio Code - Insiders'] as const;
 
 /**
- * 用 VSCode 打开一个文本文件：只认 VSCode，不回落播放器或系统默认应用。
- * 文件类型能不能交给它由列表侧的 `isEditorOpenableName` 先判，这里只校验路径。
+ * 用 VSCode 打开一个本机路径：文件按文本打开，文件夹作为工作目录挂进窗口。
+ * 只认 VSCode，不回落播放器或系统默认应用。
+ * 路径能不能交给它由列表侧先判（文件的 `isEditorOpenableName`），这里只校验路径。
  *
  * @returns 实际用上的应用名（正式版 / Insiders）
  */
-export const openFileInVSCode = async (input: string): Promise<ExternalOpenApp> => {
+const openInVSCode = async (
+  input: string,
+  kind: OpenableKind,
+): Promise<ExternalOpenApp> => {
   if (process.platform !== 'darwin') {
     throw withCode('只有 macOS 支持用 VSCode 打开', 'ENOTSUP');
   }
 
-  const filePath = await resolveOpenableFile(input);
+  const target =
+    kind === 'dir'
+      ? await resolveOpenableFolder(input)
+      : await resolveOpenableFile(input);
 
   for (const appName of EDITOR_APPS) {
     try {
-      await runOpen(['-a', appName, filePath]);
+      await runOpen(['-a', appName, target]);
 
       return appName;
     } catch {
@@ -154,4 +184,30 @@ export const openFileInVSCode = async (input: string): Promise<ExternalOpenApp> 
   }
 
   throw withCode('没有找到 Visual Studio Code，请先安装后再试', 'ENOENT');
+};
+
+/** 用 VSCode 打开一个文本文件 */
+export const openFileInVSCode = (input: string): Promise<ExternalOpenApp> =>
+  openInVSCode(input, 'file');
+
+/** 用 VSCode 打开一个文件夹：整层作为工作目录挂进窗口 */
+export const openFolderInVSCode = (input: string): Promise<ExternalOpenApp> =>
+  openInVSCode(input, 'dir');
+
+/**
+ * 在访达中打开一个文件夹：交给系统 `open`，目录会落到一个访达窗口。
+ * 路径先校验成文件夹——不存在的目录点下去会变成一次「什么都没发生」。
+ */
+export const openFolderInFinder = async (
+  input: string,
+): Promise<ExternalOpenApp> => {
+  if (process.platform !== 'darwin') {
+    throw withCode('只有 macOS 支持在访达中打开', 'ENOTSUP');
+  }
+
+  const folderPath = await resolveOpenableFolder(input);
+
+  await runOpen([folderPath]);
+
+  return 'Finder';
 };

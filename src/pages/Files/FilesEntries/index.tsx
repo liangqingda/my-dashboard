@@ -50,6 +50,7 @@ const FilesEntries = ({
   onOpenFolder,
   onOpenImage,
   onOpenInEditor,
+  onOpenInFinder,
   onOpenMarkdown,
   onOpenVideo,
   onRemoveFileFromDock,
@@ -153,6 +154,7 @@ const FilesEntries = ({
             onOpenFolder={onOpenFolder}
             onOpenImage={onOpenImage}
             onOpenInEditor={onOpenInEditor}
+            onOpenInFinder={onOpenInFinder}
             onOpenMarkdown={onOpenMarkdown}
             onOpenVideo={onOpenVideo}
             onRemoveFileFromDock={onRemoveFileFromDock}
@@ -197,6 +199,7 @@ const FilesEntries = ({
           onOpenFolder={onOpenFolder}
           onOpenImage={onOpenImage}
           onOpenInEditor={onOpenInEditor}
+          onOpenInFinder={onOpenInFinder}
           onOpenMarkdown={onOpenMarkdown}
           onOpenVideo={onOpenVideo}
           onRemoveFileFromDock={onRemoveFileFromDock}

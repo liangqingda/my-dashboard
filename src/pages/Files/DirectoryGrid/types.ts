@@ -91,8 +91,10 @@ export type DirectoryGridProps = {
   onOpenImage: (file: FileEntry) => void;
   /** 打开某篇 Markdown（交给内置预览弹窗） */
   onOpenMarkdown: (file: FileEntry) => void;
-  /** 用 VSCode 打开某个文本文件（列表摘要里 `editorOpenable` 为 true 的那些） */
-  onOpenInEditor: (file: FileEntry) => void;
+  /** 用 VSCode 打开某个条目：文本类文件（`editorOpenable`）与文件夹；文件夹整层挂成工作目录 */
+  onOpenInEditor: (entry: FolderEntry | FileEntry) => void;
+  /** 在访达中打开某个文件夹（文件夹瓦片 hover 时那颗按钮） */
+  onOpenInFinder: (folder: FolderEntry) => void;
   /** 开始拖拽一条目：路径用于移动，名字用于移动弹窗标题 */
   onDragStartEntry: (entry: FolderEntry | FileEntry) => void;
   /** 拖拽结束 */

@@ -6,7 +6,8 @@
  * 系统应用多了一颗卸载——同一件事写两遍就一定会漂。
  *
  * 规则：
- * - 文件夹：重命名 + 删除，另有可选的「加入 / 移出待拖拽区」；
+ * - 文件夹：用 VSCode 打开 / 在访达中打开（视图给了回调才画）+ 重命名 + 删除，
+ *   另有可选的「加入 / 移出待拖拽区」；
  * - 文件：重命名 + 删除；图片另有墙纸 / 网站背景；图片与视频另有程序坞（一颗，按条目状态换去向）；
  * - 应用：只有卸载；系统自带应用整组不画（别给一颗删不掉的卸载）。
  *
@@ -18,6 +19,8 @@ import { memo } from 'react';
 import type { ReactNode } from 'react';
 import {
   IconBackground,
+  IconBrandFinder,
+  IconBrandVscode,
   IconDragDrop,
   IconPencil,
   IconTrash,
@@ -58,6 +61,8 @@ const EntryTileActions = memo(
     onEdit,
     onMinimizeToDock,
     onOpenExternal,
+    onOpenFolderInEditor,
+    onOpenFolderInFinder,
     onRemoveFromDock,
     onRequestDelete,
     onSetSiteBackground,
@@ -125,6 +130,42 @@ const EntryTileActions = memo(
     }
 
     /**
+     * 文件夹的外部入口：交给 VSCode（整层挂成工作目录）或在访达里打开。
+     * 文件点整张瓦片就是交给 VSCode，不必再来一颗；应用包没有这两个去处。
+     */
+    const editorAction =
+      kind === 'folder' && onOpenFolderInEditor !== undefined ? (
+        <FreeIconAction
+          label={`用 VSCode 打开文件夹 ${entry.name}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenFolderInEditor();
+          }}
+          size="sm"
+          tipDark={onMedia}
+          tooltipLabel="用 VSCode 打开"
+        >
+          <IconBrandVscode size={ACTION_ICON_SIZE} />
+        </FreeIconAction>
+      ) : null;
+
+    const finderAction =
+      kind === 'folder' && onOpenFolderInFinder !== undefined ? (
+        <FreeIconAction
+          label={`在访达中打开文件夹 ${entry.name}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenFolderInFinder();
+          }}
+          size="sm"
+          tipDark={onMedia}
+          tooltipLabel="在访达中打开"
+        >
+          <IconBrandFinder size={ACTION_ICON_SIZE} />
+        </FreeIconAction>
+      ) : null;
+
+    /**
      * 待拖拽区那一颗：不在批次里是「加入」，已在里面换成「移出」并亮成强调色——
      * 与两扇预览里的同一颗同一口径；瓦片这一侧不必再按修饰键才能攒批。
      */
@@ -173,6 +214,8 @@ const EntryTileActions = memo(
 
     return shell(
       <>
+        {editorAction}
+        {finderAction}
         {externalAction}
         {dockAction}
         {isImage && onSetWallpaper ? (

@@ -6,9 +6,7 @@
 
 import { useCallback } from 'react';
 
-import { useMounted } from '@/hooks/useMounted';
-import { getErrorMessage } from '@/utils/error';
-import { notify } from '@/utils/notify';
+import { useNotifyAction } from '@/hooks/useNotifyAction';
 
 import { openFileExternally } from '../utils/video-api';
 
@@ -18,34 +16,18 @@ import { openFileExternally } from '../utils/video-api';
  * @returns 打开动作：给定应用优先，其次 IINA，再回落系统默认
  */
 export const useOpenExternal = () => {
-  const mounted = useMounted();
+  const runOpen = useNotifyAction();
 
   return useCallback(
     (id: string, appName?: string) => {
-      void openFileExternally(id, appName)
-        .then((app) => {
-          if (!mounted.current) {
-            return;
-          }
-
-          notify({
-            message:
-              app === 'default'
-                ? '已用系统默认播放器打开这个视频'
-                : `已用 ${app} 打开这个视频`,
-          });
-        })
-        .catch((error: unknown) => {
-          if (!mounted.current) {
-            return;
-          }
-
-          notify({
-            color: 'red',
-            message: getErrorMessage(error, '外部打开失败'),
-          });
-        });
+      runOpen(() => openFileExternally(id, appName), {
+        success: (app) =>
+          app === 'default'
+            ? '已用系统默认播放器打开这个视频'
+            : `已用 ${app} 打开这个视频`,
+        failure: '外部打开失败',
+      });
     },
-    [mounted],
+    [runOpen],
   );
 };

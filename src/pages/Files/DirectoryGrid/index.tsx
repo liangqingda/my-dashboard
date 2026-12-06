@@ -85,6 +85,7 @@ const DirectoryGrid = ({
   onOpenFolder,
   onOpenImage,
   onOpenInEditor,
+  onOpenInFinder,
   onOpenMarkdown,
   onOpenVideo,
   onRemoveFileFromDock,
@@ -179,6 +180,8 @@ const DirectoryGrid = ({
         onDrop={() => onDropFolder(folder.path)}
         onEdit={() => onEditEntry(folder)}
         onOpen={onOpenFolder}
+        onOpenInEditor={() => onOpenInEditor(folder)}
+        onOpenInFinder={() => onOpenInFinder(folder)}
         onRequestDelete={() => onRequestDeleteEntry(folder.path)}
         onTogglePending={(sourceEl) =>
           onTogglePending(folder, sourceEl?.getBoundingClientRect())

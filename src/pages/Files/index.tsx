@@ -98,6 +98,7 @@ const Files = () => {
     navigateParent,
     openFolder,
     openImage,
+    openInFinder,
     openInVSCode,
     openMarkdown,
     openPanel,
@@ -325,6 +326,7 @@ const Files = () => {
             onOpenFolder={openFolder}
             onOpenImage={openImage}
             onOpenInEditor={openInVSCode}
+            onOpenInFinder={openInFinder}
             onOpenMarkdown={openMarkdown}
             onOpenVideo={openVideo}
             onRemoveFileFromDock={removeFileFromDock}

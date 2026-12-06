@@ -103,8 +103,10 @@ export type FilesEntriesProps = {
   onOpenImage: (file: FileEntry) => void;
   /** 打开某篇 Markdown（交给内置预览弹窗） */
   onOpenMarkdown: (file: FileEntry) => void;
-  /** 用 VSCode 打开某个文本文件 */
-  onOpenInEditor: (file: FileEntry) => void;
+  /** 用 VSCode 打开某个条目：文本类文件与文件夹（文件夹整层挂成工作目录） */
+  onOpenInEditor: (entry: FolderEntry | FileEntry) => void;
+  /** 在访达中打开某个文件夹（网格文件夹瓦片的 hover 按钮与表格行共用） */
+  onOpenInFinder: (folder: FolderEntry) => void;
   /** 请求删除某个条目 */
   onRequestDeleteEntry: (path: string) => void;
   /** 请求把某张图片设为桌面墙纸（先弹二次确认；列表与表格共用同一颗按钮） */

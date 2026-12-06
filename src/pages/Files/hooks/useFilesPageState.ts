@@ -30,6 +30,7 @@ import { useFilesViewMode } from './useFilesViewMode';
 import { useFavorites } from './useFavorites';
 import { useImagePreview } from './useImagePreview';
 import { useMarkdownPreview } from './useMarkdownPreview';
+import { useOpenInFinder } from './useOpenInFinder';
 import { useOpenInVSCode } from './useOpenInVSCode';
 import { useSiteBackground } from './useSiteBackground';
 import { useTypeFilter } from './useTypeFilter';
@@ -99,8 +100,10 @@ export const useFilesPageState = () => {
   /** Markdown 内置预览：按当前目录的 Markdown 列表翻篇，正文单篇取 */
   const markdownPreview = useMarkdownPreview(listing);
   const { closeMarkdown, openMarkdown } = markdownPreview;
-  /** 文本类文件点一下交给 VSCode，结果给一条提示 */
+  /** 文本类文件点一下、文件夹瓦片上那颗按钮：都交给 VSCode，结果给一条提示 */
   const openInVSCode = useOpenInVSCode();
+  /** 文件夹瓦片 / 表格行上的「在访达中打开」 */
+  const openInFinder = useOpenInFinder();
   /** 设为桌面墙纸：列表瓦片的 hover 按钮与预览 header 共用这一套确认流程 */
   const wallpaper = useWallpaper();
   /** 设为网站背景：同一条目上另一颗按钮，确认后只写本站设置、不碰系统桌面 */
@@ -278,6 +281,7 @@ export const useFilesPageState = () => {
     navigateParent,
     openFolder,
     openImage,
+    openInFinder,
     openInVSCode,
     openMarkdown,
     openPanel,

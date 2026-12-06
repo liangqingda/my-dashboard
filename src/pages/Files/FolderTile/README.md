@@ -1,6 +1,7 @@
 # FolderTile
 
-网格里的一条**子文件夹**瓦片：图标在上、名称在下，可被拖起，也是拖拽的放置目标。
+网格里的一条**子文件夹**瓦片：图标在上、名称在下，可被拖起，也是拖拽的放置目标；
+hover 浮出的按钮里有「用 VSCode 打开」「在访达中打开」两颗外部入口。
 
 ## 职责边界
 
@@ -16,6 +17,7 @@
 | 落点态 | `dropActive` / `progress` / `dropBlocked` | 悬停目标；直接拖模式下接着画 `done/total` 进度；禁用落点（自己在待拖拽区）画虚线圈并压暗指针 |
 | 选中态 | `dragging` / `pending` / `hideActions` / `tipOff` / `iconSize` | 与文件瓦片同口径（待拖拽模式下只留待拖拽按钮）；`iconSize` 在应用目录里与应用图标同尺寸，不传按瓦片宽度自适应 |
 | 条目动作 | `onEdit` / `onRequestDelete` | 改名、删除（先弹二次确认） |
+| 外部打开 | `onOpenInEditor` / `onOpenInFinder` | 用 VSCode 打开（整层作为工作目录）/ 在访达中打开；不传就不画那颗 |
 | 待拖拽 | `onTogglePending` | 把这一条加入 / 移出待拖拽区；整张瓦片作为 `sourceEl` 交给回调，不传就没有那颗按钮 |
 
 ## 计数

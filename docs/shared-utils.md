@@ -27,6 +27,7 @@
 | 全站快捷键的键位与速查文案 | `@/utils/global-shortcuts` 的 `DOCK_TOGGLE_KEY` / `GLOBAL_SHORTCUTS`（布局监听与顶栏设置同读一份；弹窗内键位不登记在这里） |
 | 剪贴板复制 | `@/utils/clipboard` 的 `copyText(text)` 与 `COPY_FEEDBACK_DURATION` |
 | 一次性提示（toast） | `@/utils/notify` 的 `notify(data)`（包住 Mantine 的 `notifications.show`：会自动收起的提示点整条即关，`autoClose: false` 的常驻提示只走关闭按钮） |
+| 跑一次动作 + 一条结果提示（成功 / 失败文案、挂载守卫） | `@/hooks/useNotifyAction` 的 `useNotifyAction()`：返回执行函数，外部打开 / 访达 / VSCode 那一组共用 |
 | 复制图标按钮 | `@/components/buttons/CopyIconButton` |
 | 页面级刷新 | `@/utils/page-refresh` 的 `requestPageRefresh()` / `onPageRefresh(handler)` |
 | 懒加载 chunk 取不到（构建换了一版）时的整页重载 / 「拿最新一版」 | `@/utils/chunk-load` 的 `loadChunk(loader, { reloadOnFailure })` 与 `reloadPage()`（同一版只自动重载一次；后台预取传 `reloadOnFailure: false`，见 `docs/bundling.md`） |
@@ -36,7 +37,7 @@
 | 网格瓦片宽度的档位与吸附 | `@/utils/tile-width` 的 `TILE_WIDTHS` / `DEFAULT_TILE_WIDTH` / `snapTileWidth`（文件页用的名单） |
 | 缩略图请求限流与离屏卸载（进视口才申请槽位，离屏 3 秒撤 `src`） | `@/hooks/useThumbImage`（配 `@/utils/thumb-slots`，同时最多 2 条在途） |
 | Markdown 标题目录 | `@/utils/markdown-outline` 的 `extractMarkdownOutline` |
-| 把本机文件交给外部应用打开 | `@/utils/open-file` 的 `openFileExternally(path, appName?)`（页面与程序坞窗口共用） |
+| 把本机文件 / 文件夹交给外部应用打开 | `@/utils/open-file` 的 `openFileExternally(path, appName?)`（播放器）、`openInVSCode(path, kind)`（文本文件 / 文件夹）、`openFolderInFinder(path)`（页面与程序坞窗口共用） |
 | 开合动画的几何算式（`from` / `to` 两个矩形 → 平移 + 等比缩放）、是否要减少动效 | `@/utils/motion-geometry` 的 `shiftBetweenRects(from, to)` / `prefersReducedMotion()`（程序坞与弹窗共用） |
 | 等一段 Web Animation 收场（`finished` 可能永不 settle，按「时长 + 余量」兜底放行） | `@/utils/motion-settle` 的 `settleAnimation(animation, duration, keepTerminal?)`（新写带 `fill: both` 的动画，收尾清理都挂它） |
 | 过渡 / 动画的缓动曲线（Web Animations 用） | `@/utils/motion-easing` 的 `MOTION_EASING`（与 `--app-ease-*` 同值；新写动画不许裸写 `cubic-bezier`，选档见 `docs/motion.md`） |
