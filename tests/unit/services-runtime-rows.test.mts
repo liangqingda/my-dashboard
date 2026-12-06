@@ -68,14 +68,11 @@ describe('服务页的运行时条目', () => {
     );
 
     assert.deepEqual(partial[2].status, { label: '部分缺失', tone: 'warn' });
-    assert.deepEqual(
-      partial[2].checks,
-      [
-        { label: '443 转发', ok: true },
-        { label: '80 跳转', ok: true },
-        { label: '证书', ok: false },
-      ],
-    );
+    assert.deepEqual(partial[2].ports, [
+      { label: '443 转发', ok: true },
+      { label: '80 跳转', ok: true },
+    ]);
+    assert.deepEqual(partial[2].checks, [{ label: '证书', ok: false }]);
     assert.deepEqual(missing[2].status, { label: '未启用', tone: 'muted' });
     assert.equal(missing[2].name, '入口');
   });

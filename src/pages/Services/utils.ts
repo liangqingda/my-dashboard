@@ -19,7 +19,7 @@ export {
   resolveRuntimeRows,
   toRuntimeRows,
   toRuntimeUnavailableRow,
-} from './utils/filter';
+} from './utils/filter.ts';
 
 export {
   classifyRuntimeRow,
@@ -29,7 +29,7 @@ export {
   matchesFilter,
   runtimeRowVisible,
   summarizeCategories,
-} from './utils/category';
+} from './utils/category.ts';
 
 /**
  * 主操作按钮该做什么：运行中且允许停止才能「停止」；

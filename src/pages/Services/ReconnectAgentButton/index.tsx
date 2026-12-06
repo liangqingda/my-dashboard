@@ -10,7 +10,7 @@ import { Button, Group } from '@mantine/core';
 import { IconPlayerPlay, IconRefresh, IconReload } from '@tabler/icons-react';
 import { useDebouncedValue } from '@mantine/hooks';
 
-import { restartAgent, startAgent } from '@/services/api';
+import { restartAgent, startAgent, waitForAgentOnline } from '@/services/api';
 import { useServices } from '@/services/hooks/useServices';
 import { isLocalCapable } from '@/utils/app-mode';
 import { getErrorMessage } from '@/utils/error';
@@ -46,6 +46,11 @@ const ReconnectAgentButton = () => {
 
     try {
       await restartAgent();
+      /*
+       * 重启后端口交接有短暂空窗，先等新 agent 健康检查通过再读状态，
+       * 否则这次读取落在空窗上会被误判成离线，还得手动再点一次重连。
+       */
+      await waitForAgentOnline();
       await refresh();
       notify({
         title: 'agent 已重启',

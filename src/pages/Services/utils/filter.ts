@@ -3,9 +3,7 @@
  * 标题栏指标与列表显隐都从这里取，避免两处各判一遍导致漂移。
  */
 
-import type { MenuContentStat } from '@/layouts/MenuContentLayout';
 import type { RuntimeInfo } from '@/services/types';
-import { formatTime } from '@/utils/format';
 
 import type {
   PillView,
@@ -18,7 +16,7 @@ import type {
 import {
   classifyRuntimeRow,
   summarizeCategories,
-} from './category';
+} from './category.ts';
 
 /** 宿主模式的一句话说明 */
 const HOST_MODE_TEXT: Record<RuntimeInfo['host']['mode'], string> = {
@@ -145,14 +143,7 @@ export const resolveRuntimeRows = (
  * 「登记服务」切到只看登记服务、隐藏运行时条目；运行数走强调绿、异常走状态红；
  * 可筛选条目挂上 `onToggle`，再点当前项取消筛选。
  */
-export const describeServiceStats = ({
-  serviceCount,
-  categories,
-  filter,
-  onToggle,
-  agentOnline,
-  lastUpdated,
-}: {
+export type ServiceStatInput = {
   /** 已登记服务的条数（不含运行时条目） */
   serviceCount: number;
   categories: ServiceCategory[];
@@ -160,10 +151,28 @@ export const describeServiceStats = ({
   onToggle: (filter: Exclude<ServiceFilter, null>) => void;
   agentOnline: boolean;
   lastUpdated: string | null;
-}): MenuContentStat[] => {
+};
+
+/** 指标行的视图模型：只留本页需要的字段，外壳类型由页面层对齐 */
+export type ServiceStatView = {
+  label: string;
+  tone?: 'normal' | 'ok' | 'danger';
+  value: string;
+  active?: boolean;
+  onToggle?: () => void;
+};
+
+export const describeServiceStats = ({
+  serviceCount,
+  categories,
+  filter,
+  onToggle,
+  agentOnline,
+  lastUpdated,
+}: ServiceStatInput): ServiceStatView[] => {
   const { total, running, failed, autoStart } = summarizeCategories(categories);
   const updatedLabel = lastUpdated
-    ? `上次更新 ${formatTime(lastUpdated)}`
+    ? `上次更新 ${lastUpdated.slice(11, 16)}`
     : '尚未同步';
   const toggle =
     (key: Exclude<ServiceFilter, null>) => () => onToggle(key);
