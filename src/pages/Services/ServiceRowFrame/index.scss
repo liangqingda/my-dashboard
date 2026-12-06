@@ -7,6 +7,11 @@
   border-bottom: 0;
 }
 
+/* 行 hover：与 FreeTable / 文件表格同一档抬亮底色，不画描边 */
+.row:hover {
+  background: var(--app-surface-hover);
+}
+
 /* 开机自启标记：与状态徽标、端口 tag 同一档字号与行高，整行高度才对得齐 */
 .autoStart {
   padding: 1px 7px;
