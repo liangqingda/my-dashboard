@@ -170,7 +170,6 @@ const MarkdownSectionWindowBody = ({
       }
       onClose={onRequestClose}
       onIndexChange={setPickedIndex}
-      parentPreview={parentNote !== undefined}
       peers={resolved?.peers ?? []}
       sections={resolved?.sections ?? []}
       storageScope={snapshot.storageScope}
