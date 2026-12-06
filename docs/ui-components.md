@@ -33,6 +33,7 @@
 | 搜索框（左搜索图标 + 一键清空） | `FreeSearchInput` |
 | 多行输入（普通表单） | `Textarea` |
 | 下拉单选 / 多选 | `Select` / `MultiSelect` |
+| 勾选（多选集合里的一项，或单个布尔勾选） | `FreeCheckbox`（整项可点 / 可 hover 的「方框 + 一词标签」，样式与热区全站一份，别自己拼 `Checkbox` + `Tooltip` + classNames；放进 `Checkbox.Group` 时只传 `value`，语义归调用方） |
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
 | 弹层设置面板里的字段（标题 + 控件，可带当前值、可整行、可紧凑随内容宽） | `FreePanelField` |
 | 弹层面板里的字段（标题 + 下拉 + 一行口径说明） | `FreeSelectField` |

@@ -31,6 +31,8 @@ import {
 } from '@/components/modals/MarkdownPreviewModal/utils/details-blocks';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 
+import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
+
 import { useDockOptional } from '../hooks/useDock';
 import type { DockWindowProps } from '../types';
 import { isSameDockedNote, markdownDockDraft } from '../utils/dock-content';
@@ -198,6 +200,7 @@ const MarkdownSectionWindowBody = ({
       onClose={onRequestClose}
       onIndexChange={setPickedIndex}
       peers={resolved?.peers ?? []}
+      sectionFocus={NOTE_SECTION_FOCUS}
       sections={resolved?.sections ?? []}
       storageScope={snapshot.storageScope}
       variant={snapshot.variant}

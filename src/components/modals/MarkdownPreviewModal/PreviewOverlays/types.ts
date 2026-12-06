@@ -7,6 +7,7 @@ import type {
   MarkdownAnchorBlock,
   MarkdownDetailBlock,
   MarkdownPreviewRemove,
+  MarkdownPreviewSectionFocus,
 } from '../types';
 
 /**
@@ -30,6 +31,11 @@ export type PreviewOverlaysProps = {
   detailBlocks: MarkdownDetailBlock[];
   /** 折叠块前后切换的口径 */
   detailsScope: DetailsNavScope;
+  /**
+   * 子区域预览 header 的聚焦勾选框（如「只看错题」）：两层子预览共用同一份口径，
+   * 勾选态各按入口记一套。不传就没有这个勾选框。
+   */
+  sectionFocus?: MarkdownPreviewSectionFocus;
   /** 页面标识（路由）：两层子预览的阅读偏好按 `<标识>:…` 各记一套 */
   storageScope: string;
   /** 是否允许子区域预览收进程序坞；主预览传 false 时这里一并关掉 */

@@ -13,8 +13,9 @@
  * 一项都没勾时没有可删的东西，删除按钮直接不可点。
  */
 
-import { Checkbox, Group, Text, Tooltip } from '@mantine/core';
+import { Checkbox, Group, Text } from '@mantine/core';
 
+import FreeCheckbox from '@/components/fields/FreeCheckbox';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 
 import type { DeleteConfirmProps } from '../types';
@@ -70,28 +71,13 @@ const DeleteConfirm = ({
         >
           <Group gap={4} wrap="wrap">
             {choices.map((choice) => (
-              <Tooltip
-                disabled={!choice.hint}
+              <FreeCheckbox
+                disabled={loading}
+                hint={choice.hint}
                 key={choice.key}
-                label={choice.hint}
-                multiline
-                openDelay={200}
-                position="top"
-                w={250}
-                withArrow
-              >
-                <Checkbox
-                  classNames={{
-                    body: styles.choiceBody,
-                    label: styles.choiceLabel,
-                    root: styles.choiceRoot,
-                  }}
-                  disabled={loading}
-                  label={choice.label}
-                  size="xs"
-                  value={choice.key}
-                />
-              </Tooltip>
+                label={choice.label}
+                value={choice.key}
+              />
             ))}
           </Group>
         </Checkbox.Group>

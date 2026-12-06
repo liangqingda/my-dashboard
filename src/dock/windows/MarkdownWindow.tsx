@@ -17,6 +17,7 @@ import NoteEditor from '@/pages/EnglishNotes/NoteEditor';
 import { createNoteRemove } from '@/pages/EnglishNotes/constants';
 import { useNotePreviewFilter } from '@/pages/EnglishNotes/hooks/useNotePreviewFilter';
 import type { NoteDeleteMode } from '@/pages/EnglishNotes/types';
+import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
 
 import type { DockEntry, DockWindowProps } from '../types';
 
@@ -59,6 +60,7 @@ const MarkdownLiveBody = ({
     position={actions.position}
     relativePath={actions.relativePath}
     remove={actions.remove}
+    sectionFocus={NOTE_SECTION_FOCUS}
     storageScope={actions.storageScope}
     title={actions.title}
   />
@@ -126,6 +128,7 @@ const MarkdownFallbackBody = ({
       position={note.position}
       relativePath={note.relativePath ?? initialRelativePath ?? snapshotRelativePath}
       remove={remove}
+      sectionFocus={NOTE_SECTION_FOCUS}
       storageScope={storageScope}
       title={note.title}
     />

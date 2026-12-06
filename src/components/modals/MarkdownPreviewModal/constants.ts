@@ -150,6 +150,13 @@ export const DETAILS_NAV_SCOPES: readonly DetailsNavScope[] = [
 export const DEFAULT_DETAILS_NAV_SCOPE: DetailsNavScope = 'section';
 
 /**
+ * 子区域预览「聚焦勾选框」（只看某类内容）的勾选态在偏好对象里的字段名：
+ * 与字号 / 目录收起并列的阅读偏好，按入口（锚点 / 折叠块）各记一套，
+ * 换块、关掉重开、刷新页面后都保持上次的样子。裁剪口径不在这里，归调用方的 `sectionFocus`。
+ */
+export const SECTION_FOCUS_FIELD = 'sectionFocus';
+
+/**
  * 阅读位置记忆的容量：最多同时记这么多篇（存在 localStorage，超了丢最久没更新的那篇）。
  * 一篇只占一个数字，容量按「正常打开过的篇数」给，不跟程序坞条目上限绑在一起。
  */

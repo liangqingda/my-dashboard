@@ -127,6 +127,11 @@ export type MarkdownPreviewModalProps = {
    */
   filter?: MarkdownPreviewFilter;
   /**
+   * 子区域预览 header 里的那个勾选框（如「只看错题」）。不传就没有这个勾选框。
+   * 它只管主预览点开的子区域预览；勾不勾同样只作用于「读」，与 `filter` 一样不写回正文。
+   */
+  sectionFocus?: MarkdownPreviewSectionFocus;
+  /**
    * 删除这篇文档。不传就没有删除按钮——删什么、删完怎么刷新都由调用方决定，
    * 弹窗只负责「点一下先问一遍」这一层。
    */
@@ -373,6 +378,28 @@ export type InteractionControlProps = {
 };
 
 /**
+ * 子区域预览的「聚焦」勾选框：header 里一个勾选框 + 一套裁剪口径。
+ *
+ * 弹窗不知道「这一段里哪些内容算错题 / 习题」这类文档语义，只负责画那个勾选框、勾上时把这一段
+ * 正文按 `apply` 裁一遍；勾不勾都只作用于「读」——没有编辑，也就不会把裁过的正文写回文件。
+ */
+export type MarkdownPreviewSectionFocus = {
+  /** 勾选框文案（一个词，如「只看错题」） */
+  label: string;
+  /** hover 时补一句它管什么；不传就不挂 tooltip */
+  hint?: string;
+  /**
+   * 这一段要不要出这个勾选框：不给就每段都出。
+   * 勾了没意义的那类段落（如这一段里根本没有可筛的题目）不该露一个勾了也不变化的开关。
+   */
+  available?: (section: MarkdownPreviewSection) => boolean;
+  /** 勾上后把这一段正文裁成要显示的部分；返回空串表示这一段没有符合条件的内容 */
+  apply: (markdown: string) => string;
+  /** 这一段被筛空时正文区的那句提示，默认「这一段没有符合当前筛选条件的内容。」 */
+  emptyHint?: string;
+};
+
+/**
  * 子区域预览的入口：同文档锚点指向的一节 / 折叠块里的正文。
  * 两种入口共用同一个组件，但各自记住自己的全屏、字号与目录收起；
  * 从程序坞恢复窗打开时全屏改走坞窗会话（不写存储），字号与目录收起照旧各记一套。
@@ -425,6 +452,11 @@ export type SectionPreviewProps = {
    * 快照与稳定 id 由调用方按当前区块派生。
    */
   dock?: FreeModalDock;
+  /**
+   * header 里的那个勾选框（如「只看错题」）：勾选态按入口各记一套，裁剪口径由调用方给。
+   * 不传就没有这个勾选框。
+   */
+  sectionFocus?: MarkdownPreviewSectionFocus;
   /** 这一窗是谁：页面弹窗（默认）收起时要关掉页面状态；程序坞恢复窗再收起只回坞 */
   dockOrigin?: 'page' | 'dock';
   /** 程序坞窗口根节点 id：恢复窗传收坞条目 id，窗内换段不换根节点 */

@@ -12,6 +12,7 @@ import type { NoteDeleteMode, NoteSummary } from '../types';
 import { NOTES_STORAGE_SCOPE, createNoteRemove } from '../constants';
 import NoteEditor from '../NoteEditor';
 import { getNoteFileName, getNoteRelativePath } from '../utils/notes';
+import { NOTE_SECTION_FOCUS } from '../utils/section-focus';
 
 type NotePreviewModalProps = {
   active: NoteSummary | null;
@@ -90,6 +91,7 @@ const NotePreviewModal = ({
       position={position}
       relativePath={active ? getNoteRelativePath(active.name) : undefined}
       remove={removeNote}
+      sectionFocus={NOTE_SECTION_FOCUS}
       storageScope={NOTES_STORAGE_SCOPE}
       title={active?.name ?? ''}
     />

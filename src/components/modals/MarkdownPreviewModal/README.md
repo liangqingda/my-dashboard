@@ -29,6 +29,7 @@
 | `filter` | `MarkdownPreviewFilter`（可选） | 预览态的内容筛选槽：传了才出现 header 的筛选图标按钮与就近弹层；筛什么、怎么持久化由调用方给。编辑态与保存始终用未筛选的原文 |
 | `documents` | `MarkdownPreviewDocuments`（可选） | 打开这篇的那个页面本来有的那几篇 Markdown：传了才出现 header 的列表图标按钮与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
+| `sectionFocus` | `MarkdownPreviewSectionFocus`（可选） | 子区域预览 header 里的那个勾选框（如「只看错题」）：传了才出现，勾上后按 `apply` 裁这一段正文。`label` / `hint` / `apply` / `emptyHint` 由调用方给，`available(section)` 决定这一段出不出现——**组件不认识「错题」这类语义**；勾选态按入口记进这一层的偏好，只作用于「读」 |
 | `storageScope` | `string` | 这一页在 localStorage 里的页面标识（路由，如 `english-notes`，见 `@/utils/page-storage`）。字号 / 目录收起这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存：**同一个弹窗挂在不同页面时由页面传各自的标识**，组件不写死页面，否则两页会共用同一份偏好。全屏不在这里记，见下面的「全屏预览」 |
 | `dockable` | `boolean`（可选，默认 `true`） | 是否允许收起到程序坞。传 `false` 时主预览与子区域预览都不出收坞按钮、也不登记坞窗动作，阅读偏好仍按 `storageScope` 记。给正文没有对应坞窗后备能力的调用方用（如文件页的内置 Markdown 预览），避免收进去的窗恢复成读不到正文的空壳 |
 
@@ -229,7 +230,7 @@ header 文档操作组里的「文档内交互方式」图标按钮（`Interacti
 | header 最左 | 「返回整篇预览」（外壳的 `back`，这一层恒有）：页面里点开的两层与行尾 X 同一口径，收掉这一层、回到底下那一篇；程序坞里单独打开的区块窗落到整篇那一扇（坞里有就切过去，没有就现收一条再切过去，子区块条目留着） |
 | header 左侧 | 前一段 / 后一段图标按钮、计数（`第 3 / 4 块`）、当前段的标题（`nav` 插槽） |
 | header 标题 | 段标题 + 所处的那一节（`parentTitle`），` · ` 连接：`本轮习题 · 2026-11-15 12:05 · 复习`；没有上级标题时只显示段标题（锚点区块顶到锚点本身，折叠块就是 summary 原文） |
-| header 右侧 | 正文字号（`headerActions`，`A` 开合面板）、全屏（外壳的 `fullscreen`，`F`）、关闭（`aria-label="关闭区块预览"`） |
+| header 右侧 | 聚焦勾选框（`sectionFocus`，如「只看错题」；这一段不适用时整颗不出现）、正文字号（`headerActions`，`A` 开合面板）、全屏（外壳的 `fullscreen`，`F`）、关闭（`aria-label="关闭区块预览"`） |
 | 左侧 | 这一块自己的标题目录（复用 `OutlineNav`，标题少于两条时按它的规则不显示） |
 | 正文 | 这一段的 Markdown 源文本（锚点区块**不含本节标题行**，标题已经在 header 上；折叠块是 summary 之后的正文），含它下属的更深层级 |
 
@@ -262,12 +263,18 @@ header 文档操作组里的「文档内交互方式」图标按钮（`Interacti
   所以 `section` 口径下会跨小节跳（讲解里的两个锚点分别指向两轮不同的 h1）；组里只有一块时两侧按钮都置灰；
 - **正文不重复本节标题**：区块从标题的下一行开始截取，标题只出现在 header；块内目录因此也只列
   下属标题（跳到 h2 时目录里是它的 h3…），目录高亮与点目录定位都按这份短了一层的正文算；
-- 字号 / 全屏 / 目录收起是**这一层自己的**记住值（按 `variant` 存进锚点预览或折叠块预览的命名空间），
+- 字号 / 全屏 / 目录收起 / 聚焦勾选态是**这一层自己的**记住值（按 `variant` 存进锚点预览或折叠块预览的命名空间），
   与另一层、与主预览都不互相影响；换块不重置；字号弹层换块后按归属算作收起
   （记录「这一块」的派生状态，不在 effect 里 `setState`）。**从程序坞恢复窗打开的这一层例外**：
   全屏是这一扇窗的会话态（`session: true`），不写存储，换块 / 收起重开都不带全屏；字号与目录收起照旧记住；
 - 换块时正文落到**那一块自己的阅读位置**（`hooks/useDocumentScrollMemory`），没记过才回顶部；目录高亮按**这一块**的标题重算；
 - **可单独收进程序坞**：`PreviewOverlays` 按当前区块派生 `dock` 描述符（id 含入口类型、笔记名与区块定位 key，快照存笔记名、`variant`、blockKey、切换口径与区块标题）；后备路径按笔记名取回整篇，复用同一套纯解析函数切回这一段，恢复窗带 `dockOrigin="dock"`、`dockId={entry.id}`，再收起只回坞；
+- **聚焦勾选框只裁「读」**（`sectionFocus`，英语笔记页的「只看错题」用它）：勾上后这一段正文按调用方的
+  `apply` 裁一遍，**目录跟着按裁后的正文重算**（屏上有什么、目录就有什么），筛选生效时目录列本身保留
+  （只剩一条标题也不整列消失）；筛完一条不剩时正文区显示 `emptyHint`（缺省「这一段没有符合当前筛选条件的内容。」），
+  不留一块空白让人以为这一段是空的。勾选态按 `variant` 记（`constants.ts` 的 `SECTION_FOCUS_FIELD`），
+  换块、关掉重开、刷新页面都沿用；`available(section)` 为假的段落（如没有题目的讲解）整颗不出现，
+  生效与否以「出现 + 勾上」为准，不会出现「勾了但看不出变化」的开关。它不会把裁过的正文写回文件；
 - 块内还有同文档锚点时**只在这一块内部跳**，不再往下开第三层；
 - 排版样式直接复用主预览的样式模块（`../index.scss` 的 `.workspace` / `.pane` / `.prose`），
   这一层自己不再带样式文件——同一套 `.prose` 维护两份迟早会漂；

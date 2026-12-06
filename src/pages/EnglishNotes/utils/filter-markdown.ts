@@ -196,6 +196,16 @@ const matchesKeyword = (chunk: MarkdownChunk, keyword: string): boolean =>
   keyword === '' || chunkText(chunk).toLowerCase().includes(keyword);
 
 /**
+ * 这一段里有没有题目块（`### n. 题型`）。
+ *
+ * 给子区域预览的「只看错题」用：没有题目的那类区块（讲解、原文）不该露一个勾了也不变化的开关。
+ */
+export const hasQuestionBlocks = (markdown: string): boolean =>
+  splitChunks(markdown).some(
+    (chunk) => chunk.heading !== null && QUESTION_HEADING.test(chunk.heading),
+  );
+
+/**
  * 按筛选条件裁正文。
  *
  * @param markdown 笔记原文

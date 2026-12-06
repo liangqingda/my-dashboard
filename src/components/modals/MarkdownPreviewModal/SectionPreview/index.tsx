@@ -11,6 +11,10 @@
  * 跳到最末一页，所以两侧按钮不会因为「到头」而置灰；只有一页可切时两侧都不可点。
  * 下标越界（换篇后正文变短）时当作关着。
  *
+ * **聚焦勾选框**（`sectionFocus`，如「只看错题」）也是调用方给的：这里只画勾选框，
+ * 勾上后把这一段正文按它的 `apply` 裁一遍（目录跟着重算），要不要出现在这一段由 `available` 定。
+ * 勾选态按入口记在这一层的偏好里，换块、关掉重开都沿用。
+ *
  * 快捷键分两层：翻页（`[` / ← 上一段、`]` / → 下一段）、`F` 全屏、空格 / Esc 关窗由
  * `FreeModal` 统一接管；字号 `A` 走与主预览同一份 `useHeaderActionShortcuts`（这一层只挂
  * 字号这一个能力）。主预览在这一层开着的这段时间把整套键收掉（`shortcutsEnabled={false}`），
@@ -19,7 +23,9 @@
 
 import { useCallback, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
+import { Text } from '@mantine/core';
 
+import FreeCheckbox from '@/components/fields/FreeCheckbox';
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
 import FreeModal from '@/components/modals/FreeModal';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
@@ -27,7 +33,6 @@ import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSl
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { cx } from '@/utils/cx';
-import type { MarkdownOutlineHeading } from '@/utils/markdown-outline';
 
 import type { SectionPreviewProps } from '../types';
 import OutlineNav from '../OutlineNav';
@@ -44,10 +49,9 @@ import {
 } from '../utils/prose-navigation';
 import { sectionHeading } from '../utils/section-heading';
 
-import previewStyles from '../index.scss';
+import { useSectionFocusBody } from './hooks/useSectionFocusBody';
 
-/** 稳定的空标题列表：没打开时目录不该因为一个新数组而重算 */
-const NO_HEADINGS: MarkdownOutlineHeading[] = [];
+import previewStyles from '../index.scss';
 
 /** 常规态框体比主预览矮一档：上面那层只盖住大半屏，底下那篇还看得见 */
 const CONTENT_STYLE: CSSProperties = {
@@ -78,6 +82,7 @@ const SectionPreview = ({
   previousLabel = '上一个区块',
   sections,
   index,
+  sectionFocus,
   storageScope,
   variant,
   zIndex,
@@ -112,6 +117,11 @@ const SectionPreview = ({
   });
   const proseFont = useProseFontScale(storageKey);
   const proseStyle = { '--prose-extra': `${proseFont.offset}px` } as CSSProperties;
+  /**
+   * header 的聚焦勾选框（如「只看错题」）：勾选态记在这一层的偏好里，
+   * 勾上后正文与目录都按调用方的口径裁一遍——这一层只读，不涉及写回。
+   */
+  const focus = useSectionFocusBody({ focus: sectionFocus, section, storageKey });
 
   const bodyRef = useRef<HTMLElement | null>(null);
   /** 正文节点同时存一份 state：节点挂载 / 卸载时让依赖它的 effect 重建 */
@@ -122,7 +132,6 @@ const SectionPreview = ({
    */
   const [fontPanel, setFontPanel] = useState({ key: '', opened: false });
 
-  const headings = section ? section.headings : NO_HEADINGS;
   /**
    * header 标题：区块标题 + 它所处的那一节（上一级标题），
    * 如「本轮习题 · 2026-11-15 12:05 · 复习」——同一篇里好几轮复习时靠它分清这一段是哪一轮的。
@@ -152,7 +161,7 @@ const SectionPreview = ({
   const activeIndex = useActiveHeadingIndex({
     container: bodyElement,
     enabled: section !== null,
-    headings,
+    headings: focus.headings,
   });
 
   /** 正文就位上报：段落解析出来后再解除宿主开窗动画等待；页面弹窗不传回调 */
@@ -220,13 +229,24 @@ const SectionPreview = ({
       dock={dock}
       fullscreen={{ active: fullscreen, onToggle: toggle }}
       headerActions={
-        <ProseFontControl
-          onChange={setFontOpened}
-          opened={fontOpened}
-          scale={proseFont}
-          shortcut="A"
-          zIndex={popoverZIndex}
-        />
+        <>
+          {/* 聚焦勾选框（如「只看错题」）：这一段不适用时整颗不出现，不露一个勾了也不变的开关 */}
+          {focus.visible ? (
+            <FreeCheckbox
+              checked={focus.checked}
+              hint={sectionFocus?.hint}
+              label={sectionFocus?.label ?? ''}
+              onChange={focus.setChecked}
+            />
+          ) : null}
+          <ProseFontControl
+            onChange={setFontOpened}
+            opened={fontOpened}
+            scale={proseFont}
+            shortcut="A"
+            zIndex={popoverZIndex}
+          />
+        </>
       }
       nav={
         cursor < 0
@@ -259,8 +279,9 @@ const SectionPreview = ({
         <OutlineNav
           activeIndex={activeIndex}
           disabled={section === null}
+          forceVisible={focus.filtering && focus.headings.length > 0}
           fullscreen={fullscreen}
-          headings={headings}
+          headings={focus.headings}
           onSelect={(headingIndex) => scrollToHeading(bodyRef.current, headingIndex)}
           storageKey={storageKey}
         />
@@ -270,7 +291,15 @@ const SectionPreview = ({
           enabled={section !== null}
           switchKey={String(cursor)}
         >
-          {section ? (
+          {/* 聚焦筛完一条不剩：明确说一句，不留一块空白让人以为这一段是空的 */}
+          {focus.emptyHint !== null ? (
+            <div className={previewStyles.filterEmpty}>
+              <Text c="dimmed" size="sm">
+                {focus.emptyHint}
+              </Text>
+            </div>
+          ) : null}
+          {section !== null && focus.emptyHint === null ? (
             <article
               className={cx(
                 previewStyles.prose,
@@ -280,8 +309,7 @@ const SectionPreview = ({
               ref={attachBody}
               style={proseStyle}
             >
-              <FreeMarkdown markdown={section.markdown} />
-
+              <FreeMarkdown markdown={focus.markdown} />
             </article>
           ) : null}
         </PreviewSwitch>

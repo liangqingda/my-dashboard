@@ -37,6 +37,7 @@ const PreviewOverlays = ({
   remove,
   relativePath,
   removal,
+  sectionFocus,
   storageScope,
   title,
 }: PreviewOverlaysProps) => {
@@ -123,6 +124,7 @@ const PreviewOverlays = ({
         onIndexChange={anchorBlock.setIndex}
         peers={anchorPeers}
         previousLabel="上一个锚点区块"
+        sectionFocus={sectionFocus}
         sections={anchorBlocks}
         storageScope={storageScope}
         variant="anchor"
@@ -139,6 +141,7 @@ const PreviewOverlays = ({
         onIndexChange={detailBlock.setIndex}
         peers={detailPeers}
         previousLabel="上一个折叠块"
+        sectionFocus={sectionFocus}
         sections={detailBlocks}
         storageScope={storageScope}
         variant="details"

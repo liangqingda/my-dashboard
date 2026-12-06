@@ -1,0 +1,44 @@
+/*
+ * 勾选项：整项是可点 / 可 hover 的区域（不是只有方框），所以给一层浅底 + 圆角 + 小手；
+ * 方框与文字的纵向对齐在 Mantine 的 body 上兜住（见 index.tsx 的说明）。
+ */
+.root {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 120ms var(--app-ease-standard);
+}
+
+/* 子元素（方框、文字、label 里的空白）也一律给小手，不然悬在文字上会变回默认箭头 */
+.root * {
+  cursor: pointer;
+}
+
+/* hover 与键盘落点用同一层底：不是只有鼠标才看得见可点区 */
+.root:hover,
+.root:focus-within {
+  background: var(--app-surface-hover);
+}
+
+/* 不可点（内部的 input 被禁用）：不给底、不给小手，免得看起来还能改选 */
+.root:has(input:disabled),
+.root:has(input:disabled) * {
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.body {
+  align-items: center;
+}
+
+/*
+ * 行高压到与 16px 的 xs 方框同高，配合 body 的纵向居中，方框中心才落在文字盒中心。
+ * 文案就一个词，一排控件里挨得再紧也不折行（窄了宁可整排横向滑，不把方框和文字拆成两行）。
+ */
+.label {
+  color: var(--app-ink-soft);
+  font-size: 0.8125rem;
+  line-height: 16px;
+  white-space: nowrap;
+}

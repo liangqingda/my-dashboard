@@ -57,6 +57,7 @@ const MarkdownPreviewModal = ({
   relativePath,
   filter,
   documents,
+  sectionFocus,
   onClose,
   onMinimize,
   onPrevious,
@@ -377,6 +378,7 @@ const MarkdownPreviewModal = ({
         relativePath={relativePath}
         removal={removal}
         remove={remove}
+        sectionFocus={sectionFocus}
         storageScope={storageScope}
         title={title}
       />
