@@ -74,7 +74,7 @@ const CAPTURE_KEY = 'Enter';
 const COPY_FAILED_MESSAGE = '复制失败，请手动复制';
 
 /** 整套快捷键的入参 */
-type ModalShortcutsParams = {
+type ModalShortcutsOptions = {
   /** 弹窗开着才吃键 */
   enabled: boolean;
   /** 整组收掉（加载中、上层浮层开着时由调用方传 true） */
@@ -159,7 +159,7 @@ export const useModalShortcuts = ({
   onToggleDock,
   onToggleList,
   onTogglePlay,
-}: ModalShortcutsParams): void => {
+}: ModalShortcutsOptions): void => {
   useEffect(() => {
     if (!enabled) {
       return undefined;

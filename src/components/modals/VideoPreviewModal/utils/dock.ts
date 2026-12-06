@@ -9,7 +9,7 @@ import { videoDockId } from '@/dock/utils/dock-content';
 
 import type { VideoPreviewItem } from '../types';
 
-type VideoDockParams = {
+type VideoDockOptions = {
   /** 当前条目 id */
   activeId: string;
   /** 当前不可收起（全屏 / 弹层 / 确认层开着） */
@@ -37,7 +37,7 @@ export const createVideoDock = ({
   storageScope,
   surfaceId,
   title,
-}: VideoDockParams): FreeModalDock => ({
+}: VideoDockOptions): FreeModalDock => ({
   disabled,
   id: videoDockId(storageScope, activeId),
   kind: 'video-preview',

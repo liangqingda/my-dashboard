@@ -14,7 +14,7 @@ import type { ImagePreviewItem } from '@/components/modals/ImagePreviewModal/typ
 import { useDockDeletedMedia } from '@/dock/hooks/useDockDeletedMedia';
 import { isAtOrUnderPath } from '@/dock/utils/dock-deletion';
 
-import { pickCropDir, useImageCropSave } from '@/pages/Files/hooks/useImageCropSave';
+import { pickCropDirPath, useImageCropSave } from '@/pages/Files/hooks/useImageCropSave';
 import { useEntryDelete } from '@/pages/Files/hooks/useEntryDelete';
 import { useSiteBackground } from '@/pages/Files/hooks/useSiteBackground';
 import { useWallpaper } from '@/pages/Files/hooks/useWallpaper';
@@ -61,8 +61,8 @@ export const useDockImageActions = ({
     return slash > 0 ? first.id.slice(0, slash) : null;
   }, [items]);
   /** 选另存父目录：取消返回 null */
-  const pickCropDirectory = useCallback(
-    () => pickCropDir(defaultDir),
+  const pickCropDir = useCallback(
+    () => pickCropDirPath(defaultDir),
     [defaultDir],
   );
 
@@ -156,7 +156,7 @@ export const useDockImageActions = ({
     deleteLoading: removal.deleteLoading,
     displayItems,
     onCrop: cropImage,
-    onPickDir: pickCropDirectory,
+    onPickDir: pickCropDir,
     onRequestDelete: removal.requestDelete,
     onRequestSiteBackground,
     onRequestWallpaper,

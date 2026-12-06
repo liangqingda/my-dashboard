@@ -44,32 +44,32 @@
  * hover 只垫一层很淡的浮层白（`--app-glass-float`），不落组件库的实色主色底：
  * 亮色主题下那颗播放键一悬停就变成一整块饱和青绿，比画面本身还抢眼。
  */
-.button.onMedia {
+.button.isOnMedia {
   color: var(--app-glass-on-ink-soft);
 }
 
-.button.onMedia:hover:not(:disabled):not([data-loading]),
-.button.onMedia[data-keep-hover]:not(:disabled):not([data-loading]) {
+.button.isOnMedia:hover:not(:disabled):not([data-loading]),
+.button.isOnMedia[data-keep-hover]:not(:disabled):not([data-loading]) {
   background-color: var(--app-glass-float);
   color: var(--app-glass-on-ink);
 }
 
-.button.onMedia.accent {
+.button.isOnMedia.accent {
   color: var(--app-glass-on-accent);
 }
 
-.button.onMedia.accent:hover:not(:disabled):not([data-loading]),
-.button.onMedia.accent[data-keep-hover]:not(:disabled):not([data-loading]) {
+.button.isOnMedia.accent:hover:not(:disabled):not([data-loading]),
+.button.isOnMedia.accent[data-keep-hover]:not(:disabled):not([data-loading]) {
   background-color: var(--app-glass-float);
   color: var(--app-glass-on-ink);
 }
 
-.button.onMedia.danger {
+.button.isOnMedia.danger {
   color: var(--app-glass-on-danger);
 }
 
-.button.onMedia.danger:hover:not(:disabled):not([data-loading]),
-.button.onMedia.danger[data-keep-hover]:not(:disabled):not([data-loading]) {
+.button.isOnMedia.danger:hover:not(:disabled):not([data-loading]),
+.button.isOnMedia.danger[data-keep-hover]:not(:disabled):not([data-loading]) {
   background-color: var(--app-glass-float);
   color: var(--app-glass-on-danger);
 }

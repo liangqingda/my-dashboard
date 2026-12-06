@@ -19,7 +19,7 @@ import { readPointerOrigin } from '@/utils/pointer-origin';
 
 import { animateEnter, playExit, watchForContent } from './useModalMotionAnimations';
 
-type UseModalMotionParams = {
+type UseModalMotionOptions = {
   /** 这一层是否自己播开合：程序坞窗口交给 Provider，传 false */
   enabled: boolean;
   /** 是否允许「缩放 + 位移」：全屏时传 false，只做淡入淡出 */
@@ -54,7 +54,7 @@ export const useModalMotion = ({
   onClose,
   opened,
   surfaceId,
-}: UseModalMotionParams): UseModalMotionResult => {
+}: UseModalMotionOptions): UseModalMotionResult => {
   const originRef = useRef<PointerOrigin | null>(null);
   const contentKeyRef = useRef(contentKey);
   /** 打开那一刻显示的是哪一条：没换过篇，落点就还按「点下去的那一点」 */

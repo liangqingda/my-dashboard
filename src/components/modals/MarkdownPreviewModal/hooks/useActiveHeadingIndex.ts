@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 
 import { ACTIVE_HEADING_OFFSET, HEADING_SELECTOR } from '../constants';
-import type { ActiveHeadingParams } from '../types';
+import type { ActiveHeadingOptions } from '../types';
 
 /**
  * 订阅正文滚动，算出当前小节的标题下标。
@@ -26,7 +26,7 @@ export const useActiveHeadingIndex = ({
   container,
   enabled,
   headings,
-}: ActiveHeadingParams): number => {
+}: ActiveHeadingOptions): number => {
   const [activeIndex, setActiveIndex] = useState(-1);
 
   useEffect(() => {

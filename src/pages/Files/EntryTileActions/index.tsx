@@ -89,7 +89,7 @@ const EntryTileActions = memo(
     const isImage = isFile && entry.category === 'image';
     const isVideo = isFile && entry.category === 'video';
     /** 瓦片压在缩略图上用媒体浅字档；表格裸排走普通自适应色，不固定浅字 */
-    const onMedia = !bare;
+    const isOnMedia = !bare;
 
     /** 系统自带应用只展示与打开：整组不画 */
     if (isApp && entry.system) {
@@ -108,7 +108,7 @@ const EntryTileActions = memo(
             onRemoveFromDock();
           }}
           size="sm"
-          tipDark={onMedia}
+          tipDark={isOnMedia}
         >
           <IconWindowOff size={ACTION_ICON_SIZE} />
         </FreeIconAction>
@@ -122,7 +122,7 @@ const EntryTileActions = memo(
             onMinimizeToDock(dockSourceOf(event.currentTarget));
           }}
           size="sm"
-          tipDark={onMedia}
+          tipDark={isOnMedia}
         >
           <IconWindowMinimize size={ACTION_ICON_SIZE} />
         </FreeIconAction>
@@ -142,7 +142,7 @@ const EntryTileActions = memo(
             onOpenFolderInEditor();
           }}
           size="sm"
-          tipDark={onMedia}
+          tipDark={isOnMedia}
           tooltipLabel="用 VSCode 打开"
         >
           <IconBrandVscode size={ACTION_ICON_SIZE} />
@@ -158,7 +158,7 @@ const EntryTileActions = memo(
             onOpenFolderInFinder();
           }}
           size="sm"
-          tipDark={onMedia}
+          tipDark={isOnMedia}
           tooltipLabel="在访达中打开"
         >
           <IconBrandFinder size={ACTION_ICON_SIZE} />
@@ -180,7 +180,7 @@ const EntryTileActions = memo(
             );
           }}
           size="sm"
-          tipDark={onMedia}
+          tipDark={isOnMedia}
           tone={pending ? 'accent' : 'normal'}
         >
           <IconDragDrop size={ACTION_ICON_SIZE} />
@@ -208,7 +208,7 @@ const EntryTileActions = memo(
           app={externalApp}
           name={entry.name}
           onOpen={onOpenExternal}
-          tipDark={onMedia}
+          tipDark={isOnMedia}
         />
       ) : null;
 
@@ -226,7 +226,7 @@ const EntryTileActions = memo(
               onSetWallpaper();
             }}
             size="sm"
-            tipDark={onMedia}
+            tipDark={isOnMedia}
           >
             <IconWallpaper size={ACTION_ICON_SIZE} />
           </FreeIconAction>
@@ -239,7 +239,7 @@ const EntryTileActions = memo(
               onSetSiteBackground();
             }}
             size="sm"
-            tipDark={onMedia}
+            tipDark={isOnMedia}
           >
             <IconBackground size={ACTION_ICON_SIZE} />
           </FreeIconAction>
@@ -253,7 +253,7 @@ const EntryTileActions = memo(
               onEdit();
             }}
             size="sm"
-            tipDark={onMedia}
+            tipDark={isOnMedia}
             tooltipLabel="重命名"
           >
             <IconPencil size={ACTION_ICON_SIZE} />
@@ -266,7 +266,7 @@ const EntryTileActions = memo(
             onRequestDelete();
           }}
           size="sm"
-          tipDark={onMedia}
+          tipDark={isOnMedia}
           tone="danger"
           tooltipLabel={isApp ? '卸载' : '删除'}
         >

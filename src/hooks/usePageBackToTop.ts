@@ -92,7 +92,7 @@ export const usePageBackToTop = () => {
       );
     };
 
-    const onScroll = (event: Event) => {
+    const handleScroll = (event: Event) => {
       const scroller = resolveScroller(event.target);
 
       if (scroller === null || !isPageScroller(scroller)) {
@@ -108,10 +108,10 @@ export const usePageBackToTop = () => {
       frame = window.requestAnimationFrame(settle);
     };
 
-    document.addEventListener('scroll', onScroll, true);
+    document.addEventListener('scroll', handleScroll, true);
 
     return () => {
-      document.removeEventListener('scroll', onScroll, true);
+      document.removeEventListener('scroll', handleScroll, true);
 
       if (frame !== 0) {
         window.cancelAnimationFrame(frame);

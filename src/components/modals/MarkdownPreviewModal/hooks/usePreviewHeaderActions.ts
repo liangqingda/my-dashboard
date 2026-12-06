@@ -20,7 +20,7 @@ import type { PreviewPanel } from '../types';
 import { useHeaderActionShortcuts } from './useHeaderActionShortcuts';
 
 /** header 弹层与快捷键的入参 */
-export type PreviewHeaderActionsParams = {
+export type PreviewHeaderActionsOptions = {
   /** 弹窗是否打开 */
   opened: boolean;
   /** 正文是否还在取：加载中没有正文可筛、可刷新 */
@@ -50,7 +50,7 @@ export type PreviewHeaderActionsState = {
 /**
  * 管理 header 弹层的命中导航与 `a` / `s` / `r` 快捷键。
  *
- * @param params 弹层状态、能力开关与刷新动作（`PreviewHeaderActionsParams`）
+ * @param params 弹层状态、能力开关与刷新动作（`PreviewHeaderActionsOptions`）
  * @returns 命中导航与它的写入动作（`PreviewHeaderActionsState`）
  */
 export const usePreviewHeaderActions = ({
@@ -62,7 +62,7 @@ export const usePreviewHeaderActions = ({
   panel,
   refresh,
   setPanel,
-}: PreviewHeaderActionsParams): PreviewHeaderActionsState => {
+}: PreviewHeaderActionsOptions): PreviewHeaderActionsState => {
   const [highlightNavigation, setHighlightNavigation] =
     useState<MarkdownFilterNavigation | null>(null);
 

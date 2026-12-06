@@ -11,7 +11,7 @@ import { useDockWindowHosted } from '@/dock/dock-window/host-context';
 import { useDockOptional } from '@/dock/hooks/useDock';
 import type { DockDescriptor } from '@/dock/types';
 
-type UseModalDockStateParams = {
+type UseModalDockStateOptions = {
   /** 本窗的程序坞描述 */
   dock?: DockDescriptor;
   /** 程序坞里是否已有同 id 条目 */
@@ -31,7 +31,7 @@ export const useModalDockState = ({
   fromIcon,
   fullscreenActive,
   opened,
-}: UseModalDockStateParams) => {
+}: UseModalDockStateOptions) => {
   const dockContext = useDockOptional();
   const hostedInDockWindow = useDockWindowHosted();
   const fallbackModalId = useId();

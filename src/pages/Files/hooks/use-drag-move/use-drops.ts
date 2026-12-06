@@ -14,7 +14,7 @@ import { splitByParent } from './utils';
 import type { DragMoveSession, DragMoveView } from './types';
 
 /** 入参：会话镜像、当前层镜像，以及「搬」「放回手里」两个入口 */
-export type DropsArgs = {
+export type DropsOptions = {
   /** 当前会话（搬的过程中不会换批） */
   sessionRef: RefObject<DragMoveSession | null>;
   /** 弹窗当前停在哪一层 */
@@ -27,7 +27,7 @@ export type DropsArgs = {
   endDrag: () => void;
 };
 
-export const useDrops = ({ endDrag, movingRef, runMove, sessionRef, viewRef }: DropsArgs) => {
+export const useDrops = ({ endDrag, movingRef, runMove, sessionRef, viewRef }: DropsOptions) => {
   /** 这一批里谁要搬：已经在目标目录里的剔出来，剩下的按原顺序给路径 */
   const plan = (entries: DraggableEntry[], targetDir: string) => {
     const { movable, skipped } = splitByParent(entries, targetDir);

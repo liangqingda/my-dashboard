@@ -1,7 +1,7 @@
 import { useFolderOpening } from './useFolderOpening';
 
 /** 目录导航需要的入参：切目录前要清掉的那几组临时状态由页面列出来 */
-export type FilesNavigationParams = {
+export type FilesNavigationOptions = {
   /** 切到指定目录（页面级取数入口） */
   openDir: (dir: string) => void;
   /** 调起系统目录选择框 */
@@ -21,7 +21,7 @@ export const useFilesNavigation = ({
   parentDir,
   pickDir,
   resetTransientFns,
-}: FilesNavigationParams) => {
+}: FilesNavigationOptions) => {
   const resetTransientState = () => {
     for (const reset of resetTransientFns) {
       reset();

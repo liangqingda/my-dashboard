@@ -7,12 +7,12 @@
 import { useCallback } from 'react';
 
 import type { VideoPreviewCaptureReceipt } from '@/components/modals/VideoPreviewModal/types';
-import { pickPickedDir } from '@/utils/pick-directory';
+import { pickDirResult } from '@/utils/pick-dir';
 
 import { captureVideoFrame } from '../utils/files-api';
 
 /** 视频截图动作的入参 */
-export type UseVideoCaptureParams = {
+export type UseVideoCaptureOptions = {
   /** 选目录时的默认定位；坞窗用当前快照第一条所在目录，页面用当前目录 */
   defaultDir: string | null;
 };
@@ -22,7 +22,7 @@ export type UseVideoCaptureParams = {
  *
  * @returns 截当前帧并写盘、选目录两个动作；取消选目录返回 null
  */
-export const useVideoCapture = ({ defaultDir }: UseVideoCaptureParams) => {
+export const useVideoCapture = ({ defaultDir }: UseVideoCaptureOptions) => {
   /** 中间件写盘后回文件名与绝对路径：提示带上目标目录与文件名，路径留给程序坞收这一条 */
   const captureFrame = useCallback(
     async (
@@ -43,7 +43,7 @@ export const useVideoCapture = ({ defaultDir }: UseVideoCaptureParams) => {
 
   /** 选截图目录：取消不当作失败，返回 null */
   const pickMediaDir = useCallback(async (): Promise<string | null> => {
-    const picked = await pickPickedDir(defaultDir);
+    const picked = await pickDirResult(defaultDir);
 
     return 'path' in picked ? picked.path : null;
   }, [defaultDir]);

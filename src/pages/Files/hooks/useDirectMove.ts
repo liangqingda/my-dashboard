@@ -11,7 +11,7 @@
 import { useCallback, useRef, useState } from 'react';
 import type { DragEvent } from 'react';
 
-import type { DirectMoveArgs, DraggableEntry, DragTileImage } from '../types';
+import type { DirectMoveOptions, DraggableEntry, DragTileImage } from '../types';
 import { captureTileImage } from '../utils/drag-tile-image';
 
 import type { MoveProgress } from './use-drag-move/types';
@@ -32,7 +32,7 @@ const waitAtLeast = async (startedAt: number): Promise<void> => {
 };
 
 /** 直接拖拽移动的状态与动作 */
-export const useDirectMove = ({ moveEntry, onMoved }: DirectMoveArgs) => {
+export const useDirectMove = ({ moveEntry, onMoved }: DirectMoveOptions) => {
   /** 正在被拖的条目；null 表示没在拖 */
   const [dragging, setDragging] = useState<DraggableEntry[] | null>(null);
   /** 指针正压在哪一格文件夹（亮成放置目标）；null 表示没有 */

@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { notify } from '@/utils/notify';
-import { pickDirectory } from '@/utils/pick-directory';
+import { pickDirPath } from '@/utils/pick-dir';
 
 import type { DirListing } from '@/pages/Files/types';
 import { fetchFileDir } from '@/pages/Files/utils/files-api';
@@ -91,7 +91,7 @@ export const usePickerDir = (
     pickingRef.current = true;
     setPicking(true);
 
-    pickDirectory(dir === '' ? null : dir)
+    pickDirPath(dir === '' ? null : dir)
       .then((next) => {
         if (next !== null) {
           openDir(next);

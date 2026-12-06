@@ -17,7 +17,7 @@ import { toDockEntry, upsertDockEntry } from './dock-entries';
 import { closeExitOf } from './dock-exit';
 import { notifyDockFull, notifyDockKindFull } from './dock-notice';
 
-type MinimizeDockWindowArgs = {
+type MinimizeDockWindowOptions = {
   beginClosing: (
     slot: DockWindowSlot,
     removeOnExit: boolean,
@@ -42,7 +42,7 @@ export const minimizeDockWindow = ({
   sourceEl,
   videoLimit,
   writeEntries,
-}: MinimizeDockWindowArgs): boolean => {
+}: MinimizeDockWindowOptions): boolean => {
   if (current?.phase === 'closing') {
     return false;
   }

@@ -19,7 +19,7 @@ import type { useEntryActions } from './useEntryActions';
 import { usePendingDrag } from './usePendingDrag';
 
 /** 入参：两套既有状态、当前目录里的条目（认路径用）与设置里的走法 */
-export type UseFilesDragArgs = {
+export type UseFilesDragOptions = {
   /** 待拖拽区 */
   pending: ReturnType<typeof useDragPending>;
   /** 条目动作编排（弹窗会话也在里面） */
@@ -41,7 +41,7 @@ export const useFilesDrag = ({
   files,
   moveMode,
   currentDir,
-}: UseFilesDragArgs) => {
+}: UseFilesDragOptions) => {
   /**
    * 直接拖拽移动：列表里拖起条目不开弹窗，目标就是列表里的文件夹瓦片；
    * 搬完把搬走的条目从待拖拽区摘掉。

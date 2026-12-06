@@ -15,7 +15,7 @@ import type {
 } from '../types';
 import type { MarkdownPreviewFilter } from '../types/filter';
 
-type UseDockPreviewActionsParams = {
+type UseDockPreviewActionsOptions = {
   /** 程序坞描述 id；程序坞窗口自己不登记 */
   id: string | undefined;
   title: string;
@@ -52,7 +52,7 @@ export const useDockPreviewActions = ({
   remove,
   storageScope,
   title,
-}: UseDockPreviewActionsParams): void => {
+}: UseDockPreviewActionsOptions): void => {
   const positionIndex = position?.index;
   const positionTotal = position?.total;
 

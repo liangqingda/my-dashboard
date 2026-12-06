@@ -6,7 +6,7 @@
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 
-type UseDeletePauseParams = {
+type UseDeletePauseOptions = {
   /** 删除确认层是否开着：变回 `false` 时按暂停前的状态恢复 */
   blocked: boolean;
   videoRef: RefObject<HTMLVideoElement | null>;
@@ -16,7 +16,7 @@ type UseDeletePauseParams = {
 export const useDeletePause = ({
   blocked,
   videoRef,
-}: UseDeletePauseParams): { pauseForDelete: () => void } => {
+}: UseDeletePauseOptions): { pauseForDelete: () => void } => {
   /** 是不是这次为了确认层停的：取消后只恢复这一类 */
   const pausedForDelete = useRef(false);
 

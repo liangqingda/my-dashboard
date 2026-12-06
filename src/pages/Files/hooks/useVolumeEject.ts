@@ -34,7 +34,7 @@ export type VolumeBusyState = {
   message: string;
 };
 
-export type UseVolumeEjectParams = {
+export type UseVolumeEjectOptions = {
   /** 当前目录；null 表示还没选目录 */
   currentDir: string | null;
   /** 当前目录所在的外接卷；null 表示不在外接盘上 */
@@ -60,7 +60,7 @@ export const useVolumeEject = ({
   fallbackDir,
   onBeforeEject,
   onNavigate,
-}: UseVolumeEjectParams) => {
+}: UseVolumeEjectOptions) => {
   /** 等待确认的卷；null 表示确认弹窗关闭 */
   const [target, setTarget] = useState<EjectingVolume | null>(null);
   /** 盘还占着时的第二次确认；null 表示没到这一步 */

@@ -16,7 +16,7 @@ import { useEffect } from 'react';
 
 import { isTypingTarget } from '@/utils/typing-target';
 
-import type { HeaderActionShortcutParams } from '../types';
+import type { HeaderActionShortcutOptions } from '../types';
 
 /** 开合字号面板 */
 const FONT_KEY = 'a';
@@ -31,7 +31,7 @@ export function useHeaderActionShortcuts({
   onRefresh,
   onToggleFilter,
   onToggleFont,
-}: HeaderActionShortcutParams): void {
+}: HeaderActionShortcutOptions): void {
   useEffect(() => {
     if (!enabled) {
       return undefined;

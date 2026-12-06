@@ -16,7 +16,7 @@ import type { PointerOrigin } from '@/utils/pointer-origin';
 import type { DockWindowSlot } from '../dock-window';
 import type { DockEntry, DockWindowOpenedFrom } from '../types';
 
-type AdoptDockWindowParams = {
+type AdoptDockWindowOptions = {
   /** 这一次打开的落点（列表里点那一下） */
   anchor: PointerOrigin | null;
   /** 窗里正显示的那一条（与列表点是同一条） */
@@ -32,7 +32,7 @@ export const adoptDockWindow = ({
   openedFrom,
   setWindow,
   windowRef,
-}: AdoptDockWindowParams): void => {
+}: AdoptDockWindowOptions): void => {
   const { current } = windowRef;
 
   // 只认开着的窗：收起中、停泊中的那扇马上就不在屏上，口径留给下次真打开时定

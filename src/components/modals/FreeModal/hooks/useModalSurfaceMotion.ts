@@ -17,7 +17,7 @@ import { dockContentKey } from '@/dock/utils/dock-content';
 
 import { useModalMotion } from './useModalMotion';
 
-type UseModalSurfaceMotionParams = {
+type UseModalSurfaceMotionOptions = {
   /** 程序坞描述：给了就用它算窗的身份（同一扇窗的动画按同一个 id 找框体） */
   dock?: DockDescriptor;
   /** 当前是否全屏：全屏时不做几何位移 */
@@ -45,7 +45,7 @@ export const useModalSurfaceMotion = ({
   onClose,
   opened,
   surfaceId,
-}: UseModalSurfaceMotionParams): UseModalSurfaceMotionResult => {
+}: UseModalSurfaceMotionOptions): UseModalSurfaceMotionResult => {
   const fallbackId = useId();
   /*
    * 开合动画的 id 只认「窗自己」：业务给的 `surfaceId` → 程序坞窗口自己的条目 → 实例 id。

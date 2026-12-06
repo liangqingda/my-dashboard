@@ -57,7 +57,7 @@ export type DragMoveView = {
 };
 
 /** hook 的入参：起始目录由页面给（它已经有这份列表），移动动作仍归 `useEntryActions` */
-export type UseDragMoveArgs = {
+export type UseDragMoveOptions = {
   /** 页面当前目录；还没打开目录时为 null */
   currentDir: string | null;
   /** 页面当前目录的子文件夹：起始那一层直接用它，不为弹窗多发一次请求 */
@@ -74,7 +74,7 @@ export type UseDragMoveArgs = {
 };
 
 /** 读盘 hook 的入参：路径与结果由会话给，缓存与回填也还回到会话里 */
-export type UseViewFoldersArgs = {
+export type UseViewFoldersOptions = {
   /** 当前层路径；null 表示弹窗没开 */
   path: string | null;
   /** 当前层的子文件夹；null 表示还等着读 */

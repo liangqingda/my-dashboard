@@ -19,7 +19,7 @@ export type RenamingEntry = {
 };
 
 /** 条目写操作的入参：当前目录的信息由页面给，写操作成功后由 `reload` 拉回最新列表 */
-export type UseEntryActionsArgs = {
+export type UseEntryActionsOptions = {
   /** 当前目录绝对路径；还没选目录时为 null */
   currentDir: string | null;
     /** 当前目录的子文件夹：拖拽移动弹窗最外层直接用，不再多发一次请求 */
@@ -45,7 +45,7 @@ export const useEntryActions = ({
   reload,
   onAllMoved,
   onRestored,
-}: UseEntryActionsArgs) => {
+}: UseEntryActionsOptions) => {
   /** 正在弹窗改名的条目；null 表示改名弹窗关闭 */
   const [renamingEntry, setRenamingEntry] = useState<RenamingEntry | null>(null);
   /** 改名请求进行中：弹窗按钮转圈并禁用 */

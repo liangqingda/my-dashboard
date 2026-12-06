@@ -877,7 +877,7 @@ export const buildPickerScript = (defaultDir?: string): string =>
  * 用户取消选择时返回 cancelled，不按失败处理。
  * `defaultDir` 传入时选择框默认定位到该目录；传空则从用户主目录开始。
  */
-export const pickDirectory = async (defaultDir?: string): Promise<PickedDir> => {
+export const pickDir = async (defaultDir?: string): Promise<PickedDir> => {
   const native = await pickNativeDirectory(defaultDir).catch(() => null);
 
   if (native !== null) {

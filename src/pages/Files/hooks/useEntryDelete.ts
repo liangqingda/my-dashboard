@@ -18,7 +18,7 @@ export type DeletingEntry = {
 };
 
 /** 删除条目编排的入参 */
-export type EntryDeleteParams = {
+export type EntryDeleteOptions = {
   /**
    * 按路径取确认层要展示的条目；路径已不在当前列表里时返回 null。
    * 文件页从目录清单里取，坞窗从快照条目的本地列表里取，两边共用同一套删除流程。
@@ -40,7 +40,7 @@ export const useEntryDelete = ({
   resolveEntry,
   reload,
   onDeleted,
-}: EntryDeleteParams) => {
+}: EntryDeleteOptions) => {
   const [deletingPath, setDeletingPath] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const mounted = useMounted();

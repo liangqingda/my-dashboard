@@ -146,23 +146,23 @@ const BuildUpdateNotice = () => {
       showUpdateNotice(buildId);
     };
 
-    const onVisibilityChange = (): void => {
+    const handleVisibilityChange = (): void => {
       if (document.visibilityState === 'visible') {
         void check();
       }
     };
 
-    const onFocus = (): void => {
+    const handleFocus = (): void => {
       void check();
     };
 
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
 
     return () => {
       controller.abort();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
     };
   }, []);
 

@@ -126,7 +126,7 @@ const ImageCropSettings = ({
           <FreePanelField label="存放位置" wide>
             <Group gap="xs" justify="space-between" wrap="nowrap">
               <FreeTruncatedText
-                className={styles.directoryPath}
+                className={styles.dirPath}
                 inline
                 text={cropDir || '源文件同级（默认）'}
                 tipDark={tipDark}

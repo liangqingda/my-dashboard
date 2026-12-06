@@ -6,7 +6,7 @@
 
 import { useCallback } from 'react';
 
-import { useNotifyAction } from '@/hooks/useNotifyAction';
+import { useRunWithNotice } from '@/hooks/useRunWithNotice';
 import { openInVSCode } from '@/utils/open-file';
 
 import type { FileEntry, FolderEntry } from '../types';
@@ -24,7 +24,7 @@ const targetKindOf = (entry: EditorTarget): 'file' | 'folder' =>
  * @returns 打开动作：只认 VSCode，找不到应用时提示安装
  */
 export const useOpenInVSCode = () => {
-  const runOpen = useNotifyAction();
+  const runOpen = useRunWithNotice();
 
   return useCallback(
     (entry: EditorTarget) => {

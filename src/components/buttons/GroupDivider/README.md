@@ -6,10 +6,10 @@
 | 项 | 约定 |
 | --- | --- |
 | 几何 | 1px 宽、12px 高，`align-self: center` 与整排按钮同轴居中；两侧各留 4px（叠上行内 8px 的 gap 即各 12px） |
-| 颜色 | 常规档取 `--app-line` 弱描线；压在媒体画面上的浮层 header 传 `onMedia`，换玻璃浅边 `--app-glass-edge` |
+| 颜色 | 常规档取 `--app-line` 弱描线；压在媒体画面上的浮层 header 传 `isOnMedia`，换玻璃浅边 `--app-glass-edge` |
 | 语义 | 只是「这里换组了」的暗示：不做到与按钮等高、不调实色，否则会读成一颗按钮或一条把 header 劈两半的白杠 |
 | 位置 | 排在两组操作之间；相邻两边有一边没内容时，这条线一并不画，免得留孤线 |
-| props | `onMedia`（压在图片 / 视频画面上的浮层 header 用）、`className`（只补布局，不改几何与颜色） |
+| props | `isOnMedia`（压在图片 / 视频画面上的浮层 header 用）、`className`（只补布局，不改几何与颜色） |
 
 ## 什么时候用它
 

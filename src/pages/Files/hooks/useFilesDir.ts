@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStoredState } from '@/hooks/useStoredState';
 import { getErrorMessage } from '@/utils/error';
 import { STRING_CODEC } from '@/utils/local-storage';
-import { pickPickedDir } from '@/utils/pick-directory';
+import { pickDirResult } from '@/utils/pick-dir';
 
 import { CURRENT_DIR_STORAGE_KEY } from '../constants';
 import type { DirListing, UseFilesDirResult } from '../types';
@@ -113,7 +113,7 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
   const pickDir = useCallback(() => {
     setPicking(true);
 
-    void pickPickedDir(currentDir)
+    void pickDirResult(currentDir)
       .then((picked) => {
         setPicking(false);
 

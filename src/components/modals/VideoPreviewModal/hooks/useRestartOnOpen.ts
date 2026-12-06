@@ -9,7 +9,7 @@
 import type { RefObject } from 'react';
 import { useEffect, useRef } from 'react';
 
-type UseRestartOnOpenParams = {
+type UseRestartOnOpenOptions = {
   /** 弹窗是否打开：收起（停泊）时按这个翻假，接回来再翻真 */
   opened: boolean;
   /** 设置里「续播」是否为开：开着就交给续播点，不强制回片头 */
@@ -22,7 +22,7 @@ export const useRestartOnOpen = ({
   opened,
   resumePlayback,
   videoRef,
-}: UseRestartOnOpenParams) => {
+}: UseRestartOnOpenOptions) => {
   const wasOpenedRef = useRef(false);
 
   useEffect(() => {

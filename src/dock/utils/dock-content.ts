@@ -46,7 +46,7 @@ export const dockContentKey = (id: string): string => {
 const toMediaItems = (items: readonly { id: string }[]) =>
   items.map((item) => ({ id: item.id }));
 
-type MediaDraftParams = {
+type MediaDraftOptions = {
   /** 当前那一条的路径 */
   activeId: string;
   /** 这一组条目：顺序即恢复后的翻篇顺序 */
@@ -56,7 +56,7 @@ type MediaDraftParams = {
   title: string;
 };
 
-type VideoDraftParams = MediaDraftParams & {
+type VideoDraftOptions = MediaDraftOptions & {
   /** 设置里选定的外部播放器：随快照存一份，恢复窗不在页面上也能交给它 */
   externalApp?: string;
 };
@@ -68,7 +68,7 @@ export const videoDockDraft = ({
   items,
   storageScope,
   title,
-}: VideoDraftParams): DockEntryDraft => ({
+}: VideoDraftOptions): DockEntryDraft => ({
   id: videoDockId(storageScope, activeId),
   kind: 'video-preview',
   snapshot: {
@@ -85,7 +85,7 @@ export const imageDockDraft = ({
   items,
   storageScope,
   title,
-}: MediaDraftParams): DockEntryDraft => ({
+}: MediaDraftOptions): DockEntryDraft => ({
   id: imageDockId(storageScope, activeId),
   kind: 'image-preview',
   snapshot: {
@@ -96,7 +96,7 @@ export const imageDockDraft = ({
   title,
 });
 
-type MarkdownDraftParams = {
+type MarkdownDraftOptions = {
   storageScope: string;
   title: string;
   relativePath?: string;
@@ -106,7 +106,7 @@ export const markdownDockDraft = ({
   relativePath,
   storageScope,
   title,
-}: MarkdownDraftParams): DockEntryDraft => ({
+}: MarkdownDraftOptions): DockEntryDraft => ({
   id: markdownDockId(storageScope, relativePath ?? title),
   kind: 'markdown-preview',
   snapshot: {
@@ -117,7 +117,7 @@ export const markdownDockDraft = ({
   title,
 });
 
-type RecordDraftParams = {
+type RecordDraftOptions = {
   recordId: string;
   title: string;
 };
@@ -125,7 +125,7 @@ type RecordDraftParams = {
 export const recordDockDraft = ({
   recordId,
   title,
-}: RecordDraftParams): DockEntryDraft => ({
+}: RecordDraftOptions): DockEntryDraft => ({
   id: recordDockId(recordId),
   kind: 'record-detail',
   snapshot: { recordId, title },

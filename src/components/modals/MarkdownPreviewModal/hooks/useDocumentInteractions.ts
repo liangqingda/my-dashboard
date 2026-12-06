@@ -35,7 +35,7 @@ import type { DetailsNavScopeState } from './useDetailsNavScope';
 import { useDetailsNavScope } from './useDetailsNavScope';
 
 /** 正文交互的入参 */
-export type DocumentInteractionsParams = {
+export type DocumentInteractionsOptions = {
   /** 正文区当前渲染的原文（预览草稿时是草稿） */
   markdown: string;
   /** 预览态的筛选槽；编辑态不筛 */
@@ -84,7 +84,7 @@ export const useDocumentInteractions = ({
   filtering,
   markdown,
   storageKey,
-}: DocumentInteractionsParams): DocumentInteractionsState => {
+}: DocumentInteractionsOptions): DocumentInteractionsState => {
   const anchorBlocks = useMemo(() => collectAnchorBlocks(markdown), [markdown]);
 
   /** 屏上真正渲染的正文：与工作区同一个 `filter.apply`、同一份判断 */

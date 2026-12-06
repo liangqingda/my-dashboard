@@ -37,7 +37,7 @@ const READ_ERROR_FALLBACK = '读取笔记正文失败';
  */
 
 /** 入参 */
-type UseActiveNoteParams = {
+type UseActiveNoteOptions = {
   /** 列表里的全部摘要：打开时按名找它，拿到标题与分类归属 */
   notes: NoteSummary[];
   /** 摘要可能变了（保存后分类 / 知识点 / 时间会变），交回列表去替换那一条 */
@@ -61,7 +61,7 @@ export const useActiveNote = ({
   notes,
   onSummary,
   onDeleted,
-}: UseActiveNoteParams): UseActiveNoteResult => {
+}: UseActiveNoteOptions): UseActiveNoteResult => {
   const [active, setActive] = useState<NoteSummary | null>(null);
   const [content, setContent] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);

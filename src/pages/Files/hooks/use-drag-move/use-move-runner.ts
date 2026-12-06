@@ -17,7 +17,7 @@ import { sessionLayout } from './utils';
 import type { DragMoveSession, MoveProgress } from './types';
 
 /** 入参：会话的读写口与「搬一条」那一层 */
-export type MoveRunnerArgs = {
+export type MoveRunnerOptions = {
   /** 当前会话；搬的过程中会话不会换批，读它判「整批还剩谁」 */
   sessionRef: RefObject<DragMoveSession | null>;
   /** 本会话已搬成功的路径（跨多次「拖一条搬一条」累计） */
@@ -47,7 +47,7 @@ export type MoveRunnerArgs = {
 };
 
 /** 搬完以后的界面语义：全搬走才关窗并跟到目标目录，否则把剩下的留在弹窗里 */
-const settle = (args: MoveRunnerArgs, active: DragMoveSession, targetDir: string): void => {
+const settle = (args: MoveRunnerOptions, active: DragMoveSession, targetDir: string): void => {
   const { movedRef, sessionRef } = args;
   const remaining = sessionLayout(active).filter(
     (entry: DraggableEntry) => !movedRef.current.includes(entry.path),
@@ -82,7 +82,7 @@ const waitForMinimum = async (startedAt: number): Promise<void> => {
   }
 };
 
-export const useMoveRunner = (args: MoveRunnerArgs) => {
+export const useMoveRunner = (args: MoveRunnerOptions) => {
   const { moveEntry, movedRef, movingRef, sessionRef, setProgress } = args;
 
   /** `skipped`：这一批里本来就在目标目录、被剔出来没搬的条数（只用于提示文案） */

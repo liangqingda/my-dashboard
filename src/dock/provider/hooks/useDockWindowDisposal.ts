@@ -17,7 +17,7 @@ import { closeExitOf } from '../../utils/dock-exit';
 import { minimizeDockWindow } from '../../utils/dock-minimize';
 import { dockNeighborId } from '../../utils/dock-window-target';
 
-type DisposalParams = {
+type DisposalOptions = {
   beginClosing: (
     slot: DockWindowSlot,
     removeOnExit: boolean,
@@ -53,7 +53,7 @@ export const useDockWindowDisposal = ({
   videoLimit,
   windowRef,
   writeEntries,
-}: DisposalParams) => {
+}: DisposalOptions) => {
   /**
    * 窗里的收起（Esc / 空格 / 遮罩）与点它正在显示的那颗图标：坞窗只回挂着的图标，
    * 条目与快照都不动。**页面里点开接管的窗按页面口径关掉**——淡出收场、实例卸载、

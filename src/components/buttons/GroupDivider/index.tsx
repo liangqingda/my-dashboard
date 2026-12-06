@@ -5,7 +5,7 @@
  * `align-self: center` 与整排按钮同轴居中，两侧各留 4px，免得这根短线读成一颗按钮。
  * 颜色取 `--app-line` 的弱描线，只作「这里换组了」的暗示，不与按钮抢视线。
  *
- * 压在图片 / 视频这类画面上的浮层 header 用 `onMedia`：切到玻璃浅边档，
+ * 压在图片 / 视频这类画面上的浮层 header 用 `isOnMedia`：切到玻璃浅边档，
  * 深墨绿在虚化画面上看不见，常规档再压透明度会比媒体边明显亮一截。
  */
 
@@ -15,14 +15,14 @@ import styles from './index.scss';
 
 type GroupDividerProps = {
   /** 压在媒体画面上的浮层 header：线色换玻璃浅边档，不随主题反转 */
-  onMedia?: boolean;
+  isOnMedia?: boolean;
   className?: string;
 };
 
-const GroupDivider = ({ className, onMedia = false }: GroupDividerProps) => (
+const GroupDivider = ({ className, isOnMedia = false }: GroupDividerProps) => (
   <span
     aria-hidden="true"
-    className={cx(styles.root, onMedia && styles.onMedia, className)}
+    className={cx(styles.root, isOnMedia && styles.isOnMedia, className)}
   />
 );
 

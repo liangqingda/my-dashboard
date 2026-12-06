@@ -9,7 +9,7 @@
 
 import { SEEK_PREVIEW_EDGE_GAP } from '../constants';
 
-import type { SeekPreviewParams, SeekPreviewState } from './types';
+import type { SeekPreviewOptions, SeekPreviewState } from './types';
 
 /** 浮层中心夹在容器内：按实际宽度各让开半宽，贴边时浮层不被控制栏裁掉 */
 const clampPreviewCenter = (
@@ -36,7 +36,7 @@ export const seekPreviewAt = ({
   containerWidth,
   duration,
   previewWidth,
-}: SeekPreviewParams): SeekPreviewState => {
+}: SeekPreviewOptions): SeekPreviewState => {
   const ratio = Math.min(
     Math.max((clientX - containerLeft) / containerWidth, 0),
     1,

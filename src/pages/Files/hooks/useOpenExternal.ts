@@ -6,7 +6,7 @@
 
 import { useCallback } from 'react';
 
-import { useNotifyAction } from '@/hooks/useNotifyAction';
+import { useRunWithNotice } from '@/hooks/useRunWithNotice';
 
 import { openFileExternally } from '../utils/video-api';
 
@@ -16,7 +16,7 @@ import { openFileExternally } from '../utils/video-api';
  * @returns 打开动作：给定应用优先，其次 IINA，再回落系统默认
  */
 export const useOpenExternal = () => {
-  const runOpen = useNotifyAction();
+  const runOpen = useRunWithNotice();
 
   return useCallback(
     (id: string, appName?: string) => {

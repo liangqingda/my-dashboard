@@ -14,13 +14,13 @@ export const useOverlayFocusGuard = (): (() => boolean) => {
   const focusAtRef = useRef(0);
 
   useEffect(() => {
-    const onFocus = () => {
+    const handleFocus = () => {
       focusAtRef.current = performance.now();
     };
 
-    window.addEventListener('focus', onFocus);
+    window.addEventListener('focus', handleFocus);
 
-    return () => window.removeEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', handleFocus);
   }, []);
 
   return () => performance.now() - focusAtRef.current < OVERLAY_FOCUS_GUARD_MS;

@@ -12,7 +12,7 @@ import { useDockOptional } from '@/dock/hooks/useDock';
 
 import type { VideoPreviewSettings } from './useVideoSettings';
 
-type UseVideoViewportParams = {
+type UseVideoViewportOptions = {
   /** 这一窗来自页面还是程序坞 */
   dockOrigin: 'page' | 'dock';
   /** 退出浏览器整屏 */
@@ -32,7 +32,7 @@ export const useVideoViewport = ({
   fullscreen,
   settings,
   setViewportFullscreen,
-}: UseVideoViewportParams) => {
+}: UseVideoViewportOptions) => {
   const dockContext = useDockOptional();
   const [dockViewportFullscreen, setDockViewportFullscreen] = useState(false);
   const viewportFullscreen =

@@ -15,7 +15,7 @@ import { useSettings } from '@/settings/hooks/useSettings';
 
 import { readScrollProgress, writeScrollProgress } from '../utils/scroll-progress';
 
-type UseDocumentScrollMemoryParams = {
+type UseDocumentScrollMemoryOptions = {
   /** 正文滚动容器（正文节点本身）；加载 / 编辑态为 `null`，此时不读也不写 */
   container: HTMLElement | null;
   /** 这一篇的身份：换篇就换键，各篇的位置互不影响 */
@@ -39,7 +39,7 @@ export const useDocumentScrollMemory = ({
   enabled,
   memoryKey,
   opened,
-}: UseDocumentScrollMemoryParams): void => {
+}: UseDocumentScrollMemoryOptions): void => {
   /** 全站设置里的「续读」：关掉只影响还原，位置照常记着（下次开回续读仍接得上） */
   const { resumeReading } = useSettings().settings;
 
@@ -92,7 +92,7 @@ export const useDocumentScrollMemory = ({
     /** 用户真的滚过没有：只还原没滚过就不写，免得把「内容还没排完被夹住」的高度盖掉旧位置 */
     let dirty = false;
 
-    const onScroll = () => {
+    const handleScroll = () => {
       const top = scroller.scrollTop;
 
       if (restoredTopRef.current === top) {
@@ -104,10 +104,10 @@ export const useDocumentScrollMemory = ({
       dirty = true;
     };
 
-    scroller.addEventListener('scroll', onScroll, { passive: true });
+    scroller.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
-      scroller.removeEventListener('scroll', onScroll);
+      scroller.removeEventListener('scroll', handleScroll);
 
       // 关窗 / 收坞 / 换篇 / 换页：到这里才写一次存储
       if (dirty) {

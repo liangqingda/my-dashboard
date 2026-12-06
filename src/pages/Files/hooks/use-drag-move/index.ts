@@ -11,7 +11,7 @@ import type {
   DragMoveView,
   LandedItem,
   MoveProgress,
-  UseDragMoveArgs,
+  UseDragMoveOptions,
 } from './types';
 import { useMoveRunner } from './use-move-runner';
 import { useViewFolders } from './use-view-folders';
@@ -34,7 +34,7 @@ export const useDragMove = ({
   moveEntry,
   onAllMoved,
   onRestored,
-}: UseDragMoveArgs) => {
+}: UseDragMoveOptions) => {
   /** 当前会话；null 表示弹窗关闭 */
   const [session, setSession] = useState<DragMoveSession | null>(null);
   /** 弹窗停在哪一层 */

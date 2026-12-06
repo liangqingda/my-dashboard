@@ -12,7 +12,7 @@
 import type { RefObject } from 'react';
 import { useEffect } from 'react';
 
-type UseParkedMediaLoadParams = {
+type UseParkedMediaLoadOptions = {
   /** 弹窗是否打开：收起（停泊）时按这个翻假 */
   opened: boolean;
   /** 播放器元素：由弹窗与 `FreeVideo` 共用同一个 ref */
@@ -22,7 +22,7 @@ type UseParkedMediaLoadParams = {
 export const useParkedMediaLoad = ({
   opened,
   videoRef,
-}: UseParkedMediaLoadParams) => {
+}: UseParkedMediaLoadOptions) => {
   useEffect(() => {
     const element = videoRef.current;
 

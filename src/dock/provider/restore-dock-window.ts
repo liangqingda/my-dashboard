@@ -16,7 +16,7 @@ import type { DockEntry, DockWindowOpenedFrom } from '../types';
 import type { DockSlideDirection } from '../utils/dock-motion';
 import { closeExitOf } from '../utils/dock-exit';
 
-type RestoreDockWindowParams = {
+type RestoreDockWindowOptions = {
   activateEntry: (
     entry: DockEntry,
     Component: DockWindowSlot['Component'],
@@ -69,7 +69,7 @@ export const restoreDockWindow = ({
   seq,
   switchInPlace,
   windowRef,
-}: RestoreDockWindowParams): void => {
+}: RestoreDockWindowOptions): void => {
   const entry = entriesRef.current.find((candidate) => candidate.id === id);
 
   if (entry === undefined) {

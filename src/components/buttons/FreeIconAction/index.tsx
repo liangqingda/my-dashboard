@@ -103,7 +103,7 @@ const FreeIconAction = ({
       aria-label={label}
       className={cx(
         styles.button,
-        tipDark && styles.onMedia,
+        tipDark && styles.isOnMedia,
         TONE_CLASS[tone],
         className,
       )}

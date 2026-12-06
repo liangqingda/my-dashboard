@@ -23,7 +23,7 @@ const FILTER_KEY = 's';
 const FAVORITES_KEY = 'c';
 
 /** 页面级操作快捷键的入参 */
-type PageActionShortcutParams = {
+type PageActionShortcutOptions = {
   /** 页面容器：事件落点不在容器内（浮层接管焦点）时放行 */
   containerRef: RefObject<HTMLElement | null>;
   /** 刷新当前页面 */
@@ -58,7 +58,7 @@ export function usePageActionShortcuts({
   onToggleFilter,
   onToggleFavorites,
   onToggleFullscreen,
-}: PageActionShortcutParams): void {
+}: PageActionShortcutOptions): void {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) {

@@ -17,7 +17,7 @@ import {
 } from '../constants';
 
 /** 尺寸计算的入参：舞台矩形与视频画面比例 */
-export type SeekPreviewSizeParams = {
+export type SeekPreviewSizeOptions = {
   /** 舞台宽度（CSS px） */
   stageWidth: number;
   /** 舞台高度（CSS px） */
@@ -40,7 +40,7 @@ export const seekPreviewSize = ({
   stageHeight,
   aspect,
   scale = SEEK_PREVIEW_SCALE_DEFAULT,
-}: SeekPreviewSizeParams): SeekPreviewSize => {
+}: SeekPreviewSizeOptions): SeekPreviewSize => {
   const safeAspect = aspect > 0 ? aspect : VIDEO_FALLBACK_ASPECT;
   const safeScale = Math.min(
     SEEK_PREVIEW_SCALE_MAX,

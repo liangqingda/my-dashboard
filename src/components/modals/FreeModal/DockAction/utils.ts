@@ -10,7 +10,7 @@ export type DockActionText = {
   tooltipLabel: string;
 };
 
-type DockActionTextParams = {
+type DockActionTextOptions = {
   /** 窗里正在显示的内容已在坞里：再点就是只把这颗图标摘掉，窗留在原地 */
   collected: boolean;
   /** 当前内容未收录且设置选了「只加入程序坞」：只加条目、不关窗 */
@@ -20,7 +20,7 @@ type DockActionTextParams = {
 export const dockActionTextOf = ({
   collected,
   collectOnly,
-}: DockActionTextParams): DockActionText => {
+}: DockActionTextOptions): DockActionText => {
   if (collected) {
     return {
       label: '从程序坞移除',

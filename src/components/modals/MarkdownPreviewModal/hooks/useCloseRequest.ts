@@ -11,7 +11,7 @@ import { useCallback } from 'react';
 
 import { notify } from '@/utils/notify';
 
-import type { CloseRequestParams } from '../types';
+import type { CloseRequestOptions } from '../types';
 import {
   CLOSE_BLOCKED_EDITING_MESSAGE,
   CLOSE_BLOCKED_NOTIFICATION_ID,
@@ -27,7 +27,7 @@ export const useCloseRequest = ({
   blocking,
   previewing,
   onClose,
-}: CloseRequestParams): (() => void) =>
+}: CloseRequestOptions): (() => void) =>
   useCallback(() => {
     if (blocking) {
       notify({

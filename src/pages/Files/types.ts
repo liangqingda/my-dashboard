@@ -288,7 +288,7 @@ export type EjectVolumeResult =
 export type DragTileImage = { height: number; html: string; width: number };
 
 /** 直接拖拽移动 hook 的入参：搬一条、搬完把搬走的条目回给页面（页面据此清待拖拽区） */
-export type DirectMoveArgs = {
+export type DirectMoveOptions = {
   /** 执行移动；成功返回 true（失败原因由它自己弹通知） */
   moveEntry: (source: string, targetDir: string) => Promise<boolean>;
   /** 这批搬完了：把真搬走的条目与落点回给页面 */

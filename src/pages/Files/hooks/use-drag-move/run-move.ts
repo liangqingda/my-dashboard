@@ -7,7 +7,7 @@
 
 import type { MoveProgress } from './types';
 
-type RunSequentialMoveArgs = {
+type RunSequentialMoveOptions = {
   /** 要搬的源路径（顺序即列表顺序） */
   sources: string[];
   /** 搬到哪个目录 */
@@ -26,7 +26,7 @@ const step = async (
   sources: string[],
   index: number,
   done: string[],
-  args: RunSequentialMoveArgs,
+  args: RunSequentialMoveOptions,
 ): Promise<string[]> => {
   if (index >= sources.length) {
     return done;
@@ -53,7 +53,7 @@ const step = async (
 };
 
 export const runSequentialMove = async (
-  args: RunSequentialMoveArgs,
+  args: RunSequentialMoveOptions,
 ): Promise<string[]> => {
   args.onProgress({
     current: args.sources[0] ?? '',

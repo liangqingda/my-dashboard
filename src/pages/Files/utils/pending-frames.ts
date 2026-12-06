@@ -10,7 +10,7 @@ export type FlightFrame = {
 };
 
 /** 画帧要的几何量：都由 `index.tsx` 量好再进来 */
-export type FlightFramesArgs = {
+export type FlightFramesOptions = {
   /** 方向：`in` 收进待拖拽区、`out` 飞回列表 */
   direction: 'in' | 'out';
   /** 落点相对起点的位移 */
@@ -25,7 +25,7 @@ export type FlightFramesArgs = {
 };
 
 /** 正常那趟：移入是「盖住原位 → 抬起 → 收到九成停一下 → 缩成图标落进那一格」 */
-const enteringFrames = ({ dx, dy, midScale, endScale, landScale }: FlightFramesArgs): FlightFrame[] => [
+const enteringFrames = ({ dx, dy, midScale, endScale, landScale }: FlightFramesOptions): FlightFrame[] => [
   { opacity: 1, transform: 'translate(0, 0) scale(1)' },
   { offset: 0.08, opacity: 1, transform: 'translate(0, -6px) scale(1)' },
   { offset: 0.2, opacity: 1, transform: 'translate(0, -8px) scale(0.9)' },
@@ -41,7 +41,7 @@ const enteringFrames = ({ dx, dy, midScale, endScale, landScale }: FlightFramesA
 ];
 
 /** 正常那趟：移出是「小图标起步 → 三成时换真身 → 到落点上方九成停一下 → 补满并下沉 3px」 */
-const leavingFrames = ({ dx, dy, midScale }: FlightFramesArgs): FlightFrame[] => [
+const leavingFrames = ({ dx, dy, midScale }: FlightFramesOptions): FlightFrame[] => [
   { opacity: 1, transform: 'translate(0, 0) scale(0.3)' },
   { offset: 0.16, opacity: 1, transform: 'translate(0, -6px) scale(0.3)' },
   {
@@ -55,5 +55,5 @@ const leavingFrames = ({ dx, dy, midScale }: FlightFramesArgs): FlightFrame[] =>
 ];
 
 /** 这一趟该放哪串帧 */
-export const framesFor = (args: FlightFramesArgs): FlightFrame[] =>
+export const framesFor = (args: FlightFramesOptions): FlightFrame[] =>
   args.direction === 'in' ? enteringFrames(args) : leavingFrames(args);

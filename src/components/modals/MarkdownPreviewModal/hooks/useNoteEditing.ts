@@ -12,7 +12,7 @@ import { getErrorMessage } from '@/utils/error';
 import { formatClock } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
-import type { NoteEditingParams, NoteEditingState, SaveHintState } from '../types';
+import type { NoteEditingOptions, NoteEditingState, SaveHintState } from '../types';
 import { NO_EDITOR_MESSAGE, SAVED_HINT_DURATION } from '../constants';
 
 /** 没有可显示的提示时的基准：换篇后拿它顶掉上一篇那份 */
@@ -29,7 +29,7 @@ export function useNoteEditing({
   markdown,
   hasEditor,
   onSave,
-}: NoteEditingParams): NoteEditingState {
+}: NoteEditingOptions): NoteEditingState {
   const [draft, setDraftState] = useState<string | null>(null);
   /** 编辑态下是否切到「预览草稿」：编辑器留在原地，只是换成只读渲染 */
   const [previewing, setPreviewing] = useState(false);

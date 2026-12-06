@@ -6,7 +6,7 @@
 
 import { useCallback } from 'react';
 
-import { useNotifyAction } from '@/hooks/useNotifyAction';
+import { useRunWithNotice } from '@/hooks/useRunWithNotice';
 import { openFolderInFinder } from '@/utils/open-file';
 
 import type { FolderEntry } from '../types';
@@ -17,7 +17,7 @@ import type { FolderEntry } from '../types';
  * @returns 打开动作：路径先经中间件校验成文件夹
  */
 export const useOpenInFinder = () => {
-  const runOpen = useNotifyAction();
+  const runOpen = useRunWithNotice();
 
   return useCallback(
     (folder: FolderEntry) => {

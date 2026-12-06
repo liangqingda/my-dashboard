@@ -4,7 +4,7 @@ import { getErrorMessage } from '@/utils/error';
 
 import { fetchFileDir } from '../../utils/files-api';
 
-import type { UseViewFoldersArgs } from './types';
+import type { UseViewFoldersOptions } from './types';
 import { stripSelf } from './utils';
 
 /**
@@ -18,7 +18,7 @@ export const useViewFolders = ({
   sessionRef,
   setError,
   setView,
-}: UseViewFoldersArgs) => {
+}: UseViewFoldersOptions) => {
   useEffect(() => {
     if (path === null || folders !== null) {
       return undefined;

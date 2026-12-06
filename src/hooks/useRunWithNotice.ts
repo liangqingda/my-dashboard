@@ -13,7 +13,7 @@ import { notify } from '@/utils/notify';
 import { useMounted } from './useMounted';
 
 /** 一次动作的两句文案 */
-export type NotifyActionMessages<T> = {
+export type RunWithNoticeMessages<T> = {
   /** 成功文案：拿到动作返回值，说清结果（用哪个应用打开、落到哪一层） */
   success: (result: T) => string;
   /** 失败兜底：动作本身没给出可读原因时用它 */
@@ -25,11 +25,11 @@ export type NotifyActionMessages<T> = {
  *
  * @returns 执行函数：动作返回后按挂载状态决定要不要提示
  */
-export const useNotifyAction = () => {
+export const useRunWithNotice = () => {
   const mounted = useMounted();
 
   return useCallback(
-    <T>(run: () => Promise<T>, messages: NotifyActionMessages<T>): void => {
+    <T>(run: () => Promise<T>, messages: RunWithNoticeMessages<T>): void => {
       void run()
         .then((result) => {
           if (!mounted.current) {

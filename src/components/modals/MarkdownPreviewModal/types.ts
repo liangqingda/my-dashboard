@@ -216,7 +216,7 @@ export type MarkdownPreviewDocuments = {
 };
 
 /** 删除请求的入参：只认调用方给的那一份删除能力 */
-export type RemoveRequestParams = {
+export type RemoveRequestOptions = {
   /** 调用方提供的删除能力；不提供时按钮根本不渲染 */
   remove?: MarkdownPreviewRemove;
 };
@@ -577,7 +577,7 @@ export type OutlineNavItemProps = {
 };
 
 /** 编辑态状态机的入参 */
-export type NoteEditingParams = {
+export type NoteEditingOptions = {
   /**
    * 当前文档的身份（用标题）：保存状态提示带着它存，
    * 换一篇后标题对不上就自动失效，不用靠「换篇重挂弹窗」去清。
@@ -644,7 +644,7 @@ export type NoteEditingState = {
 };
 
 /** 关闭请求的入参：决定「照常关」还是「拦下来并提示」 */
-export type CloseRequestParams = {
+export type CloseRequestOptions = {
   /** 是否正在编辑（含草稿预览）：这时弹窗不许关，只提示 */
   blocking: boolean;
   /** 是否停在草稿预览：两种状态的出口不同，提示文案也不同 */
@@ -654,7 +654,7 @@ export type CloseRequestParams = {
 };
 
 /** 滚动定位当前小节的入参 */
-export type ActiveHeadingParams = {
+export type ActiveHeadingOptions = {
   /** 正文区（同时也是滚动容器）的节点；还没挂上时为 null，挂上后 effect 会自动重建监听 */
   container: HTMLElement | null;
   /** 是否启用（弹窗打开且不在编辑态） */
@@ -664,7 +664,7 @@ export type ActiveHeadingParams = {
 };
 
 /** header 操作快捷键的入参：a 字号 / s 筛选 / c 复制 / r 刷新 / f 全屏，各动作有能力才响应 */
-export type HeaderActionShortcutParams = {
+export type HeaderActionShortcutOptions = {
   /** 是否启用（预览态，编辑态与其它浮层都没占着键盘） */
   enabled: boolean;
   /** 开合字号面板；不传表示没有字号调节能力 */

@@ -15,7 +15,7 @@
 | --- | --- |
 | 普通按钮（主次操作 / 提交） | `Button`（`variant` 区分主次，不自己写配色） |
 | 纯图标按钮 | `FreeIconAction`（尺寸档 / 语气 / tooltip 都在它里面，别直连 `ActionIcon` + `Tooltip`，也别用 `UnstyledButton` 当图标位） |
-| 操作组间竖线 | `GroupDivider`（标题栏 / 弹窗 header 一排图标里分两组的短线，几何与颜色全站一份；压在媒体画面上传 `onMedia`） |
+| 操作组间竖线 | `GroupDivider`（标题栏 / 弹窗 header 一排图标里分两组的短线，几何与颜色全站一份；压在媒体画面上传 `isOnMedia`） |
 | 图标按钮 + 就近弹层 | `IconPopoverButton`（按钮本体是 `FreeIconAction`，别自己拼 `Popover` + `ActionIcon`；弹层开着时触发点保持悬停外观、箭头指向触发点，长面板的滚动在内层，别把 `overflow` 挂到弹层根节点上把箭头裁掉） |
 | 长得像文字、或整行 / 整块可点的入口 | `UnstyledButton` |
 | 表格 | `FreeTable`（业务再包一层，见下文） |

@@ -87,7 +87,7 @@ const FilesOverlays = ({ modals, preview }: FilesOverlaysProps) => {
         onCloseVideo={video.closeVideo}
         onCropImage={image.cropImage}
         onOpenExternal={video.openExternal}
-        onPickCropDir={image.pickCropDirectory}
+        onPickCropDir={image.pickCropDir}
         onPickDir={video.pickMediaDir}
         onRequestDelete={previewRest.onRequestDelete}
         onRequestEdit={handleRequestEdit}

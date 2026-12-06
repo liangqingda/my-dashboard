@@ -69,7 +69,7 @@ import {
   homeDirectory,
   listDirectory,
   moveEntry,
-  pickDirectory,
+  pickDir,
   renameEntry,
   statusForReadError,
 } from './files-store.js';
@@ -540,7 +540,7 @@ export const files = (): Plugin => ({
             typeof body.dir === 'string' && body.dir.length > 0
               ? body.dir
               : undefined;
-          const picked = await pickDirectory(defaultDir);
+          const picked = await pickDir(defaultDir);
 
           res.end(JSON.stringify({ picked }));
         } catch (error) {

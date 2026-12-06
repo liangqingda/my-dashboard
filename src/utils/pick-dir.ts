@@ -32,7 +32,7 @@ const normalizePicked = (raw: unknown): PickedDir | null => {
  * @param defaultDir 打开时定位到的目录；null 交给系统默认位置
  * @throws 静态构建、接口失败或响应格式不符时抛出可展示原因
  */
-export const pickPickedDir = async (
+export const pickDirResult = async (
   defaultDir: string | null,
   signal?: AbortSignal,
 ): Promise<PickedDir> => {
@@ -68,12 +68,12 @@ export const pickPickedDir = async (
   return picked;
 };
 
-/** 同 `pickPickedDir`，只要选中的路径；取消返回 null */
-export const pickDirectory = async (
+/** 同 `pickDirResult`，只要选中的路径；取消返回 null */
+export const pickDirPath = async (
   defaultDir: string | null,
   signal?: AbortSignal,
 ): Promise<string | null> => {
-  const picked = await pickPickedDir(defaultDir, signal);
+  const picked = await pickDirResult(defaultDir, signal);
 
   return 'path' in picked ? picked.path : null;
 };

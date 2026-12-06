@@ -13,7 +13,7 @@ import { useCallback } from 'react';
 
 import type { DockDescriptor } from '@/dock/types';
 
-type UseModalClosePlanParams = {
+type UseModalClosePlanOptions = {
   dock?: DockDescriptor;
   /** 坞里是否已有当前这条（页面弹窗按内容 id、坞窗按它挂着的图标） */
   docked: boolean;
@@ -34,7 +34,7 @@ export const useModalClosePlan = ({
   onMinimize,
   refreshEntry,
   requestClose,
-}: UseModalClosePlanParams): (() => void) => {
+}: UseModalClosePlanOptions): (() => void) => {
   const dockOrigin = dock?.origin;
 
   return useCallback(() => {

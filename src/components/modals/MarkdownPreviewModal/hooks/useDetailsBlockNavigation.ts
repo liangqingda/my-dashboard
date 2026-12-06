@@ -21,7 +21,7 @@ import {
 } from '../utils/prose-navigation';
 
 /** 折叠块导航的入参 */
-export type DetailsBlockNavigationParams = {
+export type DetailsBlockNavigationOptions = {
   /** 文档里的折叠块，按正文顺序（含不属于原文类、不参与预览的那几块） */
   blocks: readonly MarkdownDetailBlock[];
   /** 当前点击行为 */
@@ -55,7 +55,7 @@ export const useDetailsBlockNavigation = ({
   blocks,
   behavior,
   beforeOpen,
-}: DetailsBlockNavigationParams): DetailsBlockNavigationState => {
+}: DetailsBlockNavigationOptions): DetailsBlockNavigationState => {
   const [index, setIndex] = useState<number | null>(null);
 
   const close = useCallback(() => setIndex(null), []);

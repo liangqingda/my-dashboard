@@ -9,6 +9,6 @@
 
 import GroupDivider from '@/components/buttons/GroupDivider';
 
-const HeaderDivider = () => <GroupDivider onMedia />;
+const HeaderDivider = () => <GroupDivider isOnMedia />;
 
 export default HeaderDivider;

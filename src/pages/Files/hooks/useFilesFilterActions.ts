@@ -2,7 +2,7 @@ import { FILE_CATEGORY_VALUES, SYSTEM_APPS_FAVORITE } from '../constants';
 import type { FileCategory, TypeFilterMode } from '../types';
 
 /** 筛选交互需要的当前状态与回调：页面只负责把 hook 的结果接到按钮组 */
-export type FilesFilterActionsParams = {
+export type FilesFilterActionsOptions = {
   /** 当前所在目录；null 表示还没选目录 */
   currentPath: string | null;
   /** 当前勾选的分类 */
@@ -27,7 +27,7 @@ export const useFilesFilterActions = ({
   openDir,
   selectedCategories,
   setFilterMode,
-}: FilesFilterActionsParams) => {
+}: FilesFilterActionsOptions) => {
   const changeSelectedCategories = (next: FileCategory[]) => {
     const onlyApp = next.length === 1 && next[0] === 'app';
     const wasOnlyApp =

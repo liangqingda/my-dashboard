@@ -55,7 +55,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
    * （切程序坞的另一套键位在 `FreeModal`，单键 m 归外壳的弹窗快捷键）。
    */
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpened(false);
         return;
@@ -92,9 +92,9 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
       }
     };
 
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
 
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   return (

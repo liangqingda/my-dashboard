@@ -16,7 +16,7 @@ import { useDockOptional } from '@/dock/hooks/useDock';
 import type { DockDescriptor, DockEntryDraft } from '@/dock/types';
 import { findDockSurface } from '@/dock/utils/dock-motion';
 
-type UseDockMinimizeParams = {
+type UseDockMinimizeOptions = {
   /** 本窗的程序坞描述；不传则这颗按钮不渲染 */
   dock?: DockDescriptor;
   /** 页面弹窗收起后要执行的关闭动作 */
@@ -36,7 +36,7 @@ export const useDockMinimize = ({
   onClose,
   onMinimize,
   opened,
-}: UseDockMinimizeParams) => {
+}: UseDockMinimizeOptions) => {
   const dockContext = useDockOptional();
   const dockContextRef = useRef(dockContext);
   const dockRef = useRef(dock);

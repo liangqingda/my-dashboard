@@ -15,7 +15,7 @@ export type SeekPreviewState = {
 };
 
 /** `seekPreviewAt` 的入参 */
-export type SeekPreviewParams = {
+export type SeekPreviewOptions = {
   /** 指针横坐标（视口坐标） */
   clientX: number;
   /** 进度条容器左沿（视口坐标）：它也就是 Slider 的 root，时间与浮层都按它算 */

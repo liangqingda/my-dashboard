@@ -205,7 +205,7 @@ const VideoSettingsPopover = ({
   const renderPathRow = (target: PickingTarget, dir: string) => (
     <Group gap="xs" justify="space-between" wrap="nowrap">
       <FreeTruncatedText
-        className={styles.directoryPath}
+        className={styles.dirPath}
         inline
         text={dir}
         tipDark={tipDark}

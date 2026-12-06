@@ -7,7 +7,7 @@
 
 import { useEffect, useRef } from 'react';
 
-type UseEscapeOnFullscreenExitParams = {
+type UseEscapeOnFullscreenExitOptions = {
   /** 这一窗开着没有：关着的窗不响应（收坞保活的窗仍挂着一份计数） */
   opened: boolean;
   /** 整屏里用户自己退出的计数；没给就不接这件事（普通弹窗与阅读全屏） */
@@ -28,7 +28,7 @@ export const useEscapeOnFullscreenExit = ({
   onRequestEscape,
   opened,
   tick,
-}: UseEscapeOnFullscreenExitParams): void => {
+}: UseEscapeOnFullscreenExitOptions): void => {
   const handledTick = useRef(tick);
 
   useEffect(() => {

@@ -29,7 +29,7 @@ export type ParkedWindow = {
   parkedAt: number;
 };
 
-type UseDockWindowParkingParams = {
+type UseDockWindowParkingOptions = {
   /** 收掉程序坞里那条对应虚位（收起动画用） */
   clearReceiving: (id: string) => void;
   /** 条目都在这里：接回时取最新一份（标题、快照可能已经变过） */
@@ -101,7 +101,7 @@ export const useDockWindowParking = ({
   windowRef,
   writeEntry,
   writeOwner,
-}: UseDockWindowParkingParams): UseDockWindowParkingResult => {
+}: UseDockWindowParkingOptions): UseDockWindowParkingResult => {
   const [parkedSlots, setParkedSlots] = useState<readonly ParkedWindow[]>([]);
   /** 点图标、过期清理都发生在事件 / 定时器里，读到的最新一份只能走 ref */
   const parkedRef = useRef<readonly ParkedWindow[]>(parkedSlots);

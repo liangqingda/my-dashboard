@@ -16,7 +16,7 @@ import type { AnchorLinkBehavior, MarkdownAnchorBlock } from '../types';
 import { getClickedAnchor, scrollToAnchor } from '../utils/prose-navigation';
 
 /** 区块导航的入参 */
-export type AnchorBlockNavigationParams = {
+export type AnchorBlockNavigationOptions = {
   /** 文档里被锚点指向的区块，按正文顺序 */
   blocks: MarkdownAnchorBlock[];
   /** 当前点击行为 */
@@ -47,7 +47,7 @@ export const useAnchorBlockNavigation = ({
   blocks,
   behavior,
   beforeOpen,
-}: AnchorBlockNavigationParams): AnchorBlockNavigationState => {
+}: AnchorBlockNavigationOptions): AnchorBlockNavigationState => {
   const [index, setIndex] = useState<number | null>(null);
 
   const close = useCallback(() => setIndex(null), []);

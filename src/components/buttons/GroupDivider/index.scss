@@ -14,6 +14,6 @@
 }
 
 /* 媒体浮层：线压在图片 / 视频画面上，深墨绿看不见，换玻璃浅边那档 */
-.root.onMedia {
+.root.isOnMedia {
   background: var(--app-glass-edge);
 }

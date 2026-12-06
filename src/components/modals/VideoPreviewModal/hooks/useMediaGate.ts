@@ -23,7 +23,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MEDIA_READY_TIMEOUT, READY_STATE_WITH_FRAME } from '../constants';
 import type { VideoReadySource } from '../types';
 
-type UseMediaGateParams = {
+type UseMediaGateOptions = {
   /** 这一扇窗是不是懒加载：页面窗与程序坞恢复窗都传 `true`；`false` 时闸门全程放行 */
   lazy: boolean;
   /** 弹窗此刻开着没有：转假就是这一次打开结束，放行状态归零，下次打开重新懒 */
@@ -62,7 +62,7 @@ export const useMediaGate = ({
   opened,
   persist = false,
   videoRef,
-}: UseMediaGateParams): UseMediaGateResult => {
+}: UseMediaGateOptions): UseMediaGateResult => {
   const [loadRequest, setLoadRequest] = useState(false);
   /** 在等画面的人：就绪或超时各收一次，收的时候整批清掉 */
   const waitersRef = useRef<Array<(ready: boolean) => void>>([]);

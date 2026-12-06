@@ -44,7 +44,7 @@ import {
   videoDockId,
 } from '@/dock/utils/dock-content';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
-import { pickDirectory } from '@/utils/pick-directory';
+import { pickDirPath } from '@/utils/pick-dir';
 
 import { FILES_STORAGE_SCOPE } from './constants';
 import DirBreadcrumb from './DirBreadcrumb';
@@ -355,7 +355,7 @@ const Files = () => {
           entryActions,
           favorites: favoritesHook,
           onCreateFolder: (dir) => void entryActions.createEntryIn(dir),
-          onPickDir: pickDirectory,
+          onPickDir: pickDirPath,
           onPreviewImage: openImage,
           onPreviewVideo: openVideo,
           volumeEject,

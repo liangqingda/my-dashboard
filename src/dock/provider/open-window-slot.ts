@@ -28,7 +28,7 @@ export const openWindowSlot = (
   removeOnExit: false,
 });
 
-type SwitchWindowSlotParams = {
+type SwitchWindowSlotOptions = {
   Component: DockWindowSlot['Component'];
   entry: DockEntry;
   openedFrom: DockWindowOpenedFrom;
@@ -51,7 +51,7 @@ export const switchWindowSlot = ({
   direction,
   entries,
   fromId,
-}: SwitchWindowSlotParams): DockWindowSlot => {
+}: SwitchWindowSlotOptions): DockWindowSlot => {
   if (inPlace) {
     return openWindowSlot(Component, entry, openedFrom, anchor, 'none');
   }

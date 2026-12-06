@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 
-import type { MarkdownPreviewRemove, RemoveRequestParams } from '../types';
+import type { MarkdownPreviewRemove, RemoveRequestOptions } from '../types';
 
 /** 调用方给的默认勾选：choices 里标了 defaultChecked 的那些 key */
 const defaultCheckedKeys = (remove?: MarkdownPreviewRemove): string[] =>
@@ -45,7 +45,7 @@ export type RemoveRequestState = {
  */
 export const useRemoveRequest = ({
   remove,
-}: RemoveRequestParams): RemoveRequestState => {
+}: RemoveRequestOptions): RemoveRequestState => {
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
   /** 左下角勾中的 key：每次打开确认层都回到调用方给的默认值，不记住上一次 */

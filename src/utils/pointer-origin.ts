@@ -81,7 +81,7 @@ const remember = (origin: PointerOrigin): void => {
   lastOrigin = origin;
 };
 
-const onPointerDown = (event: PointerEvent): void => {
+const handlePointerDown = (event: PointerEvent): void => {
   const element = resolveAnchor(event.target);
   const rect =
     rectFromElement(element) ??
@@ -96,7 +96,7 @@ const onPointerDown = (event: PointerEvent): void => {
 };
 
 /** 键盘触发（回车 / 空格）的 click 没有指针坐标，只能退回聚焦元素 */
-const onClick = (event: MouseEvent): void => {
+const handleClick = (event: MouseEvent): void => {
   if (event.detail !== 0) {
     return;
   }
@@ -116,8 +116,8 @@ export const ensurePointerOrigin = (): void => {
   }
 
   tracking = true;
-  document.addEventListener('pointerdown', onPointerDown, true);
-  document.addEventListener('click', onClick, true);
+  document.addEventListener('pointerdown', handlePointerDown, true);
+  document.addEventListener('click', handleClick, true);
 };
 
 /**
