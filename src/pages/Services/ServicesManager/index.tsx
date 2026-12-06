@@ -9,7 +9,7 @@ import { cx } from '@/utils/cx';
 
 import BuildButton from '../BuildButton';
 import OfflineAlert from '../OfflineAlert';
-import RestartAgentButton from '../RestartAgentButton';
+import ReconnectAgentButton from '../ReconnectAgentButton';
 import ServiceRow from '../ServiceRow';
 import ServiceRowFrame from '../ServiceRowFrame';
 import ServiceStatusPill from '../ServiceStatusPill';
@@ -34,7 +34,7 @@ const GROUP_LABELS: Record<ServiceGroupKey, string> = {
 };
 
 /**
- * 运行时条目每行能做什么：宿主能重新构建、agent 能重启，入口层交给 launchd，不给按钮。
+ * 运行时条目每行能做什么：宿主能重新构建、agent 能重启或重连，入口层交给 launchd，不给按钮。
  *
  * 只有这两行有操作——宿主的启停会连页面一起带走，入口层的转发脚本也是 launchd 管的，
  * 在页面上给按钮等于给自己挖坑。
@@ -45,7 +45,7 @@ const renderActions = (key: RuntimeRowKey) => {
   }
 
   if (key === 'agent') {
-    return <RestartAgentButton />;
+    return <ReconnectAgentButton />;
   }
 
   return null;
@@ -58,7 +58,7 @@ const renderActions = (key: RuntimeRowKey) => {
  * 段与段之间用分割线隔开；折叠状态只留在会话内，与文件页一样不持久化。
  *
  * 运行时条目没有启停——宿主停掉页面就没了，入口层由 launchd 托管；能做的只有
- * agent 重启和宿主重新构建，按钮挂在各自那一行的右侧。
+ * agent 重启 / 重连和宿主重新构建，按钮挂在各自那一行的右侧。
  */
 const ServicesManager = ({
   agentOnline,
@@ -136,7 +136,7 @@ const ServicesManager = ({
             'own',
             <>
               {visibleRuntimeRows.map((row) => (
-                // 兜底条目不给按钮：宿主都没探到，构建与重启都无从谈起
+                // 兜底条目（读不到运行时信息）不给按钮：构建与重启都无从谈起
                 <ServiceRowFrame
                   actions={info ? renderActions(row.key) : null}
                   badges={

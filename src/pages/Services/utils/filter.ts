@@ -81,7 +81,7 @@ export const toRuntimeRows = (
       status: agentOnline
         ? { label: '在线', tone: 'ok' }
         : { label: '离线', tone: 'danger' },
-      description: '探测、启停与部署本机服务；右侧按钮重启',
+      description: '探测、启停与部署本机服务；在线时右侧重启，离线时右侧恢复连接',
       ports: [{ label: '8787' }],
       autoStart: true,
       checks: [],

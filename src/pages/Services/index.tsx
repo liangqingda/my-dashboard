@@ -9,7 +9,6 @@ import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import QuickCommands from './QuickCommands';
-import ReconnectAgentButton from './ReconnectAgentButton';
 import ServicesManager from './ServicesManager';
 import { useRuntimeInfo } from './hooks/useRuntimeInfo';
 import type { ServiceFilter } from './types';
@@ -46,12 +45,7 @@ const Services = () => {
 
   return (
     <MenuContentLayout
-      actions={
-        <>
-          <QuickCommands />
-          {agentOnline ? undefined : <ReconnectAgentButton />}
-        </>
-      }
+      actions={<QuickCommands />}
       stats={describeServiceStats({
         agentOnline,
         categories,

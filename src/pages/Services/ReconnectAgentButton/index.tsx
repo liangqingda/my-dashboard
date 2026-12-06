@@ -1,5 +1,5 @@
 /**
- * 离线后的重连入口：agent 不可达时挂在标题栏 actions，在线时不挂载。
+ * 本机 agent 行的操作按钮：在线时给「重启」，离线时换成「恢复连接 / 重新连接」。
  *
  * 「恢复连接」走中间件把本机 agent 拉起来；拉起后重新读一次服务状态。
  * 非本机模式没有拉起入口，只保留「重新连接」手动刷新。
@@ -7,10 +7,10 @@
 
 import { useState } from 'react';
 import { Button, Group } from '@mantine/core';
-import { IconPlayerPlay, IconRefresh } from '@tabler/icons-react';
+import { IconPlayerPlay, IconRefresh, IconReload } from '@tabler/icons-react';
 import { useDebouncedValue } from '@mantine/hooks';
 
-import { startAgent } from '@/services/api';
+import { restartAgent, startAgent } from '@/services/api';
 import { useServices } from '@/services/hooks/useServices';
 import { isLocalCapable } from '@/utils/app-mode';
 import { getErrorMessage } from '@/utils/error';
@@ -19,8 +19,9 @@ import { notify } from '@/utils/notify';
 import styles from './index.scss';
 
 const ReconnectAgentButton = () => {
-  const { refreshing, refresh } = useServices();
+  const { agentOnline, busy, services, refreshing, refresh } = useServices();
   const [starting, setStarting] = useState(false);
+  const [restarting, setRestarting] = useState(false);
   const [showRefreshActivity] = useDebouncedValue(refreshing, 200);
 
   const connect = async () => {
@@ -39,6 +40,49 @@ const ReconnectAgentButton = () => {
       setStarting(false);
     }
   };
+
+  const restart = async () => {
+    setRestarting(true);
+
+    try {
+      await restartAgent();
+      await refresh();
+      notify({
+        title: 'agent 已重启',
+        message: '已加载最新配置和代码',
+        color: 'teal',
+      });
+    } catch (err) {
+      notify({
+        title: 'agent 重启失败',
+        message: getErrorMessage(err, '请检查 agent 日志'),
+        color: 'red',
+      });
+    } finally {
+      setRestarting(false);
+    }
+  };
+
+  // 在线、有服务正在操作或部署时不允许重启，否则会打断进行中的任务
+  const restartBlocked =
+    Object.keys(busy).length > 0 ||
+    services.some((service) => service.deploying);
+
+  if (agentOnline) {
+    return (
+      <Button
+        aria-label="重启本机 agent"
+        disabled={restartBlocked}
+        leftSection={<IconReload size={14} />}
+        loading={restarting}
+        onClick={() => void restart()}
+        size="xs"
+        variant="light"
+      >
+        重启
+      </Button>
+    );
+  }
 
   return (
     <Group gap="xs">
