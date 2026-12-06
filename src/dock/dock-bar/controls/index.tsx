@@ -3,12 +3,11 @@
  * 其余按钮平时整颗压在开关正后方，指针落到开关那颗上，才沿槽位从开关背后弹出来。
  * 以后再加控件只往这一列里塞，槽位按距离开关从下往上排。
  *
- * 指针落进整列就先把这一列所有可见按钮一起抬亮（不等到压到某一颗上）；单颗 hover /
- * 激活再走各自更实的一档。
+ * 指针落到列内任意一颗按钮上即弹出收起的编辑 / 清空，并把整列可见按钮抬到实体不透明；
+ * 单颗 hover / 激活再走更实的一档。
  *
- * 「回到顶部」是这一列里唯一的例外：页面内容滚过一段距离才出现，出现后常驻实体——
- * 不压成常态低透明度（不随程序坞一起虚化），也从不收进开关背后；弹出的按钮从开关背后
- * 往上钻时把它顶上去。指针落在它自己身上不算「要弹出收起的按钮」，不触发那一下。
+ * 「回到顶部」是这一列里唯一的常驻实体：页面内容滚过一段距离才出现，出现后不压常态低透明度、
+ * 不随程序坞一起虚化，也从不收进开关背后；弹出的按钮从开关背后往上钻时把它顶上去。
  */
 
 import { useState } from 'react';
@@ -37,12 +36,6 @@ const EDIT_ICON_SIZE = 17;
 const CLEAR_ICON_SIZE = 17;
 const BACK_TO_TOP_ICON_SIZE = 17;
 
-/**
- * 唯一的弹出入口：最下面那颗开关自己。这一列的间隙、常驻的回到顶部都不算，
- * 它们各有自己的事，落上去不该顺手把收起的按钮叫出来。
- */
-const REVEAL_TRIGGER_SELECTOR = '[data-dock-toggle="true"]';
-
 /** 槽位按距离开关从下往上排：清空贴着开关，编辑在它上面 */
 const CLEAR_SLOT = 1;
 const EDIT_SLOT = 2;
@@ -67,8 +60,8 @@ const DockControls = ({
   const pushSlots = open && (revealed || editing) ? EDIT_SLOT : 0;
 
   /**
-   * 只有最下面那颗开关算弹出入口：指针落在这一列的其它任何地方（间隙、常驻的回到顶部、
-   * 已经弹出的按钮）都不弹。弹出来以后就不再看来路，指针移到弹出的按钮上也得留着，
+   * 指针落到列内任意一颗可见按钮上即弹出收起的编辑 / 清空（开关、回到顶部都算入口）；
+   * 落在按钮之间的间隙里不弹。弹出来以后就不再看来路，指针移到弹出的按钮上也得留着，
    * 整列离开才收回。
    * 这一列收起着时也照样记：点开关展开的那一刻指针就在开关上，按钮直接跟着出来。
    */
@@ -79,10 +72,11 @@ const DockControls = ({
 
     const { target } = event;
 
-    if (
-      !(target instanceof Element) ||
-      target.closest(REVEAL_TRIGGER_SELECTOR) === null
-    ) {
+    if (!(target instanceof Element)) {
+      return;
+    }
+
+    if (target.closest(`.${styles.dockControl}`) === null) {
       return;
     }
 
@@ -206,7 +200,6 @@ const DockControls = ({
           aria-label={empty ? '程序坞为空' : toggleLabel}
           className={styles.dockControl}
           data-dock-anchor="true"
-          data-dock-toggle="true"
           disabled={empty}
           onClick={onToggle}
         >
