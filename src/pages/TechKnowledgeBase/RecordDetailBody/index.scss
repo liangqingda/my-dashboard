@@ -1,0 +1,25 @@
+/* 详情正文与记录信息表格的样式：弹窗外壳在 RecordDetailModal 目录里 */
+
+.body {
+  color: var(--app-ink);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.value {
+  overflow-wrap: anywhere;
+}
+
+/* 信息表按内容定宽，不铺满弹窗：父级限定提高特异性，盖住基础表格的 100% */
+.tableWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* 记录信息表的字段列：固定窄列 + 字段色，值列吃掉剩余宽度 */
+.fieldLabel {
+  width: 80px;
+  color: var(--app-ink-soft);
+  white-space: nowrap;
+}

@@ -1,0 +1,13 @@
+/* 知识库页面布局：页面高度与内边距由 MenuContentLayout 负责，滚动只发生在表格里 */
+
+/* 撑满外壳内容区：筛选行固定，表格占剩余高度并由 FreeTable 自己滚 */
+.shell {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 空态文案，与表格上下留一点距离 */
+.empty {
+  margin-top: 6px;
+  color: var(--app-ink-faint);
+}

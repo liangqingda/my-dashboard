@@ -21,6 +21,10 @@ const EnglishKnowledgeBase = lazy(() =>
 );
 const Services = lazy(() => loadChunk(() => import('@/pages/Services')));
 const Files = lazy(() => loadChunk(() => import('@/pages/Files')));
+const TechNotes = lazy(() => loadChunk(() => import('@/pages/TechNotes')));
+const TechKnowledgeBase = lazy(() =>
+  loadChunk(() => import('@/pages/TechKnowledgeBase')),
+);
 
 const App = () => (
   <BrowserRouter>
@@ -33,6 +37,11 @@ const App = () => (
                 <Route element={<Navigate replace to="/services" />} path="/" />
                 <Route element={<Services />} path="/services" />
                 <Route element={<Files />} path="/files" />
+                <Route element={<TechNotes />} path="/tech/notes" />
+                <Route
+                  element={<TechKnowledgeBase />}
+                  path="/tech/knowledge-base"
+                />
                 <Route element={<EnglishNotes />} path="/english/notes" />
                 <Route
                   element={<EnglishKnowledgeBase />}

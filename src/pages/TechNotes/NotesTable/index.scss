@@ -1,0 +1,69 @@
+/* 表格平铺：边框、表头、行 hover、圆角外框与滚动由 FreeTable 统一负责，这里只补业务样式 */
+
+/* 「笔记」列标题后面的数量，如「笔记 (12)」：表头统一的浅色小数字 */
+.count {
+  margin-left: 4px;
+  color: var(--app-ink-faint);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 分类、状态、时间列放短内容，固定宽度；标题与结论占剩余宽度 */
+.categoryWidth {
+  width: 6.5rem;
+}
+
+.statusWidth {
+  width: 5rem;
+}
+
+.timeWidth {
+  width: 7.5rem;
+}
+
+/* 结论长短不一，允许折行，别把表格撑到横向滚动 */
+.summary {
+  margin-top: 2px;
+  color: var(--app-ink-soft);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 项目标记：挂在分类后面，轻一点，不抢标题 */
+.project {
+  margin-top: 2px;
+  color: var(--app-ink-soft);
+  font-size: 0.68rem;
+}
+
+/* 时间列用等宽数字对齐 */
+.time {
+  color: var(--app-ink-soft);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.status {
+  white-space: nowrap;
+}
+
+/* 整行都是打开入口：行内任意位置（含分类、时间）点了就开预览 */
+.row {
+  cursor: pointer;
+}
+
+/* 标题保留按钮：整行的键盘入口，鼠标点它时不再重复触发一次 */
+.name {
+  width: 100%;
+  color: var(--app-ink);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.name:hover {
+  color: var(--app-accent);
+}

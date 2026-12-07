@@ -18,6 +18,7 @@
 | `scripts/vite/english-records-delete.ts` | 删除一条记录：跑 `learning_records.py delete-record`，只删记录、笔记不动 |
 | `scripts/vite/english-contract.ts` | 契约期望值的唯一来源：`repoDirOf`、`REPO_EXPECTATION`、`contractIssue`（笔记与记录共用） |
 | `scripts/vite/english-notes-commit.ts` | 自动提交：把这一次改动提交到 `../learn-english`（删除流程提交后还会推送） |
+| `scripts/vite/tech-notes.ts` | 技术知识库 / 笔记共用：`GET /api/tech/notes`（索引 + 按路径取正文）、`POST /api/tech/review`，构建期产出 `tech-notes.index.json` 与正文快照 |
 
 ## 要动别的仓库：能力放目标仓库，本项目只调用
 

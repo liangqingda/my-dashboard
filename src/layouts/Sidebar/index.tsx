@@ -9,6 +9,7 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import {
+  IconBulb,
   IconChevronRight,
   IconFolder,
   IconLanguage,
@@ -34,6 +35,20 @@ import styles from './index.scss';
 const navItems: NavItem[] = [
   { key: 'services', label: '服务', to: '/services', icon: IconServer },
   { key: 'files', label: '文件', to: '/files', icon: IconFolder },
+  {
+    key: 'tech',
+    label: '技术',
+    icon: IconBulb,
+    children: [
+      { key: 'tech-notes', label: '笔记', to: '/tech/notes', icon: IconNotes },
+      {
+        key: 'tech-knowledge-base',
+        label: '知识库',
+        to: '/tech/knowledge-base',
+        icon: IconRepeat,
+      },
+    ],
+  },
   {
     key: 'english',
     label: '英语',

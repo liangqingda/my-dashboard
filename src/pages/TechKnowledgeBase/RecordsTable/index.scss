@@ -1,0 +1,73 @@
+/* 记录表格：边框、表头、行 hover、圆角外框与滚动由 FreeTable 统一负责，这里只补列宽与内容样式 */
+
+/* 分类、状态、复习次数、下次复习、操作都放短内容，固定宽度；知识点占剩余宽度 */
+.categoryWidth {
+  width: 6.5rem;
+}
+
+.statusWidth {
+  width: 5.5rem;
+}
+
+.countWidth {
+  width: 4.5rem;
+}
+
+.nextWidth {
+  width: 8.5rem;
+}
+
+/* 操作列三颗图标（复习 / 已掌握 / 推迟）：列宽按三颗 sm 按钮加间距预留；对齐与间距由 FreeTable 操作列组件给 */
+.actionWidth {
+  width: 7.5rem;
+}
+
+/* 知识点标题两行截断，放不下时由 FreeTruncatedText 在被指到时弹全称 */
+.title {
+  display: block;
+  padding: 0;
+  color: var(--app-ink);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.summary {
+  margin-top: 2px;
+  color: var(--app-ink-soft);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 项目标记：挂在分类后面，轻一点，不抢标题 */
+.project {
+  margin-top: 2px;
+  color: var(--app-ink-soft);
+  font-size: 0.68rem;
+}
+
+/* 复习次数：数字等宽 */
+.count {
+  color: var(--app-ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 下次复习日期：等宽数字；到期用异常色 */
+.next {
+  color: var(--app-ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.due {
+  color: var(--app-status-danger);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 整行都是打开入口：行内任意位置（含分类、时间）点了就开详情 */
+.row {
+  cursor: pointer;
+}

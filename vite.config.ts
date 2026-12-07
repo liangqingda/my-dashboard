@@ -17,6 +17,7 @@ import { englishRecords } from './scripts/vite/english-records.js';
 import { localAgent } from './scripts/vite/local-agent.js';
 import { files } from './scripts/vite/files.js';
 import { runtime } from './scripts/vite/runtime.js';
+import { techNotes } from './scripts/vite/tech-notes.js';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const srcDir = normalizePath(path.resolve(rootDir, 'src'));
@@ -140,6 +141,7 @@ export default defineConfig({
     assets(),
     englishNotes(rootDir),
     englishRecords(rootDir),
+    techNotes(rootDir),
     localAgent(rootDir),
     files(),
     implicitScssModules(),
