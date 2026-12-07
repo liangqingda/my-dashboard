@@ -80,7 +80,7 @@ export const DOCK_ARROW_WIDTH = 20;
 
 export const DOCK_ARROW_HEIGHT = 10;
 
-export const DOCK_ARROW_GAP = 10;
+export const DOCK_ARROW_GAP = 6;
 
 /** 箭头横坐标离框体左右边角的最小距离：太靠边就只剩半截箭头，看不出尖在哪 */
 export const DOCK_ARROW_EDGE_INSET = 20;
