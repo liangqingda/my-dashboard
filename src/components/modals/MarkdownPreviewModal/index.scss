@@ -75,7 +75,12 @@
 
   flex: 1 1 auto;
   min-height: 0;
-  padding: 22px 26px 18px;
+  /*
+   * 行宽自适应：正文永远收在「读得动的一栏」（1020px）里居中，窗宽出这一栏就左右让开，
+   * 不把每行拉成一整屏。窄窗时退到 26px 的固定内边距，不比原来更挤。
+   * 与全屏无关——程序坞窗、页面窗、全屏窗走同一档；全屏只多放大 2px 字号（见 `.proseFullscreen`）。
+   */
+  padding: 22px max(26px, calc((100% - 1020px) / 2)) 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--app-ink-soft);
@@ -84,14 +89,11 @@
 }
 
 /*
- * 全屏下屏幕可能很宽：正文行宽收到一栏就读得动的宽度并居中，
- * 只放大可读的纵向空间，不把每行拉成一整屏。
- * 同时正文整档放大 2px——远距离阅读更清楚；header 与左侧目录不跟着变（目录自己用 --outline-shrink 管）。
+ * 全屏只做一件事：正文整档放大 2px——远距离阅读更清楚；header 与左侧目录不跟着变
+ * （目录自己用 --outline-shrink 管）。行宽那一栏不分模式，`.prose` 自己就收好了。
  */
 .proseFullscreen {
   --prose-grow: 2px;
-
-  padding-inline: max(26px, calc((100% - 1020px) / 2));
 }
 
 .prose h1 {
