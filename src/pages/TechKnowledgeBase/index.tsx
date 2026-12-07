@@ -5,7 +5,7 @@ import FreeEmpty from '@/components/feedback/FreeEmpty';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
 
-import { ALL_CATEGORIES, SKELETON_ROWS } from './constants';
+import { ALL_CATEGORIES, LIST_LIMIT, SKELETON_ROWS } from './constants';
 import RecordDetailModal from './RecordDetailModal';
 import RecordsTable from './RecordsTable';
 import RecordsToolbar from './RecordsToolbar';
@@ -15,12 +15,16 @@ import {
   buildCategoryLabels,
   collectProjects,
   filterRecords,
+  orderByAddedDesc,
   searchRecords,
 } from './utils/records';
 
 import styles from './index.scss';
 
-/** 技术知识库：按分类 / 项目浏览已沉淀的技术条目，点开看详情。 */
+/**
+ * 技术知识库：按分类 / 项目浏览已沉淀的技术条目，点开看详情。
+ * 搜索与筛选作用于全量索引，展示时按添加时间倒序、只截前 `LIST_LIMIT` 条。
+ */
 const TechKnowledgeBase = () => {
   const { categories, records, loading, error, refresh, reload } =
     useTechRecords();
@@ -72,10 +76,16 @@ const TechKnowledgeBase = () => {
     [categoryLabels, keyword, records],
   );
 
-  /** 当前筛选结果：先关键词，再分类与项目 */
-  const visibleRecords = useMemo(
+  /** 当前筛选结果：先关键词，再分类与项目；搜索与筛选始终作用于全量索引 */
+  const filteredRecords = useMemo(
     () => filterRecords(searchedRecords, categoryFilter, projectFilter),
     [categoryFilter, projectFilter, searchedRecords],
+  );
+
+  /** 展示的记录：按添加时间倒序，只留前 `LIST_LIMIT` 条 */
+  const visibleRecords = useMemo(
+    () => orderByAddedDesc(filteredRecords).slice(0, LIST_LIMIT),
+    [filteredRecords],
   );
 
   /** 首屏骨架 / 空态 / 列表三种形态先算好，JSX 里不再叠三元 */
@@ -156,6 +166,7 @@ const TechKnowledgeBase = () => {
             categoryLabels={categoryLabels}
             onOpen={detail.openRecord}
             records={visibleRecords}
+            totalCount={filteredRecords.length}
             viewportRef={viewportRef}
           />
         ) : null}

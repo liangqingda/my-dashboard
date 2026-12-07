@@ -72,6 +72,65 @@ export const searchRecords = (
   );
 };
 
+/**
+ * 下次复习时间的毫秒值；没有排期（已掌握 / 还没排）或时间解析不出来时返回 null。
+ * 这类记录不参与「按复习先后」的比较，会统一排到最后。
+ */
+const nextReviewMs = (record: RecordSummary): number | null => {
+  if (record.nextReviewAt === null) {
+    return null;
+  }
+
+  const ms = Date.parse(record.nextReviewAt);
+
+  return Number.isNaN(ms) ? null : ms;
+};
+
+/** 最近更新时间倒序：没有时间的排最后，同一时间按 ID，保证顺序稳定 */
+const compareByUpdatedDesc = (a: RecordSummary, b: RecordSummary): number => {
+  const aMs = Date.parse(a.updatedAt);
+  const bMs = Date.parse(b.updatedAt);
+  const aValid = !Number.isNaN(aMs);
+  const bValid = !Number.isNaN(bMs);
+
+  if (aValid && bValid && aMs !== bMs) {
+    return bMs - aMs;
+  }
+
+  if (aValid !== bValid) {
+    return aValid ? -1 : 1;
+  }
+
+  return a.id.localeCompare(b.id);
+};
+
+/**
+ * 列表展示顺序：下次复习时间最近的在前（已过期的最靠前），
+ * 没排期的（已掌握 / 未排）排最后；同一时刻按最近更新倒序、再按 ID，保证顺序稳定。
+ * 排序作用于全部筛选结果，页面只在此基础上截前 `LIST_LIMIT` 条。
+ */
+export const orderByNextReview = (
+  records: RecordSummary[],
+): RecordSummary[] =>
+  records.toSorted((a, b) => {
+    const aMs = nextReviewMs(a);
+    const bMs = nextReviewMs(b);
+
+    if (aMs === null && bMs === null) {
+      return compareByUpdatedDesc(a, b);
+    }
+
+    if (aMs === null) {
+      return 1;
+    }
+
+    if (bMs === null) {
+      return -1;
+    }
+
+    return aMs - bMs || compareByUpdatedDesc(a, b);
+  });
+
 /** 掌握分展示：未评过分为占位，其余保留一位小数 */
 export const formatScore = (score: number | null): string =>
   score === null ? EMPTY_CELL : score.toFixed(1);

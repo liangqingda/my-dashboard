@@ -15,20 +15,36 @@ import type { RecordsTableProps } from './types';
 
 import styles from './index.scss';
 
+/** 下次复习时间：没排期（已掌握 / 未排）显示占位，不留空单元格 */
+const formatNextReview = (value: string | null): string =>
+  value === null || value === '' ? EMPTY_CELL : formatDateTime(value);
+
 /**
  * 记录表格：一行一条记录。整行是打开入口（键盘走标题那个按钮），
  * 操作列两个图标：复制记录 ID（复制给 learn-english 命令用）与删除，
  * 两个按钮自己吞掉点击，不会顺带打开详情。
+ * 表头计数在命中数超过展示上限时写成「展示 / 命中」。
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
  */
 const RecordsTable = memo(
-  ({ records, categoryLabels, onOpen, onDelete, viewportRef }: RecordsTableProps) => (
+  ({
+    records,
+    totalCount,
+    categoryLabels,
+    onOpen,
+    onDelete,
+    viewportRef,
+  }: RecordsTableProps) => (
     <FreeTable tabularNums viewportRef={viewportRef}>
       <FreeTable.Thead>
         <FreeTable.Tr>
           <FreeTable.Th scope="col">
             知识点
-            <span className={styles.headerCount}>({records.length})</span>
+            <span className={styles.headerCount}>
+              {records.length === totalCount
+                ? `(${totalCount})`
+                : `(${records.length} / ${totalCount})`}
+            </span>
           </FreeTable.Th>
           <FreeTable.Th className={styles.categoryWidth} scope="col">
             分类
@@ -38,6 +54,9 @@ const RecordsTable = memo(
           </FreeTable.Th>
           <FreeTable.Th className={styles.streakWidth} scope="col">
             连续满分
+          </FreeTable.Th>
+          <FreeTable.Th className={styles.timeWidth} scope="col">
+            下次复习
           </FreeTable.Th>
           <FreeTable.Th className={styles.timeWidth} scope="col">
             最近更新
@@ -81,6 +100,9 @@ const RecordsTable = memo(
             </FreeTable.Td>
             <FreeTable.Td className={styles.streak}>
               {formatTenStreak(record.masteredTenStreak)}
+            </FreeTable.Td>
+            <FreeTable.Td className={styles.time}>
+              {formatNextReview(record.nextReviewAt)}
             </FreeTable.Td>
             <FreeTable.Td className={styles.time}>
               {record.updatedAt ? formatDateTime(record.updatedAt) : EMPTY_CELL}

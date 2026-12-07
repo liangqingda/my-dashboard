@@ -3,6 +3,7 @@ import { Badge, Group, Loader, Stack, Text } from '@mantine/core';
 
 import FreeTable from '@/components/tables/FreeTable';
 import { getErrorMessage } from '@/utils/error';
+import { formatDateTime } from '@/utils/format';
 import { fetchTechIndex } from '@/utils/tech-notes';
 
 import { EMPTY_CELL } from '../constants';
@@ -10,6 +11,10 @@ import { EMPTY_CELL } from '../constants';
 import type { DetailState, RecordDetailBodyProps } from './types';
 
 import styles from './index.scss';
+
+/** 时间缺失时显示占位；有时间就按全站格式 */
+const formatDateTimeOrEmpty = (value: string): string =>
+  value === '' ? EMPTY_CELL : formatDateTime(value);
 
 /**
  * 记录信息表格的一行：字段名 + 值；值缺失时显示占位，不留空。
@@ -117,6 +122,7 @@ const RecordDetailBody = ({ recordId }: RecordDetailBodyProps) => {
       <div className={styles.tableWrap}>
         <FreeTable embedded>
           <FreeTable.Tbody>
+            {fieldRow('添加时间', formatDateTimeOrEmpty(detail.addedAt))}
             {detail.publishedAt
               ? fieldRow('来源发布', detail.publishedAt)
               : null}

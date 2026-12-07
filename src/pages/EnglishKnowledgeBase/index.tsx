@@ -8,6 +8,7 @@ import { onPageRefresh } from '@/utils/page-refresh';
 import {
   ALL_CATEGORIES,
   DEFAULT_STATUS_FILTER,
+  LIST_LIMIT,
   SKELETON_ROWS,
 } from './constants';
 import type { StatusFilter } from './constants';
@@ -22,14 +23,16 @@ import {
   buildCategoryLabels,
   categoryLabel,
   filterRecords,
+  orderByNextReview,
   searchRecords,
 } from './utils/records';
 
 import styles from './index.scss';
 
 /**
- * 知识库：把 learn-english 的 learning-records / mastered-learning-records 合并成一张表，
- * 按更新时间倒序（中间件已排好）。点开看详情、右侧图标删除，取数与删除都走 Vite 中间件。
+ * 知识库：把 learn-english 的 learning-records / mastered-learning-records 合并成一张表。
+ * 搜索与筛选作用于全库，展示时按下次复习时间就近排序、只截前 `LIST_LIMIT` 条；
+ * 点开看详情、右侧图标删除，取数与删除都走 Vite 中间件。
  */
 const Review = () => {
   const { categories, records, loading, error, refresh, reload, removeRecord } =
@@ -80,10 +83,16 @@ const Review = () => {
     [categoryLabels, keyword, records],
   );
 
-  /** 当前筛选结果：先关键词，再状态与分类；顺序沿用中间件的更新时间倒序 */
-  const visibleRecords = useMemo(
+  /** 当前筛选结果：先关键词，再状态与分类；搜索与筛选始终作用于全库 */
+  const filteredRecords = useMemo(
     () => filterRecords(searchedRecords, statusFilter, categoryFilter),
     [categoryFilter, searchedRecords, statusFilter],
+  );
+
+  /** 展示的记录：按下次复习就近排序，只留前 `LIST_LIMIT` 条 */
+  const visibleRecords = useMemo(
+    () => orderByNextReview(filteredRecords).slice(0, LIST_LIMIT),
+    [filteredRecords],
   );
 
   /** 首屏骨架 / 空态 / 列表三种形态先算好，JSX 里不再叠三元 */
@@ -176,6 +185,7 @@ const Review = () => {
             onDelete={deletion.requestDelete}
             onOpen={detail.openRecord}
             records={visibleRecords}
+            totalCount={filteredRecords.length}
             viewportRef={viewportRef}
           />
         ) : null}

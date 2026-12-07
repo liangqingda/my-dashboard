@@ -18,6 +18,7 @@ import styles from './index.scss';
 const RecordsTable = memo(
   ({
     records,
+    totalCount,
     categoryLabels,
     onOpen,
     viewportRef,
@@ -27,7 +28,11 @@ const RecordsTable = memo(
         <FreeTable.Tr>
           <FreeTable.Th scope="col">
             知识点
-            <span className={styles.headerCount}>({records.length})</span>
+            <span className={styles.headerCount}>
+              {records.length === totalCount
+                ? `(${totalCount})`
+                : `(${records.length} / ${totalCount})`}
+            </span>
           </FreeTable.Th>
           <FreeTable.Th className={styles.summaryWidth} scope="col">
             描述

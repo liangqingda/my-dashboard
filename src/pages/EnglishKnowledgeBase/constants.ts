@@ -56,6 +56,12 @@ export const SEARCH_WIDTH = 208;
 export const SKELETON_ROWS: readonly number[] = [0, 1, 2, 3, 4];
 
 /**
+ * 列表最多展示的条数：搜索与筛选始终作用于全库，只在展示前截断，
+ * 所以「没有符合筛选的结果」不会因为只取了前 20 条而误判。
+ */
+export const LIST_LIMIT = 20;
+
+/**
  * 这一页在 localStorage 里的页面标识：对应路由 `/english/knowledge-base`
  * （拼法见 `@/utils/page-storage`）。
  */

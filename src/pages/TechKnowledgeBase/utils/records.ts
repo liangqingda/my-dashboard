@@ -69,3 +69,38 @@ export const collectProjects = (records: TechRecord[]): string[] =>
         .filter((item): item is string => item !== null && item !== ''),
     ),
   );
+
+/** 添加时间的毫秒值；缺失或解析不出来时返回 null（排序里排最后） */
+const addedMs = (record: TechRecord): number | null => {
+  if (record.addedAt === '') {
+    return null;
+  }
+
+  const ms = Date.parse(record.addedAt);
+
+  return Number.isNaN(ms) ? null : ms;
+};
+
+/**
+ * 列表展示顺序：添加时间倒序（最近加的在最前），缺添加时间的排最后，
+ * 同一时间按 ID，保证顺序稳定。排序作用于全部筛选结果，页面再截前 `LIST_LIMIT` 条。
+ */
+export const orderByAddedDesc = (records: TechRecord[]): TechRecord[] =>
+  records.toSorted((a, b) => {
+    const aMs = addedMs(a);
+    const bMs = addedMs(b);
+
+    if (aMs === null && bMs === null) {
+      return a.id.localeCompare(b.id);
+    }
+
+    if (aMs === null) {
+      return 1;
+    }
+
+    if (bMs === null) {
+      return -1;
+    }
+
+    return bMs - aMs || a.id.localeCompare(b.id);
+  });
