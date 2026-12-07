@@ -1,5 +1,5 @@
 /**
- * 程序坞 Markdown 窗的后备阅读状态：页面不在时按笔记名自取正文，
+ * 英语笔记程序坞窗的后备阅读状态：页面不在时按笔记名自取正文，
  * 并用页面同一个 `useActiveNote` 完成翻篇、保存、刷新与删除。
  *
  * 页面还在时窗口走登记的 `MarkdownDockActions`，不实例化这份后备状态。
@@ -23,11 +23,11 @@ type Params = {
 };
 
 /**
- * 按笔记名恢复一扇可读写的预览窗。
+ * 按笔记名恢复一扇可读写的英语预览窗。
  *
  * @returns 当前笔记摘要、正文、位置与页面同一套动作
  */
-export const useDockMarkdownNote = ({ title }: Params) => {
+export const useDockEnglishMarkdownNote = ({ title }: Params) => {
   const list = useEnglishNotes();
   const note = useActiveNote({
     notes: list.notes,

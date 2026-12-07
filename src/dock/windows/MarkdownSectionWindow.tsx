@@ -1,7 +1,7 @@
 /**
  * 程序坞里的 Markdown 子区块预览窗。
  *
- * 快照只留区块定位：后备路径先用 `useDockMarkdownNote` 按笔记名取回整篇，
+ * 快照只留区块定位：后备路径先按 `storageScope` 分派到英语 / 技术各自的 adapter 取回整篇，
  * 再用与页面同一套纯解析函数切出这一段、重算前后切换范围。正文与动作不进快照，
  * 页面卸载、刷新之后照样能定位回同一段。
  */
@@ -20,6 +20,7 @@ import type {
   AnchorNavScope,
   DetailsNavScope,
   MarkdownPreviewSection,
+  MarkdownPreviewSectionFocus,
 } from '@/components/modals/MarkdownPreviewModal/types';
 import {
   collectAnchorBlocks,
@@ -32,12 +33,15 @@ import {
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 
 import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
+import { NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE } from '@/pages/TechNotes/constants';
 
 import { useDockOptional } from '../hooks/useDock';
 import type { DockWindowProps } from '../types';
 import { isSameDockedNote, markdownDockDraft } from '../utils/dock-content';
 
-import { useDockMarkdownNote } from './hooks/useDockMarkdownNote';
+import { useDockEnglishMarkdownNote } from './hooks/useDockEnglishMarkdownNote';
+import { useDockTechMarkdownNote } from './hooks/useDockTechMarkdownNote';
+import type { DockMarkdownNote } from './types';
 
 /** 解析后能交给子预览的一段：区块列表、当前下标与可切换范围 */
 type ResolvedSection = {
@@ -75,12 +79,17 @@ type BodyProps = {
   onRequestClose: () => void;
 };
 
-const MarkdownSectionWindowBody = ({
+/** 子区块窗共享装配：吃归一后的整篇阅读状态，章节定位槽位由两侧 body 传入 */
+const SectionBodyShared = ({
   entry,
+  note,
+  sectionFocus,
   onRequestClose,
-}: BodyProps) => {
+}: BodyProps & {
+  note: DockMarkdownNote;
+  sectionFocus?: MarkdownPreviewSectionFocus;
+}) => {
   const { snapshot } = entry;
-  const note = useDockMarkdownNote({ title: snapshot.noteTitle });
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const dockContext = useDockOptional();
   /** 坞里同一篇的整篇预览（同页面标识 + 同笔记名）：有它就切过去，没有就现收一条 */
@@ -200,12 +209,45 @@ const MarkdownSectionWindowBody = ({
       onClose={onRequestClose}
       onIndexChange={setPickedIndex}
       peers={resolved?.peers ?? []}
-      sectionFocus={NOTE_SECTION_FOCUS}
+      sectionFocus={sectionFocus}
       sections={resolved?.sections ?? []}
       storageScope={snapshot.storageScope}
       variant={snapshot.variant}
     />
   );
 };
+
+/** 英语子区块窗：带章节定位 */
+const EnglishSectionBody = ({ entry, onRequestClose }: BodyProps) => {
+  const note = useDockEnglishMarkdownNote({ title: entry.snapshot.noteTitle });
+
+  return (
+    <SectionBodyShared
+      entry={entry}
+      note={note}
+      onRequestClose={onRequestClose}
+      sectionFocus={NOTE_SECTION_FOCUS}
+    />
+  );
+};
+
+/** 技术子区块窗：只读，不带章节定位 */
+const TechSectionBody = ({ entry, onRequestClose }: BodyProps) => {
+  const { snapshot } = entry;
+  const note = useDockTechMarkdownNote({
+    title: snapshot.noteTitle,
+    relativePath: snapshot.relativePath,
+  });
+
+  return <SectionBodyShared entry={entry} note={note} onRequestClose={onRequestClose} />;
+};
+
+/** 后备路径按仓库分派 */
+const MarkdownSectionWindowBody = ({ entry, ...rest }: BodyProps) =>
+  entry.snapshot.storageScope === TECH_NOTES_SCOPE ? (
+    <TechSectionBody entry={entry} {...rest} />
+  ) : (
+    <EnglishSectionBody entry={entry} {...rest} />
+  );
 
 export default MarkdownSectionWindow;
