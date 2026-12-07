@@ -2,7 +2,7 @@
  * 技术笔记列表的筛选纯函数：按关键词、「笔记更新时间」与分类过滤记录摘要。
  *
  * 关键词只在索引已下发的摘要字段里做大小写不敏感子串匹配（标题、结论、分类标题、
- * 项目、标签），不拉正文、不回服务端重查；时间口径都用记录更新时间（`updatedAt`）：
+ * 项目、标签），不拉正文、不回服务端重查；时间口径都用记录来源发布时间（`publishedAt`）：
  * 最近 N 小时 / 天 / 周 / 月按日历单位回退，指定日期按那一天 00:00–23:59 取整。
  * 时间未知（解析不出来）的记录在时间档位下一律不出现；各维度之间是「与」的关系。
  */
@@ -48,9 +48,9 @@ const buildWindow = (
   return { start: dayjs(now).subtract(1, range).valueOf(), end: now };
 };
 
-/** 记录更新时间（ISO 串）转时间戳；解析不出来返回 0 */
-const toTimestamp = (updatedAt: string): number => {
-  const parsed = Date.parse(updatedAt);
+/** 一条记录的来源发布时间（ISO 串）转时间戳；解析不出来返回 0 */
+const toTimestamp = (publishedAt: string): number => {
+  const parsed = Date.parse(publishedAt);
 
   return Number.isNaN(parsed) ? 0 : parsed;
 };
@@ -103,8 +103,8 @@ export const filterRecords = (
       return true;
     }
 
-    const updatedAt = toTimestamp(record.updatedAt);
+    const publishedAt = toTimestamp(record.publishedAt);
 
-    return updatedAt > 0 && updatedAt >= window.start && updatedAt <= window.end;
+    return publishedAt > 0 && publishedAt >= window.start && publishedAt <= window.end;
   });
 };

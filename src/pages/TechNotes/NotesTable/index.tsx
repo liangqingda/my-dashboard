@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import { UnstyledButton } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
@@ -14,8 +13,11 @@ import type { NotesTableProps } from './types';
 import styles from './index.scss';
 
 /** 日期缺失时显示占位；有日期就按全站格式 */
-const formatDateOrEmpty = (value: string): string =>
-  value === '' ? EMPTY_CELL : formatDate(value);
+const formatDateOrEmpty = (value: string): string => {
+  const formatted = formatDate(value);
+
+  return formatted === '' ? EMPTY_CELL : formatted;
+};
 
 /**
  * 表格平铺：一行一篇笔记。分类、项目都是单元格里的纯文字；结论单独成列，
@@ -54,7 +56,7 @@ const NotesTable = memo(
               项目
             </FreeTable.Th>
             <FreeTable.Th className={styles.timeWidth} scope="col">
-              更新
+              发布
             </FreeTable.Th>
           </FreeTable.Tr>
         </FreeTable.Thead>
@@ -68,17 +70,12 @@ const NotesTable = memo(
                 onClick={() => onOpen(record)}
               >
                 <FreeTable.Td>
-                  <UnstyledButton
-                    aria-label={`预览 ${record.title}`}
+                  <FreeTruncatedText
                     className={styles.name}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onOpen(record);
-                    }}
-                    type="button"
-                  >
-                    {record.title}
-                  </UnstyledButton>
+                    ellipsis="end"
+                    onClick={() => onOpen(record)}
+                    text={record.title}
+                  />
                 </FreeTable.Td>
                 <FreeTable.Td className={styles.summaryWidth}>
                   <FreeTruncatedText
@@ -102,7 +99,7 @@ const NotesTable = memo(
                   />
                 </FreeTable.Td>
                 <FreeTable.Td className={styles.time}>
-                  {formatDateOrEmpty(record.updatedAt)}
+                  {formatDateOrEmpty(record.publishedAt)}
                 </FreeTable.Td>
               </FreeTable.Tr>
             ))

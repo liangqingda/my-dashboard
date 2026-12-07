@@ -30,21 +30,41 @@ const DATE_FORMATTER = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
 });
 
-/** 接受 ISO 字符串、时间戳或 Date，统一转成 Date */
-const toDate = (value: string | number | Date): Date => new Date(value);
+/** 接受 ISO 字符串、时间戳或 Date，统一转成 Date；解析不出来返回 null，交给调用方兜底 */
+const toDate = (value: string | number | Date): Date | null => {
+  if (value === '') {
+    return null;
+  }
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+};
 
 /** 时分，如 10:23（用于「已保存・10:23」这类短提示） */
-export const formatClock = (value: string | number | Date): string =>
-  CLOCK_FORMATTER.format(toDate(value));
+export const formatClock = (value: string | number | Date): string => {
+  const date = toDate(value);
+
+  return date === null ? '' : CLOCK_FORMATTER.format(date);
+};
 
 /** 时分秒，如 10:23:45（用于「上次更新」） */
-export const formatTime = (value: string | number | Date): string =>
-  TIME_FORMATTER.format(toDate(value));
+export const formatTime = (value: string | number | Date): string => {
+  const date = toDate(value);
+
+  return date === null ? '' : TIME_FORMATTER.format(date);
+};
 
 /** 完整日期时间，如 2026/11/08 10:23（用于最近启动、最近操作） */
-export const formatDateTime = (value: string | number | Date): string =>
-  DATE_TIME_FORMATTER.format(toDate(value));
+export const formatDateTime = (value: string | number | Date): string => {
+  const date = toDate(value);
+
+  return date === null ? '' : DATE_TIME_FORMATTER.format(date);
+};
 
 /** 只到日期，如 2026/11/08（用于不需要时刻的位置） */
-export const formatDate = (value: string | number | Date): string =>
-  DATE_FORMATTER.format(toDate(value));
+export const formatDate = (value: string | number | Date): string => {
+  const date = toDate(value);
+
+  return date === null ? '' : DATE_FORMATTER.format(date);
+};

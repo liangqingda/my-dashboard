@@ -58,6 +58,7 @@ const RecordsTable = memo(
             <FreeTable.Td>
               <FreeTruncatedText
                 className={styles.title}
+                ellipsis="end"
                 onClick={() => onOpen(record)}
                 text={record.title}
               />

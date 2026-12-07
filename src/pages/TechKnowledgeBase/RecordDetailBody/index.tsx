@@ -117,8 +117,6 @@ const RecordDetailBody = ({ recordId }: RecordDetailBodyProps) => {
       <div className={styles.tableWrap}>
         <FreeTable embedded>
           <FreeTable.Tbody>
-            {fieldRow('收录时间', detail.capturedAt || EMPTY_CELL)}
-            {fieldRow('更新时间', detail.updatedAt || EMPTY_CELL)}
             {detail.publishedAt
               ? fieldRow('来源发布', detail.publishedAt)
               : null}

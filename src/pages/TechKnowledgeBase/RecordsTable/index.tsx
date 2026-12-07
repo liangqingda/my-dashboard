@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import { UnstyledButton } from '@mantine/core';
 
 import FreeTable from '@/components/tables/FreeTable';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
@@ -50,17 +49,12 @@ const RecordsTable = memo(
             onClick={() => onOpen(record)}
           >
             <FreeTable.Td>
-              <UnstyledButton
-                aria-label={`预览 ${record.title}`}
+              <FreeTruncatedText
                 className={styles.name}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onOpen(record);
-                }}
-                type="button"
-              >
-                {record.title}
-              </UnstyledButton>
+                ellipsis="end"
+                onClick={() => onOpen(record)}
+                text={record.title}
+              />
             </FreeTable.Td>
             <FreeTable.Td className={styles.summaryWidth}>
               <FreeTruncatedText

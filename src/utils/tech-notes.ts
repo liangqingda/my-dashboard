@@ -21,8 +21,6 @@ export type TechRecord = {
   categoryName: string;
   title: string;
   summary: string;
-  updatedAt: string;
-  capturedAt: string;
   /** 来源发布时间：判断这条是不是已经过时的唯一依据 */
   publishedAt: string;
   sourceUrl: string;

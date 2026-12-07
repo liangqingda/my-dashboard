@@ -37,13 +37,13 @@
 
 /* 文件名保留按钮：整行的键盘入口，鼠标点它时不再重复触发一次 */
 .name {
-  width: 100%;
+  display: block;
+  padding: 0;
   color: var(--app-ink);
   font-family: var(--app-serif);
   font-size: 0.82rem;
   line-height: 1.5;
   text-align: left;
-  overflow-wrap: anywhere;
 }
 
 .name:hover {

@@ -52,7 +52,11 @@ const FreeTableBase = ({
       <ScrollArea
         className={styles.scroll}
         scrollbarSize={6}
-        scrollbars="y"
+        /*
+         * 列宽按内容 / 固定档位预留，视口放不下时横向滚动：列本身不被压扁、也不被裁掉，
+         * 文案在各自列内省略。竖向滚动照旧按行内容自动出现。
+         */
+        scrollbars="xy"
         /*
          * 右侧让出一档滚动条窄轨（菜单页里就是页面右内边距）：滚动条浮在这道轨上、
          * 贴着窗口右缘，表格线因此与标题栏右侧按钮落在同一条竖线上。
