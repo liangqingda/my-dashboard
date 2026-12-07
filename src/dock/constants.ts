@@ -75,10 +75,10 @@ export const DOCK_WINDOW_GAP = 80;
  */
 export const DOCK_WINDOW_EDGE_GAP = 0;
 
-/** 坞窗底下那枚指向图标的箭头：宽、高与箭尖到坞条顶边的距离（px） */
-export const DOCK_ARROW_WIDTH = 28;
+/** 坞窗底下那枚指向图标的箭头：宽、高与箭尖到坞条顶边的距离（px）——小小一枚就够指路 */
+export const DOCK_ARROW_WIDTH = 20;
 
-export const DOCK_ARROW_HEIGHT = 14;
+export const DOCK_ARROW_HEIGHT = 10;
 
 export const DOCK_ARROW_GAP = 10;
 

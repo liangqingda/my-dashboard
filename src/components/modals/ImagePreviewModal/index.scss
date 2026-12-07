@@ -32,3 +32,11 @@ $frame-width: min(
   height: calc(#{$frame-width} / var(--image-aspect));
   box-sizing: content-box;
 }
+
+/*
+ * 铺满档（从图标打开的坞窗）：框体就是坞条上方那一整块，画面在框里按 contain 居中，
+ * 空出来的地方由黑场兜住——与整屏全屏同一种观感（阅读窗不走这一档，仍是画布纸）。
+ */
+.contentStage.contentStage {
+  --preview-paper: #000;
+}

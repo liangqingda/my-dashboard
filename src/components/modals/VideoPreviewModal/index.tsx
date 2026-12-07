@@ -308,10 +308,15 @@ const VideoPreviewModal = ({
     ? playing || paintedFullscreen
     : settings.arrowMode === 'seek';
   /**
-   * 只有普通窗才按片源比例收框：网页全屏 / 整屏全屏要的就是铺满屏幕，
+   * 从图标打开的坞窗也照「铺满」来：框体占满坞条上方那一整块，画面在框里按 contain 居中，
+   * 空出来的地方是播放器自己的黑场（与整屏全屏同一观感）——不再按片源比例收框。
+   */
+  const dockFit = dockWindow && !paintedFullscreen && !fullscreen;
+  /**
+   * 只有普通窗才按片源比例收框：网页全屏 / 整屏全屏 / 铺满档坞窗要的就是铺满，
    * 屏幕比例由设备定，收框反而在屏幕边上留一圈弹窗底。
    */
-  const aspectFrame = !paintedFullscreen;
+  const aspectFrame = !paintedFullscreen && !dockFit;
   /** 框按哪一支的比例收：可见的是锚点就用它自己记着的那个 */
   const frameAspect =
     anchor.visible && anchorAspect !== null ? anchorAspect : videoAspect;
@@ -373,6 +378,7 @@ const VideoPreviewModal = ({
       contentClassName={cx(
         paintedFullscreen && styles.viewportFullscreen,
         aspectFrame && styles.contentAspect,
+        dockFit && styles.contentStage,
       )}
       contentStyle={{ '--video-aspect': String(frameAspect) } as CSSProperties}
       dock={dock}

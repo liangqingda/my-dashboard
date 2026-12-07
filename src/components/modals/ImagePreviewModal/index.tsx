@@ -34,7 +34,9 @@ import type { CSSProperties } from 'react';
 import FreeImage from '@/components/file-preview/FreeImage';
 import FreeImageSelection from '@/components/file-preview/FreeImageSelection';
 import PreviewCounter from '@/components/feedback/PreviewCounter';
-import FreeModal from '@/components/modals/FreeModal';
+import FreeModal, {
+  useDockWindowFromIcon,
+} from '@/components/modals/FreeModal';
 import HeaderDivider from '@/components/modals/FreeModal/HeaderDivider';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
@@ -43,6 +45,7 @@ import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import { useStoredField } from '@/hooks/useStoredField';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
+import { cx } from '@/utils/cx';
 import { scopedStorageKey } from '@/utils/page-storage';
 import { imageDockId } from '@/dock/utils/dock-content';
 
@@ -87,6 +90,12 @@ const ImagePreviewModal = ({
 
   /** 程序坞窗口层级 1000，图片列表 / 裁剪设置弹层要抬到它上面 */
   const popoverZIndex = DOCK_POPOVER_Z_INDEX;
+
+  /**
+   * 从图标打开的坞窗照「铺满」来：框体占满坞条上方那一整块，画面在框里按 contain 居中，
+   * 空出来的地方是黑场（与整屏全屏同一观感）——不再按图片比例收框。
+   */
+  const dockFit = useDockWindowFromIcon(dockOrigin) && !fullscreen;
 
   /**
    * header 的就近弹层（图片列表 / 裁剪设置）：同一时刻只开一块。
@@ -179,10 +188,10 @@ const ImagePreviewModal = ({
 
   /*
    * 普通窗按图片固有比例收框：宽度与高度都从同一个比例算，画面正好填满框体。
-   * 整屏全屏要的是铺满屏幕，不参与收框。比例沿用上一张量到的值，新图 `load` 后再更新，
-   * 换图时不会退回默认大框再缩回来（那一下就是弹窗闪的根源）。
+   * 整屏全屏、铺满档坞窗（从图标打开的）要的是铺满，不参与收框。比例沿用上一张量到的值，
+   * 新图 `load` 后再更新，换图时不会退回默认大框再缩回来（那一下就是弹窗闪的根源）。
    */
-  const aspectFrame = !fullscreen && imageAspect !== null;
+  const aspectFrame = !fullscreen && !dockFit && imageAspect !== null;
 
   const saveCrop = () => {
     void crop.save(imageRef.current);
@@ -262,7 +271,10 @@ const ImagePreviewModal = ({
       closeOnClickOutside={!cropping}
       closeOnEscape={!blocked && !cropping}
       closeOnSpace={!blocked && !cropping}
-      contentClassName={aspectFrame ? styles.contentAspect : undefined}
+      contentClassName={cx(
+        aspectFrame && styles.contentAspect,
+        dockFit && styles.contentStage,
+      )}
       contentStyle={
         imageAspect === null
           ? undefined
