@@ -69,7 +69,7 @@ AppShell 根元素的 `--app-shell-navbar-width` / `--app-shell-navbar-offset`�
 
 **路由 = `/<分组 kebab-case>/<角色 kebab-case>`，角色段与目录的角色段同词根。**
 `EnglishNotes` ↔ `/english/notes`，`EnglishKnowledgeBase` ↔ `/english/knowledge-base`；
-`TechNotes` ↔ `/tech/notes`，`TechKnowledgeBase` ↔ `/tech/knowledge-base`。
+`TechNotes` ↔ `/tech/notes`（技术只有这一页，侧栏是单入口，不建分组）。
 不按菜单标题直译：中文名换一个英文说法就有好几种拼法（「知识库」可写 knowledge-base / review /
 library），定一个就一直用它，别两套并存。
 

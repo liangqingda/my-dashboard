@@ -18,7 +18,7 @@
 | `scripts/vite/english-records-delete.ts` | 删除一条记录：跑 `learning_records.py delete-record`，只删记录、笔记不动 |
 | `scripts/vite/english-contract.ts` | 契约期望值的唯一来源：`repoDirOf`、`REPO_EXPECTATION`、`contractIssue`（笔记与记录共用） |
 | `scripts/vite/english-notes-commit.ts` | 自动提交：把这一次改动提交到 `../learn-english`（删除流程提交后还会推送） |
-| `scripts/vite/tech-notes.ts` | 技术知识库 / 笔记共用：`GET /api/tech/notes`（索引 + 按路径取正文）、`POST /api/tech/review`，构建期产出 `tech-notes.index.json` 与正文快照 |
+| `scripts/vite/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`POST /api/tech/review`，构建期产出 `tech-notes.index.json` 与正文快照 |
 
 ## 要动别的仓库：能力放目标仓库，本项目只调用
 
@@ -162,13 +162,6 @@
 - **脚本报「记录已不存在」时按成功口径提示**：翻译成「这条记录已经不在了」，不是错误；
 - **不在本项目改记录 JSON**：锁、`revision`、未掌握 / 已掌握拆分、原子替换都在源头脚本里，
   与「删除一篇笔记」同一套理由。
-
-## 技术知识库：按添加时间取最近 20 条
-
-「技术知识库」页面（`src/pages/TechKnowledgeBase`）读 learn-tech 索引，展示顺序与条数都在页面定：
-按 `addedAt`（记录仓库 `add` 时写入的首次添加时间，ISO 8601）倒序，只展示前 20 条；
-搜索与筛选作用于全量索引，命中数超过 20 时表头写成「展示数 / 命中数」。
-`addedAt` 缺失的记录排最后，详情里的「添加时间」显示占位，不回退用来源发布时间冒充。
 
 ## 前端取数
 
