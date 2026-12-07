@@ -3,7 +3,6 @@ import { memo } from 'react';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
-import { formatDate } from '@/utils/format';
 
 import { EMPTY_CELL } from '../constants';
 import { categoryLabel } from '../utils/notes';
@@ -12,17 +11,10 @@ import type { NotesTableProps } from './types';
 
 import styles from './index.scss';
 
-/** 日期缺失时显示占位；有日期就按全站格式 */
-const formatDateOrEmpty = (value: string): string => {
-  const formatted = formatDate(value);
-
-  return formatted === '' ? EMPTY_CELL : formatted;
-};
-
 /**
  * 表格平铺：一行一篇笔记。分类、项目都是单元格里的纯文字；结论单独成列，
  * 单行尾部省略；表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，
- * 这里只管列宽与内容。
+ * 这里只管列宽与内容。发布时间与添加时间在详情的基础信息里，不占列。
  */
 const NotesTable = memo(
   ({
@@ -54,9 +46,6 @@ const NotesTable = memo(
             </FreeTable.Th>
             <FreeTable.Th className={styles.projectWidth} scope="col">
               项目
-            </FreeTable.Th>
-            <FreeTable.Th className={styles.timeWidth} scope="col">
-              发布
             </FreeTable.Th>
           </FreeTable.Tr>
         </FreeTable.Thead>
@@ -98,14 +87,11 @@ const NotesTable = memo(
                     text={record.project || EMPTY_CELL}
                   />
                 </FreeTable.Td>
-                <FreeTable.Td className={styles.time}>
-                  {formatDateOrEmpty(record.publishedAt)}
-                </FreeTable.Td>
               </FreeTable.Tr>
             ))
           ) : (
             <FreeTable.Tr>
-              <FreeTable.Td colSpan={5}>
+              <FreeTable.Td colSpan={4}>
                 <FreeEmpty
                   description={
                     filtered

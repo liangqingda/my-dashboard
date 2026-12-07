@@ -8,16 +8,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 分类、项目、更新时间列放短内容，固定宽度；标题与描述占剩余宽度 */
+/* 分类、项目列放短内容，固定宽度；标题与描述占剩余宽度 */
 .categoryWidth {
   width: 6.5rem;
 }
 
 .projectWidth {
-  width: 7.5rem;
-}
-
-.timeWidth {
   width: 7.5rem;
 }
 
@@ -45,15 +41,7 @@
   font-size: 0.78rem;
 }
 
-/* 时间列用等宽数字对齐 */
-.time {
-  color: var(--app-ink-faint);
-  font-size: 0.74rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* 整行都是打开入口：行内任意位置（含分类、时间）点了就开预览 */
+/* 整行都是打开入口：行内任意位置（含分类、项目）点了就开预览 */
 .row {
   cursor: pointer;
 }
