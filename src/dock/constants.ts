@@ -82,7 +82,7 @@ export const DOCK_ARROW_HEIGHT = 14;
 
 export const DOCK_ARROW_GAP = 10;
 
-/** 箭头横坐标离框体左右边角的最小距离：再窄就把箭头压在圆角上 */
+/** 箭头横坐标离框体左右边角的最小距离：太靠边就只剩半截箭头，看不出尖在哪 */
 export const DOCK_ARROW_EDGE_INSET = 20;
 
 /**

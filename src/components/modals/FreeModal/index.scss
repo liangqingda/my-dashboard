@@ -137,17 +137,16 @@
  * 正文自己滚。写在 `.content` 之后，同权重靠顺序压过阅读档高度。
  */
 /*
- * 铺满档的框体：上沿顶到视口、两侧贴边，上沿那两只圆角也一并削平——
- * 圆角是「浮在遮罩上的一扇窗」的样子，贴着视口边的窗再来圆角就露两道缺口。
- * 下沿仍留圆角（它浮在坞条上方，收边照旧）。
+ * 铺满档的框体：上沿顶到视口、两侧贴边，所以**上、左、右三边的描边与四角圆角一起收掉**——
+ * 贴着视口边再画一圈线和圆角，就多出三条线、四道缺口，看着像没对齐。
+ * 下沿那条 1px 线留着：框体浮在坞条上方，底下那枚箭头正是压在它上面接出来的。
  */
 .contentDockFit {
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
 
   .header {
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
+    border-radius: 0;
   }
 }
 
