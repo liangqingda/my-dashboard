@@ -120,7 +120,7 @@ const Review = () => {
   });
 
   return (
-    <MenuContentLayout fill title="知识库">
+    <MenuContentLayout fill title="英语知识库">
       <Stack className={styles.shell} gap="sm">
         <RecordsToolbar
           category={categoryFilter}
