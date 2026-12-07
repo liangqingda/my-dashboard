@@ -2,8 +2,8 @@
  * 子区域预览：把正文里的一段内容单独开窗阅读（同文档锚点指向的一节 / 折叠块里的正文）。
  *
  * 弹窗外壳统一走 `@/components/modals/FreeModal`：翻页 / 计数 / 标题 / 字号 / 全屏 / 关闭
- * 都由外壳排布，这里只给标题、字号控件与正文，并让它比主预览矮一档、全屏时四周留缝
- * （它叠在主预览上面，得看得出「底下那篇还在」）。正文排版复用主预览的样式模块。
+ * 都由外壳排布，这里只给标题、字号控件与正文；框体高度与全屏铺满档跟随外壳默认口径，
+ * 与主预览一致。正文排版复用主预览的样式模块。
  *
  * **「哪些段是一组」归调用方**：这里只收 `sections` 与 `peers`（能前后切到的下标），
  * 同文档锚点按 `all` / `section` 口径分组、折叠块按全文顺序分组，都是文档语义，
@@ -52,20 +52,6 @@ import { sectionHeading } from '../utils/section-heading';
 import { useSectionFocusBody } from './hooks/useSectionFocusBody';
 
 import previewStyles from '../index.scss';
-
-/** 常规态框体比主预览矮一档：上面那层只盖住大半屏，底下那篇还看得见 */
-const CONTENT_STYLE: CSSProperties = {
-  height: '74dvh',
-  maxHeight: '82dvh',
-};
-
-/** 全屏态四周留缝：它叠在主预览上面，铺满就没法分清在看哪一层 */
-const FULLSCREEN_CONTENT_STYLE: CSSProperties = {
-  flex: '0 0 95vw',
-  width: '95vw',
-  height: '95dvh',
-  maxHeight: '95dvh',
-};
 
 /** 两个入口各记一套阅读偏好：锚点预览与折叠块预览互不影响 */
 const SectionPreview = ({
@@ -225,7 +211,6 @@ const SectionPreview = ({
       closeLabel="关闭区块预览"
       /* 字号面板开着时 Esc 只收面板，不连这一层预览一起关（与主预览同一口径） */
       closeOnEscape={!fontOpened}
-      contentStyle={fullscreen ? FULLSCREEN_CONTENT_STYLE : CONTENT_STYLE}
       dock={dock}
       fullscreen={{ active: fullscreen, onToggle: toggle }}
       headerActions={

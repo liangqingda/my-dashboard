@@ -268,7 +268,7 @@ export type FreeModalProps = {
   bodyClassName?: string;
   /**
    * 追加到框体上的内联尺寸：只给「同一套外观、但尺寸档不同」的场景用
-   * （如子区域预览比主预览矮一档、全屏时四周留缝），框体边框 / 圆角 / 底色仍归本组件。
+   * （如媒体按比例收框），框体边框 / 圆角 / 底色仍归本组件。
    */
   contentStyle?: CSSProperties;
   /**
