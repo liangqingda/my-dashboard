@@ -29,7 +29,7 @@ const ariaSortOf = (
 
 /**
  * 表格平铺：一行一篇笔记，分类（列标题来自记录仓库的分类清单）只是
- * 「分类」单元格的内容，不再当列标题。分类与更新时间两列标题可点击切换排序。
+ * 「分类」单元格的内容，不再当列标题。分类、下次复习与更新时间三列标题可点击切换排序。
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
  */
 const NotesTable = memo(({
@@ -66,6 +66,18 @@ const NotesTable = memo(({
               onSort={onSort}
               sort={sort}
               sortKey="category"
+            />
+          </FreeTable.Th>
+          <FreeTable.Th
+            aria-sort={ariaSortOf(sort, 'nextReview')}
+            className={styles.timeWidth}
+            scope="col"
+          >
+            <SortHeader
+              label="下次复习"
+              onSort={onSort}
+              sort={sort}
+              sortKey="nextReview"
             />
           </FreeTable.Th>
           <FreeTable.Th
@@ -126,6 +138,9 @@ const NotesTable = memo(({
                   />
                 </FreeTable.Td>
                 <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
+                  {row.nextReviewLabel || EMPTY_CELL}
+                </FreeTable.Td>
+                <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
                   {row.updatedLabel || EMPTY_CELL}
                 </FreeTable.Td>
                 <FreeTable.ActionTd className={styles.actionWidth}>
@@ -145,7 +160,7 @@ const NotesTable = memo(({
           })
         ) : (
           <FreeTable.Tr>
-            <FreeTable.Td colSpan={5}>
+            <FreeTable.Td colSpan={6}>
               <FreeEmpty
                 icon={filtered ? 'searchOff' : 'inbox'}
                 message={

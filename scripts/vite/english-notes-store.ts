@@ -154,6 +154,9 @@ const NOTE_UPDATED_AT_PATTERN = /笔记更新时间[\s\S]{0,40}?<td>([^<]+)/u;
 /** 正文「基础信息」表里的目标知识点行：`<tr><td>目标知识点</td><td>out west 不是 outwest</td></tr>` */
 const NOTE_TOPIC_PATTERN = /目标知识点[\s\S]{0,40}?<td>([^<]*)</u;
 
+/** 正文「基础信息」表里的下次复习行：`<tr><td>下次复习</td><td>2027-01-06 22:57</td></tr>` */
+const NOTE_NEXT_REVIEW_PATTERN = /下次复习[\s\S]{0,40}?<td>([^<]*)</u;
+
 /** 取出第一个捕获组并去空白；没匹配到返回空串 */
 const readCell = (pattern: RegExp, content: string): string =>
   (pattern.exec(content)?.[1] ?? '').trim();
@@ -208,6 +211,23 @@ export const noteUpdatedAt = (content: string, mtimeIso: string): string => {
 export const noteTopic = (content: string): string =>
   readCell(NOTE_TOPIC_PATTERN, content);
 
+/**
+ * 笔记的下次复习时间（ISO 串）：正文基础信息表里的「下次复习」。
+ * 没有排期（字段缺失、写着占位符、已掌握后不再排）或解析不出来时返回 null，
+ * 页面据此区分「还没排」与一个具体时刻。
+ */
+export const noteNextReviewAt = (content: string): string | null => {
+  const fromContent = readCell(NOTE_NEXT_REVIEW_PATTERN, content);
+
+  if (!fromContent) {
+    return null;
+  }
+
+  const parsed = Date.parse(toIsoDateTime(fromContent));
+
+  return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
+};
+
 /** 笔记的记录 ID（正文基础信息表里的 `errors:xxx`），取不到返回空串 */
 
 /** 列表用的笔记摘要：不带正文，只带页面要展示与排序的字段 */
@@ -216,6 +236,8 @@ export type NoteSummary = {
   name: string;
   /** 分类键，如 errors；正文记录 ID 优先，文件名兜底 */
   categoryKey: string;
+  /** 下次复习时间（ISO 串）；没排期时为 null */
+  nextReviewAt: string | null;
   /** 目标知识点（摘自正文基础信息表）；缺失时为空串 */
   topic: string;
   /** 笔记更新时间（ISO 串）；正文里的「笔记更新时间」优先，缺失时回落文件 mtime */
@@ -228,7 +250,7 @@ export type NoteDetail = NoteSummary & {
   content: string;
 };
 
-/** 把一篇笔记摊成列表摘要：解析三个派生字段，丢掉正文 */
+/** 把一篇笔记摊成列表摘要：解析派生字段，丢掉正文 */
 const toNoteSummary = ({
   content,
   name,
@@ -236,6 +258,7 @@ const toNoteSummary = ({
 }: NoteSnapshot): NoteSummary => ({
   categoryKey: noteCategoryKey(content, name),
   name,
+  nextReviewAt: noteNextReviewAt(content),
   topic: noteTopic(content),
   updatedAt: noteUpdatedAt(content, updatedAt),
 });
@@ -341,6 +364,7 @@ const readNoteSummary = async (
   return {
     categoryKey: noteCategoryKey(head.text, name),
     name,
+    nextReviewAt: noteNextReviewAt(head.text),
     topic: noteTopic(head.text),
     updatedAt: noteUpdatedAt(head.text, info.mtime.toISOString()),
   };

@@ -7,7 +7,7 @@ import type { MarkdownPreviewFilter } from '@/components/modals/MarkdownPreviewM
 
 /**
  * 列表里的一条笔记摘要：列表页只消费这些字段，正文不随列表下发。
- * 三个派生字段（分类键、知识点、更新时间）由读盘侧的插件解析好，
+ * 派生字段（分类键、知识点、更新时间、下次复习）由读盘侧的插件解析好，
  * 前端不再重复扫正文（口径见 `docs/local-repo-data.md`）。
  */
 export type NoteSummary = {
@@ -15,6 +15,8 @@ export type NoteSummary = {
   name: string;
   /** 分类键，如 errors；正文记录 ID 优先，文件名兜底 */
   categoryKey: string;
+  /** 下次复习时间（ISO 串）；没排期（字段缺失 / 已掌握）时为 null */
+  nextReviewAt: string | null;
   /** 目标知识点（摘自正文基础信息表）；缺失时为空串 */
   topic: string;
   /** 笔记更新时间（ISO 串）；正文里的「笔记更新时间」优先，缺失时回落文件 mtime */
@@ -92,7 +94,7 @@ export type NoteCategoryPlan = {
   isVisible: (key: string) => boolean;
 };
 
-/** 表格平铺的一行：一行一篇笔记，分类、目标知识点和时间作为单元格内容 */
+/** 表格平铺的一行：一行一篇笔记，分类、目标知识点与两个时间作为单元格内容 */
 export type NoteRow = {
   /** 这一行对应的笔记摘要 */
   note: NoteSummary;
@@ -102,6 +104,10 @@ export type NoteRow = {
   categoryLabel: string;
   /** 目标知识点（摘自正文基础信息表）；缺失时为空串 */
   topicLabel: string;
+  /** 「下次复习」文案；没排期时为空串 */
+  nextReviewLabel: string;
+  /** 「下次复习」时间戳（毫秒），0 表示没排期；排序用 */
+  nextReviewAt: number;
   /** 「笔记更新时间」文案；时间未知时为空串 */
   updatedLabel: string;
   /** 「笔记更新时间」时间戳（毫秒），0 表示未知；排序用 */
@@ -109,7 +115,7 @@ export type NoteRow = {
 };
 
 /** 表格可排序的列 */
-export type NoteSortKey = 'category' | 'updated';
+export type NoteSortKey = 'category' | 'nextReview' | 'updated';
 
 /** 升序 / 倒序 */
 export type SortDirection = 'asc' | 'desc';

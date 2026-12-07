@@ -58,9 +58,12 @@ const normalizeSummary = (raw: unknown): NoteSummary | null => {
     return null;
   }
 
+  const nextReviewAt = asString(raw.nextReviewAt);
+
   return {
     categoryKey: asString(raw.categoryKey),
     name,
+    nextReviewAt: nextReviewAt || null,
     topic: asString(raw.topic),
     updatedAt: asString(raw.updatedAt),
   };

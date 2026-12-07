@@ -49,6 +49,7 @@ type UseActiveNoteOptions = {
 /** 两条摘要是否完全一致：一致就不用回灌列表，省一次整份看板的重算与重渲染 */
 const isSameSummary = (current: NoteSummary, next: NoteSummary): boolean =>
   current.categoryKey === next.categoryKey &&
+  current.nextReviewAt === next.nextReviewAt &&
   current.topic === next.topic &&
   current.updatedAt === next.updatedAt;
 

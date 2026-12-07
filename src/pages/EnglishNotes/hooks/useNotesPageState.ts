@@ -271,7 +271,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
 
   /**
    * 点击表格列标题：同一列上反转方向，换一列时用它的自然默认
-   * （更新时间默认新的在前，分类默认按看板列顺序）。
+   * （更新时间默认新的在前，下次复习默认最近的在前，分类默认按看板列顺序）。
    */
   const sortBy = useCallback((key: NotesSort['key']) => {
     setSort((current) => {

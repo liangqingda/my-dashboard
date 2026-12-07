@@ -1,8 +1,8 @@
 /**
  * 英语笔记模块的纯工具函数：分列、排序、文件名展示。
  *
- * 分类键、目标知识点、笔记更新时间都由读盘侧解析好随摘要下发（见 `docs/local-repo-data.md`），
- * 这里不再扫正文，只做展示与排序需要的换算。
+ * 分类键、目标知识点、笔记更新时间、下次复习都由读盘侧解析好随摘要下发
+ * （见 `docs/local-repo-data.md`），这里不再扫正文，只做展示与排序需要的换算。
  */
 
 import { formatDateTime } from '@/utils/format';
@@ -31,18 +31,18 @@ export const getNoteFileName = (name: string): string =>
   name.slice(name.lastIndexOf('/') + 1);
 
 /**
- * 摘要里的「笔记更新时间」（ISO 串）转时间戳，用于列内排序与展示。
- * 解析不出来返回 0，调用方据此不渲染时间文案。
+ * 摘要里的时间（ISO 串）转时间戳，用于列内排序与展示；
+ * 「笔记更新时间」与「下次复习」同一口径。解析不出来返回 0，调用方据此不渲染时间文案。
  */
-export const toNoteTimestamp = (updatedAt: string): number => {
-  const parsed = Date.parse(updatedAt);
+export const toNoteTimestamp = (iso: string): number => {
+  const parsed = Date.parse(iso);
 
   return Number.isNaN(parsed) ? 0 : parsed;
 };
 
-/** 展示用的更新时间文案，如 2026/11/08 14:39；时间未知返回空串（不渲染成 1970 年） */
-const formatNoteUpdatedAt = (updatedAt: number): string =>
-  updatedAt > 0 ? formatDateTime(updatedAt) : '';
+/** 展示用的时间文案，如 2026/11/08 14:39；时间未知返回空串（不渲染成 1970 年） */
+const formatNoteTime = (timestamp: number): string =>
+  timestamp > 0 ? formatDateTime(timestamp) : '';
 
 /** 把笔记路径拆成主名与扩展名，扩展名弱化展示。分类目录不参与展示。 */
 export const splitNoteName = (
@@ -122,6 +122,7 @@ export const toNoteRows = (
     }
 
     const updatedAt = toNoteTimestamp(note.updatedAt);
+    const nextReviewAt = toNoteTimestamp(note.nextReviewAt ?? '');
 
     return [
       {
@@ -129,35 +130,59 @@ export const toNoteRows = (
         categoryKey,
         categoryLabel: plan.labels.get(categoryKey) ?? categoryKey,
         topicLabel: note.topic,
-        updatedLabel: formatNoteUpdatedAt(updatedAt),
+        nextReviewLabel: formatNoteTime(nextReviewAt),
+        nextReviewAt,
+        updatedLabel: formatNoteTime(updatedAt),
         updatedAt,
       },
     ];
   });
 
+/** 主键比较：结果已带上方向；「下次复习」没排期的行不分升降都排在最后 */
+const comparePrimary = (
+  a: NoteRow,
+  b: NoteRow,
+  sort: NotesSort,
+  orderOf: (key: string) => number,
+): number => {
+  const factor = sort.direction === 'asc' ? 1 : -1;
+
+  if (sort.key === 'category') {
+    return (orderOf(a.categoryKey) - orderOf(b.categoryKey)) * factor;
+  }
+
+  if (sort.key === 'nextReview') {
+    /* 没排期的不参与「谁先复习」的比较：它只是缺值，两个方向都该沉到最后 */
+    if (a.nextReviewAt === 0 || b.nextReviewAt === 0) {
+      return (a.nextReviewAt === 0 ? 1 : 0) - (b.nextReviewAt === 0 ? 1 : 0);
+    }
+
+    return (a.nextReviewAt - b.nextReviewAt) * factor;
+  }
+
+  return (a.updatedAt - b.updatedAt) * factor;
+};
+
 /**
  * 按当前排序状态给表格行排序：
- * 「更新时间」按时间戳比较，「分类」按分类清单里的列顺序而不是中文拼音序，
- * 随后方向取反；主键相同时固定按更新时间倒序、再按文件名升序，保证顺序稳定。
+ * 「更新时间」与「下次复习」按时间戳比较，「分类」按分类清单里的列顺序而不是中文拼音序，
+ * 随后方向取反；「下次复习」没排期的始终排最后，
+ * 主键相同时固定按更新时间倒序、再按文件名升序，保证顺序稳定。
  */
 export const sortNoteRows = (
   rows: NoteRow[],
   sort: NotesSort,
   plan: NoteCategoryPlan,
 ): NoteRow[] => {
-  const factor = sort.direction === 'asc' ? 1 : -1;
   /** 未在清单里的分类排在最后；不可能出现时用列数兜住 */
   const orderOf = (key: string): number =>
     plan.orders.get(key) ?? plan.columns.length;
 
   return rows.toSorted((a, b) => {
-    const primary =
-      sort.key === 'category'
-        ? orderOf(a.categoryKey) - orderOf(b.categoryKey)
-        : a.updatedAt - b.updatedAt;
+    const primary = comparePrimary(a, b, sort, orderOf);
 
     if (primary !== 0) {
-      return primary * factor;
+      return primary;
     }
 
     return b.updatedAt - a.updatedAt || a.note.name.localeCompare(b.note.name);

@@ -10,6 +10,7 @@ import {
   collectNoteSummaries,
   isNoteName,
   noteCategoryKey,
+  noteNextReviewAt,
   noteTopic,
   noteUpdatedAt,
 } from '../../scripts/vite/english-notes-store.ts';
@@ -86,6 +87,10 @@ const updatedAtRow = (value: string) =>
 const topicRow = (value: string) =>
   `<tr><td>目标知识点</td><td>${value}</td></tr>`;
 
+/** 造一段正文里的「下次复习」行 */
+const nextReviewRow = (value: string) =>
+  `<tr><td>下次复习</td><td>${value}</td></tr>`;
+
 /** 文件 mtime，用作正文缺字段时的兜底 */
 const MTIME = '2026-11-10T00:00:00.000Z';
 
@@ -145,12 +150,27 @@ describe('笔记更新时间', () => {
   });
 });
 
-/** 造一段笔记正文：记录 ID / 目标知识点 / 笔记更新时间三行基础信息表 */
+describe('下次复习时间', () => {
+  it('取出基础信息表里的那一格，并转成 ISO', () => {
+    assert.equal(
+      noteNextReviewAt(nextReviewRow('2027-01-06 22:57')),
+      new Date('2027-01-06T22:57:00').toISOString(),
+    );
+  });
+
+  it('没有排期（缺字段 / 占位符）时返回 null，不冒充一个时刻', () => {
+    assert.equal(noteNextReviewAt('## 讲解'), null);
+    assert.equal(noteNextReviewAt(nextReviewRow('—')), null);
+  });
+});
+
+/** 造一段笔记正文：记录 ID / 目标知识点 / 下次复习 / 笔记更新时间四行基础信息表 */
 const noteText = (id: string, topic: string, updatedAt: string) =>
   [
     '<table>',
     `<tr><td>记录 ID / 试卷 ID</td><td>${id}</td></tr>`,
     `<tr><td>目标知识点</td><td>${topic}</td></tr>`,
+    `<tr><td>下次复习</td><td>2027-01-06 22:57</td></tr>`,
     `<tr><td>笔记更新时间</td><td>${updatedAt}</td></tr>`,
     '</table>',
   ].join('\n');
@@ -185,6 +205,10 @@ describe('列表摘要', () => {
       assert.equal(first.name, 'errors/errors-a.md');
       assert.equal(first.categoryKey, 'errors');
       assert.equal(first.topic, 'a vs the');
+      assert.equal(
+        first.nextReviewAt,
+        new Date('2027-01-06T22:57:00').toISOString(),
+      );
       assert.equal(
         first.updatedAt,
         new Date('2026-11-08T14:39:00').toISOString(),
