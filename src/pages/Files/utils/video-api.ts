@@ -6,7 +6,7 @@
  * 这里只发请求、把回执收窄；静态构建下这些接口不存在，直接给出可读的错。
  */
 
-import { isLocalCapable } from '@/utils/app-mode';
+import { ensureLocalCapable } from '@/utils/app-mode';
 import { fetchJson } from '@/utils/http';
 
 import type { VideoAppOption } from '../types';
@@ -59,8 +59,8 @@ export const resetVideoAppsCache = (): void => {
 };
 
 /** 能播放视频的本机应用：设置面板里的下拉选项，同一次页面停留内只请求一次 */
-export const fetchVideoApps = (): Promise<VideoAppOption[]> => {
-  if (!isLocalCapable()) {
+export const fetchVideoApps = async (): Promise<VideoAppOption[]> => {
+  if (!(await ensureLocalCapable())) {
     throw new Error('当前宿主没有本机接口，读不到播放器列表');
   }
 

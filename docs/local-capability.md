@@ -65,6 +65,9 @@
 
 - 唯一入口是 `@/utils/app-mode` 的 `isLocalCapable()`；入口在渲染前调用一次
   `detectLocalCapability()`，把结果写进模块状态。渲染前探测是为了避免先画一帧「不支持」再跳变。
+- 取数前用 `ensureLocalCapable()` 先确认：启动探测赶在宿主就绪前超时判成 false 时，重试 / 刷新
+  路径补探一次，探到 `local: true` 即解锁；不重探就会让旧标签一直锁死在只读态。已判定支持时它
+  直接返回，不发请求。
 - **模块顶层常量不能直接调 `isLocalCapable()`**：模块加载早于入口探测，那一刻永远是 `false`。
   请求口径统一走 `@/utils/http`（内部合并 `localRequestInit()`），端点地址写成函数
   （如 `notesEndpoint()`），在调用时求值。

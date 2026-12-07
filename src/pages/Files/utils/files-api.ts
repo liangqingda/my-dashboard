@@ -11,7 +11,7 @@ import type {
   ImageCropRequest,
   ImageCropResult,
 } from '@/components/modals/ImagePreviewModal/types';
-import { isLocalCapable } from '@/utils/app-mode';
+import { ensureLocalCapable, isLocalCapable } from '@/utils/app-mode';
 import { fetchJson, fetchResponse } from '@/utils/http';
 
 import type {
@@ -98,7 +98,7 @@ export const fetchFileDir = async (
   dir: string | null,
   signal?: AbortSignal,
 ): Promise<DirListing> => {
-  if (!isLocalCapable()) {
+  if (!(await ensureLocalCapable())) {
     throw new Error('当前宿主没有本机接口，读不到本地目录');
   }
 
@@ -202,7 +202,7 @@ export const fetchAppResidues = async (
   pathValue: string,
   signal?: AbortSignal,
 ): Promise<AppResidueReport> => {
-  if (!isLocalCapable()) {
+  if (!(await ensureLocalCapable())) {
     throw new Error('当前宿主没有本机接口，读不到本地目录');
   }
 

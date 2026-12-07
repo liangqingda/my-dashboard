@@ -3,7 +3,7 @@
  * 与列表 / 媒体接口同一套开发态守卫与错误文案口径；正文读进内存后交给弹窗渲染。
  */
 
-import { isLocalCapable } from '@/utils/app-mode';
+import { ensureLocalCapable } from '@/utils/app-mode';
 import { fetchJson } from '@/utils/http';
 import { isObject } from '@/utils/is-object';
 
@@ -23,7 +23,7 @@ export const fetchMarkdown = async (
   pathValue: string,
   signal?: AbortSignal,
 ): Promise<string> => {
-  if (!isLocalCapable()) {
+  if (!(await ensureLocalCapable())) {
     throw new Error('当前宿主没有本机接口，读不到本地文件');
   }
 

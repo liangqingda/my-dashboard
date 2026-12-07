@@ -47,6 +47,24 @@ export const localRequestInit = (): RequestInit =>
   localCapable ? { cache: 'no-store' } : {};
 
 /**
+ * 取数前确认本机接口可用：启动探测未命中时补探一次，避免旧标签被锁死在只读态。
+ *
+ * 启动时若宿主尚未就绪，那次探测会超时判成不支持；此后用户在页面上重试 / 刷新时，
+ * 直接复用旧的 false 就会一直读不到盘。这里在判定前重探一次，探到支持即放开。
+ *
+ * @returns 重探后当前宿主是否带本机中间件
+ */
+export const ensureLocalCapable = async (): Promise<boolean> => {
+  if (localCapable) {
+    return true;
+  }
+
+  localCapable = await detectLocalCapability();
+
+  return localCapable;
+};
+
+/**
  * 探测一次宿主能力。
  *
  * @returns 端点回 `{ local: true }` 时为 `true`；超时、404、格式不符一律 `false`
