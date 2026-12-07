@@ -12,7 +12,7 @@ import { useActiveNote } from './hooks/useActiveNote';
 import { useNotesFilter } from './hooks/useNotesFilter';
 import { useTechNotes } from './hooks/useTechNotes';
 import { clearNoteCache } from './utils/note-cache';
-import { buildCategoryLabels } from './utils/notes';
+import { buildCategoryLabels, orderByAddedDesc } from './utils/notes';
 
 import styles from './index.scss';
 
@@ -42,9 +42,9 @@ const TechNotes = () => {
   const notesFilter = useNotesFilter(categoryLabels);
   const [notesFilterOpen, setNotesFilterOpen] = useState(false);
 
-  /** 当前筛选后真正参与展示的记录：表格与预览翻篇都用这一份 */
+  /** 当前筛选后真正参与展示的记录：按添加时间倒序，表格与预览翻篇都用这一份 */
   const visibleRecords = useMemo(
-    () => notesFilter.apply(records),
+    () => orderByAddedDesc(notesFilter.apply(records)),
     [notesFilter, records],
   );
 
