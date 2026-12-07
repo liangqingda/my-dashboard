@@ -70,3 +70,16 @@
   overflow-wrap: break-word;
   white-space: pre-wrap;
 }
+
+/*
+ * 箭头：组件库默认 `background-color: inherit`，浮层本体是半透明玻璃，继承到的是未虚化的
+ * 纯色，跟本体不是同一块底；这里直接读浮层那份令牌，并把玻璃虚化一起带到箭头上。
+ * 箭头类由组件库注入，通过 Tooltip 的 `classNames.arrow` 挂到组件自己的哈希类上。
+ * 组件库那条 `.m_…` 规则在 `@layer mantine` 内、本样式是哈希类（外部层），后写的外部层
+ * 自然压过层内规则，所以这里不需要再在全局覆盖组件库哈希类。
+ */
+.arrow {
+  background-color: var(--tooltip-bg);
+  -webkit-backdrop-filter: var(--app-tip-backdrop);
+  backdrop-filter: var(--app-tip-backdrop);
+}

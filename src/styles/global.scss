@@ -585,16 +585,6 @@ html::-webkit-scrollbar-thumb {
 }
 
 /*
- * 组件库箭头默认 `background-color: inherit`：浮层本体是 68% 半透明玻璃，箭头继承到的却是
- * 未虚化的纯色，跟本体不是同一块底。这里按浮层那份令牌把箭头底色对齐过来（静态类名在全局
- * 文件里直接写，类名由组件库注入，不进 CSS Module）。组件库静态类名是 PascalCase + 连字符，
- * SCSS 检查器的类名风格判定不认转义，首字母按 `\54` 转义序列绕开「连字符与大写混用」校验。
- */
-.app-tip .mantine-\54 ooltip-arrow {
-  background-color: var(--tooltip-bg);
-}
-
-/*
  * 通知容器（`src/main.tsx` 的 `<Notifications className="app-notifications">`）：
  * 右上角要让开顶栏高度，否则默认 16px 贴边会压住顶栏右侧的主题切换按钮。
  * 只改 top-right 这一档，其余位置保持组件库默认边距；全屏时 --app-header-height 归 0，自然贴回 16px。

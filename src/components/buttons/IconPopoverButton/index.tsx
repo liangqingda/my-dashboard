@@ -62,7 +62,10 @@ const IconPopoverButton = ({
       {/* 提示要拼「已生效」和键位，所以按钮只出本体（`tooltip="none"`），tip 在这里挂 */}
       <Popover.Target>
         <Tooltip
-          classNames={{ tooltip: cx('app-tip', tipDark && styles.tipDark) }}
+          classNames={{
+            tooltip: cx('app-tip', tipDark && styles.tipDark),
+            arrow: styles.arrow,
+          }}
           label={tooltip}
           withArrow
         >
