@@ -1,0 +1,55 @@
+/* 空态：图标在上、文案居中，图标与字色取全站墨色淡一档；表格空行 / 列表空列 / 网格空目录共用 */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+/* 图标比正文淡一档，只作占位提示，不抢主文案 */
+.icon {
+  color: var(--app-ink-faint);
+  opacity: 0.72;
+}
+
+.message {
+  margin: 0;
+  color: var(--app-ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* 补充说明比主文案更轻更细，挂在第二行 */
+.description {
+  margin: 0;
+  color: var(--app-ink-faint);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+/* 就近操作区：按钮横排居中，与文案留一档间距 */
+.action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* 紧凑档：窄列 / 小容器里用，收紧上下内边距，图标与字号随列宽走 */
+.compact {
+  gap: 4px;
+  padding: 16px 8px;
+}
+
+.compact .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.compact .message {
+  font-size: 0.74rem;
+}

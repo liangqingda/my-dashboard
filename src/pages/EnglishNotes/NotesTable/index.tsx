@@ -1,12 +1,12 @@
 import { memo } from 'react';
 import { UnstyledButton } from '@mantine/core';
 
+import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
 import { cx } from '@/utils/cx';
 
 import { EMPTY_CELL } from '../constants';
 import NoteRowActions from '../NoteRowActions';
-import NotesPlaceholder from '../NotesPlaceholder';
 import type { NoteSortKey, NotesSort } from '../types';
 import { getNoteRelativePath } from '../utils/notes';
 
@@ -35,7 +35,6 @@ const ariaSortOf = (
 const NotesTable = memo(({
   rows,
   loading,
-  error,
   filtered,
   dockedNoteKeys,
   onOpen,
@@ -144,11 +143,13 @@ const NotesTable = memo(({
         ) : (
           <FreeTable.Tr>
             <FreeTable.Td colSpan={5}>
-              <NotesPlaceholder
-                error={error}
-                filtered={filtered}
-                loading={loading}
-                total={rows.length}
+              <FreeEmpty
+                icon={filtered ? 'searchOff' : 'inbox'}
+                message={
+                  filtered
+                    ? '没有符合当前筛选条件的笔记'
+                    : '笔记目录里还没有 Markdown 文件'
+                }
               />
             </FreeTable.Td>
           </FreeTable.Tr>

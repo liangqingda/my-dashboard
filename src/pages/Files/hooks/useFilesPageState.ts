@@ -13,7 +13,11 @@ import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import type { FilesActionsPanel } from '../FilesActions/types';
 import type { EntryGroupKey } from '../types';
 import { describeFilesList } from '../utils/entries-view';
-import { emptyListingText, isAppCatalogPath } from '../utils/files';
+import {
+  emptyListingText,
+  isAppCatalogPath,
+  isTypeFilterAllSelected,
+} from '../utils/files';
 
 import { useAppLaunch } from './useAppLaunch';
 import { useAppUninstall } from './useAppUninstall';
@@ -244,6 +248,11 @@ export const useFilesPageState = () => {
     ? emptyListingText(selectedCategories, keyword)
     : null;
 
+  /** 空态是否由筛选造成：决定空态图标取「筛选无命中」还是「空目录」档 */
+  const emptyFiltered =
+    emptyText !== null &&
+    (keyword.trim() !== '' || !isTypeFilterAllSelected(selectedCategories));
+
   const fixedColumns = listing !== null && isAppCatalogPath(listing.path);
 
   return {
@@ -255,6 +264,7 @@ export const useFilesPageState = () => {
     currentEntry,
     deletingEntry,
     drag,
+    emptyFiltered,
     emptyText,
     error,
     errorTitle,

@@ -1,11 +1,11 @@
 import { memo } from 'react';
 import { Badge, UnstyledButton } from '@mantine/core';
 
+import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
 import { formatDate } from '@/utils/format';
 
 import { EMPTY_CELL } from '../constants';
-import NotesPlaceholder from '../NotesPlaceholder';
 import { categoryLabel } from '../utils/notes';
 
 import type { NotesTableProps } from './types';
@@ -27,7 +27,6 @@ const NotesTable = memo(
     onOpen,
     loading,
     filtered,
-    error,
     viewportRef,
   }: NotesTableProps) => {
     /** 首次读取还没有行，先不报 0，避免「笔记 (0)」这种误导 */
@@ -110,11 +109,18 @@ const NotesTable = memo(
           ) : (
             <FreeTable.Tr>
               <FreeTable.Td colSpan={5}>
-                <NotesPlaceholder
-                  error={error}
-                  filtered={filtered}
-                  loading={loading}
-                  total={rows.length}
+                <FreeEmpty
+                  description={
+                    filtered
+                      ? undefined
+                      : '在 learn-tech 里跑一次 note.py add 就会出现在这里'
+                  }
+                  icon={filtered ? 'searchOff' : 'inbox'}
+                  message={
+                    filtered
+                      ? '没有符合当前筛选条件的笔记'
+                      : '还没有技术笔记'
+                  }
                 />
               </FreeTable.Td>
             </FreeTable.Tr>

@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useGroupBodyAnimation } from '@/hooks/useGroupBodyAnimation';
 import { cx } from '@/utils/cx';
 import { thumbSizeFor } from '@/utils/thumb-size';
+import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
 
 import { useBlankDrop } from '../hooks/useBlankDrop';
@@ -64,6 +65,7 @@ const DirectoryGrid = ({
   dragPaths,
   dropBlockedPath,
   dropTarget,
+  emptyFiltered,
   emptyText,
   folderProgress,
   files,
@@ -315,7 +317,11 @@ const DirectoryGrid = ({
       style={gridStyle}
     >
       {emptyText === null ? null : (
-        <span className={styles.emptyNote}>{emptyText}</span>
+        <FreeEmpty
+          className={styles.emptyNote}
+          icon={emptyFiltered ? 'searchOff' : 'inbox'}
+          message={emptyText}
+        />
       )}
       {blank.blankOver ? (
         <span className={styles.blankHint}>松开即移入当前目录</span>

@@ -113,7 +113,6 @@ const English = () => {
           <div className={cx(styles.pane, viewMode.isBoardView && styles.hiddenPane)}>
             <NotesTable
               dockedNoteKeys={dockedNoteKeys}
-              error={error}
               filtered={notesFilter.active}
               loading={loading}
               onOpen={state.openPreview}

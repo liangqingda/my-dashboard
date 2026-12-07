@@ -10,6 +10,7 @@
 import type { DragEvent, MouseEvent } from 'react';
 import { memo, useMemo } from 'react';
 
+import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
 import { cx } from '@/utils/cx';
 import GroupHeader from '@/components/panels/GroupHeader';
@@ -64,6 +65,7 @@ const FilesTable = memo(
     dropBlockedPath,
     dropTarget,
     dockedMediaPaths,
+    emptyFiltered = false,
     emptyText,
     folderProgress,
     grouped,
@@ -355,7 +357,11 @@ const FilesTable = memo(
         {...blank.handlers}
       >
         {emptyText === null ? null : (
-          <span className={styles.emptyNote}>{emptyText}</span>
+          <FreeEmpty
+            className={styles.emptyNote}
+            icon={emptyFiltered ? 'searchOff' : 'inbox'}
+            message={emptyText}
+          />
         )}
         {blank.blankOver ? (
           <span className={styles.blankHint}>松开即移入当前目录</span>

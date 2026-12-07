@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Group, Skeleton, Stack, Text } from '@mantine/core';
 
+import FreeEmpty from '@/components/feedback/FreeEmpty';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
 import { onPageRefresh } from '@/utils/page-refresh';
@@ -194,11 +195,19 @@ const TechKnowledgeBase = () => {
         ) : null}
 
         {showEmpty ? (
-          <Text className={styles.empty} size="sm">
-            {records.length === 0
-              ? '记录库里还没有条目：先在 learn-tech 里加一条'
-              : '没有符合当前筛选条件的记录'}
-          </Text>
+          <FreeEmpty
+            description={
+              records.length === 0
+                ? '先在 learn-tech 里加一条'
+                : undefined
+            }
+            icon={records.length === 0 ? 'inbox' : 'searchOff'}
+            message={
+              records.length === 0
+                ? '记录库里还没有条目'
+                : '没有符合当前筛选条件的记录'
+            }
+          />
         ) : null}
 
         {!showSkeleton && !showEmpty ? (

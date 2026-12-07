@@ -99,9 +99,6 @@
 .emptyNote {
   /* 整行占满：网格是 auto-fill 多列，不占满会被挤成一列宽的一条 */
   grid-column: 1 / -1;
-  color: var(--app-ink-faint);
-  font-size: var(--mantine-font-size-sm);
-  line-height: 1.6;
 }
 
 /*

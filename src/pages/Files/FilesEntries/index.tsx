@@ -27,6 +27,7 @@ const FilesEntries = ({
   dragPaths,
   dropBlockedPath,
   dropTarget,
+  emptyFiltered,
   emptyText,
   files,
   fixedColumns,
@@ -132,6 +133,7 @@ const FilesEntries = ({
             dragPaths={dragPaths}
             dropBlockedPath={dropBlockedPath}
             dropTarget={dropTarget}
+            emptyFiltered={emptyFiltered}
             emptyText={emptyText}
             files={files}
             fixedColumns={fixedColumns}
@@ -181,6 +183,7 @@ const FilesEntries = ({
           dragPaths={dragPaths}
           dropBlockedPath={dropBlockedPath}
           dropTarget={dropTarget}
+          emptyFiltered={emptyFiltered}
           emptyText={emptyText}
           folderProgress={folderProgress}
           grouped={grouped}

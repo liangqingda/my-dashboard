@@ -10,12 +10,10 @@ export type NotesTableProps = {
   categoryLabels: Map<string, string>;
   /** 点整行 / 文件名：打开预览 */
   onOpen: (record: TechRecord) => void;
-  /** 首次读取还在进行 */
+  /** 首次读取还在进行：首屏计数未出前不报 0 */
   loading: boolean;
   /** 是否有筛选条件生效：空态文案据此区分「库是空的」与「筛掉了」 */
   filtered: boolean;
-  /** 读取失败原因 */
-  error: string | null;
   /** 滚动视口 ref */
   viewportRef?: Ref<HTMLDivElement>;
 };

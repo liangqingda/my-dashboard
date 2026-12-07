@@ -1,6 +1,6 @@
 import { memo } from 'react';
 
-import NotesPlaceholder from '../NotesPlaceholder';
+import FreeEmpty from '@/components/feedback/FreeEmpty';
 
 import type { NotesBoardProps } from './types';
 import NoteItem from './NoteItem';
@@ -25,17 +25,24 @@ const NotesBoard = memo(({
   /** 首次读取还没数据，先不报 0，避免「错题 (0)」这种误导 */
   const showCount = !(loading && total === 0);
 
+  /** 空态只在拿到结果后出：读取中 / 失败时不出「还没有笔记」的结论 */
+  const showEmpty = !loading && error === null;
+
   // 一列都没有时（分类清单和笔记都还读不到）也要给出加载 / 空态，否则整块区域是空白
   if (columns.length === 0) {
     return (
       <div className={styles.board}>
         <section className={styles.column}>
-          <NotesPlaceholder
-            error={error}
-            filtered={filtered}
-            loading={loading}
-            total={total}
-          />
+          {showEmpty ? (
+            <FreeEmpty
+              icon={filtered ? 'searchOff' : 'inbox'}
+              message={
+                filtered
+                  ? '没有符合当前筛选条件的笔记'
+                  : '笔记目录里还没有 Markdown 文件'
+              }
+            />
+          ) : null}
         </section>
       </div>
     );
@@ -52,13 +59,15 @@ const NotesBoard = memo(({
             ) : null}
           </h3>
           <div className={styles.columnBody}>
-            <NotesPlaceholder
-              columnTotal={column.notes.length}
-              error={error}
-              filtered={filtered}
-              loading={loading}
-              total={total}
-            />
+            {column.notes.length === 0 && showEmpty ? (
+              <FreeEmpty
+                compact
+                icon={filtered ? 'searchOff' : 'inbox'}
+                message={
+                  filtered ? '这一列没有符合条件的笔记' : '这一列还没有笔记'
+                }
+              />
+            ) : null}
 
             {column.notes.length > 0 ? (
               <ul className={styles.list}>

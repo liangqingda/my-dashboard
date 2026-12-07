@@ -12,10 +12,8 @@ export type NotesTableProps = {
   sort: NotesSort;
   /** 点击可排序的列标题 */
   onSort: (key: NoteSortKey) => void;
-  /** 是否正在读取 */
+  /** 是否正在读取：首屏计数未出前不报 0 */
   loading: boolean;
-  /** 读取失败的原因；有错误时不出「还没有笔记」的空态 */
-  error: string | null;
   /** 列表筛选是否生效：生效时空态说「没有符合条件的笔记」 */
   filtered?: boolean;
   /** 整篇预览已经在程序坞里的笔记键（相对路径）：行尾那颗按钮据此换去向 */

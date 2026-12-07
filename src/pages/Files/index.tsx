@@ -72,6 +72,7 @@ const Files = () => {
     currentEntry,
     deletingEntry,
     drag,
+    emptyFiltered,
     emptyText,
     error,
     errorTitle,
@@ -302,6 +303,7 @@ const Files = () => {
             dragPaths={drag.dragPaths}
             dropBlockedPath={drag.dropBlockedPath}
             dropTarget={drag.dropTarget}
+            emptyFiltered={emptyFiltered}
             emptyText={emptyText}
             files={list.visibleFiles}
             fixedColumns={fixedColumns}

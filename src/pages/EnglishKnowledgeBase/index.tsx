@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Group, Skeleton, Stack, Text } from '@mantine/core';
 
+import FreeEmpty from '@/components/feedback/FreeEmpty';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
 
@@ -166,11 +167,14 @@ const Review = () => {
         ) : null}
 
         {showEmpty ? (
-          <Text className={styles.empty} size="sm">
-            {records.length === 0
-              ? '记录库里还没有条目'
-              : '没有符合当前筛选条件的记录'}
-          </Text>
+          <FreeEmpty
+            icon={records.length === 0 ? 'inbox' : 'searchOff'}
+            message={
+              records.length === 0
+                ? '记录库里还没有条目'
+                : '没有符合当前筛选条件的记录'
+            }
+          />
         ) : null}
 
         {!showSkeleton && !showEmpty ? (

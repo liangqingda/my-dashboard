@@ -132,7 +132,6 @@ const TechNotes = () => {
 
           <NotesTable
             categoryLabels={categoryLabels}
-            error={error}
             filtered={filtered}
             loading={loading}
             onOpen={activeNote.open}
