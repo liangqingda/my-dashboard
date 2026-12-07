@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 
+import FilterButton from '@/components/buttons/FilterButton';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import NotePreviewModal from './NotePreviewModal';
+import NotesFilter from './NotesFilter';
 import NotesTable from './NotesTable';
-import NotesToolbar from './NotesToolbar';
 import { useActiveNote } from './hooks/useActiveNote';
+import { useNotesFilter } from './hooks/useNotesFilter';
 import { useTechNotes } from './hooks/useTechNotes';
 import { clearNoteCache } from './utils/note-cache';
-import { buildCategoryLabels, countLabel, searchNotes } from './utils/notes';
+import { buildCategoryLabels, countLabel } from './utils/notes';
 
 import styles from './index.scss';
 
@@ -18,16 +20,11 @@ import styles from './index.scss';
  * 技术笔记页：只读展示 learn-tech 的知识点原文。
  *
  * 页面不写库、不改笔记：内容是记录仓库的产物，刷新只是重新取一次索引。
- * 点一行打开原文，正文按需取，列表不随包下发正文。
+ * 点一行打开原文，正文按需取，列表不随包下发。
  */
 const TechNotes = () => {
   const { categories, generatedAt, records, loading, error, refresh, reload } =
     useTechNotes();
-
-  /** 分类筛选：空串表示全部 */
-  const [categoryFilter, setCategoryFilter] = useState('');
-  /** 关键词：只在列表已有的摘要字段里过滤，敲一个字符就即时生效 */
-  const [keyword, setKeyword] = useState('');
 
   // 页面标题栏的「刷新当前页面」：重新读取索引
   useEffect(() => onPageRefresh(reload), [reload]);
@@ -41,39 +38,15 @@ const TechNotes = () => {
     [categories],
   );
 
-  /** 分类下拉选项：清单里的分类 + 记录里出现、清单没声明的键 */
-  const categoryOptions = useMemo(() => {
-    const declared = categories.map((category) => category.key);
-    const undeclared = records
-      .map((record) => record.category)
-      .filter((key) => !categoryLabels.has(key));
+  /** 列表筛选条件（关键词 + 时间范围 + 指定日期 + 分类）：条件持久化在 hook 里 */
+  const notesFilter = useNotesFilter(categoryLabels);
+  const [notesFilterOpen, setNotesFilterOpen] = useState(false);
 
-    return [
-      { label: '全部分类', value: '' },
-      ...Array.from(new Set([...declared, ...undeclared])).map((key) => ({
-        label: categoryLabels.get(key) ?? key,
-        value: key,
-      })),
-    ];
-  }, [categories, categoryLabels, records]);
-
-  /** 关键词命中的记录：标题 / 结论 / 分类 / 项目 / 标签任一处包含即命中 */
-  const searchedRecords = useMemo(
-    () => searchNotes(records, keyword, categoryLabels),
-    [categoryLabels, keyword, records],
-  );
-
-  /** 当前筛选结果：先关键词，再分类 */
+  /** 当前筛选后真正参与展示的记录：表格与预览翻篇都用这一份 */
   const visibleRecords = useMemo(
-    () =>
-      categoryFilter === ''
-        ? searchedRecords
-        : searchedRecords.filter((record) => record.category === categoryFilter),
-    [categoryFilter, searchedRecords],
+    () => notesFilter.apply(records),
+    [notesFilter, records],
   );
-
-  /** 是否有筛选条件生效：空态文案据此区分「库是空的」与「筛掉了」 */
-  const filtered = categoryFilter !== '' || keyword.trim() !== '';
 
   /** 计数文案：筛选命中数与总数 */
   const countText = countLabel(visibleRecords.length, records.length);
@@ -97,7 +70,31 @@ const TechNotes = () => {
   return (
     <>
       <MenuContentLayout
+        actions={
+          <FilterButton
+            active={notesFilter.active}
+            label="筛选笔记"
+            onChange={setNotesFilterOpen}
+            opened={notesFilterOpen}
+            shortcut="S"
+            width={288}
+          >
+            <NotesFilter
+              categories={categories}
+              categoryKey={notesFilter.categoryKey}
+              date={notesFilter.date}
+              keyword={notesFilter.keyword}
+              onCategoryChange={notesFilter.setCategoryKey}
+              onDateChange={notesFilter.setDate}
+              onKeywordChange={notesFilter.setKeyword}
+              onRangeChange={notesFilter.setRange}
+              onReset={notesFilter.reset}
+              range={notesFilter.range}
+            />
+          </FilterButton>
+        }
         fill
+        onToggleFilter={() => setNotesFilterOpen(!notesFilterOpen)}
         stats={[
           { label: '记录', value: `${records.length} 条` },
           {
@@ -109,16 +106,6 @@ const TechNotes = () => {
         title="技术笔记"
       >
         <Stack className={styles.shell} gap="sm">
-          <NotesToolbar
-            category={categoryFilter}
-            categoryOptions={categoryOptions}
-            countText={countText}
-            keyword={keyword}
-            loading={loading}
-            onCategoryChange={setCategoryFilter}
-            onKeywordChange={setKeyword}
-            total={records.length}
-          />
           {error !== null ? (
             <Alert color="red" title="读取笔记失败">
               <Group gap="sm" justify="space-between" wrap="nowrap">
@@ -132,7 +119,8 @@ const TechNotes = () => {
 
           <NotesTable
             categoryLabels={categoryLabels}
-            filtered={filtered}
+            countText={countText}
+            filtered={notesFilter.active}
             loading={loading}
             onOpen={activeNote.open}
             rows={visibleRecords}

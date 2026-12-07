@@ -3,14 +3,13 @@
  * 分类的键、中文标题不在这里：唯一来源是 learn-tech 的索引，由中间件随数据下发。
  */
 
+import { createChoiceCodec, type StoredCodec } from '@/utils/local-storage';
+import { scopedStorageKey } from '@/utils/page-storage';
+
+import type { NotesTimeRange } from './types';
+
 /** 表格里字段缺失时的占位，避免出现空单元格 */
 export const EMPTY_CELL = '—';
-
-/** 关键词搜索框的占位文案：说明能搜哪几类字段 */
-export const SEARCH_PLACEHOLDER = '搜标题、结论、标签';
-
-/** 搜索框宽度：够放下常见关键词，又不把筛选行挤换行 */
-export const SEARCH_WIDTH = 240;
 
 /**
  * 这一页在 localStorage 里的页面标识：对应路由 `/tech/notes`
@@ -24,3 +23,42 @@ export const NOTES_STORAGE_SCOPE = 'tech-notes';
 export const NOTE_CACHE_LIMIT = 20;
 
 export const NOTE_CACHE_TTL_MS = 10 * 60 * 1000;
+
+/**
+ * 原样存字符串的编解码：没写过就是空串。
+ * 列表的关键词、指定日期与分类键都用它——三者都只是「一段原样保留的文本」。
+ */
+export const TEXT_CODEC: StoredCodec<string> = {
+  decode: (raw) => raw ?? '',
+  encode: (value) => value,
+};
+
+/**
+ * 列表筛选的存储键：关键词、时间范围、指定日期、分类分四个键存。
+ * 和英语笔记页一样黏住——刷新页面重新进入仍沿用上次的条件。
+ */
+export const NOTES_FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'notes-filter-keyword',
+);
+
+export const NOTES_FILTER_RANGE_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'notes-filter-range',
+);
+
+export const NOTES_FILTER_DATE_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'notes-filter-date',
+);
+
+export const NOTES_FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'notes-filter-category',
+);
+
+/** 时间范围的编解码：只认六档，写坏的存储值回落「全部时间」 */
+export const NOTES_FILTER_RANGE_CODEC = createChoiceCodec<NotesTimeRange>(
+  ['all', 'hour', 'day', 'week', 'month', 'date'],
+  'all',
+);
