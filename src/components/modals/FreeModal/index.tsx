@@ -10,8 +10,8 @@ import {
   DOCK_ARROW_HEIGHT,
   DOCK_ARROW_WIDTH,
   DOCK_WINDOW_BOTTOM_GAP,
+  DOCK_WINDOW_EDGE_GAP,
   DOCK_WINDOW_GAP,
-  DOCK_WINDOW_TOP_GAP,
   DOCK_WINDOW_Z_INDEX,
 } from '@/dock/constants';
 import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context';
@@ -143,19 +143,23 @@ const FreeModal = ({
     });
 
   /**
-   * 坞窗是「坞条的窗」：非全屏时上下留白不对称——上沿只贴边留一档，把坞条上方那一整块
-   * 都让给内容；下沿空出坞条本身、箭尖到坞条的间距与箭头，框体底边因此浮在坞条上方。
-   * 页面弹窗没有这层关系，仍按上下同一档居中。
+   * 「坞条的窗」只有**从图标打开的**那一扇才算（`origin: 'dock'` 且 `openedFrom: 'dock'`）：
+   * 它的非全屏留白是按「占满坞条上方」定的——上沿与左右各只留一档贴边，宽度铺到视口两侧，
+   * 下沿空出坞条本身、箭尖到坞条的间距与箭头。
+   * 页面里点开、由坞窗接管的那一扇虽然也落在坞条上，但它从页面唤起，仍按页面的口径来：
+   * 上下同一档居中、宽度走各自的 `size`。
    */
-  const dockWindow = dock?.origin === 'dock';
-  const gapTop = dockWindow ? DOCK_WINDOW_TOP_GAP : DOCK_WINDOW_GAP;
-  const gapBottom = dockWindow ? DOCK_WINDOW_BOTTOM_GAP : DOCK_WINDOW_GAP;
+  const dockFit = dock?.origin === 'dock' && fromIcon;
+  const gapTop = dockFit ? DOCK_WINDOW_EDGE_GAP : DOCK_WINDOW_GAP;
+  const gapBottom = dockFit ? DOCK_WINDOW_BOTTOM_GAP : DOCK_WINDOW_GAP;
+  /** 铺满档的宽度：视口减去左右各一档贴边留白（内层容器的两侧 5vw 由 `.innerDockFit` 清掉） */
+  const fitWidth = `calc(100vw - ${DOCK_WINDOW_EDGE_GAP * 2}px)`;
   /**
    * 框体底下那枚指着激活图标的箭头：只属于**从图标打开的**坞窗（页面里点开接管的那一扇
    * 不占任何图标的位，没有可指的格），全屏铺满时也不画。
    */
   const dockArrow = useDockArrowAnchor({
-    enabled: dockWindow && fromIcon && opened && !fullscreenActive,
+    enabled: dockFit && opened && !fullscreenActive,
     surfaceId: dock?.surfaceId ?? dock?.id,
   });
 
@@ -354,6 +358,7 @@ const FreeModal = ({
         inner: cx(
           fullscreenActive ? styles.innerFullscreen : styles.inner,
           dockArrow !== null && styles.innerDockArrow,
+          dockFit && styles.innerDockFit,
           innerClassName,
         ),
         header: cx(
@@ -389,11 +394,13 @@ const FreeModal = ({
       }}
       padding={0}
       radius="md"
-      size={size}
+      size={dockFit ? fitWidth : size}
       style={{
         /* 非全屏的上下留白与可用高度（见 `index.scss` 的 `.root`）；全屏两档读不到 */
         '--modal-gap-bottom': `${gapBottom}px`,
         '--modal-gap-top': `${gapTop}px`,
+        /* 铺满档：框体可用宽度与内层容器的两侧内边距一起让开，媒体按比例收框也读它 */
+        ...(dockFit ? { '--modal-fit-width': fitWidth } : undefined),
         /* 箭头的形状取常量，箭头本身画在内层容器上，位置由 `useDockArrowAnchor` 量出来 */
         '--dock-arrow-height': `${DOCK_ARROW_HEIGHT}px`,
         '--dock-arrow-width': `${DOCK_ARROW_WIDTH}px`,

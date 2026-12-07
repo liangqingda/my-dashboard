@@ -10,15 +10,17 @@
   把窗从遮罩上托起来（全屏态清零边、阴影与圆角；header 那份上圆角也一起清，否则视口顶上会露出
   两只圆角）；
   正文阅读窗高度顶到非全屏可用高度上限：视口高减去上下两档留白，随视口自适应、不再另设 px 硬上限，
-  大屏上尽量铺开；全屏时铺满 `100vw / 100dvh`。两档由外壳按「这一窗是不是坞窗」
-  （`dock.origin === 'dock'`）写进 `--modal-gap-top` / `--modal-gap-bottom`：页面弹窗上下同档
-  （`DOCK_WINDOW_GAP`），框体居中后外边距上下一致、都不贴边；坞窗是「坞条的窗」，
-  上沿只贴顶留一档（`DOCK_WINDOW_TOP_GAP`），坞条上方那一整块都让给内容；下沿让开
-  「坞条顶边 + 箭尖间距 + 箭头」（`DOCK_WINDOW_BOTTOM_GAP`），框体底边因此浮在坞条上方。
-  图片 / 视频按比例收框时读同一个 `--modal-available-height` 反算宽度，铺满高度后同样不丢比例。
-- **坞窗底下那枚指着图标的箭头**：只有**从图标打开的**坞窗画（判据是同在导出的
-  `useDockWindowFromIcon`——页面里点开接管的那一扇不占任何图标的位，没有可指的格），
-  全屏铺满时也不画。不加 DOM：给内层定位容器（`.inner`，全屏固定层）挂 `.innerDockArrow`，
+  大屏上尽量铺开；全屏时铺满 `100vw / 100dvh`。两档由外壳按「这一窗是不是**从图标打开的**坞窗」
+  （`dock.origin === 'dock'` 且 `useDockWindowFromIcon`）写进 `--modal-gap-top` / `--modal-gap-bottom`：
+  页面弹窗、以及页面里点开被坞窗接管的那一扇，上下同档（`DOCK_WINDOW_GAP`），框体居中后外边距上下一致、
+  宽度仍走各自的 `size`；从图标打开的坞窗是「坞条的窗」，按「占满坞条上方」来——上沿与左右各只留一档
+  贴边（`DOCK_WINDOW_EDGE_GAP`），宽度铺到 `calc(100vw − 2 × DOCK_WINDOW_EDGE_GAP)`
+  （`--modal-fit-width` + `.innerDockFit` 清掉组件库内层两侧的 5vw，否则 `max-width: 100%` 只能到 90vw），
+  下沿让开「坞条顶边 + 箭尖间距 + 箭头」（`DOCK_WINDOW_BOTTOM_GAP`），框体底边因此浮在坞条上方。
+  图片 / 视频按比例收框时读同一个 `--modal-available-height` 反算宽度、可用宽度读 `--modal-fit-width`，
+  铺满后同样不丢比例。
+- **坞窗底下那枚指着图标的箭头**：只有**从图标打开的**坞窗画（判据与上面那档尺寸同一个，
+  页面里点开接管的那一扇不占任何图标的位，没有可指的格），全屏铺满时也不画。不加 DOM：给内层定位容器（`.inner`，全屏固定层）挂 `.innerDockArrow`，
   用 `::before / ::after` 两个 `clip-path` 三角形叠出 1px 边线——外层取框体边线色、内层取框体底色
   （`--dock-arrow-surface`：媒体窗黑舞台、阅读窗画布纸），顶边压在框体下边框上盖掉那 1px，往下收成一个尖。
   位置由 `hooks/useDockArrowAnchor` 量：纵向取框体的布局值（`offsetParent` 矩形 +
@@ -247,7 +249,7 @@
 | `closeOnClickOutside` | 普通弹窗点遮罩是否关窗，默认 `true`。已收录的弹窗不看这一项：遮罩只负责收进程序坞；未收录时仍按这一项正常关闭，绝不误收 |
 | `closeOnEscape` / `closeOnSpace` / `spaceAction` / `restoreOwnerOnSpace` / `trapFocus` | Esc 是否关窗、空格是否允许收起 / 关窗（默认跟随 `closeOnEscape`）；`spaceAction` 定空格关闭的口径（`dismiss` 收回程序坞 / `close` 与 X 同一口径：关闭这一窗、条目留着），内容翻到程序坞外时两者都先装回自己那条；`restoreOwnerOnSpace` 默认 `true`，自己带空格去向设置的窗（视频预览）传 `false`、空格仍按设置走；上层浮层开着时由调用方关掉，避免一下全关 / 焦点被抢、是否锁焦点 |
 | `shortcutsEnabled` | 默认 `true`；加载中、上层浮层开着时传 `false`，一次收掉翻页、方向键、`F` 全屏、`M` 切程序坞、`L` 列表、`S` 面板、`C` 复制与删除键（空格也一并收；只关窗的 `closeOnSpace` 另把关） |
-| `size` / `centered` / `closeLabel` | 宽度档（默认 `min(1200px, 92vw)`）、是否垂直居中、关闭按钮的 `aria-label` |
+| `size` / `centered` / `closeLabel` | 宽度档（默认 `min(1200px, 92vw)`）、是否垂直居中、关闭按钮的 `aria-label`。**从图标打开的坞窗不吃 `size`**：那一档按视口铺满（见上面「框体」），因为它要占满坞条上方的整块空间 |
 | `contentClassName` / `bodyClassName` / `innerClassName` | 只加增量类名，复制框体 / header 样式不算；`innerClassName` 加在 Mantine 内层定位容器上（全屏时清两侧 5vw 内边距用） |
 
 ## 全屏偏好：`hooks/useModalFullscreen`
@@ -283,8 +285,8 @@ const { fullscreen, toggle } = useModalFullscreen(storageKey, {
 
 ## 两种高度模式
 
-- `height="reading"`（默认）：框体顶到非全屏可用高度上限（视口高减去上下两档留白，坞窗上沿贴顶、
-  下沿让开坞条与箭头），配翻篇 / 全屏 / 目录；
+- `height="reading"`（默认）：框体顶到非全屏可用高度上限（视口高减去上下两档留白；从图标打开的坞窗
+  上沿贴边、下沿让开坞条与箭头），配翻篇 / 全屏 / 目录；
 - `height="auto"`：高度随内容、上限同为非全屏可用高度、正文自己滚
   （`.body` 自带 `overflow-y: auto` 与左右内边距），给说明、短表单、列表这类普通弹窗。
 

@@ -23,15 +23,18 @@
 
 /*
  * 非全屏框体的高度令牌：
- * - 上下留白各一档，由外壳按「这一窗是不是坞窗」注入：页面弹窗上下同一档（`DOCK_WINDOW_GAP`）
- *   居中；坞窗上沿只贴边留一档（`DOCK_WINDOW_TOP_GAP`）、下沿空出坞条与箭头
- *   （`DOCK_WINDOW_BOTTOM_GAP`），坞条上方那一整块都归内容，不再上下对称；
+ * - 上下留白各一档，由外壳按「这一窗是不是从图标打开的坞窗」注入：页面弹窗上下同一档
+ *   （`DOCK_WINDOW_GAP`）居中；从图标打开的坞窗上沿只贴边留一档（`DOCK_WINDOW_EDGE_GAP`）、
+ *   下沿空出坞条与箭头（`DOCK_WINDOW_BOTTOM_GAP`），坞条上方那一整块都归内容，不再上下对称；
  * - `--modal-available-height` 是框体高度上限：视口高减去上下两档留白，框体随视口长高，
  *   不再另设 px 硬上限——大屏上尽量铺开、展示更多内容，窄屏由留白比例兜底；
- *   图片 / 视频按比例收框时也读它反算宽度，占满后同样不丢比例。
+ *   图片 / 视频按比例收框时也读它反算宽度，占满后同样不丢比例；
+ * - `--modal-fit-width` 是「框体可用宽度」：页面弹窗取内层容器两侧各 5vw 之后的 90vw，
+ *   从图标打开的坞窗取视口减去左右各一档贴边留白，宽度铺到两边。
  * 全屏（含视频网页全屏）不走这一档，框体由各自的全屏类铺满。
  */
 .root {
+  --modal-fit-width: 90vw;
   --modal-gap-top: 80px;
   --modal-gap-bottom: 80px;
   --modal-available-height: calc(
@@ -46,6 +49,14 @@
 .root .inner {
   padding-top: var(--modal-gap-top);
   padding-bottom: var(--modal-gap-bottom);
+}
+
+/*
+ * 铺满档（从图标打开的坞窗）：清掉组件库给内层容器垫的两侧 5vw。
+ * 不清的话框体 `max-width: 100%` 只能到 90vw，宽度永远铺不到 `--modal-fit-width` 那一档。
+ */
+.innerDockFit {
+  padding-inline: 0;
 }
 
 /*
