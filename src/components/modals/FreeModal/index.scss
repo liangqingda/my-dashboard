@@ -52,10 +52,14 @@
 }
 
 /*
- * 铺满档（从图标打开的坞窗）：清掉组件库给内层容器垫的两侧 5vw。
- * 不清的话框体 `max-width: 100%` 只能到 90vw，宽度永远铺不到 `--modal-fit-width` 那一档。
+ * 铺满档（从图标打开的坞窗）：清掉组件库给内层容器垫的两侧 5vw——不清的话框体
+ * `max-width: 100%` 只能到 90vw，宽度永远铺不到 `--modal-fit-width` 那一档。
+ *
+ * 同时改成**贴着下沿**摆（不是垂直居中）：框体底边到坞条的距离因此每个坞窗都一样，
+ * 内容本身矮的窗（按比例收框的图片 / 视频）多出来的那一截落在上沿，不会插在窗与坞条中间。
  */
 .innerDockFit {
+  align-items: flex-end;
   padding-inline: 0;
 }
 
@@ -132,6 +136,21 @@
  * 高度随内容的普通弹窗（确认 / 说明 / 短表单）：不占固定高度，上限同非全屏可用高度，
  * 正文自己滚。写在 `.content` 之后，同权重靠顺序压过阅读档高度。
  */
+/*
+ * 铺满档的框体：上沿顶到视口、两侧贴边，上沿那两只圆角也一并削平——
+ * 圆角是「浮在遮罩上的一扇窗」的样子，贴着视口边的窗再来圆角就露两道缺口。
+ * 下沿仍留圆角（它浮在坞条上方，收边照旧）。
+ */
+.contentDockFit {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+
+  .header {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+}
+
 .contentAuto {
   height: auto;
   max-height: var(--modal-available-height);

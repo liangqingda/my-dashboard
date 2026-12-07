@@ -69,11 +69,11 @@ export const DOCK_BAR_TOP = DOCK_EDGE_GAP + DOCK_BAR_HEIGHT;
 export const DOCK_WINDOW_GAP = 80;
 
 /**
- * 从图标打开的坞窗非全屏时的贴边留白（px）：上沿与左右两侧同一档。
- * 坞窗是「坞条的窗」——坞条上方那一整块都该给它用，所以按「尽量占满」来，
- * 只在视口边上留一档呼吸距离，不像页面弹窗那样上下对称、两侧各让 5vw。
+ * 从图标打开的坞窗非全屏时，上沿与左右两侧的留白（px）：**不贴边留空**，
+ * 坞条上方那一整块都给它用（框体自己的 1px 描边是唯一的边）。
+ * 这一档留着是为了要「留一点」时只改这一个数，不必动布局。
  */
-export const DOCK_WINDOW_EDGE_GAP = 12;
+export const DOCK_WINDOW_EDGE_GAP = 0;
 
 /** 坞窗底下那枚指向图标的箭头：宽、高与箭尖到坞条顶边的距离（px） */
 export const DOCK_ARROW_WIDTH = 28;

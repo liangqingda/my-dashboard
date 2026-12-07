@@ -152,8 +152,11 @@ const FreeModal = ({
   const dockFit = dock?.origin === 'dock' && fromIcon;
   const gapTop = dockFit ? DOCK_WINDOW_EDGE_GAP : DOCK_WINDOW_GAP;
   const gapBottom = dockFit ? DOCK_WINDOW_BOTTOM_GAP : DOCK_WINDOW_GAP;
-  /** 铺满档的宽度：视口减去左右各一档贴边留白（内层容器的两侧 5vw 由 `.innerDockFit` 清掉） */
-  const fitWidth = `calc(100vw - ${DOCK_WINDOW_EDGE_GAP * 2}px)`;
+  /**
+   * 铺满档的宽度：视口宽，只让给框体自己的 1px 描边（左右各一条）与那一档贴边留白。
+   * 内层容器两侧那 5vw 由 `.innerDockFit` 清掉，否则 `max-width: 100%` 卡在 90vw。
+   */
+  const fitWidth = `calc(100vw - ${DOCK_WINDOW_EDGE_GAP * 2 + 2}px)`;
   /**
    * 框体底下那枚指着激活图标的箭头：只属于**从图标打开的**坞窗（页面里点开接管的那一扇
    * 不占任何图标的位，没有可指的格），全屏铺满时也不画。
@@ -353,6 +356,7 @@ const FreeModal = ({
           styles.content,
           height === 'auto' && styles.contentAuto,
           fullscreen?.active && styles.contentFullscreen,
+          dockFit && styles.contentDockFit,
           contentClassName,
         ),
         inner: cx(

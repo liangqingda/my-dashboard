@@ -13,10 +13,12 @@
   大屏上尽量铺开；全屏时铺满 `100vw / 100dvh`。两档由外壳按「这一窗是不是**从图标打开的**坞窗」
   （`dock.origin === 'dock'` 且 `useDockWindowFromIcon`）写进 `--modal-gap-top` / `--modal-gap-bottom`：
   页面弹窗、以及页面里点开被坞窗接管的那一扇，上下同档（`DOCK_WINDOW_GAP`），框体居中后外边距上下一致、
-  宽度仍走各自的 `size`；从图标打开的坞窗是「坞条的窗」，按「占满坞条上方」来——上沿与左右各只留一档
-  贴边（`DOCK_WINDOW_EDGE_GAP`），宽度铺到 `calc(100vw − 2 × DOCK_WINDOW_EDGE_GAP)`
-  （`--modal-fit-width` + `.innerDockFit` 清掉组件库内层两侧的 5vw，否则 `max-width: 100%` 只能到 90vw），
-  下沿让开「坞条顶边 + 箭尖间距 + 箭头」（`DOCK_WINDOW_BOTTOM_GAP`），框体底边因此浮在坞条上方。
+  宽度仍走各自的 `size`；从图标打开的坞窗是「坞条的窗」，按「占满坞条上方」来——上沿与左右**不留空**
+  （`DOCK_WINDOW_EDGE_GAP` 为 `0`，上沿那两只圆角一并削平，框体自己的 1px 描边就是唯一的边），
+  宽度铺到 `calc(100vw − 2px)`（`--modal-fit-width` + `.innerDockFit` 清掉组件库内层两侧的 5vw，
+  否则 `max-width: 100%` 只能到 90vw），下沿让开「坞条顶边 + 箭尖间距 + 箭头」
+  （`DOCK_WINDOW_BOTTOM_GAP`），框体底边因此浮在坞条上方。铺满档还改成**贴下沿摆**而不是垂直居中：
+  内容本身矮的窗（按比例收框的图片 / 视频）多出来的那一截落在上沿，窗到坞条的距离每个坞窗都一样。
   图片 / 视频按比例收框时读同一个 `--modal-available-height` 反算宽度、可用宽度读 `--modal-fit-width`，
   铺满后同样不丢比例。
 - **坞窗底下那枚指着图标的箭头**：只有**从图标打开的**坞窗画（判据与上面那档尺寸同一个，
