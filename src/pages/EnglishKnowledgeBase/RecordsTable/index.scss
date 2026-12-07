@@ -39,6 +39,12 @@
   text-align: left;
 }
 
+.category {
+  display: block;
+  color: var(--app-ink-soft);
+  font-size: 0.78rem;
+}
+
 /* 连续满分计数：数字等宽，没这个计数的记录（学习中）显示占位 */
 .streak {
   color: var(--app-ink-soft);

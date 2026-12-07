@@ -3,6 +3,7 @@ import { UnstyledButton } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
+import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { cx } from '@/utils/cx';
 
 import { EMPTY_CELL } from '../constants';
@@ -117,10 +118,18 @@ const NotesTable = memo(({
                   </UnstyledButton>
                 </FreeTable.Td>
                 <FreeTable.Td className={styles.topic}>
-                  {row.topicLabel || EMPTY_CELL}
+                  <FreeTruncatedText
+                    className={styles.topic}
+                    ellipsis="end"
+                    text={row.topicLabel || EMPTY_CELL}
+                  />
                 </FreeTable.Td>
                 <FreeTable.Td className={styles.categoryWidth}>
-                  <span className={styles.category}>{row.categoryLabel}</span>
+                  <FreeTruncatedText
+                    className={styles.category}
+                    ellipsis="end"
+                    text={row.categoryLabel}
+                  />
                 </FreeTable.Td>
                 <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
                   {row.updatedLabel || EMPTY_CELL}

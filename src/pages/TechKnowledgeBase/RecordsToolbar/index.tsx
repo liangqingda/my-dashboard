@@ -1,4 +1,4 @@
-import { Group, Select, SegmentedControl } from '@mantine/core';
+import { Group, Select } from '@mantine/core';
 
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 
@@ -6,7 +6,6 @@ import {
   ALL_CATEGORIES,
   SEARCH_PLACEHOLDER,
   SEARCH_WIDTH,
-  STATUS_FILTERS,
 } from '../constants';
 
 import type { RecordsToolbarProps } from './types';
@@ -14,7 +13,7 @@ import type { RecordsToolbarProps } from './types';
 import styles from './index.scss';
 
 /**
- * 知识库列表顶部的筛选行：状态分段、分类 / 项目下拉、关键词搜索排一行。
+ * 知识库列表顶部的筛选行：分类 / 项目下拉、关键词搜索排一行。
  * 筛选项归页面持有，这里只负责呈现与冒泡。
  */
 const RecordsToolbar = ({
@@ -24,19 +23,11 @@ const RecordsToolbar = ({
   onCategoryChange,
   onKeywordChange,
   onProjectChange,
-  onStatusChange,
   project,
   projectOptions,
-  status,
 }: RecordsToolbarProps) => (
   <Group className={styles.toolbar} gap="sm" justify="space-between" wrap="wrap">
     <Group gap="sm" wrap="wrap">
-      <SegmentedControl
-        data={STATUS_FILTERS}
-        onChange={onStatusChange}
-        size="xs"
-        value={status}
-      />
       <Select
         allowDeselect={false}
         aria-label="按分类筛选"

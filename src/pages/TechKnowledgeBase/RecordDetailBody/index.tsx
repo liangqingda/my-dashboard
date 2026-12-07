@@ -5,7 +5,7 @@ import FreeTable from '@/components/tables/FreeTable';
 import { getErrorMessage } from '@/utils/error';
 import { fetchTechIndex } from '@/utils/tech-notes';
 
-import { EMPTY_CELL, STATUS_COLORS, STATUS_LABELS } from '../constants';
+import { EMPTY_CELL } from '../constants';
 
 import type { DetailState, RecordDetailBodyProps } from './types';
 
@@ -26,7 +26,7 @@ const fieldRow = (label: string, value: string) => (
 );
 
 /**
- * 记录详情主体：标题、结论、分类、项目、标签与复习节奏。
+ * 记录详情主体：标题、结论、分类、项目、标签。
  * 列表页不铺正文，这一份只在打开某一条时按 ID 从索引里找出来。
  */
 const RecordDetailBody = ({ recordId }: RecordDetailBodyProps) => {
@@ -92,11 +92,6 @@ const RecordDetailBody = ({ recordId }: RecordDetailBodyProps) => {
     );
   }
 
-  const status =
-    detail.status === 'learning' || detail.status === 'mastered'
-      ? detail.status
-      : null;
-
   return (
     <Stack gap="md">
       <Stack gap={6}>
@@ -107,13 +102,6 @@ const RecordDetailBody = ({ recordId }: RecordDetailBodyProps) => {
           <Badge size="xs" variant="light">
             {detail.categoryName}
           </Badge>
-          {status === null ? (
-            <Text size="xs">{detail.status}</Text>
-          ) : (
-            <Badge color={STATUS_COLORS[status]} size="xs" variant="light">
-              {STATUS_LABELS[status]}
-            </Badge>
-          )}
           {detail.project !== null && detail.project !== '' ? (
             <Badge size="xs" variant="light">
               {detail.project}
@@ -129,11 +117,6 @@ const RecordDetailBody = ({ recordId }: RecordDetailBodyProps) => {
       <div className={styles.tableWrap}>
         <FreeTable embedded>
           <FreeTable.Tbody>
-            {fieldRow('复习次数', `${detail.reviewCount} 次`)}
-            {fieldRow(
-              '下次复习',
-              detail.nextReviewAt ?? EMPTY_CELL,
-            )}
             {fieldRow('收录时间', detail.capturedAt || EMPTY_CELL)}
             {fieldRow('更新时间', detail.updatedAt || EMPTY_CELL)}
             {detail.publishedAt

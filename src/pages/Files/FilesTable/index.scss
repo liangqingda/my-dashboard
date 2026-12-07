@@ -11,9 +11,15 @@
   min-height: 0;
 }
 
-/* 类别列只放分类文案（分组模式下整列隐藏），固定窄宽 */
+/* 类别列只放分类文案（分组模式下整列隐藏），固定窄宽；单行省略，超出走 tip */
 .kindWidth {
   width: 6rem;
+}
+
+.kind {
+  display: block;
+  color: var(--app-ink-soft);
+  font-size: 0.76rem;
 }
 
 /*

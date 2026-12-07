@@ -12,6 +12,7 @@ import { memo, useMemo } from 'react';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
+import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { cx } from '@/utils/cx';
 import GroupHeader from '@/components/panels/GroupHeader';
 
@@ -296,7 +297,11 @@ const FilesTable = memo(
           </FreeTable.Td>
           {!grouped && (
             <FreeTable.Td className={styles.kindWidth}>
-              {categoryText}
+              <FreeTruncatedText
+                className={styles.kind}
+                ellipsis="end"
+                text={categoryText}
+              />
             </FreeTable.Td>
           )}
           <FreeTable.ActionTd className={styles.actionWidth}>

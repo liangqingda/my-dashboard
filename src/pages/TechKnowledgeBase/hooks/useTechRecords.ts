@@ -41,7 +41,7 @@ export const useTechRecords = (): UseTechRecordsResult => {
     [],
   );
 
-  /** 记录这次请求失败；被主动取消的请求不算失败。 */
+  /** 读取失败：被主动取消的请求不算失败。 */
   const fail = useCallback((caught: unknown, current: number) => {
     if (requestId.current !== current) {
       return;
@@ -95,13 +95,6 @@ export const useTechRecords = (): UseTechRecordsResult => {
     }
   }, [apply, fail]);
 
-  /** 复习动作成功后：接口回包就是最新索引，直接整体替换，不再多请求一次。 */
-  const applyIndex = useCallback((index: TechNotesIndex) => {
-    setRecords(index.records);
-    setCategories(index.categories);
-    setError(null);
-  }, []);
-
   useEffect(() => {
     const current = requestId.current + 1;
 
@@ -122,7 +115,6 @@ export const useTechRecords = (): UseTechRecordsResult => {
   }, [apply, fail]);
 
   return {
-    applyIndex,
     categories,
     error,
     loading,

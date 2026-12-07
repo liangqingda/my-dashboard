@@ -29,20 +29,26 @@
   cursor: pointer;
 }
 
-/* 命令列：等宽字体，主色；允许长命令折行，别把卡片撑到横向滚动 */
+/* 命令列：等宽字体，主色；单行省略，超出走 tip */
 .command {
   width: 42%;
+}
+
+.commandText {
+  display: block;
   color: var(--app-accent);
   font-family: var(--mantine-font-family-monospace);
   font-size: 0.8rem;
-  overflow-wrap: anywhere;
 }
 
-/* 说明列：字号收小，次级字色，长短不一允许折行 */
+/* 说明列：字号收小，次级字色；单行省略，超出走 tip */
 .desc {
   color: var(--app-ink-soft);
+}
+
+.descText {
+  display: block;
   font-size: 0.75rem;
-  overflow-wrap: anywhere;
 }
 
 /* 复制按钮列：固定窄宽，靠右对齐 */

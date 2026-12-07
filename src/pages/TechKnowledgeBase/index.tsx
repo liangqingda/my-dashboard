@@ -3,20 +3,13 @@ import { Alert, Button, Group, Skeleton, Stack, Text } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
-import { isLocalCapable } from '@/utils/app-mode';
 import { onPageRefresh } from '@/utils/page-refresh';
 
-import {
-  ALL_CATEGORIES,
-  DEFAULT_STATUS_FILTER,
-  SKELETON_ROWS,
-  type StatusFilter,
-} from './constants';
+import { ALL_CATEGORIES, SKELETON_ROWS } from './constants';
 import RecordDetailModal from './RecordDetailModal';
 import RecordsTable from './RecordsTable';
 import RecordsToolbar from './RecordsToolbar';
 import { useRecordNav } from './hooks/useRecordNav';
-import { useReviewAct } from './hooks/useReviewAct';
 import { useTechRecords } from './hooks/useTechRecords';
 import {
   buildCategoryLabels,
@@ -27,22 +20,11 @@ import {
 
 import styles from './index.scss';
 
-/**
- * 技术知识库：看的是「掌握到什么程度」，不是原文。
- *
- * 与英语知识库同一分工——笔记页读内容，这里管状态与复习节奏。
- * 三个动作都转发给 learn-tech 的 `note.py review`，本项目不直接改记录：
- * 复习一次（次数 +1、按阶梯排下次）、标记已掌握、推迟 7 天。
- * 到期（下次复习 ≤ 今天）的行标出来，排在前面。
- */
+/** 技术知识库：按分类 / 项目浏览已沉淀的技术条目，点开看详情。 */
 const TechKnowledgeBase = () => {
-  const { categories, records, loading, error, refresh, reload, applyIndex } =
+  const { categories, records, loading, error, refresh, reload } =
     useTechRecords();
 
-  /** 状态筛选：默认全部，在学 / 已掌握之间切换 */
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>(
-    DEFAULT_STATUS_FILTER,
-  );
   /** 分类筛选：空串表示全部 */
   const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
   /** 项目筛选：空串表示全部 */
@@ -90,16 +72,10 @@ const TechKnowledgeBase = () => {
     [categoryLabels, keyword, records],
   );
 
-  /** 当前筛选结果：先关键词，再状态、分类与项目 */
+  /** 当前筛选结果：先关键词，再分类与项目 */
   const visibleRecords = useMemo(
-    () =>
-      filterRecords(
-        searchedRecords,
-        statusFilter,
-        categoryFilter,
-        projectFilter,
-      ),
-    [categoryFilter, projectFilter, searchedRecords, statusFilter],
+    () => filterRecords(searchedRecords, categoryFilter, projectFilter),
+    [categoryFilter, projectFilter, searchedRecords],
   );
 
   /** 首屏骨架 / 空态 / 列表三种形态先算好，JSX 里不再叠三元 */
@@ -117,11 +93,6 @@ const TechKnowledgeBase = () => {
     detail.resetDetail();
     viewportRef.current?.scrollTo({ top: 0 });
   }, [detail]);
-
-  const canWrite = isLocalCapable();
-
-  /** 复习动作：成功回包替换列表，失败弹全局提示 */
-  const { act, busyId } = useReviewAct({ applyIndex });
 
   return (
     <MenuContentLayout fill title="技术知识库">
@@ -142,13 +113,8 @@ const TechKnowledgeBase = () => {
             setProjectFilter(value);
             resetList();
           }}
-          onStatusChange={(value) => {
-            setStatusFilter(value);
-            resetList();
-          }}
           project={projectFilter}
           projectOptions={projectOptions}
-          status={statusFilter}
         />
         {error !== null ? (
           <Alert color="red" title="读取记录失败">
@@ -187,10 +153,7 @@ const TechKnowledgeBase = () => {
 
         {!showSkeleton && !showEmpty ? (
           <RecordsTable
-            busyId={busyId}
-            canWrite={canWrite}
             categoryLabels={categoryLabels}
-            onAct={act}
             onOpen={detail.openRecord}
             records={visibleRecords}
             viewportRef={viewportRef}

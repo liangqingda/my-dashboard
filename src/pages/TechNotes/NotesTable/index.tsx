@@ -44,11 +44,11 @@ const NotesTable = memo(
                 <span className={styles.count}>({rows.length})</span>
               ) : null}
             </FreeTable.Th>
-            <FreeTable.Th className={styles.categoryWidth} scope="col">
-              分类
-            </FreeTable.Th>
             <FreeTable.Th className={styles.summaryWidth} scope="col">
               描述
+            </FreeTable.Th>
+            <FreeTable.Th className={styles.categoryWidth} scope="col">
+              分类
             </FreeTable.Th>
             <FreeTable.Th className={styles.projectWidth} scope="col">
               项目
@@ -80,11 +80,6 @@ const NotesTable = memo(
                     {record.title}
                   </UnstyledButton>
                 </FreeTable.Td>
-                <FreeTable.Td className={styles.categoryWidth}>
-                  <span className={styles.category}>
-                    {categoryLabel(categoryLabels, record.category)}
-                  </span>
-                </FreeTable.Td>
                 <FreeTable.Td className={styles.summaryWidth}>
                   <FreeTruncatedText
                     className={styles.summary}
@@ -92,10 +87,19 @@ const NotesTable = memo(
                     text={record.summary || EMPTY_CELL}
                   />
                 </FreeTable.Td>
+                <FreeTable.Td className={styles.categoryWidth}>
+                  <FreeTruncatedText
+                    className={styles.category}
+                    ellipsis="end"
+                    text={categoryLabel(categoryLabels, record.category)}
+                  />
+                </FreeTable.Td>
                 <FreeTable.Td className={styles.projectWidth}>
-                  <span className={styles.project}>
-                    {record.project || EMPTY_CELL}
-                  </span>
+                  <FreeTruncatedText
+                    className={styles.project}
+                    ellipsis="end"
+                    text={record.project || EMPTY_CELL}
+                  />
                 </FreeTable.Td>
                 <FreeTable.Td className={styles.time}>
                   {formatDateOrEmpty(record.updatedAt)}

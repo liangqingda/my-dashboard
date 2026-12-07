@@ -1,42 +1,9 @@
-import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { promisify } from 'node:util';
-
-import type { IncomingMessage as HttpRequest } from 'node:http';
 
 import type { Plugin } from 'vite';
 
 import { bothServers } from './middleware-host.js';
-
-const run = promisify(execFile);
-
-/** 复习动作 → note.py 的参数；只认这几个，别的一律拒绝 */
-const REVIEW_ARGS: Record<string, string[]> = {
-  mastered: ['--mastered'],
-  learning: ['--unmastered'],
-  reviewed: [],
-  snooze: ['--days', '7'],
-};
-
-/** 读请求体并解析 JSON，超过 1 MB 直接拒绝 */
-const readJsonBody = async (req: HttpRequest): Promise<unknown> => {
-  let body = '';
-
-  for await (const chunk of req) {
-    body += chunk;
-
-    if (body.length > 1_000_000) {
-      throw new Error('请求体过大');
-    }
-  }
-
-  try {
-    return JSON.parse(body);
-  } catch {
-    throw new Error('请求体不是有效的 JSON');
-  }
-};
 
 /** 构建产物里的索引文件名，与 learn-tech 的 export_index.py 输出同名 */
 const INDEX_FILE = 'tech-notes.index.json';
@@ -118,68 +85,6 @@ export const techNotes = (root: string): Plugin => {
       }
     },
     ...bothServers(async (server) => {
-      // 写入口只做一件事：把动作翻成 note.py 的参数，校验与落盘都归记录仓库
-      server.middlewares.use('/api/tech/review', async (req, res) => {
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-store');
-
-        if (req.method !== 'POST') {
-          res.statusCode = 405;
-          res.end(JSON.stringify({ code: 'EMETHOD', message: '只接受 POST' }));
-
-          return;
-        }
-
-        try {
-          const payload = await readJsonBody(req);
-          const body =
-            typeof payload === 'object' && payload !== null
-              ? (payload as { id?: unknown; action?: unknown })
-              : {};
-          const id = typeof body.id === 'string' ? body.id : '';
-          const action = typeof body.action === 'string' ? body.action : '';
-          const extra = REVIEW_ARGS[action];
-
-          if (!id || !extra) {
-            res.statusCode = 400;
-            res.end(
-              JSON.stringify({ code: 'EINVAL', message: '缺少记录 ID 或动作不认识' }),
-            );
-
-            return;
-          }
-
-          await run(
-            'python3',
-            [
-              path.join(repoDir, 'skills', 'tech-notes', 'scripts', 'note.py'),
-              'review',
-              '--id',
-              id,
-              ...extra,
-            ],
-            { cwd: repoDir },
-          );
-
-          // 写完顺手重新导出索引：页面拿到就是最新的一份
-          await run('python3', [path.join(repoDir, 'scripts', 'export_index.py')], {
-            cwd: repoDir,
-          });
-
-          res.end(JSON.stringify({ index: await readIndex() }));
-        } catch (error) {
-          res.statusCode = 500;
-          res.end(
-            JSON.stringify({
-              code: 'ERUN',
-              message: `复习操作失败：${
-                error instanceof Error ? error.message : '未知原因'
-              }`,
-            }),
-          );
-        }
-      });
-
       // 读入口：索引 + 单篇正文
       server.middlewares.use('/api/tech/notes', async (req, res) => {
         res.setHeader('Content-Type', 'application/json; charset=utf-8');

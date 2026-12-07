@@ -8,74 +8,53 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 分类、状态、复习次数、下次复习、操作都放短内容，固定宽度；知识点占剩余宽度 */
+/* 分类、项目列放短内容，固定宽度；知识点与描述占剩余宽度 */
 .categoryWidth {
   width: 6.5rem;
 }
 
-.statusWidth {
-  width: 5.5rem;
-}
-
-.countWidth {
-  width: 4.5rem;
-}
-
-.nextWidth {
-  width: 8.5rem;
-}
-
-/* 操作列三颗图标（复习 / 已掌握 / 推迟）：列宽按三颗 sm 按钮加间距预留；对齐与间距由 FreeTable 操作列组件给 */
-.actionWidth {
+.projectWidth {
   width: 7.5rem;
 }
 
-/* 知识点标题两行截断，放不下时由 FreeTruncatedText 在被指到时弹全称 */
-.title {
-  display: block;
-  padding: 0;
-  color: var(--app-ink);
-  font-size: 0.8rem;
-  line-height: 1.4;
-  text-align: left;
+.summaryWidth {
+  min-width: 12rem;
 }
 
+/* 各文本列单行省略；文案全部交给 FreeTruncatedText，超出才弹 tip */
 .summary {
-  margin-top: 2px;
+  display: block;
+  color: var(--app-ink-soft);
+  font-size: 0.76rem;
+}
+
+.project {
+  display: block;
   color: var(--app-ink-soft);
   font-size: 0.74rem;
+}
+
+.category {
+  display: block;
+  color: var(--app-ink-soft);
+  font-size: 0.78rem;
+}
+
+/* 整行都是打开入口：行内任意位置（含分类、项目）点了就开详情 */
+.row {
+  cursor: pointer;
+}
+
+/* 标题保留按钮：整行的键盘入口，鼠标点它时不再重复触发一次 */
+.name {
+  width: 100%;
+  color: var(--app-ink);
+  font-size: 0.82rem;
   line-height: 1.5;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
-/* 项目标记：挂在分类后面，轻一点，不抢标题 */
-.project {
-  margin-top: 2px;
-  color: var(--app-ink-soft);
-  font-size: 0.68rem;
-}
-
-/* 复习次数：数字等宽 */
-.count {
-  color: var(--app-ink-soft);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* 下次复习日期：等宽数字；到期用异常色 */
-.next {
-  color: var(--app-ink-soft);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.due {
-  color: var(--app-status-danger);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* 整行都是打开入口：行内任意位置（含分类、时间）点了就开详情 */
-.row {
-  cursor: pointer;
+.name:hover {
+  color: var(--app-accent);
 }

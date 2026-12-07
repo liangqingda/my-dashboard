@@ -63,9 +63,11 @@ const RecordsTable = memo(
               />
             </FreeTable.Td>
             <FreeTable.Td>
-              <Badge size="xs" variant="light">
-                {categoryLabel(categoryLabels, record.categoryKey)}
-              </Badge>
+              <FreeTruncatedText
+                className={styles.category}
+                ellipsis="end"
+                text={categoryLabel(categoryLabels, record.categoryKey)}
+              />
             </FreeTable.Td>
             <FreeTable.Td>
               <Badge

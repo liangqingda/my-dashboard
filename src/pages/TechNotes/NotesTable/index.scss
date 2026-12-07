@@ -26,21 +26,21 @@
   min-width: 12rem;
 }
 
-/* 结论单独成列：单行、不折行，超出走组件的尾部省略 */
+/* 各文本列单行省略；文案全部交给 FreeTruncatedText，超出才弹 tip */
 .summary {
   display: block;
   color: var(--app-ink-soft);
   font-size: 0.76rem;
 }
 
-/* 项目标记：纯文字，不抢标题 */
 .project {
+  display: block;
   color: var(--app-ink-soft);
   font-size: 0.74rem;
 }
 
-/* 分类纯文字：口径与英语笔记页一致 */
 .category {
+  display: block;
   color: var(--app-ink-soft);
   font-size: 0.78rem;
 }

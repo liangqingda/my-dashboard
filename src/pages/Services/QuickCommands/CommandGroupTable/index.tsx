@@ -6,6 +6,7 @@
 
 import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FreeTable from '@/components/tables/FreeTable';
+import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { copyText } from '@/utils/clipboard';
 
 import type { CommandGroupTableProps } from './types';
@@ -25,9 +26,19 @@ const CommandGroupTable = ({ group }: CommandGroupTableProps) => (
           onClick={() => void copyText(item.name)}
         >
             <FreeTable.Td className={styles.command}>
-              <code>{item.name}</code>
+              <FreeTruncatedText
+                className={styles.commandText}
+                ellipsis="end"
+                text={item.name}
+              />
             </FreeTable.Td>
-            <FreeTable.Td className={styles.desc}>{item.desc}</FreeTable.Td>
+            <FreeTable.Td className={styles.desc}>
+              <FreeTruncatedText
+                className={styles.descText}
+                ellipsis="end"
+                text={item.desc}
+              />
+            </FreeTable.Td>
             <FreeTable.Td className={styles.action}>
               <CopyIconButton label={`复制 ${item.name}`} size="xs" text={item.name} />
             </FreeTable.Td>
