@@ -64,18 +64,12 @@
 }
 
 /*
- * 坞窗底下那枚指着激活图标的箭头：**两条微微外鼓的曲线**收成一个软尖，不是两道死直线。
- * 形状交给一段 SVG 蒙版（`mask-size: 100% 100%` 拉满盒子），盒子改宽高形状跟着缩放、不走形；
- * 依旧是两层叠出 1px 边线——外层取框体边线色、内层取框体底色，顶边压在框体下边框上。
+ * 坞窗底下那枚指着激活图标的箭头：两层三角形叠出 1px 边线——外层取框体边线色、内层取框体底色，
+ * 顶边压在框体下边框上（把那条横线盖出一小段），两道斜边向下收成一个尖。
  * 画在内层定位容器上而不是框体里：框体 `overflow: hidden`，画在里面会被裁掉。
  * 位置由外壳量好写进变量：`--dock-arrow-x` 是视口横坐标（激活图标中心，窄窗时压回框体里），
  * `--dock-arrow-bottom` 是框体底边距视口底；宽高取 `DOCK_ARROW_WIDTH / HEIGHT`。
- *
- * 路径是一段三次贝塞尔（控制点把中段往外带约 1.8px）收在正中那一点上，
- * 底尖因此带一点点弧度、两侧读起来是弯的，不是硬折角。
  */
-$dock-arrow-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0%200C2%204.6%206.8%208.9%2010%2010C13.2%208.9%2018%204.6%2020%200Z'/%3E%3C/svg%3E");
-
 .innerDockArrow::before,
 .innerDockArrow::after {
   content: '';
@@ -88,12 +82,7 @@ $dock-arrow-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
   pointer-events: none;
   transform: translateX(-50%);
   transition: left 180ms var(--app-ease-standard);
-  -webkit-mask-image: $dock-arrow-shape;
-  mask-image: $dock-arrow-shape;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
   animation: dock-arrow-in 180ms var(--app-ease-standard) both;
 }
 
@@ -102,10 +91,10 @@ $dock-arrow-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
   background: var(--app-line-strong);
 }
 
-/* 纸面层：窄 3px、矮 1px，露出一道 1px 边线；顶边比边线层再抬 1px，盖掉下边框那 1px */
+/* 纸面层：窄 4px、矮 1px，露出 1px 边线；顶边与边线层齐平，盖掉下边框那 1px */
 .innerDockArrow::after {
   bottom: calc(var(--dock-arrow-bottom) - var(--dock-arrow-height) + 2px);
-  width: calc(var(--dock-arrow-width) - 3px);
+  width: calc(var(--dock-arrow-width) - 4px);
   height: calc(var(--dock-arrow-height) - 1px);
   background: var(--dock-arrow-surface, var(--app-bg));
 }

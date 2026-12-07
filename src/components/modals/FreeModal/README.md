@@ -24,11 +24,8 @@
   铺满后同样不丢比例。
 - **坞窗底下那枚指着图标的箭头**：只有**从图标打开的**坞窗画（判据与上面那档尺寸同一个，
   页面里点开接管的那一扇不占任何图标的位，没有可指的格），全屏铺满时也不画。不加 DOM：给内层定位容器（`.inner`，全屏固定层）挂 `.innerDockArrow`，
-  用 `::before / ::after` 两层叠出 1px 边线——外层取框体边线色、内层取框体底色
-  （`--dock-arrow-surface`：媒体窗黑舞台、阅读窗画布纸），顶边压在框体下边框上盖掉那 1px。
-  形状不是三角形，而是一段**两次外鼓的曲线**收在正中那一点上（两侧读起来是弯的、底尖带弧度）：
-  形状写在一条 SVG 蒙版里（`mask-image` 的 data URI，`mask-size: 100% 100%` 拉满盒子），
-  宽高常量改了形状跟着缩放，不必再改一遍路径。
+  用 `::before / ::after` 两个 `clip-path` 三角形叠出 1px 边线——外层取框体边线色、内层取框体底色
+  （`--dock-arrow-surface`：媒体窗黑舞台、阅读窗画布纸），顶边压在框体下边框上盖掉那 1px，往下收成一个尖。
   位置由 `hooks/useDockArrowAnchor` 量：纵向取框体的布局值（`offsetParent` 矩形 +
   `offsetTop / offsetHeight`，避开开合动画的 transform），横向取激活图标 `getBoundingClientRect()`
   的中心、再按 `DOCK_ARROW_EDGE_INSET` 压回框体内（窄窗配靠边的图标时不被截在框体边上）。
