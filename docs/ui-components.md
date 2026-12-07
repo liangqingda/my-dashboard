@@ -42,7 +42,7 @@
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
 | 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
 | 加载中 | `Loader`（占位骨架 `Skeleton`） |
-| 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示点整条即关，hover 给 pointer 与浅底；`autoClose: false` 的常驻提示不接这一手 |
+| 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示与 red 终态错误点整条即关，hover 给 pointer 与浅底；其余 `autoClose: false` 的常驻提示（等待态 / 带动作按钮）不接这一手，只走关闭按钮 |
 | 页面 / 整站崩了的兜底 | `AppErrorBoundary`（内容区一层 + 根一层，只换出错那一块；判据与挂载位置见 `docs/bundling.md`） |
 | 「有新版本，刷新后生效」的提示 | `BuildUpdateNotice`（页面重新可见 / 聚焦时比一次版本，不轮询、不自动刷新） |
 | 折叠 / 展开 | `Collapse`、`Accordion` |

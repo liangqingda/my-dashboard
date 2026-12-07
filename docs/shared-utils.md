@@ -28,7 +28,7 @@
 | 键盘事件落点是不是输入框 / 可编辑区 | `@/utils/typing-target` 的 `isTypingTarget(target)`（全局快捷键先问它） |
 | 全站快捷键的键位与速查文案 | `@/utils/global-shortcuts` 的 `DOCK_TOGGLE_KEY` / `GLOBAL_SHORTCUTS`（布局监听与顶栏设置同读一份；弹窗内键位不登记在这里） |
 | 剪贴板复制 | `@/utils/clipboard` 的 `copyText(text)` 与 `COPY_FEEDBACK_DURATION` |
-| 一次性提示（toast） | `@/utils/notify` 的 `notify(data)`（包住 Mantine 的 `notifications.show`：会自动收起的提示点整条即关，`autoClose: false` 的常驻提示只走关闭按钮） |
+| 一次性提示（toast） | `@/utils/notify` 的 `notify(data)`（包住 Mantine 的 `notifications.show`：会自动收起的提示与 red 终态错误点整条即关，其余常驻提示只走关闭按钮） |
 | 跑一次动作 + 一条结果提示（成功 / 失败文案、挂载守卫） | `@/hooks/useRunWithNotice` 的 `useRunWithNotice()`：返回执行函数，外部打开 / 访达 / VSCode 那一组共用 |
 | 复制图标按钮 | `@/components/buttons/CopyIconButton` |
 | 页面级刷新 | `@/utils/page-refresh` 的 `requestPageRefresh()` / `onPageRefresh(handler)` |
