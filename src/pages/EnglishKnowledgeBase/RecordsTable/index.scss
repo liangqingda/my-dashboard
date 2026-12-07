@@ -1,5 +1,13 @@
 /* 记录表格：边框、表头与行 hover 由 FreeTable 负责，这里只补列宽与内容样式 */
 
+/* 「知识点」列标题后面的数量，如「知识点 (12)」：表头统一的浅色小数字 */
+.headerCount {
+  margin-left: 4px;
+  color: var(--app-ink-faint);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
 /* 分类、状态、连续满分、更新时间、操作都放短内容，固定宽度；知识点占剩余宽度 */
 .categoryWidth {
   width: 5.5rem;

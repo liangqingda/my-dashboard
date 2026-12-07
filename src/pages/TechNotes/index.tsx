@@ -12,7 +12,7 @@ import { useActiveNote } from './hooks/useActiveNote';
 import { useNotesFilter } from './hooks/useNotesFilter';
 import { useTechNotes } from './hooks/useTechNotes';
 import { clearNoteCache } from './utils/note-cache';
-import { buildCategoryLabels, countLabel } from './utils/notes';
+import { buildCategoryLabels } from './utils/notes';
 
 import styles from './index.scss';
 
@@ -23,7 +23,7 @@ import styles from './index.scss';
  * 点一行打开原文，正文按需取，列表不随包下发。
  */
 const TechNotes = () => {
-  const { categories, generatedAt, records, loading, error, refresh, reload } =
+  const { categories, records, loading, error, refresh, reload } =
     useTechNotes();
 
   // 页面标题栏的「刷新当前页面」：重新读取索引
@@ -47,9 +47,6 @@ const TechNotes = () => {
     () => notesFilter.apply(records),
     [notesFilter, records],
   );
-
-  /** 计数文案：筛选命中数与总数 */
-  const countText = countLabel(visibleRecords.length, records.length);
 
   /** 详情的开合、取正文与翻篇 */
   const activeNote = useActiveNote({ notes: visibleRecords });
@@ -95,14 +92,6 @@ const TechNotes = () => {
         }
         fill
         onToggleFilter={() => setNotesFilterOpen(!notesFilterOpen)}
-        stats={[
-          { label: '记录', value: `${records.length} 条` },
-          {
-            hint: '索引由 learn-tech 的 export_index.py 生成，不是实时读记录',
-            label: '索引更新',
-            value: generatedAt || '—',
-          },
-        ]}
         title="技术笔记"
       >
         <Stack className={styles.shell} gap="sm">
@@ -119,7 +108,6 @@ const TechNotes = () => {
 
           <NotesTable
             categoryLabels={categoryLabels}
-            countText={countText}
             filtered={notesFilter.active}
             loading={loading}
             onOpen={activeNote.open}

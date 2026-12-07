@@ -52,7 +52,10 @@ const RecordsTable = memo(
       <FreeTable tabularNums viewportRef={viewportRef}>
         <FreeTable.Thead>
           <FreeTable.Tr>
-            <FreeTable.Th scope="col">知识点</FreeTable.Th>
+            <FreeTable.Th scope="col">
+              知识点
+              <span className={styles.headerCount}>({records.length})</span>
+            </FreeTable.Th>
             <FreeTable.Th className={styles.categoryWidth} scope="col">
               分类
             </FreeTable.Th>

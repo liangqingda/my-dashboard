@@ -21,7 +21,6 @@ import RecordsToolbar from './RecordsToolbar';
 import {
   buildCategoryLabels,
   categoryLabel,
-  countLabel,
   filterRecords,
   searchRecords,
 } from './utils/records';
@@ -112,9 +111,6 @@ const Review = () => {
     viewportRef.current?.scrollTo({ top: 0 });
   }, [detail]);
 
-  /** 计数文案：筛选命中数与总数 */
-  const countText = countLabel(visibleRecords.length, records.length);
-
   /** 删除编排：确认框、请求态与提交提示与程序坞详情窗共用 */
   const deletion = useRecordDelete({
     onDeleted: (id) => {
@@ -129,9 +125,7 @@ const Review = () => {
         <RecordsToolbar
           category={categoryFilter}
           categoryOptions={categoryOptions}
-          countText={countText}
           keyword={keyword}
-          loading={loading}
           onCategoryChange={(value) => {
             setCategoryFilter(value);
             resetList();
@@ -145,7 +139,6 @@ const Review = () => {
             resetList();
           }}
           status={statusFilter}
-          total={records.length}
         />
         {error !== null ? (
           <Alert color="red" title="读取记录失败">

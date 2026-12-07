@@ -9,9 +9,6 @@ import {
 
 import type { UseTechNotesResult } from '../types';
 
-/** 索引生成时间：没有读到索引时为空串 */
-const EMPTY_GENERATED_AT = '';
-
 const EMPTY_RECORDS: TechRecord[] = [];
 const EMPTY_CATEGORIES: TechNotesIndex['categories'] = [];
 
@@ -24,7 +21,6 @@ export const useTechNotes = (): UseTechNotesResult => {
   const [records, setRecords] = useState<TechRecord[]>(EMPTY_RECORDS);
   const [categories, setCategories] =
     useState<TechNotesIndex['categories']>(EMPTY_CATEGORIES);
-  const [generatedAt, setGeneratedAt] = useState(EMPTY_GENERATED_AT);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
@@ -38,7 +34,6 @@ export const useTechNotes = (): UseTechNotesResult => {
 
       setRecords(index.records);
       setCategories(index.categories);
-      setGeneratedAt(index.generatedAt);
       setError(null);
       setLoading(false);
     },
@@ -121,7 +116,6 @@ export const useTechNotes = (): UseTechNotesResult => {
   return {
     categories,
     error,
-    generatedAt,
     loading,
     records,
     refresh,

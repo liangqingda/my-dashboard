@@ -70,10 +70,6 @@ export const searchRecords = (
   );
 };
 
-/** 计数文案：筛选命中数与总数 */
-export const countLabel = (shown: number, total: number): string =>
-  shown === total ? `共 ${total} 条` : `筛出 ${shown} / ${total} 条`;
-
 /** 项目清单：索引里出现过的项目去重，没打标的不摆空选项 */
 export const collectProjects = (records: TechRecord[]): string[] =>
   Array.from(

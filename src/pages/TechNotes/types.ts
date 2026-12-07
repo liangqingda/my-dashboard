@@ -11,8 +11,6 @@ import type { TechNotesIndex, TechRecord } from '@/utils/tech-notes';
 export type UseTechNotesResult = {
   records: TechRecord[];
   categories: TechNotesIndex['categories'];
-  /** 索引生成时间，缺失为空串 */
-  generatedAt: string;
   loading: boolean;
   error: string | null;
   /** 手动刷新（显示 loading） */

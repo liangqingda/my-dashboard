@@ -80,10 +80,6 @@ export const formatScore = (score: number | null): string =>
 export const formatTenStreak = (streak: number | null): string =>
   streak === null ? EMPTY_CELL : `${streak} 次`;
 
-/** 筛选结果的计数文案：搜索 / 筛过之后显示「命中数 / 总数」 */
-export const countLabel = (shown: number, total: number): string =>
-  shown === total ? `共 ${total} 条` : `筛出 ${shown} / ${total} 条`;
-
 /**
  * 删除后那条提示：记录已经删掉了，但提交 / 推送可能没成——一层层如实说，
  * 别把「没有 hash」当成「没有提交」直接吞掉。

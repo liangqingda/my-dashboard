@@ -8,8 +8,6 @@ export type NotesTableProps = {
   rows: TechRecord[];
   /** 分类键 → 中文标题 */
   categoryLabels: Map<string, string>;
-  /** 计数文案：筛选命中数与总数 */
-  countText: string;
   /** 点整行 / 文件名：打开预览 */
   onOpen: (record: TechRecord) => void;
   /** 首次读取还在进行：首屏计数未出前不报 0 */

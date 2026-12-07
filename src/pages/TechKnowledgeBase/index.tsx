@@ -21,7 +21,6 @@ import { useTechRecords } from './hooks/useTechRecords';
 import {
   buildCategoryLabels,
   collectProjects,
-  countLabel,
   filterRecords,
   searchRecords,
 } from './utils/records';
@@ -119,41 +118,18 @@ const TechKnowledgeBase = () => {
     viewportRef.current?.scrollTo({ top: 0 });
   }, [detail]);
 
-  /** 计数文案：筛选命中数与总数 */
-  const countText = countLabel(visibleRecords.length, records.length);
-
   const canWrite = isLocalCapable();
 
   /** 复习动作：成功回包替换列表，失败弹全局提示 */
   const { act, busyId } = useReviewAct({ applyIndex });
 
   return (
-    <MenuContentLayout
-      fill
-      stats={[
-        { label: '记录', value: `${records.length} 条` },
-        {
-          hint: '下次复习日期 ≤ 今天，按复习阶梯（1/3/7/21/45/90 天）排出来的',
-          label: '到期',
-          tone: 'danger',
-          value: `${
-            records.filter(
-              (record) =>
-                record.nextReviewAt !== null &&
-                record.nextReviewAt <= new Date().toISOString().slice(0, 10),
-            ).length
-          } 条`,
-        },
-      ]}
-      title="技术知识库"
-    >
+    <MenuContentLayout fill title="技术知识库">
       <Stack className={styles.shell} gap="sm">
         <RecordsToolbar
           category={categoryFilter}
           categoryOptions={categoryOptions}
-          countText={countText}
           keyword={keyword}
-          loading={loading}
           onCategoryChange={(value) => {
             setCategoryFilter(value);
             resetList();
@@ -173,7 +149,6 @@ const TechKnowledgeBase = () => {
           project={projectFilter}
           projectOptions={projectOptions}
           status={statusFilter}
-          total={records.length}
         />
         {error !== null ? (
           <Alert color="red" title="读取记录失败">

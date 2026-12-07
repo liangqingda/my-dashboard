@@ -17,7 +17,3 @@ export const categoryLabel = (
   labels: Map<string, string>,
   key: string,
 ): string => labels.get(key) ?? key;
-
-/** 计数文案：筛选命中数与总数 */
-export const countLabel = (shown: number, total: number): string =>
-  shown === total ? `共 ${total} 条` : `筛出 ${shown} / ${total} 条`;

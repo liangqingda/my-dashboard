@@ -24,7 +24,6 @@ const NotesTable = memo(
   ({
     rows,
     categoryLabels,
-    countText,
     onOpen,
     loading,
     filtered,
@@ -40,7 +39,7 @@ const NotesTable = memo(
             <FreeTable.Th scope="col">
               笔记
               {showCount ? (
-                <span className={styles.count}>({countText})</span>
+                <span className={styles.count}>({rows.length})</span>
               ) : null}
             </FreeTable.Th>
             <FreeTable.Th className={styles.categoryWidth} scope="col">
