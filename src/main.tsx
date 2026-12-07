@@ -32,6 +32,8 @@ const theme = createTheme({
         classNames: { tooltip: 'app-tip' },
         multiline: true,
         zIndex: 1200,
+        /* 箭头略放大一档：4px 露在浮层外的尖端太窄，远处几乎看不见；7px 指向更明确 */
+        arrowSize: 7,
         styles: {
           tooltip: {
             maxWidth: 'min(360px, calc(100vw - 32px))',

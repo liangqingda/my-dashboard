@@ -27,11 +27,9 @@
   color: var(--app-tip-dark-color);
 }
 
-/* 箭头：口径同 FreeIconAction，读浮层令牌对齐底色并带同一档玻璃虚化 */
+/* 箭头：口径同 FreeIconAction，读和 body 同一份 `--tooltip-bg`；不单独挂玻璃虚化 */
 .arrow {
   background-color: var(--tooltip-bg);
-  -webkit-backdrop-filter: var(--app-tip-backdrop);
-  backdrop-filter: var(--app-tip-backdrop);
 }
 
 /* 设了 `maxHeight` 的长面板：到顶就自己滚，滚动不把外层带着一起滚 */

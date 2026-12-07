@@ -114,13 +114,12 @@
 
 /*
  * 箭头：组件库默认 `background-color: inherit`，浮层本体是半透明玻璃，继承到的是未虚化的
- * 纯色。这里读浮层那份令牌对齐底色，并带上同一档玻璃虚化；经 Tooltip 的 `classNames.arrow`
- * 挂到组件自己的哈希类上（外部层规则压过组件库 `@layer mantine` 内的默认 inherit）。
+ * 纯色。这里读和 body 同一份 `--tooltip-bg` 令牌对齐底色；箭头不单独挂 backdrop-filter，
+ * 针尖大小独立虚化会和 body 拉开色差。经 Tooltip 的 `classNames.arrow` 挂到组件自己的
+ * 哈希类上（外部层规则压过组件库 `@layer mantine` 内的默认 inherit）。
  */
 .arrow {
   background-color: var(--tooltip-bg);
-  -webkit-backdrop-filter: var(--app-tip-backdrop);
-  backdrop-filter: var(--app-tip-backdrop);
 }
 
 /* 危险操作（删除）：只描红，不做实底 */

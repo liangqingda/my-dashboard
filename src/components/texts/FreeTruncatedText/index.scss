@@ -73,13 +73,11 @@
 
 /*
  * 箭头：组件库默认 `background-color: inherit`，浮层本体是半透明玻璃，继承到的是未虚化的
- * 纯色，跟本体不是同一块底；这里直接读浮层那份令牌，并把玻璃虚化一起带到箭头上。
- * 箭头类由组件库注入，通过 Tooltip 的 `classNames.arrow` 挂到组件自己的哈希类上。
- * 组件库那条 `.m_…` 规则在 `@layer mantine` 内、本样式是哈希类（外部层），后写的外部层
- * 自然压过层内规则，所以这里不需要再在全局覆盖组件库哈希类。
+ * 纯色，跟本体不是同一块底；这里直接读浮层那份令牌，和 body 用同一个 `--tooltip-bg`。
+ * 箭头不再单独挂 backdrop-filter：它只有针尖大小，独立虚化会和 body 的背景拉开色差；
+ * 直接复用 body 的半透明底色即可。箭头类由组件库注入，经 `classNames.arrow` 挂到本组件
+ * 哈希类上（外部层规则压过组件库 `@layer mantine` 内的默认 inherit）。
  */
 .arrow {
   background-color: var(--tooltip-bg);
-  -webkit-backdrop-filter: var(--app-tip-backdrop);
-  backdrop-filter: var(--app-tip-backdrop);
 }

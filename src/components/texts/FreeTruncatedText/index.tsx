@@ -169,7 +169,6 @@ const FreeTruncatedText = ({
       {content}
       {showTip ? (
         <Tooltip
-          arrowSize={5}
           classNames={{
             tooltip: cx('app-tip', styles.tooltip, tipDark && styles.tooltipDark),
             arrow: styles.arrow,
