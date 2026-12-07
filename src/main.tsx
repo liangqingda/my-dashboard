@@ -36,10 +36,13 @@ const theme = createTheme({
           tooltip: {
             maxWidth: 'min(360px, calc(100vw - 32px))',
             maxHeight: 'min(280px, 42vh)',
-            overflowX: 'hidden',
-            overflowY: 'auto',
+            /*
+             * 必须保持 visible：箭头是半个露在浮层盒子外的绝对定位元素，body 一旦
+             * overflow:hidden 就会把外露那截裁掉，只剩贴在边缘的一截，看起来像「箭头朝里 / 没箭头」。
+             * 提示文案短、靠 maxWidth 折行，不需要内部滚动。
+             */
+            overflow: 'visible',
             overflowWrap: 'anywhere',
-            overscrollBehavior: 'contain',
           },
         },
       },
