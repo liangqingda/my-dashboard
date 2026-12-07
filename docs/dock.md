@@ -195,7 +195,14 @@ X 在所有弹窗里固定在最右。Mantine 原生关闭按钮一律不画。
 
 - 图标固定 `36px`，hover 按指针沿底部横轴的距离放大，最大 `110%`；位置不动，重叠交给 z-index。
 - 盒子是**固定亮色毛玻璃**，不跟主题变深：低 alpha 白色 + `backdrop-filter` 提亮与饱和，
-  透出来的就是背后的颜色，hover 只让玻璃稍微更亮。padding `11px 12px`、gap `8px`、圆角 `20px`。
+  透出来的就是背后的颜色，hover 只让玻璃稍微更亮。padding `11px 12px`、gap `8px`、圆角 `20px`；
+  上下那 11px 由 `DOCK_BAR_PADDING_Y` 注入成 `--dock-padding-y`，`DOCK_BAR_HEIGHT` / `DOCK_BAR_TOP`
+  直接由它推出来——量「坞条顶边」的场合不另抄一份数字。
+- **坞窗的位置跟着坞条走**：坞窗（`origin: 'dock'`）不像页面弹窗那样上下居中。上沿只贴顶留一档
+  （`DOCK_WINDOW_TOP_GAP`），坞条上方那一整块都归内容；下沿空出「坞条顶边 + 箭尖间距 + 箭头高」
+  （`DOCK_WINDOW_BOTTOM_GAP`），框体底边因此浮在坞条上方，中间夹一枚指着**当前激活图标**的箭头。
+  箭头只属于点图标打开的窗（页面里点开接管的那一扇不占任何图标的位，没有可指的格），全屏铺满时也不画；
+  宽高、间距与量测入口都在 `@/dock/constants` 与 `FreeModal`（`hooks/useDockArrowAnchor`）。
 - 程序坞的形态固定：位置、大小、放大倍率、显隐都不从设置读值；唯一可配的是
   **程序坞里的视频上限**（图标格位与保活份数同值，见上一节与
   [`src/settings/README.md`](../src/settings/README.md)）。顶栏的系统设置面板只改这几项全站设置，

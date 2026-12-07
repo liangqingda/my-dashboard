@@ -59,7 +59,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 12px;
+  /* 上下内边距由外壳按 `DOCK_BAR_PADDING_Y` 注入：量「坞条顶边」时不必另抄一份数字 */
+  padding: var(--dock-padding-y, 11px) 12px;
   pointer-events: auto;
   background: rgb(255 255 255 / 7%);
   border: 1px solid rgb(255 255 255 / 14%);

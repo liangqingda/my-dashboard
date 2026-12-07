@@ -46,19 +46,50 @@ export const MAX_DOCK_ENTRIES = 16;
 /** 图标边长（px）：固定不跟设置走 */
 export const DOCK_ITEM_SIZE = 36;
 
+/** 坞条盒子的上下内边距（px）：与 `dock-bar/index.scss` 同一个变量注入，量坞条顶边时不用猜 */
+export const DOCK_BAR_PADDING_Y = 11;
+
 /** 指针悬停时的最大放大倍数：110% */
 export const DOCK_MAGNIFICATION = 1.1;
 
 /** 程序坞与屏幕底边的间距 */
 export const DOCK_EDGE_GAP = 10;
 
+/** 坞条盒高：图标 + 上下 padding + 上下各 1px 描边 */
+export const DOCK_BAR_HEIGHT = DOCK_ITEM_SIZE + DOCK_BAR_PADDING_Y * 2 + 2;
+
+/** 坞条顶边距屏幕底的距离：坞窗的下沿与箭头都按它让位 */
+export const DOCK_BAR_TOP = DOCK_EDGE_GAP + DOCK_BAR_HEIGHT;
+
 /**
- * 非全屏弹窗与视口上下边缘的统一留白（px）：上下同一档，框体居中后外边距上下一致。
- * 取值要让底边避开程序坞条顶边——坞条顶边距屏幕底 = `DOCK_EDGE_GAP`(10) + 盒高 58
- * （图标 `DOCK_ITEM_SIZE` 36 + 上下 padding 11×2），之外再留一档呼吸距离。
- * `FreeModal` 按这一档收框体高度上限；全屏不读这一档。
+ * 页面弹窗与视口上下边缘的统一留白（px）：上下同一档，框体居中后外边距上下一致。
+ * 取值要让底边避开程序坞条顶边，之外再留一档呼吸距离。
+ * `FreeModal` 按这一档收框体高度上限；全屏不读这一档，坞窗读下面那一组。
  */
 export const DOCK_WINDOW_GAP = 80;
+
+/**
+ * 坞窗非全屏时的上沿留白（px）：坞窗是「坞条的窗」，整块坞条上方的空间都该给它用，
+ * 所以上沿只留一档贴边呼吸距离，不像页面弹窗那样上下对称、把上面一大截空着。
+ */
+export const DOCK_WINDOW_TOP_GAP = 24;
+
+/** 坞窗底下那枚指向图标的箭头：宽、高与箭尖到坞条顶边的距离（px） */
+export const DOCK_ARROW_WIDTH = 28;
+
+export const DOCK_ARROW_HEIGHT = 14;
+
+export const DOCK_ARROW_GAP = 10;
+
+/** 箭头横坐标离框体左右边角的最小距离：再窄就把箭头压在圆角上 */
+export const DOCK_ARROW_EDGE_INSET = 20;
+
+/**
+ * 坞窗非全屏时的下沿留白（px）：坞条顶边 + 箭尖到坞条的间距 + 箭头本身。
+ * 框体底边因此始终浮在坞条上方一档，箭头正好落在两者之间指着激活的那颗图标。
+ */
+export const DOCK_WINDOW_BOTTOM_GAP =
+  DOCK_BAR_TOP + DOCK_ARROW_GAP + DOCK_ARROW_HEIGHT;
 
 /** 收回到图标中心的时长（毫秒）：比展开快一档，收起不拖泥带水 */
 export const DOCK_SHRINK_DURATION = 220;

@@ -7,7 +7,11 @@ import { FocusTrap, Modal } from '@mantine/core';
 import { useCallback, useState } from 'react';
 
 import {
+  DOCK_ARROW_HEIGHT,
+  DOCK_ARROW_WIDTH,
+  DOCK_WINDOW_BOTTOM_GAP,
   DOCK_WINDOW_GAP,
+  DOCK_WINDOW_TOP_GAP,
   DOCK_WINDOW_Z_INDEX,
 } from '@/dock/constants';
 import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context';
@@ -17,6 +21,7 @@ import { cx } from '@/utils/cx';
 import HeaderTitle from './HeaderTitle';
 import { useAutoHideHeader } from './hooks/useAutoHideHeader';
 import { useDeferredListToggle } from './hooks/useDeferredListToggle';
+import { useDockArrowAnchor } from './hooks/useDockArrowAnchor';
 import { useDockNav } from './hooks/useDockNav';
 import { useDockMinimize } from './hooks/useDockMinimize';
 import { useEscapeOnFullscreenExit } from './hooks/useEscapeOnFullscreenExit';
@@ -136,6 +141,23 @@ const FreeModal = ({
       fullscreenActive,
       opened,
     });
+
+  /**
+   * 坞窗是「坞条的窗」：非全屏时上下留白不对称——上沿只贴边留一档，把坞条上方那一整块
+   * 都让给内容；下沿空出坞条本身、箭尖到坞条的间距与箭头，框体底边因此浮在坞条上方。
+   * 页面弹窗没有这层关系，仍按上下同一档居中。
+   */
+  const dockWindow = dock?.origin === 'dock';
+  const gapTop = dockWindow ? DOCK_WINDOW_TOP_GAP : DOCK_WINDOW_GAP;
+  const gapBottom = dockWindow ? DOCK_WINDOW_BOTTOM_GAP : DOCK_WINDOW_GAP;
+  /**
+   * 框体底下那枚指着激活图标的箭头：只属于**从图标打开的**坞窗（页面里点开接管的那一扇
+   * 不占任何图标的位，没有可指的格），全屏铺满时也不画。
+   */
+  const dockArrow = useDockArrowAnchor({
+    enabled: dockWindow && fromIcon && opened && !fullscreenActive,
+    surfaceId: dock?.surfaceId ?? dock?.id,
+  });
 
   /** 从打开点长出来、关闭缩回同一个打开点（换过篇才按现在这一条那一格）；坞窗交 Provider，这里只管页面弹窗；全屏不做几何位移，只淡入淡出 */
   const { isClosing, requestClose, surfaceProps } = useModalSurfaceMotion({
@@ -331,6 +353,7 @@ const FreeModal = ({
         ),
         inner: cx(
           fullscreenActive ? styles.innerFullscreen : styles.inner,
+          dockArrow !== null && styles.innerDockArrow,
           innerClassName,
         ),
         header: cx(
@@ -368,7 +391,20 @@ const FreeModal = ({
       radius="md"
       size={size}
       style={{
-        '--modal-gap': `${DOCK_WINDOW_GAP}px`,
+        /* 非全屏的上下留白与可用高度（见 `index.scss` 的 `.root`）；全屏两档读不到 */
+        '--modal-gap-bottom': `${gapBottom}px`,
+        '--modal-gap-top': `${gapTop}px`,
+        /* 箭头的形状取常量，箭头本身画在内层容器上，位置由 `useDockArrowAnchor` 量出来 */
+        '--dock-arrow-height': `${DOCK_ARROW_HEIGHT}px`,
+        '--dock-arrow-width': `${DOCK_ARROW_WIDTH}px`,
+        /* 箭头底色跟框体底边一致：媒体预览是黑舞台，阅读窗是画布纸 */
+        '--dock-arrow-surface': overlayTone === 'dark' ? '#000' : 'var(--app-bg)',
+        ...(dockArrow === null
+          ? undefined
+          : {
+              '--dock-arrow-bottom': `${dockArrow.bottom}px`,
+              '--dock-arrow-x': `${dockArrow.x}px`,
+            }),
       }}
       styles={{ content: contentStyle }}
       title={

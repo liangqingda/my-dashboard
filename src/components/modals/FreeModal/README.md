@@ -9,9 +9,23 @@
   `overlayTone` 分浅 / 深两档）、140ms fade；框体压一圈 `--app-line-strong` 细边与一道墨色软阴影，
   把窗从遮罩上托起来（全屏态清零边、阴影与圆角；header 那份上圆角也一起清，否则视口顶上会露出
   两只圆角）；
-  正文阅读窗高度顶到非全屏可用高度上限：视口高 − 上下同一档留白（`DOCK_WINDOW_GAP`，
-  见 `@/dock/constants`，取值让底边避开程序坞条），随视口自适应、不再另设 px 硬上限，
-  大屏上尽量铺开；框体居中后外边距上下一致、都不贴边；全屏时铺满 `100vw / 100dvh`。
+  正文阅读窗高度顶到非全屏可用高度上限：视口高减去上下两档留白，随视口自适应、不再另设 px 硬上限，
+  大屏上尽量铺开；全屏时铺满 `100vw / 100dvh`。两档由外壳按「这一窗是不是坞窗」
+  （`dock.origin === 'dock'`）写进 `--modal-gap-top` / `--modal-gap-bottom`：页面弹窗上下同档
+  （`DOCK_WINDOW_GAP`），框体居中后外边距上下一致、都不贴边；坞窗是「坞条的窗」，
+  上沿只贴顶留一档（`DOCK_WINDOW_TOP_GAP`），坞条上方那一整块都让给内容；下沿让开
+  「坞条顶边 + 箭尖间距 + 箭头」（`DOCK_WINDOW_BOTTOM_GAP`），框体底边因此浮在坞条上方。
+  图片 / 视频按比例收框时读同一个 `--modal-available-height` 反算宽度，铺满高度后同样不丢比例。
+- **坞窗底下那枚指着图标的箭头**：只有**从图标打开的**坞窗画（判据是同在导出的
+  `useDockWindowFromIcon`——页面里点开接管的那一扇不占任何图标的位，没有可指的格），
+  全屏铺满时也不画。不加 DOM：给内层定位容器（`.inner`，全屏固定层）挂 `.innerDockArrow`，
+  用 `::before / ::after` 两个 `clip-path` 三角形叠出 1px 边线——外层取框体边线色、内层取框体底色
+  （`--dock-arrow-surface`：媒体窗黑舞台、阅读窗画布纸），顶边压在框体下边框上盖掉那 1px，往下收成一个尖。
+  位置由 `hooks/useDockArrowAnchor` 量：纵向取框体的布局值（`offsetParent` 矩形 +
+  `offsetTop / offsetHeight`，避开开合动画的 transform），横向取激活图标 `getBoundingClientRect()`
+  的中心、再按 `DOCK_ARROW_EDGE_INSET` 压回框体内（窄窗配靠边的图标时不被截在框体边上）。
+  框体正在播动画（开窗 / 收起 / 坞内滑窗）时先收掉箭头，等 `animation.finished` 再量——
+  否则箭头会留在原地看窗自己飞。
 - **配色分两层**（与页面外壳 `BasicLayout` 同一条口径，两个变量都在 `.content` 上打包下发）：
   header 与侧栏（业务侧的目录列）共用软底 `--preview-chrome`（`--app-surface-subtle`），
   正文区是画布纸 `--preview-paper`（`--app-bg`）；两层之间靠一条 `--app-line` 细线分界，
@@ -269,7 +283,8 @@ const { fullscreen, toggle } = useModalFullscreen(storageKey, {
 
 ## 两种高度模式
 
-- `height="reading"`（默认）：框体顶到非全屏可用高度上限（视口高减去上下同一档留白），配翻篇 / 全屏 / 目录；
+- `height="reading"`（默认）：框体顶到非全屏可用高度上限（视口高减去上下两档留白，坞窗上沿贴顶、
+  下沿让开坞条与箭头），配翻篇 / 全屏 / 目录；
 - `height="auto"`：高度随内容、上限同为非全屏可用高度、正文自己滚
   （`.body` 自带 `overflow-y: auto` 与左右内边距），给说明、短表单、列表这类普通弹窗。
 

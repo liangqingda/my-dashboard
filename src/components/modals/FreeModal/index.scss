@@ -23,25 +23,77 @@
 
 /*
  * 非全屏框体的高度令牌：
- * - 上下同一档 `--modal-gap`，框体居中后外边距上下一致；这一档的取值要让底边避开程序坞条
- *   （坞条顶边距屏幕底 ≈ 68px），具体值由外壳从 `@/dock/constants` 的 `DOCK_WINDOW_GAP` 注入，
- *   这里只给兜底值；
+ * - 上下留白各一档，由外壳按「这一窗是不是坞窗」注入：页面弹窗上下同一档（`DOCK_WINDOW_GAP`）
+ *   居中；坞窗上沿只贴边留一档（`DOCK_WINDOW_TOP_GAP`）、下沿空出坞条与箭头
+ *   （`DOCK_WINDOW_BOTTOM_GAP`），坞条上方那一整块都归内容，不再上下对称；
  * - `--modal-available-height` 是框体高度上限：视口高减去上下两档留白，框体随视口长高，
- *   不再另设 px 硬上限——大屏上尽量铺开、展示更多内容，窄屏由留白比例兜底。
+ *   不再另设 px 硬上限——大屏上尽量铺开、展示更多内容，窄屏由留白比例兜底；
+ *   图片 / 视频按比例收框时也读它反算宽度，占满后同样不丢比例。
  * 全屏（含视频网页全屏）不走这一档，框体由各自的全屏类铺满。
  */
 .root {
-  --modal-gap: 80px;
-  --modal-available-height: calc(100dvh - var(--modal-gap) * 2);
+  --modal-gap-top: 80px;
+  --modal-gap-bottom: 80px;
+  --modal-available-height: calc(
+    100dvh - var(--modal-gap-top) - var(--modal-gap-bottom)
+  );
 }
 
 /*
- * 非全屏：内层定位容器的上下内边距取同一档，框体居中后上下留白一致；
+ * 非全屏：内层定位容器的上下内边距取这两档，框体居中后上沿贴顶、下沿让开坞条；
  * 整屏 / 网页全屏不挂这个类（挂 `.innerFullscreen` 清零内边距），不走这里。
  */
 .root .inner {
-  padding-top: var(--modal-gap);
-  padding-bottom: var(--modal-gap);
+  padding-top: var(--modal-gap-top);
+  padding-bottom: var(--modal-gap-bottom);
+}
+
+/*
+ * 坞窗底下那枚指着激活图标的箭头：两层三角形叠出 1px 边线——外层取框体边线色、内层取框体底色，
+ * 顶边压在框体下边框上（把那条横线盖出一小段），两道斜边向下收成一个尖。
+ * 画在内层定位容器上而不是框体里：框体 `overflow: hidden`，画在里面会被裁掉。
+ * 位置由外壳量好写进变量：`--dock-arrow-x` 是视口横坐标（激活图标中心，窄窗时压回框体里），
+ * `--dock-arrow-bottom` 是框体底边距视口底；宽高取 `DOCK_ARROW_WIDTH / HEIGHT`。
+ */
+.innerDockArrow::before,
+.innerDockArrow::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--dock-arrow-bottom) - var(--dock-arrow-height) + 1px);
+  left: var(--dock-arrow-x);
+  width: var(--dock-arrow-width);
+  height: var(--dock-arrow-height);
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: left 180ms var(--app-ease-standard);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation: dock-arrow-in 180ms var(--app-ease-standard) both;
+}
+
+/* 边线层：顶边与框体下边框重合，读起来就是那条横线拐下来兜住了角 */
+.innerDockArrow::before {
+  background: var(--app-line-strong);
+}
+
+/* 纸面层：窄 4px、矮 1px，露出 1px 边线；顶边与边线层齐平，盖掉下边框那 1px */
+.innerDockArrow::after {
+  bottom: calc(var(--dock-arrow-bottom) - var(--dock-arrow-height) + 2px);
+  width: calc(var(--dock-arrow-width) - 4px);
+  height: calc(var(--dock-arrow-height) - 1px);
+  background: var(--dock-arrow-surface, var(--app-bg));
+}
+
+@keyframes dock-arrow-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 /*
@@ -261,4 +313,12 @@
   opacity: 0;
   transform: translateY(-100%);
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .innerDockArrow::before,
+  .innerDockArrow::after {
+    transition: none;
+    animation: none;
+  }
 }

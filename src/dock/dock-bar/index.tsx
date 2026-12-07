@@ -16,6 +16,7 @@ import { Tooltip, UnstyledButton } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 
 import {
+  DOCK_BAR_PADDING_Y,
   DOCK_EDGE_GAP,
   DOCK_ITEM_SIZE,
   DOCK_MAGNIFICATION,
@@ -96,6 +97,7 @@ const DockBar = () => {
   const dockStyle = {
     '--dock-gap': `${DOCK_EDGE_GAP}px`,
     '--dock-item-size': `${DOCK_ITEM_SIZE}px`,
+    '--dock-padding-y': `${DOCK_BAR_PADDING_Y}px`,
     zIndex: DOCK_Z_INDEX,
   } as CSSProperties;
 
