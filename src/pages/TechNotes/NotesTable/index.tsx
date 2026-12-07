@@ -1,8 +1,9 @@
 import { memo } from 'react';
-import { Badge, UnstyledButton } from '@mantine/core';
+import { UnstyledButton } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
+import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { formatDate } from '@/utils/format';
 
 import { EMPTY_CELL } from '../constants';
@@ -17,8 +18,9 @@ const formatDateOrEmpty = (value: string): string =>
   value === '' ? EMPTY_CELL : formatDate(value);
 
 /**
- * 表格平铺：一行一篇笔记，分类只是「分类」单元格的内容。
- * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
+ * 表格平铺：一行一篇笔记。分类、项目都是单元格里的纯文字；结论单独成列，
+ * 单行尾部省略；表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，
+ * 这里只管列宽与内容。
  */
 const NotesTable = memo(
   ({
@@ -45,11 +47,11 @@ const NotesTable = memo(
             <FreeTable.Th className={styles.categoryWidth} scope="col">
               分类
             </FreeTable.Th>
-            <FreeTable.Th className={styles.statusWidth} scope="col">
-              状态
+            <FreeTable.Th className={styles.summaryWidth} scope="col">
+              描述
             </FreeTable.Th>
-            <FreeTable.Th className={styles.timeWidth} scope="col">
-              来源
+            <FreeTable.Th className={styles.projectWidth} scope="col">
+              项目
             </FreeTable.Th>
             <FreeTable.Th className={styles.timeWidth} scope="col">
               更新
@@ -77,29 +79,23 @@ const NotesTable = memo(
                   >
                     {record.title}
                   </UnstyledButton>
-                  <div className={styles.summary}>{record.summary}</div>
                 </FreeTable.Td>
                 <FreeTable.Td className={styles.categoryWidth}>
-                  <Badge size="xs" variant="light">
+                  <span className={styles.category}>
                     {categoryLabel(categoryLabels, record.category)}
-                  </Badge>
-                  {record.project !== null && record.project !== '' ? (
-                    <div className={styles.project}>· {record.project}</div>
-                  ) : null}
+                  </span>
                 </FreeTable.Td>
-                <FreeTable.Td className={styles.status}>
-                  {record.status === 'mastered' ? (
-                    <Badge color="teal" size="xs" variant="light">
-                      已掌握
-                    </Badge>
-                  ) : (
-                    <Badge color="gray" size="xs" variant="light">
-                      {record.status === 'learning' ? '在学' : record.status || EMPTY_CELL}
-                    </Badge>
-                  )}
+                <FreeTable.Td className={styles.summaryWidth}>
+                  <FreeTruncatedText
+                    className={styles.summary}
+                    ellipsis="end"
+                    text={record.summary || EMPTY_CELL}
+                  />
                 </FreeTable.Td>
-                <FreeTable.Td className={styles.time}>
-                  {record.publishedAt || EMPTY_CELL}
+                <FreeTable.Td className={styles.projectWidth}>
+                  <span className={styles.project}>
+                    {record.project || EMPTY_CELL}
+                  </span>
                 </FreeTable.Td>
                 <FreeTable.Td className={styles.time}>
                   {formatDateOrEmpty(record.updatedAt)}

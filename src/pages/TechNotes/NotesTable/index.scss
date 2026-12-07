@@ -8,44 +8,48 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 分类、状态、时间列放短内容，固定宽度；标题与结论占剩余宽度 */
+/* 分类、项目、更新时间列放短内容，固定宽度；标题与描述占剩余宽度 */
 .categoryWidth {
   width: 6.5rem;
 }
 
-.statusWidth {
-  width: 5rem;
+.projectWidth {
+  width: 7.5rem;
 }
 
 .timeWidth {
   width: 7.5rem;
 }
 
-/* 结论长短不一，允许折行，别把表格撑到横向滚动 */
-.summary {
-  margin-top: 2px;
-  color: var(--app-ink-soft);
-  font-size: 0.74rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+/* 描述列按内容分配剩余宽度，单行放不下由 FreeTruncatedText 尾部省略 */
+.summaryWidth {
+  min-width: 12rem;
 }
 
-/* 项目标记：挂在分类后面，轻一点，不抢标题 */
-.project {
-  margin-top: 2px;
+/* 结论单独成列：单行、不折行，超出走组件的尾部省略 */
+.summary {
+  display: block;
   color: var(--app-ink-soft);
-  font-size: 0.68rem;
+  font-size: 0.76rem;
+}
+
+/* 项目标记：纯文字，不抢标题 */
+.project {
+  color: var(--app-ink-soft);
+  font-size: 0.74rem;
+}
+
+/* 分类纯文字：口径与英语笔记页一致 */
+.category {
+  color: var(--app-ink-soft);
+  font-size: 0.78rem;
 }
 
 /* 时间列用等宽数字对齐 */
 .time {
-  color: var(--app-ink-soft);
+  color: var(--app-ink-faint);
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.status {
   white-space: nowrap;
 }
 
