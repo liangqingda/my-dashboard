@@ -404,6 +404,10 @@ export type UseNotesPageStateResult = {
   rows: NoteRow[];
   /** 分组显示时表格的分段（分类段按清单顺序、已掌握固定最后）；分组关闭时为 null */
   groups: NoteRowGroup[] | null;
+  /** 已收起的段键（会话内状态）：收起的段不渲染行，也不参与翻篇 */
+  collapsedGroups: ReadonlySet<string>;
+  /** 点段头切换这一段展开 / 收起 */
+  toggleGroup: (key: string) => void;
   /** 表格行对应的笔记，按屏幕上的行序排列（分组时按分段铺开的顺序） */
   rowNotes: NoteSummary[];
   /** 翻篇与计数的作用域：看板按本列、表格按整表行序 */

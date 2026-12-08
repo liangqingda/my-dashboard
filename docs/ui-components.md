@@ -19,6 +19,7 @@
 | 图标按钮 + 就近弹层 | `IconPopoverButton`（按钮本体是 `FreeIconAction`，别自己拼 `Popover` + `ActionIcon`；弹层开着时触发点保持悬停外观、箭头指向触发点，长面板的滚动在内层，别把 `overflow` 挂到弹层根节点上把箭头裁掉） |
 | 长得像文字、或整行 / 整块可点的入口 | `UnstyledButton` |
 | 表格 | `FreeTable`（业务再包一层，见下文；列内文案统一单行省略 + hover tip，见「表格文本列口径」） |
+| 列表 / 表格 / 网格的分组段头 | `GroupHeader`（段名 + 可选条数；折叠箭头与整行可点在它里面。收起集合用 `@/hooks/useGroupCollapse`，网格这类有段体的视图再加 `useGroupBodyAnimation` 做高度过渡；段 / 行的容器与底色归调用方） |
 | 阅读类弹窗（文档预览 / 条目详情） | `FreeModal`（业务弹窗基于它封装，见下文） |
 | 普通弹窗（说明 / 短表单 / 列表） | `FreeModal` 传 `height="auto"`（高度随内容、正文自己滚） |
 | 二次确认（删除 / 覆盖等不可逆操作） | `ConfirmModal`（基于 `FreeModal` 的通用业务组件：说明块 + 可选额外内容 + 取消 / 确认） |
@@ -51,6 +52,15 @@
 | 布局排布 | `Stack`、`Group`、`Box`、`AppShell` 等布局组件，不堆自定义 flex 容器 |
 | 徽标 / 状态标记 | `Badge` |
 | 进度 | `Progress`、`RingProgress` |
+
+**分组段头只有一颗**：任何视图（表格分组行、网格分组段、列表分段）的段头都从 `GroupHeader` 取，
+段名后的条数传 `count`，不收 / 展都靠它自带的箭头与整行点击。收起集合在
+`@/hooks/useGroupCollapse`（会话内状态，不持久化；同一页面多种视图共用同一份），
+有段体的视图（网格、列表面板）再加 `useGroupBodyAnimation` 做高度过渡——表格行没法包一层段体，
+折叠就是整段不渲染，不硬做动画。分组模式下被段头说清楚的列（类别 / 分类）整列收起，
+不再逐行重复一遍。`scripts/check-structure.mjs` 扫「逐段铺行却不用 `GroupHeader`」，命中即失败；
+例外只有程序坞按类别排开的那几段（不画段头、不可折叠），登记在脚本的
+`GROUP_SECTION_ALLOW_FILES` 里，理由同上必须是「本来就不是这一类」。
 
 **弹窗只有一扇壳**：`Modal` **只允许**出现在 `src/components/modals/FreeModal` 内部，页面 / 业务组件
 一律 `@/components/modals/FreeModal`（二次确认再基于它封 `ConfirmModal`），不 import Mantine `Modal`、
@@ -322,8 +332,9 @@ pnpm lint
 grep -rn "<table\|<button\|<input\|<select" --include="*.tsx" src
 ```
 
-`check-structure` 现在会报的四类：越过 Free 层直连（`Modal` / `Table` / `TextInput` / `ActionIcon`）、
-公共组件目录缺 `README.md`、样式里自己写 `text-overflow: ellipsis`、业务层自己监听 `keydown`。
+`check-structure` 现在会报的几类：越过 Free 层直连（`Modal` / `Table` / `TextInput` / `ActionIcon` /
+`Checkbox` / `Radio` / `react-markdown`）、公共组件目录缺 `README.md`、样式里自己写
+`text-overflow: ellipsis`、业务层自己监听 `keydown`、逐段铺行却不用 `GroupHeader`。
 
 不是要求零命中，而是**每一处命中都要说得清**：组件库没有对应能力，或只是纯语义容器。
 说不清的，改成组件库组件；同类形态全站只该有一套的，封 `FreeXxx`；有业务特殊能力的，

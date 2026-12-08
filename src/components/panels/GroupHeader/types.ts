@@ -10,4 +10,6 @@ export type GroupHeaderProps = {
   collapsed: boolean;
   /** 点击整行切换展开 / 收起 */
   onToggle: () => void;
+  /** 这一组的条数，画在段名后面（如「错题 (12)」）；不给就不显示 */
+  count?: number;
 };

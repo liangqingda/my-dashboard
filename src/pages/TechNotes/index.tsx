@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
+import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
+import { visibleGroupRows } from '@/utils/grouped-rows';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import NotePreviewModal from './NotePreviewModal';
@@ -50,6 +52,8 @@ const TechNotes = () => {
 
   /** 分组显示偏好：记在 localStorage 里，默认平铺 */
   const grouped = useNotesGrouped();
+  /** 段头折叠：会话内状态，分组时收起哪几段；收起的段不参与翻篇 */
+  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
   /** 列表设置弹层是否打开：由页面持有，关掉页面时不留一个悬着的弹层 */
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -67,12 +71,11 @@ const TechNotes = () => {
 
   /**
    * 屏幕上的行序：分组时按分段铺开（段头插在段与段之间），平铺时就是排序结果。
-   * 翻篇、计数与预览列表都按这一份走，观感与点「下一篇」的去向才对得上。
+   * 收起的段不铺行——翻篇、计数与预览列表都按「看得见的那一份」走。
    */
   const pageRecords = useMemo(
-    () =>
-      groups === null ? visibleRecords : groups.flatMap((group) => group.rows),
-    [groups, visibleRecords],
+    () => visibleGroupRows(visibleRecords, groups, collapsedGroups),
+    [collapsedGroups, groups, visibleRecords],
   );
 
   /** 详情的开合、取正文与翻篇 */
@@ -144,10 +147,12 @@ const TechNotes = () => {
 
           <NotesTable
             categoryLabels={categoryLabels}
+            collapsedGroups={collapsedGroups}
             filtered={notesFilter.active}
             groups={groups}
             loading={loading}
             onOpen={activeNote.open}
+            onToggleGroup={toggleGroup}
             rows={visibleRecords}
             viewportRef={viewportRef}
           />

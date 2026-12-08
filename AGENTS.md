@@ -58,7 +58,7 @@
 值导入里的 type 单独成句、命名、单文件行数档位（`*.ts` 300 / `*.tsx` 400 / `types`、`constants` 600，注释不计）等，原 `eslint.config.js` 的项目层
 `import/order` 覆写已删除）、`scripts/check-structure.mjs`（features 废弃 / 页面组织 /
 菜单页布局 / 键位归属（业务层不得监听 `keydown`）/ 换块方向唯一入口（`SlideDirection` 的 state 只许在 `PreviewSwitch` 共享 hook 里）/ **越过 Free 层直连（`Modal` / `Table` /
-`TextInput` / `ActionIcon` / `Checkbox` / `Radio` / `react-markdown`）/ 公共组件缺 `README.md` / 样式里自己写 `text-overflow: ellipsis`** /
+`TextInput` / `ActionIcon` / `Checkbox` / `Radio` / `react-markdown`）/ 分组段头归属（逐段铺行必须用 `GroupHeader`）/ 公共组件缺 `README.md` / 样式里自己写 `text-overflow: ellipsis`** /
 入口文档行数与索引对应 / `CLAUDE.md` 软链形态，项目事实不上提；例外要在脚本白名单里登记）、
 `liangqingda-check-scss src`（共享包零依赖 CLI，样式块间空行 / 选择器列表 / 行尾空格 /
 类名：非 ASCII、数字或连字符开头、下划线、同文件混用 camelCase 与 kebab-case）、

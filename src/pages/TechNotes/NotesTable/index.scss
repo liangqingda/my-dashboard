@@ -60,21 +60,7 @@
   color: var(--app-accent);
 }
 
-/* 分组显示时的段头行：一行分类名 + 本段条数，不可点、不参与行 hover。
-   只靠一道上分隔线与上内边距分段，不铺底色——段头是「读目录」用的，不该比行更抢眼 */
+/* 分组段头行：整行可点折叠，hover 给浅底；标题、箭头与条数走 `@/components/panels/GroupHeader` */
 .groupRow {
-  cursor: default;
-}
-
-.groupRow > td {
-  padding-top: 12px;
-  padding-bottom: 4px;
-  border-top: 1px solid var(--app-line);
-}
-
-/* 段头文字：比表头轻一档，与行内的分类名同字号 */
-.groupLabel {
-  color: var(--app-ink-soft);
-  font-size: 0.76rem;
-  font-weight: 600;
+  cursor: pointer;
 }

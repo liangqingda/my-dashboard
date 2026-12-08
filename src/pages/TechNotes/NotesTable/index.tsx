@@ -1,6 +1,7 @@
 import { Fragment, memo } from 'react';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
+import GroupHeader from '@/components/panels/GroupHeader';
 import FreeTable from '@/components/tables/FreeTable';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import type { TechRecord } from '@/utils/tech-notes';
@@ -19,20 +20,28 @@ import styles from './index.scss';
  *
  * 分组显示时多一层段头行：段序跟索引里的分类清单，清单没声明的分类与没有分类的
  * 记录排在清单之后；段内沿用列表的添加时间倒序——切段只决定「哪一段先出现」，
- * 不另排一套顺序。
+ * 不另排一套顺序。段头走公共 `GroupHeader`（与文件页 / 英语笔记同一颗），整行可点折叠；
+ * 分类已由段头承担，分组时「分类」列整列收起。
  */
 const NotesTable = memo(
   ({
     rows,
     groups,
+    collapsedGroups,
     categoryLabels,
     onOpen,
+    onToggleGroup,
     loading,
     filtered,
     viewportRef,
   }: NotesTableProps) => {
     /** 首次读取还没有行，先不报 0，避免「笔记 (0)」这种误导 */
     const showCount = !(loading && rows.length === 0);
+
+    /** 分组时收起「分类」列：段头已经写着分类，单元格再重复一遍只是白占宽度 */
+    const hideCategory = groups !== null;
+    /** 空态行的合并列数：跟着当前列数走，别让空态把表头撑出缺口 */
+    const columnCount = hideCategory ? 3 : 4;
 
     /** 一行的渲染：平铺与分组共用，免得同一份单元格写两遍 */
     const renderRow = (record: TechRecord) => (
@@ -57,13 +66,15 @@ const NotesTable = memo(
             text={record.summary || EMPTY_CELL}
           />
         </FreeTable.Td>
-        <FreeTable.Td className={styles.categoryWidth}>
-          <FreeTruncatedText
-            className={styles.category}
-            ellipsis="end"
-            text={categoryLabel(categoryLabels, record.category)}
-          />
-        </FreeTable.Td>
+        {hideCategory ? null : (
+          <FreeTable.Td className={styles.categoryWidth}>
+            <FreeTruncatedText
+              className={styles.category}
+              ellipsis="end"
+              text={categoryLabel(categoryLabels, record.category)}
+            />
+          </FreeTable.Td>
+        )}
         <FreeTable.Td className={styles.projectWidth}>
           <FreeTruncatedText
             className={styles.project}
@@ -79,7 +90,7 @@ const NotesTable = memo(
       if (rows.length === 0) {
         return (
           <FreeTable.Tr>
-            <FreeTable.Td colSpan={4}>
+            <FreeTable.Td colSpan={columnCount}>
               <FreeEmpty
                 description={
                   filtered
@@ -102,18 +113,29 @@ const NotesTable = memo(
         return rows.map(renderRow);
       }
 
-      return groups.map((group) => (
-        <Fragment key={group.key}>
-          {/* 段头行只是分组标题，不可点、不参与行 hover */}
-          <FreeTable.Tr className={styles.groupRow}>
-            <FreeTable.Td colSpan={4}>
-              <span className={styles.groupLabel}>{group.label}</span>
-              <span className={styles.count}>({group.rows.length})</span>
-            </FreeTable.Td>
-          </FreeTable.Tr>
-          {group.rows.map(renderRow)}
-        </Fragment>
-      ));
+      return groups.map((group) => {
+        const collapsed = collapsedGroups.has(group.key);
+
+        return (
+          <Fragment key={group.key}>
+            {/* 段头行整行可点折叠：外观、箭头与条数由 GroupHeader 给，行容器与 hover 由表格给 */}
+            <FreeTable.Tr
+              className={styles.groupRow}
+              onClick={() => onToggleGroup(group.key)}
+            >
+              <FreeTable.Td colSpan={columnCount}>
+                <GroupHeader
+                  collapsed={collapsed}
+                  count={group.rows.length}
+                  label={group.label}
+                  onToggle={() => onToggleGroup(group.key)}
+                />
+              </FreeTable.Td>
+            </FreeTable.Tr>
+            {collapsed ? null : group.rows.map(renderRow)}
+          </Fragment>
+        );
+      });
     };
 
     return (
@@ -129,9 +151,11 @@ const NotesTable = memo(
             <FreeTable.Th className={styles.summaryWidth} scope="col">
               描述
             </FreeTable.Th>
-            <FreeTable.Th className={styles.categoryWidth} scope="col">
-              分类
-            </FreeTable.Th>
+            {hideCategory ? null : (
+              <FreeTable.Th className={styles.categoryWidth} scope="col">
+                分类
+              </FreeTable.Th>
+            )}
             <FreeTable.Th className={styles.projectWidth} scope="col">
               项目
             </FreeTable.Th>

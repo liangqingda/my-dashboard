@@ -19,6 +19,7 @@
  *  7.4 一次性提示只许走 @/utils/notify：别处直连 notifications.show 就绕开了「自动收起的点整条即关」
  *  7.5 组件目录只放 UI 件：Context / Provider 能力桥不进 components，归 src/<域>/context.ts + provider/
  *  7.6 换块方向只许有一份状态：声明 SlideDirection 的 useState 只许出现在 PreviewSwitch 的共享 hook 里
+ *  7.7 分组段头只许走 GroupHeader：逐段铺行的文件必须从它取段头（坞里那几段例外，理由写在 docs/）
  *  8. 入口文档 AGENTS.md 只放硬约束与索引：行数不超上限，docs/ 下的细则与索引一一对应，
  *     索引里的文档路径（含跟代码走的组件 / hook README）必须真实存在；
  *     CLAUDE.md 只能是指向它的软链（两份内容会漂移）
@@ -672,6 +673,70 @@ function checkSingleLineEllipsis() {
 }
 
 /**
+ * 分组段头只有一套外观与一套交互：段名、折叠箭头、折叠状态都归
+ * `components/panels/GroupHeader`（收起集合走 `@/hooks/useGroupCollapse`）。
+ * 某处自己画一行标题，长出来的就是第二套段头——文件页能折叠、笔记页不能，
+ * 同一个「分组」在两处两个样子，用户一对比就是「用的不是一个组件吗」。
+ *
+ * 判定：凡是逐段铺行的文件（`group.rows.map(` / `group.entries.map(`）都必须从
+ * GroupHeader 取段头并真的用上；例外只有坞里那几段（按类别排开、不画段头），登记在
+ * `GROUP_SECTION_ALLOW_FILES`，理由同时写进 docs/ui-components.md。
+ */
+const GROUP_SECTION_ALLOW_FILES = [
+  {
+    file: 'dock/dock-bar/index.tsx',
+    reason: '坞里的分段不画段头：按类别排开、不可折叠',
+  },
+];
+const GROUP_SECTION_RENDER_RE = /\bgroup\.(rows|entries)\.map\(/;
+const GROUP_HEADER_IMPORT_RE = /from\s+'@\/components\/panels\/GroupHeader'/;
+const GROUP_HEADER_USE_RE = /<GroupHeader\b/;
+/** 自绘段头文字用的类名：段名 + 条数都归 GroupHeader，别处再起一个就是第二套外观 */
+const GROUP_LABEL_CLASS_RE = /\bgroupLabel\b/;
+const GROUP_HEADER_DIR = path.join(SRC, 'components', 'panels', 'GroupHeader');
+
+function checkGroupHeaderIsOnlyEntry() {
+  const allowSet = new Set(
+    GROUP_SECTION_ALLOW_FILES.map(({ file }) => path.join(SRC, file)),
+  );
+
+  for (const file of collectFiles(SRC, [...CODE_EXTS, '.scss'])) {
+    const rel = path.relative(ROOT, file);
+    const source = readFileSync(file, 'utf8');
+
+    if (
+      !file.startsWith(`${GROUP_HEADER_DIR}${path.sep}`) &&
+      GROUP_LABEL_CLASS_RE.test(source)
+    ) {
+      errors.push(
+        `[结构] ${rel} 自己写段头文字类名 groupLabel：段头唯一入口是 @/components/panels/GroupHeader（段名传 label、条数传 count，折叠与箭头都在它里面）`,
+      );
+    }
+
+    if (!CODE_EXTS.includes(path.extname(file))) continue;
+
+    const imports = GROUP_HEADER_IMPORT_RE.test(source);
+    const used = GROUP_HEADER_USE_RE.test(source);
+
+    if (imports && !used) {
+      errors.push(
+        `[结构] ${rel} 导入了 GroupHeader 却没有用：段头要么走它，要么别导入`,
+      );
+      continue;
+    }
+
+    if (!GROUP_SECTION_RENDER_RE.test(source)) continue;
+    if (allowSet.has(file)) continue;
+
+    if (!imports) {
+      errors.push(
+        `[结构] ${rel} 逐段铺行却没有从 GroupHeader 取段头：分组段头唯一入口是 @/components/panels/GroupHeader（段名 + 条数 + 折叠箭头 + 整行可点），收起集合走 @/hooks/useGroupCollapse；自己画一行标题就是第二套段头`,
+      );
+    }
+  }
+}
+
+/**
  * 键盘监听只许出现在「外壳 / 布局」：键位是「同一时刻只能有一套」的交互，
  * 业务页面或业务弹窗自己 `addEventListener('keydown')`，就会出现
  * 「笔记预览能用、记录详情不能用」这类只在一边生效的键。
@@ -779,6 +844,7 @@ checkSlideDirectionIsOnlyState();
 checkComponentRootIsUiOnly();
 checkComponentReadmes();
 checkSingleLineEllipsis();
+checkGroupHeaderIsOnlyEntry();
 checkKeyboardListeners();
 
 if (errors.length > 0) {
@@ -788,5 +854,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / Checkbox / Radio / react-markdown）、提示唯一入口（notify）、换块方向唯一入口、单行省略归属、键位归属与入口文档索引符合约定',
+  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / Checkbox / Radio / react-markdown）、提示唯一入口（notify）、换块方向唯一入口、分组段头唯一入口（GroupHeader）、单行省略归属、键位归属与入口文档索引符合约定',
 );

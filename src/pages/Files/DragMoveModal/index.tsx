@@ -10,6 +10,8 @@ import {
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
 import FreeModal from '@/components/modals/FreeModal';
+import GroupHeader from '@/components/panels/GroupHeader';
+import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { getErrorMessage } from '@/utils/error';
 import { cx } from '@/utils/cx';
 import { notify } from '@/utils/notify';
@@ -84,6 +86,9 @@ const DragMoveModal = ({
    * 这时给落点区挂一圈强调边 + 一句「松开即移入」，让人看出空白处也是一个落点。
    */
   const [blankHovered, setBlankHovered] = useState(false);
+
+  /** 两段落点（文件夹 / 本次移入）的收起状态：会话内，关窗即丢 */
+  const { collapsedGroups, toggleGroup } = useGroupCollapse<'folders' | 'landed'>();
 
   const folders = view?.folders ?? NO_FOLDERS;
   /** header 的收藏弹层；同时只开这一块 */
@@ -296,20 +301,32 @@ const DragMoveModal = ({
                  */}
                 {folders.length > 0 ? (
                   <section className={styles.group}>
-                    <p className={styles.groupLabel}>文件夹 · {folders.length}</p>
-                    <FolderGrid
-                      dragActive={dragActive}
-                      entries={session.entries}
-                      folders={folders}
-                      idle={idle}
-                      onDrop={dropOnFolder}
-                      onOpen={goTo}
-                      progress={progress}
+                    <GroupHeader
+                      collapsed={collapsedGroups.has('folders')}
+                      count={folders.length}
+                      label="文件夹"
+                      onToggle={() => toggleGroup('folders')}
                     />
+                    {collapsedGroups.has('folders') ? null : (
+                      <FolderGrid
+                        dragActive={dragActive}
+                        entries={session.entries}
+                        folders={folders}
+                        idle={idle}
+                        onDrop={dropOnFolder}
+                        onOpen={goTo}
+                        progress={progress}
+                      />
+                    )}
                   </section>
                 ) : null}
                 {landedInView.length > 0 ? (
-                  <LandedTiles items={landedInView} onReturn={flyBack.start} />
+                  <LandedTiles
+                    collapsed={collapsedGroups.has('landed')}
+                    items={landedInView}
+                    onReturn={flyBack.start}
+                    onToggle={() => toggleGroup('landed')}
+                  />
                 ) : null}
               </ScrollArea>
             ) : null}

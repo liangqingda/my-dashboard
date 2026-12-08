@@ -23,7 +23,7 @@
 
 `pnpm lint` = `eslint .` + `check-structure` + `check-scss` + `check-imports` + `check:md`。
 布局 / 引用 / 命名 / 行数档位（`*.ts` 300、`*.tsx` 400、`types` 与 `constants` 600，注释不计）/ import 分组 / 禁裸 `eslint-disable` / 禁 `@ts-ignore`、
-**越过 Free 层直连（`Modal` / `Table` / `TextInput` / `ActionIcon` / `Checkbox` / `Radio`）、公共组件缺 `README.md`、
+**越过 Free 层直连（`Modal` / `Table` / `TextInput` / `ActionIcon` / `Checkbox` / `Radio`）、分组段头归属（逐段铺行必须用 `GroupHeader`）、公共组件缺 `README.md`、
 样式里自己写 `text-overflow: ellipsis`、业务层自己监听 `keydown`** 都由它拦，失败即不合规，别靠人眼看。
 
 ## 2. 两轮自检

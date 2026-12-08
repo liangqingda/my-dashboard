@@ -30,3 +30,11 @@
   flex: 0 1 auto;
   text-align: left;
 }
+
+/* 段内条数：比段名轻一档（不给 hover 主色），数字等宽免得切换筛选时跳位 */
+.count {
+  flex: 0 0 auto;
+  color: var(--app-ink-faint);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}

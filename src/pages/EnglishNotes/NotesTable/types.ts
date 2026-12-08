@@ -10,6 +10,10 @@ export type NotesTableProps = {
   rows: NoteRow[];
   /** 分组显示时的分段（段序跟分类清单、已掌握固定最后）；不分组时为 null，按 `rows` 平铺 */
   groups: NoteRowGroup[] | null;
+  /** 已收起的段键（会话内状态，归页面持有）：段头据此换箭头，段内行不渲染 */
+  collapsedGroups: ReadonlySet<string>;
+  /** 点段头切换这一段展开 / 收起 */
+  onToggleGroup: (key: string) => void;
   /** 当前排序状态 */
   sort: NotesSort;
   /** 点击可排序的列标题 */

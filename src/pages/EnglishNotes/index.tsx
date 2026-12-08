@@ -22,6 +22,7 @@ const English = () => {
   const state = useNotesPageState();
   const {
     activeNote,
+    collapsedGroups,
     dockedNoteKeys,
     error,
     grouped,
@@ -37,6 +38,7 @@ const English = () => {
     scopeNotes,
     sort,
     sortBy,
+    toggleGroup,
     toggleNoteDock,
     viewMode,
     visibleColumns,
@@ -125,6 +127,7 @@ const English = () => {
         {viewMode.mounted.table ? (
           <div className={cx(styles.pane, viewMode.isBoardView && styles.hiddenPane)}>
             <NotesTable
+              collapsedGroups={collapsedGroups}
               dockedNoteKeys={dockedNoteKeys}
               filtered={notesFilter.active}
               groups={groups}
@@ -132,6 +135,7 @@ const English = () => {
               onOpen={state.openPreview}
               onSort={sortBy}
               onToggleDock={toggleNoteDock}
+              onToggleGroup={toggleGroup}
               rows={rows}
               sort={sort}
             />

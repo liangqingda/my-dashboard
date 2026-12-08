@@ -2,6 +2,7 @@ import { Fragment, memo } from 'react';
 import { Badge } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
+import GroupHeader from '@/components/panels/GroupHeader';
 import FreeTable from '@/components/tables/FreeTable';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { cx } from '@/utils/cx';
@@ -35,20 +36,29 @@ const ariaSortOf = (
  *
  * 分组显示时多一层段头行：段序跟看板列（分类清单顺序），已掌握固定最后一段，
  * 段内沿用表头的排序——切段只决定「哪一段先出现」，不另排一套顺序。
+ * 段头走公共 `GroupHeader`（与文件页 / 服务页同一颗），整行可点折叠；分类已由段头承担，
+ * 分组时「分类」列与「已掌握」徽标一起收起，不再逐行重复。
  */
 const NotesTable = memo(({
   rows,
   groups,
+  collapsedGroups,
   loading,
   filtered,
   dockedNoteKeys,
   onOpen,
   onSort,
   onToggleDock,
+  onToggleGroup,
   sort,
 }: NotesTableProps) => {
   /** 首次读取还没有行，先不报 0，避免「笔记 (0)」这种误导 */
   const showCount = !(loading && rows.length === 0);
+
+  /** 分组时收起「分类」列：段头已经写着分类，单元格再重复一遍只是白占宽度 */
+  const hideCategory = groups !== null;
+  /** 空态行的合并列数：跟着当前列数走，别让空态把表头撑出缺口 */
+  const columnCount = hideCategory ? 5 : 6;
 
   /**
    * 一行的渲染：平铺与分组共用，免得同一份单元格写两遍。
@@ -63,7 +73,7 @@ const NotesTable = memo(({
     /** 这一篇在仓库里的相对路径：行锚点、复制与程序坞条目都用它 */
     const relativePath = getNoteRelativePath(row.note.name);
     const masteredLabel =
-      row.note.mastered && groups === null ? (
+      row.note.mastered && !hideCategory ? (
         <Badge className={styles.masteredBadge} color="teal" size="xs" variant="light">
           已掌握
         </Badge>
@@ -91,16 +101,18 @@ const NotesTable = memo(({
             text={row.topicLabel || EMPTY_CELL}
           />
         </FreeTable.Td>
-        <FreeTable.Td className={styles.categoryWidth}>
-          <div className={styles.categoryCell}>
-            <FreeTruncatedText
-              className={styles.category}
-              ellipsis="end"
-              text={row.categoryLabel}
-            />
-            {masteredLabel}
-          </div>
-        </FreeTable.Td>
+        {hideCategory ? null : (
+          <FreeTable.Td className={styles.categoryWidth}>
+            <div className={styles.categoryCell}>
+              <FreeTruncatedText
+                className={styles.category}
+                ellipsis="end"
+                text={row.categoryLabel}
+              />
+              {masteredLabel}
+            </div>
+          </FreeTable.Td>
+        )}
         <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
           {row.nextReviewLabel || EMPTY_CELL}
         </FreeTable.Td>
@@ -128,7 +140,7 @@ const NotesTable = memo(({
     if (rows.length === 0) {
       return (
         <FreeTable.Tr>
-          <FreeTable.Td colSpan={6}>
+          <FreeTable.Td colSpan={columnCount}>
             <FreeEmpty
               icon={filtered ? 'searchOff' : 'inbox'}
               message={
@@ -146,18 +158,29 @@ const NotesTable = memo(({
       return rows.map(renderRow);
     }
 
-    return groups.map((group) => (
-      <Fragment key={group.key}>
-        {/* 段头行只是分组标题，不可点、不参与行 hover */}
-        <FreeTable.Tr className={styles.groupRow}>
-          <FreeTable.Td colSpan={6}>
-            <span className={styles.groupLabel}>{group.label}</span>
-            <span className={styles.count}>({group.rows.length})</span>
-          </FreeTable.Td>
-        </FreeTable.Tr>
-        {group.rows.map(renderRow)}
-      </Fragment>
-    ));
+    return groups.map((group) => {
+      const collapsed = collapsedGroups.has(group.key);
+
+      return (
+        <Fragment key={group.key}>
+          {/* 段头行整行可点折叠：外观与箭头由 GroupHeader 给，行容器与 hover 由表格给 */}
+          <FreeTable.Tr
+            className={styles.groupRow}
+            onClick={() => onToggleGroup(group.key)}
+          >
+            <FreeTable.Td colSpan={columnCount}>
+              <GroupHeader
+                collapsed={collapsed}
+                count={group.rows.length}
+                label={group.label}
+                onToggle={() => onToggleGroup(group.key)}
+              />
+            </FreeTable.Td>
+          </FreeTable.Tr>
+          {collapsed ? null : group.rows.map(renderRow)}
+        </Fragment>
+      );
+    });
   };
 
   return (
@@ -171,18 +194,20 @@ const NotesTable = memo(({
             ) : null}
           </FreeTable.Th>
           <FreeTable.Th scope="col">目标知识点</FreeTable.Th>
-          <FreeTable.Th
-            aria-sort={ariaSortOf(sort, 'category')}
-            className={styles.categoryWidth}
-            scope="col"
-          >
-            <SortHeader
-              label="分类"
-              onSort={onSort}
-              sort={sort}
-              sortKey="category"
-            />
-          </FreeTable.Th>
+          {hideCategory ? null : (
+            <FreeTable.Th
+              aria-sort={ariaSortOf(sort, 'category')}
+              className={styles.categoryWidth}
+              scope="col"
+            >
+              <SortHeader
+                label="分类"
+                onSort={onSort}
+                sort={sort}
+                sortKey="category"
+              />
+            </FreeTable.Th>
+          )}
           <FreeTable.Th
             aria-sort={ariaSortOf(sort, 'nextReview')}
             className={styles.timeWidth}

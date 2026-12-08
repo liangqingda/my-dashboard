@@ -13,7 +13,9 @@ import {
   isSameDockedNote,
   markdownDockDraft,
 } from '@/dock/utils/dock-content';
+import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { getErrorMessage } from '@/utils/error';
+import { visibleGroupRows } from '@/utils/grouped-rows';
 import { notify } from '@/utils/notify';
 import { onPageRefresh } from '@/utils/page-refresh';
 
@@ -88,6 +90,8 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
 
   /** 分组显示偏好：按分类分组，标熟归档的笔记自成一列 / 一段并固定最后 */
   const grouped = useNotesGrouped();
+  /** 段头折叠：会话内状态，表格分组时收起哪几段；收起的段不参与翻篇 */
+  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
 
   /**
    * 正文缓存只在「停在这一页」期间有效：切到别的页面就丢掉，回来重新读一次，
@@ -163,14 +167,13 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
 
   /**
    * 屏幕上的行序：分组时按分段铺开（段头插在段与段之间），平铺时就是排序结果。
-   * 翻页、计数与预览文件列表都按这一份走，观感与点「下一篇」的去向才对得上。
+   * 收起的段不铺行——翻页、计数与预览文件列表都按「看得见的那一份」走；
+   * 观感与点「下一篇」的去向才对得上。
    */
   const rowNotes = useMemo(
     () =>
-      (groups === null ? rows : groups.flatMap((group) => group.rows)).map(
-        (row) => row.note,
-      ),
-    [groups, rows],
+      visibleGroupRows(rows, groups, collapsedGroups).map((row) => row.note),
+    [collapsedGroups, groups, rows],
   );
 
   /**
@@ -358,6 +361,8 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     visibleColumns,
     rows,
     groups,
+    collapsedGroups,
+    toggleGroup,
     rowNotes,
     scopeNotes,
     pageNotes,
