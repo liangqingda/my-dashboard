@@ -65,8 +65,7 @@ export const NOTE_MASTERED_HINTS = {
 
 /** 标熟的二次确认层文案：标题与说明都由这一份给，确认后做什么在 `hooks/useActiveNote.ts` */
 export const NOTE_MASTER_CONFIRM = {
-  description:
-    '标熟只把这一篇的 Markdown 挪进 learning-record-notes/mastered/ 归档，文件名、分类前缀、学习记录与复习排期都不变，改动会自动提交到记录仓库。',
+  description: '该笔记将挪入 learning-record-notes/mastered 归档，之后可取消归档。',
   label: '标熟',
   title: '把这篇笔记标熟？',
 } as const;

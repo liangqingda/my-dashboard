@@ -316,10 +316,12 @@ export const useActiveNote = ({
   /**
    * 确认变更：插件把 md 在两个目录之间挪一次并自动提交，成功后关窗、摘掉坞条目并让列表重取。
    * 失败时提示并**留着确认层**——文件还在原处，用户可以重试或取消，不用再点一遍勾选框。
+   *
+   * @returns 成功 true、失败 false；后备坞窗据此决定挪完是否跟着关窗。
    */
-  const confirmMastery = useCallback(() => {
+  const confirmMastery = useCallback(async (): Promise<boolean> => {
     if (!active || mastering) {
-      return;
+      return false;
     }
 
     const { mastered: current, name } = active;
@@ -327,23 +329,28 @@ export const useActiveNote = ({
     const label = next ? '标熟' : '取消标熟';
 
     setMastering(true);
-    void Promise.resolve()
-      .then(() => setNoteMasteryWithNotice(name, next))
-      .then(() => {
-        /* 旧路径的正文缓存与坞条目都指向挪走的文件：一起清掉，重新打开时按新路径各来一份 */
-        dropNoteCache(name);
-        dock?.removeDeletedContent({ kind: 'note', noteTitle: name });
-        close();
-        onMastered();
-      })
-      .catch((error: unknown) => {
-        notify({
-          color: 'red',
-          message: getErrorMessage(error, `${label}这篇笔记失败`),
-          title: `${label}失败`,
-        });
-      })
-      .finally(() => setMastering(false));
+
+    try {
+      await setNoteMasteryWithNotice(name, next);
+
+      /* 旧路径的正文缓存与坞条目都指向挪走的文件：一起清掉，重新打开时按新路径各来一份 */
+      dropNoteCache(name);
+      dock?.removeDeletedContent({ kind: 'note', noteTitle: name });
+      close();
+      onMastered();
+
+      return true;
+    } catch (error: unknown) {
+      notify({
+        color: 'red',
+        message: getErrorMessage(error, `${label}这篇笔记失败`),
+        title: `${label}失败`,
+      });
+
+      return false;
+    } finally {
+      setMastering(false);
+    }
   }, [active, close, dock, mastering, onMastered]);
 
   return {

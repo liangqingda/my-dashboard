@@ -230,8 +230,8 @@ export type UseNoteMasteryResult = {
   request: () => void;
   /** 取消确认 */
   cancel: () => void;
-  /** 确认变更：挪文件、提交，成功后关窗并让列表重取 */
-  confirm: () => void;
+  /** 确认变更：挪文件、提交，成功后关窗并让列表重取；返回成功与否 */
+  confirm: () => Promise<boolean>;
 };
 
 /** 当前打开的那一篇：取正文 / 保存 / 刷新 / 删除 / 标熟共用的状态与动作（见 `hooks/useActiveNote.ts`） */

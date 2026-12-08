@@ -58,12 +58,17 @@
   font-size: 0.78rem;
 }
 
-/* 分类单元格：平铺时标熟归档的笔记前面多一个「已掌握」徽标，与分类名一行排开 */
+/* 分类单元格：平铺时标熟归档的笔记在分类名后面补一个「已掌握」徽标，与分类名一行排开 */
 .categoryCell {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
+}
+
+/* 归档徽标：不被分类名挤压，整段完整留在分类名后面 */
+.masteredBadge {
+  flex: none;
 }
 
 /* 分组显示时的段头行：一行一句话 + 本段条数，不可点、不参与行 hover。

@@ -64,7 +64,7 @@ const NotesTable = memo(({
     const relativePath = getNoteRelativePath(row.note.name);
     const masteredLabel =
       row.note.mastered && groups === null ? (
-        <Badge color="teal" size="xs" variant="light">
+        <Badge className={styles.masteredBadge} color="teal" size="xs" variant="light">
           已掌握
         </Badge>
       ) : null;
@@ -93,12 +93,12 @@ const NotesTable = memo(({
         </FreeTable.Td>
         <FreeTable.Td className={styles.categoryWidth}>
           <div className={styles.categoryCell}>
-            {masteredLabel}
             <FreeTruncatedText
               className={styles.category}
               ellipsis="end"
               text={row.categoryLabel}
             />
+            {masteredLabel}
           </div>
         </FreeTable.Td>
         <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
