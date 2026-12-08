@@ -328,6 +328,7 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 - 长描述单独成一列，不折进标题单元格当副行；标题本身也不允许多行折行撑高行高。
 - 业务不手写 `white-space: nowrap` + `text-overflow: ellipsis` + `Tooltip` 的组合，也不自己给每条常驻 tooltip——截断判断与「指到才挂 tip」都归 `FreeTruncatedText`。
 - 数字 / 日期列只保证等宽对齐与不换行，不需要省略 tip 时可直接渲染文本。
+- `td` 上只挂宽度 / 对齐 / 结构类；文字颜色、字号、`display` 这类外观类挂内层 `FreeTruncatedText`（或单元格内的包裹元素）。把 `display: block` 带到 `td` 上会把它从 table-cell 布局里挤出去，底边与同行其他单元格错位，行分隔线看起来断成几截。
 
 ## 自检
 

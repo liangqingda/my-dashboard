@@ -95,7 +95,7 @@ const NotesTable = memo(({
             text={row.note.name}
           />
         </FreeTable.Td>
-        <FreeTable.Td className={styles.topic}>
+        <FreeTable.Td>
           <FreeTruncatedText
             className={styles.topic}
             ellipsis="end"
