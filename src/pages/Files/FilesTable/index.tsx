@@ -133,6 +133,20 @@ const FilesTable = memo(
       [grouped, rows],
     );
 
+    /** 空态行：跨列铺满整张表，分组模式没有类别列只跨两列 */
+    const emptyBody = emptyText === null ? null : (
+      <FreeTable.Tbody>
+        <FreeTable.Tr className={styles.emptyRow}>
+          <FreeTable.Td colSpan={grouped ? 2 : 3}>
+            <FreeEmpty
+              icon={emptyFiltered ? 'searchOff' : 'inbox'}
+              message={emptyText}
+            />
+          </FreeTable.Td>
+        </FreeTable.Tr>
+      </FreeTable.Tbody>
+    );
+
     /**
      * 待拖拽区非空（或带 ⌘ / Shift）时，点在行上就是加入 / 移出：
      * 在容器捕获阶段拦下，行里那些「打开文件夹 / 预览」的按钮就不会跟着响应。
@@ -141,20 +155,13 @@ const FilesTable = memo(
       const { target } = event;
 
       // 用 `Element`：行里的类型图标是 SVG，点图标时目标不是 HTML 元素
-      if (
-        target instanceof Element &&
-        target.closest('[data-tile-actions]') !== null
-      ) {
+      if (target instanceof Element && target.closest('[data-tile-actions]') !== null) {
         return;
       }
 
-      const row =
-        target instanceof Element ? target.closest('[data-entry-path]') : null;
+      const row = target instanceof Element ? target.closest('[data-entry-path]') : null;
 
-      if (
-        !(row instanceof HTMLElement) ||
-        row.dataset.entryPath === undefined
-      ) {
+      if (!(row instanceof HTMLElement) || row.dataset.entryPath === undefined) {
         return;
       }
 
@@ -382,13 +389,6 @@ const FilesTable = memo(
         onClickCapture={handleClickCapture}
         {...blank.handlers}
       >
-        {emptyText === null ? null : (
-          <FreeEmpty
-            className={styles.emptyNote}
-            icon={emptyFiltered ? 'searchOff' : 'inbox'}
-            message={emptyText}
-          />
-        )}
         {blank.blankOver ? (
           <span className={styles.blankHint}>松开即移入当前目录</span>
         ) : null}
@@ -406,32 +406,33 @@ const FilesTable = memo(
               </FreeTable.ActionTh>
             </FreeTable.Tr>
           </FreeTable.Thead>
-          {grouped ? (
-            groups.map((group) => {
-              const collapsed = collapsedGroups.has(group.key);
+          {emptyBody ??
+            (grouped ? (
+              groups.map((group) => {
+                const collapsed = collapsedGroups.has(group.key);
 
-              return (
-                /* 一段一个组体：悬浮段内任意行，段头跟着变主色（与文件页网格同一口径） */
-                <FreeTable.GroupBody key={group.key}>
-                  <FreeTable.Tr
-                    className={styles.groupRow}
-                    onClick={() => onToggleGroup(group.key)}
-                  >
-                    <FreeTable.Td colSpan={2}>
-                      <GroupHeader
-                        collapsed={collapsed}
-                        label={ENTRY_GROUP_LABELS[group.key]}
-                        onToggle={() => onToggleGroup(group.key)}
-                      />
-                    </FreeTable.Td>
-                  </FreeTable.Tr>
-                  {collapsed ? null : group.entries.map(renderRow)}
-                </FreeTable.GroupBody>
-              );
-            })
-          ) : (
-            <FreeTable.Tbody>{rows.map(renderRow)}</FreeTable.Tbody>
-          )}
+                return (
+                  /* 一段一个组体：悬浮段内任意行，段头跟着变主色（与文件页网格同一口径） */
+                  <FreeTable.GroupBody key={group.key}>
+                    <FreeTable.Tr
+                      className={styles.groupRow}
+                      onClick={() => onToggleGroup(group.key)}
+                    >
+                      <FreeTable.Td colSpan={2}>
+                        <GroupHeader
+                          collapsed={collapsed}
+                          label={ENTRY_GROUP_LABELS[group.key]}
+                          onToggle={() => onToggleGroup(group.key)}
+                        />
+                      </FreeTable.Td>
+                    </FreeTable.Tr>
+                    {collapsed ? null : group.entries.map(renderRow)}
+                  </FreeTable.GroupBody>
+                );
+              })
+            ) : (
+              <FreeTable.Tbody>{rows.map(renderRow)}</FreeTable.Tbody>
+            ))}
         </FreeTable>
       </div>
     );

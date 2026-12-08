@@ -16,6 +16,12 @@
   width: 6rem;
 }
 
+/* 空态那一行：去掉单元格内边距与下边框，让 FreeEmpty 占满整块、自己给居中留白 */
+.emptyRow td {
+  padding: 0;
+  border-bottom: none;
+}
+
 .kind {
   display: block;
   color: var(--app-ink-soft);
