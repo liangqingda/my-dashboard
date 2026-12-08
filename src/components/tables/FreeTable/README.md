@@ -19,13 +19,14 @@
 | 分组体 | 分组表格**一段一个 `FreeTable.GroupBody`**（它就是一个 `tbody`），段头行（`GroupHeader`）放组体第一行：悬浮段内任意一行，段头标题与箭头一起变主色，口径与网格 / 服务列表的整段 hover 一致。段头行自己的 hover 底色另走一档 `--app-group-row-hover`（数据行那档 `--app-surface-hover` 上掺一点主色），跟数据行的中性抬亮是两种观感，「这一组」与「这一行」分得开。折叠时组体里只剩段头行，不硬做高度动画；非分组、空态这类平铺行仍用 `Tbody` |
 | 操作列 | 操作列统一走 `FreeTable.ActionTh`（表头居中）/ `FreeTable.ActionTd`（单元格居中）/ `FreeTable.ActionGroup`（按钮组 6px 横排居中、不换行，不带底片背景与描边）；按钮仍是 `FreeIconAction` / `CopyIconButton`，列宽由业务按颗数预留。业务不要再自己写 `text-align: center` 或组内 `gap` |
 | 文本列 | 每一列的文案都**单行、不换行**，超出由 `FreeTruncatedText` 尾部省略（`ellipsis="end"`，表格列宽会随窗口变，不用 middle），被截断时 hover / 键盘聚焦弹全量 tip；业务不手写 `nowrap` + 省略号 + `Tooltip`，也不把长描述折进标题单元格当副行 |
+| 列宽 | 表格是 `table-layout: fixed`：列宽由第一行声明的 `width` 决定，没写宽度的列平分剩余空间，`min-width` 不生效。业务按 `docs/ui-components.md`「表格列宽口径」给增量：短内容列写固定 `rem`、正文列只让一列吃剩余宽度 |
 | 透传 | 其余 props 全部透传给 Mantine `Table`，所以 `withColumnBorders`、`stickyHeader` 等按需覆盖；`viewportRef` 转发给内部 `ScrollArea` |
 
 ## 不归它管
 
 - 分页、排序、虚拟滚动、选中状态（那是业务表格的事，见 `NotesTable`）；
 - 页面级容器：外框不铺底色，卡片 / 浅底仍由页面决定；
-- 列宽与单元格内容样式（业务在自己的 `index.scss` 里加增量）；
+- 单元格内容样式（业务在自己的 `index.scss` 里加增量）；列宽口径见 `docs/ui-components.md`「表格列宽口径」；
 - 操作列的图标按钮：按钮本体用 `FreeIconAction` / `CopyIconButton`，对齐与组内间距走 `ActionTh` / `ActionTd` / `ActionGroup`，不要给按钮加 margin。
 
 ## 注意

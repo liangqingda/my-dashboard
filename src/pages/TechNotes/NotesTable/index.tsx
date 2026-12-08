@@ -65,7 +65,7 @@ const NotesTable = memo(
             text={record.title}
           />
         </FreeTable.Td>
-        <FreeTable.Td className={styles.summaryWidth}>
+        <FreeTable.Td>
           <FreeTruncatedText
             className={styles.summary}
             ellipsis="end"
@@ -167,7 +167,7 @@ const NotesTable = memo(
                 <span className={styles.count}>({rows.length})</span>
               ) : null}
             </FreeTable.Th>
-            <FreeTable.Th className={styles.summaryWidth} scope="col">
+            <FreeTable.Th scope="col">
               描述
             </FreeTable.Th>
             {hideCategory ? null : (
