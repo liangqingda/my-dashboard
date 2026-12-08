@@ -39,7 +39,7 @@ const RecordDetailModal = ({
 }: RecordDetailModalProps) => {
   /**
    * 页面弹窗的全屏是记住的阅读偏好：关掉重开、换一条记录都不重置。
-   * 程序坞恢复窗只当这一扇窗的会话态：从普通尺寸出来，不写存储，切到下一条记录也照样铺满。
+   * 程序坞恢复窗只当这一扇窗的会话态：初始从普通尺寸出来，不写存储，切到下一条记录也照样铺满。
    */
   const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen(
     RECORD_DETAIL_STORAGE_KEY,

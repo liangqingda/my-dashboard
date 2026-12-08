@@ -281,9 +281,9 @@ const { fullscreen, toggle } = useModalFullscreen(storageKey, {
   `english-notes:details-section-preview`、`english-knowledge-base:record-detail`——
   md 预览的三层与记录详情各记各的；同一个弹窗挂到第二页时由那一页传自己的标识，不能沿用第一页的；
 - **程序坞恢复窗传 `session: true`**：全屏改读程序坞这一扇窗的会话态 `windowFullscreen`，
-  不读也不写上面的存储；收起 / 关窗后重新打开从普通尺寸开始，窗内换一条内容时由程序坞把会话带过去；
-- **传 `defaultActive` + `opened`**：页面预览按全站「打开即全屏」在每次打开时重置，不读也不写上面的
-  存储（手动切换只属于这一次）；目前主 Markdown 预览走这条，区块预览与记录详情仍按命名空间记住；
+  不读也不写上面的存储；收起 / 关窗后重新打开回到初始尺寸，窗内换一条内容时由程序坞把会话带过去；
+- **传 `defaultActive` + `opened`**：按全站「打开即全屏」在每次打开时重置，不读也不写上面的
+  存储（手动切换只属于这一次）；页面弹窗与程序坞恢复窗同一口径；
 - 状态由调用方持有，用来参与正文排版；`Esc` 永远关弹窗（连带退出全屏），不是切全屏。
   浏览器整屏（`useBrowserFullscreen`）里这一下 Esc 被浏览器自己拿去退整屏、页面收不到 keydown，
   所以那两种预览把 `userExitTick` 交回外壳，退掉整屏后仍按 Esc 口径收场。

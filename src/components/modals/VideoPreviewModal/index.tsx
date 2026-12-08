@@ -98,8 +98,8 @@ const VideoPreviewModal = ({
   const {
     active: fullscreen, exit, toggle: toggleBrowserFullscreen, userExitTick,
   } = useBrowserFullscreen({
-    /* 程序坞窗始终从普通尺寸出来：全局「打开即全屏」只认页面里的预览 */
-    autoEnter: opened && dockOrigin !== 'dock' && videoFullscreen,
+    /* 全站「打开即全屏」对页面预览与程序坞恢复窗同一口径：打开即尝试进整屏，浏览器不给手势就静默放弃 */
+    autoEnter: opened && videoFullscreen,
     claim: opened,
   });
 

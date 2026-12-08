@@ -5,20 +5,29 @@
 import type { MarkdownOutlineNode } from '@/utils/markdown-outline';
 
 /**
+ * 行首编号前缀：`1.` / `2)` / `3、` 这类小节序号，连同后面的空格一并跳过。
+ * 编号不是图标，挡在 emoji 前面时要先剥掉再认 emoji（示例：`1. 🧭 概览` → `🧭`）。
+ */
+const LEADING_NUMBER_PREFIX = /^\d+\s*[.)、]?\s*/;
+
+/**
  * 行首图标：一个 emoji，连同它的变体选择符（`️`）、键帽、肤色修饰与 ZWJ 组合算作一个。
- * 只认行首——正文中间随手打的 emoji 不是这一项的图标。
+ * 只认编号前缀之后的行首——正文中间随手打的 emoji 不是这一项的图标。
  */
 const LEADING_EMOJI =
   /^\p{Extended_Pictographic}(?:\uFE0F|\uFE0E|\u20E3|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/u;
 
 /**
- * 取标题行首的 emoji。
+ * 取标题行首的 emoji：先剥掉行首小节编号前缀，再认前缀之后的 emoji。
  *
  * @param text 标题纯文本（与目录列屏上读到的是同一份）
  * @returns 行首 emoji；没有时返回 `null`，调用方回退到默认图标
  */
-export const leadingHeadingIcon = (text: string): string | null =>
-  text.match(LEADING_EMOJI)?.[0] ?? null;
+export const leadingHeadingIcon = (text: string): string | null => {
+  const afterPrefix = text.replace(LEADING_NUMBER_PREFIX, '');
+
+  return afterPrefix.match(LEADING_EMOJI)?.[0] ?? null;
+};
 
 /** 浮层里的一行子标题：节点本身 + 它相对父级的层级 */
 export type OutlineSubtreeRow = {

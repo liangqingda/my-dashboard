@@ -36,11 +36,11 @@ export type AppSettings = {
    * `all` 对页面弹窗与程序坞恢复窗都生效
    */
   resumeScope: ResumeScope;
-  /** 打开 Markdown 预览时默认全屏（程序坞恢复窗不跟，始终从普通尺寸出来） */
+  /** 打开 Markdown 预览时默认全屏（页面弹窗与程序坞恢复窗同一口径） */
   markdownFullscreen: boolean;
-  /** 打开图片预览时默认全屏（程序坞恢复窗不跟） */
+  /** 打开图片预览时默认全屏（页面弹窗与程序坞恢复窗同一口径） */
   imageFullscreen: boolean;
-  /** 打开视频预览时默认全屏（程序坞恢复窗不跟） */
+  /** 打开视频预览时默认全屏（页面弹窗与程序坞恢复窗同一口径） */
   videoFullscreen: boolean;
   /** 全站背景图的绝对路径；`null` 表示不设，跟主题底色。仅在暗色主题下铺，亮色回默认底色 */
   wallpaper: string | null;

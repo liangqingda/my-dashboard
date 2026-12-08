@@ -60,6 +60,39 @@ export const usesBrowserFullscreen = (kind: DockWindowKind): boolean =>
   BROWSER_FULLSCREEN_KINDS.has(kind);
 
 /**
+ * 打开即全屏（全站设置）能作用到的种类：图片 / 视频整屏、Markdown 框体铺满。
+ * 子区块预览与记录详情没有对应的全站开关，恢复窗仍从普通尺寸开始。
+ */
+const DEFAULT_FULLSCREEN_KINDS = new Set<DockWindowKind>([
+  ...BROWSER_FULLSCREEN_KINDS,
+  'markdown-preview',
+]);
+
+/** 按条目种类取对应的「打开即全屏」开关值；不在表里的种类一律普通尺寸 */
+export const defaultFullscreenSetting = (
+  kind: DockWindowKind,
+  settings: {
+    markdownFullscreen: boolean;
+    imageFullscreen: boolean;
+    videoFullscreen: boolean;
+  },
+): boolean => {
+  if (!DEFAULT_FULLSCREEN_KINDS.has(kind)) {
+    return false;
+  }
+
+  if (kind === 'markdown-preview') {
+    return settings.markdownFullscreen;
+  }
+
+  if (kind === 'image-preview') {
+    return settings.imageFullscreen;
+  }
+
+  return settings.videoFullscreen;
+};
+
+/**
  * 有「铺满」形态的种类：浏览器整屏之外，阅读类窗把框体铺满视口（CSS 全屏）。
  * 坞内换内容时，当前这一扇正铺满就把会话带过去；换成这一类以外的窗（如快捷命令）才退回普通尺寸。
  */

@@ -6,8 +6,9 @@
  *   都还是上次的样子；
  * - 页面弹窗也可以传 `defaultActive`：全站设置「打开即全屏」决定每次打开的初始尺寸，
  *   不再读写存储（关掉重开按设置重新来，手动改的尺寸只属于这一次）；
- * - **程序坞里的窗不记**（传 `session: true`）：全屏只属于这一扇窗的这一次打开，
- *   收起 / 关窗后重新打开从普通尺寸开始；窗内翻到别的内容时由程序坞把会话带过去。
+ * - **程序坞里的窗不写存储**（传 `session: true`）：全屏属于这一扇窗的这一次打开，
+ *   收起 / 关窗后重新打开回到初始尺寸；初始铺满同样按全站「打开即全屏」由程序坞定好，
+ *   窗内翻到别的内容时由程序坞把会话带过去。
  *
  * Esc 不归这里管：Esc 永远是「关掉弹窗」，全屏跟着一起关——同一个键在两种模式下意思不同，
  * 用户只会记住那一次「按了没关掉」。
@@ -44,7 +45,7 @@ type UseModalFullscreenOptions = {
  * 管理弹窗的全屏开关。
  *
  * @param storageKey 记住这组偏好的 localStorage 命名空间键（每个业务弹窗一个对象，互不影响）
- * @param options `session: true` 用于坞窗；`defaultActive` 用于「打开即全屏」的页面预览
+ * @param options `session: true` 用于坞窗；`defaultActive` 用于「打开即全屏」的全站口径
  * @returns `fullscreen` 当前是否全屏，`toggle` 切换
  */
 export const useModalFullscreen = (
@@ -60,7 +61,10 @@ export const useModalFullscreen = (
     FLAG_FIELD_CODEC,
   );
   const hasDefault = options.defaultActive !== undefined;
-  const [pageActive, setPageActive] = useState(options.defaultActive === true);
+  /** 会话态（程序坞窗）也要能按全站默认值铺一帧：初始值取默认，之后跟随会话态 */
+  const [pageActive, setPageActive] = useState(
+    options.session !== true && options.defaultActive === true,
+  );
   const wasOpened = useRef(options.opened !== false);
   const dock = useDockOptional();
   const session = options.session === true ? dock : null;
@@ -80,8 +84,14 @@ export const useModalFullscreen = (
     wasOpened.current = opened;
   }, [hasDefault, options.defaultActive, options.opened]);
 
+  /*
+   * 会话态（坞窗）的初始铺满来自 Provider 按全站设置写进 `windowFullscreen` 的那一份；
+   * 会话建立前的第一帧先用默认值撑住，避免先画普通窗再跳成全屏。
+   */
+  const sessionStartActive =
+    session !== null ? session.windowFullscreen : pageActive;
   const pageFullscreen = hasDefault ? pageActive : stored;
-  const fullscreen = session === null ? pageFullscreen : session.windowFullscreen;
+  const fullscreen = session === null ? pageFullscreen : sessionStartActive;
 
   const toggle = useCallback(() => {
     if (session !== null) {

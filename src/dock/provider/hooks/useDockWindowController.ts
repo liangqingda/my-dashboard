@@ -20,6 +20,7 @@ import {
 import { prepareDockWindowOutgoing } from '../../utils/dock-motion';
 import { notifyDockFull, notifyDockKindFull } from '../../utils/dock-notice';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
+import { defaultFullscreenSetting } from '../../windows/registry';
 import { adoptDockWindow } from '../adopt-dock-window';
 import { openWindowSlot, resetContentSlot, switchWindowSlot } from '../open-window-slot';
 
@@ -29,6 +30,41 @@ import { useDockWindowOwner } from './useDockWindowOwner';
 import { useDockWindowParking } from './useDockWindowParking';
 import { useDockWindowReceiving } from './useDockWindowReceiving';
 import { useDockWindowRestore } from './useDockWindowRestore';
+
+/**
+ * 瓦片直接收进程序坞：满员时整件事不发生——不写条目、不摆虚位、不飞入，
+ * 只给一句「已满」，坞里已有的条目不因为这次点击被顶掉。
+ */
+export const collectDockEntry = (
+  draft: DockEntryDraft,
+  sourceEl: HTMLElement | null,
+  entriesRef: MutableRefObject<DockEntry[]>,
+  writeEntries: (next: DockEntry[]) => void,
+  videoLimit: number,
+  receiveEntry: (entry: DockEntry, sourceEl: HTMLElement | null) => void,
+): boolean => {
+  const entry = createDockEntry(draft, window.location.pathname);
+  const { accepted, entries: next, kindFull } = upsertDockEntry(
+    entriesRef.current,
+    entry,
+    videoLimit,
+  );
+
+  if (!accepted) {
+    if (kindFull === undefined) {
+      notifyDockFull();
+    } else {
+      notifyDockKindFull(kindFull);
+    }
+
+    return false;
+  }
+
+  writeEntries(next);
+  receiveEntry(entry, sourceEl);
+
+  return true;
+};
 
 type Params = {
   entries: readonly DockEntry[];
@@ -130,15 +166,7 @@ export const useDockWindowController = ({
    * 收坞不卸载：停泊表与「收起 / 让位 / 接回」三个动作都在这个小 hook 里，
    * 这里只把窗控制器自己的读写交给它，保证两边同源。
    */
-  const {
-    parkedSlots,
-    parkClosing: parkWindow,
-    parkImmediate,
-    release: releaseParked,
-    releaseAll: releaseAllParked,
-    reportMediaReady,
-    takeBack,
-  } = useDockWindowParking({
+  const parking = useDockWindowParking({
     clearReceiving,
     entriesRef,
     openSlot: setWindow,
@@ -148,37 +176,7 @@ export const useDockWindowController = ({
     writeEntry: writeWindowEntry,
     writeOwner: writeWindowOwner,
   });
-
-  /*
-   * 瓦片直接收起：满员时整件事不发生——不写条目、不摆虚位、不飞入，
-   * 只给一句「已满」，坞里已有的条目不因为这次点击被顶掉。
-   */
-  const collect = (
-    draft: DockEntryDraft,
-    sourceEl?: HTMLElement | null,
-  ): boolean => {
-    const entry = createDockEntry(draft, window.location.pathname);
-    const { accepted, entries: next, kindFull } = upsertDockEntry(
-      entriesRef.current,
-      entry,
-      videoLimit,
-    );
-
-    if (!accepted) {
-      if (kindFull === undefined) {
-        notifyDockFull();
-      } else {
-        notifyDockKindFull(kindFull);
-      }
-
-      return false;
-    }
-
-    writeEntries(next);
-    receiveEntry(entry, sourceEl ?? null);
-
-    return true;
-  };
+  const { parkClosing: parkWindow, parkImmediate, reportMediaReady, takeBack } = parking;
 
   const beginClosing = (
     slot: DockWindowSlot,
@@ -242,8 +240,8 @@ export const useDockWindowController = ({
 
     writeWindowEntry(entry.id);
     writeWindowOwner(entry.id);
-    // 空场开窗：这一扇从普通尺寸开始，不继承上一次的铺满
-    setWindowFullscreen(false);
+    // 空场开窗：这一扇按全站「打开即全屏」定初始铺满；不继承上一次的铺满
+    setWindowFullscreen(defaultFullscreenSetting(entry.kind, settings));
     setWindow(openWindowSlot(Component, entry, openedFrom, anchor, 'genie'));
   };
 
@@ -289,15 +287,14 @@ export const useDockWindowController = ({
     entriesRef, modalStack, restore, videoLimit, windowRef, writeEntries,
   });
 
-  const { clear, minimize, remove, removeDeleted, requestCloseWindow } =
-    useDockWindowDisposal({
+  const disposal = useDockWindowDisposal({
     beginClosing,
     contentIdRef: windowEntryIdRef,
     entriesRef,
     ownerEntryOf,
     ownerIdRef: windowOwnerIdRef,
     receiveEntry,
-    releaseAllParked,
+    releaseAllParked: parking.releaseAll,
     restore,
     videoLimit,
     windowRef,
@@ -306,8 +303,8 @@ export const useDockWindowController = ({
 
   /** 从程序坞移除 / 内容已删：先释放停着的实例；`deleted: 'content'` 只摘条目不换窗 */
   const removeFromDock = (id: string, deleted?: 'content') => {
-    releaseParked(id);
-    (deleted === 'content' ? removeDeleted : remove)(id);
+    parking.release(id);
+    (deleted === 'content' ? disposal.removeDeleted : disposal.remove)(id);
   };
 
   return {
@@ -315,22 +312,21 @@ export const useDockWindowController = ({
       windowEntryId !== null && entries.some((entry) => entry.id === windowEntryId)
         ? windowEntryId
         : null,
-    clear,
-    collect,
+    clear: disposal.clear,
+    collect: (draft: DockEntryDraft, sourceEl?: HTMLElement | null) =>
+      collectDockEntry(draft, sourceEl ?? null, entriesRef, writeEntries, videoLimit, receiveEntry),
     finishClosing,
-    minimize,
+    minimize: disposal.minimize,
     openIfDocked,
-    receivingArrive: receiving.receivingArrive,
-    receivingIds: receiving.receivingIds,
-    receivingShrink: receiving.receivingShrink,
+    ...receiving,
     remove: removeFromDock,
     reportMediaReady,
     reportWindowEntry,
-    requestCloseWindow,
+    requestCloseWindow: disposal.requestCloseWindow,
     restore,
     stepWindow,
     parkWindow,
-    parkedSlots,
+    parkedSlots: parking.parkedSlots,
     windowEntryId,
     windowEntryIdRef,
     windowOwnerId,
