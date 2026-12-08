@@ -72,8 +72,7 @@ export const NOTE_MASTER_CONFIRM = {
 
 /** 取消标熟的二次确认层文案：挪回文件名前缀指的那个分类目录 */
 export const NOTE_RESTORE_CONFIRM = {
-  description:
-    '取消标熟会把这一篇的 Markdown 从 learning-record-notes/mastered/ 挪回它文件名前缀对应的分类目录，文件名、内容、学习记录与复习排期都不变，改动会自动提交到记录仓库。',
+  description: '该笔记将挪回原分类目录',
   label: '取消标熟',
   title: '取消这篇笔记的标熟？',
 } as const;
