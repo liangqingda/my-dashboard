@@ -74,6 +74,9 @@
   其它页面不受影响；`pnpm build` 直接失败（构建产物整份来自记录仓库，契约不对就不发快照）；
 - 每次请求都读一遍契约（几行 JSON，成本远低于一次笔记读盘）：记录仓库改了契约，页面立刻报差异，
   不必等重启；
+- 旧进程识别：dev / preview 启动时把插件代码读进内存一次，之后改源码不热更新。`contractIssue`
+  先比对内存里的 `CONTRACT_VERSION` 与磁盘源码版本，对不上直接提示重启 dev / preview 服务，
+  不误报成记录仓库漂移；
 - 记录仓库改了上面任一字段都要把 `contractVersion` +1，本项目先改 `CONTRACT_VERSION` 再改对应常量；
 - 记录仓库侧由 `RepoContractTest`（`learn-from-english/tests/test_rule_invariants.py`）保证声明与
   实际目录 / 子命令一致，契约写歪了它先失败。

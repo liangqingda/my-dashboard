@@ -7,6 +7,8 @@ import { describe, it } from 'node:test';
 import {
   CONTRACT_VERSION,
   assertContract,
+  staleContractMessage,
+  staleProcessIssue,
 } from '../../scripts/vite/english-notes-contract.ts';
 
 import type { RepoExpectation } from '../../scripts/vite/english-notes-contract.ts';
@@ -95,6 +97,23 @@ const checkWith = async (content: unknown): Promise<string | null> => {
 describe('记录仓库契约', () => {
   it('契约与本项目实现逐项对齐时不报错', async () => {
     assert.equal(await checkWith(CONTRACT), null);
+  });
+
+  it('进程内存版本落后于磁盘源码时提示重启服务，不误指记录仓库', () => {
+    const message = staleContractMessage(3, 4) ?? '';
+
+    assert.match(message, /内存 v3 \/ 磁盘源码 v4/u);
+    assert.match(message, /重启 dev \/ preview 服务/u);
+    assert.match(message, /记录仓库无需改动/u);
+  });
+
+  it('内存与磁盘版本一致、或读不到磁盘版本时不报旧进程', () => {
+    assert.equal(staleContractMessage(4, 4), null);
+    assert.equal(staleContractMessage(4, null), null);
+  });
+
+  it('当前进程与磁盘源码一致时旧进程探测为空', () => {
+    assert.equal(staleProcessIssue(), null);
   });
 
   it('缺少 contract.json 时直接说读不到，不用空列表冒充正常', async () => {

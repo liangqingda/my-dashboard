@@ -10,8 +10,10 @@
  * 单测才能直接用 Node 的类型擦除跑起来。
  */
 
+import { readFileSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { isObject } from './is-object.ts';
 
@@ -20,6 +22,76 @@ export const CONTRACT_FILE = 'contract.json';
 
 /** 本项目实现的契约版本：记录仓库改契约时同步改这里，并跟进传进来的期望值 */
 export const CONTRACT_VERSION = 4;
+
+/** 进程启动那一刻内存里的契约版本：模块只加载一次，之后改源码不会热更新 */
+const BOOT_VERSION = CONTRACT_VERSION;
+
+/** 本文件在磁盘上的路径：启动后比对源码版本有没有被改过 */
+const SELF_FILE = fileURLToPath(import.meta.url);
+
+/** 磁盘版本缓存：按文件 mtime 失效，避免每个请求都重读源码 */
+let diskVersionCache: { mtimeMs: number; version: number | null } = {
+  mtimeMs: Number.NaN,
+  version: null,
+};
+
+/** 读磁盘源码里声明的契约版本；读不到 / 解析不出返回 null */
+const readDiskVersion = (): number | null => {
+  let mtimeMs: number;
+
+  try {
+    mtimeMs = statSync(SELF_FILE).mtimeMs;
+  } catch {
+    return null;
+  }
+
+  if (mtimeMs === diskVersionCache.mtimeMs) {
+    return diskVersionCache.version;
+  }
+
+  let version: number | null = null;
+
+  try {
+    const match = /export const CONTRACT_VERSION\s*=\s*(\d+)/u.exec(
+      readFileSync(SELF_FILE, 'utf8'),
+    );
+    const parsed = match ? Number(match[1]) : Number.NaN;
+
+    if (Number.isInteger(parsed) && parsed > 0) {
+      version = parsed;
+    }
+  } catch {
+    version = null;
+  }
+
+  diskVersionCache = { mtimeMs, version };
+
+  return version;
+};
+
+/**
+ * 内存版本与磁盘源码版本对不上时给出重启提示；读不到磁盘版本不判。
+ *
+ * dev / preview 启动时把插件代码读进内存一次，之后改源码不热更新：磁盘已经是新版本、
+ * 内存还是旧的，契约核对会误报成「记录仓库漂移」，实际重启服务即可。
+ */
+export const staleContractMessage = (
+  bootVersion: number,
+  diskVersion: number | null,
+): string | null => {
+  if (diskVersion === null || diskVersion === bootVersion) {
+    return null;
+  }
+
+  return `本地服务进程运行的是旧版契约（内存 v${bootVersion} / 磁盘源码 v${diskVersion}）：请重启 dev / preview 服务后再试，记录仓库无需改动`;
+};
+
+/**
+ * 探测当前进程是否还跑着启动时的旧契约代码；一致或读不到源码返回 null。
+ * 供契约核对在报「仓库漂移」之前先认出这一类，别把用户引去改记录仓库。
+ */
+export const staleProcessIssue = (): string | null =>
+  staleContractMessage(BOOT_VERSION, readDiskVersion());
 
 /** 一条命令的声明：跑哪个脚本、第一个参数是哪个子命令 */
 export type ContractCommand = {

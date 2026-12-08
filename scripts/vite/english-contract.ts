@@ -7,7 +7,7 @@
 
 import path from 'node:path';
 
-import { assertContract } from './english-notes-contract.js';
+import { assertContract, staleProcessIssue } from './english-notes-contract.js';
 import type { RepoExpectation } from './english-notes-contract.js';
 import { DELETE_SCRIPT } from './english-notes-delete.js';
 import { CATEGORY_CONFIG_FILE, NOTES_DIR } from './english-notes-store.js';
@@ -50,6 +50,14 @@ export const REPO_EXPECTATION: RepoExpectation = {
  * 改契约后页面立刻报差异，而不是等下次重启才发现。
  */
 export const contractIssue = async (repoDir: string): Promise<string | null> => {
+  // 先认旧进程：磁盘源码已经更新、内存还是启动时的旧代码时，重启服务即可，
+  // 不是记录仓库漂移，别让用户去改 contract.json
+  const stale = staleProcessIssue();
+
+  if (stale !== null) {
+    return stale;
+  }
+
   try {
     await assertContract(repoDir, REPO_EXPECTATION);
 
