@@ -18,6 +18,10 @@ export type NotesTableProps = {
   categoryLabels: Map<string, string>;
   /** 点整行 / 文件名：打开预览 */
   onOpen: (record: TechRecord) => void;
+  /** 整篇预览已经在程序坞里的笔记标题（这是坞里认这一篇的身份）：行尾那颗按钮据此换去向 */
+  dockedNoteKeys: ReadonlySet<string>;
+  /** 加入 / 移出程序坞；`sourceEl` 是按钮本体，用作飞入动画的起点 */
+  onToggleDock: (record: TechRecord, sourceEl: HTMLElement | null) => void;
   /** 首次读取还在进行：首屏计数未出前不报 0 */
   loading: boolean;
   /** 是否有筛选条件生效：空态文案据此区分「库是空的」与「筛掉了」 */

@@ -2,10 +2,10 @@ import { memo } from 'react';
 import { Badge, UnstyledButton } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 
+import NoteRowActions from '@/components/buttons/NoteRowActions';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 
 import { MASTERED_GROUP_KEY } from '../../constants';
-import NoteRowActions from '../../NoteRowActions';
 import {
   getNoteRelativePath,
   splitNoteName,

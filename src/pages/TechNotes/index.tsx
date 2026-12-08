@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
+import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { visibleGroupRows } from '@/utils/grouped-rows';
 import { onPageRefresh } from '@/utils/page-refresh';
+import type { TechRecord } from '@/utils/tech-notes';
 
+import { NOTES_STORAGE_SCOPE } from './constants';
 import NotePreviewModal from './NotePreviewModal';
 import NotesFilter from './NotesFilter';
 import NotesSettings from './NotesSettings';
@@ -81,6 +84,43 @@ const TechNotes = () => {
   /** 详情的开合、取正文与翻篇 */
   const activeNote = useActiveNote({ notes: pageRecords });
 
+  /** 列表行的程序坞能力：与预览窗 header 同一份判据（`useNoteDock`） */
+  const noteDock = useNoteDock(NOTES_STORAGE_SCOPE);
+  /** 当前打开的那条与打开动作：拆开取名，回调的依赖才是稳定引用（memo 表格不被击穿） */
+  const { active: openedRecord, open: openNote } = activeNote;
+
+  /** 行里只有记录：整篇预览按标题收，正文按笔记路径恢复 */
+  const toggleRecordDock = useCallback(
+    (record: TechRecord, sourceEl: HTMLElement | null) => {
+      noteDock.toggleNoteDock(
+        { relativePath: record.note, title: record.title },
+        sourceEl,
+      );
+    },
+    [noteDock],
+  );
+
+  /**
+   * 打开一条记录：这一篇已经收在程序坞里时不开第二扇，由程序坞把那一扇接回来
+   * （页面弹窗本来就开着时仍归页面自己，翻篇不经过这里）。
+   */
+  const openRecord = useCallback(
+    (record: TechRecord) => {
+      if (
+        openedRecord === null &&
+        noteDock.openIfDocked({
+          relativePath: record.note,
+          title: record.title,
+        })
+      ) {
+        return;
+      }
+
+      openNote(record);
+    },
+    [noteDock, openNote, openedRecord],
+  );
+
   /** 列表滚动容器的视口：换筛选后把滚动位置拉回顶部 */
   const viewportRef = useRef<HTMLDivElement>(null);
 
@@ -148,10 +188,12 @@ const TechNotes = () => {
           <NotesTable
             categoryLabels={categoryLabels}
             collapsedGroups={collapsedGroups}
+            dockedNoteKeys={noteDock.dockedNoteKeys}
             filtered={notesFilter.active}
             groups={groups}
             loading={loading}
-            onOpen={activeNote.open}
+            onOpen={openRecord}
+            onToggleDock={toggleRecordDock}
             onToggleGroup={toggleGroup}
             rows={visibleRecords}
             viewportRef={viewportRef}
@@ -166,7 +208,7 @@ const TechNotes = () => {
         notes={pageRecords}
         onClose={activeNote.close}
         onNext={pageRecords.length > 1 ? () => activeNote.step(1) : null}
-        onOpen={activeNote.open}
+        onOpen={openRecord}
         onPrevious={pageRecords.length > 1 ? () => activeNote.step(-1) : null}
         opened={activeNote.active !== null}
         position={position}

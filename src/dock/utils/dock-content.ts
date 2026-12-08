@@ -32,6 +32,31 @@ export const isSameDockedNote = (
   entry.snapshot.storageScope === note.storageScope &&
   entry.snapshot.title === note.title;
 
+/**
+ * 某一页已经在程序坞里的整篇笔记名集合：列表行据此把行尾那颗按钮换成「从程序坞移除」。
+ * 判定与 `isSameDockedNote` 同一份身份（页面标识 + 笔记名），不比 id——
+ * 老条目只有标题、新条目带相对路径，按 id 比会把同一篇认成「不在坞里」。
+ */
+export const collectDockedNoteKeys = (
+  entries: readonly DockEntry[],
+  storageScope: string,
+): ReadonlySet<string> => {
+  const keys = new Set<string>();
+
+  for (const entry of entries) {
+    if (
+      entry.kind !== 'markdown-preview' ||
+      entry.snapshot.storageScope !== storageScope
+    ) {
+      continue;
+    }
+
+    keys.add(entry.snapshot.title);
+  }
+
+  return keys;
+};
+
 /** 记录详情：只有 `recordId` 一条身份 */
 export const recordDockId = (recordId: string): string =>
   `record-detail:${recordId}`;

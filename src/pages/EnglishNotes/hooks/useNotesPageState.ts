@@ -8,11 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { useDock } from '@/dock/hooks/useDock';
-import {
-  isSameDockedNote,
-  markdownDockDraft,
-} from '@/dock/utils/dock-content';
+import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { getErrorMessage } from '@/utils/error';
 import { visibleGroupRows } from '@/utils/grouped-rows';
@@ -37,7 +33,6 @@ import {
   toNoteRows,
 } from '../utils/notes';
 import { buildCategoryPlan } from '../utils/category';
-import { collectDockedNoteKeys } from '../utils/dock';
 import { clearNoteCache } from '../utils/note-cache';
 
 import { useActiveNote } from './useActiveNote';
@@ -220,51 +215,28 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
       ? -1
       : scopeNotes.findIndex((note) => note.name === active.name);
 
-  const dock = useDock();
   const previewFilter = useNotePreviewFilter();
 
   /**
-   * 整篇预览已经收在程序坞里的笔记键：列表行据此把那颗按钮换成「从程序坞移除」。
-   * 与预览弹窗 header 同一份判据——条目 id 一律由 `dock-content` 拼，页面不另写一套。
+   * 列表行上的程序坞能力：与预览弹窗 header 同一份判据（`@/dock/hooks/useNoteDock`），
+   * 页面只把「笔记名 + 相对路径」交过去，不另写收坞判定。
    */
-  const dockedNoteKeys = useMemo(
-    () => collectDockedNoteKeys(dock.entries),
-    [dock.entries],
-  );
+  const noteDock = useNoteDock(NOTES_STORAGE_SCOPE);
+  const { dockedNoteKeys } = noteDock;
 
   /**
-   * 列表行上的「加入 / 移出程序坞」：不打开预览，只按这一篇的整篇预览条目收进去，
-   * 恢复出来仍是完整预览；已在坞里就只删条目（窗不跟着关，与 header 那颗同一口径）。
+   * 列表行上的「加入 / 移出程序坞」：行里只有笔记名，相对路径按本页拼法补上。
+   * 不打开预览，只按这一篇的整篇预览条目收进去，恢复出来仍是完整预览。
    * `sourceEl` 是被点的那颗图标，用作飞入程序坞的起点。
    */
   const toggleNoteDock = useCallback(
     (name: string, sourceEl: HTMLElement | null) => {
-      if (dockedNoteKeys.has(name)) {
-        /* 按笔记身份删，不按 id 猜：同一篇可能有两条（老条目按标题拼 id），一并清掉 */
-        for (const entry of dock.entries) {
-          if (
-            isSameDockedNote(entry, {
-              storageScope: NOTES_STORAGE_SCOPE,
-              title: name,
-            })
-          ) {
-            dock.remove(entry.id);
-          }
-        }
-
-        return;
-      }
-
-      dock.collect(
-        markdownDockDraft({
-          relativePath: getNoteRelativePath(name),
-          storageScope: NOTES_STORAGE_SCOPE,
-          title: name,
-        }),
+      noteDock.toggleNoteDock(
+        { relativePath: getNoteRelativePath(name), title: name },
         sourceEl,
       );
     },
-    [dock, dockedNoteKeys],
+    [noteDock],
   );
 
   // 页面头部「刷新当前页面」按钮：重新读取仓库里的笔记
@@ -281,22 +253,20 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
        * 页面里本来就有一扇（含收起来藏着的）：翻篇 / 换条归页面自己，
        * 交给程序坞会把「这一次打开」变成「又接回来一扇」，两扇同屏。
        */
-      if (active === null) {
-        const draft = markdownDockDraft({
+      if (
+        active === null &&
+        noteDock.openIfDocked({
           relativePath: getNoteRelativePath(name),
-          storageScope: NOTES_STORAGE_SCOPE,
           title: name,
-        });
-
-        if (dock.openIfDocked(draft)) {
-          return;
-        }
+        })
+      ) {
+        return;
       }
 
       setPreviewMinimized(false);
       await openNote(name);
     },
-    [active, dock, openNote],
+    [active, noteDock, openNote],
   );
 
   const closePreview = useCallback(() => {

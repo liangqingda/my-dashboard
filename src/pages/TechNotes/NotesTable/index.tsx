@@ -1,5 +1,6 @@
 import { memo } from 'react';
 
+import NoteRowActions from '@/components/buttons/NoteRowActions';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
 import FreeTable from '@/components/tables/FreeTable';
@@ -17,6 +18,8 @@ import styles from './index.scss';
  * 表格平铺：一行一篇笔记。分类、项目都是单元格里的纯文字；结论单独成列，
  * 单行尾部省略；表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，
  * 这里只管列宽与内容。发布时间与添加时间在详情的基础信息里，不占列。
+ * 操作列与英语笔记表格同一份（`NoteRowActions`）：程序坞那颗按这一篇在不在坞里换去向，
+ * 复制那颗给相对路径；列宽按两颗 sm 按钮预留。
  *
  * 分组显示时多一层段头行：段序跟索引里的分类清单，清单没声明的分类与没有分类的
  * 记录排在清单之后；段内沿用列表的添加时间倒序——切段只决定「哪一段先出现」，
@@ -30,7 +33,9 @@ const NotesTable = memo(
     groups,
     collapsedGroups,
     categoryLabels,
+    dockedNoteKeys,
     onOpen,
+    onToggleDock,
     onToggleGroup,
     loading,
     filtered,
@@ -42,7 +47,7 @@ const NotesTable = memo(
     /** 分组时收起「分类」列：段头已经写着分类，单元格再重复一遍只是白占宽度 */
     const hideCategory = groups !== null;
     /** 空态行的合并列数：跟着当前列数走，别让空态把表头撑出缺口 */
-    const columnCount = hideCategory ? 3 : 4;
+    const columnCount = hideCategory ? 4 : 5;
 
     /** 一行的渲染：平铺与分组共用，免得同一份单元格写两遍 */
     const renderRow = (record: TechRecord) => (
@@ -83,6 +88,16 @@ const NotesTable = memo(
             text={record.project || EMPTY_CELL}
           />
         </FreeTable.Td>
+        <FreeTable.ActionTd className={styles.actionWidth}>
+          <FreeTable.ActionGroup>
+            <NoteRowActions
+              bare
+              docked={dockedNoteKeys.has(record.title)}
+              onToggleDock={(sourceEl) => onToggleDock(record, sourceEl)}
+              relativePath={record.note}
+            />
+          </FreeTable.ActionGroup>
+        </FreeTable.ActionTd>
       </FreeTable.Tr>
     );
 
@@ -163,6 +178,9 @@ const NotesTable = memo(
             <FreeTable.Th className={styles.projectWidth} scope="col">
               项目
             </FreeTable.Th>
+            <FreeTable.ActionTh className={styles.actionWidth} scope="col">
+              操作
+            </FreeTable.ActionTh>
           </FreeTable.Tr>
         </FreeTable.Thead>
         {renderBody()}

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Badge } from '@mantine/core';
 
+import NoteRowActions from '@/components/buttons/NoteRowActions';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
 import FreeTable from '@/components/tables/FreeTable';
@@ -8,7 +9,6 @@ import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { cx } from '@/utils/cx';
 
 import { EMPTY_CELL } from '../constants';
-import NoteRowActions from '../NoteRowActions';
 import type { NoteRow, NoteSortKey, NotesSort } from '../types';
 import { getNoteRelativePath } from '../utils/notes';
 
