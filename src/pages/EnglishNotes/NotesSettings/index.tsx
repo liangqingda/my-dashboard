@@ -8,6 +8,7 @@
  * 字段外观照文件页设置面板那一套：`FreePanelGroup` / `FreePanelField` 装壳，
  * 「分组展示」用分段按钮的「平铺 / 分组」两档——与文件页同一个口径，
  * 两种布局一眼可切，而不是一个开关让人猜开的是哪一种。
+ * 字段下面不再挂解释文字：两档的名字已经把差别说完，多一行小字只是噪音。
  */
 
 import { SegmentedControl } from '@mantine/core';
@@ -18,8 +19,6 @@ import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
 
 import type { NotesSettingsProps } from './types';
-
-import styles from './index.scss';
 
 const ICON_SIZE = 16;
 const ICON_STROKE = 1.9;
@@ -58,10 +57,6 @@ const NotesSettings = ({
           value={grouped ? 'on' : 'off'}
         />
       </FreePanelField>
-      <p className={styles.hint}>
-        分组时看板按分类成列、表格按分类切段；已掌握的笔记自成一列 / 一段，
-        排在分类之后。
-      </p>
     </FreePanelGroup>
   </IconPopoverButton>
 );
