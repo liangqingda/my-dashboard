@@ -19,7 +19,7 @@ import { isObject } from './is-object.ts';
 export const CONTRACT_FILE = 'contract.json';
 
 /** 本项目实现的契约版本：记录仓库改契约时同步改这里，并跟进传进来的期望值 */
-export const CONTRACT_VERSION = 3;
+export const CONTRACT_VERSION = 4;
 
 /** 一条命令的声明：跑哪个脚本、第一个参数是哪个子命令 */
 export type ContractCommand = {
@@ -38,6 +38,7 @@ export type RepoExpectation = {
   deleteNote: ContractCommand;
   deleteRecord: ContractCommand;
   masterNote: ContractCommand;
+  restoreNote: ContractCommand;
 };
 
 /** 取一个非空字符串字段；其它一律当作缺失 */
@@ -185,6 +186,7 @@ export const assertContract = async (
   const remove = readCommand(commands.deleteNote);
   const removeRecord = readCommand(commands.deleteRecord);
   const master = readCommand(commands.masterNote);
+  const restore = readCommand(commands.restoreNote);
 
   problems.push(
     ...commandProblems('commands.writeNote', write, expected.writeNote),
@@ -195,6 +197,7 @@ export const assertContract = async (
       expected.deleteRecord,
     ),
     ...commandProblems('commands.masterNote', master, expected.masterNote),
+    ...commandProblems('commands.restoreNote', restore, expected.restoreNote),
   );
 
   if (problems.length > 0) {

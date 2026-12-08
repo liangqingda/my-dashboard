@@ -39,6 +39,7 @@ export const REPO_EXPECTATION: RepoExpectation = {
   notesDir: NOTES_DIR,
   python: 'python3',
   recordsDir: RECORDS_DIR,
+  restoreNote: { args: ['restore'], script: NOTE_SCRIPT },
   writeNote: { args: ['write'], script: NOTE_SCRIPT },
 };
 

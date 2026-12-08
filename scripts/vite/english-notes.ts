@@ -5,7 +5,7 @@ import { contractIssue, repoDirOf } from './english-contract.js';
 import { commitNote, commitNoteDeletion, commitNoteMastery } from './english-notes-commit.js';
 import { deleteNote } from './english-notes-delete.js';
 import type { DeleteNoteMode } from './english-notes-delete.js';
-import { masterNote } from './english-notes-master.js';
+import { setNoteMastery } from './english-notes-mastery.js';
 import { writeNoteFile } from './english-notes-write.js';
 import {
   NOTES_DIR,
@@ -101,7 +101,7 @@ const deleteModeFromUrl = (url: string | undefined): DeleteNoteMode => {
  *   - `GET /api/english/notes`：全部笔记的**摘要**（每次请求实时读盘，不含正文）；
  *   - `GET /api/english/notes?name=<file>`：单篇「摘要 + 正文」，打开预览 / 保存后只刷这一篇；
  *   - `PUT /api/english/notes`：写回源文件后自动提交该文件；
- *   - `PATCH /api/english/notes`：把这一篇标熟——md 挪进 `mastered/`，提交记录仓库；
+ *   - `PATCH /api/english/notes`：标熟 / 取消标熟——md 在分类目录与 `mastered/` 之间挪一次，提交记录仓库；
  *   - `DELETE /api/english/notes?name=<file>`：删掉这一篇 md 与它的学习记录，提交并推送；
  *     带 `mode=markdown` 只删 md、记录留在记录库里，带 `mode=record` 只删记录、md 留着。
  * - 构建：索引（分类清单 + 摘要）写进 `english-notes.index.json`，每篇正文单独落成
@@ -284,7 +284,7 @@ export const englishNotes = (root: string): Plugin => {
           return;
         }
 
-        // 标熟一篇笔记：只挪文件、不改正文，挪完提交记录仓库。
+        // 标熟 / 取消标熟：只挪文件、不改正文，挪完提交记录仓库。
         if (req.method === 'PATCH') {
           try {
             const payload = await readJsonBody(req);
@@ -294,14 +294,14 @@ export const englishNotes = (root: string): Plugin => {
             }
 
             const name = payload.name;
+            const mastered = payload.mastered;
 
             if (typeof name !== 'string') {
               throw new Error('缺少文件名');
             }
 
-            // 只有「标熟」这一种状态变更；以后要撤销标熟再在这里开口，
-            // 免得布尔值缺省就把一篇笔记挪进归档目录
-            if (payload.mastered !== true) {
+            // 两个方向都要显式声明：布尔值缺省就猜方向，等于替用户挪文件
+            if (typeof mastered !== 'boolean') {
               throw new Error('缺少标熟状态');
             }
 
@@ -310,23 +310,26 @@ export const englishNotes = (root: string): Plugin => {
             }
 
             // 挪动交给记录仓库的脚本：锁内完成、目标位置已有同名文件就拒绝；
-            // 已经在归档里时返回 moved: false，重复点不算失败
-            const mastered = isMasteredNoteName(name)
-              ? { moved: false, name }
-              : await masterNote(repoDir, name);
+            // 已经是要的那个状态时返回 moved: false，重复点不算失败。
+            // 已经到位就不用跑脚本，直接按「没挪」回执。
+            const alreadyThere = isMasteredNoteName(name) === mastered;
+            const moved = alreadyThere
+              ? { mastered, moved: false, name }
+              : await setNoteMastery(repoDir, name, mastered);
 
             const commit = await commitNoteMastery(
               repoDir,
               name,
-              mastered.name,
+              moved.name,
+              mastered,
             );
 
             res.end(
               JSON.stringify({
                 commit,
-                mastered: true,
-                moved: mastered.moved,
-                name: mastered.name,
+                mastered,
+                moved: moved.moved,
+                name: moved.name,
               }),
             );
           } catch (error) {

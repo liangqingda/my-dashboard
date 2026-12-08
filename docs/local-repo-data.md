@@ -13,7 +13,7 @@
 | `scripts/vite/english-notes-store.ts` | 只读侧：读盘、解析摘要、文件名合法性、读分类清单 |
 | `scripts/vite/english-notes-write.ts` | 保存一篇笔记：跑记录仓库的 `note.py write`，把「写没写进去 / 校验问题」收敛成页面要的形状 |
 | `scripts/vite/english-notes-delete.ts` | 删除一篇笔记：跑记录仓库的 `learning_records.py delete-note`，把它的结果收敛成页面要的形状 |
-| `scripts/vite/english-notes-master.ts` | 标熟一篇笔记：跑 `note.py master` 把 md 挪进 `mastered/`，核对脚本回显的新路径 |
+| `scripts/vite/english-notes-mastery.ts` | 标熟 / 取消标熟一篇笔记：跑 `note.py master` / `restore` 把 md 在分类目录与 `mastered/` 之间挪一次，核对脚本回显的新路径 |
 | `scripts/vite/english-records.ts` | 知识库路由壳：`GET /api/english/records`（列表 / 按 ID 详情）、`DELETE`（删除记录），构建期产出记录快照 |
 | `scripts/vite/english-records-store.ts` | 记录库只读侧：合并学习 / 已掌握两个目录、按更新时间倒序、ID 与详情路径校验 |
 | `scripts/vite/english-records-delete.ts` | 删除一条记录：跑 `learning_records.py delete-record`，只删记录、笔记不动 |
@@ -115,7 +115,7 @@
 | --- | --- | --- |
 | `GET /api/english/notes`（构建期 `english-notes.index.json`） | 分类清单 + 每篇**摘要** | 首屏列表 |
 | `GET /api/english/notes?name=…`（构建期 `english-notes/<category>/<文件名>`） | 这一篇的摘要 + 正文 | 打开预览、保存后重取 |
-| `PATCH /api/english/notes`（开发接口，body `{ name, mastered: true }`） | 标熟后的 `{ name, moved, commit }` | 预览弹窗的「标熟」勾选框 |
+| `PATCH /api/english/notes`（开发接口，body `{ name, mastered }`） | 变更后的 `{ name, mastered, moved, commit }` | 预览弹窗的「标熟」勾选框 |
 
 - 摘要里的 `categoryKey` / `topic` / `updatedAt` / `nextReviewAt` 由 `english-notes-store.ts` 读盘时解析好
   （正文基础信息表优先，分类缺失回落文件名、时间缺失回落文件 mtime；「下次复习」没有排期时是 `null`）。
@@ -178,6 +178,10 @@
 
 表格不展示任何时间列：发布时间与添加时间在详情弹窗的「基础信息」表里——这两行由记录仓库
 `note.py write` 渲染进笔记，本项目只读，不在页面另拼一份。
+
+列表设置里可开「按分类分组」（默认平铺，偏好存 localStorage，键 `grouped`）：开启后表格按
+索引的分类清单切段，清单里没声明的分类与没有分类的记录排在清单之后（没有分类的段标题写「未分类」），
+段内顺序与平铺一致；空分类不出现，分组只改呈现、不改筛选与排序口径，预览翻篇按屏幕上的分段顺序走。
 
 ## 前端取数
 
@@ -396,22 +400,24 @@ cwd 是记录仓库根目录；`mode=markdown` 加 `--keep-record`、`mode=recor
   `deleteFailureMessage` 按原因归类成「这篇笔记已经不在了」「读不到笔记分类清单，已拒绝删除」等，
   认不出的保留原文并加「删除失败：」前缀，不把英文句子直接丢给页面。
 
-## 标熟一篇笔记：只挪位置、不改名，再提交（不推送）
+## 标熟 / 取消标熟：只挪位置、不改名，再提交（不推送）
 
-`PATCH /api/english/notes`（仅开发模式，body `{ name, mastered: true }`；只认 `mastered: true`，
-以后要撤销再单独开口）。预览弹窗 header 的「标熟」勾选框点一下先弹自己的二次确认
-（`NotePreviewModal` 里的 `ConfirmModal`），确认后才发这一条请求。
+`PATCH /api/english/notes`（仅开发模式，body `{ name, mastered }`，两个方向共用这一条）。
+预览弹窗 header 的「标熟」勾选框点一下先弹自己的二次确认（`NotePreviewModal` 里的
+`ConfirmModal`），确认后才发这一条请求；方向和勾选框现在的状态反过来——勾上就是标熟，
+再取消勾选就是把这一篇挪回原分类目录。
 
 | 步骤 | 谁做 | 失败时 |
 | --- | --- | --- |
-| 1 | 路由先按笔记路径规则校验 `name`（`isNoteName`）；已经在 `mastered/` 里的直接回 `moved: false`，不跑脚本 | 抛错给前端，400 + 中文原因 |
-| 2 | `english-notes-master.ts` 跑 `python3 skills/take-english-study-notes/scripts/note.py master --file learning-record-notes/<name>`（cwd 是记录仓库根目录，上限 15s），解析 stdout 的 JSON 并核对回显路径是 `learning-record-notes/mastered/<同名文件>` | 抛错；脚本的英文原因经 `masterFailureMessage` 翻成中文 |
-| 3 | `english-notes-commit.ts` 的 `commitNoteMastery`：`git add` 旧路径 + 新路径 → `docs(notes): 标熟 <文件名去扩展名>` → 取短 hash | 提交失败不阻断标熟，原因回传页面（提示走橙色） |
+| 1 | 路由先按笔记路径规则校验 `name`（`isNoteName`）与布尔 `mastered`；已经是要的那个状态的直接回 `moved: false`，不跑脚本 | 抛错给前端，400 + 中文原因 |
+| 2 | `english-notes-mastery.ts` 跑 `note.py master`（标熟）或 `note.py restore`（取消标熟），`--file learning-record-notes/<name>`（cwd 是记录仓库根目录，上限 15s），解析 stdout 的 JSON 并核对回显路径：标熟应是 `learning-record-notes/mastered/<同名文件>`，取消应是 `learning-record-notes/<原分类目录>/<同名文件>` | 抛错；脚本的英文原因经 `masteryFailureMessage` 按方向翻成中文 |
+| 3 | `english-notes-commit.ts` 的 `commitNoteMastery(…, mastered)`：`git add` 旧路径 + 新路径 → `docs(notes): 标熟 <文件名去扩展名>` / `docs(notes): 取消标熟 <文件名去扩展名>` → 取短 hash | 提交失败不阻断挪动，原因回传页面（提示走橙色） |
 
 - **挪文件归记录仓库的脚本**：`note_store.set_mastered` 在 `.notes.lock` 内 `os.replace` 并 fsync 两个目录，
   目标位置已有同名文件时拒绝——本项目不自己 `mv`，也不判断「归档里有没有重名」；
 - **不改名、不改分类前缀**：`mastered/errors-a.md` 仍是 `errors` 分类，记录与复习索引都按原 ID 命中，
-  所以列表摘要除了路径与 `mastered` 之外什么都没变；
+  所以列表摘要除了路径与 `mastered` 之外什么都没变；取消标熟也按这个前缀挪回原分类目录，
+  所以「原位置」不需要额外记——文件名前缀就写着它；
 - **不推送**：与手动保存同一条口径，只有删除流程会 `git push`；
 - **页面怎么用这个结果**：成功后关预览、清掉这一篇的正文缓存与坞条目、让列表静默重取一次
   （路径变了，按名对不上旧摘要）；失败保留确认层与正文，红色通知说明原因。

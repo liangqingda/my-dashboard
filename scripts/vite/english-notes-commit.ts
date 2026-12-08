@@ -175,24 +175,26 @@ export const commitNote = async (
   );
 
 /**
- * 提交一次标熟：一次移动同时涉及旧位置（删除）与新位置（新增），两个路径都要 stage。
+ * 提交一次标熟状态变更：一次移动同时涉及旧位置（删除）与新位置（新增），两个路径都要 stage。
  *
- * 不推送：手动保存与标熟都只在本机留一条提交，删除才替用户推送。
+ * 不推送：手动保存、标熟与取消标熟都只在本机留一条提交，删除才替用户推送。
  *
  * @param repoDir 记录仓库根目录
- * @param name 标熟前相对路径，如 errors/errors-a.md
- * @param masteredName 标熟后相对路径，如 mastered/errors-a.md
+ * @param name 变更前相对路径，如 errors/errors-a.md
+ * @param nextName 变更后相对路径，如 mastered/errors-a.md
+ * @param mastered 变到哪一边：true 是标熟，false 是取消标熟
  */
 export const commitNoteMastery = async (
   repoDir: string,
   name: string,
-  masteredName: string,
+  nextName: string,
+  mastered: boolean,
 ): Promise<CommitResult> =>
   commitPaths(
     repoDir,
-    [`${NOTES_DIR}/${name}`, `${NOTES_DIR}/${masteredName}`],
-    `docs(notes): 标熟 ${path.basename(name, NOTE_EXTENSION)}`,
-    '通过 my-dashboard 的 Markdown 预览弹窗标熟',
+    [`${NOTES_DIR}/${name}`, `${NOTES_DIR}/${nextName}`],
+    `docs(notes): ${mastered ? '标熟' : '取消标熟'} ${path.basename(name, NOTE_EXTENSION)}`,
+    `通过 my-dashboard 的 Markdown 预览弹窗${mastered ? '标熟' : '取消标熟'}`,
   );
 
 /**

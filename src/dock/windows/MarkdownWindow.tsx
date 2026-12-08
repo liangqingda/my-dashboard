@@ -25,6 +25,7 @@ import NoteEditor from '@/pages/EnglishNotes/NoteEditor';
 import {
   NOTE_MASTERED_HINTS,
   NOTE_MASTER_CONFIRM,
+  NOTE_RESTORE_CONFIRM,
   createNoteRemove,
 } from '@/pages/EnglishNotes/constants';
 import { useNotePreviewFilter } from '@/pages/EnglishNotes/hooks/useNotePreviewFilter';
@@ -196,8 +197,13 @@ const EnglishMarkdownFallbackBody = ({
         ? {
             checked: mastered,
             confirming: mastery.confirming,
-            dialog: { ...NOTE_MASTER_CONFIRM, confirmLabel: '标熟' },
-            disabled: mastered || mastery.mastering,
+            dialog: {
+              ...(mastered ? NOTE_RESTORE_CONFIRM : NOTE_MASTER_CONFIRM),
+              confirmLabel: mastered
+                ? NOTE_RESTORE_CONFIRM.label
+                : NOTE_MASTER_CONFIRM.label,
+            },
+            disabled: mastery.mastering,
             hint: mastered ? NOTE_MASTERED_HINTS.done : NOTE_MASTERED_HINTS.pending,
             mastering: mastery.mastering,
             onCancel: mastery.cancel,

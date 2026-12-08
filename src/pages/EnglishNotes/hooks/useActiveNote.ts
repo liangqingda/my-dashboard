@@ -18,7 +18,7 @@ import type {
 } from '../types';
 import {
   deleteEnglishNoteWithNotice,
-  masterEnglishNoteWithNotice,
+  setNoteMasteryWithNotice,
   saveEnglishNoteWithCommitNotice,
 } from '../utils/note-actions';
 import {
@@ -300,33 +300,35 @@ export const useActiveNote = ({
   );
 
   /**
-   * 标熟：勾选框只负责开确认层，真正的挪文件在 `confirm` 里。
-   * 已经归档的笔记不再开口——页面上没有「取消标熟」这条路，点了也什么都不做。
+   * 标熟 / 取消标熟：勾选框只负责开确认层，真正的挪文件在 `confirm` 里。
+   * 方向按这一篇现在的状态反过来：没标熟就标熟，已标熟就挪回分类目录。
    */
-  const requestMaster = useCallback(() => {
-    if (!active || active.mastered) {
+  const requestMastery = useCallback(() => {
+    if (!active) {
       return;
     }
 
     setMasterConfirming(true);
   }, [active]);
 
-  const cancelMaster = useCallback(() => setMasterConfirming(false), []);
+  const cancelMastery = useCallback(() => setMasterConfirming(false), []);
 
   /**
-   * 确认标熟：插件把 md 挪进 `mastered/` 并自动提交，成功后关窗、摘掉坞条目并让列表重取。
+   * 确认变更：插件把 md 在两个目录之间挪一次并自动提交，成功后关窗、摘掉坞条目并让列表重取。
    * 失败时提示并**留着确认层**——文件还在原处，用户可以重试或取消，不用再点一遍勾选框。
    */
-  const confirmMaster = useCallback(() => {
-    if (!active || active.mastered || mastering) {
+  const confirmMastery = useCallback(() => {
+    if (!active || mastering) {
       return;
     }
 
-    const { name } = active;
+    const { mastered: current, name } = active;
+    const next = !current;
+    const label = next ? '标熟' : '取消标熟';
 
     setMastering(true);
     void Promise.resolve()
-      .then(() => masterEnglishNoteWithNotice(name))
+      .then(() => setNoteMasteryWithNotice(name, next))
       .then(() => {
         /* 旧路径的正文缓存与坞条目都指向挪走的文件：一起清掉，重新打开时按新路径各来一份 */
         dropNoteCache(name);
@@ -337,8 +339,8 @@ export const useActiveNote = ({
       .catch((error: unknown) => {
         notify({
           color: 'red',
-          message: getErrorMessage(error, '标熟这篇笔记失败'),
-          title: '标熟失败',
+          message: getErrorMessage(error, `${label}这篇笔记失败`),
+          title: `${label}失败`,
         });
       })
       .finally(() => setMastering(false));
@@ -350,12 +352,12 @@ export const useActiveNote = ({
     content,
     loading,
     mastery: {
-      cancel: cancelMaster,
-      confirm: confirmMaster,
+      cancel: cancelMastery,
+      confirm: confirmMastery,
       confirming: masterConfirming,
       mastered: active?.mastered === true,
       mastering,
-      request: requestMaster,
+      request: requestMastery,
     },
     open,
     refresh,

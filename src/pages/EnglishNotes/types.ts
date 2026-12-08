@@ -156,11 +156,13 @@ export type SavedNoteResult = {
   commitHash?: string;
 };
 
-/** 标熟一篇笔记后插件返回的结果：挪到哪、有没有真的挪、提交状态 */
-export type MasteredNoteResult = {
-  /** 挪到的新位置，如 `mastered/errors-a.md` */
+/** 标熟 / 取消标熟后插件返回的结果：挪到哪、有没有真的挪、提交状态 */
+export type NoteMasteryResult = {
+  /** 挪动后的位置，如 `mastered/errors-a.md` 或 `errors/errors-a.md` */
   name: string;
-  /** 这次是否真的挪了文件；false 表示它本来就在归档目录里 */
+  /** 变更后的状态：true 表示已在归档目录里 */
+  mastered: boolean;
+  /** 这次是否真的挪了文件；false 表示它本来就是要的那个状态 */
   moved: boolean;
   /** 自动提交失败的原因；成功或没有可提交内容时为空 */
   commitError?: string;
@@ -210,23 +212,25 @@ export type UseEnglishNotesResult = {
 };
 
 /**
- * 标熟：把当前这一篇在记录仓库里挪进 `learning-record-notes/mastered/`（见 `hooks/useActiveNote.ts`）。
+ * 标熟 / 取消标熟：把当前这一篇在 `learning-record-notes/mastered/` 与分类目录之间挪
+ * （见 `hooks/useActiveNote.ts`）。
  *
  * 只挪位置、不改名，所以记录 ID、复习索引与按路径引用的东西都不变；
- * 页面这一侧只负责「先问一句、再调接口、成了就关窗并让列表重取」。
+ * 页面这一侧只负责「先问一句、再调接口、成了就关窗并让列表重取」。两个方向共用一套状态：
+ * 勾上就标熟、取消勾就挪回分类目录。
  */
 export type UseNoteMasteryResult = {
-  /** 当前这一篇是否已经在归档目录里（勾选框据此勾上并禁用） */
+  /** 当前这一篇是否已经在归档目录里（勾选框的勾选态） */
   mastered: boolean;
   /** 二次确认层是否打开 */
   confirming: boolean;
   /** 是否正在挪文件：确认按钮 loading，期间整扇窗关不掉 */
   mastering: boolean;
-  /** 点勾选框：打开二次确认（已标熟时不做任何事） */
+  /** 点勾选框：打开二次确认，方向按当前勾选态反过来 */
   request: () => void;
   /** 取消确认 */
   cancel: () => void;
-  /** 确认标熟：挪文件、提交，成功后关窗并让列表重取 */
+  /** 确认变更：挪文件、提交，成功后关窗并让列表重取 */
   confirm: () => void;
 };
 

@@ -14,6 +14,7 @@ import {
   NOTES_STORAGE_SCOPE,
   NOTE_MASTERED_HINTS,
   NOTE_MASTER_CONFIRM,
+  NOTE_RESTORE_CONFIRM,
   createNoteRemove,
 } from '../constants';
 import NoteEditor from '../NoteEditor';
@@ -65,7 +66,8 @@ const NotePreviewModal = ({
     [remove],
   );
   /**
-   * 标熟：勾选态来自这一篇的摘要（`mastered` 由读盘侧给出），已标熟或正在挪时不可点。
+   * 标熟：勾选态来自这一篇的摘要（`mastered` 由读盘侧给出），只有正在挪时不可点——
+   * 已标熟再点一次就是取消标熟，方向由 `hooks/useActiveNote.ts` 按现在的状态反过来。
    * 二次确认层画在预览弹窗自己身上，这里只把文案与动作交过去——同一份交互，
    * 从程序坞窗口打开那一篇时也是这一套（走坞窗动作表透传）。
    * 收进程序坞后本弹窗只是隐藏（`opened` 为假），确认层交给坞窗那边的同一份能力画，
@@ -78,8 +80,14 @@ const NotePreviewModal = ({
         : {
             checked: active.mastered,
             confirming: mastery.confirming && opened,
-            dialog: { ...NOTE_MASTER_CONFIRM, confirmLabel: '标熟' },
-            disabled: active.mastered || mastery.mastering,
+            /* 确认层文案跟着方向走：没标熟问「要标熟吗」，已标熟问「要取消吗」 */
+            dialog: {
+              ...(active.mastered ? NOTE_RESTORE_CONFIRM : NOTE_MASTER_CONFIRM),
+              confirmLabel: active.mastered
+                ? NOTE_RESTORE_CONFIRM.label
+                : NOTE_MASTER_CONFIRM.label,
+            },
+            disabled: mastery.mastering,
             hint: active.mastered
               ? NOTE_MASTERED_HINTS.done
               : NOTE_MASTERED_HINTS.pending,

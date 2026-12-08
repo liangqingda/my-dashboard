@@ -54,20 +54,29 @@ export const MASTERED_GROUP_KEY = 'mastered';
 export const MASTERED_GROUP_LABEL = '已掌握';
 
 /**
- * 标熟勾选框的说明（hover 出 tooltip）：说清「挪到哪、什么不变、能不能再改」。
- * 已标熟与未标熟各一句——禁用状态下用户更需要知道为什么点不动。
+ * 标熟勾选框的说明（hover 出 tooltip）：说清「挪到哪、什么不变、怎么改回来」。
+ * 已标熟与未标熟各一句——勾上之后再点一次就是取消，所以两边都要说清会挪去哪。
  */
 export const NOTE_MASTERED_HINTS = {
-  done: '已标熟归档：文件在 learning-record-notes/mastered/ 里，不能再标一次',
+  done: '已标熟归档：文件在 learning-record-notes/mastered/ 里，取消勾选就挪回原分类目录',
   pending:
     '标熟后把这一篇挪进 learning-record-notes/mastered/ 归档；只挪位置、不改名，记录与复习索引都不变',
 } as const;
 
-/** 标熟二次确认层的文案：标题与说明都由这一份给，确认后做什么在 `hooks/useActiveNote.ts` */
+/** 标熟的二次确认层文案：标题与说明都由这一份给，确认后做什么在 `hooks/useActiveNote.ts` */
 export const NOTE_MASTER_CONFIRM = {
   description:
     '标熟只把这一篇的 Markdown 挪进 learning-record-notes/mastered/ 归档，文件名、分类前缀、学习记录与复习排期都不变，改动会自动提交到记录仓库。',
+  label: '标熟',
   title: '把这篇笔记标熟？',
+} as const;
+
+/** 取消标熟的二次确认层文案：挪回文件名前缀指的那个分类目录 */
+export const NOTE_RESTORE_CONFIRM = {
+  description:
+    '取消标熟会把这一篇的 Markdown 从 learning-record-notes/mastered/ 挪回它文件名前缀对应的分类目录，文件名、内容、学习记录与复习排期都不变，改动会自动提交到记录仓库。',
+  label: '取消标熟',
+  title: '取消这篇笔记的标熟？',
 } as const;
 
 /**

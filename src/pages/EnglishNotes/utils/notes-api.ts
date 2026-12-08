@@ -13,7 +13,7 @@ import { isObject } from '@/utils/is-object';
 import type {
   DeletedNoteResult,
   EnglishNotesSnapshot,
-  MasteredNoteResult,
+  NoteMasteryResult,
   NoteBody,
   NoteCategory,
   NoteDeleteMode,
@@ -231,24 +231,28 @@ export const saveEnglishNote = async (
 const MASTER_RESULT_ERROR = '标熟结果读不出来，请刷新列表确认挪没挪';
 
 /**
- * 标熟一篇笔记：由插件把 md 从分类目录挪进 `learning-record-notes/mastered/`
- * 并自动提交（仅开发模式可用）。
+ * 标熟 / 取消标熟一篇笔记：由插件在 `learning-record-notes/mastered/` 与分类目录之间
+ * 挪 md 并自动提交（仅开发模式可用）。
  *
- * 只挪位置、不改名，所以返回的是新路径而不是新的记录；已经归档的笔记重复请求
- * 不会失败（`moved: false`），页面据此就能把「本来就在归档里」与「这次刚挪」分开说。
+ * 只挪位置、不改名，所以返回的是新路径而不是新的记录；已经是要的那个状态时重复请求
+ * 不会失败（`moved: false`），页面据此就能把「本来就在那儿」与「这次刚挪」分开说。
  *
- * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md`
+ * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md` 或 `mastered/errors-a.md`
+ * @param mastered 想要的状态：true 标熟归档，false 挪回分类目录
  */
-export const masterEnglishNote = async (
+export const setEnglishNoteMastery = async (
   name: string,
-): Promise<MasteredNoteResult> => {
+  mastered: boolean,
+): Promise<NoteMasteryResult> => {
   if (!isLocalCapable()) {
-    throw new Error('当前宿主没有本机接口，不能标熟笔记');
+    throw new Error(
+      `当前宿主没有本机接口，不能${mastered ? '标熟' : '取消标熟'}笔记`,
+    );
   }
 
   const response = await fetchResponse(notesEndpoint(), {
-    body: { mastered: true, name },
-    failureMessage: '标熟失败',
+    body: { mastered, name },
+    failureMessage: mastered ? '标熟失败' : '取消标熟失败',
     method: 'PATCH',
   });
 
@@ -269,6 +273,7 @@ export const masterEnglishNote = async (
   return {
     commitError: typeof commit?.error === 'string' ? commit.error : undefined,
     commitHash: typeof commit?.hash === 'string' ? commit.hash : undefined,
+    mastered: payload.mastered === true,
     moved: payload.moved === true,
     name: payload.name,
   };

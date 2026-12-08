@@ -9,13 +9,13 @@ import { notify } from '@/utils/notify';
 
 import type {
   DeletedNoteResult,
-  MasteredNoteResult,
+  NoteMasteryResult,
   NoteDeleteMode,
 } from '../types';
 
 import {
   deleteEnglishNote,
-  masterEnglishNote,
+  setEnglishNoteMastery,
   saveEnglishNote,
 } from './notes-api';
 
@@ -129,36 +129,48 @@ export const saveEnglishNoteWithCommitNotice = async (
 };
 
 /**
- * 标熟一篇笔记并弹结果提示：说清挪没挪、提交到了哪一步。
+ * 标熟 / 取消标熟一篇笔记并弹结果提示：说清挪没挪、提交到了哪一步。
  *
- * 标熟本身不可撤销（页面上没有再标一次的说法），所以提示要交代新位置；
- * 提交失败不算标熟失败——文件已经在归档里，只是没进 git，按警告色提示。
+ * 两个方向共用这一条提示：成功后提示里直接给出新位置，用户看得到文件去了哪；
+ * 提交失败不算操作失败——文件已经挪到位，只是没进 git，按警告色提示。
  *
  * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md`
+ * @param mastered 想要的状态：true 标熟归档，false 挪回分类目录
  * @returns 接口原始结果，由调用方决定关窗与列表重取
  */
-export const masterEnglishNoteWithNotice = async (
+export const setNoteMasteryWithNotice = async (
   name: string,
-): Promise<MasteredNoteResult> => {
-  const mastered = await masterEnglishNote(name);
-  const head = mastered.moved
-    ? `已标熟，笔记挪进 ${mastered.name}`
-    : '这一篇原本就在归档里';
+  mastered: boolean,
+): Promise<NoteMasteryResult> => {
+  const result = await setEnglishNoteMastery(name, mastered);
+
+  /** 结果那一句：挪动了就给新位置，没挪动就说明它本来就在那儿 */
+  const head = ((): string => {
+    if (mastered) {
+      return result.moved
+        ? `已标熟，笔记挪进 ${result.name}`
+        : '这一篇原本就在归档里';
+    }
+
+    return result.moved
+      ? `已取消标熟，笔记挪回 ${result.name}`
+      : '这一篇原本就在分类目录里';
+  })();
 
   /** 提交那一句：没提交（无可提交内容）就不多说一句 */
   const commitLine = ((): string => {
-    if (mastered.commitError) {
-      return `自动提交失败：${mastered.commitError}`;
+    if (result.commitError) {
+      return `自动提交失败：${result.commitError}`;
     }
 
-    return mastered.commitHash ? `已提交 ${mastered.commitHash}` : '';
+    return result.commitHash ? `已提交 ${result.commitHash}` : '';
   })();
 
   notify({
-    color: mastered.commitError ? 'orange' : 'teal',
+    color: result.commitError ? 'orange' : 'teal',
     message: commitLine === '' ? head : `${head}；${commitLine}`,
-    title: '已标熟',
+    title: mastered ? '已标熟' : '已取消标熟',
   });
 
-  return mastered;
+  return result;
 };
