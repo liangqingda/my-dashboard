@@ -14,6 +14,7 @@ import { getErrorMessage } from '@/utils/error';
 import { visibleGroupRows } from '@/utils/grouped-rows';
 import { notify } from '@/utils/notify';
 import { onPageRefresh } from '@/utils/page-refresh';
+import { stepItem } from '@/utils/step-item';
 
 import {
   DEFAULT_NOTE_SORT,
@@ -285,17 +286,16 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     [openPreview],
   );
 
-  /** 在「当前视图的可见顺序」里循环切换上一篇 / 下一篇。 */
+  /** 在「当前视图的可见顺序」里循环切换上一篇 / 下一篇：到头折回另一端 */
   const step = useCallback(
     (delta: number) => {
-      if (activeIndex < 0 || scopeNotes.length === 0) {
+      const target = stepItem(scopeNotes, activeIndex, delta);
+
+      if (target === undefined) {
         return;
       }
 
-      const next =
-        (activeIndex + delta + scopeNotes.length) % scopeNotes.length;
-
-      void openPreview(scopeNotes[next].name);
+      void openPreview(target.name);
     },
     [activeIndex, openPreview, scopeNotes],
   );

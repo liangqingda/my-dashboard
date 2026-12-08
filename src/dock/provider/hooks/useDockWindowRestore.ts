@@ -11,6 +11,7 @@ import type { MutableRefObject } from 'react';
 
 import { handOffBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import type { PointerOrigin } from '@/utils/pointer-origin';
+import { stepItem } from '@/utils/step-item';
 
 import type { UseDockModalStackResult } from '../../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../../dock-window';
@@ -172,17 +173,13 @@ export const useDockWindowRestore = ({
       windowEntryIdRef.current,
       windowOwnerIdRef.current,
     );
+    const target = stepItem(list, index, delta);
 
-    if (index < 0 || list.length < 2) {
+    if (target === undefined) {
       return false;
     }
 
-    restore(
-      list[(index + delta + list.length) % list.length].id,
-      'dock',
-      null,
-      delta === 1 ? 'next' : 'prev',
-    );
+    restore(target.id, 'dock', null, delta === 1 ? 'next' : 'prev');
 
     return true;
   };

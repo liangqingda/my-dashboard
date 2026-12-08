@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
+import { stepItem } from '@/utils/step-item';
 
 import { useActiveNote } from '@/pages/EnglishNotes/hooks/useActiveNote';
 import { useEnglishNotes } from '@/pages/EnglishNotes/hooks/useEnglishNotes';
@@ -65,18 +66,16 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
   const index = list.notes.findIndex((item) => item.name === activeName);
   const total = list.notes.length;
 
-  /** 翻到上一条 / 下一条：范围与页面一样是全部笔记 */
+  /** 翻到上一条 / 下一条：范围与页面一样是全部笔记，到头折回另一端 */
   const step = useCallback(
     (delta: number) => {
-      if (index < 0 || total === 0) {
-        return;
+      const target = stepItem(list.notes, index, delta);
+
+      if (target !== undefined) {
+        void open(target.name);
       }
-
-      const next = (index + delta + total) % total;
-
-      void open(list.notes[next].name);
     },
-    [index, list.notes, open, total],
+    [index, list.notes, open],
   );
 
   /** 换到文件列表里的另一篇：与翻篇同一条路（按笔记名重取正文） */

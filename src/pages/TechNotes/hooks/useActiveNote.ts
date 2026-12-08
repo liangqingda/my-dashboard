@@ -8,6 +8,7 @@
 import { startTransition, useCallback, useRef, useState } from 'react';
 
 import { getErrorMessage } from '@/utils/error';
+import { stepItem } from '@/utils/step-item';
 import {
   fetchTechNote,
   type TechRecord,
@@ -154,7 +155,7 @@ export const useActiveNote = ({ notes }: UseActiveNoteOptions): UseActiveNoteRes
     setContent(body);
   }, [active]);
 
-  /** 翻篇：位置按列表顺序算，越界直接忽略 */
+  /** 翻篇：按列表顺序循环，最后一篇继续往下就是第一篇 */
   const step = useCallback(
     (delta: 1 | -1) => {
       if (active === null) {
@@ -162,12 +163,7 @@ export const useActiveNote = ({ notes }: UseActiveNoteOptions): UseActiveNoteRes
       }
 
       const index = notes.findIndex((item) => item.id === active.id);
-
-      if (index < 0) {
-        return;
-      }
-
-      const target = notes[index + delta] as TechRecord | undefined;
+      const target = stepItem(notes, index, delta);
 
       if (target !== undefined) {
         open(target);

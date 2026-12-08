@@ -53,6 +53,7 @@
 | 分组折叠状态（会话内收起集合，同页多视图共用） | `@/hooks/useGroupCollapse`（键类型由调用方给定，不持久化） |
 | 分组视图里「屏幕上真正铺出来的行」（只铺未收起的段，翻篇 / 计数读这一份） | `@/utils/grouped-rows` 的 `visibleGroupRows(rows, groups, collapsedGroups)` |
 | 分组段收起 / 展开的高度过渡（按实测高度跑 `max-height`） | `@/hooks/useGroupBodyAnimation`（配 `GroupHeader` 用，收起即卸载条目的表格视图不接） |
+| 上一个 / 下一个是谁（越界折回另一端，围着一份列表循环翻篇） | `@/utils/step-item` 的 `stepItem(items, index, delta)`（`undefined` 表示没得可翻，调用方原地不动） |
 | 瓦片 hover 的玻璃遮罩 | `@/components/feedback/TileVeil`（透明度由调用方透传，显隐挂调用方的 `:hover`） |
 | 悬停 / 聚焦意图 | `@/hooks/useHoverIntent` |
 | 组件是否仍挂载（异步回调写状态前挡卸载后的迟到响应） | `@/hooks/useMounted` |
