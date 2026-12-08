@@ -11,6 +11,7 @@ import type {
   MarkdownDockActions,
   MarkdownEditorProps,
   MarkdownPreviewDocuments,
+  MarkdownPreviewMastered,
   MarkdownPreviewRemove,
 } from '../types';
 import type { MarkdownPreviewFilter } from '../types/filter';
@@ -31,6 +32,7 @@ type UseDockPreviewActionsOptions = {
   Editor?: ComponentType<MarkdownEditorProps>;
   filter?: MarkdownPreviewFilter;
   documents?: MarkdownPreviewDocuments;
+  mastered?: MarkdownPreviewMastered;
   remove?: MarkdownPreviewRemove;
   storageScope: string;
 };
@@ -42,6 +44,7 @@ export const useDockPreviewActions = ({
   id,
   loading,
   markdown,
+  mastered,
   onClose,
   onNext,
   onPrevious,
@@ -63,6 +66,7 @@ export const useDockPreviewActions = ({
       filter,
       loading,
       markdown,
+      mastered,
       onClose,
       onNext,
       onPrevious,
@@ -83,6 +87,7 @@ export const useDockPreviewActions = ({
       filter,
       loading,
       markdown,
+      mastered,
       onClose,
       onNext,
       onPrevious,

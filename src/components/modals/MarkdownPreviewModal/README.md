@@ -29,7 +29,7 @@
 | `filter` | `MarkdownPreviewFilter`（可选） | 预览态的内容筛选槽：传了才出现 header 的筛选图标按钮与就近弹层；筛什么、怎么持久化由调用方给。编辑态与保存始终用未筛选的原文 |
 | `documents` | `MarkdownPreviewDocuments`（可选） | 打开这篇的那个页面本来有的那几篇 Markdown：传了才出现 header 的列表图标按钮与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
-| `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void }`（可选） | 提供后才出现 header `headerTail` 里的「标熟」勾选框（`FreeChoice`，排在删除之前）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。归到哪去、二次确认问什么、确认后做什么都由调用方决定 |
+| `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header `headerTail` 里的「标熟」勾选框（`FreeChoice`，排在删除之前）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
 | `sectionFocus` | `MarkdownPreviewSectionFocus`（可选） | 子区域预览 header 里的那个勾选框（如「只看错题」）：传了才出现，勾上后按 `apply` 裁这一段正文。`label` / `hint` / `apply` / `emptyHint` 由调用方给，`available(section)` 决定这一段出不出现——**组件不认识「错题」这类语义**；勾选态按入口记进这一层的偏好，只作用于「读」 |
 | `storageScope` | `string` | 这一页在 localStorage 里的页面标识（路由，如 `english-notes`，见 `@/utils/page-storage`）。字号 / 目录收起这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存：**同一个弹窗挂在不同页面时由页面传各自的标识**，组件不写死页面，否则两页会共用同一份偏好。全屏不在这里记，见下面的「全屏预览」 |
 | `dockable` | `boolean`（可选，默认 `true`） | 是否允许收起到程序坞。传 `false` 时主预览与子区域预览都不出收坞按钮、也不登记坞窗动作，阅读偏好仍按 `storageScope` 记。给正文没有对应坞窗后备能力的调用方用（如文件页的内置 Markdown 预览），避免收进去的窗恢复成读不到正文的空壳 |
@@ -420,8 +420,11 @@ header `headerTail` 里、删除左边的一个 `FreeChoice` 勾选框（只有�
   阅读弹窗不知道「取消标熟」该怎么办，就不该让用户以为能取消；
 - **为什么不是开关**：它表达的是「这一篇归进已掌握那一档」，与「选中了哪些」同一类语义，
   所以用勾选框而不是 `Switch`；
-- **点一下先问**：真正的二次确认与不可逆动作归调用方（英语笔记页在 `NotePreviewModal` 里挂
-  `ConfirmModal`），组件不写死「标熟」这件事意味着什么——同一个勾选框也可能用于别的归档语义。
+- **点一下先问，确认层画在这里**：`confirming` / `mastering` / `onConfirm` / `onCancel` 由调用方给，
+  弹窗自己渲染 `ConfirmModal`（标题与说明取 `mastered.dialog`）。挪文件这种不可逆动作仍在调用方手里；
+  放进本组件是为了让同一篇笔记从页面弹窗、从程序坞窗口打开时是同一套交互，不必两边各挂一层确认窗；
+- **坞窗也走这份能力**：页面登记给程序坞的 `MarkdownDockActions.mastered` 就是这里的整个对象，
+  `dockOrigin="dock"` 的窗照原样透传，勾选框与确认层都在窗里工作。
 
 ### 标题导航（左侧目录列）
 

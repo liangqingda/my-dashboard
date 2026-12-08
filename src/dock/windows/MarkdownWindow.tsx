@@ -14,6 +14,7 @@ import type {
   MarkdownDockActions,
   MarkdownEditorProps,
   MarkdownPreviewFilter,
+  MarkdownPreviewMastered,
   MarkdownPreviewRemove,
   MarkdownPreviewSectionFocus,
 } from '@/components/modals/MarkdownPreviewModal';
@@ -21,7 +22,11 @@ import { useMarkdownDockActions } from '@/components/modals/MarkdownPreviewModal
 import { isLocalCapable } from '@/utils/app-mode';
 
 import NoteEditor from '@/pages/EnglishNotes/NoteEditor';
-import { createNoteRemove } from '@/pages/EnglishNotes/constants';
+import {
+  NOTE_MASTERED_HINTS,
+  NOTE_MASTER_CONFIRM,
+  createNoteRemove,
+} from '@/pages/EnglishNotes/constants';
 import { useNotePreviewFilter } from '@/pages/EnglishNotes/hooks/useNotePreviewFilter';
 import type { NoteDeleteMode } from '@/pages/EnglishNotes/types';
 import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
@@ -52,6 +57,7 @@ type FallbackShellProps = {
   filter?: MarkdownPreviewFilter;
   sectionFocus?: MarkdownPreviewSectionFocus;
   Editor?: ComponentType<MarkdownEditorProps>;
+  mastered?: MarkdownPreviewMastered;
   remove?: MarkdownPreviewRemove;
   onSave?: (markdown: string) => Promise<{ notice?: string }>;
   onRefresh?: (() => Promise<void> | void) | null;
@@ -80,6 +86,7 @@ const MarkdownLiveBody = ({
       filter={actions.filter}
       loading={actions.loading ?? false}
       markdown={actions.markdown}
+      mastered={actions.mastered}
       onClose={onRequestClose}
       onNext={actions.onNext ?? null}
       onPrevious={actions.onPrevious ?? null}
@@ -105,6 +112,7 @@ const FallbackMarkdownModal = ({
   filter,
   sectionFocus,
   Editor,
+  mastered,
   remove,
   onSave,
   onRefresh,
@@ -128,6 +136,7 @@ const FallbackMarkdownModal = ({
       filter={filter}
       loading={note.loading}
       markdown={note.content ?? initialMarkdown ?? unavailableMarkdown}
+      mastered={mastered}
       onClose={onRequestClose}
       onNext={note.onNext}
       onPrevious={note.onPrevious}
@@ -163,7 +172,8 @@ const EnglishMarkdownFallbackBody = ({
   const title = initialTitle ?? entry.snapshot.title;
   const note = useDockEnglishMarkdownNote({ title });
   const noteReady = note.active !== null;
-  const { remove: removeNote } = note;
+  const { mastery, remove: removeNote } = note;
+  const mastered = note.active?.mastered === true;
 
   const remove = useMemo(
     () =>
@@ -176,6 +186,28 @@ const EnglishMarkdownFallbackBody = ({
     [canWrite, noteReady, onRequestClose, removeNote],
   );
 
+  /**
+   * 标熟：窗口自己那一份 `useActiveNote` 已经带齐勾选态、确认层与挪文件动作，
+   * 这里只按页面同一套文案拼成预览弹窗要的形状（确认层由弹窗自己画）。
+   */
+  const masteryControl = useMemo<MarkdownPreviewMastered | undefined>(
+    () =>
+      canWrite && noteReady
+        ? {
+            checked: mastered,
+            confirming: mastery.confirming,
+            dialog: { ...NOTE_MASTER_CONFIRM, confirmLabel: '标熟' },
+            disabled: mastered || mastery.mastering,
+            hint: mastered ? NOTE_MASTERED_HINTS.done : NOTE_MASTERED_HINTS.pending,
+            mastering: mastery.mastering,
+            onCancel: mastery.cancel,
+            onConfirm: mastery.confirm,
+            onRequest: mastery.request,
+          }
+        : undefined,
+    [canWrite, mastered, mastery, noteReady],
+  );
+
   return (
     <FallbackMarkdownModal
       Editor={NoteEditor}
@@ -183,6 +215,7 @@ const EnglishMarkdownFallbackBody = ({
       filter={filter}
       initialMarkdown={initialMarkdown}
       initialRelativePath={initialRelativePath}
+      mastered={masteryControl}
       note={note}
       onRefresh={canWrite && noteReady ? note.refresh : null}
       onRequestClose={onRequestClose}

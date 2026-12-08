@@ -20,6 +20,7 @@ import { IconTrash } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeChoice from '@/components/fields/FreeChoice';
+import ConfirmModal from '@/components/modals/ConfirmModal';
 import FreeModal from '@/components/modals/FreeModal';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
@@ -225,6 +226,7 @@ const MarkdownPreviewModal = ({
     id: dockOrigin === 'page' && dockable ? dockIdentity : undefined,
     loading,
     markdown,
+    mastered,
     onClose: handleClose,
     onNext,
     onPrevious,
@@ -386,6 +388,19 @@ const MarkdownPreviewModal = ({
           switchKey={dockIdentity}
         />
       </FreeModal>
+
+      {/* 标熟的二次确认：挪文件不可撤销，先问一句；文案与动作都由调用方给 */}
+      {mastered ? (
+        <ConfirmModal
+          confirmLabel={mastered.dialog.confirmLabel}
+          description={mastered.dialog.description}
+          loading={mastered.mastering === true}
+          onCancel={mastered.onCancel}
+          onConfirm={mastered.onConfirm}
+          opened={mastered.confirming}
+          title={mastered.dialog.title}
+        />
+      ) : null}
 
       <PreviewOverlays
         anchorBlock={interactions.anchorBlock}

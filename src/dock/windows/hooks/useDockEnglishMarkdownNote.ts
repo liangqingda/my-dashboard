@@ -116,6 +116,8 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
      * 摘要列表只影响翻篇范围与位置，不该拖着骨架不放。
      */
     loading: note.loading,
+    /** 标熟：勾选态、确认层与挪文件动作都由窗口自己的 `useActiveNote` 给 */
+    mastery: note.mastery,
     onNext: total > 1 ? () => step(1) : null,
     onPrevious: total > 1 ? () => step(-1) : null,
     position: index >= 0 ? { index: index + 1, total } : undefined,
