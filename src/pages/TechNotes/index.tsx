@@ -210,6 +210,7 @@ const TechNotes = () => {
         onNext={pageRecords.length > 1 ? () => activeNote.step(1) : null}
         onOpen={openRecord}
         onPrevious={pageRecords.length > 1 ? () => activeNote.step(-1) : null}
+        onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={position}
       />

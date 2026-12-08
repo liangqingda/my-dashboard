@@ -16,6 +16,8 @@ type NotePreviewModalProps = {
   onNext: (() => void) | null;
   onOpen: (record: TechRecord) => void;
   onPrevious: (() => void) | null;
+  /** 重取当前这一篇的正文：刷新只重读一次盘，不写库 */
+  onRefresh: () => Promise<void>;
   opened: boolean;
   position: { index: number; total: number } | undefined;
 };
@@ -29,6 +31,7 @@ const NotePreviewModal = ({
   onNext,
   onOpen,
   onPrevious,
+  onRefresh,
   opened,
   position,
 }: NotePreviewModalProps) => {
@@ -62,6 +65,7 @@ const NotePreviewModal = ({
       onClose={onClose}
       onNext={onNext}
       onPrevious={onPrevious}
+      onRefresh={onRefresh}
       opened={opened}
       position={position}
       relativePath={active?.note}

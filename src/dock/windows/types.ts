@@ -10,7 +10,7 @@ export type DockMarkdownActive = {
 /**
  * 两个仓库后备 adapter 归一后的阅读状态。
  *
- * 写操作槽位（保存 / 刷新 / 删除）只在英语 adapter 上提供，技术侧只读，
+ * 写操作槽位（保存 / 删除）只在英语 adapter 上提供，技术侧只读，
  * 不进这份公共类型；英语壳层直接消费自己 adapter 返回的写动作。
  */
 export type DockMarkdownNote = {

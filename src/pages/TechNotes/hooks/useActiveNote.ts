@@ -36,6 +36,8 @@ export type UseActiveNoteResult = {
   open: (record: TechRecord) => void;
   /** 关掉预览 */
   close: () => void;
+  /** 重取当前这一篇的正文；开着弹窗时才有效 */
+  refresh: () => Promise<void>;
   /** 翻到列表里的上一篇 / 下一篇 */
   step: (delta: 1 | -1) => void;
 };
@@ -131,6 +133,27 @@ export const useActiveNote = ({ notes }: UseActiveNoteOptions): UseActiveNoteRes
     setLoading(false);
   }, []);
 
+  /**
+   * 弹窗 header 的刷新：只重取当前这一篇，原地更新正文与缓存。
+   * 不铺骨架（刷新按钮自带 loading）；失败原样抛出，由弹窗切成「刷新失败」提示；
+   * 途中换篇 / 关窗则这次结果作废。
+   */
+  const refresh = useCallback(async () => {
+    if (active === null) {
+      return;
+    }
+
+    const seq = openSeq.current;
+    const body = await fetchTechNote(active.note);
+
+    if (seq !== openSeq.current) {
+      return;
+    }
+
+    writeNoteCache(active, body);
+    setContent(body);
+  }, [active]);
+
   /** 翻篇：位置按列表顺序算，越界直接忽略 */
   const step = useCallback(
     (delta: 1 | -1) => {
@@ -163,5 +186,5 @@ export const useActiveNote = ({ notes }: UseActiveNoteOptions): UseActiveNoteRes
     setLoading(false);
   }
 
-  return { active, content, loading, open, close, step };
+  return { active, content, loading, open, close, refresh, step };
 };

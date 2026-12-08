@@ -239,7 +239,7 @@ const EnglishMarkdownFallbackBody = ({
   );
 };
 
-/** 技术后备窗：只读，不挂保存 / 删除 / 刷新 / 筛选 / 编辑器 / 章节定位 */
+/** 技术后备窗：只读，不挂保存 / 删除 / 筛选 / 编辑器 / 章节定位；刷新正文照常可用 */
 const TechMarkdownFallbackBody = ({
   entry,
   initialMarkdown,
@@ -265,6 +265,7 @@ const TechMarkdownFallbackBody = ({
       initialMarkdown={initialMarkdown}
       initialRelativePath={initialRelativePath}
       note={note}
+      onRefresh={note.active === null ? null : note.refresh}
       onRequestClose={onRequestClose}
     />
   );

@@ -678,8 +678,8 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 页面卸载时登记**不删除**，只标成 `live: false` 并保留最后一次正文；`MarkdownWindow` 发现页面不在后，
 按快照 `storageScope` 分派后备 adapter：英语侧 `useDockEnglishMarkdownNote` 内部就是页面同一个
 `useActiveNote` + `useEnglishNotes`，按笔记名恢复正文并完成翻篇 / 保存 / 刷新 / 删除，动作与提示和页面
-同一份；技术侧 `useDockTechMarkdownNote` 用技术 `useActiveNote` + `useTechNotes` 按笔记路径恢复正文与
-翻篇，只读、不挂写槽位。英语筛选改用窗口自己的本地筛选状态，编辑沿用同一套 `Editor`，删除仍由窗口内的
+同一份；技术侧 `useDockTechMarkdownNote` 用技术 `useActiveNote` + `useTechNotes` 按笔记路径恢复正文、
+翻篇与刷新正文，只读、不挂写槽位。英语筛选改用窗口自己的本地筛选状态，编辑沿用同一套 `Editor`，删除仍由窗口内的
 确认层完成。换页、刷新后打开坞窗，header 与翻篇都不会退回只读或指向已卸载页面的旧闭包。
 `M` 与层级见 `docs/dock.md`。
 
