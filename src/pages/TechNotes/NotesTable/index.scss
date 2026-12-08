@@ -8,7 +8,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 分类、项目列放短内容，固定宽度；标题与描述占剩余宽度 */
+/* 分类、项目、笔记列放短内容，固定宽度；描述列占剩余宽度 */
 .categoryWidth {
   width: 6.5rem;
 }
@@ -17,12 +17,17 @@
   width: 7.5rem;
 }
 
+/* 笔记列只留一档窄宽：标题单行尾部省略、悬停弹 tip，省下的宽度全给描述列 */
+.nameWidth {
+  width: 13rem;
+}
+
 /* 操作列两颗图标（程序坞 / 复制）：列宽按两颗 sm 按钮加 6px 间距预留；对齐与间距由 FreeTable 操作列组件给 */
 .actionWidth {
   width: 5rem;
 }
 
-/* 描述列按内容分配剩余宽度，单行放不下由 FreeTruncatedText 尾部省略 */
+/* 描述列吃掉剩余宽度（笔记列已收窄），单行放不下由 FreeTruncatedText 尾部省略 */
 .summaryWidth {
   min-width: 12rem;
 }

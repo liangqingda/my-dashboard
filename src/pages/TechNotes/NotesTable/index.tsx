@@ -57,7 +57,7 @@ const NotesTable = memo(
         key={record.id}
         onClick={() => onOpen(record)}
       >
-        <FreeTable.Td>
+        <FreeTable.Td className={styles.nameWidth}>
           <FreeTruncatedText
             className={styles.name}
             ellipsis="end"
@@ -161,7 +161,7 @@ const NotesTable = memo(
       <FreeTable tabularNums viewportRef={viewportRef}>
         <FreeTable.Thead>
           <FreeTable.Tr>
-            <FreeTable.Th scope="col">
+            <FreeTable.Th className={styles.nameWidth} scope="col">
               笔记
               {showCount ? (
                 <span className={styles.count}>({rows.length})</span>
