@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { IconTrash } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import GroupDivider from '@/components/buttons/GroupDivider';
 import FreeChoice from '@/components/fields/FreeChoice';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import FreeModal from '@/components/modals/FreeModal';
@@ -283,16 +284,20 @@ const MarkdownPreviewModal = ({
                 refreshing={refreshing}
                 relativePath={relativePath}
               />
-              {/* 标熟：紧跟文档操作组，排在编辑之前；编辑态整组收掉时不出现 */}
+              {/* 标熟：排在编辑之前，自成一组；整块（含它前面那条竖线）一起出现一起收，不留孤线 */}
               {mastered !== undefined && !loading ? (
-                <FreeChoice
-                  checked={mastered.checked}
-                  control="checkbox"
-                  disabled={mastered.disabled === true}
-                  hint={mastered.hint}
-                  label="标熟"
-                  onChange={() => mastered.onRequest()}
-                />
+                <>
+                  {/* 常规线色档：这扇窗不是压在画面上的媒体浮层，与外壳那条竖线同一档 */}
+                  <GroupDivider />
+                  <FreeChoice
+                    checked={mastered.checked}
+                    control="checkbox"
+                    disabled={mastered.disabled === true}
+                    hint={mastered.hint}
+                    label="标熟"
+                    onChange={() => mastered.onRequest()}
+                  />
+                </>
               ) : null}
             </>
           ) : undefined
