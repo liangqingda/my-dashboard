@@ -8,6 +8,8 @@
  *   只把题目块与整轮练习（筛完只剩一张得分表那种）裁掉；
  * - 只看习题：只留 `###` 题目块，基础信息表、讲解、每轮的复习统计表一并消失；
  * - 只看错题：题目块里 `**判定**` 不是 ✅ 的那些（没写判定的不算错题，不硬塞进来）；
+ *   每轮题组标题下那张本轮信息表（生成时间 / 本轮得分 / 题量与错题数等）始终保留，
+ *   先交代这一轮的得分与题量，再列错题；
  * - 关键词：块内任意文本（含标题）命中才保留，与上面的范围条件叠加。
  *
  * 只删不改：返回的仍是合法 Markdown；编辑与保存始终用未筛选的原文，不经过这里。
@@ -141,6 +143,61 @@ const QUESTION_HEADING = /^#{3}\s+\d+\s*[.．、]/u;
 const INFO_HEADING = /^#{1,4}\s+.*基础信息/u;
 
 /**
+ * 本轮信息表的行标签：`## 本轮习题` 标题下、第一题之前那张表的字段
+ * （生成时间 / 分类·状态变化 / 本轮得分 / 题量与错题数 / 主观题得分）。
+ * 与编辑器只读名单里的一轮字段同源；文件级基础信息行（记录 ID / 目标知识点 / 累计复习次数 /
+ * 下次复习 / 笔记生成更新时间）不在此列，标签全集以 `constants.ts` 的只读名单为准。
+ */
+const ROUND_INFO_ROW_LABELS: readonly string[] = [
+  '生成时间',
+  '分类 · 状态变化',
+  '本轮得分',
+  '题量与错题数',
+  '主观题得分',
+];
+
+/** HTML 表格一行：`<tr><td>标签</td><td>…</td></tr>`（td / th、可带属性） */
+const TABLE_ROW = /<tr[^>]*>([\s\S]*?)<\/tr>/giu;
+/** 单元格：取内部文本，剥离标签与实体 */
+const TABLE_CELL = /<(td|th)([^>]*)>([\s\S]*?)<\/\1>/giu;
+
+/** 表格行的第一列文本：取不到返回空串（不是信息表行就交给范围条件判） */
+const rowFirstCell = (row: string): string => {
+  const cell = TABLE_CELL.exec(row);
+
+  TABLE_CELL.lastIndex = 0;
+
+  if (!cell) {
+    return '';
+  }
+
+  return cell[3].replace(/<[^>]*>/gu, '').trim();
+};
+
+/**
+ * 这一块是不是本轮信息表：整份表格的行都由本轮信息字段组成。
+ * 与题目块之间隔着标题层级，所以本轮习题标题下那张表自成一块，整块判定即可。
+ */
+const isRoundInfoTable = (chunk: MarkdownChunk): boolean => {
+  if (chunk.lines.length === 0) {
+    return false;
+  }
+
+  const text = chunk.lines.join('\n');
+
+  if (!/^<table\b/iu.test(text.trimStart())) {
+    return false;
+  }
+
+  const rows = Array.from(text.matchAll(TABLE_ROW)).map((match) => match[1]);
+
+  return (
+    rows.length > 0 &&
+    rows.every((row) => ROUND_INFO_ROW_LABELS.includes(rowFirstCell(row)))
+  );
+};
+
+/**
  * 「讲解」口径的两份表：
  * - `question`：这一块本身是题目块；
  * - `hasQuestion`：这一块是题目块的祖先（一轮练习的 h1 / h2）——整节都不留，
@@ -170,7 +227,10 @@ const explainTables = (
   return { hasQuestion, question };
 };
 
-/** 范围条件：全部一律命中；讲解留所有说明性小节；习题只认题目块；错题再叠一层判定 */
+/**
+ * 范围条件：全部一律命中；讲解留所有说明性小节；习题只认题目块；错题再叠一层判定。
+ * 「只看错题」额外保留本轮信息表：先交代这一轮得分与题量，再列错题。
+ */
 const matchesScope = (
   chunk: MarkdownChunk,
   scope: NoteFilterScope,
@@ -182,6 +242,10 @@ const matchesScope = (
 
   if (scope === 'explain') {
     return inExplain;
+  }
+
+  if (scope === 'wrong' && isRoundInfoTable(chunk)) {
+    return true;
   }
 
   if (chunk.level !== QUESTION_LEVEL) {
