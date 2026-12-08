@@ -16,7 +16,7 @@
 | 数字列 | 金额 / 计数这类要等宽对齐的列传 `tabularNums`，不要自己在 th 上写字族 |
 | 密排 | `compact`：编辑器网格用，只收紧内边距（2px 6px）并把垂直对齐改成居中，字号由所属编辑器自己定；外框 / 滚动另看 `embedded` |
 | 分段组件 | `FreeTable.Thead / Tbody / Tr / Th / Td / Tfoot / Caption` 从本组件取，业务别 import Mantine 的那几个 |
-| 分组体 | 分组表格**一段一个 `FreeTable.GroupBody`**（它就是一个 `tbody`），段头行（`GroupHeader`）放组体第一行：悬浮段内任意一行，段头标题与箭头一起变主色，口径与网格 / 服务列表的整段 hover 一致。折叠时组体里只剩段头行，不硬做高度动画；非分组、空态这类平铺行仍用 `Tbody` |
+| 分组体 | 分组表格**一段一个 `FreeTable.GroupBody`**（它就是一个 `tbody`），段头行（`GroupHeader`）放组体第一行：悬浮段内任意一行，段头标题与箭头一起变主色，口径与网格 / 服务列表的整段 hover 一致。段头行自己的 hover 底色另走一档 `--app-group-row-hover`（数据行那档 `--app-surface-hover` 上掺一点主色），跟数据行的中性抬亮是两种观感，「这一组」与「这一行」分得开。折叠时组体里只剩段头行，不硬做高度动画；非分组、空态这类平铺行仍用 `Tbody` |
 | 操作列 | 操作列统一走 `FreeTable.ActionTh`（表头居中）/ `FreeTable.ActionTd`（单元格居中）/ `FreeTable.ActionGroup`（按钮组 6px 横排居中、不换行，不带底片背景与描边）；按钮仍是 `FreeIconAction` / `CopyIconButton`，列宽由业务按颗数预留。业务不要再自己写 `text-align: center` 或组内 `gap` |
 | 文本列 | 每一列的文案都**单行、不换行**，超出由 `FreeTruncatedText` 尾部省略（`ellipsis="end"`，表格列宽会随窗口变，不用 middle），被截断时 hover / 键盘聚焦弹全量 tip；业务不手写 `nowrap` + 省略号 + `Tooltip`，也不把长描述折进标题单元格当副行 |
 | 透传 | 其余 props 全部透传给 Mantine `Table`，所以 `withColumnBorders`、`stickyHeader` 等按需覆盖；`viewportRef` 转发给内部 `ScrollArea` |

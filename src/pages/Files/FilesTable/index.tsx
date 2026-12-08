@@ -4,6 +4,8 @@
  * 操作列的按钮与网格瓦片同一套、同一份判定（都交给 `EntryTileActions` 按 `entry` 派生），
  * 应用只有卸载一项；视频「用 xx 打开」跟名称走（`VideoOpenBadge`），其余按钮站操作列。
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
+ * 有打开去处的条目整行可点（与名称单元格同一份判定，见 `utils/entry-open`）：行内边距、
+ * 类别格、操作列空白处点下去都算整行，不是只有名称那一截。
  * 分组模式下按「文件夹 → 应用 → 文件分类」切成纵向分段，段标题整行可点折叠，行内垂直居中、水平靠左。
  */
 
@@ -28,6 +30,7 @@ import { useBlankDrop } from '../hooks/useBlankDrop';
 import { entryCanOpen, entryClickIntent } from '../utils/entry-click';
 import { writeDragPayload } from '../utils/drag-image';
 import { entryOf, groupFilesRows } from '../utils/entries-view';
+import { rowOpenAction } from '../utils/entry-open';
 import { prefetchVideoHead } from '../utils/video-prefetch';
 
 import type { FilesTableProps } from './types';
@@ -189,6 +192,24 @@ const FilesTable = memo(
       const isApp = row.kind === 'app';
       const dragging = !isApp && dragPaths.includes(entry.path);
       /**
+       * 整行的打开去处：与名称单元格共用 `utils/entry-open` 那一份判定，
+       * 行内边距、类别格、操作列空白处点下去都算整行——没有打开去处的条目（压缩包、PDF）
+       * 不给整行热区，光标也不变成手型。操作列的按钮各自 `stopPropagation`，不会连开两次。
+       * 正在打开的那个文件夹整行先不接第二手：名称按钮的 `disabled` 只挡得住按钮自己，
+       * 整行热区绕得过去，不拦就会把同一层请求再发一次。
+       */
+      const open =
+        isFolder && listLoading && loadingFolder === entry.path
+          ? undefined
+          : rowOpenAction(row, {
+              onOpenApp,
+              onOpenFolder,
+              onOpenImage,
+              onOpenInEditor,
+              onOpenMarkdown,
+              onOpenVideo,
+            });
+      /**
        * 文件行才可能带媒体动作：这里只把文件本体递下去，
        * 图片 / 视频 / 系统应用该有哪几颗按钮由 `EntryTileActions` 按 `entry` 派生，本行不判分类
        */
@@ -242,7 +263,7 @@ const FilesTable = memo(
       return (
         <FreeTable.Tr
           className={cx(
-            isFolder && styles.clickable,
+            open !== undefined && styles.clickable,
             dragging && styles.dragging,
             dropActive && styles.dropActive,
             dropBlocked && styles.dropBlocked,
@@ -253,7 +274,7 @@ const FilesTable = memo(
           data-entry-path={isApp ? undefined : entry.path}
           draggable={!isApp}
           key={entry.path}
-          onClick={isFolder ? () => onOpenFolder(entry.path) : undefined}
+          onClick={open}
           onDragEnd={onDragEnd}
           onDragLeave={
             isFolder ? () => onDragLeaveFolder(entry.path) : undefined

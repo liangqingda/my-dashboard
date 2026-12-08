@@ -15,6 +15,7 @@ import type { EntryGroupKey, FileEntry, FolderEntry } from '../types';
 import FileTile from '../FileTile';
 import FolderTile from '../FolderTile';
 import { groupFilesByCategory } from '../utils/entries-view';
+import { filePreviewAction } from '../utils/entry-open';
 import { isAppFolder } from '../utils/files';
 import { tileIconSize } from '../utils/tile-metrics';
 
@@ -35,28 +36,6 @@ import styles from './index.scss';
  * 多选（待拖拽区）在容器捕获阶段统一接住：带 ⌘ / Shift，或待拖拽区已非空时，
  * 点条目变成加入 / 移除，并拦住瓦片原本的打开行为。
  */
-
-/** 可预览的文件按分类分给对应的弹窗；其它文件点不动（文本类另有 VSCode 入口） */
-const previewHandler = (
-  file: FileEntry,
-  onOpenVideo: (file: FileEntry) => void,
-  onOpenImage: (file: FileEntry) => void,
-  onOpenMarkdown: (file: FileEntry) => void,
-): (() => void) | undefined => {
-  if (file.category === 'video') {
-    return () => onOpenVideo(file);
-  }
-
-  if (file.category === 'image') {
-    return () => onOpenImage(file);
-  }
-
-  if (file.category === 'markdown') {
-    return () => onOpenMarkdown(file);
-  }
-
-  return undefined;
-};
 
 const DirectoryGrid = ({
   apps,
@@ -218,7 +197,11 @@ const DirectoryGrid = ({
       onDragStartEntry={() => onDragStartEntry(file)}
       onEdit={() => onEditEntry(file)}
       onMinimizeToDock={(sourceEl) => onMinimizeFileToDock(file, sourceEl)}
-      onOpen={previewHandler(file, onOpenVideo, onOpenImage, onOpenMarkdown)}
+      onOpen={filePreviewAction(file, {
+          onOpenImage,
+          onOpenMarkdown,
+          onOpenVideo,
+        })}
       onOpenExternal={onOpenExternalVideo}
       onOpenInEditor={
         file.editorOpenable ? () => onOpenInEditor(file) : undefined

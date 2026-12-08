@@ -94,6 +94,17 @@
     var(--app-line-strong) 68%,
     transparent
   );
+  /*
+   * 表格分组段头行的悬停底：在数据行那档 `--app-surface-hover` 上掺一点主色。
+   * 段头行是「这一组」的折叠入口，跟「这一行」同色时看不出可折叠的是头；
+   * 掺主色后跟数据行的中性抬亮是两种观感，也和悬停时变主色的段头字色对得上。
+   * 写 `color-mix` 而不是两套写死的色值：主色与行 hover 各自按主题换，这里跟着一起换。
+   */
+  --app-group-row-hover: color-mix(
+    in srgb,
+    var(--app-accent) 14%,
+    var(--app-surface-hover)
+  );
 
   /* ink：strong 夹在正文（ink-soft）与标题（ink）之间，比正文重、比标题轻，让加粗不与标题同亮度 */
   --app-ink-strong: #2a3b35;
