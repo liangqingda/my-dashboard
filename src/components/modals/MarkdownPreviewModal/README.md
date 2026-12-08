@@ -29,7 +29,7 @@
 | `filter` | `MarkdownPreviewFilter`（可选） | 预览态的内容筛选槽：传了才出现 header 的筛选图标按钮与就近弹层；筛什么、怎么持久化由调用方给。编辑态与保存始终用未筛选的原文 |
 | `documents` | `MarkdownPreviewDocuments`（可选） | 打开这篇的那个页面本来有的那几篇 Markdown：传了才出现 header 的列表图标按钮与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
-| `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header `headerTail` 里的「标熟」勾选框（`FreeChoice`，排在删除之前）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
+| `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header 第一组末尾的「标熟」勾选框（`FreeChoice`，排在编辑按钮左边、组间竖线左侧）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
 | `sectionFocus` | `MarkdownPreviewSectionFocus`（可选） | 子区域预览 header 里的那个勾选框（如「只看错题」）：传了才出现，勾上后按 `apply` 裁这一段正文。`label` / `hint` / `apply` / `emptyHint` 由调用方给，`available(section)` 决定这一段出不出现——**组件不认识「错题」这类语义**；勾选态按入口记进这一层的偏好，只作用于「读」 |
 | `storageScope` | `string` | 这一页在 localStorage 里的页面标识（路由，如 `english-notes`，见 `@/utils/page-storage`）。字号 / 目录收起这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存：**同一个弹窗挂在不同页面时由页面传各自的标识**，组件不写死页面，否则两页会共用同一份偏好。全屏不在这里记，见下面的「全屏预览」 |
 | `dockable` | `boolean`（可选，默认 `true`） | 是否允许收起到程序坞。传 `false` 时主预览与子区域预览都不出收坞按钮、也不登记坞窗动作，阅读偏好仍按 `storageScope` 记。给正文没有对应坞窗后备能力的调用方用（如文件页的内置 Markdown 预览），避免收进去的窗恢复成读不到正文的空壳 |
@@ -411,7 +411,7 @@ header 文档操作组**最后一个**图标（垃圾桶，颜色与同排图标
 
 ### 标熟勾选框
 
-header `headerTail` 里、删除左边的一个 `FreeChoice` 勾选框（只有一词 `label`「标熟」，
+header 第一组（文档操作组）末尾、编辑按钮左边的一个 `FreeChoice` 勾选框（只有一词 `label`「标熟」，
 细节挂 `hint` 的 tooltip），**调用方传 `mastered` 才出现**，编辑态与加载中随整组收掉：
 
 - **受控，不自作主张**：组件只把点击交给 `mastered.onRequest`，勾选态完全由 `checked` 决定。
@@ -578,10 +578,10 @@ header 文档操作组里的字号图标（排在筛选之后、刷新之前；�
   不写 `min-height: 0` 时内边距怎么压 header 都还是 60px。所以这条规则写成 `.content .header` 双类名，
   不依赖 CSS 的加载顺序；单类名会被 Mantine 那套 padding / min-height 顶回来；
 - 未编辑时是「编辑（铅笔）」；进入编辑态换成「退出编辑（返回箭头）/ 预览草稿（眼睛）/ 保存（对勾，主色）」；
-- 右侧图标分成三组：**文档操作组**（Markdown 文件列表 / 复制路径 / 筛选 / 正文字号 / 文档内交互方式 / 刷新）在
-  `headerActions`；**编辑流程**在 `headerSecondary`、**标熟勾选框与删除**排在它之后的 `headerTail`
-  （标熟在前、删除在后）——编辑与删除自成第二组（删除挨着编辑，不要把它算回文档操作组），
-  与文档操作组之间由外壳画一条组间竖线；
+- 右侧图标分成三组：**文档操作组**（Markdown 文件列表 / 复制路径 / 筛选 / 正文字号 / 文档内交互方式 / 刷新，
+  末尾接「标熟」勾选框）在 `headerActions`；**编辑流程**在 `headerSecondary`、**删除**排在第二组末尾的
+  `headerTail`——编辑与删除自成第二组（删除挨着编辑，不要把它算回文档操作组），
+  与文档操作组之间由外壳画一条组间竖线；标熟是文档级动作，归第一组，所以排在编辑之前、竖线左侧；
   **外壳固定操作**（全屏、收录）由 `FreeModal` 自己给（`fullscreen` 插槽与 `dock` 描述符）；
 - **编辑态与草稿预览只保留编辑流程这一组**（退出、预览、保存），文档操作组整组不渲染——新增这类按钮
   放进 `DocumentActions`（`headerActions` 插槽）即可，`documentActionsVisible` 只在弹窗里判一次；

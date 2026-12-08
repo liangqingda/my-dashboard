@@ -15,7 +15,6 @@
  */
 
 import { useState } from 'react';
-import { Group } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
@@ -261,28 +260,41 @@ const MarkdownPreviewModal = ({
         }}
         headerActions={
           documentActionsVisible ? (
-            <DocumentActions
-              anchorBehavior={interactions.anchorLink.behavior}
-              anchorScope={interactions.anchorScope.scope}
-              detailsBehavior={interactions.detailsBlock.behavior}
-              detailsScope={interactions.detailsScope.scope}
-              documents={documents}
-              filter={filter}
-              fontScale={proseFont}
-              hasAnchorLinks={interactions.anchorBlocks.length > 0}
-              hasDetailBlocks={interactions.detailBlocks.some((b) => b.isOriginal)}
-              highlightNavigation={header.highlightNavigation}
-              loading={loading}
-              onAnchorBehaviorChange={interactions.anchorLink.setBehavior}
-              onAnchorScopeChange={interactions.anchorScope.setScope}
-              onDetailsBehaviorChange={interactions.detailsBlock.setBehavior}
-              onDetailsScopeChange={interactions.detailsScope.setScope}
-              onPanelChange={setPanel}
-              onRefresh={onRefresh ? (withPanelsClosed(refresh) ?? null) : null}
-              panel={panel}
-              refreshing={refreshing}
-              relativePath={relativePath}
-            />
+            <>
+              <DocumentActions
+                anchorBehavior={interactions.anchorLink.behavior}
+                anchorScope={interactions.anchorScope.scope}
+                detailsBehavior={interactions.detailsBlock.behavior}
+                detailsScope={interactions.detailsScope.scope}
+                documents={documents}
+                filter={filter}
+                fontScale={proseFont}
+                hasAnchorLinks={interactions.anchorBlocks.length > 0}
+                hasDetailBlocks={interactions.detailBlocks.some((b) => b.isOriginal)}
+                highlightNavigation={header.highlightNavigation}
+                loading={loading}
+                onAnchorBehaviorChange={interactions.anchorLink.setBehavior}
+                onAnchorScopeChange={interactions.anchorScope.setScope}
+                onDetailsBehaviorChange={interactions.detailsBlock.setBehavior}
+                onDetailsScopeChange={interactions.detailsScope.setScope}
+                onPanelChange={setPanel}
+                onRefresh={onRefresh ? (withPanelsClosed(refresh) ?? null) : null}
+                panel={panel}
+                refreshing={refreshing}
+                relativePath={relativePath}
+              />
+              {/* 标熟：紧跟文档操作组，排在编辑之前；编辑态整组收掉时不出现 */}
+              {mastered !== undefined && !loading ? (
+                <FreeChoice
+                  checked={mastered.checked}
+                  control="checkbox"
+                  disabled={mastered.disabled === true}
+                  hint={mastered.hint}
+                  label="标熟"
+                  onChange={() => mastered.onRequest()}
+                />
+              ) : null}
+            </>
           ) : undefined
         }
         headerSecondary={
@@ -307,32 +319,14 @@ const MarkdownPreviewModal = ({
           ) : undefined
         }
         headerTail={
-          documentActionsVisible && !loading ? (
-            /*
-             * 尾部一列：先「标熟」这个勾选框（点一下由调用方问一遍），再删除。
-             * 两个入口都只在本页弹窗里有；编辑态与加载中整组不出现。
-             */
-            <Group gap="xs" wrap="nowrap">
-              {mastered ? (
-                <FreeChoice
-                  checked={mastered.checked}
-                  control="checkbox"
-                  disabled={mastered.disabled === true}
-                  hint={mastered.hint}
-                  label="标熟"
-                  onChange={() => mastered.onRequest()}
-                />
-              ) : null}
-              {remove ? (
-                <FreeIconAction
-                  label="删除这篇文档（Delete）"
-                  onClick={withPanelsClosed(removal.request) ?? undefined}
-                  tone="danger"
-                >
-                  <IconTrash size={15} stroke={1.9} />
-                </FreeIconAction>
-              ) : null}
-            </Group>
+          documentActionsVisible && remove && !loading ? (
+            <FreeIconAction
+              label="删除这篇文档（Delete）"
+              onClick={withPanelsClosed(removal.request) ?? undefined}
+              tone="danger"
+            >
+              <IconTrash size={15} stroke={1.9} />
+            </FreeIconAction>
           ) : undefined
         }
         listToggle={
