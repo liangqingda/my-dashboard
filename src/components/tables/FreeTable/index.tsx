@@ -5,7 +5,7 @@
  *（`NotesTable`、`RecordsTable`、`FilesTable`）只补列宽、行交互与单元格内容样式，
  * 不再各自写 `<table>`、包 `ScrollArea` 或加 `overflow`。
  * 分段组件（`Thead` / `Tbody` / `Tr` / `Th` / `Td`）也从这里取，避免业务侧再 import
- * 一份 Mantine 的 `Table`、进而出现两套外观。
+ * 一份 Mantine 的 `Table`、进而出现两套外观。分组表按组拆 `GroupBody`，整组悬浮点亮段头。
  * 操作列另有 `ActionTh` / `ActionTd` / `ActionGroup` 一组：表头居中、单元格居中、
  * 按钮组 6px 横排且不挂底片背景，全站表格操作列只走这一套口径。
  * `embedded` 是嵌在编辑器 / 详情里的档：不套圆角外框与内部滚动，表格跟着外层一起排；
@@ -101,12 +101,25 @@ const ActionGroup = ({
   </Group>
 );
 
+/**
+ * 分组体的 tbody：一个分组段一个，段头行（`GroupHeader`）放在第一行。
+ * 整组悬浮时段头标题与箭头跟着变主色——表格没有段容器，组体就是那个「段」，
+ * 往上够到段头行全靠它；不按组拆 tbody 就做不出网格那种整段 hover（口径见 `README.md`）。
+ */
+const GroupBody = ({
+  className,
+  ...rest
+}: ComponentProps<typeof Table.Tbody>) => (
+  <Table.Tbody className={cx(styles.groupBody, className)} {...rest} />
+);
+
 /** 挂上 Mantine 的分段组件，业务侧统一从 `FreeTable` 取用 */
 const FreeTable = Object.assign(FreeTableBase, {
   ActionGroup,
   ActionTd,
   ActionTh,
   Caption: Table.Caption,
+  GroupBody,
   Tbody: Table.Tbody,
   Td: Table.Td,
   Th: Table.Th,

@@ -1,4 +1,4 @@
-import { Fragment, memo } from 'react';
+import { memo } from 'react';
 import { Badge } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
@@ -36,6 +36,7 @@ const ariaSortOf = (
  *
  * 分组显示时多一层段头行：段序跟看板列（分类清单顺序），已掌握固定最后一段，
  * 段内沿用表头的排序——切段只决定「哪一段先出现」，不另排一套顺序。
+ * 一段一个组体（`FreeTable.GroupBody`），段头行放组体第一行，悬浮段内任意行时段头跟着变主色；
  * 段头走公共 `GroupHeader`（与文件页 / 服务页同一颗），整行可点折叠；分类已由段头承担，
  * 分组时「分类」列与「已掌握」徽标一起收起，不再逐行重复。
  */
@@ -135,34 +136,37 @@ const NotesTable = memo(({
     );
   };
 
-  /** 表格主体：没行就给空态；分组时按段铺开，否则平铺 */
+  /** 表格主体：没行就给空态；分组时一段一个组体，否则平铺 */
   const renderBody = () => {
     if (rows.length === 0) {
       return (
-        <FreeTable.Tr>
-          <FreeTable.Td colSpan={columnCount}>
-            <FreeEmpty
-              icon={filtered ? 'searchOff' : 'inbox'}
-              message={
-                filtered
-                  ? '没有符合当前筛选条件的笔记'
-                  : '笔记目录里还没有 Markdown 文件'
-              }
-            />
-          </FreeTable.Td>
-        </FreeTable.Tr>
+        <FreeTable.Tbody>
+          <FreeTable.Tr>
+            <FreeTable.Td colSpan={columnCount}>
+              <FreeEmpty
+                icon={filtered ? 'searchOff' : 'inbox'}
+                message={
+                  filtered
+                    ? '没有符合当前筛选条件的笔记'
+                    : '笔记目录里还没有 Markdown 文件'
+                }
+              />
+            </FreeTable.Td>
+          </FreeTable.Tr>
+        </FreeTable.Tbody>
       );
     }
 
     if (groups === null) {
-      return rows.map(renderRow);
+      return <FreeTable.Tbody>{rows.map(renderRow)}</FreeTable.Tbody>;
     }
 
     return groups.map((group) => {
       const collapsed = collapsedGroups.has(group.key);
 
       return (
-        <Fragment key={group.key}>
+        /* 一段一个组体：段头行放第一行，悬浮段内任意行段头都变主色 */
+        <FreeTable.GroupBody key={group.key}>
           {/* 段头行整行可点折叠：外观与箭头由 GroupHeader 给，行容器与 hover 由表格给 */}
           <FreeTable.Tr
             className={styles.groupRow}
@@ -178,7 +182,7 @@ const NotesTable = memo(({
             </FreeTable.Td>
           </FreeTable.Tr>
           {collapsed ? null : group.rows.map(renderRow)}
-        </Fragment>
+        </FreeTable.GroupBody>
       );
     });
   };
@@ -237,7 +241,7 @@ const NotesTable = memo(({
           </FreeTable.ActionTh>
         </FreeTable.Tr>
       </FreeTable.Thead>
-      <FreeTable.Tbody>{renderBody()}</FreeTable.Tbody>
+      {renderBody()}
     </FreeTable>
   );
 });

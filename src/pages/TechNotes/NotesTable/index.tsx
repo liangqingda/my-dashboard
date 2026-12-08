@@ -1,4 +1,4 @@
-import { Fragment, memo } from 'react';
+import { memo } from 'react';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
@@ -20,8 +20,9 @@ import styles from './index.scss';
  *
  * 分组显示时多一层段头行：段序跟索引里的分类清单，清单没声明的分类与没有分类的
  * 记录排在清单之后；段内沿用列表的添加时间倒序——切段只决定「哪一段先出现」，
- * 不另排一套顺序。段头走公共 `GroupHeader`（与文件页 / 英语笔记同一颗），整行可点折叠；
- * 分类已由段头承担，分组时「分类」列整列收起。
+ * 不另排一套顺序。一段一个组体（`FreeTable.GroupBody`），段头行放组体第一行，
+ * 悬浮段内任意行时段头跟着变主色；段头走公共 `GroupHeader`（与文件页 / 英语笔记同一颗），
+ * 整行可点折叠；分类已由段头承担，分组时「分类」列整列收起。
  */
 const NotesTable = memo(
   ({
@@ -85,39 +86,42 @@ const NotesTable = memo(
       </FreeTable.Tr>
     );
 
-    /** 表格主体：没行就给空态；分组时按段铺开，否则平铺 */
+    /** 表格主体：没行就给空态；分组时一段一个组体，否则平铺 */
     const renderBody = () => {
       if (rows.length === 0) {
         return (
-          <FreeTable.Tr>
-            <FreeTable.Td colSpan={columnCount}>
-              <FreeEmpty
-                description={
-                  filtered
-                    ? undefined
-                    : '在 learn-tech 里跑一次 note.py add 就会出现在这里'
-                }
-                icon={filtered ? 'searchOff' : 'inbox'}
-                message={
-                  filtered
-                    ? '没有符合当前筛选条件的笔记'
-                    : '还没有技术笔记'
-                }
-              />
-            </FreeTable.Td>
-          </FreeTable.Tr>
+          <FreeTable.Tbody>
+            <FreeTable.Tr>
+              <FreeTable.Td colSpan={columnCount}>
+                <FreeEmpty
+                  description={
+                    filtered
+                      ? undefined
+                      : '在 learn-tech 里跑一次 note.py add 就会出现在这里'
+                  }
+                  icon={filtered ? 'searchOff' : 'inbox'}
+                  message={
+                    filtered
+                      ? '没有符合当前筛选条件的笔记'
+                      : '还没有技术笔记'
+                  }
+                />
+              </FreeTable.Td>
+            </FreeTable.Tr>
+          </FreeTable.Tbody>
         );
       }
 
       if (groups === null) {
-        return rows.map(renderRow);
+        return <FreeTable.Tbody>{rows.map(renderRow)}</FreeTable.Tbody>;
       }
 
       return groups.map((group) => {
         const collapsed = collapsedGroups.has(group.key);
 
         return (
-          <Fragment key={group.key}>
+          /* 一段一个组体：段头行放第一行，悬浮段内任意行段头都变主色 */
+          <FreeTable.GroupBody key={group.key}>
             {/* 段头行整行可点折叠：外观、箭头与条数由 GroupHeader 给，行容器与 hover 由表格给 */}
             <FreeTable.Tr
               className={styles.groupRow}
@@ -133,7 +137,7 @@ const NotesTable = memo(
               </FreeTable.Td>
             </FreeTable.Tr>
             {collapsed ? null : group.rows.map(renderRow)}
-          </Fragment>
+          </FreeTable.GroupBody>
         );
       });
     };
@@ -161,7 +165,7 @@ const NotesTable = memo(
             </FreeTable.Th>
           </FreeTable.Tr>
         </FreeTable.Thead>
-        <FreeTable.Tbody>{renderBody()}</FreeTable.Tbody>
+        {renderBody()}
       </FreeTable>
     );
   },

@@ -385,30 +385,32 @@ const FilesTable = memo(
               </FreeTable.ActionTh>
             </FreeTable.Tr>
           </FreeTable.Thead>
-          <FreeTable.Tbody>
-            {grouped
-              ? groups.flatMap((group) => {
-                  const collapsed = collapsedGroups.has(group.key);
+          {grouped ? (
+            groups.map((group) => {
+              const collapsed = collapsedGroups.has(group.key);
 
-                  return [
-                    <FreeTable.Tr
-                      className={styles.groupRow}
-                      key={group.key}
-                      onClick={() => onToggleGroup(group.key)}
-                    >
-                      <FreeTable.Td colSpan={2}>
-                        <GroupHeader
-                          collapsed={collapsed}
-                          label={ENTRY_GROUP_LABELS[group.key]}
-                          onToggle={() => onToggleGroup(group.key)}
-                        />
-                      </FreeTable.Td>
-                    </FreeTable.Tr>,
-                    ...(collapsed ? [] : group.entries.map(renderRow)),
-                  ];
-                })
-              : rows.map(renderRow)}
-          </FreeTable.Tbody>
+              return (
+                /* 一段一个组体：悬浮段内任意行，段头跟着变主色（与文件页网格同一口径） */
+                <FreeTable.GroupBody key={group.key}>
+                  <FreeTable.Tr
+                    className={styles.groupRow}
+                    onClick={() => onToggleGroup(group.key)}
+                  >
+                    <FreeTable.Td colSpan={2}>
+                      <GroupHeader
+                        collapsed={collapsed}
+                        label={ENTRY_GROUP_LABELS[group.key]}
+                        onToggle={() => onToggleGroup(group.key)}
+                      />
+                    </FreeTable.Td>
+                  </FreeTable.Tr>
+                  {collapsed ? null : group.entries.map(renderRow)}
+                </FreeTable.GroupBody>
+              );
+            })
+          ) : (
+            <FreeTable.Tbody>{rows.map(renderRow)}</FreeTable.Tbody>
+          )}
         </FreeTable>
       </div>
     );

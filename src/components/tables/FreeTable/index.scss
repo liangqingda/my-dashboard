@@ -98,3 +98,13 @@
 .actionGroup {
   justify-content: center;
 }
+
+/*
+ * 分组体：悬浮段内任意一行时段头标题与箭头一起变主色，与文件页网格 / 服务列表的
+ * `.group:hover > button` 同一口径；表格没有段容器，按组拆 tbody 之后组体就是那个「段」。
+ * 只认组体第一行那颗段头按钮（`GroupHeader` 整行可点的那个），组内数据行的名称入口、
+ * 操作按钮不受影响——写 `td > button` 而不限行，文件行的名称按钮会跟着变色。
+ */
+.groupBody:hover > tr:first-child > td > button {
+  color: var(--app-accent);
+}

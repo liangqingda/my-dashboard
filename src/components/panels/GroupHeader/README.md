@@ -15,7 +15,9 @@
 
 - 分组时，被段头说清楚的列（类别 / 分类）整列收起，不再逐行重复；空态行的 `colSpan` 跟着列数走。
 - 表格里段头是 `<FreeTable.Tr onClick>` + 单个 `colSpan` 单元格；`GroupHeader` 自己会
-  `stopPropagation`，行与按钮各绑一次切换不会触发两遍。
+  `stopPropagation`，行与按钮各绑一次切换不会触发两遍。一行段头 + 该段的数据行一起放进
+  `FreeTable.GroupBody`，段头行必须是它第一行——「悬浮段内任意行、段头跟着变主色」靠这条成立，
+  业务别再各写一遍 `:hover` 变主色。
 - 折叠的段不渲染行，也不该进翻篇 / 计数的清单——那是页面状态的派生（示例：笔记页
   `rowNotes` / `pageRecords` 只铺展开的段）。
 

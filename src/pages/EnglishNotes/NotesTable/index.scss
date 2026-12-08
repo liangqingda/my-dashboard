@@ -71,7 +71,8 @@
   flex: none;
 }
 
-/* 分组段头行：整行可点折叠，hover 给浅底；标题、箭头与条数走 `@/components/panels/GroupHeader` */
+/* 分组段头行：整行可点折叠；标题、箭头与条数走 `@/components/panels/GroupHeader`，
+   行 hover 浅底与「整组悬浮点亮段头」都由 `FreeTable` 的组体统一给，这里不另写 */
 .groupRow {
   cursor: pointer;
 }

@@ -113,7 +113,8 @@
   box-shadow: inset 2px 0 0 var(--app-accent);
 }
 
-/* 分组标题行：整行可点折叠，hover 给浅底；标题外观走 `@/components/panels/GroupHeader` */
+/* 分组标题行：整行可点折叠；标题外观走 `@/components/panels/GroupHeader`，
+   行 hover 浅底与「整组悬浮点亮段头」都由 `FreeTable` 的组体统一给，这里不另写 */
 .groupRow {
   cursor: pointer;
 }
@@ -121,13 +122,4 @@
 /* 分组行：上下留白对称，标题与图标在行内垂直居中（水平靠左） */
 .groupRow td {
   padding-block: 8px;
-}
-
-.groupRow:hover td {
-  background: var(--app-surface-hover);
-}
-
-/* 整行 hover：行内边距处悬停也把标题与箭头变主色；只认单元格直接子级的标题按钮 */
-.groupRow:hover td > button {
-  color: var(--app-accent);
 }
