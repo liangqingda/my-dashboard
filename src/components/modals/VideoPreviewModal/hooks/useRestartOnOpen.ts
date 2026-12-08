@@ -14,12 +14,15 @@ type UseRestartOnOpenOptions = {
   opened: boolean;
   /** 设置里「续播」是否为开：开着就交给续播点，不强制回片头 */
   resumePlayback: boolean;
+  /** 续读 / 续播作用范围是否覆盖当前这一窗：不覆盖就按「从头播」处理 */
+  resumeInScope: boolean;
   /** 当前可见那一支的播放器元素：由 `FreeVideo` 与弹窗共用同一个 ref */
   videoRef: RefObject<HTMLVideoElement | null>;
 };
 
 export const useRestartOnOpen = ({
   opened,
+  resumeInScope,
   resumePlayback,
   videoRef,
 }: UseRestartOnOpenOptions) => {
@@ -30,7 +33,7 @@ export const useRestartOnOpen = ({
 
     wasOpenedRef.current = opened;
 
-    if (!opened || wasOpened || resumePlayback) {
+    if (!opened || wasOpened || (resumePlayback && resumeInScope)) {
       return;
     }
 
@@ -45,5 +48,5 @@ export const useRestartOnOpen = ({
     }
 
     element.currentTime = 0;
-  }, [opened, resumePlayback, videoRef]);
+  }, [opened, resumeInScope, resumePlayback, videoRef]);
 };

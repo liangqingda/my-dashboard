@@ -88,8 +88,12 @@ const VideoPreviewModal = ({
    */
   const mediaGate = useMediaGate({ lazy: true, opened, onReady: onMediaReady, persist: keepMounted, videoRef });
 
-  /** 全站设置里的「续播」：关掉时程序坞窗接回来也要回片头（见 `useRestartOnOpen`） */
-  const { resumePlayback, videoFullscreen } = useSettings().settings;
+  /** 全站设置里的「续播」与作用范围：关掉时程序坞窗接回来也要回片头（见 `useRestartOnOpen`） */
+  const { resumePlayback, resumeScope, videoFullscreen } = useSettings().settings;
+  /** 只有点图标打开的才是坞窗口径；页面点开接管的按页面窗算（翻篇切页面列表、方括号照常） */
+  const dockWindow = useDockWindowFromIcon(dockOrigin);
+  /** 当前这一窗是否被续播设置覆盖：限程序坞时只有坞窗接得上旧进度 */
+  const resumeInScope = resumeScope === 'all' || dockWindow;
   /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕；停泊（框体藏着）时不认领会话 */
   const {
     active: fullscreen, exit, toggle: toggleBrowserFullscreen, userExitTick,
@@ -115,7 +119,10 @@ const VideoPreviewModal = ({
       ? null
       : items.find((item) => item.id === anchor.id) ?? null;
   /** 锚点那支自己的续播点与进度：翻到别处时它也不把进度记到别人名下 */
-  const anchorResume = useVideoResume(anchorItem === null ? null : anchorItem.id);
+  const anchorResume = useVideoResume(
+    anchorItem === null ? null : anchorItem.id,
+    { dockWindow },
+  );
 
   /**
    * 此刻在不在播：程序坞窗的方向键只在「播放中或全屏」时归媒体，暂停时让回切坞窗口。
@@ -135,12 +142,14 @@ const VideoPreviewModal = ({
     setPlayingReport({ key: playingKey, playing: value });
 
   useParkedMediaLoad({ opened, videoRef });
-  useRestartOnOpen({ opened, resumePlayback, videoRef });
+  useRestartOnOpen({ opened, resumeInScope, resumePlayback, videoRef });
   /**
    * 续播点存在 localStorage 里：同一条关窗 / 收进程序坞 / 刷新页面后再打开，从上次离开的位置继续；
    * 不进程序坞快照，一天没更新即失效，换过同名文件或落在片头片尾时播放器会放弃。
    */
-  const { reportProgress, resume, saveProgress } = useVideoResume(activeItemId);
+  const { reportProgress, resume, saveProgress } = useVideoResume(activeItemId, {
+    dockWindow,
+  });
   /** 锚点那支的落盘：与可见那支同一时刻各存一条 */
   const saveAnchorProgress = anchorResume.saveProgress;
 
@@ -221,8 +230,6 @@ const VideoPreviewModal = ({
 
   /** 删除确认开着期间先暂停；取消后按原来的状态恢复：之前就在放才继续放 */
   const { pauseForDelete } = useDeletePause({ blocked, videoRef });
-  /** 只有点图标打开的才是坞窗口径；页面点开接管的按页面窗算（翻篇切页面列表、方括号照常） */
-  const dockWindow = useDockWindowFromIcon(dockOrigin);
 
   /**
    * 控制栏那两颗箭头与方括号的去向：页面窗与实体方向键同一套口径；

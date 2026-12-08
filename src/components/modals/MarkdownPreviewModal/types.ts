@@ -533,6 +533,8 @@ export type PreviewWorkspaceProps = {
   fullscreen: boolean;
   /** 这层预览的偏好命名空间：目录收起状态存在里面 */
   storageKey: string;
+  /** 这一窗是不是点程序坞图标打开的坞窗：续读作用范围限程序坞时，页面弹窗不读也不记阅读位置 */
+  dockWindow: boolean;
   /** 关键词匹配导航就绪后回传给弹窗层；卸载 / 无导航时回传 null */
   onHighlightNavigation?: (navigation: MarkdownFilterNavigation | null) => void;
   /** 正文字号的用户偏移（px） */

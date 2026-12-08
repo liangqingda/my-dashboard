@@ -120,6 +120,7 @@ const PreviewOverlays = ({
       {/* 子区域预览：开在主预览上面，只看一段内容；Esc 只关它，底下这一篇留着 */}
       <SectionPreview
         dock={anchorDock}
+        dockOrigin={dockOrigin}
         index={anchorBlock.index}
         memoryScope={sectionReadMemoryScope(storageScope, title)}
         nextLabel="下一个锚点区块"
@@ -137,6 +138,7 @@ const PreviewOverlays = ({
       {/* 折叠块预览：summary 点出来的那一段，样式 / 键位与上一份同一套，阅读偏好各记一套 */}
       <SectionPreview
         dock={detailDock}
+        dockOrigin={dockOrigin}
         index={detailBlock.index}
         memoryScope={sectionReadMemoryScope(storageScope, title)}
         nextLabel="下一个折叠块"

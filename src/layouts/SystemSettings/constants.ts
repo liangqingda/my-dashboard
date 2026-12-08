@@ -47,6 +47,12 @@ export const PLAYBACK_RESUME_OPTIONS = [
   { label: '从头播', value: 'off' },
 ];
 
+/** 续读 / 续播作用范围的两档文案：只对程序坞恢复窗生效，还是所有弹窗都生效 */
+export const RESUME_SCOPE_OPTIONS = [
+  { label: '仅程序坞', value: 'dock' },
+  { label: '所有弹窗', value: 'all' },
+];
+
 /** 预览换块动效的两档文案：滑动与程序坞换窗同一套，直接切换就是原样换内容 */
 export const SWITCH_MOTION_OPTIONS = [
   { label: '滑动', value: 'slide' },

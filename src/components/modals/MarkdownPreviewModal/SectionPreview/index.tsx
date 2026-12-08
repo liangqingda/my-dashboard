@@ -158,6 +158,7 @@ const SectionPreview = ({
    */
   useDocumentScrollMemory({
     container: bodyElement,
+    dockWindow: inDockWindow,
     enabled: section !== null,
     memoryKey,
     opened: section !== null,

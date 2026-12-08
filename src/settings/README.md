@@ -19,6 +19,7 @@
 | `switchMotion` | `slide` | 预览换内容（上一条 / 下一条）的动效：`slide` 左右滑动 / `instant` 直接换；程序坞换窗不跟它走 |
 | `resumeReading` | `true` | 重开 Markdown 预览回到上次读到的位置 |
 | `resumePlayback` | `true` | 重开视频预览从上次的播放位置继续 |
+| `resumeScope` | `dock` | 续读 / 续播的作用范围：`dock` 只对程序坞恢复窗生效，页面弹窗每次从头；`all` 对页面弹窗与坞窗都生效 |
 | `markdownFullscreen` | `false` | 页面里的 Markdown 预览每次打开是否直接铺满；程序坞窗不跟 |
 | `imageFullscreen` | `false` | 页面里的图片预览每次打开是否直接整屏；程序坞窗不跟 |
 | `videoFullscreen` | `false` | 页面里的视频预览每次打开是否直接整屏；程序坞窗不跟 |
@@ -27,6 +28,8 @@
 默认值除 `switchMotion` 外刻意与「加设置之前的行为」对齐（续读 / 续播默认开、收坞默认不关窗），
 用户不动设置就不会觉得哪儿变了；换内容的滑动是后加的统一口径，按用户要求直接作为默认。
 **例外是 `dockVideoLimit`**：以前固定保活 2 个视频，按用户要求把默认收成 1，上限改由设置决定。
+**`resumeScope` 例外**：续读 / 续播开关默认开，但作用范围默认只覆盖程序坞恢复窗——页面弹窗每次从头，
+改到「所有弹窗」才对页面预览也接上次的位置 / 进度。
 
 ## 谁在读
 
@@ -37,10 +40,10 @@
 | `FreeModal` 的 `DockAction` | `dockButton` | 未收录时按档位选「只 collect」或「收进并关闭」；单键 `M` 与这颗按钮同档（已收录移除、未收录加入） |
 | `dock/provider/hooks/useDockWindowController` | `dockVideoLimit` | 视频条目的格位（`upsertDockEntry` 的第三个参数）与停泊表保活份数（`parkedLimit`）同取这一项；上限调小时停泊表当场释放多出来的实例，坞里已有的视频图标不被删（只拦新收的） |
 | `PreviewSwitch`（图片 / 视频 / Markdown / 区块 / 记录详情都是它） | `switchMotion` | `slide` 时换块走左右滑动（`@/utils/motion-slide`），`instant` 或系统要求减少动效时内容原地换掉。程序坞换窗不读这项，始终滑 |
-| `MarkdownPreviewModal/useDocumentScrollMemory` | `resumeReading` | 只挡「还原来位置」，位置照常记着 |
+| `MarkdownPreviewModal/useDocumentScrollMemory` | `resumeReading` / `resumeScope` | 作用范围覆盖当前窗时才还原阅读位置；不覆盖的页面弹窗也不落盘位置 |
 | `MarkdownPreviewModal` | `markdownFullscreen` | 页面预览每次打开按它决定是否铺满（手动切换只属于这一次）；`dockOrigin="dock"` 的恢复窗不跟 |
 | `ImagePreviewModal` / `VideoPreviewModal` | `imageFullscreen` / `videoFullscreen` | 页面预览的 `useBrowserFullscreen` 按它决定 `autoEnter`；`dockOrigin="dock"` 的恢复窗不跟 |
-| `VideoPreviewModal/useVideoResume` | `resumePlayback` | 关掉时既不读续播点也不写进度（留着旧进度下次又会接上，等于没关）；`useRestartOnOpen` 再把每次打开（含程序坞接回）的画面拉回片头 |
+| `VideoPreviewModal/useVideoResume` | `resumePlayback` / `resumeScope` | 关掉或作用范围不含当前窗时既不读续播点也不写进度（留着旧进度下次又会接上，等于没关）；`useRestartOnOpen` 再把每次打开（含程序坞接回）的画面拉回片头 |
 **浓度只管「半透明底色有多浓」**：三档遮罩、浮层、画布雾面、顶栏 / 表头着色、内容区浅玻璃都乘这个值（0 就是完全透明），
 blur 半径、饱和、压在媒体画面上的深色渐变与字色是固定配方——浓度调遮盖力，不调磨砂粗细；
 程序坞自带一套玻璃，也不在这套配方里。

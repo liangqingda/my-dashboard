@@ -21,7 +21,7 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import GroupDivider from '@/components/buttons/GroupDivider';
 import FreeChoice from '@/components/fields/FreeChoice';
 import ConfirmModal from '@/components/modals/ConfirmModal';
-import FreeModal from '@/components/modals/FreeModal';
+import FreeModal, { useDockWindowFromIcon } from '@/components/modals/FreeModal';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
 import { markdownDockId } from '@/dock/utils/dock-content';
@@ -81,6 +81,8 @@ const MarkdownPreviewModal = ({
 
   /** 这一页的偏好命名空间：同一个弹窗挂在不同页面时各记各的（页面标识由调用方给） */
   const storageKey = mainPreviewStorageKey(storageScope);
+  /** 点图标打开的坞窗口径：与视频预览同一份判据，页面点开接管的窗不算坞窗 */
+  const dockWindow = useDockWindowFromIcon(dockOrigin);
 
   /** 全站设置里的「Markdown 打开即全屏」：只给页面里的预览，程序坞窗始终从普通尺寸出来 */
   const { markdownFullscreen } = useSettings().settings;
@@ -372,6 +374,7 @@ const MarkdownPreviewModal = ({
         {/* 正文工作区：左侧目录 + 右侧阅读 / 编辑区；筛选 / 渲染 / 目录定位都归它 */}
         <PreviewWorkspace
           Editor={Editor}
+          dockWindow={dockWindow}
           editing={editing}
           filter={filter}
           fontOffset={proseFont.offset}

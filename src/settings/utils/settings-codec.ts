@@ -15,7 +15,12 @@ import {
   GLASS_STRENGTH_MAX,
   GLASS_STRENGTH_MIN,
 } from '../constants';
-import type { AppSettings, DockButtonMode, SwitchMotionMode } from '../types';
+import type {
+  AppSettings,
+  DockButtonMode,
+  ResumeScope,
+  SwitchMotionMode,
+} from '../types';
 
 /** 收坞口径只有两档，脏值回落「只加入程序坞」 */
 const readDockButton = (value: unknown): DockButtonMode =>
@@ -24,6 +29,10 @@ const readDockButton = (value: unknown): DockButtonMode =>
 /** 换块动效只有两档，脏值回落默认（滑动） */
 const readSwitchMotion = (value: unknown): SwitchMotionMode =>
   value === 'instant' ? 'instant' : DEFAULT_APP_SETTINGS.switchMotion;
+
+/** 续读 / 续播作用范围只有两档，脏值回落默认（只对程序坞生效） */
+const readResumeScope = (value: unknown): ResumeScope =>
+  value === 'all' ? 'all' : 'dock';
 
 /** 开关项：只有明确写了 `false` 才算关，缺失 / 脏值都按默认（开）处理 */
 const readFlag = (value: unknown, fallback: boolean): boolean =>
@@ -90,6 +99,7 @@ export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
         parsed.resumeReading,
         DEFAULT_APP_SETTINGS.resumeReading,
       ),
+      resumeScope: readResumeScope(parsed.resumeScope),
       switchMotion: readSwitchMotion(parsed.switchMotion),
       videoFullscreen: readFlag(
         parsed.videoFullscreen,

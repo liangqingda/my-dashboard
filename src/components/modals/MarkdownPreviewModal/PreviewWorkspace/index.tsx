@@ -32,6 +32,7 @@ import { useKeywordHighlight } from '../hooks/useKeywordHighlight';
 import styles from '../index.scss';
 
 const PreviewWorkspace = ({
+  dockWindow,
   editing,
   Editor,
   filter,
@@ -106,6 +107,7 @@ const PreviewWorkspace = ({
    */
   useDocumentScrollMemory({
     container: bodyElement,
+    dockWindow,
     enabled: !editing.editing,
     memoryKey: scrollMemoryKey,
     opened,

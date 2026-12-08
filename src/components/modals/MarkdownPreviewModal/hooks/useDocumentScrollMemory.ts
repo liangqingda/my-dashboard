@@ -27,21 +27,28 @@ type UseDocumentScrollMemoryOptions = {
    * 由正文工作区按「是否处于编辑态」给。
    */
   enabled: boolean;
+  /** 这一窗是不是点程序坞图标打开的坞窗：作用范围限程序坞时，页面弹窗不读也不记 */
+  dockWindow: boolean;
 };
 
 /**
  * 正文挂载 / 换篇 / 重开时跳到这一篇上次的位置；离开时把位置写回 localStorage 一次。
  *
- * @param params 容器、内容身份、弹窗开合与是否启用（见类型注释）
+ * @param params 容器、内容身份、弹窗开合、是否启用与是否程序坞窗（见类型注释）
  */
 export const useDocumentScrollMemory = ({
   container,
+  dockWindow,
   enabled,
   memoryKey,
   opened,
 }: UseDocumentScrollMemoryOptions): void => {
-  /** 全站设置里的「续读」：关掉只影响还原，位置照常记着（下次开回续读仍接得上） */
-  const { resumeReading } = useSettings().settings;
+  /**
+   * 全站设置里的「续读」与作用范围：关掉只影响还原，位置照常记着（下次开回续读仍接得上）；
+   * 作用范围限程序坞时，只有程序坞恢复窗按设置还原 / 落盘，页面弹窗每次从头、也不记位置。
+   */
+  const { resumeReading, resumeScope } = useSettings().settings;
+  const resumeEnabled = resumeReading && (resumeScope === 'all' || dockWindow);
 
   /**
    * 最近一次由这里写下的位置：它自己触发的 `scroll` 不能算「用户读到的位置」——
@@ -51,7 +58,7 @@ export const useDocumentScrollMemory = ({
   const restoredTopRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!opened || !enabled || !resumeReading || container === null) {
+    if (!opened || !enabled || !resumeEnabled || container === null) {
       return;
     }
 
@@ -79,10 +86,10 @@ export const useDocumentScrollMemory = ({
       cancelAnimationFrame(frame);
       restoredTopRef.current = null;
     };
-  }, [container, enabled, memoryKey, opened, resumeReading]);
+  }, [container, enabled, memoryKey, opened, resumeEnabled]);
 
   useEffect(() => {
-    if (!opened || !enabled || container === null) {
+    if (!opened || !enabled || !resumeEnabled || container === null) {
       return;
     }
 
@@ -114,5 +121,5 @@ export const useDocumentScrollMemory = ({
         writeScrollProgress(memoryKey, latestTop);
       }
     };
-  }, [container, enabled, memoryKey, opened]);
+  }, [container, enabled, memoryKey, opened, resumeEnabled]);
 };

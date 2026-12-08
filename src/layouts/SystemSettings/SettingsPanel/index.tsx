@@ -19,7 +19,7 @@ import {
   GLASS_STRENGTH_MAX,
   GLASS_STRENGTH_MIN,
 } from '@/settings/constants';
-import type { SwitchMotionMode } from '@/settings/types';
+import type { ResumeScope, SwitchMotionMode } from '@/settings/types';
 import { GLOBAL_SHORTCUTS } from '@/utils/global-shortcuts';
 
 import { baseNameOfPath } from '@/pages/Files/utils/files';
@@ -30,6 +30,7 @@ import {
   GLASS_STRENGTH_STEP,
   PLAYBACK_RESUME_OPTIONS,
   READING_RESUME_OPTIONS,
+  RESUME_SCOPE_OPTIONS,
   SWITCH_MOTION_OPTIONS,
 } from '../constants';
 
@@ -152,6 +153,17 @@ const SettingsPanel = ({
             onChange={(value) => onChange({ resumePlayback: value === 'on' })}
             size="xs"
             value={settings.resumePlayback ? 'on' : 'off'}
+          />
+        </FreePanelField>
+        <FreePanelField label="作用范围" wide>
+          <SegmentedControl
+            data={RESUME_SCOPE_OPTIONS}
+            fullWidth
+            onChange={(value) =>
+              onChange({ resumeScope: value as ResumeScope })
+            }
+            size="xs"
+            value={settings.resumeScope}
           />
         </FreePanelField>
       </FreePanelGroup>

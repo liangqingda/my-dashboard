@@ -11,6 +11,9 @@ export type DockButtonMode = 'collect' | 'minimize';
 /** 预览换块（上一条 / 下一条）的动效：程序坞换窗那套左右滑动 / 直接原地换内容 */
 export type SwitchMotionMode = 'slide' | 'instant';
 
+/** 续读 / 续播设置的作用范围：只对程序坞恢复窗生效，还是对所有弹窗（页面窗与坞窗）生效 */
+export type ResumeScope = 'dock' | 'all';
+
 /** 全站偏好：一次改动影响所有页面与弹窗的那几项 */
 export type AppSettings = {
   /** 全局毛玻璃浓度（0–100）：100 为配方原样，调低只把玻璃层调淡 */
@@ -28,6 +31,11 @@ export type AppSettings = {
   resumeReading: boolean;
   /** 重新打开视频预览时从上次的播放位置继续 */
   resumePlayback: boolean;
+  /**
+   * 续读 / 续播的作用范围：`dock` 只对程序坞恢复窗生效，页面弹窗每次从头；
+   * `all` 对页面弹窗与程序坞恢复窗都生效
+   */
+  resumeScope: ResumeScope;
   /** 打开 Markdown 预览时默认全屏（程序坞恢复窗不跟，始终从普通尺寸出来） */
   markdownFullscreen: boolean;
   /** 打开图片预览时默认全屏（程序坞恢复窗不跟） */

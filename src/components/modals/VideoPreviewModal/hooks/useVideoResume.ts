@@ -5,8 +5,8 @@
  * **写入只在关窗时发生**：播放中 `timeupdate` 每秒报好几遍，这里只把最后一次回报留在内存
  * （`saveProgress` 时才写存储），避免逐帧写 localStorage。
  *
- * 全站设置里关掉「续播」时一起收掉（不读续播点、也不落盘）：
- * 关掉就是「每次都从头播」，留着旧进度下次打开又接上，等于没关。
+ * 全站设置里关掉「续播」、或作用范围限程序坞而当前是页面弹窗时一起收掉
+ * （不读续播点、也不落盘）：关掉就是「每次都从头播」，留着旧进度下次打开又接上，等于没关。
  */
 
 import { useCallback, useRef } from 'react';
@@ -24,6 +24,11 @@ type LatestProgress = {
   duration: number;
 };
 
+type UseVideoResumeOptions = {
+  /** 当前弹窗是不是程序坞恢复窗：作用范围限程序坞时，页面弹窗不续播也不落盘 */
+  dockWindow: boolean;
+};
+
 type UseVideoResumeResult = {
   /** 交给 `FreeVideo` 的续播点：没记过 / 已过期时为 `undefined` */
   resume: FreeVideoResume | undefined;
@@ -34,10 +39,14 @@ type UseVideoResumeResult = {
 };
 
 /** 按条目 id 读续播点；`itemId` 为空（还没选中条目）时不读也不存 */
-export const useVideoResume = (itemId: string | null): UseVideoResumeResult => {
-  const { resumePlayback } = useSettings().settings;
+export const useVideoResume = (
+  itemId: string | null,
+  { dockWindow }: UseVideoResumeOptions,
+): UseVideoResumeResult => {
+  const { resumePlayback, resumeScope } = useSettings().settings;
+  const resumeEnabled = resumePlayback && (resumeScope === 'all' || dockWindow);
   const resume =
-    itemId === null || !resumePlayback ? undefined : readVideoProgress(itemId);
+    itemId === null || !resumeEnabled ? undefined : readVideoProgress(itemId);
   const latestRef = useRef<LatestProgress | null>(null);
 
   const reportProgress = useCallback(
@@ -54,14 +63,14 @@ export const useVideoResume = (itemId: string | null): UseVideoResumeResult => {
   const saveProgress = useCallback(() => {
     const latest = latestRef.current;
 
-    // 关窗时设置已经关掉续播：这份快照不留，下次打开就是从头播
-    if (latest === null || !resumePlayback) {
+    // 关窗时设置已经关掉续播（或作用范围不含这一窗）：这份快照不留，下次打开就是从头播
+    if (latest === null || !resumeEnabled) {
       return;
     }
 
     writeVideoProgress(latest.itemId, latest.seconds, latest.duration);
     latestRef.current = null;
-  }, [resumePlayback]);
+  }, [resumeEnabled]);
 
   return { reportProgress, resume, saveProgress };
 };
