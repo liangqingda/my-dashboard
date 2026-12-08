@@ -36,6 +36,7 @@ const CliCommandsWindow = ({ entry, onRequestClose }: DockWindowProps) => {
     <FreeModal
       closeLabel="关闭全局快捷命令"
       dock={dock}
+      frame="fixed"
       headerActions={
         <FreeIconAction
           disabled={!cli.agentOnline || cli.loading}
@@ -45,7 +46,6 @@ const CliCommandsWindow = ({ entry, onRequestClose }: DockWindowProps) => {
           <IconRefresh aria-hidden="true" size={18} />
         </FreeIconAction>
       }
-      height="auto"
       onClose={onRequestClose}
       opened
       size="min(560px, 92vw)"

@@ -42,6 +42,7 @@ const QuickCommands = () => {
       <FreeModal
         closeLabel="关闭全局快捷命令"
         dock={QUICK_COMMANDS_DOCK}
+        frame="fixed"
         headerActions={
           <FreeIconAction
             disabled={!cli.agentOnline || cli.loading}
@@ -51,7 +52,6 @@ const QuickCommands = () => {
             <IconRefresh aria-hidden="true" size={18} />
           </FreeIconAction>
         }
-        height="auto"
         onClose={() => setOpened(false)}
         opened={opened}
         size="min(560px, 92vw)"

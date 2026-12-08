@@ -21,7 +21,7 @@
 | 表格 | `FreeTable`（业务再包一层，见下文；列内文案统一单行省略 + hover tip，见「表格文本列口径」） |
 | 列表 / 表格 / 网格的分组段头 | `GroupHeader`（段名 + 可选条数；折叠箭头与整行可点在它里面。收起集合用 `@/hooks/useGroupCollapse`，网格这类有段体的视图再加 `useGroupBodyAnimation` 做高度过渡；段 / 行的容器与底色归调用方） |
 | 阅读类弹窗（文档预览 / 条目详情） | `FreeModal`（业务弹窗基于它封装，见下文） |
-| 普通弹窗（说明 / 短表单 / 列表） | `FreeModal` 传 `height="auto"`（高度随内容、正文自己滚） |
+| 普通弹窗（说明 / 短表单 / 快捷命令这类内容量确定的小窗） | `FreeModal` 传 `frame="fixed"`（宽度走 `size`、高度随内容、正文自己滚） |
 | 二次确认（删除 / 覆盖等不可逆操作） | `ConfirmModal`（基于 `FreeModal` 的通用业务组件：说明块 + 可选额外内容 + 取消 / 确认） |
 | 任何 Markdown / 文档预览 | `MarkdownPreviewModal`（`FreeModal` + `FreeMarkdown`，不自己接渲染器；行为见 `src/components/modals/MarkdownPreviewModal/README.md`） |
 | Markdown 渲染（不要弹窗外壳） | `FreeMarkdown`（全站唯一的渲染栈：`react-markdown` + gfm + raw；只管把文本渲染成节点，排版、目录、筛选归调用方） |
@@ -65,6 +65,11 @@
 **弹窗只有一扇壳**：`Modal` **只允许**出现在 `src/components/modals/FreeModal` 内部，页面 / 业务组件
 一律 `@/components/modals/FreeModal`（二次确认再基于它封 `ConfirmModal`），不 import Mantine `Modal`、
 也不 import `Modal.Root` 自己拼 header。`scripts/check-structure.mjs` 会扫这一条，命中即 lint 失败。
+
+**弹窗非全屏只有两档尺寸**：默认 `frame="fill"`，铺满程序坞条上方那一整块（上沿与左右贴边、
+下沿让开坞条）——与它是不是程序坞窗无关，坞窗不另有一套尺寸；只有内容量确定、明显不多的窗
+（确认、短表单、快捷命令清单这类）传 `frame="fixed"`（固定宽度、高度随内容、居中）。
+业务弹窗不按页面另调留白与宽度档；缺档位先给外壳加，不在业务里抄一份框体。
 
 **勾选 / 单选只有一个形态**：Mantine `Checkbox` / `Radio` 只许在 `FreeChoice` 里直连，别处再 import 一次
 就是两套热区与间距。唯一例外是删除确认层（`MarkdownPreviewModal/DeleteConfirm`）：它要用

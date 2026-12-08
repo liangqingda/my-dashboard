@@ -9,9 +9,6 @@ import { useCallback, useState } from 'react';
 import {
   DOCK_ARROW_HEIGHT,
   DOCK_ARROW_WIDTH,
-  DOCK_WINDOW_BOTTOM_GAP,
-  DOCK_WINDOW_EDGE_GAP,
-  DOCK_WINDOW_GAP,
   DOCK_WINDOW_Z_INDEX,
 } from '@/dock/constants';
 import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context';
@@ -30,7 +27,13 @@ import { useModalDockState } from './hooks/useModalDockState';
 import { useModalSurfaceMotion } from './hooks/useModalSurfaceMotion';
 import { useOverlayFocusGuard } from './hooks/useOverlayFocusGuard';
 import { useModalShortcuts } from './hooks/useModalShortcuts';
-import { HEADER_REVEAL_DURATION, MODAL_FADE_DURATION } from './constants';
+import {
+  HEADER_REVEAL_DURATION,
+  MODAL_FADE_DURATION,
+  MODAL_FILL_BOTTOM_GAP,
+  MODAL_FILL_EDGE_GAP,
+  MODAL_FIXED_GAP,
+} from './constants';
 import type { FreeModalProps } from './types';
 
 import styles from './index.scss';
@@ -75,12 +78,12 @@ const FreeModal = ({
   copy,
   dock,
   extraKeys,
+  frame = 'fill',
   fullscreen,
   headerActions,
   headerOverlay,
   headerSecondary,
   headerTail,
-  height = 'reading',
   innerClassName,
   keepMounted = false,
   media,
@@ -143,27 +146,25 @@ const FreeModal = ({
     });
 
   /**
-   * 「坞条的窗」只有**从图标打开的**那一扇才算（`origin: 'dock'` 且 `openedFrom: 'dock'`）：
-   * 它的非全屏留白是按「占满坞条上方」定的——上沿与左右各只留一档贴边，宽度铺到视口两侧，
-   * 下沿空出坞条本身、箭尖到坞条的间距与箭头。
-   * 页面里点开、由坞窗接管的那一扇虽然也落在坞条上，但它从页面唤起，仍按页面的口径来：
-   * 上下同一档居中、宽度走各自的 `size`。
+   * 非全屏框体的两种档位：`fill` 铺满坞条上方那一整块（全站默认），`fixed` 是内容量确定的小窗。
+   * 铺满档的几何只在这里定一次——程序坞窗不再有单独的尺寸分支，它只多画一枚指向图标的箭头。
    */
-  const dockFit = dock?.origin === 'dock' && fromIcon;
-  const gapTop = dockFit ? DOCK_WINDOW_EDGE_GAP : DOCK_WINDOW_GAP;
-  const gapBottom = dockFit ? DOCK_WINDOW_BOTTOM_GAP : DOCK_WINDOW_GAP;
+  const isFill = frame === 'fill';
+  const gapTop = isFill ? MODAL_FILL_EDGE_GAP : MODAL_FIXED_GAP;
+  const gapBottom = isFill ? MODAL_FILL_BOTTOM_GAP : MODAL_FIXED_GAP;
   /**
-   * 铺满档的宽度：视口宽减去左右贴边留白。这一档的框体不画左右描边（见 `.contentDockFit`），
-   * 不用给描边留位置；内层容器两侧那 5vw 由 `.innerDockFit` 清掉，
+   * 铺满档的宽度：视口宽减去左右贴边留白。这一档的框体不画左右描边（见 `.contentFill`），
+   * 不用给描边留位置；内层容器两侧那 5vw 由 `.innerFill` 清掉，
    * 否则 `max-width: 100%` 会把宽度卡在 90vw。
    */
-  const fitWidth = `calc(100vw - ${DOCK_WINDOW_EDGE_GAP * 2}px)`;
+  const fillWidth = `calc(100vw - ${MODAL_FILL_EDGE_GAP * 2}px)`;
+  const modalSize = isFill ? fillWidth : size;
   /**
    * 框体底下那枚指着激活图标的箭头：只属于**从图标打开的**坞窗（页面里点开接管的那一扇
    * 不占任何图标的位，没有可指的格），全屏铺满时也不画。
    */
   const dockArrow = useDockArrowAnchor({
-    enabled: dockFit && opened && !fullscreenActive,
+    enabled: dock?.origin === 'dock' && fromIcon && opened && !fullscreenActive,
     surfaceId: dock?.surfaceId ?? dock?.id,
   });
 
@@ -345,25 +346,25 @@ const FreeModal = ({
 
   return (
     <Modal
-      centered={centered}
+      centered={isFill ? false : centered}
       classNames={{
         root: styles.root,
         body: cx(
           styles.body,
-          height === 'auto' && styles.bodyAuto,
+          frame === 'fixed' && styles.bodyFixed,
           bodyClassName,
         ),
         content: cx(
           styles.content,
-          height === 'auto' && styles.contentAuto,
+          frame === 'fixed' && styles.contentFixed,
           fullscreen?.active && styles.contentFullscreen,
-          dockFit && styles.contentDockFit,
+          isFill && styles.contentFill,
           contentClassName,
         ),
         inner: cx(
           fullscreenActive ? styles.innerFullscreen : styles.inner,
           dockArrow !== null && styles.innerDockArrow,
-          dockFit && styles.innerDockFit,
+          isFill && styles.innerFill,
           innerClassName,
         ),
         header: cx(
@@ -399,13 +400,11 @@ const FreeModal = ({
       }}
       padding={0}
       radius="md"
-      size={dockFit ? fitWidth : size}
+      size={modalSize}
       style={{
         /* 非全屏的上下留白与可用高度（见 `index.scss` 的 `.root`）；全屏两档读不到 */
         '--modal-gap-bottom': `${gapBottom}px`,
         '--modal-gap-top': `${gapTop}px`,
-        /* 铺满档：框体可用宽度与内层容器的两侧内边距一起让开，媒体按比例收框也读它 */
-        ...(dockFit ? { '--modal-fit-width': fitWidth } : undefined),
         /* 箭头的形状取常量，箭头本身画在内层容器上，位置由 `useDockArrowAnchor` 量出来 */
         '--dock-arrow-height': `${DOCK_ARROW_HEIGHT}px`,
         '--dock-arrow-width': `${DOCK_ARROW_WIDTH}px`,

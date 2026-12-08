@@ -13,14 +13,10 @@
  */
 
 import { useCallback, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
 
 import PreviewCounter from '@/components/feedback/PreviewCounter';
 import FreeVideo from '@/components/file-preview/FreeVideo';
-import {
-  VIDEO_CONTROLS_SELECTOR,
-  VIDEO_FALLBACK_ASPECT,
-} from '@/components/file-preview/FreeVideo/constants';
+import { VIDEO_CONTROLS_SELECTOR } from '@/components/file-preview/FreeVideo/constants';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import FreeModal, { MODAL_HEADER_SELECTOR, useDockWindowFromIcon } from '@/components/modals/FreeModal';
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
@@ -84,17 +80,6 @@ const VideoPreviewModal = ({
     settingsOpen,
     toggleEpisodeList,
   } = useVideoOverlays({ opened });
-  /**
-   * 片源宽高比：普通窗里正文框按它收，画面正好填满、上下不再各留一截黑底。
-   * 元数据还没解出来先按兜底 16:9 排；换片时**保留上一段的实际比例**，等新片子报自己的比例，
-   * 不先跳回 16:9 再跳一次——那两下尺寸重算就是切上 / 下一段时弹窗闪的原因。
-   */
-  const [videoAspect, setVideoAspect] = useState(VIDEO_FALLBACK_ASPECT);
-  /**
-   * 锚点那支自己的比例：它翻走时不解元数据、也不会再报，这里替它记着。
-   * 可见的换成它时按这个收框，不然弹窗会一直按上一片的比例收（竖屏切宽屏会闪一下尺寸）。
-   */
-  const [anchorAspect, setAnchorAspect] = useState<number | null>(null);
   /** 当前可见那一支的元素：可见的那支才挂上来，键盘、截图、静音、停泊暂停都读它 */
   const videoRef = useRef<HTMLVideoElement | null>(null);
   /**
@@ -307,19 +292,6 @@ const VideoPreviewModal = ({
   const seekEnabled = dockWindow
     ? playing || paintedFullscreen
     : settings.arrowMode === 'seek';
-  /**
-   * 从图标打开的坞窗也照「铺满」来：框体占满坞条上方那一整块，画面在框里按 contain 居中，
-   * 空出来的地方是播放器自己的黑场（与整屏全屏同一观感）——不再按片源比例收框。
-   */
-  const dockFit = dockWindow && !paintedFullscreen && !fullscreen;
-  /**
-   * 只有普通窗才按片源比例收框：网页全屏 / 整屏全屏 / 铺满档坞窗要的就是铺满，
-   * 屏幕比例由设备定，收框反而在屏幕边上留一圈弹窗底。
-   */
-  const aspectFrame = !paintedFullscreen && !dockFit;
-  /** 框按哪一支的比例收：可见的是锚点就用它自己记着的那个 */
-  const frameAspect =
-    anchor.visible && anchorAspect !== null ? anchorAspect : videoAspect;
 
   /** 控制栏右侧那组业务按钮：两支播放器共用同一份，只有可见的那支真的挂出来 */
   const footerActions = (
@@ -377,10 +349,8 @@ const VideoPreviewModal = ({
       }
       contentClassName={cx(
         paintedFullscreen && styles.viewportFullscreen,
-        aspectFrame && styles.contentAspect,
-        dockFit && styles.contentStage,
+        styles.contentStage,
       )}
-      contentStyle={{ '--video-aspect': String(frameAspect) } as CSSProperties}
       dock={dock}
       /*
        * 整屏全屏与其它弹窗同一套位置：外壳 header 那颗图标按钮（`FreeModal` 画，与收坞按钮同一组），
@@ -429,7 +399,6 @@ const VideoPreviewModal = ({
       /* 空格去向由本窗设置决定：翻到坞外也不改口径，不因图标 hover 态切去装回 */
       restoreOwnerOnSpace={false}
       shortcutsEnabled={!interactionBlocked && !settingsOpen}
-      size="min(1600px, 90vw)"
       /* 「关闭弹窗」与行尾 X 同一口径：已收录的窗连坞里那条一起移除，不是收回 */
       spaceAction={settings.spaceMode === 'quit' ? 'close' : 'dismiss'}
       tipDark
@@ -464,7 +433,6 @@ const VideoPreviewModal = ({
                 /* 放行只认可见那一支：翻走的锚点别跟着读一遍盘，切回来再看它要不要读 */
                 loadRequest={anchor.visible && mediaGate.loadRequest}
                 nav={anchor.visible ? playerNav : undefined}
-                onAspectChange={setAnchorAspect}
                 onCloseOverlay={closeOverlay}
                 /* 只有露出来的那一支说得清控制栏此刻亮没亮 */
                 onControlsVisibleChange={anchor.visible ? onControlsVisibleChange : undefined}
@@ -497,7 +465,6 @@ const VideoPreviewModal = ({
                 lazyLoad
                 loadRequest={mediaGate.loadRequest}
                 nav={playerNav}
-                onAspectChange={setVideoAspect}
                 onCloseOverlay={closeOverlay}
                 onControlsVisibleChange={onControlsVisibleChange}
                 onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}

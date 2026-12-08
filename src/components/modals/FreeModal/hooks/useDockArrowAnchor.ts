@@ -136,7 +136,7 @@ export const useDockArrowAnchor = ({
         observer = new ResizeObserver(() => {
           measure();
         });
-        /* 框体尺寸会变（图片 / 视频按比例收框、正文换篇）：跟着重量一次 */
+        /* 框体尺寸会变（窗口缩放、正文换篇）：跟着重量一次 */
         observer.observe(content);
       }
 

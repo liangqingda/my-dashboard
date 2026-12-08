@@ -2,6 +2,12 @@
  * 弹窗外壳的常量。
  */
 
+import {
+  DOCK_ARROW_GAP,
+  DOCK_ARROW_HEIGHT,
+  DOCK_BAR_TOP,
+} from '@/dock/constants';
+
 /** 复制快捷键成功提示的固定 id：连按不叠一屏（失败那条与复制按钮共用同一个 id） */
 export const COPY_SUCCESS_NOTICE_ID = 'free-modal-copy-success';
 
@@ -38,3 +44,23 @@ export const MODAL_SURFACE_SELECTOR = 'section[role="dialog"]';
 
 /** 遮罩选择器：Mantine Overlay 的静态类名片段 */
 export const MODAL_OVERLAY_SELECTOR = '[class*="mantine-Overlay-root"]';
+
+/**
+ * 非全屏「铺满」档（默认）的贴边留白：上、左、右都是 0，框体直接顶到视口边。
+ * 这一档不留边，所以不用给描边留位置；三条描边与四角圆角一起收掉，只留底边那条线。
+ */
+export const MODAL_FILL_EDGE_GAP = 0;
+
+/**
+ * 非全屏「铺满」档的下沿留白：坞条顶边 + 箭尖到坞条的间距 + 箭头本身。
+ * 全站弹窗共用这一个数——框体底边始终浮在程序坞条上方一档；
+ * 从图标打开的坞窗多出来的那枚箭头正好落在这一段里，不另算一套下沿。
+ */
+export const MODAL_FILL_BOTTOM_GAP =
+  DOCK_BAR_TOP + DOCK_ARROW_GAP + DOCK_ARROW_HEIGHT;
+
+/**
+ * 「固定」档的四周留白：宽度走 `size`、高度随内容，框体居中后上下外边距一致。
+ * 只在内容量确定、明显不多的窗上用（确认、短表单、快捷命令这类）。
+ */
+export const MODAL_FIXED_GAP = 80;

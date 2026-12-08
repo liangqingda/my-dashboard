@@ -141,10 +141,8 @@ const BackgroundPickerModal = ({
           </IconPopoverButton>
         </>
       }
-      height="auto"
       onClose={onClose}
       opened={opened}
-      size="min(820px, 92vw)"
       title="网站背景"
     >
       <Stack gap="sm">

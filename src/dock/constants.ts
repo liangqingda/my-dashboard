@@ -58,22 +58,8 @@ export const DOCK_EDGE_GAP = 10;
 /** 坞条盒高：图标 + 上下 padding + 上下各 1px 描边 */
 export const DOCK_BAR_HEIGHT = DOCK_ITEM_SIZE + DOCK_BAR_PADDING_Y * 2 + 2;
 
-/** 坞条顶边距屏幕底的距离：坞窗的下沿与箭头都按它让位 */
+/** 坞条顶边距屏幕底的距离：弹窗的下沿与坞窗箭头都按它让位 */
 export const DOCK_BAR_TOP = DOCK_EDGE_GAP + DOCK_BAR_HEIGHT;
-
-/**
- * 页面弹窗与视口上下边缘的统一留白（px）：上下同一档，框体居中后外边距上下一致。
- * 取值要让底边避开程序坞条顶边，之外再留一档呼吸距离。
- * `FreeModal` 按这一档收框体高度上限；全屏不读这一档，坞窗读下面那一组。
- */
-export const DOCK_WINDOW_GAP = 80;
-
-/**
- * 从图标打开的坞窗非全屏时，上沿与左右两侧的留白（px）：**不贴边留空**，
- * 坞条上方那一整块都给它用（框体自己的 1px 描边是唯一的边）。
- * 这一档留着是为了要「留一点」时只改这一个数，不必动布局。
- */
-export const DOCK_WINDOW_EDGE_GAP = 0;
 
 /** 坞窗底下那枚指向图标的箭头：宽、高与箭尖到坞条顶边的距离（px）——小小一枚就够指路 */
 export const DOCK_ARROW_WIDTH = 20;
@@ -84,13 +70,6 @@ export const DOCK_ARROW_GAP = 6;
 
 /** 箭头横坐标离框体左右边角的最小距离：太靠边就只剩半截箭头，看不出尖在哪 */
 export const DOCK_ARROW_EDGE_INSET = 20;
-
-/**
- * 坞窗非全屏时的下沿留白（px）：坞条顶边 + 箭尖到坞条的间距 + 箭头本身。
- * 框体底边因此始终浮在坞条上方一档，箭头正好落在两者之间指着激活的那颗图标。
- */
-export const DOCK_WINDOW_BOTTOM_GAP =
-  DOCK_BAR_TOP + DOCK_ARROW_GAP + DOCK_ARROW_HEIGHT;
 
 /** 收回到图标中心的时长（毫秒）：比展开快一档，收起不拖泥带水 */
 export const DOCK_SHRINK_DURATION = 220;

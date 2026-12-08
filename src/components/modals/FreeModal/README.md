@@ -9,21 +9,23 @@
   `overlayTone` 分浅 / 深两档）、140ms fade；框体压一圈 `--app-line-strong` 细边与一道墨色软阴影，
   把窗从遮罩上托起来（全屏态清零边、阴影与圆角；header 那份上圆角也一起清，否则视口顶上会露出
   两只圆角）；
-  正文阅读窗高度顶到非全屏可用高度上限：视口高减去上下两档留白，随视口自适应、不再另设 px 硬上限，
-  大屏上尽量铺开；全屏时铺满 `100vw / 100dvh`。两档由外壳按「这一窗是不是**从图标打开的**坞窗」
-  （`dock.origin === 'dock'` 且 `useDockWindowFromIcon`）写进 `--modal-gap-top` / `--modal-gap-bottom`：
-  页面弹窗、以及页面里点开被坞窗接管的那一扇，上下同档（`DOCK_WINDOW_GAP`），框体居中后外边距上下一致、
-  宽度仍走各自的 `size`；从图标打开的坞窗是「坞条的窗」，按「占满坞条上方」来——上沿与左右**不留空、也不画边**
-  （`DOCK_WINDOW_EDGE_GAP` 为 `0`；`.contentDockFit` 把上 / 左 / 右三条描边与四角圆角一起收掉，
-  只留底边那条 1px 线给箭头压），宽度铺到 `calc(100vw − 2 × DOCK_WINDOW_EDGE_GAP)`
-  （`--modal-fit-width` + `.innerDockFit` 清掉组件库内层两侧的 5vw，
-  否则 `max-width: 100%` 只能到 90vw），下沿让开「坞条顶边 + 箭尖间距 + 箭头」
-  （`DOCK_WINDOW_BOTTOM_GAP`），框体底边因此浮在坞条上方。铺满档还改成**贴下沿摆**而不是垂直居中：
-  内容本身矮的窗（按比例收框的图片 / 视频）多出来的那一截落在上沿，窗到坞条的距离每个坞窗都一样。
-  图片 / 视频按比例收框时读同一个 `--modal-available-height` 反算宽度、可用宽度读 `--modal-fit-width`，
-  铺满后同样不丢比例。
-- **坞窗底下那枚指着图标的箭头**：只有**从图标打开的**坞窗画（判据与上面那档尺寸同一个，
-  页面里点开接管的那一扇不占任何图标的位，没有可指的格），全屏铺满时也不画。不加 DOM：给内层定位容器（`.inner`，全屏固定层）挂 `.innerDockArrow`，
+  **非全屏只有两档尺寸，都定在外壳里**（`frame`）：
+  - `fill`（默认）：铺满坞条上方那一整块——上沿与左右**不留空、也不画边**
+    （`MODAL_FILL_EDGE_GAP` 为 `0`，`.contentFill` 把上 / 左 / 右三条描边与四角圆角一起收掉，
+    只留底边那条 1px 线），宽度铺到视口两侧（`.innerFill` 清掉组件库内层两侧的 5vw，
+    否则 `max-width: 100%` 只能到 90vw），下沿让开「坞条顶边 + 箭尖间距 + 箭头」
+    （`MODAL_FILL_BOTTOM_GAP`），内层**贴着下沿摆**而不是垂直居中：框体底边到坞条的距离每个窗
+    都一样，内容本身矮的窗多出来的那一截落在上沿；
+  - `fixed`：固定尺寸的小窗，宽度走 `size`（默认 `min(1200px, 92vw)`）、高度随内容
+    （上限同为非全屏可用高度，正文自己滚），上下留白同为 `MODAL_FIXED_GAP`、框体居中；
+    只给内容量确定、明显不多的窗（确认、短表单、快捷命令这类），不跟视口长。
+  正文阅读窗的高度就是「视口高减去这一档的两条留白」，随视口自适应、不另设 px 硬上限；
+  全屏时铺满 `100vw / 100dvh`。
+  **程序坞窗没有自己的尺寸逻辑**：从图标打开的那一扇同样走 `fill`，只是多画一枚指着图标的箭头；
+  页面里点开、被坞窗接管的那一扇也不占任何图标的位，外观与页面弹窗完全一致。
+- **坞窗底下那枚指着图标的箭头**：只有**从图标打开的**坞窗画（`dock.origin === 'dock'` 且
+  `useDockWindowFromIcon`；页面里点开接管的那一扇不占任何图标的位，没有可指的格），全屏铺满时也不画。
+  不加 DOM：给内层定位容器（`.inner`，全屏固定层）挂 `.innerDockArrow`，
   用 `::before / ::after` 两个 `clip-path` 三角形叠出 1px 边线——外层取框体边线色、内层取框体底色
   （`--dock-arrow-surface`：媒体窗黑舞台、阅读窗画布纸），顶边压在框体下边框上盖掉那 1px，往下收成一个尖。
   位置由 `hooks/useDockArrowAnchor` 量：纵向取框体的布局值（`offsetParent` 矩形 +
@@ -34,7 +36,7 @@
 - **配色分两层**（与页面外壳 `BasicLayout` 同一条口径，两个变量都在 `.content` 上打包下发）：
   header 与侧栏（业务侧的目录列）共用软底 `--preview-chrome`（`--app-surface-subtle`），
   正文区是画布纸 `--preview-paper`（`--app-bg`）；两层之间靠一条 `--app-line` 细线分界，
-  业务弹窗不再各自挑底色。`height="auto"` 的普通弹窗同样成立（没有侧栏时就是「header 一档、正文一档」）。
+  业务弹窗不再各自挑底色。`frame="fixed"` 的小窗同样成立（没有侧栏时就是「header 一档、正文一档」）。
 - **header**：紧凑版（上下内边距 6px，高度由行内最高按钮决定，约 41px），用 `.content .header`
   双类名压掉 Mantine 的 `min-height` —— 单类名会被它那套 padding / min-height 顶回来。
 - **header 浮层与显隐**（`headerOverlay`）：只给媒体预览（图片 / 视频）这类「打开先看画面」
@@ -252,7 +254,7 @@
 | `closeOnClickOutside` | 普通弹窗点遮罩是否关窗，默认 `true`。已收录的弹窗不看这一项：遮罩只负责收进程序坞；未收录时仍按这一项正常关闭，绝不误收 |
 | `closeOnEscape` / `closeOnSpace` / `spaceAction` / `restoreOwnerOnSpace` / `trapFocus` | Esc 是否关窗、空格是否允许收起 / 关窗（默认跟随 `closeOnEscape`）；`spaceAction` 定空格关闭的口径（`dismiss` 收回程序坞 / `close` 与 X 同一口径：关闭这一窗、条目留着），内容翻到程序坞外时两者都先装回自己那条；`restoreOwnerOnSpace` 默认 `true`，自己带空格去向设置的窗（视频预览）传 `false`、空格仍按设置走；上层浮层开着时由调用方关掉，避免一下全关 / 焦点被抢、是否锁焦点 |
 | `shortcutsEnabled` | 默认 `true`；加载中、上层浮层开着时传 `false`，一次收掉翻页、方向键、`F` 全屏、`M` 切程序坞、`L` 列表、`S` 面板、`C` 复制与删除键（空格也一并收；只关窗的 `closeOnSpace` 另把关） |
-| `size` / `centered` / `closeLabel` | 宽度档（默认 `min(1200px, 92vw)`）、是否垂直居中、关闭按钮的 `aria-label`。**从图标打开的坞窗不吃 `size`**：那一档按视口铺满（见上面「框体」），因为它要占满坞条上方的整块空间 |
+| `frame` / `size` / `centered` / `closeLabel` | `frame` 定非全屏框体的档位：`fill`（默认）铺满坞条上方，`size` 不参与；`fixed` 是固定尺寸小窗，宽度走 `size`（默认 `min(1200px, 92vw)`）、高度随内容。`centered` 只对 `fixed` 有意义（`fill` 贴下沿摆）；`closeLabel` 是关闭按钮的 `aria-label` |
 | `contentClassName` / `bodyClassName` / `innerClassName` | 只加增量类名，复制框体 / header 样式不算；`innerClassName` 加在 Mantine 内层定位容器上（全屏时清两侧 5vw 内边距用） |
 
 ## 全屏偏好：`hooks/useModalFullscreen`
@@ -286,14 +288,19 @@ const { fullscreen, toggle } = useModalFullscreen(storageKey, {
   浏览器整屏（`useBrowserFullscreen`）里这一下 Esc 被浏览器自己拿去退整屏、页面收不到 keydown，
   所以那两种预览把 `userExitTick` 交回外壳，退掉整屏后仍按 Esc 口径收场。
 
-## 两种高度模式
+## 两种框体档位
 
-- `height="reading"`（默认）：框体顶到非全屏可用高度上限（视口高减去上下两档留白；从图标打开的坞窗
-  上沿贴边、下沿让开坞条与箭头），配翻篇 / 全屏 / 目录；
-- `height="auto"`：高度随内容、上限同为非全屏可用高度、正文自己滚
-  （`.body` 自带 `overflow-y: auto` 与左右内边距），给说明、短表单、列表这类普通弹窗。
+- `frame="fill"`（默认）：铺满坞条上方那一整块（上沿与左右贴边、下沿让开坞条），
+  高度就是「视口高减去这一档的两条留白」，配翻篇 / 全屏 / 目录；
+- `frame="fixed"`：固定尺寸小窗，宽度走 `size`、高度随内容（上限同为非全屏可用高度）、
+  正文自己滚（`.body` 自带 `overflow-y: auto` 与左右内边距），给说明、短表单、快捷命令这类
+  内容量确定、明显不多的窗。
 
-`ConfirmModal`（二次确认）就是基于 `height="auto"` 这一档封的通用业务组件：说明块 +
+判据：**内容会随数据长到多大说不准的，一律 `fill`**；只有「内容量本来就少、按内容高度摆就够」
+的才用 `fixed`。档位属于这类窗，不属于打开它的地方——同一个业务组件在页面与程序坞两个宿主里
+挑同一档，不按「是不是坞窗」改尺寸。
+
+`ConfirmModal`（二次确认）就是基于 `frame="fixed"` 这一档封的通用业务组件：说明块 +
 可选额外内容 + 取消 / 确认，业务侧不再各自拼确认框。
 
 ## 基于它封装的业务弹窗

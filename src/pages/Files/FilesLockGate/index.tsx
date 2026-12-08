@@ -64,7 +64,7 @@ const FilesLockGate = ({ onUnlock }: FilesLockGateProps) => {
       closeOnClickOutside={false}
       closeOnEscape={false}
       closeOnSpace={false}
-      height="auto"
+      frame="fixed"
       onClose={cancel}
       opened
       shortcutsEnabled={false}

@@ -50,8 +50,6 @@ export type FreeImageProps = {
   overlay?: (box: ImageBox) => ReactNode;
   /** 外部要拿这张图去编码 / 测量时传进来；不传则组件自己持有图片节点 */
   imageRef?: RefObject<HTMLImageElement | null>;
-  /** 图片解出固有尺寸时回传（调用方按它收框） */
-  onIntrinsicSize?: (width: number, height: number) => void;
 };
 
 const IMAGE_ICON_SIZE = 28;
@@ -63,7 +61,6 @@ const FreeImage = ({
   imageRef: externalImageRef,
   interactive = true,
   name,
-  onIntrinsicSize,
   overlay,
   src,
 }: FreeImageProps) => {
@@ -154,15 +151,7 @@ const FreeImage = ({
         )}
         draggable={false}
         onError={() => setStatus('error')}
-        onLoad={(event) => {
-          const { naturalHeight, naturalWidth } = event.currentTarget;
-
-          setStatus('ready');
-
-          if (naturalWidth > 0 && naturalHeight > 0) {
-            onIntrinsicSize?.(naturalWidth, naturalHeight);
-          }
-        }}
+        onLoad={() => setStatus('ready')}
         ref={imageRef}
         src={src}
         style={imageStyle}

@@ -13,29 +13,8 @@
 }
 
 /*
- * 普通窗按图片固有比例收框：宽度与高度从同一个比例算，舞台正好等于图片，
- * `object-fit: contain` 不再留黑边。三个上限——外壳的宽度档、框体可用宽度
- * （`--modal-fit-width`：页面弹窗是内层两侧各 5vw 后的 90vw，从图标打开的坞窗铺到视口两侧），
- * 以及非全屏可用高度上限（按比例反算宽度，竖图不会先撑宽再被高度截断）。
- * 用 content-box：框体那 1px 描边不算进宽高，否则舞台会比图片比例各窄 / 矮 2px，仍留一条黑线。
- * 整屏全屏不挂这个类。
- */
-$frame-width: min(
-  var(--modal-size),
-  var(--modal-fit-width),
-  calc(var(--modal-available-height) * var(--image-aspect))
-);
-
-.contentAspect.contentAspect {
-  flex: 0 0 auto;
-  width: $frame-width;
-  height: calc(#{$frame-width} / var(--image-aspect));
-  box-sizing: content-box;
-}
-
-/*
- * 铺满档（从图标打开的坞窗）：框体就是坞条上方那一整块，画面在框里按 contain 居中，
- * 空出来的地方由黑场兜住——与整屏全屏同一种观感（阅读窗不走这一档，仍是画布纸）。
+ * 媒体舞台：框体铺满坞条上方那一整块，画面在框里按 contain 居中，
+ * 空出来的地方由黑场兜住——与整屏全屏同一种观感（阅读窗仍是画布纸）。
  */
 .contentStage.contentStage {
   --preview-paper: #000;

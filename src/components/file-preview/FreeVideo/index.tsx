@@ -72,7 +72,6 @@ const FreeVideo = ({
   lazyLoad = false,
   loadRequest = false,
   nav,
-  onAspectChange,
   onCloseOverlay,
   onDoubleClick,
   onHoverFrameGrabberReady,
@@ -136,10 +135,7 @@ const FreeVideo = ({
   /** 视频元素上的播放 / seek / 音量动作与事件同步，收在 `use-video-element` */
   const videoElement = useVideoElement({
     elementRef: ownRef,
-    onAspect: (aspect) => {
-      setVideoAspect(aspect);
-      onAspectChange?.(aspect);
-    },
+    onAspect: setVideoAspect,
     onBuffering: setBuffering,
     onCurrentTime: setCurrentTime,
     onDuration: setDuration,

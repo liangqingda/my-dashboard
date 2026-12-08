@@ -10,30 +10,8 @@
 }
 
 /*
- * 画面框跟随片源：普通窗里正文框按片源宽高比在可用区域内取最大矩形，
- * 视频正好填满它——`object-fit: contain` 留在框里的那条黑边就此消失，画面本身不裁不变形。
- * 三个上限：外壳的宽度档（`--modal-size`）、框体可用宽度（`--modal-fit-width`：页面弹窗是
- * 内层两侧各 5vw 后的 90vw，从图标打开的坞窗铺到视口两侧）、非全屏可用高度上限
- * （按比例反算宽度，竖屏片源不会先撑宽再被高度截断而留左右黑边）。
- * 全屏两档不走这里：屏幕比例由设备定，框就该铺满屏幕。
- */
-$frame-width: min(
-  var(--modal-size),
-  var(--modal-fit-width),
-  calc(var(--modal-available-height) * var(--video-aspect))
-);
-
-.contentAspect.contentAspect {
-  flex: 0 0 auto;
-  width: $frame-width;
-  height: calc(#{$frame-width} / var(--video-aspect));
-  /* 描边那 1px 不算进宽高：舞台正好等于片源比例，四周不留细黑线 */
-  box-sizing: content-box;
-}
-
-/*
- * 铺满档（从图标打开的坞窗）：框体就是坞条上方那一整块，画面在框里按 contain 居中，
- * 空出来的地方由黑场兜住——与整屏全屏同一种观感（阅读窗不走这一档，仍是画布纸）。
+ * 媒体舞台：框体铺满坞条上方那一整块，画面在框里按 contain 居中，
+ * 空出来的地方由黑场兜住——与整屏全屏同一种观感（阅读窗仍是画布纸）。
  */
 .contentStage.contentStage {
   --preview-paper: #000;

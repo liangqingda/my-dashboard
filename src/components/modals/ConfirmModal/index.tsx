@@ -6,7 +6,7 @@
  * 请求进行中把整扇窗锁住（关不掉、按钮 loading）。真正的动作永远在调用方手里。
  *
  * 排版按「先读、再选、最后做」：说明块 → 额外内容 → 一条细线 → 靠右的两个按钮。
- * 外壳（框体、header、遮罩、Esc / 空格）全交给 `FreeModal` 的 `height="auto"`，
+ * 外壳（框体、header、遮罩、Esc / 空格）全交给 `FreeModal` 的 `frame="fixed"`，
  * 这里只排正文。
  */
 
@@ -60,7 +60,7 @@ const ConfirmModal = ({
       closeLabel={closeLabel}
       closeOnEscape={!loading}
       extraKeys={extraKeys}
-      height="auto"
+      frame="fixed"
       onClose={onCancel}
       opened={opened}
       size={size}

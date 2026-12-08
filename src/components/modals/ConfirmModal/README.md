@@ -1,6 +1,6 @@
 # ConfirmModal
 
-二次确认的通用业务组件，外壳基于 `FreeModal` 的 `height="auto"` 那一档。
+二次确认的通用业务组件，外壳基于 `FreeModal` 的 `frame="fixed"` 那一档（固定宽度、高度随内容）。
 它不是 `FreeXxx`：名字回答「干什么」（确认），锁的也不是一份外观基线，而是一套确认流程。
 
 ## 它锁了什么

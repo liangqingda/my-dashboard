@@ -255,7 +255,6 @@ const SectionPreview = ({
       }
       onClose={onClose}
       opened={section !== null}
-      size="min(880px, 88vw)"
       surfaceId={dockOrigin === 'dock' ? dockId : undefined}
       title={heading}
       zIndex={zIndex}

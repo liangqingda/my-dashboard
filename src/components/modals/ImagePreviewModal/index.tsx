@@ -29,14 +29,11 @@
  */
 
 import { useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
 
 import FreeImage from '@/components/file-preview/FreeImage';
 import FreeImageSelection from '@/components/file-preview/FreeImageSelection';
 import PreviewCounter from '@/components/feedback/PreviewCounter';
-import FreeModal, {
-  useDockWindowFromIcon,
-} from '@/components/modals/FreeModal';
+import FreeModal from '@/components/modals/FreeModal';
 import HeaderDivider from '@/components/modals/FreeModal/HeaderDivider';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
@@ -45,7 +42,6 @@ import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import { useStoredField } from '@/hooks/useStoredField';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
-import { cx } from '@/utils/cx';
 import { scopedStorageKey } from '@/utils/page-storage';
 import { imageDockId } from '@/dock/utils/dock-content';
 
@@ -92,24 +88,12 @@ const ImagePreviewModal = ({
   const popoverZIndex = DOCK_POPOVER_Z_INDEX;
 
   /**
-   * 从图标打开的坞窗照「铺满」来：框体占满坞条上方那一整块，画面在框里按 contain 居中，
-   * 空出来的地方是黑场（与整屏全屏同一观感）——不再按图片比例收框。
-   */
-  const dockFit = useDockWindowFromIcon(dockOrigin) && !fullscreen;
-
-  /**
    * header 的就近弹层（图片列表 / 裁剪设置）：同一时刻只开一块。
    * 状态在这一层，是因为「弹层开着时 header 恒可见」与列表快捷键（`L`，键位在外壳）都要读它。
    */
   const [panel, setPanel] = useState<ImagePreviewPanel | null>(null);
   /** 换块滑动是否进行中：进行中先压住新图的加载提示，滑完再放出来 */
   const [switching, setSwitching] = useState(false);
-  /**
-   * 最近一次量到的图片固有比例（宽 / 高）：普通窗按它收框，画面正好填满、上下左右不再留黑底。
-   * 换图时**保留上一张的比例**，等新图 `load` 再报一次——先回到默认大框再缩回来会闪一下；
-   * 比例对不上时最多多撑一张图的时间，比整窗跳一次小得多。
-   */
-  const [imageAspect, setImageAspect] = useState<number | null>(null);
   /** 裁剪编码要重新读这张图的原始像素：节点由弹窗持有，舞台只用它 */
   const imageRef = useRef<HTMLImageElement | null>(null);
 
@@ -185,13 +169,6 @@ const ImagePreviewModal = ({
     ? items[(index - 1 + items.length) % items.length]
     : null;
   const nextItem = canCycle ? items[(index + 1) % items.length] : null;
-
-  /*
-   * 普通窗按图片固有比例收框：宽度与高度都从同一个比例算，画面正好填满框体。
-   * 整屏全屏、铺满档坞窗（从图标打开的）要的是铺满，不参与收框。比例沿用上一张量到的值，
-   * 新图 `load` 后再更新，换图时不会退回默认大框再缩回来（那一下就是弹窗闪的根源）。
-   */
-  const aspectFrame = !fullscreen && !dockFit && imageAspect !== null;
 
   const saveCrop = () => {
     void crop.save(imageRef.current);
@@ -271,15 +248,7 @@ const ImagePreviewModal = ({
       closeOnClickOutside={!cropping}
       closeOnEscape={!blocked && !cropping}
       closeOnSpace={!blocked && !cropping}
-      contentClassName={cx(
-        aspectFrame && styles.contentAspect,
-        dockFit && styles.contentStage,
-      )}
-      contentStyle={
-        imageAspect === null
-          ? undefined
-          : ({ '--image-aspect': String(imageAspect) } as CSSProperties)
-      }
+      contentClassName={styles.contentStage}
       dock={dock}
       extraKeys={cropping ? { enter: saveCrop } : undefined}
       fullscreen={{
@@ -356,7 +325,6 @@ const ImagePreviewModal = ({
       opened={opened}
       overlayTone="dark"
       shortcutsEnabled={!blocked}
-      size="min(1600px, 90vw)"
       tipDark
       title={activeItem.name}
       trapFocus={!blocked}
@@ -379,7 +347,6 @@ const ImagePreviewModal = ({
             key={activeItem.src}
             loadingHint={activeItem.loadingHint}
             name={activeItem.name}
-            onIntrinsicSize={(width, height) => setImageAspect(width / height)}
             overlay={
               cropping
                 ? (box) => (
