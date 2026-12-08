@@ -7,10 +7,14 @@
 
 import { startTransition, useCallback, useRef, useState } from 'react';
 
+import { useMounted } from '@/hooks/useMounted';
 import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 import { stepItem } from '@/utils/step-item';
 import {
   fetchTechNote,
+  setTechNoteMastery,
+  type TechMasteryResult,
   type TechRecord,
 } from '@/utils/tech-notes';
 
@@ -19,10 +23,58 @@ import { readNoteCache, writeNoteCache } from '../utils/note-cache';
 /** 取数失败时的兜底文案 */
 const READ_ERROR_FALLBACK = '读取笔记正文失败';
 
+/** 标熟失败时的兜底文案 */
+const MASTERY_ERROR_FALLBACK = '改标熟状态失败';
+
+/** 标熟 / 取消标熟的提示：先报这次改没改，再补一句提交结果 */
+const notifyMastery = (result: TechMasteryResult): void => {
+  const head = ((): string => {
+    if (result.changed) {
+      return result.mastered ? '记录已标为已掌握' : '记录已恢复为未掌握';
+    }
+
+    return result.mastered ? '这条记录原本就是已掌握' : '这条记录原本就没标熟';
+  })();
+
+  const commitLine = ((): string => {
+    if (result.commitError !== undefined) {
+      return `自动提交失败：${result.commitError}`;
+    }
+
+    if (result.commitSkipped !== undefined) {
+      return result.commitSkipped;
+    }
+
+    return result.commitHash === undefined ? '' : `已提交 ${result.commitHash}`;
+  })();
+
+  notify({
+    color: result.commitError === undefined ? 'teal' : 'orange',
+    message: commitLine === '' ? head : `${head}；${commitLine}`,
+    title: result.mastered ? '已标熟' : '已取消标熟',
+  });
+};
+
 /** 入参 */
 type UseActiveNoteOptions = {
   /** 列表里的全部摘要：打开时按路径找它，拿到标题与分类归属 */
   notes: TechRecord[];
+  /** 标熟状态变过之后调：页面重拉索引，列表与缓存跟着对齐 */
+  onMastered?: () => void;
+};
+
+/** 标熟相关的状态与动作：勾选框、二次确认层都读这一份 */
+export type UseNoteMasteryResult = {
+  /** 二次确认层是否打开 */
+  confirming: boolean;
+  /** 正在提交：确认按钮 loading */
+  mastering: boolean;
+  /** 点勾选框：只开确认层 */
+  request: () => void;
+  /** 关掉确认层 */
+  cancel: () => void;
+  /** 确认：按当前状态取反，成功返回 true */
+  confirm: () => Promise<boolean>;
 };
 
 /** 对外暴露的状态与动作 */
@@ -33,6 +85,8 @@ export type UseActiveNoteResult = {
   content: string | null;
   /** 正文是否还在取 */
   loading: boolean;
+  /** 标熟状态 */
+  mastery: UseNoteMasteryResult;
   /** 打开一篇 */
   open: (record: TechRecord) => void;
   /** 关掉预览 */
@@ -47,11 +101,18 @@ export type UseActiveNoteResult = {
  * 打开一篇、取正文。先开弹窗再取：列表里没有正文可顶，
  * 等正文回来再开弹窗会有一段什么都没有的空档。取不到就明确报错并关掉弹窗。
  */
-export const useActiveNote = ({ notes }: UseActiveNoteOptions): UseActiveNoteResult => {
+export const useActiveNote = ({
+  notes,
+  onMastered,
+}: UseActiveNoteOptions): UseActiveNoteResult => {
   const [active, setActive] = useState<TechRecord | null>(null);
   const [content, setContent] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [masterConfirming, setMasterConfirming] = useState(false);
+  const [mastering, setMastering] = useState(false);
   const openSeq = useRef(0);
+  /** 一次性写操作的挂载守卫：标熟请求回来时页面 / 坞窗可能已经卸载 */
+  const mounted = useMounted();
 
   /** 按路径取当前这一篇的正文 */
   const readActive = useCallback(async (record: TechRecord) => {
@@ -67,6 +128,9 @@ export const useActiveNote = ({ notes }: UseActiveNoteOptions): UseActiveNoteRes
   const open = useCallback(
     (record: TechRecord) => {
       openSeq.current += 1;
+
+      // 换篇先收起上一篇留下的确认层：那层问的是「要不要标熟这一篇」，不能跟着滚到下一篇
+      setMasterConfirming(false);
 
       const seq = openSeq.current;
       const cached = readNoteCache(record.note);
@@ -132,7 +196,74 @@ export const useActiveNote = ({ notes }: UseActiveNoteOptions): UseActiveNoteRes
     setActive(null);
     setContent(null);
     setLoading(false);
+    setMasterConfirming(false);
   }, []);
+
+  /** 点勾选框：只开确认层，真正的写入留到 confirm */
+  const requestMastery = useCallback(() => {
+    if (active !== null && !mastering) {
+      setMasterConfirming(true);
+    }
+  }, [active, mastering]);
+
+  const cancelMastery = useCallback(() => {
+    if (!mastering) {
+      setMasterConfirming(false);
+    }
+  }, [mastering]);
+
+  /**
+   * 确认标熟 / 取消标熟：按当前状态取反，成功后原地更新这一篇与正文缓存。
+   * 不关弹窗——技术笔记标熟不挪文件，勾选框原地变一下最清楚；失败保持确认层，
+   * 让用户能直接重试。
+   */
+  const confirmMastery = useCallback(async (): Promise<boolean> => {
+    if (active === null || mastering) {
+      return false;
+    }
+
+    const next = !active.mastered;
+
+    setMastering(true);
+
+    try {
+      const result = await setTechNoteMastery(active.id, next);
+
+      // 已经卸载（切页 / 关坞窗）：写入已经发生，但不再往一个消失的界面里写状态
+      if (!mounted.current) {
+        return true;
+      }
+
+      const updated: TechRecord = { ...active, mastered: result.mastered };
+
+      // 期间可能已经翻到下一篇：只更新还在眼前的那一篇，别把旧记录按回去
+      setActive((current) => (current?.id === updated.id ? updated : current));
+
+      if (content !== null) {
+        writeNoteCache(updated, content);
+      }
+
+      setMasterConfirming(false);
+      notifyMastery(result);
+      onMastered?.();
+
+      return true;
+    } catch (caught) {
+      if (mounted.current) {
+        notify({
+          color: 'red',
+          message: getErrorMessage(caught, MASTERY_ERROR_FALLBACK),
+          title: next ? '标熟失败' : '取消标熟失败',
+        });
+      }
+
+      return false;
+    } finally {
+      if (mounted.current) {
+        setMastering(false);
+      }
+    }
+  }, [active, content, mastering, mounted, onMastered]);
 
   /**
    * 弹窗 header 的刷新：只重取当前这一篇，原地更新正文与缓存。
@@ -182,5 +313,20 @@ export const useActiveNote = ({ notes }: UseActiveNoteOptions): UseActiveNoteRes
     setLoading(false);
   }
 
-  return { active, content, loading, open, close, refresh, step };
+  return {
+    active,
+    content,
+    loading,
+    mastery: {
+      cancel: cancelMastery,
+      confirm: confirmMastery,
+      confirming: masterConfirming,
+      mastering,
+      request: requestMastery,
+    },
+    open,
+    close,
+    refresh,
+    step,
+  };
 };

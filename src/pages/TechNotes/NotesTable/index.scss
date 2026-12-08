@@ -47,6 +47,18 @@
   font-size: 0.78rem;
 }
 
+/* 分类单元格：分类名 + 已掌握徽标；徽标不被分类名挤压，整段完整留在分类名后面 */
+.categoryCell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.masteredBadge {
+  flex: none;
+}
+
 /* 整行都是打开入口：行内任意位置（含分类、项目）点了就开预览 */
 .row {
   cursor: pointer;

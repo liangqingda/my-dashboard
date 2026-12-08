@@ -1,9 +1,9 @@
 /**
  * 技术笔记程序坞窗的后备阅读状态：页面不在时按笔记路径自取正文，
- * 复用页面同一个技术 `useActiveNote` 完成翻篇。
+ * 复用页面同一个技术 `useActiveNote` 完成翻篇与标熟。
  *
- * 技术笔记是只读场景：后备路径不提供保存 / 删除 / 筛选 / 编辑器槽位；
- * 刷新正文照常提供（只重读一次盘），与页面弹窗口径一致。页面还在时窗口走登记的
+ * 技术笔记没有编辑器 / 保存 / 删除 / 筛选场景：后备路径只有「标熟」这一个写动作
+ * （经本机接口改记录标记），刷新正文照常只重读一次盘。页面还在时窗口走登记的
  * `MarkdownDockActions`，不实例化这份后备状态。
  */
 
@@ -30,7 +30,12 @@ type Params = {
  */
 export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
   const list = useTechNotes();
-  const note = useActiveNote({ notes: list.records });
+  const note = useActiveNote({
+    notes: list.records,
+    onMastered: () => {
+      void list.reload();
+    },
+  });
   const bootstrapped = useRef(false);
 
   /** 优先按笔记路径定位，找不到再按中文标题兜底 */
@@ -91,10 +96,12 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
     /** 索引读失败的原因：窗里据此区分「笔记没了」和「没读到」 */
     error: list.error,
     loading: note.loading,
+    /** 标熟状态：技术侧唯一的写动作，窗里按它画勾选框 */
+    mastery: note.mastery,
     onNext: total > 1 ? () => note.step(1) : null,
     onPrevious: total > 1 ? () => note.step(-1) : null,
     position: index >= 0 ? { index: index + 1, total } : undefined,
-    /** 只重读这一篇正文；技术侧只读，不提供保存 / 删除 */
+    /** 只重读这一篇正文；技术侧除标熟外不改任何东西 */
     refresh: note.refresh,
     relativePath: note.active?.note ?? relativePath,
     remove: undefined,

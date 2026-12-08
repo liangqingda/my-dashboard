@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { Badge } from '@mantine/core';
 
 import NoteRowActions from '@/components/buttons/NoteRowActions';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
@@ -74,11 +75,23 @@ const NotesTable = memo(
         </FreeTable.Td>
         {hideCategory ? null : (
           <FreeTable.Td className={styles.categoryWidth}>
-            <FreeTruncatedText
-              className={styles.category}
-              ellipsis="end"
-              text={categoryLabel(categoryLabels, record.category)}
-            />
+            <div className={styles.categoryCell}>
+              <FreeTruncatedText
+                className={styles.category}
+                ellipsis="end"
+                text={categoryLabel(categoryLabels, record.category)}
+              />
+              {record.mastered ? (
+                <Badge
+                  className={styles.masteredBadge}
+                  color="teal"
+                  size="xs"
+                  variant="light"
+                >
+                  已掌握
+                </Badge>
+              ) : null}
+            </div>
           </FreeTable.Td>
         )}
         <FreeTable.Td className={styles.projectWidth}>

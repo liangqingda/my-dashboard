@@ -3,13 +3,19 @@ import path from 'node:path';
 
 import type { Plugin } from 'vite';
 
-import { bothServers } from './middleware-host.js';
+import { isObject } from './is-object.ts';
+import { bothServers } from './middleware-host.ts';
+import { readJsonBody } from './read-json-body.ts';
+import { setTechRecordMastery } from './tech-notes-mastery.ts';
 
 /** 构建产物里的索引文件名，与 learn-tech 的 export_index.py 输出同名 */
 const INDEX_FILE = 'tech-notes.index.json';
 
 /** 构建产物里每篇正文的目录：一篇一个静态文件，打开时按名取 */
 const BODY_DIR = 'tech-notes';
+
+/** 记录 id 的形状（与 learn-tech `note.py` 的 `ID_RE` 一致）：`分类:短横线小写` */
+const RECORD_ID_RE = /^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*$/;
 
 /** learn-tech 的索引形状：只声明这里真的会读的字段 */
 type TechIndex = {
@@ -27,7 +33,8 @@ type TechIndex = {
  * 本项目不解析 `records/tech.json`——字段怎么变、怎么校验都归记录仓库的 skill，
  * 这里只做「有就取、没有就说清」。
  *
- * - 开发 / preview：`GET /api/tech/notes` 回索引；`GET /api/tech/notes?name=notes/…md` 回单篇正文。
+ * - 开发 / preview：`GET /api/tech/notes` 回索引；`GET /api/tech/notes?name=notes/…md` 回单篇正文；
+ *   `PATCH /api/tech/notes` 标熟 / 取消标熟一条记录（只改记录标记、重建索引，必要时提交记录仓库）。
  * - 构建：索引与正文各落成静态文件，供纯静态托管回退。
  */
 export const techNotes = (root: string): Plugin => {
@@ -91,6 +98,47 @@ export const techNotes = (root: string): Plugin => {
         res.setHeader('Cache-Control', 'no-store');
 
         const url = new URL(req.url ?? '/', 'http://localhost');
+
+        // 标熟 / 取消标熟：改记录里的标记，再让记录仓库自己重建索引
+        if (req.method === 'PATCH') {
+          try {
+            const payload = await readJsonBody(req);
+
+            if (!isObject(payload)) {
+              throw new Error('请求体格式不正确');
+            }
+
+            const id = payload.id;
+            const mastered = payload.mastered;
+
+            if (typeof id !== 'string' || !RECORD_ID_RE.test(id)) {
+              throw new Error('缺少记录 id');
+            }
+
+            // 两个方向都要显式声明：缺省就猜方向，等于替用户改状态
+            if (typeof mastered !== 'boolean') {
+              throw new Error('缺少标熟状态');
+            }
+
+            res.end(
+              JSON.stringify(
+                await setTechRecordMastery(repoDir, id, mastered),
+              ),
+            );
+          } catch (error) {
+            res.statusCode = 400;
+            res.end(
+              JSON.stringify({
+                code: 'EINVAL',
+                message:
+                  error instanceof Error ? error.message : '标熟这条记录失败',
+              }),
+            );
+          }
+
+          return;
+        }
+
         const name = url.searchParams.get('name');
 
         try {

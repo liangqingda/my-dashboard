@@ -6,6 +6,8 @@
  */
 
 import { isLocalCapable } from '@/utils/app-mode';
+import { fetchResponse } from '@/utils/http';
+import { isObject } from '@/utils/is-object';
 
 /** learn-tech 导出的分类项 */
 export type TechCategory = {
@@ -33,6 +35,8 @@ export type TechRecord = {
   /** 相对 learn-tech 根目录的笔记路径 */
   note: string;
   exists: boolean;
+  /** 是否已掌握（预览弹窗的「标熟」勾选框状态）：索引里没带就是未标熟 */
+  mastered: boolean;
 };
 
 /** 索引整体 */
@@ -51,6 +55,18 @@ const BODY_DIR = 'tech-notes';
 export const stripLeadingTitle = (markdown: string): string =>
   markdown.replace(/^#\s+.*\n+/, '');
 
+/**
+ * 归一化一条记录：字段口径归记录仓库的 `export_index.py`，
+ * 这里只把「已掌握」缺失当成未标熟（旧索引里没有这个字段）。
+ */
+const asRecord = (raw: unknown): TechRecord | null => {
+  if (!isObject(raw)) {
+    return null;
+  }
+
+  return { ...(raw as TechRecord), mastered: raw.mastered === true };
+};
+
 /** 索引形状校验：records / categories 不是数组就当作脏数据 */
 export const asIndex = (raw: unknown): TechNotesIndex | null => {
   if (typeof raw !== 'object' || raw === null) {
@@ -63,11 +79,15 @@ export const asIndex = (raw: unknown): TechNotesIndex | null => {
     return null;
   }
 
+  const records = value.records
+    .map(asRecord)
+    .filter((record): record is TechRecord => record !== null);
+
   return {
     categories: value.categories,
-    count: typeof value.count === 'number' ? value.count : value.records.length,
+    count: typeof value.count === 'number' ? value.count : records.length,
     generatedAt: typeof value.generatedAt === 'string' ? value.generatedAt : '',
-    records: value.records,
+    records,
   };
 };
 
@@ -137,4 +157,69 @@ export const fetchTechNote = async (note: string): Promise<string> => {
   }
 
   return stripLeadingTitle(value);
+};
+
+/** 标熟回执 */
+export type TechMasteryResult = {
+  /** 变更后的状态 */
+  mastered: boolean;
+  /** 这次是否真的改了：已经是要的那个状态时为 false */
+  changed: boolean;
+  /** 自动提交结果；没有提交时两样都缺省 */
+  commitHash?: string;
+  commitError?: string;
+  /** 没有自动提交的原因（记录仓库里本来就有别的改动） */
+  commitSkipped?: string;
+};
+
+/** 标熟回执读不出来时结果不明：不猜改没改，让用户刷新确认 */
+const MASTERY_RESULT_ERROR = '标熟结果读不出来，请刷新列表确认';
+
+/**
+ * 标熟 / 取消标熟一条技术记录：由中间件调用 learn-tech 的 `note.py master|restore`
+ * 改记录标记并重建索引（仅开发模式可用，记录仓库里本来有别的改动时只写文件、不提交）。
+ *
+ * @param id 记录 id，如 `backend:esm-cjs-interop`
+ * @param mastered 想要的状态：true 标熟，false 取消标熟
+ */
+export const setTechNoteMastery = async (
+  id: string,
+  mastered: boolean,
+): Promise<TechMasteryResult> => {
+  if (!isLocalCapable()) {
+    throw new Error(
+      `当前宿主没有本机接口，不能${mastered ? '标熟' : '取消标熟'}这条记录`,
+    );
+  }
+
+  const response = await fetchResponse(INDEX_ENDPOINT, {
+    body: { id, mastered },
+    failureMessage: mastered ? '标熟失败' : '取消标熟失败',
+    method: 'PATCH',
+  });
+
+  let payload: unknown;
+
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error(MASTERY_RESULT_ERROR);
+  }
+
+  if (!isObject(payload) || typeof payload.mastered !== 'boolean') {
+    throw new Error(MASTERY_RESULT_ERROR);
+  }
+
+  const commit = isObject(payload.commit) ? payload.commit : null;
+
+  return {
+    changed: payload.changed === true,
+    commitError: typeof commit?.error === 'string' ? commit.error : undefined,
+    commitHash: typeof commit?.hash === 'string' ? commit.hash : undefined,
+    commitSkipped:
+      typeof payload.commitSkipped === 'string'
+        ? payload.commitSkipped
+        : undefined,
+    mastered: payload.mastered,
+  };
 };

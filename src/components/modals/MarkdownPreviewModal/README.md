@@ -433,7 +433,8 @@ tooltip），**调用方传 `mastered` 才出现**，编辑态与加载中随整
   与外壳那条竖线同一档；`FreeModal/HeaderDivider` 固定按媒体档出线，只给图片 / 视频预览用。
   整块在编辑态、加载中一起收掉，不留孤线；
 - **点一下先问，确认层画在这里**：`confirming` / `mastering` / `onConfirm` / `onCancel` 由调用方给，
-  弹窗自己渲染 `ConfirmModal`（标题与说明取 `mastered.dialog`）。挪文件这一步仍在调用方手里；
+  弹窗自己渲染 `ConfirmModal`（标题与说明取 `mastered.dialog`）。真正的写入仍在调用方手里
+  （英语挪文件、技术改记录标记）；
   放进本组件是为了让同一篇笔记从页面弹窗、从程序坞窗口打开时是同一套交互，不必两边各挂一层确认窗；
 - **坞窗也走这份能力**：页面登记给程序坞的 `MarkdownDockActions.mastered` 就是这里的整个对象，
   `dockOrigin="dock"` 的窗照原样透传，勾选框与确认层都在窗里工作。
@@ -683,7 +684,7 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 按快照 `storageScope` 分派后备 adapter：英语侧 `useDockEnglishMarkdownNote` 内部就是页面同一个
 `useActiveNote` + `useEnglishNotes`，按笔记名恢复正文并完成翻篇 / 保存 / 刷新 / 删除，动作与提示和页面
 同一份；技术侧 `useDockTechMarkdownNote` 用技术 `useActiveNote` + `useTechNotes` 按笔记路径恢复正文、
-翻篇与刷新正文，只读、不挂写槽位。英语筛选改用窗口自己的本地筛选状态，编辑沿用同一套 `Editor`，删除仍由窗口内的
+翻篇、刷新正文与标熟（技术侧唯一的写动作，改记录标记、不挪文件），其余仍只读。英语筛选改用窗口自己的本地筛选状态，编辑沿用同一套 `Editor`，删除仍由窗口内的
 确认层完成。换页、刷新后打开坞窗，header 与翻篇都不会退回只读或指向已卸载页面的旧闭包。
 `M` 与层级见 `docs/dock.md`。
 

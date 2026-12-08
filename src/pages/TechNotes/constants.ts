@@ -71,3 +71,26 @@ export const NOTES_FILTER_RANGE_CODEC = createChoiceCodec<NotesTimeRange>(
   ['all', 'hour', 'day', 'week', 'month', 'date'],
   'all',
 );
+
+/**
+ * 标熟勾选框的说明：技术笔记没有归档目录，「标熟」只改 learn-tech 记录里的标记，
+ * 笔记正文与所在分类都不动，所以勾完还留在列表里。
+ */
+export const TECH_MASTERED_HINTS = {
+  done: '已标熟：记录里标记为已掌握，再点一次就取消',
+  pending: '标熟只改记录标记（不动笔记正文），之后可以取消',
+} as const;
+
+/** 标熟的二次确认层：标熟之后还能取消，文案不能说成不可逆 */
+export const TECH_MASTER_CONFIRM = {
+  confirmLabel: '标熟',
+  description: '会把这条记录在 learn-tech 里标为已掌握；笔记正文和分类都不动。',
+  title: '把这条记录标熟？',
+} as const;
+
+/** 取消标熟的二次确认层 */
+export const TECH_RESTORE_CONFIRM = {
+  confirmLabel: '取消标熟',
+  description: '会把这条记录恢复为未掌握，之后还能再标熟。',
+  title: '取消标熟？',
+} as const;

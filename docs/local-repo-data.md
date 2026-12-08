@@ -18,8 +18,11 @@
 | `scripts/vite/english-records-store.ts` | 记录库只读侧：合并学习 / 已掌握两个目录、按更新时间倒序、ID 与详情路径校验 |
 | `scripts/vite/english-records-delete.ts` | 删除一条记录：跑 `learning_records.py delete-record`，只删记录、笔记不动 |
 | `scripts/vite/english-contract.ts` | 契约期望值的唯一来源：`repoDirOf`、`REPO_EXPECTATION`、`contractIssue`（笔记与记录共用） |
-| `scripts/vite/english-notes-commit.ts` | 自动提交：把这一次改动提交到 `../learn-english`（删除流程提交后还会推送） |
-| `scripts/vite/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`POST /api/tech/review`，构建期产出 `tech-notes.index.json` 与正文快照 |
+| `scripts/vite/english-notes-commit.ts` | 英语仓库的提交口径：保存 / 标熟 / 删除各提交哪些路径、标题怎么写 |
+| `scripts/vite/repo-commit.ts` | 提交实现（两条仓库共用）：只 stage 本次路径、判空、失败回滚；`hasDirtyPaths` 给写侧判断「仓库本来就有别人的改动」 |
+| `scripts/vite/read-json-body.ts` | 读 JSON 请求体（上限 1MB）：写接口共用 |
+| `scripts/vite/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`PATCH /api/tech/notes`（标熟 / 取消标熟），构建期产出 `tech-notes.index.json` 与正文快照 |
+| `scripts/vite/tech-notes-mastery.ts` | 技术笔记标熟：跑 `note.py master\|restore` 改记录标记 → `export_index.py` 重建索引 → 两个文件本来就干净时提交 |
 
 ## 要动别的仓库：能力放目标仓库，本项目只调用
 
@@ -187,6 +190,22 @@
 段内顺序与平铺一致；空分类不出现，分组只改呈现、不改筛选与排序口径。段头走公共 `GroupHeader`
 （段名 + 条数，整行可点折叠，与英语笔记页、文件页同一颗），分组时「分类」列整列收起；
 收起的段不渲染行，预览翻篇按屏幕上还铺着的那一份顺序走。
+
+### 预览弹窗的标熟 / 取消标熟
+
+技术笔记没有可按目录归档的位置（笔记路径由 `category + id` 决定），所以标熟不是挪文件，
+而是在记录上记一个 `mastered` 标记：
+
+- 前端只发 `PATCH /api/tech/notes`，body 是 `{ id, mastered }`；方向必须显式给，缺省不猜；
+- 中间件跑 `python3 skills/tech-notes/scripts/note.py master|restore --id <id>`（cwd 是 learn-tech 根），
+  再跑 `python3 scripts/export_index.py` 重建索引——只改 records 不重建，列表会停在旧状态；
+- 索引里 `mastered` 只在为 `true` 时出现，未标熟的记录字段与旧版一致（不会平白多出一整片 `false`）；
+  前端把缺失当未标熟（`asIndex` 归一化）；
+- 提交：动手前先看 `records/tech.json` / `dist/tech-notes.index.json` 是否本来就脏。干净才自动提交
+  （`docs(tech-notes): 标熟 <id>`，正文写明来自预览弹窗）；已经脏了就只写文件、不提交，
+  把「仓库里还有其它改动」这一句带回页面提示——不把别的会话的改动捎进这次提交；
+- 标熟不改笔记正文、不改分类与列表顺序，所以勾完留在原行；平铺时分类列补一颗「已掌握」徽标，
+  分组时分类列整列收起（徽标随之隐藏，与英语笔记页同一口径）。
 
 ## 前端取数
 

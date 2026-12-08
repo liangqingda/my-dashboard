@@ -31,7 +31,12 @@ import {
 import { useNotePreviewFilter } from '@/pages/EnglishNotes/hooks/useNotePreviewFilter';
 import type { NoteDeleteMode } from '@/pages/EnglishNotes/types';
 import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
-import { NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE } from '@/pages/TechNotes/constants';
+import {
+  NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE,
+  TECH_MASTERED_HINTS,
+  TECH_MASTER_CONFIRM,
+  TECH_RESTORE_CONFIRM,
+} from '@/pages/TechNotes/constants';
 
 import type { DockEntry, DockWindowProps } from '../types';
 
@@ -239,7 +244,7 @@ const EnglishMarkdownFallbackBody = ({
   );
 };
 
-/** 技术后备窗：只读，不挂保存 / 删除 / 筛选 / 编辑器 / 章节定位；刷新正文照常可用 */
+/** 技术后备窗：除标熟外只读；不挂保存 / 删除 / 筛选 / 编辑器 / 章节定位，刷新正文照常可用 */
 const TechMarkdownFallbackBody = ({
   entry,
   initialMarkdown,
@@ -253,17 +258,50 @@ const TechMarkdownFallbackBody = ({
   initialTitle?: string;
   onRequestClose: () => void;
 }) => {
+  const canWrite = isLocalCapable();
   const title = initialTitle ?? entry.snapshot.title;
   const note = useDockTechMarkdownNote({
     title,
     relativePath: entry.snapshot.relativePath,
   });
+  const { mastery } = note;
+  const mastered = note.active?.mastered === true;
+  const noteReady = note.active !== null;
+
+  /**
+   * 标熟：技术侧不挪文件，勾完原地变状态、窗不关；失败留住确认层重试。
+   * 文案与页面弹窗同一套（`TECH_*`），确认层仍由预览弹窗自己画。
+   */
+  const masteryControl = useMemo<MarkdownPreviewMastered | undefined>(
+    () =>
+      canWrite && noteReady
+        ? {
+            checked: mastered,
+            confirming: mastery.confirming,
+            dialog: {
+              ...(mastered ? TECH_RESTORE_CONFIRM : TECH_MASTER_CONFIRM),
+            },
+            disabled: mastery.mastering,
+            hint: mastered
+              ? TECH_MASTERED_HINTS.done
+              : TECH_MASTERED_HINTS.pending,
+            mastering: mastery.mastering,
+            onCancel: mastery.cancel,
+            onConfirm: () => {
+              void mastery.confirm();
+            },
+            onRequest: mastery.request,
+          }
+        : undefined,
+    [canWrite, mastered, mastery, noteReady],
+  );
 
   return (
     <FallbackMarkdownModal
       entry={entry}
       initialMarkdown={initialMarkdown}
       initialRelativePath={initialRelativePath}
+      mastered={masteryControl}
       note={note}
       onRefresh={note.active === null ? null : note.refresh}
       onRequestClose={onRequestClose}

@@ -28,10 +28,10 @@ import {
 import styles from './index.scss';
 
 /**
- * 技术笔记页：只读展示 learn-tech 的知识点原文。
+ * 技术笔记页：展示 learn-tech 的知识点原文，预览弹窗里可以标熟 / 取消标熟。
  *
- * 页面不写库、不改笔记：内容是记录仓库的产物，刷新只是重新取一次索引。
- * 点一行打开原文，正文按需取，列表不随包下发。
+ * 页面不改笔记正文：内容与索引都是记录仓库的产物，刷新只是重新取一次索引；
+ * 「标熟」是唯一写动作，经本机接口交给记录仓库自己的 `note.py` 改记录标记。
  */
 const TechNotes = () => {
   const { categories, records, loading, error, refresh, reload } =
@@ -81,8 +81,8 @@ const TechNotes = () => {
     [collapsedGroups, groups, visibleRecords],
   );
 
-  /** 详情的开合、取正文与翻篇 */
-  const activeNote = useActiveNote({ notes: pageRecords });
+  /** 详情的开合、取正文与翻篇；标熟写成功后重拉索引，让列表徽标跟上 */
+  const activeNote = useActiveNote({ notes: pageRecords, onMastered: reload });
 
   /** 列表行的程序坞能力：与预览窗 header 同一份判据（`useNoteDock`） */
   const noteDock = useNoteDock(NOTES_STORAGE_SCOPE);
@@ -205,6 +205,7 @@ const TechNotes = () => {
         active={activeNote.active}
         body={activeNote.content}
         loading={activeNote.loading}
+        mastery={activeNote.mastery}
         notes={pageRecords}
         onClose={activeNote.close}
         onNext={pageRecords.length > 1 ? () => activeNote.step(1) : null}

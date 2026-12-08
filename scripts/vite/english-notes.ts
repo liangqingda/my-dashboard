@@ -1,4 +1,3 @@
-import type { IncomingMessage as HttpRequest } from 'node:http';
 import type { Plugin } from 'vite';
 
 import { contractIssue, repoDirOf } from './english-contract.js';
@@ -19,6 +18,7 @@ import {
 import { errorCode } from './http-error.ts';
 import { isObject } from './is-object.ts';
 import { bothServers } from './middleware-host.ts';
+import { readJsonBody } from './read-json-body.ts';
 
 /** 构建产物里列表索引的文件名（只含摘要与分类清单） */
 export const NOTES_INDEX_FILE = 'english-notes.index.json';
@@ -59,24 +59,6 @@ const deleteFailureMessage = (error: unknown): string => {
 };
 
 /** 读取请求体并解析为 JSON，超过 1 MB 直接拒绝 */
-const readJsonBody = async (req: HttpRequest): Promise<unknown> => {
-  let body = '';
-
-  for await (const chunk of req) {
-    body += chunk;
-
-    if (body.length > 1_000_000) {
-      throw new Error('请求体过大');
-    }
-  }
-
-  try {
-    return JSON.parse(body);
-  } catch {
-    throw new Error('请求体不是有效的 JSON');
-  }
-};
-
 /** 从 `?name=` 取单篇笔记名；没带参数返回 null */
 const nameFromUrl = (url: string | undefined): string | null => {
   const query = url?.split('?')[1] ?? '';
