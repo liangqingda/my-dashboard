@@ -2,14 +2,21 @@
 
 import { useMemo } from 'react';
 
+import ConfirmModal from '@/components/modals/ConfirmModal';
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
 import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewFilter,
+  MarkdownPreviewMastered,
 } from '@/components/modals/MarkdownPreviewModal';
 
-import type { NoteDeleteMode, NoteSummary } from '../types';
-import { NOTES_STORAGE_SCOPE, createNoteRemove } from '../constants';
+import type { NoteDeleteMode, NoteSummary, UseNoteMasteryResult } from '../types';
+import {
+  NOTES_STORAGE_SCOPE,
+  NOTE_MASTERED_HINTS,
+  NOTE_MASTER_CONFIRM,
+  createNoteRemove,
+} from '../constants';
 import NoteEditor from '../NoteEditor';
 import { getNoteFileName, getNoteRelativePath } from '../utils/notes';
 import { NOTE_SECTION_FOCUS } from '../utils/section-focus';
@@ -32,6 +39,8 @@ type NotePreviewModalProps = {
   opened: boolean;
   position: { index: number; total: number } | undefined;
   remove: ((mode?: NoteDeleteMode) => Promise<void>) | undefined;
+  /** 标熟：勾选框状态、二次确认层与真正挪文件（见 `hooks/useActiveNote.ts`） */
+  mastery: UseNoteMasteryResult;
 };
 
 const NotePreviewModal = ({
@@ -50,10 +59,29 @@ const NotePreviewModal = ({
   opened,
   position,
   remove,
+  mastery,
 }: NotePreviewModalProps) => {
   const removeNote = useMemo(
     () => (remove === undefined ? undefined : createNoteRemove(remove)),
     [remove],
+  );
+  /**
+   * 标熟勾选框：勾选态直接来自这一篇的摘要（`mastered` 由读盘侧给出），
+   * 已标熟或正在挪时不可点；点一下只交给页面开确认层，这里不自己改勾选态。
+   */
+  const mastered = useMemo<MarkdownPreviewMastered | undefined>(
+    () =>
+      active === null
+        ? undefined
+        : {
+            checked: active.mastered,
+            disabled: active.mastered || mastery.mastering,
+            hint: active.mastered
+              ? NOTE_MASTERED_HINTS.done
+              : NOTE_MASTERED_HINTS.pending,
+            onRequest: mastery.request,
+          },
+    [active, mastery.mastering, mastery.request],
   );
   /**
    * 文件列表（header 的列表图标）：就是页面看得见的那份笔记列表（表格是行序、看板按列铺开），
@@ -75,26 +103,40 @@ const NotePreviewModal = ({
   );
 
   return (
-    <MarkdownPreviewModal
-      Editor={NoteEditor}
-      documents={documents}
-      filter={filter}
-      loading={loading}
-      markdown={body ?? ''}
-      onClose={onClose}
-      onMinimize={onMinimize}
-      onNext={onNext}
-      onPrevious={onPrevious}
-      onRefresh={onRefresh}
-      onSave={onSave}
-      opened={opened}
-      position={position}
-      relativePath={active ? getNoteRelativePath(active.name) : undefined}
-      remove={removeNote}
-      sectionFocus={NOTE_SECTION_FOCUS}
-      storageScope={NOTES_STORAGE_SCOPE}
-      title={active?.name ?? ''}
-    />
+    <>
+      <MarkdownPreviewModal
+        Editor={NoteEditor}
+        documents={documents}
+        filter={filter}
+        loading={loading}
+        markdown={body ?? ''}
+        mastered={mastered}
+        onClose={onClose}
+        onMinimize={onMinimize}
+        onNext={onNext}
+        onPrevious={onPrevious}
+        onRefresh={onRefresh}
+        onSave={onSave}
+        opened={opened}
+        position={position}
+        relativePath={active ? getNoteRelativePath(active.name) : undefined}
+        remove={removeNote}
+        sectionFocus={NOTE_SECTION_FOCUS}
+        storageScope={NOTES_STORAGE_SCOPE}
+        title={active?.name ?? ''}
+      />
+
+      {/* 标熟的二次确认：挪文件不可撤销，先问一句；确认层盖在预览之上 */}
+      <ConfirmModal
+        confirmLabel="标熟"
+        description={NOTE_MASTER_CONFIRM.description}
+        loading={mastery.mastering}
+        onCancel={mastery.cancel}
+        onConfirm={mastery.confirm}
+        opened={mastery.confirming}
+        title={NOTE_MASTER_CONFIRM.title}
+      />
+    </>
   );
 };
 

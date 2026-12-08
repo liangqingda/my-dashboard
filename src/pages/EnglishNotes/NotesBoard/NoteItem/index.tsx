@@ -1,9 +1,10 @@
 import { memo } from 'react';
-import { UnstyledButton } from '@mantine/core';
+import { Badge, UnstyledButton } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 
+import { MASTERED_GROUP_KEY } from '../../constants';
 import NoteRowActions from '../../NoteRowActions';
 import {
   getNoteRelativePath,
@@ -27,11 +28,22 @@ import styles from './index.scss';
 const NoteItem = memo(
   ({ note, category, docked, onOpen, onToggleDock }: NoteItemProps) => {
     const { base, extension } = splitNoteName(note.name);
-    const display = stripCategoryPrefix(base, category);
+    /* 去掉文件名里的分类前缀：分类由这一列（或这一篇自己的分类）说明，文件名只留知识点部分 */
+    const display = stripCategoryPrefix(base, note.categoryKey);
     /** 列表里露出的完整文件名（不含列标题已经写明的分类前缀） */
     const label = `${display}${extension}`;
     /** 这一篇在仓库里的相对路径：行锚点、复制与程序坞条目都用它 */
     const relativePath = getNoteRelativePath(note.name);
+    /**
+     * 标熟标记：只在平列里补一个「已掌握」徽标——分组显示时它就在「已掌握」那一列，
+     * 列标题已经说过了，不必每行再重复一遍。
+     */
+    const masteredLabel =
+      note.mastered && category !== MASTERED_GROUP_KEY ? (
+        <Badge color="teal" size="xs" variant="light">
+          已掌握
+        </Badge>
+      ) : null;
 
     return (
       <li className={styles.row} data-content-anchor={relativePath}>
@@ -50,6 +62,7 @@ const NoteItem = memo(
             position="top"
             text={label}
           />
+          {masteredLabel}
           <IconChevronRight
             aria-hidden="true"
             className={styles.chevron}

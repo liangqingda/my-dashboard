@@ -8,7 +8,7 @@ import type { NoteSummary } from '../../types';
 export type NoteItemProps = {
   /** 这一篇笔记的摘要 */
   note: NoteSummary;
-  /** 所属列的分类键，用来去掉文件名里重复的分类前缀 */
+  /** 所属列的分类键（分组显示时「已掌握」列是 `mastered`）：用来判断要不要在行上补「已掌握」标记 */
   category: string;
   /** 这一篇的整篇预览已经在程序坞里：程序坞那颗按钮换成「从程序坞移除」 */
   docked: boolean;

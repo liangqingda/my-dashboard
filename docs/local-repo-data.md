@@ -13,6 +13,7 @@
 | `scripts/vite/english-notes-store.ts` | 只读侧：读盘、解析摘要、文件名合法性、读分类清单 |
 | `scripts/vite/english-notes-write.ts` | 保存一篇笔记：跑记录仓库的 `note.py write`，把「写没写进去 / 校验问题」收敛成页面要的形状 |
 | `scripts/vite/english-notes-delete.ts` | 删除一篇笔记：跑记录仓库的 `learning_records.py delete-note`，把它的结果收敛成页面要的形状 |
+| `scripts/vite/english-notes-master.ts` | 标熟一篇笔记：跑 `note.py master` 把 md 挪进 `mastered/`，核对脚本回显的新路径 |
 | `scripts/vite/english-records.ts` | 知识库路由壳：`GET /api/english/records`（列表 / 按 ID 详情）、`DELETE`（删除记录），构建期产出记录快照 |
 | `scripts/vite/english-records-store.ts` | 记录库只读侧：合并学习 / 已掌握两个目录、按更新时间倒序、ID 与详情路径校验 |
 | `scripts/vite/english-records-delete.ts` | 删除一条记录：跑 `learning_records.py delete-record`，只删记录、笔记不动 |
@@ -89,17 +90,21 @@
   笔记里出现、清单没声明的键同样成列，按键名追加在末尾。
 - 清单里标 `hidden` 的分类（如套题 `paper`）不进看板与表格，也不占翻页计数。
 
-## 笔记按分类分目录
+## 笔记按分类分目录，标熟归档在 `mastered/`
 
 记录仓库的笔记放在 `learning-record-notes/<category>/<category>-<slug>.md`，目录名与文件名前缀
 必须一致（`errors/errors-back-west-spacing.md`），目录根只放 `categories.json` 与 `README.md`。
-读盘侧据此做三件事：
+**唯一的例外是标熟归档目录 `mastered/`**：`mastered/<category>-<slug>.md` 保留原分类前缀
+（只挪位置、不改名，所以记录 ID、复习索引与按路径引用都不变），它是归档而不是分类，
+不进 `categories.json`。读盘侧据此做四件事：
 
 - `isNoteName` 校验的是**相对笔记目录的路径**：`<category>/<category>-<slug>.md`，目录与前缀不一致、
-  旧版平铺名（`errors-foo.md`）、路径穿越写法一律拒绝；
-- 列表摘要的 `name` 就是这条相对路径（`errors/errors-a.md`），前端不要自己拼目录；
-- 构建产物按同一路径落文件（`english-notes/<category>/<file>.md`），前端取正文时逐段编码，
-  整串 `encodeURIComponent` 会把 `/` 编成 `%2F`，静态文件与中间件都取不到。
+  旧版平铺名（`errors-foo.md`）、路径穿越写法一律拒绝；`mastered/<category>-<slug>.md` 只校验形态，
+  目录不再要求等于前缀（首段仍必须是已声明分类的前缀）；
+- 列表摘要的 `name` 就是这条相对路径（`errors/errors-a.md` / `mastered/errors-a.md`），
+  前端不要自己拼目录；摘要另带 `mastered` 布尔值，取自路径在不在归档目录里；
+- 构建产物按同一路径落文件（`english-notes/<category>/<file>.md`、`english-notes/mastered/<file>.md`），
+  前端取正文时逐段编码，整串 `encodeURIComponent` 会把 `/` 编成 `%2F`，静态文件与中间件都取不到。
 
 ## 列表只发摘要，正文按名取
 
@@ -110,6 +115,7 @@
 | --- | --- | --- |
 | `GET /api/english/notes`（构建期 `english-notes.index.json`） | 分类清单 + 每篇**摘要** | 首屏列表 |
 | `GET /api/english/notes?name=…`（构建期 `english-notes/<category>/<文件名>`） | 这一篇的摘要 + 正文 | 打开预览、保存后重取 |
+| `PATCH /api/english/notes`（开发接口，body `{ name, mastered: true }`） | 标熟后的 `{ name, moved, commit }` | 预览弹窗的「标熟」勾选框 |
 
 - 摘要里的 `categoryKey` / `topic` / `updatedAt` / `nextReviewAt` 由 `english-notes-store.ts` 读盘时解析好
   （正文基础信息表优先，分类缺失回落文件名、时间缺失回落文件 mtime；「下次复习」没有排期时是 `null`）。
@@ -341,7 +347,8 @@
 1. **只在开发模式可用**（生产构建不暴露写接口）；
 2. **必须校验路径**：禁路径穿越（`..`、绝对路径、多余层级），禁写 `categories.json` 与目录说明文件；
    路径口径与记录仓库的 `check_note.py` 一致——只认 `<category>/<category>-<slug>.md`，目录名必须等于
-   文件名前缀，分类键小写字母、slug 只用小写 ASCII 字母 / 数字 / 连字符。中文 slug 在源仓库写入时
+   文件名前缀（**标熟归档 `mastered/` 除外**：只校验形态，文件名前缀仍须是已声明分类），分类键小写字母、
+   slug 只用小写 ASCII 字母 / 数字 / 连字符。中文 slug 在源仓库写入时
    就被拒收，这里不再放行，否则预览层会比数据源头更宽容，等于替源仓库藏缺陷；
 3. **正文交给记录仓库的笔记脚本落盘与校验**（`python3 skills/take-english-study-notes/scripts/note.py write
    --file learning-record-notes/<name> --content-file <临时草稿>`，cwd 是记录仓库根目录）：
@@ -389,7 +396,25 @@ cwd 是记录仓库根目录；`mode=markdown` 加 `--keep-record`、`mode=recor
   `deleteFailureMessage` 按原因归类成「这篇笔记已经不在了」「读不到笔记分类清单，已拒绝删除」等，
   认不出的保留原文并加「删除失败：」前缀，不把英文句子直接丢给页面。
 
-## 笔记内容出问题：改源头 md，不在预览层打补丁
+## 标熟一篇笔记：只挪位置、不改名，再提交（不推送）
+
+`PATCH /api/english/notes`（仅开发模式，body `{ name, mastered: true }`；只认 `mastered: true`，
+以后要撤销再单独开口）。预览弹窗 header 的「标熟」勾选框点一下先弹自己的二次确认
+（`NotePreviewModal` 里的 `ConfirmModal`），确认后才发这一条请求。
+
+| 步骤 | 谁做 | 失败时 |
+| --- | --- | --- |
+| 1 | 路由先按笔记路径规则校验 `name`（`isNoteName`）；已经在 `mastered/` 里的直接回 `moved: false`，不跑脚本 | 抛错给前端，400 + 中文原因 |
+| 2 | `english-notes-master.ts` 跑 `python3 skills/take-english-study-notes/scripts/note.py master --file learning-record-notes/<name>`（cwd 是记录仓库根目录，上限 15s），解析 stdout 的 JSON 并核对回显路径是 `learning-record-notes/mastered/<同名文件>` | 抛错；脚本的英文原因经 `masterFailureMessage` 翻成中文 |
+| 3 | `english-notes-commit.ts` 的 `commitNoteMastery`：`git add` 旧路径 + 新路径 → `docs(notes): 标熟 <文件名去扩展名>` → 取短 hash | 提交失败不阻断标熟，原因回传页面（提示走橙色） |
+
+- **挪文件归记录仓库的脚本**：`note_store.set_mastered` 在 `.notes.lock` 内 `os.replace` 并 fsync 两个目录，
+  目标位置已有同名文件时拒绝——本项目不自己 `mv`，也不判断「归档里有没有重名」；
+- **不改名、不改分类前缀**：`mastered/errors-a.md` 仍是 `errors` 分类，记录与复习索引都按原 ID 命中，
+  所以列表摘要除了路径与 `mastered` 之外什么都没变；
+- **不推送**：与手动保存同一条口径，只有删除流程会 `git push`；
+- **页面怎么用这个结果**：成功后关预览、清掉这一篇的正文缓存与坞条目、让列表静默重取一次
+  （路径变了，按名对不上旧摘要）；失败保留确认层与正文，红色通知说明原因。
 
 标题被未闭合的折叠块吞掉、字段缺失、模板写歪这类现象，**根因在 md 正文**：
 

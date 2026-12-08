@@ -1,4 +1,5 @@
-import { memo } from 'react';
+import { Fragment, memo } from 'react';
+import { Badge } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
@@ -7,7 +8,7 @@ import { cx } from '@/utils/cx';
 
 import { EMPTY_CELL } from '../constants';
 import NoteRowActions from '../NoteRowActions';
-import type { NoteSortKey, NotesSort } from '../types';
+import type { NoteRow, NoteSortKey, NotesSort } from '../types';
 import { getNoteRelativePath } from '../utils/notes';
 
 import type { NotesTableProps } from './types';
@@ -31,9 +32,13 @@ const ariaSortOf = (
  * 表格平铺：一行一篇笔记，分类（列标题来自记录仓库的分类清单）只是
  * 「分类」单元格的内容，不再当列标题。分类、下次复习与更新时间三列标题可点击切换排序。
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
+ *
+ * 分组显示时多一层段头行：段序跟看板列（分类清单顺序），已掌握固定最后一段，
+ * 段内沿用表头的排序——切段只决定「哪一段先出现」，不另排一套顺序。
  */
 const NotesTable = memo(({
   rows,
+  groups,
   loading,
   filtered,
   dockedNoteKeys,
@@ -44,6 +49,116 @@ const NotesTable = memo(({
 }: NotesTableProps) => {
   /** 首次读取还没有行，先不报 0，避免「笔记 (0)」这种误导 */
   const showCount = !(loading && rows.length === 0);
+
+  /**
+   * 一行的渲染：平铺与分组共用，免得同一份单元格写两遍。
+   * 「已掌握」标记只在平铺时补——分组时这一行就在「已掌握」段里，段头已经说过了。
+   */
+  const renderRow = (row: NoteRow) => {
+    /** 整行都是打开入口；文件名按钮自己 stopPropagation，避免点它时触发两次 */
+    const open = () => {
+      void onOpen(row.note.name);
+    };
+
+    /** 这一篇在仓库里的相对路径：行锚点、复制与程序坞条目都用它 */
+    const relativePath = getNoteRelativePath(row.note.name);
+    const masteredLabel =
+      row.note.mastered && groups === null ? (
+        <Badge color="teal" size="xs" variant="light">
+          已掌握
+        </Badge>
+      ) : null;
+
+    return (
+      <FreeTable.Tr
+        className={styles.row}
+        data-content-anchor={relativePath}
+        key={row.note.name}
+        onClick={open}
+      >
+        <FreeTable.Td>
+          <FreeTruncatedText
+            className={styles.name}
+            ellipsis="end"
+            onClick={open}
+            text={row.note.name}
+          />
+        </FreeTable.Td>
+        <FreeTable.Td className={styles.topic}>
+          <FreeTruncatedText
+            className={styles.topic}
+            ellipsis="end"
+            text={row.topicLabel || EMPTY_CELL}
+          />
+        </FreeTable.Td>
+        <FreeTable.Td className={styles.categoryWidth}>
+          <div className={styles.categoryCell}>
+            {masteredLabel}
+            <FreeTruncatedText
+              className={styles.category}
+              ellipsis="end"
+              text={row.categoryLabel}
+            />
+          </div>
+        </FreeTable.Td>
+        <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
+          {row.nextReviewLabel || EMPTY_CELL}
+        </FreeTable.Td>
+        <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
+          {row.updatedLabel || EMPTY_CELL}
+        </FreeTable.Td>
+        <FreeTable.ActionTd className={styles.actionWidth}>
+          <FreeTable.ActionGroup>
+            <NoteRowActions
+              bare
+              docked={dockedNoteKeys.has(row.note.name)}
+              onToggleDock={(sourceEl) =>
+                onToggleDock(row.note.name, sourceEl)
+              }
+              relativePath={relativePath}
+            />
+          </FreeTable.ActionGroup>
+        </FreeTable.ActionTd>
+      </FreeTable.Tr>
+    );
+  };
+
+  /** 表格主体：没行就给空态；分组时按段铺开，否则平铺 */
+  const renderBody = () => {
+    if (rows.length === 0) {
+      return (
+        <FreeTable.Tr>
+          <FreeTable.Td colSpan={6}>
+            <FreeEmpty
+              icon={filtered ? 'searchOff' : 'inbox'}
+              message={
+                filtered
+                  ? '没有符合当前筛选条件的笔记'
+                  : '笔记目录里还没有 Markdown 文件'
+              }
+            />
+          </FreeTable.Td>
+        </FreeTable.Tr>
+      );
+    }
+
+    if (groups === null) {
+      return rows.map(renderRow);
+    }
+
+    return groups.map((group) => (
+      <Fragment key={group.key}>
+        {/* 段头行只是分组标题，不可点、不参与行 hover */}
+        <FreeTable.Tr className={styles.groupRow}>
+          <FreeTable.Td colSpan={6}>
+            <span className={styles.groupLabel}>{group.label}</span>
+            <span className={styles.count}>({group.rows.length})</span>
+          </FreeTable.Td>
+        </FreeTable.Tr>
+        {group.rows.map(renderRow)}
+      </Fragment>
+    ));
+  };
 
   return (
     <FreeTable tabularNums>
@@ -97,82 +212,7 @@ const NotesTable = memo(({
           </FreeTable.ActionTh>
         </FreeTable.Tr>
       </FreeTable.Thead>
-      <FreeTable.Tbody>
-        {rows.length > 0 ? (
-          rows.map((row) => {
-            /** 整行都是打开入口；文件名按钮自己 stopPropagation，避免点它时触发两次 */
-            const open = () => {
-              void onOpen(row.note.name);
-            };
-
-            /** 这一篇在仓库里的相对路径：行锚点、复制与程序坞条目都用它 */
-            const relativePath = getNoteRelativePath(row.note.name);
-
-            return (
-              <FreeTable.Tr
-                className={styles.row}
-                data-content-anchor={relativePath}
-                key={row.note.name}
-                onClick={open}
-              >
-                <FreeTable.Td>
-                  <FreeTruncatedText
-                    className={styles.name}
-                    ellipsis="end"
-                    onClick={open}
-                    text={row.note.name}
-                  />
-                </FreeTable.Td>
-                <FreeTable.Td className={styles.topic}>
-                  <FreeTruncatedText
-                    className={styles.topic}
-                    ellipsis="end"
-                    text={row.topicLabel || EMPTY_CELL}
-                  />
-                </FreeTable.Td>
-                <FreeTable.Td className={styles.categoryWidth}>
-                  <FreeTruncatedText
-                    className={styles.category}
-                    ellipsis="end"
-                    text={row.categoryLabel}
-                  />
-                </FreeTable.Td>
-                <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
-                  {row.nextReviewLabel || EMPTY_CELL}
-                </FreeTable.Td>
-                <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
-                  {row.updatedLabel || EMPTY_CELL}
-                </FreeTable.Td>
-                <FreeTable.ActionTd className={styles.actionWidth}>
-                  <FreeTable.ActionGroup>
-                    <NoteRowActions
-                      bare
-                      docked={dockedNoteKeys.has(row.note.name)}
-                      onToggleDock={(sourceEl) =>
-                        onToggleDock(row.note.name, sourceEl)
-                      }
-                      relativePath={relativePath}
-                    />
-                  </FreeTable.ActionGroup>
-                </FreeTable.ActionTd>
-              </FreeTable.Tr>
-            );
-          })
-        ) : (
-          <FreeTable.Tr>
-            <FreeTable.Td colSpan={6}>
-              <FreeEmpty
-                icon={filtered ? 'searchOff' : 'inbox'}
-                message={
-                  filtered
-                    ? '没有符合当前筛选条件的笔记'
-                    : '笔记目录里还没有 Markdown 文件'
-                }
-              />
-            </FreeTable.Td>
-          </FreeTable.Tr>
-        )}
-      </FreeTable.Tbody>
+      <FreeTable.Tbody>{renderBody()}</FreeTable.Tbody>
     </FreeTable>
   );
 });

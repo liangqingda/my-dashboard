@@ -18,6 +18,7 @@ import type {
 } from '../types';
 import {
   deleteEnglishNoteWithNotice,
+  masterEnglishNoteWithNotice,
   saveEnglishNoteWithCommitNotice,
 } from '../utils/note-actions';
 import {
@@ -44,11 +45,17 @@ type UseActiveNoteOptions = {
   onSummary: (summary: NoteSummary) => void;
   /** 一篇被删掉了，交回列表把它摘掉 */
   onDeleted: (name: string) => void;
+  /**
+   * 一篇被标熟了：文件挪进了归档目录，路径与分组归属都变了，
+   * 交回列表重取一次（页面那边只是重新读盘，不另存第二份摘要）。
+   */
+  onMastered: () => void;
 };
 
 /** 两条摘要是否完全一致：一致就不用回灌列表，省一次整份看板的重算与重渲染 */
 const isSameSummary = (current: NoteSummary, next: NoteSummary): boolean =>
   current.categoryKey === next.categoryKey &&
+  current.mastered === next.mastered &&
   current.nextReviewAt === next.nextReviewAt &&
   current.topic === next.topic &&
   current.updatedAt === next.updatedAt;
@@ -62,10 +69,15 @@ export const useActiveNote = ({
   notes,
   onSummary,
   onDeleted,
+  onMastered,
 }: UseActiveNoteOptions): UseActiveNoteResult => {
   const [active, setActive] = useState<NoteSummary | null>(null);
   const [content, setContent] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  /** 标熟的二次确认层是否打开 */
+  const [masterConfirming, setMasterConfirming] = useState(false);
+  /** 是否正在挪文件：确认按钮 loading，期间整扇窗关不掉 */
+  const [mastering, setMastering] = useState(false);
   /** 打开请求的序号：连点两篇时只认最后一次 */
   const openSeq = useRef(0);
   /** 程序坞里指向这篇笔记的条目（含它的子区块）随删除一起摘掉 */
@@ -212,6 +224,7 @@ export const useActiveNote = ({
     setActive(null);
     setContent(null);
     setLoading(false);
+    setMasterConfirming(false);
   }, []);
 
   /**
@@ -286,5 +299,67 @@ export const useActiveNote = ({
     [active, close, dock, onDeleted],
   );
 
-  return { active, close, content, loading, open, refresh, remove, save };
+  /**
+   * 标熟：勾选框只负责开确认层，真正的挪文件在 `confirm` 里。
+   * 已经归档的笔记不再开口——页面上没有「取消标熟」这条路，点了也什么都不做。
+   */
+  const requestMaster = useCallback(() => {
+    if (!active || active.mastered) {
+      return;
+    }
+
+    setMasterConfirming(true);
+  }, [active]);
+
+  const cancelMaster = useCallback(() => setMasterConfirming(false), []);
+
+  /**
+   * 确认标熟：插件把 md 挪进 `mastered/` 并自动提交，成功后关窗、摘掉坞条目并让列表重取。
+   * 失败时提示并**留着确认层**——文件还在原处，用户可以重试或取消，不用再点一遍勾选框。
+   */
+  const confirmMaster = useCallback(() => {
+    if (!active || active.mastered || mastering) {
+      return;
+    }
+
+    const { name } = active;
+
+    setMastering(true);
+    void Promise.resolve()
+      .then(() => masterEnglishNoteWithNotice(name))
+      .then(() => {
+        /* 旧路径的正文缓存与坞条目都指向挪走的文件：一起清掉，重新打开时按新路径各来一份 */
+        dropNoteCache(name);
+        dock?.removeDeletedContent({ kind: 'note', noteTitle: name });
+        close();
+        onMastered();
+      })
+      .catch((error: unknown) => {
+        notify({
+          color: 'red',
+          message: getErrorMessage(error, '标熟这篇笔记失败'),
+          title: '标熟失败',
+        });
+      })
+      .finally(() => setMastering(false));
+  }, [active, close, dock, mastering, onMastered]);
+
+  return {
+    active,
+    close,
+    content,
+    loading,
+    mastery: {
+      cancel: cancelMaster,
+      confirm: confirmMaster,
+      confirming: masterConfirming,
+      mastered: active?.mastered === true,
+      mastering,
+      request: requestMaster,
+    },
+    open,
+    refresh,
+    remove,
+    save,
+  };
 };

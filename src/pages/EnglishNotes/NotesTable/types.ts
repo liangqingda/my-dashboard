@@ -2,12 +2,14 @@
  * 表格平铺视图的 props。
  */
 
-import type { NoteRow, NoteSortKey, NotesSort } from '../types';
+import type { NoteRow, NoteRowGroup, NoteSortKey, NotesSort } from '../types';
 
 /** 表格平铺视图的入参 */
 export type NotesTableProps = {
   /** 摊平后的行，已按 `sort` 排好序 */
   rows: NoteRow[];
+  /** 分组显示时的分段（段序跟分类清单、已掌握固定最后）；不分组时为 null，按 `rows` 平铺 */
+  groups: NoteRowGroup[] | null;
   /** 当前排序状态 */
   sort: NotesSort;
   /** 点击可排序的列标题 */

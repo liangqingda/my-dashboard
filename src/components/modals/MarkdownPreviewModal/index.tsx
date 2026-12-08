@@ -15,9 +15,11 @@
  */
 
 import { useState } from 'react';
+import { Group } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import FreeChoice from '@/components/fields/FreeChoice';
 import FreeModal from '@/components/modals/FreeModal';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
@@ -66,6 +68,7 @@ const MarkdownPreviewModal = ({
   onSave,
   Editor,
   remove,
+  mastered,
   storageScope,
   dockable = true,
   dockOrigin = 'page',
@@ -302,14 +305,32 @@ const MarkdownPreviewModal = ({
           ) : undefined
         }
         headerTail={
-          documentActionsVisible && remove && !loading ? (
-            <FreeIconAction
-              label="删除这篇文档（Delete）"
-              onClick={withPanelsClosed(removal.request) ?? undefined}
-              tone="danger"
-            >
-              <IconTrash size={15} stroke={1.9} />
-            </FreeIconAction>
+          documentActionsVisible && !loading ? (
+            /*
+             * 尾部一列：先「标熟」这个勾选框（点一下由调用方问一遍），再删除。
+             * 两个入口都只在本页弹窗里有；编辑态与加载中整组不出现。
+             */
+            <Group gap="xs" wrap="nowrap">
+              {mastered ? (
+                <FreeChoice
+                  checked={mastered.checked}
+                  control="checkbox"
+                  disabled={mastered.disabled === true}
+                  hint={mastered.hint}
+                  label="标熟"
+                  onChange={() => mastered.onRequest()}
+                />
+              ) : null}
+              {remove ? (
+                <FreeIconAction
+                  label="删除这篇文档（Delete）"
+                  onClick={withPanelsClosed(removal.request) ?? undefined}
+                  tone="danger"
+                >
+                  <IconTrash size={15} stroke={1.9} />
+                </FreeIconAction>
+              ) : null}
+            </Group>
           ) : undefined
         }
         listToggle={

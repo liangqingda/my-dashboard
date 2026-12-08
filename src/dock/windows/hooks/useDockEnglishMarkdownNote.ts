@@ -29,9 +29,19 @@ type Params = {
  */
 export const useDockEnglishMarkdownNote = ({ title }: Params) => {
   const list = useEnglishNotes();
+  /**
+   * 标熟不从坞窗发起（坞窗 header 没有那个勾选框）：真发生了也只是「文件挪了位置」，
+   * 按页面同一条路重取一次列表即可；重取失败不影响这一扇窗的正文。
+   */
+  const onMastered = useCallback(() => {
+    void list.reload().catch(() => {
+      // 列表没重取到就先用现有摘要，页面那边的刷新还能再来一次
+    });
+  }, [list]);
   const note = useActiveNote({
     notes: list.notes,
     onDeleted: list.removeSummary,
+    onMastered,
     onSummary: list.applySummary,
   });
   const bootstrapped = useRef(false);

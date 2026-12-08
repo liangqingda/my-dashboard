@@ -13,6 +13,7 @@ import { isObject } from '@/utils/is-object';
 import type {
   DeletedNoteResult,
   EnglishNotesSnapshot,
+  MasteredNoteResult,
   NoteBody,
   NoteCategory,
   NoteDeleteMode,
@@ -62,6 +63,7 @@ const normalizeSummary = (raw: unknown): NoteSummary | null => {
 
   return {
     categoryKey: asString(raw.categoryKey),
+    mastered: raw.mastered === true,
     name,
     nextReviewAt: nextReviewAt || null,
     topic: asString(raw.topic),
@@ -223,6 +225,53 @@ export const saveEnglishNote = async (
   }
 
   return {};
+};
+
+/** 标熟回执读不出来时结果不明：不猜挪没挪，让用户刷新确认 */
+const MASTER_RESULT_ERROR = '标熟结果读不出来，请刷新列表确认挪没挪';
+
+/**
+ * 标熟一篇笔记：由插件把 md 从分类目录挪进 `learning-record-notes/mastered/`
+ * 并自动提交（仅开发模式可用）。
+ *
+ * 只挪位置、不改名，所以返回的是新路径而不是新的记录；已经归档的笔记重复请求
+ * 不会失败（`moved: false`），页面据此就能把「本来就在归档里」与「这次刚挪」分开说。
+ *
+ * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md`
+ */
+export const masterEnglishNote = async (
+  name: string,
+): Promise<MasteredNoteResult> => {
+  if (!isLocalCapable()) {
+    throw new Error('当前宿主没有本机接口，不能标熟笔记');
+  }
+
+  const response = await fetchResponse(notesEndpoint(), {
+    body: { mastered: true, name },
+    failureMessage: '标熟失败',
+    method: 'PATCH',
+  });
+
+  let payload: unknown;
+
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error(MASTER_RESULT_ERROR);
+  }
+
+  if (!isObject(payload) || typeof payload.name !== 'string') {
+    throw new Error(MASTER_RESULT_ERROR);
+  }
+
+  const commit = isObject(payload.commit) ? payload.commit : null;
+
+  return {
+    commitError: typeof commit?.error === 'string' ? commit.error : undefined,
+    commitHash: typeof commit?.hash === 'string' ? commit.hash : undefined,
+    moved: payload.moved === true,
+    name: payload.name,
+  };
 };
 
 /** 删除回执读不出来时结果不明：不猜删没删掉，让用户刷新确认 */

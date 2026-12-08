@@ -11,10 +11,15 @@ import type {
   NoteCategoryPlan,
   NoteColumn,
   NoteRow,
+  NoteRowGroup,
   NoteSummary,
   NotesSort,
 } from '../types';
-import { NOTES_DIR } from '../constants';
+import {
+  MASTERED_GROUP_KEY,
+  MASTERED_GROUP_LABEL,
+  NOTES_DIR,
+} from '../constants';
 
 /**
  * 笔记在 learn-english 仓库里的相对路径，如
@@ -68,41 +73,71 @@ export const stripCategoryPrefix = (base: string, category: string): string =>
   base.startsWith(`${category}-`) ? base.slice(category.length + 1) : base;
 
 /**
- * 把笔记按类分列：一次遍历建 Map，并顺手记下每篇的时间戳，
- * 排序时只查表，不在比较函数里反复解析时间串。每列按更新时间倒序（新的在前），
- * 同一时间再按文件名升序，保证刷新前后顺序稳定。
+ * 列内顺序：按笔记更新时间倒序（新的在前），同一时间再按文件名升序，刷新前后都稳定。
+ * 枚举一次时间戳查表比较，不在比较函数里反复解析时间串。
+ */
+const sortColumnNotes = (notes: NoteSummary[]): NoteSummary[] => {
+  const updatedAt = new Map<string, number>();
+
+  for (const note of notes) {
+    updatedAt.set(note.name, toNoteTimestamp(note.updatedAt));
+  }
+
+  return notes.toSorted(
+    (a, b) =>
+      (updatedAt.get(b.name) ?? 0) - (updatedAt.get(a.name) ?? 0) ||
+      a.name.localeCompare(b.name),
+  );
+};
+
+/**
+ * 把笔记按类分列。
  *
  * 列的顺序与标题来自 `plan`（记录仓库的分类清单），本函数不维护分类表；
  * 空列也返回（笔记为空），由看板自己决定「这一列为空」还是「整目录为空」。
+ *
+ * `grouped` 打开时，标熟归档的笔记从原分类列挪到最后一列「已掌握」——
+ * 归档只是「这一篇学完了」，不再挤在分类列里占位置；关掉分组就回到原分类列，
+ * 靠行上的「已掌握」标记区分（见 `NotesBoard/NoteItem`）。该列有笔记才出现。
  */
 export const groupNotesByCategory = (
   notes: NoteSummary[],
   plan: NoteCategoryPlan,
+  grouped = false,
 ): NoteColumn[] => {
   const byCategory = new Map<string, NoteSummary[]>();
-  const updatedAt = new Map<string, number>();
 
   for (const note of notes) {
     if (!plan.isVisible(note.categoryKey)) {
       continue;
     }
 
-    const bucket = byCategory.get(note.categoryKey) ?? [];
+    const key = grouped && note.mastered ? MASTERED_GROUP_KEY : note.categoryKey;
+    const bucket = byCategory.get(key) ?? [];
 
     bucket[bucket.length] = note;
-    byCategory.set(note.categoryKey, bucket);
-    updatedAt.set(note.name, toNoteTimestamp(note.updatedAt));
+    byCategory.set(key, bucket);
   }
 
-  return plan.columns.map(({ key, label }) => ({
+  const columns: NoteColumn[] = plan.columns.map(({ key, label }) => ({
     key,
     label,
-    notes: (byCategory.get(key) ?? []).toSorted(
-      (a, b) =>
-        (updatedAt.get(b.name) ?? 0) - (updatedAt.get(a.name) ?? 0) ||
-        a.name.localeCompare(b.name),
-    ),
+    notes: sortColumnNotes(byCategory.get(key) ?? []),
   }));
+  const mastered = byCategory.get(MASTERED_GROUP_KEY);
+
+  if (mastered === undefined) {
+    return columns;
+  }
+
+  return [
+    ...columns,
+    {
+      key: MASTERED_GROUP_KEY,
+      label: MASTERED_GROUP_LABEL,
+      notes: sortColumnNotes(mastered),
+    },
+  ];
 };
 
 /**
@@ -187,4 +222,44 @@ export const sortNoteRows = (
 
     return b.updatedAt - a.updatedAt || a.note.name.localeCompare(b.note.name);
   });
+};
+
+/**
+ * 表格分组显示：把已排好序的行按分类切成段，段的顺序跟看板的列同源
+ * （记录仓库的分类清单顺序），标熟归档的笔记收成最后一段「已掌握」。
+ *
+ * 段内不再重排：行序就是当前表头排序的结果，切段只决定「哪一段先出现」。
+ * 空分类不产生段（表格里一段标题配零行没有意义）；没有行时返回空数组。
+ */
+export const groupNoteRows = (
+  rows: NoteRow[],
+  plan: NoteCategoryPlan,
+): NoteRowGroup[] => {
+  const byGroup = new Map<string, NoteRow[]>();
+
+  for (const row of rows) {
+    const key = row.note.mastered ? MASTERED_GROUP_KEY : row.categoryKey;
+    const bucket = byGroup.get(key) ?? [];
+
+    bucket[bucket.length] = row;
+    byGroup.set(key, bucket);
+  }
+
+  const groups = plan.columns.flatMap(({ key, label }) => {
+    const bucket = byGroup.get(key);
+
+    return bucket === undefined ? [] : [{ key, label, rows: bucket }];
+  });
+  const mastered = byGroup.get(MASTERED_GROUP_KEY);
+
+  return mastered === undefined
+    ? groups
+    : [
+        ...groups,
+        {
+          key: MASTERED_GROUP_KEY,
+          label: MASTERED_GROUP_LABEL,
+          rows: mastered,
+        },
+      ];
 };

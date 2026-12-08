@@ -32,6 +32,10 @@ const CONTRACT = {
       script: 'skills/learn-from-english/scripts/learning_records.py',
       args: ['delete-record'],
     },
+    masterNote: {
+      script: 'skills/take-english-study-notes/scripts/note.py',
+      args: ['master'],
+    },
   },
 };
 
@@ -45,6 +49,7 @@ const EXPECTED: RepoExpectation = {
   writeNote: CONTRACT.commands.writeNote,
   deleteNote: CONTRACT.commands.deleteNote,
   deleteRecord: CONTRACT.commands.deleteRecord,
+  masterNote: CONTRACT.commands.masterNote,
 };
 
 /** 造一个临时记录仓库目录，写入给定的契约内容（字符串原样写入，对象序列化） */
@@ -105,7 +110,7 @@ describe('记录仓库契约', () => {
       contractVersion: CONTRACT_VERSION + 1,
     });
 
-    assert.match(message ?? '', /contractVersion（契约 v3 \/ 本项目 v2）/u);
+    assert.match(message ?? '', /contractVersion（契约 v4 \/ 本项目 v3）/u);
   });
 
   it('版本号不是整数时当作缺失', async () => {
@@ -156,12 +161,26 @@ describe('记录仓库契约', () => {
         },
       },
     });
+    const masterArgs = await checkWith({
+      ...CONTRACT,
+      commands: {
+        ...CONTRACT.commands,
+        masterNote: {
+          ...CONTRACT.commands.masterNote,
+          args: ['archive'],
+        },
+      },
+    });
 
     assert.match(script ?? '', /commands\.writeNote\.script/u);
     assert.match(args ?? '', /commands\.deleteNote\.args（契约 remove-note /u);
     assert.match(
       recordArgs ?? '',
       /commands\.deleteRecord\.args（契约 remove-record /u,
+    );
+    assert.match(
+      masterArgs ?? '',
+      /commands\.masterNote\.args（契约 archive /u,
     );
   });
 

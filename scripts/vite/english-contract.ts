@@ -34,6 +34,7 @@ export const REPO_EXPECTATION: RepoExpectation = {
   categoriesFile: `${NOTES_DIR}/${CATEGORY_CONFIG_FILE}`,
   deleteNote: { args: ['delete-note'], script: DELETE_SCRIPT },
   deleteRecord: { args: ['delete-record'], script: RECORD_SCRIPT },
+  masterNote: { args: ['master'], script: NOTE_SCRIPT },
   masteredRecordsDir: MASTERED_RECORDS_DIR,
   notesDir: NOTES_DIR,
   python: 'python3',

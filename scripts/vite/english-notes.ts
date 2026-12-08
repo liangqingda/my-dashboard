@@ -2,13 +2,15 @@ import type { IncomingMessage as HttpRequest } from 'node:http';
 import type { Plugin } from 'vite';
 
 import { contractIssue, repoDirOf } from './english-contract.js';
-import { commitNote, commitNoteDeletion } from './english-notes-commit.js';
+import { commitNote, commitNoteDeletion, commitNoteMastery } from './english-notes-commit.js';
 import { deleteNote } from './english-notes-delete.js';
 import type { DeleteNoteMode } from './english-notes-delete.js';
+import { masterNote } from './english-notes-master.js';
 import { writeNoteFile } from './english-notes-write.js';
 import {
   NOTES_DIR,
   collectNoteSummaries,
+  isMasteredNoteName,
   isNoteName,
   readCategoryConfig,
   readNote,
@@ -99,6 +101,7 @@ const deleteModeFromUrl = (url: string | undefined): DeleteNoteMode => {
  *   - `GET /api/english/notes`：全部笔记的**摘要**（每次请求实时读盘，不含正文）；
  *   - `GET /api/english/notes?name=<file>`：单篇「摘要 + 正文」，打开预览 / 保存后只刷这一篇；
  *   - `PUT /api/english/notes`：写回源文件后自动提交该文件；
+ *   - `PATCH /api/english/notes`：把这一篇标熟——md 挪进 `mastered/`，提交记录仓库；
  *   - `DELETE /api/english/notes?name=<file>`：删掉这一篇 md 与它的学习记录，提交并推送；
  *     带 `mode=markdown` 只删 md、记录留在记录库里，带 `mode=record` 只删记录、md 留着。
  * - 构建：索引（分类清单 + 摘要）写进 `english-notes.index.json`，每篇正文单独落成
@@ -274,6 +277,65 @@ export const englishNotes = (root: string): Plugin => {
                 code: errorCode(error) || 'EINVAL',
                 message:
                   error instanceof Error ? error.message : '写入英语笔记失败',
+              }),
+            );
+          }
+
+          return;
+        }
+
+        // 标熟一篇笔记：只挪文件、不改正文，挪完提交记录仓库。
+        if (req.method === 'PATCH') {
+          try {
+            const payload = await readJsonBody(req);
+
+            if (!isObject(payload)) {
+              throw new Error('请求体格式不正确');
+            }
+
+            const name = payload.name;
+
+            if (typeof name !== 'string') {
+              throw new Error('缺少文件名');
+            }
+
+            // 只有「标熟」这一种状态变更；以后要撤销标熟再在这里开口，
+            // 免得布尔值缺省就把一篇笔记挪进归档目录
+            if (payload.mastered !== true) {
+              throw new Error('缺少标熟状态');
+            }
+
+            if (!isNoteName(name)) {
+              throw new Error('这个文件不允许标熟');
+            }
+
+            // 挪动交给记录仓库的脚本：锁内完成、目标位置已有同名文件就拒绝；
+            // 已经在归档里时返回 moved: false，重复点不算失败
+            const mastered = isMasteredNoteName(name)
+              ? { moved: false, name }
+              : await masterNote(repoDir, name);
+
+            const commit = await commitNoteMastery(
+              repoDir,
+              name,
+              mastered.name,
+            );
+
+            res.end(
+              JSON.stringify({
+                commit,
+                mastered: true,
+                moved: mastered.moved,
+                name: mastered.name,
+              }),
+            );
+          } catch (error) {
+            res.statusCode = 400;
+            res.end(
+              JSON.stringify({
+                code: errorCode(error) || 'EINVAL',
+                message:
+                  error instanceof Error ? error.message : '标熟这篇笔记失败',
               }),
             );
           }

@@ -58,6 +58,33 @@
   font-size: 0.78rem;
 }
 
+/* 分类单元格：平铺时标熟归档的笔记前面多一个「已掌握」徽标，与分类名一行排开 */
+.categoryCell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 分组显示时的段头行：一行一句话 + 本段条数，不可点、不参与行 hover。
+   只靠一道上分隔线与上内边距分段，不铺底色——段头是「读目录」用的，不该比行更抢眼 */
+.groupRow {
+  cursor: default;
+}
+
+.groupRow > td {
+  padding-top: 12px;
+  padding-bottom: 4px;
+  border-top: 1px solid var(--app-line);
+}
+
+/* 段头文字：比表头轻一档，与行内的分类名同字号 */
+.groupLabel {
+  color: var(--app-ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
 .time {
   color: var(--app-ink-faint);
   font-size: 0.74rem;

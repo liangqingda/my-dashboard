@@ -38,6 +38,39 @@ export const EMPTY_CELL = '—';
 export const NOTES_DIR = 'learning-record-notes';
 
 /**
+ * 标熟归档目录名（相对笔记目录）：`learning-record-notes/mastered/`。
+ * 与 `scripts/vite/english-notes-store.ts` 的 `MASTERED_DIR` 是同一个值，同样只在展示路径时用。
+ */
+export const MASTERED_DIR = 'mastered';
+
+/**
+ * 分组显示里「已掌握」那一组的键与标题。
+ *
+ * 键取 `mastered`，与归档目录同名：它不是分类（不在记录仓库的 `categories.json` 里），
+ * 只是页面把标熟归档的笔记收拢成的最后一组，所以单独给一份常量，不混进分类方案。
+ */
+export const MASTERED_GROUP_KEY = 'mastered';
+
+export const MASTERED_GROUP_LABEL = '已掌握';
+
+/**
+ * 标熟勾选框的说明（hover 出 tooltip）：说清「挪到哪、什么不变、能不能再改」。
+ * 已标熟与未标熟各一句——禁用状态下用户更需要知道为什么点不动。
+ */
+export const NOTE_MASTERED_HINTS = {
+  done: '已标熟归档：文件在 learning-record-notes/mastered/ 里，不能再标一次',
+  pending:
+    '标熟后把这一篇挪进 learning-record-notes/mastered/ 归档；只挪位置、不改名，记录与复习索引都不变',
+} as const;
+
+/** 标熟二次确认层的文案：标题与说明都由这一份给，确认后做什么在 `hooks/useActiveNote.ts` */
+export const NOTE_MASTER_CONFIRM = {
+  description:
+    '标熟只把这一篇的 Markdown 挪进 learning-record-notes/mastered/ 归档，文件名、分类前缀、学习记录与复习排期都不变，改动会自动提交到记录仓库。',
+  title: '把这篇笔记标熟？',
+} as const;
+
+/**
  * 这一页在 localStorage 里的页面标识：对应路由 `/english/notes`
  * （`/english/notes` → `english-notes`，拼法见 `@/utils/page-storage`）。
  * 页面级偏好与页面里用到的公共组件（Markdown 预览弹窗）都挂在这一个标识下。
@@ -54,6 +87,15 @@ export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
 export const VIEW_MODE_CODEC = createChoiceCodec<NotesViewMode>(
   ['board', 'table'],
   'board',
+);
+
+/**
+ * 分组显示的存储键：刷新页面后保持上次的选择。
+ * 默认关闭——与改动前一样是「平铺 / 平列」，用户自己打开才按分类切段。
+ */
+export const GROUPED_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'grouped',
 );
 
 /**

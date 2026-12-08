@@ -137,6 +137,11 @@ export type MarkdownPreviewModalProps = {
    */
   remove?: MarkdownPreviewRemove;
   /**
+   * 「标熟」勾选框（如把一篇笔记归档到已掌握目录）。不传就没有这个勾选框——
+   * 弹窗不知道这篇该归到哪去，只画勾选框、把点击交给调用方去问一遍。
+   */
+  mastered?: MarkdownPreviewMastered;
+  /**
    * 打开这篇的那个页面本来有的那几篇 Markdown。不传就没有列表按钮——组件不扫盘、
    * 不知道文件落在哪里，条目、顺序与换篇动作都由调用方给。
    */
@@ -189,6 +194,24 @@ export type MarkdownPreviewRemoveChoice = {
   hint?: string;
   /** 初始是否勾选；默认不勾，每次打开确认层都回到这里 */
   defaultChecked?: boolean;
+};
+
+/**
+ * 预览 header 上的「标熟」勾选框：把这一篇归进调用方的「已掌握」那一档。
+ *
+ * 组件不知道归档到哪、也不知道归了之后列表怎么变，所以除了勾选态什么都不收：
+ * 点一下连同取消都由调用方先问一遍，组件不自己改勾选态——
+ * 只有调用方那边确认完成（`checked` 变 true）才会真的勾上。
+ */
+export type MarkdownPreviewMastered = {
+  /** 是否已经标熟：勾上就表示这一篇已经在归档里 */
+  checked: boolean;
+  /** 不可点（已标熟 / 正在提交） */
+  disabled?: boolean;
+  /** hover 时补一句「标熟意味着什么」 */
+  hint?: string;
+  /** 点勾选框：交给调用方弹二次确认 */
+  onRequest: () => void;
 };
 
 /**

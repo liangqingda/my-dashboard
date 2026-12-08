@@ -7,6 +7,7 @@
  */
 
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
@@ -52,20 +53,74 @@ const firstLine = (text: string, fallback: string): string =>
     .map((line) => line.trim())
     .find((line) => line.length > 0) ?? fallback;
 
-export const commitNote = async (
+/**
+ * 本次真正能交给 git 的路径：还在盘上的，或还在索引里（删除 / 移动的旧侧要靠它记账）。
+ *
+ * 两边都不在的路径（上一次已经挪走并提交过、这次又按旧路径来）留给 `git add` 只会换来
+ * 一句 `pathspec … did not match any files`，那是「没什么可提交」，不是提交失败。
+ *
+ * @param repoDir 记录仓库根目录
+ * @param paths 调用方给的相对路径
+ * @returns 过滤后的路径
+ */
+const commitTargets = async (
   repoDir: string,
-  name: string,
-): Promise<CommitResult> => {
-  const relative = `${NOTES_DIR}/${name}`;
-  const subject = `docs(notes): 手动编辑 ${path.basename(name, NOTE_EXTENSION)}`;
+  paths: readonly string[],
+): Promise<string[]> => {
+  let tracked = '';
 
   try {
-    await runGit('git', ['add', '--', relative], { cwd: repoDir });
+    const { stdout } = await runGit('git', ['ls-files', '--', ...paths], {
+      cwd: repoDir,
+    });
+
+    tracked = stdout;
+  } catch {
+    // 索引读不到时只按磁盘判断：宁可少 stage 一条，也不让整个提交失败
+  }
+
+  const inIndex = new Set(
+    tracked
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0),
+  );
+
+  return paths.filter(
+    (file) => inIndex.has(file) || existsSync(path.join(repoDir, file)),
+  );
+};
+
+/**
+ * 只提交这几个路径：`git add -A` 带 pathspec，提交也带 pathspec。
+ *
+ * 所有提交都走这里：暂存、判空（没有实际变化就不产生空提交）、失败后把这几条从
+ * 暂存区撤掉。调用方只给「提交哪几个路径」与「标题 / 正文写什么」。
+ *
+ * @param repoDir 记录仓库根目录
+ * @param paths 相对仓库根目录的路径（移动与删除的旧路径也照给，`git add -A` 会把它记进暂存区）
+ * @param subject 提交标题
+ * @param body 提交正文（固定来源说明）
+ */
+const commitPaths = async (
+  repoDir: string,
+  paths: readonly string[],
+  subject: string,
+  body: string,
+): Promise<CommitResult> => {
+  const targets = await commitTargets(repoDir, paths);
+
+  if (targets.length === 0) {
+    return {};
+  }
+
+  try {
+    await runGit('git', ['add', '-A', '--', ...targets], { cwd: repoDir });
 
     // 内容没有实际变化时不产生空提交
     const { stdout: staged } = await runGit(
       'git',
-      ['diff', '--cached', '--name-only', '--', relative],
+      ['diff', '--cached', '--name-only', '--', ...targets],
       { cwd: repoDir },
     );
 
@@ -75,16 +130,7 @@ export const commitNote = async (
 
     await runGit(
       'git',
-      [
-        'commit',
-        '-m',
-        subject,
-        '-m',
-        '通过 my-dashboard 的 Markdown 预览弹窗保存',
-        // 带 pathspec：只提交这一个文件，不把 index 里别的预暂存改动捎上
-        '--',
-        relative,
-      ],
+      ['commit', '-m', subject, '-m', body, '--', ...targets],
       { cwd: repoDir },
     );
 
@@ -100,11 +146,11 @@ export const commitNote = async (
       return {};
     }
 
-    // 提交没成功就把这一条从暂存区撤掉，别给用户留脏 index
+    // 提交没成功就把这几条从暂存区撤掉，别给用户留脏 index
     try {
-      await runGit('git', ['reset', '-q', '--', relative], { cwd: repoDir });
+      await runGit('git', ['reset', '-q', '--', ...targets], { cwd: repoDir });
     } catch {
-      // 撤暂存失败也不影响保存结果，只是 index 会留着这条改动
+      // 撤暂存失败也不影响保存结果，只是 index 会留着这些改动
     }
 
     return { error: firstLine(output, '提交失败') };
@@ -112,9 +158,47 @@ export const commitNote = async (
 };
 
 /**
+ * 提交一次编辑：只含这一篇 md。
+ *
+ * @param repoDir 记录仓库根目录
+ * @param name 笔记相对路径，如 errors/errors-a.md
+ */
+export const commitNote = async (
+  repoDir: string,
+  name: string,
+): Promise<CommitResult> =>
+  commitPaths(
+    repoDir,
+    [`${NOTES_DIR}/${name}`],
+    `docs(notes): 手动编辑 ${path.basename(name, NOTE_EXTENSION)}`,
+    '通过 my-dashboard 的 Markdown 预览弹窗保存',
+  );
+
+/**
+ * 提交一次标熟：一次移动同时涉及旧位置（删除）与新位置（新增），两个路径都要 stage。
+ *
+ * 不推送：手动保存与标熟都只在本机留一条提交，删除才替用户推送。
+ *
+ * @param repoDir 记录仓库根目录
+ * @param name 标熟前相对路径，如 errors/errors-a.md
+ * @param masteredName 标熟后相对路径，如 mastered/errors-a.md
+ */
+export const commitNoteMastery = async (
+  repoDir: string,
+  name: string,
+  masteredName: string,
+): Promise<CommitResult> =>
+  commitPaths(
+    repoDir,
+    [`${NOTES_DIR}/${name}`, `${NOTES_DIR}/${masteredName}`],
+    `docs(notes): 标熟 ${path.basename(name, NOTE_EXTENSION)}`,
+    '通过 my-dashboard 的 Markdown 预览弹窗标熟',
+  );
+
+/**
  * 推送记录仓库：没配上游分支时不算失败，明确说明跳过。
  *
- * 只在删除流程里用（见 `commitNoteDeletion`）：手动保存只提交、不替用户推送，
+ * 只在删除流程里用（见 `commitNoteDeletion`）：手动保存与标熟只提交、不替用户推送，
  * 删除同时改掉了 md 与记录两处文件，删完把这次提交推上去，远端才不会还留着一篇已经不存在的笔记。
  *
  * @param repoDir 记录仓库根目录
@@ -145,7 +229,7 @@ const pushRepo = async (
 /**
  * 提交一次删除：笔记 md 与它的记录文件一起提交，提交完再推送。
  *
- * - md 已经被删掉，`git add -- 路径` 会把这次删除记进暂存区；
+ * - md 已经被删掉，`git add -A -- 路径` 会把这次删除记进暂存区；
  * - 带 pathspec 提交：只提交这两个文件，不把 index 里别的预暂存改动捎上；
  * - 提交成功才推送；没有可提交内容时不产生空提交，也不推空；
  * - 失败不阻断删除本身（文件已经删掉了），只把原因回传前端。
@@ -161,60 +245,26 @@ export const commitNoteDeletion = async (
   recordFile?: string,
   { noteDeleted = true }: { noteDeleted?: boolean } = {},
 ): Promise<CommitResult> => {
-  const relative = `${NOTES_DIR}/${name}`;
   const stem = path.basename(name, NOTE_EXTENSION);
   const paths = [
-    ...(noteDeleted ? [relative] : []),
+    ...(noteDeleted ? [`${NOTES_DIR}/${name}`] : []),
     ...(recordFile ? [recordFile] : []),
   ];
-  const subject = noteDeleted
-    ? `docs(notes): 删除 ${stem}`
-    : `docs(records): 删除 ${stem} 的学习记录`;
+  const result = await commitPaths(
+    repoDir,
+    paths,
+    noteDeleted
+      ? `docs(notes): 删除 ${stem}`
+      : `docs(records): 删除 ${stem} 的学习记录`,
+    '通过 my-dashboard 的 Markdown 预览弹窗删除',
+  );
 
-  try {
-    await runGit('git', ['add', '--', ...paths], { cwd: repoDir });
-
-    const { stdout: staged } = await runGit(
-      'git',
-      ['diff', '--cached', '--name-only', '--', ...paths],
-      { cwd: repoDir },
-    );
-
-    if (!staged.trim()) {
-      return {};
-    }
-
-    await runGit(
-      'git',
-      [
-        'commit',
-        '-m',
-        subject,
-        '-m',
-        '通过 my-dashboard 的 Markdown 预览弹窗删除',
-        '--',
-        ...paths,
-      ],
-      { cwd: repoDir },
-    );
-
-    const { stdout } = await runGit('git', ['log', '-1', '--format=%h'], {
-      cwd: repoDir,
-    });
-
-    return { hash: stdout.trim(), subject, ...(await pushRepo(repoDir)) };
-  } catch (error) {
-    const output = gitOutput(error);
-
-    // 提交没成功就把这几个路径从暂存区撤掉，别给用户留脏 index
-    try {
-      await runGit('git', ['reset', '-q', '--', ...paths], { cwd: repoDir });
-    } catch {
-      // 撤暂存失败不影响删除结果，只是 index 会留着这次改动
-    }
-
-    return { error: firstLine(output, '提交失败') };
+  // 没有提交（没改动或提交失败）就不推
+  if (result.hash === undefined) {
+    return result;
   }
+
+  return { ...result, ...(await pushRepo(repoDir)) };
 };
 
 /**
@@ -235,50 +285,16 @@ export const commitRecordDeletion = async (
 ): Promise<CommitResult> => {
   const separator = id.indexOf(':');
   const stem = separator >= 0 ? id.slice(separator + 1) : id;
-  const subject = `[records]: 删除 ${stem}`;
+  const result = await commitPaths(
+    repoDir,
+    [recordFile],
+    `[records]: 删除 ${stem}`,
+    '通过 my-dashboard 的知识库删除',
+  );
 
-  try {
-    await runGit('git', ['add', '--', recordFile], { cwd: repoDir });
-
-    const { stdout: staged } = await runGit(
-      'git',
-      ['diff', '--cached', '--name-only', '--', recordFile],
-      { cwd: repoDir },
-    );
-
-    if (!staged.trim()) {
-      return {};
-    }
-
-    await runGit(
-      'git',
-      [
-        'commit',
-        '-m',
-        subject,
-        '-m',
-        '通过 my-dashboard 的知识库删除',
-        // 带 pathspec：只提交这份记录文件，不把 index 里别的预暂存改动捎上
-        '--',
-        recordFile,
-      ],
-      { cwd: repoDir },
-    );
-
-    const { stdout } = await runGit('git', ['log', '-1', '--format=%h'], {
-      cwd: repoDir,
-    });
-
-    return { hash: stdout.trim(), subject, ...(await pushRepo(repoDir)) };
-  } catch (error) {
-    const output = gitOutput(error);
-
-    try {
-      await runGit('git', ['reset', '-q', '--', recordFile], { cwd: repoDir });
-    } catch {
-      // 撤暂存失败不影响删除结果，只是 index 会留着这次改动
-    }
-
-    return { error: firstLine(output, '提交失败') };
+  if (result.hash === undefined) {
+    return result;
   }
+
+  return { ...result, ...(await pushRepo(repoDir)) };
 };

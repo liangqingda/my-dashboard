@@ -1,6 +1,6 @@
 /**
  * 记录仓库契约：learn-english 在仓库根的 `contract.json` 里声明本项目依赖的那几件事
- * （契约版本、笔记 / 记录目录、分类清单、写 / 删命令）。
+ * （契约版本、笔记 / 记录目录、分类清单、写 / 删 / 标熟命令）。
  *
  * 为什么先比一遍而不是直接拿来用：两边是各自独立的仓库，值一旦不一致，读盘会「正常但为空」、
  * 写盘会跑错命令，页面只看得到空白，根因却藏在两个仓库中间。这里在启动 / 构建时对一次，
@@ -19,7 +19,7 @@ import { isObject } from './is-object.ts';
 export const CONTRACT_FILE = 'contract.json';
 
 /** 本项目实现的契约版本：记录仓库改契约时同步改这里，并跟进传进来的期望值 */
-export const CONTRACT_VERSION = 2;
+export const CONTRACT_VERSION = 3;
 
 /** 一条命令的声明：跑哪个脚本、第一个参数是哪个子命令 */
 export type ContractCommand = {
@@ -37,6 +37,7 @@ export type RepoExpectation = {
   writeNote: ContractCommand;
   deleteNote: ContractCommand;
   deleteRecord: ContractCommand;
+  masterNote: ContractCommand;
 };
 
 /** 取一个非空字符串字段；其它一律当作缺失 */
@@ -183,6 +184,7 @@ export const assertContract = async (
   const write = readCommand(commands.writeNote);
   const remove = readCommand(commands.deleteNote);
   const removeRecord = readCommand(commands.deleteRecord);
+  const master = readCommand(commands.masterNote);
 
   problems.push(
     ...commandProblems('commands.writeNote', write, expected.writeNote),
@@ -192,6 +194,7 @@ export const assertContract = async (
       removeRecord,
       expected.deleteRecord,
     ),
+    ...commandProblems('commands.masterNote', master, expected.masterNote),
   );
 
   if (problems.length > 0) {

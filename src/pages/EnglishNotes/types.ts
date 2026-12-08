@@ -21,6 +21,11 @@ export type NoteSummary = {
   topic: string;
   /** 笔记更新时间（ISO 串）；正文里的「笔记更新时间」优先，缺失时回落文件 mtime */
   updatedAt: string;
+  /**
+   * 是否已标熟归档（文件在 `learning-record-notes/mastered/` 里）。
+   * 标熟只挪位置、不改名，分类键仍是文件名里那个前缀，所以分组显示时靠这个字段把它挑出来。
+   */
+  mastered: boolean;
 };
 
 /**
@@ -114,6 +119,21 @@ export type NoteRow = {
   updatedAt: number;
 };
 
+/**
+ * 分组显示时表格的一段：段标题 + 段内按当前排序排好的行。
+ *
+ * 段的顺序与看板列同源（记录仓库的分类清单），已掌握固定成最后一段；
+ * 段内的顺序仍按表头当前排序走，不另排一套。
+ */
+export type NoteRowGroup = {
+  /** 段键：分类键，或已掌握那一组的 `MASTERED_GROUP_KEY` */
+  key: string;
+  /** 段标题，如「错题」「已掌握」 */
+  label: string;
+  /** 段内的行（沿用当前排序） */
+  rows: NoteRow[];
+};
+
 /** 表格可排序的列 */
 export type NoteSortKey = 'category' | 'nextReview' | 'updated';
 
@@ -130,6 +150,18 @@ export type NotesSort = {
 
 /** 保存后自动提交到记录仓库的结果 */
 export type SavedNoteResult = {
+  /** 自动提交失败的原因；成功或没有可提交内容时为空 */
+  commitError?: string;
+  /** 自动提交的短 hash */
+  commitHash?: string;
+};
+
+/** 标熟一篇笔记后插件返回的结果：挪到哪、有没有真的挪、提交状态 */
+export type MasteredNoteResult = {
+  /** 挪到的新位置，如 `mastered/errors-a.md` */
+  name: string;
+  /** 这次是否真的挪了文件；false 表示它本来就在归档目录里 */
+  moved: boolean;
   /** 自动提交失败的原因；成功或没有可提交内容时为空 */
   commitError?: string;
   /** 自动提交的短 hash */
@@ -177,7 +209,28 @@ export type UseEnglishNotesResult = {
   removeSummary: (name: string) => void;
 };
 
-/** 当前打开的那一篇：取正文 / 保存 / 刷新 / 删除共用的状态与动作（见 `hooks/useActiveNote.ts`） */
+/**
+ * 标熟：把当前这一篇在记录仓库里挪进 `learning-record-notes/mastered/`（见 `hooks/useActiveNote.ts`）。
+ *
+ * 只挪位置、不改名，所以记录 ID、复习索引与按路径引用的东西都不变；
+ * 页面这一侧只负责「先问一句、再调接口、成了就关窗并让列表重取」。
+ */
+export type UseNoteMasteryResult = {
+  /** 当前这一篇是否已经在归档目录里（勾选框据此勾上并禁用） */
+  mastered: boolean;
+  /** 二次确认层是否打开 */
+  confirming: boolean;
+  /** 是否正在挪文件：确认按钮 loading，期间整扇窗关不掉 */
+  mastering: boolean;
+  /** 点勾选框：打开二次确认（已标熟时不做任何事） */
+  request: () => void;
+  /** 取消确认 */
+  cancel: () => void;
+  /** 确认标熟：挪文件、提交，成功后关窗并让列表重取 */
+  confirm: () => void;
+};
+
+/** 当前打开的那一篇：取正文 / 保存 / 刷新 / 删除 / 标熟共用的状态与动作（见 `hooks/useActiveNote.ts`） */
 export type UseActiveNoteResult = {
   /** 当前打开的笔记摘要；null 表示弹窗关闭 */
   active: NoteSummary | null;
@@ -195,6 +248,16 @@ export type UseActiveNoteResult = {
   refresh: () => Promise<void>;
   /** 删除当前这一篇（两边都删，`mode` 可只删一边），成功后关弹窗并把它从列表里摘掉 */
   remove: (mode?: NoteDeleteMode) => Promise<void>;
+  /** 标熟当前这一篇 */
+  mastery: UseNoteMasteryResult;
+};
+
+/** 分组显示偏好（见 `hooks/useNotesGrouped.ts`） */
+export type UseNotesGroupedResult = {
+  /** 是否按分类分组展示（已掌握自成一组、固定最后） */
+  grouped: boolean;
+  /** 开合分组显示 */
+  setGrouped: (grouped: boolean) => void;
 };
 
 /** 表格单元格 */
@@ -335,7 +398,9 @@ export type UseNotesPageStateResult = {
   visibleColumns: NoteColumn[];
   /** 表格视图的行（按当前排序排好） */
   rows: NoteRow[];
-  /** 表格行对应的笔记，按行序排列 */
+  /** 分组显示时表格的分段（分类段按清单顺序、已掌握固定最后）；分组关闭时为 null */
+  groups: NoteRowGroup[] | null;
+  /** 表格行对应的笔记，按屏幕上的行序排列（分组时按分段铺开的顺序） */
   rowNotes: NoteSummary[];
   /** 翻篇与计数的作用域：看板按本列、表格按整表行序 */
   scopeNotes: NoteSummary[];
@@ -349,6 +414,8 @@ export type UseNotesPageStateResult = {
   sortBy: (key: NoteSortKey) => void;
   /** 展示形式 hook：看板 / 表格、挂载状态与切换 */
   viewMode: UseNotesViewModeResult;
+  /** 分组显示偏好：按分类分组，已掌握固定最后 */
+  grouped: UseNotesGroupedResult;
   /** 列表筛选条件与动作（关键词 + 时间范围 + 指定日期 + 分类） */
   notesFilter: UseNotesFilterResult;
   /** 列表筛选弹层是否打开 */

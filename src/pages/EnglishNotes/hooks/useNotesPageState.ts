@@ -13,9 +13,15 @@ import {
   isSameDockedNote,
   markdownDockDraft,
 } from '@/dock/utils/dock-content';
+import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 import { onPageRefresh } from '@/utils/page-refresh';
 
-import { DEFAULT_NOTE_SORT, NOTES_STORAGE_SCOPE } from '../constants';
+import {
+  DEFAULT_NOTE_SORT,
+  MASTERED_GROUP_KEY,
+  NOTES_STORAGE_SCOPE,
+} from '../constants';
 import type {
   NoteSummary,
   NotesSort,
@@ -23,6 +29,7 @@ import type {
 } from '../types';
 import {
   getNoteRelativePath,
+  groupNoteRows,
   groupNotesByCategory,
   sortNoteRows,
   toNoteRows,
@@ -35,6 +42,7 @@ import { useActiveNote } from './useActiveNote';
 import { useEnglishNotes } from './useEnglishNotes';
 import { useNotePreviewFilter } from './useNotePreviewFilter';
 import { useNotesFilter } from './useNotesFilter';
+import { useNotesGrouped } from './useNotesGrouped';
 import { useNotesViewMode } from './useNotesViewMode';
 
 /** 稳定的空数组，避免每次渲染都换新引用 */
@@ -52,10 +60,24 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     removeSummary,
   } = useEnglishNotes();
 
-  /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除都在这个 hook 里 */
+  /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除、标熟都在这个 hook 里 */
   const activeNote = useActiveNote({
     notes,
     onDeleted: removeSummary,
+    onMastered: useCallback(() => {
+      /*
+       * 标熟把文件挪了位置（路径与分组归属都变），列表按名对不上这一篇：
+       * 静默重取一次最简单，也不会有「旧路径的摘要留着」这种半新半旧的列表。
+       * 重取失败只提示，不打扰刚做完的操作——页面上的刷新按钮还能再来一次。
+       */
+      void reload().catch((error: unknown) => {
+        notify({
+          color: 'orange',
+          message: getErrorMessage(error, '请手动刷新列表'),
+          title: '标熟成功，但列表刷新失败',
+        });
+      });
+    }, [reload]),
     onSummary: applySummary,
   });
   const { active, open: openNote } = activeNote;
@@ -63,6 +85,9 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   /** 展示形式：分列看板 / 表格平铺，切换偏好记在 localStorage */
   const viewMode = useNotesViewMode();
   const { view } = viewMode;
+
+  /** 分组显示偏好：按分类分组，标熟归档的笔记自成一列 / 一段并固定最后 */
+  const grouped = useNotesGrouped();
 
   /**
    * 正文缓存只在「停在这一页」期间有效：切到别的页面就丢掉，回来重新读一次，
@@ -100,18 +125,26 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
 
   /** 各列一次算好，看板与翻页共用同一份结果（每列只排一次；只看筛选后的笔记） */
   const columns = useMemo(
-    () => groupNotesByCategory(filteredNotes, plan),
-    [filteredNotes, plan],
+    () => groupNotesByCategory(filteredNotes, plan, grouped.grouped),
+    [filteredNotes, grouped.grouped, plan],
   );
 
-  /** 筛到某一类时看板只留那一列：其余列只会陪着一片「这一列还没有笔记」 */
-  const visibleColumns = useMemo(
-    () =>
-      notesFilterCategoryKey === ''
-        ? columns
-        : columns.filter((column) => column.key === notesFilterCategoryKey),
-    [columns, notesFilterCategoryKey],
-  );
+  /**
+   * 筛到某一类时看板只留那一列：其余列只会陪着一片「这一列还没有笔记」。
+   * 分组显示时「已掌握」那列也留着——筛的是分类，归档的笔记仍属于这个分类，
+   * 否则一筛分类，标熟过的笔记就从看板上消失了。
+   */
+  const visibleColumns = useMemo(() => {
+    if (notesFilterCategoryKey === '') {
+      return columns;
+    }
+
+    return columns.filter(
+      (column) =>
+        column.key === notesFilterCategoryKey ||
+        column.key === MASTERED_GROUP_KEY,
+    );
+  }, [columns, notesFilterCategoryKey]);
 
   /** 表格视图的行：一行一篇，按当前排序状态排好 */
   const rows = useMemo(
@@ -119,8 +152,26 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     [filteredNotes, plan, sort],
   );
 
-  /** 表格里的可见顺序，翻页与计数在表格视图下也走这一份 */
-  const rowNotes = useMemo(() => rows.map((row) => row.note), [rows]);
+  /**
+   * 分组显示时的表格分段：段序跟分类清单，已掌握固定最后；段内沿用上面的排序。
+   * 关掉分组就是 null，表格按平铺渲染。
+   */
+  const groups = useMemo(
+    () => (grouped.grouped ? groupNoteRows(rows, plan) : null),
+    [grouped.grouped, plan, rows],
+  );
+
+  /**
+   * 屏幕上的行序：分组时按分段铺开（段头插在段与段之间），平铺时就是排序结果。
+   * 翻页、计数与预览文件列表都按这一份走，观感与点「下一篇」的去向才对得上。
+   */
+  const rowNotes = useMemo(
+    () =>
+      (groups === null ? rows : groups.flatMap((group) => group.rows)).map(
+        (row) => row.note,
+      ),
+    [groups, rows],
+  );
 
   /**
    * 翻页与计数只在「当前视图看得见的那一份」里进行：
@@ -136,8 +187,15 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
       return rowNotes;
     }
 
-    return columns.find((column) => column.key === active.categoryKey)
-      ?.notes ?? NO_NOTES;
+    /*
+     * 看板按「这一篇现在所在的那一列」走：分组显示时标熟笔记在「已掌握」列，
+     * 按分类键找不到它，计数与翻篇会落到一个不含它的列上。
+     */
+    return (
+      columns.find((column) =>
+        column.notes.some((note) => note.name === active.name),
+      )?.notes ?? NO_NOTES
+    );
   }, [active, columns, rowNotes, view]);
 
   /**
@@ -299,6 +357,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     columns,
     visibleColumns,
     rows,
+    groups,
     rowNotes,
     scopeNotes,
     pageNotes,
@@ -306,6 +365,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     sort,
     sortBy,
     viewMode,
+    grouped,
     notesFilter,
     notesFilterOpen,
     setNotesFilterOpen,

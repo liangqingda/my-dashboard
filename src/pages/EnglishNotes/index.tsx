@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { UnstyledButton } from '@mantine/core';
 import { IconLayoutGrid, IconLayoutList } from '@tabler/icons-react';
 
@@ -9,6 +10,7 @@ import { cx } from '@/utils/cx';
 
 import NotesBoard from './NotesBoard';
 import NotesFilter from './NotesFilter';
+import NotesSettings from './NotesSettings';
 import NotesTable from './NotesTable';
 import NotePreviewModal from './NotePreviewModal';
 import { useNotesPageState } from './hooks/useNotesPageState';
@@ -22,6 +24,8 @@ const English = () => {
     activeNote,
     dockedNoteKeys,
     error,
+    grouped,
+    groups,
     loading,
     notesFilter,
     notesFilterOpen,
@@ -38,6 +42,8 @@ const English = () => {
     visibleColumns,
   } = state;
   const canEdit = isLocalCapable() && activeNote.content !== null;
+  /** 列表设置弹层是否打开：由页面持有，切视图时不留下一个悬着的弹层 */
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <>
@@ -76,6 +82,13 @@ const English = () => {
                 <IconLayoutList size={16} stroke={1.9} />
               )}
             </FreeIconAction>
+            {/* 列表设置：分组显示等列表现偏好，与文件页那颗齿轮同一套弹层面板 */}
+            <NotesSettings
+              grouped={grouped.grouped}
+              onGroupedChange={grouped.setGrouped}
+              onOpenChange={setSettingsOpen}
+              opened={settingsOpen}
+            />
           </>
         }
         fill
@@ -114,6 +127,7 @@ const English = () => {
             <NotesTable
               dockedNoteKeys={dockedNoteKeys}
               filtered={notesFilter.active}
+              groups={groups}
               loading={loading}
               onOpen={state.openPreview}
               onSort={sortBy}
@@ -130,6 +144,7 @@ const English = () => {
         body={activeNote.content}
         filter={previewFilter}
         loading={activeNote.loading}
+        mastery={activeNote.mastery}
         notes={pageNotes}
         onClose={state.closePreview}
         onMinimize={state.minimizePreview}

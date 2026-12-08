@@ -7,9 +7,17 @@
 
 import { notify } from '@/utils/notify';
 
-import type { DeletedNoteResult, NoteDeleteMode } from '../types';
+import type {
+  DeletedNoteResult,
+  MasteredNoteResult,
+  NoteDeleteMode,
+} from '../types';
 
-import { deleteEnglishNote, saveEnglishNote } from './notes-api';
+import {
+  deleteEnglishNote,
+  masterEnglishNote,
+  saveEnglishNote,
+} from './notes-api';
 
 /** 删除结果的第一段：这一篇删掉了什么 / 留住了什么 */
 const describeDeletedHead = ({
@@ -118,4 +126,39 @@ export const saveEnglishNoteWithCommitNotice = async (
   return saved.commitError
     ? { notice: `自动提交失败：${saved.commitError}` }
     : {};
+};
+
+/**
+ * 标熟一篇笔记并弹结果提示：说清挪没挪、提交到了哪一步。
+ *
+ * 标熟本身不可撤销（页面上没有再标一次的说法），所以提示要交代新位置；
+ * 提交失败不算标熟失败——文件已经在归档里，只是没进 git，按警告色提示。
+ *
+ * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md`
+ * @returns 接口原始结果，由调用方决定关窗与列表重取
+ */
+export const masterEnglishNoteWithNotice = async (
+  name: string,
+): Promise<MasteredNoteResult> => {
+  const mastered = await masterEnglishNote(name);
+  const head = mastered.moved
+    ? `已标熟，笔记挪进 ${mastered.name}`
+    : '这一篇原本就在归档里';
+
+  /** 提交那一句：没提交（无可提交内容）就不多说一句 */
+  const commitLine = ((): string => {
+    if (mastered.commitError) {
+      return `自动提交失败：${mastered.commitError}`;
+    }
+
+    return mastered.commitHash ? `已提交 ${mastered.commitHash}` : '';
+  })();
+
+  notify({
+    color: mastered.commitError ? 'orange' : 'teal',
+    message: commitLine === '' ? head : `${head}；${commitLine}`,
+    title: '已标熟',
+  });
+
+  return mastered;
 };
