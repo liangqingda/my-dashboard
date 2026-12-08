@@ -128,6 +128,12 @@ export type DockDescriptor = DockWindowPayload & {
   origin?: 'page' | 'dock';
   /** 当前不可收起（编辑中 / 上层确认开着）：按钮保留但禁用 */
   disabled?: boolean;
+  /**
+   * 这一层开在哪扇窗里（二层弹窗，如整篇预览里点开的子区块预览）：
+   * 值等于宿主窗登记进弹窗栈的 id。点宿主窗的图标时先收掉这一层、窗留在原地，
+   * 不把宿主窗连同它一起收进程序坞。
+   */
+  nestedIn?: string;
 };
 
 /**
@@ -280,6 +286,11 @@ export type DockModalRegistration = {
   origin: 'dock' | 'page';
   /** 点图标 / 同 id 恢复：把这一扇收回程序坞（条目保留） */
   minimize: () => void;
+  /**
+   * 这一层开在哪扇窗里（二层弹窗）：点宿主窗的图标时先收掉这一层，宿主窗留着。
+   * 只有二层弹窗传，宿主窗前的一层不传。
+   */
+  nestedIn?: string;
   /**
    * 同一内容改由程序坞窗口显示：页面这一扇就地收掉（不跑飞入、不动条目）。
    * 坞窗自己返回空动作。

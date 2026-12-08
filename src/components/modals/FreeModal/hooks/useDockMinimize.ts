@@ -194,9 +194,19 @@ export const useDockMinimize = ({
       dismiss,
       id: dockId,
       minimize,
+      // 二层弹窗带上宿主窗的 id：点宿主窗图标时先收这一层，窗不跟着收起
+      nestedIn: dock?.nestedIn,
       origin: dock?.origin ?? 'page',
     });
-  }, [dismiss, dock?.origin, dockDisabled, dockId, minimize, opened]);
+  }, [
+    dismiss,
+    dock?.nestedIn,
+    dock?.origin,
+    dockDisabled,
+    dockId,
+    minimize,
+    opened,
+  ]);
 
   /*
    * 已收录：页面弹窗看内容那条，程序坞窗口看它挂着的图标那条（`windowOwnerId`，

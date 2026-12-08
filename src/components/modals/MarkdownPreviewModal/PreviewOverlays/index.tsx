@@ -34,6 +34,7 @@ const PreviewOverlays = ({
   detailsScope,
   dockable,
   dockOrigin = 'page',
+  nestedIn,
   remove,
   relativePath,
   removal,
@@ -66,6 +67,7 @@ const PreviewOverlays = ({
       ? {
           id: `markdown-section:anchor:${storageScope}:${title}:${anchorSection.anchor}`,
           kind: 'markdown-section',
+          nestedIn,
           origin: 'page',
           snapshot: {
             noteTitle: title,
@@ -85,6 +87,7 @@ const PreviewOverlays = ({
       ? {
           id: `markdown-section:details:${storageScope}:${title}:${detailSection.key}`,
           kind: 'markdown-section',
+          nestedIn,
           origin: 'page',
           snapshot: {
             noteTitle: title,

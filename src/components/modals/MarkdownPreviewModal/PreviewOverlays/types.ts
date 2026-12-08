@@ -42,6 +42,11 @@ export type PreviewOverlaysProps = {
   dockable: boolean;
   /** 主预览是不是程序坞恢复窗：是则两层子预览抬到二层弹窗档，压过所属坞窗 */
   dockOrigin?: 'page' | 'dock';
+  /**
+   * 主预览登记进弹窗栈的那条 id：两层子预览据此说明「开在哪扇窗里」，
+   * 点主预览的图标时先收这一层，主预览留着。不传（不可收起）时子预览也不登记这层关系。
+   */
+  nestedIn?: string;
   /** 删除配置：不传就没有删除确认层 */
   remove?: MarkdownPreviewRemove;
   /** 删除确认层的状态 */

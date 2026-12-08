@@ -18,6 +18,7 @@ import { loadDockWindow } from '../windows/registry';
 import type { DockEntry, DockWindowOpenedFrom } from '../types';
 import type { DockSlideDirection } from '../utils/dock-motion';
 import { closeExitOf } from '../utils/dock-exit';
+import { dockNestedModalOf } from '../utils/dock-nested-modal';
 
 type RestoreDockWindowOptions = {
   activateEntry: (
@@ -81,6 +82,13 @@ export const restoreDockWindow = ({
 
   const { current } = windowRef;
 
+  /**
+   * 这一窗正显示这条内容、上面又压着开在它里面的二层弹窗（子区块预览这类）：
+   * 点图标只收掉那一层，窗留在原地。用户这一下要的是回到这扇窗，
+   * 不是把窗连同上层一起收进程序坞。
+   */
+  const nestedModal = dockNestedModalOf(modalStack.current, id);
+
   /** 页面里开着的那一扇（同内容才可能同 id） */
   const pageModal = modalStack.current.find(
     (candidate) => candidate.id === id && candidate.origin === 'page',
@@ -109,6 +117,12 @@ export const restoreDockWindow = ({
      * 再点图标就是把它收回程序坞，不能又装一扇程序坞窗口出来。
      */
     if (pageModal !== undefined) {
+      if (nestedModal !== undefined) {
+        nestedModal.dismiss();
+
+        return;
+      }
+
       pageModal.minimize();
 
       return;
@@ -122,6 +136,12 @@ export const restoreDockWindow = ({
 
     // 窗里正显示这一条：点它的图标就是把这一窗收回程序坞
     if (contentIdRef.current === id) {
+      if (nestedModal !== undefined) {
+        nestedModal.dismiss();
+
+        return;
+      }
+
       // 走登记的收起动作：翻篇后的最新快照只有这一窗的描述符知道
       if (dockWindowModal !== undefined) {
         dockWindowModal.minimize();

@@ -410,6 +410,7 @@ const MarkdownPreviewModal = ({
         detailsScope={interactions.detailsScope.scope}
         dockOrigin={dockOrigin}
         dockable={dockable}
+        nestedIn={dockable ? dockIdentity : undefined}
         relativePath={relativePath}
         removal={removal}
         remove={remove}
