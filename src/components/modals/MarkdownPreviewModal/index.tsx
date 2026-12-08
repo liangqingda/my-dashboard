@@ -246,7 +246,7 @@ const MarkdownPreviewModal = ({
         beforeMinimize={fullscreen ? toggleFullscreen : undefined}
         closeButton={!editing.editing}
         closeLabel="关闭预览"
-        closeOnEscape={panel === null && !interactions.subPreviewOpen && !removal.confirming}
+        closeOnEscape={panel === null && !interactions.subPreviewOpen}
         /* 常规态框体顶到非全屏可用高度上限，与全局快捷命令窗同一档高；两列仍在框体内部各自滚 */
         contentStyle={{ height: '100%' }}
         copy={
@@ -365,10 +365,10 @@ const MarkdownPreviewModal = ({
             : null
         }
         opened={opened}
-        shortcutsEnabled={!loading && !interactions.subPreviewOpen && !removal.confirming}
+        shortcutsEnabled={!loading && !interactions.subPreviewOpen}
         surfaceId={dockOrigin === 'dock' ? dockId : undefined}
         title={title}
-        trapFocus={!interactions.subPreviewOpen && !removal.confirming}
+        trapFocus={!interactions.subPreviewOpen}
       >
         {/* 正文工作区：左侧目录 + 右侧阅读 / 编辑区；筛选 / 渲染 / 目录定位都归它 */}
         <PreviewWorkspace

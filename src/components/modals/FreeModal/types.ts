@@ -224,6 +224,12 @@ export type FreeModalProps = {
   /** 整组收掉翻页 / 全屏快捷键（加载中、上层浮层开着时传 false） */
   shortcutsEnabled?: boolean;
   /**
+   * 本窗叠在别的弹窗上面、且永远在最上面（目前的用法只有确认层）：开着期间其它 `FreeModal`
+   * 的 Esc / 空格 / 整套快捷键与焦点陷阱自动让位，一次按键只关最上面那层。
+   * 叠层下方的窗不用再各传 `closeOnEscape={!confirming}` 这类口径。
+   */
+  topLayer?: boolean;
+  /**
    * 收起到程序坞：给了它，header 关闭按钮左边固定多一颗最小化按钮，
    * 点它 / 按单键 `M` 切它的收录状态：已收录移除、未收录加入（条目与快照由调用方给，见 `@/dock/types`）。
    * 编辑中、上层确认开着时用 `disabled` 保留按钮位置但不让收。

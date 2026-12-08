@@ -153,12 +153,16 @@
     不在这里直接删）。两个键都认：macOS 键盘上印着 delete 的那颗发出来的就是 `Backspace`；
   - **业务自己的单键**：传 `extraKeys`（键名小写 → 动作）挂进这一套监听，只在本窗开着时生效；
     业务弹窗要加一个快捷键就传它，不要自己 `addEventListener`（否则会和 Esc / 空格两套抢键）。
+  - **叠层让位**：上面压着一层标了 `topLayer` 的窗（确认层）时，底下这扇窗的 Esc、空格、
+    整套快捷键与焦点陷阱一起收掉——一次按键只关最上面那层。判据在 `hooks/useModalLayerGate`，
+    新增一处叠层只要给上层标 `topLayer`，底下不用再各传一套 `!confirming`。
   放行口径：带 ⌘ / Ctrl / Alt 的组合键不拦、正在输入（输入框 / 可编辑区）不拦、按住连发不算；
-  翻页、方向键、全屏、列表开合、面板显隐、截图、复制与删除可由 `shortcutsEnabled` 整组收掉（加载中、上层浮层开着时），
-  收掉时**连空格一起收**——上层确认层开着，底下的播放器不该还在响应播放 / 暂停。
+  翻页、方向键、全屏、列表开合、面板显隐、截图、复制与删除可由 `shortcutsEnabled` 整组收掉（加载中、窗内浮层 / 上层浮层开着时），
+  收掉时**连空格一起收**——这些状态下不该还能翻页、收坞，底下的播放器也不该还在响应播放 / 暂停。
   程序坞窗口压在这一层上时，`FreeModal` 还会把快捷键与焦点陷阱让给顶层，避免两扇窗同时按 `F`
   去请求浏览器 Fullscreen API。例外：挂在坞窗宿主子树里的二层弹窗（整篇预览内点开的子区块预览、
-  宿主里弹出的二次确认）属于前台这扇坞窗，不退居背景，快捷键与焦点陷阱照常生效。
+  宿主里弹出的二次确认）属于前台这扇坞窗，不因背后有坞窗而退居背景，快捷键与焦点陷阱照常生效；
+  它们自己上面再压一层确认时，仍按上一条「叠层让位」把键让给那一层。
   复制与删除的键位收在外壳：同一操作只要有两扇弹窗都要用，键位就必须只有一份（留在一处就会出现
   「这边能用、那边不能用」）；具体复制什么、删除时怎么确认仍归调用方。
 - **初始焦点**：内容最前面固定放一个 `FocusTrap.InitialFocus`（`data-autofocus` 隐藏节点，
@@ -252,8 +256,9 @@
 | `extraKeys` | 业务自己的单键动作（`{ c: 开合收藏面板 }` 这类，键名小写）；只在本窗开着时生效，业务侧不自己监听 keydown |
 | `closeButton` | 是否显示关闭按钮，默认显示（编辑态这类「关不掉」的场景传 `false`） |
 | `closeOnClickOutside` | 普通弹窗点遮罩是否关窗，默认 `true`。已收录的弹窗不看这一项：遮罩只负责收进程序坞；未收录时仍按这一项正常关闭，绝不误收 |
-| `closeOnEscape` / `closeOnSpace` / `spaceAction` / `restoreOwnerOnSpace` / `trapFocus` | Esc 是否关窗、空格是否允许收起 / 关窗（默认跟随 `closeOnEscape`）；`spaceAction` 定空格关闭的口径（`dismiss` 收回程序坞 / `close` 与 X 同一口径：关闭这一窗、条目留着），内容翻到程序坞外时两者都先装回自己那条；`restoreOwnerOnSpace` 默认 `true`，自己带空格去向设置的窗（视频预览）传 `false`、空格仍按设置走；上层浮层开着时由调用方关掉，避免一下全关 / 焦点被抢、是否锁焦点 |
-| `shortcutsEnabled` | 默认 `true`；加载中、上层浮层开着时传 `false`，一次收掉翻页、方向键、`F` 全屏、`M` 切程序坞、`L` 列表、`S` 面板、`C` 复制与删除键（空格也一并收；只关窗的 `closeOnSpace` 另把关） |
+| `closeOnEscape` / `closeOnSpace` / `spaceAction` / `restoreOwnerOnSpace` / `trapFocus` | Esc 是否关窗、空格是否允许收起 / 关窗（默认跟随 `closeOnEscape`）；`spaceAction` 定空格关闭的口径（`dismiss` 收回程序坞 / `close` 与 X 同一口径：关闭这一窗、条目留着），内容翻到程序坞外时两者都先装回自己那条；`restoreOwnerOnSpace` 默认 `true`，自己带空格去向设置的窗（视频预览）传 `false`、空格仍按设置走；窗内浮层 / 裁剪这类模式开着时由调用方关掉（叠在别的弹窗上面的确认层另由 `topLayer` 自动让位）；`trapFocus` 是否锁焦点，默认 `true` |
+| `shortcutsEnabled` | 默认 `true`；加载中、窗内浮层开着时传 `false`，一次收掉翻页、方向键、`F` 全屏、`M` 切程序坞、`L` 列表、`S` 面板、`C` 复制与删除键（空格也一并收；只关窗的 `closeOnSpace` 另把关） |
+| `topLayer` | 默认 `false`；本窗叠在别的弹窗上面且永远在最上面（确认层）时传 `true`：开着期间其它 `FreeModal` 的 Esc、空格、快捷键与焦点陷阱自动让位，一次按键只关这一层。叠层下方不用再各写一遍 `!confirming` 口径 |
 | `frame` / `size` / `centered` / `closeLabel` | `frame` 定非全屏框体的档位：`fill`（默认）铺满坞条上方，`size` 不参与；`fixed` 是固定尺寸小窗，宽度走 `size`（默认 `min(1200px, 92vw)`）、高度随内容。`centered` 只对 `fixed` 有意义（`fill` 贴下沿摆）；`closeLabel` 是关闭按钮的 `aria-label` |
 | `contentClassName` / `bodyClassName` / `innerClassName` | 只加增量类名，复制框体 / header 样式不算；`innerClassName` 加在 Mantine 内层定位容器上（全屏时清两侧 5vw 内边距用） |
 

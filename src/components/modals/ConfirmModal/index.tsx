@@ -65,6 +65,8 @@ const ConfirmModal = ({
       opened={opened}
       size={size}
       title={title}
+      /* 确认层永远压在所有弹窗上面：开着期间底下那扇整组让位（Esc / 空格 / 快捷键 / 焦点陷阱） */
+      topLayer
       trapFocus={trapFocus}
       zIndex={zIndex}
     >

@@ -86,8 +86,6 @@ const RecordDetailModal = ({
       beforeMinimize={fullscreen ? toggleFullscreen : undefined}
       closeButton
       closeLabel="关闭记录详情"
-      closeOnEscape={!confirming}
-      closeOnSpace={!confirming}
       copy={
         recordId === null
           ? undefined
@@ -114,9 +112,7 @@ const RecordDetailModal = ({
       onClose={onClose}
       onRequestDelete={onRequestDelete ?? null}
       opened={recordId !== null}
-      shortcutsEnabled={!confirming}
       title={title ?? '记录详情'}
-      trapFocus={!confirming}
     >
       {recordId === null ? null : (
         <PreviewSwitch

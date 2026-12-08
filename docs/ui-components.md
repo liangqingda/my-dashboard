@@ -72,6 +72,11 @@
 （确认、短表单、快捷命令清单这类）传 `frame="fixed"`（固定宽度、高度随内容、居中）。
 业务弹窗不按页面另调留白与宽度档；缺档位先给外壳加，不在业务里抄一份框体。
 
+**叠层只有最上面那层吃键**：压在别的弹窗上面的窗（目前的唯一形态是确认层）由外壳的 `topLayer`
+声明；开着期间底下所有 `FreeModal` 的 Esc、空格、整套快捷键与焦点陷阱一起让位，按一次只关最上面
+那层。叠层下方不再各写一遍 `closeOnEscape={!confirming}` 这类口径——新增一处叠层只要给上层标
+`topLayer`，否则漏一处就是「一下关两扇」。
+
 **勾选 / 单选只有一个形态**：Mantine `Checkbox` / `Radio` 只许在 `FreeChoice` 里直连，别处再 import 一次
 就是两套热区与间距。唯一例外是删除确认层（`MarkdownPreviewModal/DeleteConfirm`）：它要用
 `Checkbox.Group` 管勾选集合，登记在 `check-structure` 的 `allowFiles` 里；标记本身仍走 `FreeChoice`。

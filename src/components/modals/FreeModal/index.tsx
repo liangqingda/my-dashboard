@@ -24,6 +24,7 @@ import { useDockMinimize } from './hooks/useDockMinimize';
 import { useEscapeOnFullscreenExit } from './hooks/useEscapeOnFullscreenExit';
 import { useModalClosePlan } from './hooks/useModalClosePlan';
 import { useModalDockState } from './hooks/useModalDockState';
+import { useModalLayerGate } from './hooks/useModalLayerGate';
 import { useModalSurfaceMotion } from './hooks/useModalSurfaceMotion';
 import { useOverlayFocusGuard } from './hooks/useOverlayFocusGuard';
 import { useModalShortcuts } from './hooks/useModalShortcuts';
@@ -104,6 +105,7 @@ const FreeModal = ({
   surfaceId,
   title,
   tipDark = false,
+  topLayer = false,
   trapFocus = true,
   zIndex,
 }: FreeModalProps) => {
@@ -144,6 +146,11 @@ const FreeModal = ({
       fullscreenActive,
       opened,
     });
+  /**
+   * 上面压着一层（确认层）时整扇窗让位：Esc、空格、整套快捷键与焦点陷阱一起收掉，
+   * 这一下只留给最上面那层。判据见 `useModalLayerGate`，调用方不用再手传三个 `!confirming`。
+   */
+  const standDown = useModalLayerGate({ opened, topLayer });
 
   /**
    * 非全屏框体的两种档位：`fill` 铺满坞条上方那一整块（全站默认），`fixed` 是内容量确定的小窗。
@@ -242,7 +249,7 @@ const FreeModal = ({
   /** 整屏里的 Esc 被浏览器吞掉：业务按 `fullscreenchange` 反推上来，仍按 Esc 同一口径收场 */
   useEscapeOnFullscreenExit({
     close: closeAction,
-    closeOnEscape,
+    closeOnEscape: closeOnEscape && !standDown,
     escapeOverridden,
     onRequestEscape,
     opened,
@@ -296,7 +303,7 @@ const FreeModal = ({
     closeOnSpace: closeOnSpace ?? closeOnEscape,
     copy: copy?.text,
     copyMessage: copy?.message,
-    disabled: shortcutsEnabled === false || backgroundDockWindow,
+    disabled: shortcutsEnabled === false || backgroundDockWindow || standDown,
     enabled: opened,
     /*
      * 全屏里方向键照旧切程序坞条目；交给媒体的窗（视频）由 `useModalShortcuts` 的
@@ -376,7 +383,7 @@ const FreeModal = ({
         title: styles.title,
       }}
       closeOnClickOutside={false}
-      closeOnEscape={closeOnEscape && !escapeOverridden}
+      closeOnEscape={closeOnEscape && !escapeOverridden && !standDown}
       {...surfaceProps}
       fullScreen={fullscreen?.active ?? false}
       /* 收坞保活的窗：关掉时留在 DOM 里，收起期间键盘与焦点陷阱一并停用 */
@@ -443,7 +450,7 @@ const FreeModal = ({
        * 关窗先播收缩、播完才真正 `onClose`。组件库自己再淡一次就会和几何动画叠在一起。
        */
       transitionProps={{ duration: 0, exitDuration: 0 }}
-      trapFocus={trapFocus && !backgroundDockWindow}
+      trapFocus={trapFocus && !backgroundDockWindow && !standDown}
       withCloseButton={false}
       zIndex={effectiveZIndex}
     >
