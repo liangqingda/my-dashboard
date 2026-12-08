@@ -37,6 +37,24 @@ export type NotesFilterCondition = {
   categoryKey: string;
 };
 
+/** 分组显示时的一段：段键、段标题与段内的行（段内沿用列表的添加时间倒序） */
+export type RecordGroup = {
+  /** 段键：分类键；清单里没声明的分类用自身键，没有分类的记录是空串 */
+  key: string;
+  /** 段标题：分类清单里的中文名；没声明时回落记录里的分类名，空分类回落「未分类」 */
+  label: string;
+  /** 段内的行 */
+  rows: TechRecord[];
+};
+
+/** 分组显示偏好（见 `hooks/useNotesGrouped.ts`） */
+export type UseNotesGroupedResult = {
+  /** 是否按分类分组展示 */
+  grouped: boolean;
+  /** 开合分组显示（写回 localStorage） */
+  setGrouped: (grouped: boolean) => void;
+};
+
 /** 列表筛选 hook 暴露的状态与动作（见 `hooks/useNotesFilter.ts`） */
 export type UseNotesFilterResult = {
   /** 当前关键词；空串表示不按关键词筛 */

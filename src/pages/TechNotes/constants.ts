@@ -57,6 +57,15 @@ export const NOTES_FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
   'notes-filter-category',
 );
 
+/**
+ * 分组显示的存储键：刷新页面后保持上次的选择。
+ * 默认关闭——与改动前一样平铺，用户自己打开才按分类切段。
+ */
+export const GROUPED_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'grouped',
+);
+
 /** 时间范围的编解码：只认六档，写坏的存储值回落「全部时间」 */
 export const NOTES_FILTER_RANGE_CODEC = createChoiceCodec<NotesTimeRange>(
   ['all', 'hour', 'day', 'week', 'month', 'date'],

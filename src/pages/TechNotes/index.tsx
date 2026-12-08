@@ -7,12 +7,18 @@ import { onPageRefresh } from '@/utils/page-refresh';
 
 import NotePreviewModal from './NotePreviewModal';
 import NotesFilter from './NotesFilter';
+import NotesSettings from './NotesSettings';
 import NotesTable from './NotesTable';
 import { useActiveNote } from './hooks/useActiveNote';
 import { useNotesFilter } from './hooks/useNotesFilter';
+import { useNotesGrouped } from './hooks/useNotesGrouped';
 import { useTechNotes } from './hooks/useTechNotes';
 import { clearNoteCache } from './utils/note-cache';
-import { buildCategoryLabels, orderByAddedDesc } from './utils/notes';
+import {
+  buildCategoryLabels,
+  groupByCategory,
+  orderByAddedDesc,
+} from './utils/notes';
 
 import styles from './index.scss';
 
@@ -42,14 +48,35 @@ const TechNotes = () => {
   const notesFilter = useNotesFilter(categoryLabels);
   const [notesFilterOpen, setNotesFilterOpen] = useState(false);
 
+  /** 分组显示偏好：记在 localStorage 里，默认平铺 */
+  const grouped = useNotesGrouped();
+  /** 列表设置弹层是否打开：由页面持有，关掉页面时不留一个悬着的弹层 */
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
   /** 当前筛选后真正参与展示的记录：按添加时间倒序，表格与预览翻篇都用这一份 */
   const visibleRecords = useMemo(
     () => orderByAddedDesc(notesFilter.apply(records)),
     [notesFilter, records],
   );
 
+  /** 分组显示时的表格分段：段序跟分类清单；关掉分组就是 null，表格按平铺渲染 */
+  const groups = useMemo(
+    () => (grouped.grouped ? groupByCategory(visibleRecords, categories) : null),
+    [categories, grouped.grouped, visibleRecords],
+  );
+
+  /**
+   * 屏幕上的行序：分组时按分段铺开（段头插在段与段之间），平铺时就是排序结果。
+   * 翻篇、计数与预览列表都按这一份走，观感与点「下一篇」的去向才对得上。
+   */
+  const pageRecords = useMemo(
+    () =>
+      groups === null ? visibleRecords : groups.flatMap((group) => group.rows),
+    [groups, visibleRecords],
+  );
+
   /** 详情的开合、取正文与翻篇 */
-  const activeNote = useActiveNote({ notes: visibleRecords });
+  const activeNote = useActiveNote({ notes: pageRecords });
 
   /** 列表滚动容器的视口：换筛选后把滚动位置拉回顶部 */
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -58,37 +85,46 @@ const TechNotes = () => {
     activeNote.active === null
       ? undefined
       : {
-          index: visibleRecords.findIndex(
+          index: pageRecords.findIndex(
             (item) => item.id === activeNote.active?.id,
           ) + 1,
-          total: visibleRecords.length,
+          total: pageRecords.length,
         };
 
   return (
     <>
       <MenuContentLayout
         actions={
-          <FilterButton
-            active={notesFilter.active}
-            label="筛选笔记"
-            onChange={setNotesFilterOpen}
-            opened={notesFilterOpen}
-            shortcut="S"
-            width={288}
-          >
-            <NotesFilter
-              categories={categories}
-              categoryKey={notesFilter.categoryKey}
-              date={notesFilter.date}
-              keyword={notesFilter.keyword}
-              onCategoryChange={notesFilter.setCategoryKey}
-              onDateChange={notesFilter.setDate}
-              onKeywordChange={notesFilter.setKeyword}
-              onRangeChange={notesFilter.setRange}
-              onReset={notesFilter.reset}
-              range={notesFilter.range}
+          <>
+            <FilterButton
+              active={notesFilter.active}
+              label="筛选笔记"
+              onChange={setNotesFilterOpen}
+              opened={notesFilterOpen}
+              shortcut="S"
+              width={288}
+            >
+              <NotesFilter
+                categories={categories}
+                categoryKey={notesFilter.categoryKey}
+                date={notesFilter.date}
+                keyword={notesFilter.keyword}
+                onCategoryChange={notesFilter.setCategoryKey}
+                onDateChange={notesFilter.setDate}
+                onKeywordChange={notesFilter.setKeyword}
+                onRangeChange={notesFilter.setRange}
+                onReset={notesFilter.reset}
+                range={notesFilter.range}
+              />
+            </FilterButton>
+            {/* 列表设置：分组展示，与英语笔记页那颗齿轮同一套弹层面板 */}
+            <NotesSettings
+              grouped={grouped.grouped}
+              onGroupedChange={grouped.setGrouped}
+              onOpenChange={setSettingsOpen}
+              opened={settingsOpen}
             />
-          </FilterButton>
+          </>
         }
         fill
         onToggleFilter={() => setNotesFilterOpen(!notesFilterOpen)}
@@ -109,6 +145,7 @@ const TechNotes = () => {
           <NotesTable
             categoryLabels={categoryLabels}
             filtered={notesFilter.active}
+            groups={groups}
             loading={loading}
             onOpen={activeNote.open}
             rows={visibleRecords}
@@ -121,11 +158,11 @@ const TechNotes = () => {
         active={activeNote.active}
         body={activeNote.content}
         loading={activeNote.loading}
-        notes={visibleRecords}
+        notes={pageRecords}
         onClose={activeNote.close}
-        onNext={visibleRecords.length > 1 ? () => activeNote.step(1) : null}
+        onNext={pageRecords.length > 1 ? () => activeNote.step(1) : null}
         onOpen={activeNote.open}
-        onPrevious={visibleRecords.length > 1 ? () => activeNote.step(-1) : null}
+        onPrevious={pageRecords.length > 1 ? () => activeNote.step(-1) : null}
         opened={activeNote.active !== null}
         position={position}
       />
