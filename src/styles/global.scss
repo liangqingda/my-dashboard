@@ -241,8 +241,8 @@
    * 只做隐约的可继续滚动暗示，比托浮层的 popover 影更轻，不画成一道硬分隔。
    */
   --app-float-shadow-edge:
-    0 -2px 6px rgb(23 37 34 / 6%),
-    0 -10px 18px -10px rgb(23 37 34 / 14%);
+    0 -2px 6px rgb(23 37 34 / 5%),
+    0 -10px 18px -10px rgb(23 37 34 / 11%);
 
   /* status */
   --app-status-ok: #0e7a3d;
@@ -426,8 +426,8 @@ html[data-mantine-color-scheme='dark'] {
 
   /* 暗色边界影：同浮层思路用纯黑压暗，墨色在暗底上没有明暗差；比托层影略轻一档 */
   --app-float-shadow-edge:
-    0 -2px 6px rgb(0 0 0 / 24%),
-    0 -10px 18px -10px rgb(0 0 0 / 40%);
+    0 -2px 6px rgb(0 0 0 / 16%),
+    0 -10px 18px -10px rgb(0 0 0 / 28%);
 
   /* 暗色下代码仍取 chrome 档底色、ink 档字色（与浅色同一份口径，见浅色块那份说明）；
      代码靠等宽字体 + 芯片底色与标题区分，不会被读成小标题 */
