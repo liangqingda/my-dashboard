@@ -38,7 +38,7 @@
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
 | 弹层设置面板里的字段（标题 + 控件，可带当前值、可整行、可紧凑随内容宽） | `FreePanelField` |
 | 弹层面板里的字段（标题 + 下拉 + 一行口径说明） | `FreeSelectField` |
-| 弹层面板底部（一句边界说明 + 重置） | `FreePanelFooter` |
+| 弹层面板底部（边界说明可选 + 重置） | `FreePanelFooter`；内容区可滚动时底部边界阴影走 `useScrollEdge`（见「滚动边界阴影」一节） |
 | 日期选择 | `@mantine/dates` 的 `DatePicker`（内联日历）/ `DatePickerInput`（带弹层的日期输入）；全站日历口径（中文、周一为第一天）由 `src/main.tsx` 的 `DatesProvider` 统一给，不要自己拼日历或改用原生 `type="date"` |
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
 | 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
@@ -305,6 +305,18 @@
 - 目标是组件库 / 布局写在 DOM 上的**全局类**（示例：`<Notifications className="app-notifications">`）时，
   规则只能写 `global.scss`——`src/` 下其余 `.scss` 都会被隐式转成 CSS Module、类名带哈希，
   生成的选择器对不上那个全局类，规则静默失效（编译不报、产物也看不出少了一条）。
+
+## 滚动边界阴影（固定底栏的可滚提示）
+
+面板「内容区滚动 + 底部固定收尾行」时，内容没滚到底，收尾行上方压一条分割线 + 向上软影提示底下还有内容；
+滚到底后整条撤掉。判定与外观分开落：
+
+- **边界判定**走 `@/hooks/useScrollEdge`：订阅滚动 / 窗口 resize / 内容尺寸变化（`ResizeObserver`），
+  返回是否还没滚到底；滚动事件 passive、rAF 合帧，挂载与内容补排后重算。业务不自己读
+  `scrollTop / clientHeight / scrollHeight` 拼一套判定。
+- **外观**只压底部一侧（顶部边界不做）：分割线取 `--app-line`，软影用就近浮层那档轻影，不另起配色；
+  阴影随判定结果挂载 / 卸载，不靠常驻一层再调透明度。
+- 内容本来就不超一屏（不可滚动）时不显示阴影；判定余量留 1px，避免收尾余量把阴影抖出来。
 
 ## 例外：编辑器表层的输入控件
 

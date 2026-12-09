@@ -12,6 +12,7 @@
  * 面板本身就是一个弹层，里面再套一层 Portal 会被判成「点在外面」而把面板收掉。
  */
 
+import { useCallback, useState } from 'react';
 import { Divider, Group, Stack, UnstyledButton } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import dayjs from 'dayjs';
@@ -21,6 +22,8 @@ import FreeChoice from '@/components/fields/FreeChoice';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
+import { useScrollEdge } from '@/hooks/useScrollEdge';
+import { cx } from '@/utils/cx';
 
 import type { NotesTimeRange } from '../types';
 
@@ -45,6 +48,13 @@ const NotesFilter = ({
   range,
 }: NotesFilterProps) => {
   const selectedDay = dayjs(date);
+  /** 内容区节点：面板晚一帧挂载，回调 ref 挂上后 setState 触发 effect 重跑判定 */
+  const [bodyElement, setBodyElement] = useState<HTMLDivElement | null>(null);
+  const attachBody = useCallback((node: HTMLDivElement | null) => {
+    setBodyElement(node);
+  }, []);
+  /** 内容区是否还没滚到底：没到底时底部收尾行上方压一条边界阴影 */
+  const canScrollDown = useScrollEdge(bodyElement);
   const selected = new Set(categoryKeys);
   /** 清单里哪些分类被勾了：勾满 = 全选，勾一部分 = 半选，一个没勾 = 未选 */
   const allSelected = categories.length > 0 && categories.every(({ key }) => selected.has(key));
@@ -71,7 +81,7 @@ const NotesFilter = ({
 
   return (
     <Stack className={styles.shell} gap="sm">
-      <Stack className={styles.body} gap="sm">
+      <Stack className={styles.body} gap="sm" ref={attachBody}>
         <FreeSearchInput
           ariaLabel="关键词"
           autoFocus
@@ -139,9 +149,9 @@ const NotesFilter = ({
         </Stack>
       </Stack>
 
-      {/* 底部重置：固定在面板底部，不随内容滚动 */}
+      {/* 底部重置：固定在面板底部，不随内容滚动；没滚到底时上方压一条边界阴影 */}
       <FreePanelFooter
-        className={styles.footer}
+        className={cx(styles.footer, canScrollDown && styles.footerShadow)}
         disabled={!active}
         onReset={onReset}
       />

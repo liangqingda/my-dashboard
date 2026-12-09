@@ -42,3 +42,12 @@
 .footer {
   flex: 0 0 auto;
 }
+
+/*
+ * 底部边界阴影：内容还没滚到底时，收尾行上方压一条分割线 + 向上软影，提示底下还有内容；
+ * 滚到底后整条撤掉。分割线取面板描边令牌，软影复用就近浮层那档轻影，不另起配色。
+ */
+.footerShadow {
+  border-top: 1px solid var(--app-line);
+  box-shadow: 0 -8px 16px -10px rgb(23 37 34 / 22%);
+}
