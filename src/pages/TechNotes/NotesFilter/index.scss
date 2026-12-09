@@ -2,3 +2,19 @@
 .datePicker {
   margin: -2px 0 2px;
 }
+
+/*
+ * 分类选项行：整行可点切换。hover 取浮层行中性浅底（`--app-panel-row-hover`），只做「可点」
+ * 暗示；选中态由勾选框自己表达，行底不染主色。不用 `--app-nav-row-*`——那是只染主色字色的
+ * 导航行口径；也不用 `--app-surface-hover`，暗色下与弹层外壳只差一级明度，压在面板上读不出来。
+ */
+.row {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 4px;
+  transition: background var(--app-nav-row-transition);
+
+  &:hover {
+    background: var(--app-panel-row-hover);
+  }
+}

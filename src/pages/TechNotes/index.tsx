@@ -154,10 +154,10 @@ const TechNotes = () => {
             >
               <NotesFilter
                 categories={categories}
-                categoryKey={notesFilter.categoryKey}
+                categoryKeys={notesFilter.categoryKeys}
                 date={notesFilter.date}
                 keyword={notesFilter.keyword}
-                onCategoryChange={notesFilter.setCategoryKey}
+                onCategoryKeysChange={notesFilter.setCategoryKeys}
                 onDateChange={notesFilter.setDate}
                 onKeywordChange={notesFilter.setKeyword}
                 onRangeChange={notesFilter.setRange}

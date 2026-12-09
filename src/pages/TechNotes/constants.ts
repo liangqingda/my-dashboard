@@ -58,6 +58,37 @@ export const NOTES_FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
 );
 
 /**
+ * 已选分类键的编解码：存 JSON 字符串数组，逐项校验去重；没写过、写坏了回落空数组
+ * （全部分类）。空数组是「不按分类筛」的合法默认态，区别于用户主动一个都不勾的边界情形。
+ */
+export const CATEGORY_KEYS_CODEC: StoredCodec<string[]> = {
+  decode: (raw) => {
+    if (raw === null) {
+      return [];
+    }
+
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    const RAW_KEYS = parsed.filter(
+      (item): item is string => typeof item === 'string',
+    );
+
+    return [...new Set(RAW_KEYS)];
+  },
+  encode: (value) => JSON.stringify(value),
+};
+
+/**
  * 分组显示的存储键：刷新页面后保持上次的选择。
  * 默认关闭——与改动前一样平铺，用户自己打开才按分类切段。
  */

@@ -1,22 +1,23 @@
 /**
  * 技术列表的筛选面板（页面 header 的筛选按钮点开就是这个）。
  *
- * 关键词一档输入 + 时间范围一档下拉 + 指定日期时出现的日历 + 分类一档下拉，
+ * 关键词一档输入 + 时间范围一档下拉 + 指定日期时出现的日历 + 分类一档复选清单，
  * 改动即时生效、不用点「应用」。面板本身无状态：条件由页面持有并持久化
  * （见 `hooks/useNotesFilter`），这里只把改动交回去——「刷新页面仍沿用上次的条件」
  * 因此只有一处实现。
  *
- * 关键词框挂 `autoFocus`：弹层一打开就能直接打字；两个下拉与底部收尾都走公共的
+ * 关键词框挂 `autoFocus`：弹层一打开就能直接打字；时间范围下拉与底部收尾都走公共的
  * `FreeSelectField` / `FreePanelFooter`，这一页只定「筛什么」。日历用
  * `@mantine/dates` 的 `DatePicker`（内联渲染、不带自己的弹层）：
  * 面板本身就是一个弹层，里面再套一层 Portal 会被判成「点在外面」而把面板收掉。
  */
 
-import { Stack } from '@mantine/core';
+import { Divider, Group, Stack, UnstyledButton } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import dayjs from 'dayjs';
 
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
+import FreeChoice from '@/components/fields/FreeChoice';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
@@ -28,12 +29,15 @@ import type { NotesFilterProps } from './types';
 
 import styles from './index.scss';
 
+/** 「全部分类」行的文案：未勾任何分类时就是不按分类筛 */
+const ALL_CATEGORIES_LABEL = '全部分类';
+
 const NotesFilter = ({
-  categoryKey,
   categories,
+  categoryKeys,
   date,
   keyword,
-  onCategoryChange,
+  onCategoryKeysChange,
   onDateChange,
   onKeywordChange,
   onRangeChange,
@@ -41,17 +45,29 @@ const NotesFilter = ({
   range,
 }: NotesFilterProps) => {
   const selectedDay = dayjs(date);
-  /** 分类下拉的数据：第一项是「全部分类」（空键 = 不按分类筛），其余来自索引的分类清单 */
-  const categoryData = [
-    { label: '全部分类', value: '' },
-    ...categories.map((category) => ({
-      label: category.name,
-      value: category.key,
-    })),
-  ];
+  const selected = new Set(categoryKeys);
+  /** 清单里哪些分类被勾了：勾满 = 全选，勾一部分 = 半选，一个没勾 = 未选 */
+  const allSelected = categories.length > 0 && categories.every(({ key }) => selected.has(key));
+  const partiallySelected = categoryKeys.length > 0 && !allSelected;
   /** 有没有条件生效：没有时「重置」置灰，点了也没东西可清 */
   const active =
-    range !== 'all' || categoryKey !== '' || keyword.trim() !== '';
+    range !== 'all' || categoryKeys.length > 0 || keyword.trim() !== '';
+
+  /** 勾 / 取消某一类：已在清单里就摘掉，不在就补上 */
+  const pickCategory = (key: string) => {
+    onCategoryKeysChange(
+      selected.has(key)
+        ? categoryKeys.filter((item) => item !== key)
+        : [...categoryKeys, key],
+    );
+  };
+
+  /** 点「全部」：已勾满就清成全部分类，没勾满就勾上清单里所有分类 */
+  const pickAll = () => {
+    onCategoryKeysChange(
+      allSelected ? [] : categories.map(({ key }) => key),
+    );
+  };
 
   return (
     <Stack gap="sm">
@@ -87,12 +103,39 @@ const NotesFilter = ({
         />
       ) : null}
 
-      <FreeSelectField
-        data={categoryData}
-        label="分类"
-        onChange={(value) => onCategoryChange(value)}
-        value={categoryKey}
-      />
+      <Stack gap={2}>
+        <UnstyledButton className={styles.row} onClick={pickAll}>
+          <Group gap="xs" wrap="nowrap">
+            {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
+            <FreeChoice
+              checked={allSelected}
+              control="checkbox"
+              indeterminate={partiallySelected}
+              readOnly
+            />
+            <span>{ALL_CATEGORIES_LABEL}</span>
+          </Group>
+        </UnstyledButton>
+
+        <Divider my={4} size="xs" />
+
+        {categories.map((category) => (
+          <UnstyledButton
+            className={styles.row}
+            key={category.key}
+            onClick={() => pickCategory(category.key)}
+          >
+            <Group gap="xs" wrap="nowrap">
+              <FreeChoice
+                checked={selected.has(category.key)}
+                control="checkbox"
+                readOnly
+              />
+              <span>{category.name}</span>
+            </Group>
+          </UnstyledButton>
+        ))}
+      </Stack>
 
       {/* 底部一句边界说明 + 重置：让「只筛列表」这件事当场可见 */}
       <FreePanelFooter

@@ -60,7 +60,7 @@ export const isNotesFilterActive = (
   condition: NotesFilterCondition,
 ): boolean =>
   condition.keyword.trim() !== '' ||
-  condition.categoryKey !== '' ||
+  condition.categoryKeys.length > 0 ||
   buildWindow(condition.range, condition.date) !== null;
 
 /** 按条件过滤记录：没条件生效时原样返回 */
@@ -70,13 +70,15 @@ export const filterRecords = (
   categoryLabels: Map<string, string>,
 ): TechRecord[] => {
   const window = buildWindow(condition.range, condition.date);
-  const filteringByCategory = condition.categoryKey !== '';
+  const filteringByCategory = condition.categoryKeys.length > 0;
   const query = condition.keyword.trim().toLowerCase();
   const filteringByKeyword = query !== '';
 
   if (window === null && !filteringByCategory && !filteringByKeyword) {
     return records;
   }
+
+  const selectedCategories = new Set(condition.categoryKeys);
 
   return records.filter((record) => {
     if (filteringByKeyword) {
@@ -95,7 +97,7 @@ export const filterRecords = (
       }
     }
 
-    if (filteringByCategory && record.category !== condition.categoryKey) {
+    if (filteringByCategory && !selectedCategories.has(record.category)) {
       return false;
     }
 

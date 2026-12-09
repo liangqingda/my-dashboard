@@ -12,6 +12,7 @@ import { useStoredState } from '@/hooks/useStoredState';
 import type { TechRecord } from '@/utils/tech-notes';
 
 import {
+  CATEGORY_KEYS_CODEC,
   NOTES_FILTER_CATEGORY_STORAGE_KEY,
   NOTES_FILTER_DATE_STORAGE_KEY,
   NOTES_FILTER_KEYWORD_STORAGE_KEY,
@@ -37,9 +38,9 @@ export const useNotesFilter = (
     NOTES_FILTER_DATE_STORAGE_KEY,
     TEXT_CODEC,
   );
-  const [categoryKey, setCategoryKey] = useStoredState<string>(
+  const [categoryKeys, setCategoryKeys] = useStoredState<string[]>(
     NOTES_FILTER_CATEGORY_STORAGE_KEY,
-    TEXT_CODEC,
+    CATEGORY_KEYS_CODEC,
   );
 
   /** 日历回传的是 Date；落存储统一存 `YYYY-MM-DD` */
@@ -61,34 +62,34 @@ export const useNotesFilter = (
     [date, setDateState, setRangeState],
   );
 
-  const active = isNotesFilterActive({ categoryKey, date, keyword, range });
+  const active = isNotesFilterActive({ categoryKeys, date, keyword, range });
 
   const apply = useCallback(
     (records: TechRecord[]) =>
       filterRecords(
         records,
-        { categoryKey, date, keyword, range },
+        { categoryKeys, date, keyword, range },
         categoryLabels,
       ),
-    [categoryKey, categoryLabels, date, keyword, range],
+    [categoryKeys, categoryLabels, date, keyword, range],
   );
 
   const reset = useCallback(() => {
     setKeyword('');
     setRangeState('all');
     setDateState('');
-    setCategoryKey('');
-  }, [setCategoryKey, setDateState, setKeyword, setRangeState]);
+    setCategoryKeys([]);
+  }, [setCategoryKeys, setDateState, setKeyword, setRangeState]);
 
   return {
     active,
     apply,
-    categoryKey,
+    categoryKeys,
     date,
     keyword,
     range,
     reset,
-    setCategoryKey,
+    setCategoryKeys,
     setDate,
     setKeyword,
     setRange,
