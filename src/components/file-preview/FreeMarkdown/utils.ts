@@ -12,6 +12,8 @@
  * 正文没链接时整棵树一个对象都不新建。
  */
 
+import { defaultUrlTransform, type UrlTransform } from 'react-markdown';
+
 /** 双链链接的自定义协议前缀：内部识别用，不是可访问 URL */
 export const NOTE_LINK_SCHEME = 'note://';
 
@@ -144,3 +146,11 @@ const applyNewTab = (node: HastNode): HastNode => {
 /** rehype 插件：由 `react-markdown` 在解析后、渲染前调用 */
 export const openLinksInNewTab = () => (tree: HastNode): HastNode =>
   applyNewTab(tree);
+
+/**
+ * URL 清洗：`react-markdown` 默认只放行 `http(s)/irc(s)/mailto/xmpp` 协议，其余协议会被
+ * 清空成 `href=""`；双链的 `note://` 是内部识别用的自定义协议，必须原样保留。其余 URL 仍走
+ * 默认清洗，不在这里另放一套协议白名单。
+ */
+export const transformMarkdownUrl: UrlTransform = (url) =>
+  url.startsWith(NOTE_LINK_SCHEME) ? url : defaultUrlTransform(url);

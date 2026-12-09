@@ -12,6 +12,7 @@ import { memo } from 'react';
 import Markdown from 'react-markdown';
 
 import { REHYPE_PLUGINS, REMARK_PLUGINS } from './constants';
+import { transformMarkdownUrl } from './utils';
 
 /** Markdown 渲染层的入参 */
 export type FreeMarkdownProps = {
@@ -20,7 +21,11 @@ export type FreeMarkdownProps = {
 };
 
 const FreeMarkdown = ({ markdown }: FreeMarkdownProps) => (
-  <Markdown rehypePlugins={REHYPE_PLUGINS} remarkPlugins={REMARK_PLUGINS}>
+  <Markdown
+    rehypePlugins={REHYPE_PLUGINS}
+    remarkPlugins={REMARK_PLUGINS}
+    urlTransform={transformMarkdownUrl}
+  >
     {markdown}
   </Markdown>
 );

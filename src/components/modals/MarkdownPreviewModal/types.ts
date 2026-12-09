@@ -4,7 +4,7 @@
 
 import type { ComponentType, MouseEvent } from 'react';
 
-import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import type { FreeModalBack, FreeModalDock } from '@/components/modals/FreeModal/types';
 import type {
   MarkdownOutlineHeading,
   MarkdownOutlineNode,
@@ -151,6 +151,16 @@ export type MarkdownPreviewModalProps = {
    * 弹窗不认识笔记记录集，解析与打开都归调用方；不传则双链不挂点击行为。
    */
   noteLink?: MarkdownPreviewNoteLink;
+  /**
+   * header 最左的「返回上一层」：叠在另一扇预览弹窗之上的那一层（如正文双链点开的引用笔记）
+   * 传，动作与行尾 X 同一口径——只收掉这一层，底下那一篇还留着。
+   */
+  back?: FreeModalBack;
+  /**
+   * 本窗叠在别的预览弹窗之上、且永远在最上面：开着期间底下那扇的 Esc / 空格 / 快捷键与焦点陷阱
+   * 自动让位（与二次确认层同一套判据），一次按键只关最上面那层。引用笔记叠层传 true。
+   */
+  topLayer?: boolean;
   /**
    * 这一窗是谁：页面打开的（默认）收起时要关掉页面状态；
    * 程序坞自己恢复出来的窗口传 `dock`，再收起只是回到图标、不关掉条目。

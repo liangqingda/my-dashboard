@@ -9,6 +9,7 @@ import type {
   MarkdownPreviewMastered,
   MarkdownPreviewNoteLink,
 } from '@/components/modals/MarkdownPreviewModal';
+import type { FreeModalBack } from '@/components/modals/FreeModal/types';
 
 import type { NoteDeleteMode, NoteSummary, UseNoteMasteryResult } from '../types';
 import {
@@ -31,6 +32,8 @@ type NotePreviewModalProps = {
   notes: NoteSummary[];
   /** 从文件列表点选另一篇：与看板点选走同一条路（取正文、更新翻篇计数） */
   onOpen: (name: string) => void;
+  /** 正文双链点开另一篇：叠到引用层打开；不传就与 `onOpen` 同一条路 */
+  onOpenNote?: (name: string) => void;
   onClose: () => void;
   onMinimize: () => void;
   onNext: (() => void) | null;
@@ -42,6 +45,10 @@ type NotePreviewModalProps = {
   remove: ((mode?: NoteDeleteMode) => Promise<void>) | undefined;
   /** 标熟：勾选框状态、二次确认层与真正挪文件（见 `hooks/useActiveNote.ts`） */
   mastery: UseNoteMasteryResult;
+  /** 叠层引用笔记：不画文件列表 / 标熟 / 删除 / 编辑，header 带返回箭头并作为最上层弹窗让位底下那扇 */
+  standalone?: boolean;
+  /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
+  back?: FreeModalBack;
 };
 
 const NotePreviewModal = ({
@@ -54,6 +61,7 @@ const NotePreviewModal = ({
   onMinimize,
   onNext,
   onOpen,
+  onOpenNote,
   onPrevious,
   onRefresh,
   onSave,
@@ -61,10 +69,15 @@ const NotePreviewModal = ({
   position,
   remove,
   mastery,
+  standalone = false,
+  back,
 }: NotePreviewModalProps) => {
   const removeNote = useMemo(
-    () => (remove === undefined ? undefined : createNoteRemove(remove)),
-    [remove],
+    () =>
+      remove === undefined || standalone
+        ? undefined
+        : createNoteRemove(remove),
+    [remove, standalone],
   );
   /**
    * 标熟：勾选态来自这一篇的摘要（`mastered` 由读盘侧给出），只有正在挪时不可点——
@@ -76,7 +89,7 @@ const NotePreviewModal = ({
    */
   const mastered = useMemo<MarkdownPreviewMastered | undefined>(
     () =>
-      active === null
+      active === null || standalone
         ? undefined
         : {
             checked: active.mastered,
@@ -105,6 +118,7 @@ const NotePreviewModal = ({
       mastery.mastering,
       mastery.request,
       opened,
+      standalone,
     ],
   );
   /**
@@ -113,7 +127,7 @@ const NotePreviewModal = ({
    */
   const documents = useMemo<MarkdownPreviewDocuments | undefined>(
     () =>
-      active === null
+      active === null || standalone
         ? undefined
         : {
             activeId: active.name,
@@ -123,7 +137,7 @@ const NotePreviewModal = ({
             })),
             onSelect: onOpen,
           },
-    [active, notes, onOpen],
+    [active, notes, onOpen, standalone],
   );
 
   /**
@@ -136,16 +150,18 @@ const NotePreviewModal = ({
         const targetNote = notes.find((note) => note.recordId === target);
 
         if (targetNote !== undefined) {
-          onOpen(targetNote.name);
+          (onOpenNote ?? onOpen)(targetNote.name);
         }
       },
     }),
-    [notes, onOpen],
+    [notes, onOpen, onOpenNote],
   );
 
   return (
     <MarkdownPreviewModal
-      Editor={NoteEditor}
+      Editor={standalone ? undefined : NoteEditor}
+      back={back}
+      dockable={!standalone}
       documents={documents}
       filter={filter}
       loading={loading}
@@ -153,18 +169,19 @@ const NotePreviewModal = ({
       mastered={mastered}
       noteLink={noteLink}
       onClose={onClose}
-      onMinimize={onMinimize}
+      onMinimize={standalone ? undefined : onMinimize}
       onNext={onNext}
       onPrevious={onPrevious}
       onRefresh={onRefresh}
-      onSave={onSave}
+      onSave={standalone ? undefined : onSave}
       opened={opened}
       position={position}
       relativePath={active ? getNoteRelativePath(active.name) : undefined}
       remove={removeNote}
-      sectionFocus={NOTE_SECTION_FOCUS}
+      sectionFocus={standalone ? undefined : NOTE_SECTION_FOCUS}
       storageScope={NOTES_STORAGE_SCOPE}
       title={active?.name ?? ''}
+      topLayer={standalone}
     />
   );
 };

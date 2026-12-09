@@ -154,6 +154,7 @@ const English = () => {
         onMinimize={state.minimizePreview}
         onNext={scopeNotes.length > 1 ? () => state.step(1) : null}
         onOpen={state.openFromDocuments}
+        onOpenNote={state.referenceNote.open}
         onPrevious={scopeNotes.length > 1 ? () => state.step(-1) : null}
         onRefresh={canEdit ? activeNote.refresh : null}
         onSave={canEdit ? activeNote.save : undefined}
@@ -164,6 +165,28 @@ const English = () => {
             : undefined
         }
         remove={canEdit ? activeNote.remove : undefined}
+      />
+
+      {/* 双链引用层：叠在主预览之上，返回箭头收起这一层，底下那篇保留 */}
+      <NotePreviewModal
+        active={state.referenceNote.active}
+        back={{ label: '返回上一篇', onClick: state.referenceNote.close }}
+        body={state.referenceNote.content}
+        filter={previewFilter}
+        loading={state.referenceNote.loading}
+        mastery={state.referenceNote.mastery}
+        notes={pageNotes}
+        onClose={state.referenceNote.close}
+        onMinimize={state.minimizePreview}
+        onNext={null}
+        onOpen={state.referenceNote.open}
+        onPrevious={null}
+        onRefresh={state.referenceNote.refresh}
+        onSave={undefined}
+        opened={state.referenceNote.active !== null}
+        position={undefined}
+        remove={undefined}
+        standalone
       />
     </>
   );

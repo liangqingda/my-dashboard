@@ -83,6 +83,11 @@ const TechNotes = () => {
 
   /** 详情的开合、取正文与翻篇；标熟写成功后重拉索引，让列表徽标跟上 */
   const activeNote = useActiveNote({ notes: pageRecords, onMastered: reload });
+  /** 正文双链点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇 */
+  const referenceNote = useActiveNote({
+    notes: pageRecords,
+    onMastered: reload,
+  });
 
   /** 列表行的程序坞能力：与预览窗 header 同一份判据（`useNoteDock`） */
   const noteDock = useNoteDock(NOTES_STORAGE_SCOPE);
@@ -210,10 +215,29 @@ const TechNotes = () => {
         onClose={activeNote.close}
         onNext={pageRecords.length > 1 ? () => activeNote.step(1) : null}
         onOpen={openRecord}
+        onOpenNote={referenceNote.open}
         onPrevious={pageRecords.length > 1 ? () => activeNote.step(-1) : null}
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={position}
+      />
+
+      {/* 双链引用层：叠在主预览之上，返回箭头收起这一层，底下那篇保留 */}
+      <NotePreviewModal
+        active={referenceNote.active}
+        back={{ label: '返回上一篇', onClick: referenceNote.close }}
+        body={referenceNote.content}
+        loading={referenceNote.loading}
+        mastery={referenceNote.mastery}
+        notes={pageRecords}
+        onClose={referenceNote.close}
+        onNext={null}
+        onOpen={referenceNote.open}
+        onPrevious={null}
+        onRefresh={referenceNote.refresh}
+        opened={referenceNote.active !== null}
+        position={undefined}
+        standalone
       />
     </>
   );

@@ -75,6 +75,8 @@ const MarkdownPreviewModal = ({
   dockable = true,
   dockOrigin = 'page',
   dockId,
+  back,
+  topLayer = false,
 }: MarkdownPreviewModalProps) => {
   /* header 就近弹层：同一时刻只开一块，换篇 / 刷新 / 进编辑 / 关窗时统一收起。 */
   const [panel, setPanel] = useState<PreviewPanel | null>(null);
@@ -246,6 +248,7 @@ const MarkdownPreviewModal = ({
   return (
     <>
       <FreeModal
+        back={back}
         beforeMinimize={fullscreen ? toggleFullscreen : undefined}
         closeButton={!editing.editing}
         closeLabel="关闭预览"
@@ -371,6 +374,7 @@ const MarkdownPreviewModal = ({
         shortcutsEnabled={!loading && !interactions.subPreviewOpen}
         surfaceId={dockOrigin === 'dock' ? dockId : undefined}
         title={title}
+        topLayer={topLayer}
         trapFocus={!interactions.subPreviewOpen}
       >
         {/* 正文工作区：左侧目录 + 右侧阅读 / 编辑区；筛选 / 渲染 / 目录定位都归它 */}

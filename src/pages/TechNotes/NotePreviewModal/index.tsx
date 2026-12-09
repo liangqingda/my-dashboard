@@ -8,6 +8,7 @@ import type {
   MarkdownPreviewMastered,
   MarkdownPreviewNoteLink,
 } from '@/components/modals/MarkdownPreviewModal';
+import type { FreeModalBack } from '@/components/modals/FreeModal/types';
 import { isLocalCapable } from '@/utils/app-mode';
 import type { TechRecord } from '@/utils/tech-notes';
 
@@ -29,12 +30,19 @@ type NotePreviewModalProps = {
   notes: TechRecord[];
   onClose: () => void;
   onNext: (() => void) | null;
+  /** 文件列表点选另一篇：与列表行点选走同一条路，换篇打开主预览 */
   onOpen: (record: TechRecord) => void;
+  /** 正文双链点开另一篇：叠到引用层打开；不传就与 `onOpen` 同一条路 */
+  onOpenNote?: (record: TechRecord) => void;
   onPrevious: (() => void) | null;
   /** 重取当前这一篇的正文：刷新只重读一次盘，不写库 */
   onRefresh: () => Promise<void>;
   opened: boolean;
   position: { index: number; total: number } | undefined;
+  /** 叠层引用笔记：不画文件列表 / 标熟，header 带返回箭头并作为最上层弹窗让位底下那扇 */
+  standalone?: boolean;
+  /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
+  back?: FreeModalBack;
 };
 
 const NotePreviewModal = ({
@@ -46,13 +54,16 @@ const NotePreviewModal = ({
   onClose,
   onNext,
   onOpen,
+  onOpenNote,
   onPrevious,
   onRefresh,
   opened,
   position,
+  standalone = false,
+  back,
 }: NotePreviewModalProps) => {
   /**
-   * 正文双链：与文件列表同一份可见记录，按记录 id 命中后换篇打开。
+   * 正文双链：与文件列表同一份可见记录，按记录 id 命中后交引用层打开。
    * 未命中不动作——可见范围之外的记录不在这份列表里。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink>(
@@ -61,11 +72,11 @@ const NotePreviewModal = ({
         const targetRecord = notes.find((record) => record.id === target);
 
         if (targetRecord !== undefined) {
-          onOpen(targetRecord);
+          (onOpenNote ?? onOpen)(targetRecord);
         }
       },
     }),
-    [notes, onOpen],
+    [notes, onOpen, onOpenNote],
   );
 
   /**
@@ -74,7 +85,7 @@ const NotePreviewModal = ({
    * 静态托管没有本机接口，读不到也不该假装能写：那时整块不给。
    */
   const mastered: MarkdownPreviewMastered | undefined = (() => {
-    if (active === null || !isLocalCapable()) {
+    if (active === null || standalone || !isLocalCapable()) {
       return undefined;
     }
 
@@ -102,7 +113,7 @@ const NotePreviewModal = ({
    * 点过去仍走页面的 `onOpen`，与列表点选同一条路。
    */
   const documents: MarkdownPreviewDocuments | undefined =
-    active === null
+    active === null || standalone
       ? undefined
       : {
           activeId: active.note,
@@ -121,6 +132,8 @@ const NotePreviewModal = ({
 
   return (
     <MarkdownPreviewModal
+      back={back}
+      dockable={!standalone}
       documents={documents}
       loading={loading}
       markdown={body ?? ''}
@@ -135,6 +148,7 @@ const NotePreviewModal = ({
       relativePath={active?.note}
       storageScope={NOTES_STORAGE_SCOPE}
       title={active?.title ?? ''}
+      topLayer={standalone}
     />
   );
 };

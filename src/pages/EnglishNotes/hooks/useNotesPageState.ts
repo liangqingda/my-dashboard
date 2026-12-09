@@ -58,27 +58,37 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     removeSummary,
   } = useEnglishNotes();
 
+  /**
+   * 标熟把文件挪了位置（路径与分组归属都变），列表按名对不上这一篇：
+   * 静默重取一次最简单，也不会有「旧路径的摘要留着」这种半新半旧的列表。
+   * 重取失败只提示，不打扰刚做完的操作——页面上的刷新按钮还能再来一次。
+   */
+  const handleMastered = useCallback(() => {
+    void reload().catch((error: unknown) => {
+      notify({
+        color: 'orange',
+        message: getErrorMessage(error, '请手动刷新列表'),
+        title: '标熟成功，但列表刷新失败',
+      });
+    });
+  }, [reload]);
+
   /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除、标熟都在这个 hook 里 */
   const activeNote = useActiveNote({
     notes,
     onDeleted: removeSummary,
-    onMastered: useCallback(() => {
-      /*
-       * 标熟把文件挪了位置（路径与分组归属都变），列表按名对不上这一篇：
-       * 静默重取一次最简单，也不会有「旧路径的摘要留着」这种半新半旧的列表。
-       * 重取失败只提示，不打扰刚做完的操作——页面上的刷新按钮还能再来一次。
-       */
-      void reload().catch((error: unknown) => {
-        notify({
-          color: 'orange',
-          message: getErrorMessage(error, '请手动刷新列表'),
-          title: '标熟成功，但列表刷新失败',
-        });
-      });
-    }, [reload]),
+    onMastered: handleMastered,
     onSummary: applySummary,
   });
   const { active, open: openNote } = activeNote;
+
+  /** 正文双链点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇；取正文 / 回灌摘要同一套口径 */
+  const referenceNote = useActiveNote({
+    notes,
+    onDeleted: removeSummary,
+    onMastered: handleMastered,
+    onSummary: applySummary,
+  });
 
   /** 展示形式：分列看板 / 表格平铺，切换偏好记在 localStorage */
   const viewMode = useNotesViewMode();
@@ -345,6 +355,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     notesFilterOpen,
     setNotesFilterOpen,
     activeNote,
+    referenceNote,
     previewMinimized,
     minimizePreview,
     closePreview,
