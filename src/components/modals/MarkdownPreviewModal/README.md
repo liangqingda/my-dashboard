@@ -154,7 +154,8 @@ header 文档操作组里的「文档内交互方式」图标按钮（`Interacti
 
 - 拦截方式是在 `<article>` 上挂 `onClick`、用 `event.target.closest('a')` 判定，**不用
   `components={{ a: … }}` 换掉 `a` 渲染器**——那等于在 `FreeMarkdown` 的公用渲染栈上长出第二套
-  链接行为，预览与其它渲染面就不一致了。外链与相对路径一律放行（交给浏览器）；
+  链接行为，预览与其它渲染面就不一致了。外链与相对路径不在这里拦：渲染层已给它们补了
+  `target="_blank"`，点开是浏览器新标签（见 `FreeMarkdown/README.md`「链接」）；
   同文档锚点必须 `preventDefault()`，否则点一下会把地址栏改成 `#…`；
 - 区块的切分口径（`utils/anchor-blocks.ts`，纯文本行扫描、跳代码围栏）：
   - 收集 h1–h4 标题行与 `<a id|name>` 定义行，以及 `](#x)` / `<a href="#x">` 指向的目标集合；

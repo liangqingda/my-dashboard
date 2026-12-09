@@ -24,7 +24,8 @@ const decodeAnchor = (value: string): string => {
 /**
  * 从一次点击里取出「同文档锚点」的 id。
  *
- * 只认 `href` 以 `#` 开头的链接：外链、相对路径、`mailto:` 一律返回 null，交给浏览器。
+ * 只认 `href` 以 `#` 开头的链接：外链、相对路径、`mailto:` 一律返回 null——渲染层已给它们补了
+ * `target="_blank"`，浏览器自己开新标签（见 `FreeMarkdown` 的「链接」）。
  *
  * @param target 事件目标（`event.target`）
  * @returns 锚点 id（不含 `#`）；不是同文档锚点、或片段为空时返回 null
