@@ -72,25 +72,27 @@ const NoteFilter = ({
   };
 
   return (
-    <Stack gap="sm">
-      <FreeSearchInput
-        ariaLabel="关键词"
-        autoFocus
-        clearLabel="清空关键词"
-        description={matchHint === '' ? undefined : matchHint}
-        label="关键词"
-        onChange={onKeywordChange}
-        onKeyDown={handleKeyDown}
-        placeholder="题目、答案、讲解里搜"
-        styles={PANEL_FIELD_STYLES}
-        value={keyword}
-      />
-      <FreeSelectField
-        data={SCOPE_SELECT_DATA}
-        label="筛选范围"
-        onChange={(value) => onScopeChange(FILTER_SCOPE_CODEC.decode(value))}
-        value={scope}
-      />
+    <Stack gap={0}>
+      <Stack gap="sm">
+        <FreeSearchInput
+          ariaLabel="关键词"
+          autoFocus
+          clearLabel="清空关键词"
+          description={matchHint === '' ? undefined : matchHint}
+          label="关键词"
+          onChange={onKeywordChange}
+          onKeyDown={handleKeyDown}
+          placeholder="题目、答案、讲解里搜"
+          styles={PANEL_FIELD_STYLES}
+          value={keyword}
+        />
+        <FreeSelectField
+          data={SCOPE_SELECT_DATA}
+          label="筛选范围"
+          onChange={(value) => onScopeChange(FILTER_SCOPE_CODEC.decode(value))}
+          value={scope}
+        />
+      </Stack>
       {/* 底部一句边界说明 + 重置：让「只筛预览」这件事当场可见 */}
       <FreePanelFooter
         disabled={!active}

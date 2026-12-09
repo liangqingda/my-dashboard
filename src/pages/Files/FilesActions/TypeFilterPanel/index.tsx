@@ -62,54 +62,56 @@ const TypeFilterPanel = ({
   };
 
   return (
-    <Stack gap="sm">
-      <FreeSearchInput
-        ariaLabel="按文件名搜索"
-        autoFocus
-        clearLabel="清空关键词"
-        label="关键词"
-        onChange={onKeywordChange}
-        placeholder="按文件名搜"
-        styles={PANEL_FIELD_STYLES}
-        value={keyword}
-      />
+    <Stack gap={0}>
+      <Stack gap="sm">
+        <FreeSearchInput
+          ariaLabel="按文件名搜索"
+          autoFocus
+          clearLabel="清空关键词"
+          label="关键词"
+          onChange={onKeywordChange}
+          placeholder="按文件名搜"
+          styles={PANEL_FIELD_STYLES}
+          value={keyword}
+        />
 
-      <Stack gap={2}>
-        <UnstyledButton className={styles.row} onClick={pickAll}>
-          <Group gap="xs" wrap="nowrap">
-            {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
-            <FreeChoice
-              checked={allSelected}
-              control={mode === 'multi' ? 'checkbox' : 'radio'}
-              indeterminate={partiallySelected}
-              readOnly
-            />
-            <span>{TYPE_FILTER_ALL_LABEL}</span>
-          </Group>
-        </UnstyledButton>
-
-        <Divider my={4} size="xs" />
-
-        {FILE_CATEGORY_VALUES.map((value) => (
-          <UnstyledButton
-            className={styles.row}
-            key={value}
-            onClick={() => pick(value)}
-          >
+        <Stack gap={2}>
+          <UnstyledButton className={styles.row} onClick={pickAll}>
             <Group gap="xs" wrap="nowrap">
+              {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
               <FreeChoice
-                checked={
-                  mode === 'multi'
-                    ? selected.includes(value)
-                    : isSingleChoice(selected, value)
-                }
+                checked={allSelected}
                 control={mode === 'multi' ? 'checkbox' : 'radio'}
+                indeterminate={partiallySelected}
                 readOnly
               />
-              <span>{FILE_CATEGORY_LABELS[value]}</span>
+              <span>{TYPE_FILTER_ALL_LABEL}</span>
             </Group>
           </UnstyledButton>
-        ))}
+
+          <Divider my={4} size="xs" />
+
+          {FILE_CATEGORY_VALUES.map((value) => (
+            <UnstyledButton
+              className={styles.row}
+              key={value}
+              onClick={() => pick(value)}
+            >
+              <Group gap="xs" wrap="nowrap">
+                <FreeChoice
+                  checked={
+                    mode === 'multi'
+                      ? selected.includes(value)
+                      : isSingleChoice(selected, value)
+                  }
+                  control={mode === 'multi' ? 'checkbox' : 'radio'}
+                  readOnly
+                />
+                <span>{FILE_CATEGORY_LABELS[value]}</span>
+              </Group>
+            </UnstyledButton>
+          ))}
+        </Stack>
       </Stack>
 
       <FreePanelFooter

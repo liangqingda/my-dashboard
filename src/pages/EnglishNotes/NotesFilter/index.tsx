@@ -58,47 +58,49 @@ const NotesFilter = ({
     range !== 'all' || categoryKey !== '' || keyword.trim() !== '';
 
   return (
-    <Stack gap="sm">
-      <FreeSearchInput
-        ariaLabel="关键词"
-        autoFocus
-        clearLabel="清空关键词"
-        label="关键词"
-        onChange={onKeywordChange}
-        placeholder="文件名、知识点里搜"
-        styles={PANEL_FIELD_STYLES}
-        value={keyword}
-      />
-
-      <FreeSelectField
-        data={RANGE_SELECT_DATA}
-        label="时间范围"
-        onChange={(value) => onRangeChange(NOTES_FILTER_RANGE_CODEC.decode(value))}
-        value={range}
-      />
-
-      {/* 选了「指定日期」就把日历摊在下面：点一档就能直接选哪一天，不用再点一次 */}
-      {range === 'date' ? (
-        <DatePicker
-          className={styles.datePicker}
-          onChange={(value) => {
-            if (value !== null) {
-              onDateChange(value);
-            }
-          }}
-          size="xs"
-          value={selectedDay.isValid() ? date : null}
+    <Stack gap={0}>
+      <Stack gap="sm">
+        <FreeSearchInput
+          ariaLabel="关键词"
+          autoFocus
+          clearLabel="清空关键词"
+          label="关键词"
+          onChange={onKeywordChange}
+          placeholder="文件名、知识点里搜"
+          styles={PANEL_FIELD_STYLES}
+          value={keyword}
         />
-      ) : null}
 
-      <FreeSelectField
-        data={categoryData}
-        label="分类"
-        onChange={(value) =>
-          onCategoryChange(value === ALL_CATEGORIES ? '' : value)
-        }
-        value={categoryValue}
-      />
+        <FreeSelectField
+          data={RANGE_SELECT_DATA}
+          label="时间范围"
+          onChange={(value) => onRangeChange(NOTES_FILTER_RANGE_CODEC.decode(value))}
+          value={range}
+        />
+
+        {/* 选了「指定日期」就把日历摊在下面：点一档就能直接选哪一天，不用再点一次 */}
+        {range === 'date' ? (
+          <DatePicker
+            className={styles.datePicker}
+            onChange={(value) => {
+              if (value !== null) {
+                onDateChange(value);
+              }
+            }}
+            size="xs"
+            value={selectedDay.isValid() ? date : null}
+          />
+        ) : null}
+
+        <FreeSelectField
+          data={categoryData}
+          label="分类"
+          onChange={(value) =>
+            onCategoryChange(value === ALL_CATEGORIES ? '' : value)
+          }
+          value={categoryValue}
+        />
+      </Stack>
 
       {/* 底部一句边界说明 + 重置：让「只筛列表」这件事当场可见 */}
       <FreePanelFooter

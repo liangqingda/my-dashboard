@@ -80,7 +80,7 @@ const NotesFilter = ({
   };
 
   return (
-    <Stack className={styles.shell} gap="sm">
+    <Stack className={styles.shell} gap={0}>
       <Stack className={styles.body} gap="sm" ref={attachBody}>
         <FreeSearchInput
           ariaLabel="关键词"
