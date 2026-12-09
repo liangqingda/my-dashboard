@@ -13,6 +13,8 @@ import type { MarkdownPreviewFilter } from '@/components/modals/MarkdownPreviewM
 export type NoteSummary = {
   /** 相对笔记目录的路径，如 errors/errors-back-west-spacing.md */
   name: string;
+  /** 正文记录 ID（`errors:xxx`），双链按它定位；取不到为空串 */
+  recordId: string;
   /** 分类键，如 errors；正文记录 ID 优先，文件名兜底 */
   categoryKey: string;
   /** 下次复习时间（ISO 串）；没排期（字段缺失 / 已掌握）时为 null */

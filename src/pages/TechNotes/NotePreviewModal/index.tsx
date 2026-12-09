@@ -1,9 +1,12 @@
 /** 技术笔记的预览窗：把页面数据与弹窗 props 的拼装从页面主体里拆出来。 */
 
+import { useMemo } from 'react';
+
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
 import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewMastered,
+  MarkdownPreviewNoteLink,
 } from '@/components/modals/MarkdownPreviewModal';
 import { isLocalCapable } from '@/utils/app-mode';
 import type { TechRecord } from '@/utils/tech-notes';
@@ -48,6 +51,23 @@ const NotePreviewModal = ({
   opened,
   position,
 }: NotePreviewModalProps) => {
+  /**
+   * 正文双链：与文件列表同一份可见记录，按记录 id 命中后换篇打开。
+   * 未命中不动作——可见范围之外的记录不在这份列表里。
+   */
+  const noteLink = useMemo<MarkdownPreviewNoteLink>(
+    () => ({
+      onOpen: (target) => {
+        const targetRecord = notes.find((record) => record.id === target);
+
+        if (targetRecord !== undefined) {
+          onOpen(targetRecord);
+        }
+      },
+    }),
+    [notes, onOpen],
+  );
+
   /**
    * 标熟勾选框：技术笔记没有归档目录，勾起来只改 learn-tech 记录里的标记，
    * 所以不关弹窗、不换篇，原地变一下状态就够了。
@@ -105,6 +125,7 @@ const NotePreviewModal = ({
       loading={loading}
       markdown={body ?? ''}
       mastered={mastered}
+      noteLink={noteLink}
       onClose={onClose}
       onNext={onNext}
       onPrevious={onPrevious}

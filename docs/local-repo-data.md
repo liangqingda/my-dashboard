@@ -123,8 +123,10 @@
 | `GET /api/english/notes?name=…`（构建期 `english-notes/<category>/<文件名>`） | 这一篇的摘要 + 正文 | 打开预览、保存后重取 |
 | `PATCH /api/english/notes`（开发接口，body `{ name, mastered }`） | 变更后的 `{ name, mastered, moved, commit }` | 预览弹窗的「标熟」勾选框 |
 
-- 摘要里的 `categoryKey` / `topic` / `updatedAt` / `nextReviewAt` 由 `english-notes-store.ts` 读盘时解析好
-  （正文基础信息表优先，分类缺失回落文件名、时间缺失回落文件 mtime；「下次复习」没有排期时是 `null`）。
+- 摘要里的 `categoryKey` / `topic` / `updatedAt` / `nextReviewAt` / `recordId` 由
+  `english-notes-store.ts` 读盘时解析好
+  （正文基础信息表优先，分类缺失回落文件名、时间缺失回落文件 mtime；「下次复习」没有排期时是 `null`；
+  `recordId` 是正文记录 ID，双链按它定位，取不到为空串）。
   **前端不要再扫正文**：那等于列表必须带着全部正文下发，每进一次页面多付几百 KB。
 - 摘要**只读文件头**（`readNoteHead`，上限 16KB、截到整行）：基础信息表在正文最前面，正常笔记
   不必把整篇正文读进内存；文件头被截断且信息表没完整落在里面时才回落整读。读盘并发也封顶，

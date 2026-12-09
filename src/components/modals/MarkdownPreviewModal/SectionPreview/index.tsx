@@ -44,6 +44,7 @@ import { useHeaderActionShortcuts } from '../hooks/useHeaderActionShortcuts';
 import { useProseFontScale } from '../hooks/useProseFontScale';
 import {
   getClickedAnchor,
+  getClickedNoteTarget,
   scrollToAnchor,
   scrollToHeading,
 } from '../utils/prose-navigation';
@@ -63,6 +64,7 @@ const SectionPreview = ({
   onBack,
   onClose,
   onIndexChange,
+  onOpenNote,
   memoryScope,
   peers,
   previousLabel = '上一个区块',
@@ -191,6 +193,15 @@ const SectionPreview = ({
    * 同一份点击里不会再叠一层预览。
    */
   const handleClick = (event: MouseEvent<HTMLElement>) => {
+    const noteTarget = getClickedNoteTarget(event.target);
+
+    if (noteTarget !== null) {
+      event.preventDefault();
+      onOpenNote?.(noteTarget);
+
+      return;
+    }
+
     const anchor = getClickedAnchor(event.target);
 
     if (!anchor) {

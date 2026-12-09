@@ -218,6 +218,7 @@ describe('列表摘要', () => {
       assert.equal('content' in first, false);
       assert.equal(first.name, 'errors/errors-a.md');
       assert.equal(first.categoryKey, 'errors');
+      assert.equal(first.recordId, 'errors:a');
       assert.equal(first.topic, 'a vs the');
       assert.equal(
         first.nextReviewAt,

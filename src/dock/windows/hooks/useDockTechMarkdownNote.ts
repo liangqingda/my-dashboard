@@ -9,7 +9,10 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 
-import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
+import type {
+  MarkdownPreviewDocuments,
+  MarkdownPreviewNoteLink,
+} from '@/components/modals/MarkdownPreviewModal';
 import type { TechRecord } from '@/utils/tech-notes';
 
 import { useActiveNote } from '@/pages/TechNotes/hooks/useActiveNote';
@@ -89,10 +92,32 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
     [list.records, note, total],
   );
 
+  /**
+   * 正文双链：与文件列表同一份索引，按记录 id 命中后换篇打开。
+   */
+  const noteLink = useMemo<MarkdownPreviewNoteLink | undefined>(
+    () =>
+      list.records.length === 0
+        ? undefined
+        : {
+            onOpen: (target) => {
+              const targetRecord = list.records.find(
+                (record) => record.id === target,
+              );
+
+              if (targetRecord !== undefined) {
+                note.open(targetRecord);
+              }
+            },
+          },
+    [list.records, note],
+  );
+
   return {
     active: note.active,
     content: note.content,
     documents,
+    noteLink,
     /** 索引读失败的原因：窗里据此区分「笔记没了」和「没读到」 */
     error: list.error,
     loading: note.loading,

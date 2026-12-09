@@ -1,16 +1,31 @@
 /**
- * 正文里的链接统一在浏览器新标签打开：给每个带 `href` 的 `<a>` 补 `_blank` 与 `rel`。
+ * FreeMarkdown 渲染栈的插件：外链统一在浏览器新标签打开；双链（`[[id]]`）解析成内部链接。
  *
- * 只做这一件事，所以挂在渲染链上（`constants.ts` 的 `REHYPE_PLUGINS`），不换
+ * 外链这一件只做这一件，所以挂在渲染链上（`constants.ts` 的 `REHYPE_PLUGINS`），不换
  * `components={{ a }}`：换渲染器等于在 `FreeMarkdown` 之外再长一套链接行为，
  * 预览与其它渲染面就会漂。写在行内 HTML 里的 `target` 也一并覆盖——口径只有一条。
  *
- * 同文档锚点（`href` 以 `#` 开头）跳过：那是弹窗里的跳转 / 子区域预览，
- * 补成新标签只会打开一张空页。没有 `href` 的 `<a>`（`<a id|name>` 锚点定义）也不动。
+ * 同文档锚点（`href` 以 `#` 开头）与双链内部链接跳过：锚点是弹窗里的跳转 / 子区域预览，
+ * 双链由预览弹窗接管点击；补成新标签只会打开一张空页。没有 `href` 的 `<a>` 也不动。
  *
  * 改树的方式是「有变化才复制」：链接节点换一份带 `target` 的，其余节点原样返回，
  * 正文没链接时整棵树一个对象都不新建。
  */
+
+/** 双链链接的自定义协议前缀：内部识别用，不是可访问 URL */
+export const NOTE_LINK_SCHEME = 'note://';
+
+/** 双链 id：`分类:slug`，字符集与记录仓库的 `ID_RE` 同一口径 */
+const WIKILINK_RE = /\[\[([a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*)\]\]/g;
+
+/** mdast 节点的最小形状：只够拆双链，其余字段不碰 */
+type MdastNode = {
+  type: string;
+  value?: string;
+  url?: string;
+  children?: MdastNode[];
+  data?: { hProperties?: Record<string, unknown> };
+};
 
 /** hast 里这一段够用的最小形状：只认元素名、属性与子节点 */
 type HastNode = {
@@ -20,9 +35,91 @@ type HastNode = {
   children?: HastNode[];
 };
 
-/** 这条链接要不要开新标签：唯独同文档锚点与空 `href` 留在本页 */
+/** 这些父节点里的文本不再拆双链：避免嵌进已有链接 / 代码块造成嵌套链接 */
+const SKIP_PARENT_TYPES = new Set(['link', 'inlineCode', 'code']);
+
+const textNode = (value: string): MdastNode => ({ type: 'text', value });
+
+const wikilinkNode = (target: string): MdastNode => ({
+  type: 'link',
+  url: `${NOTE_LINK_SCHEME}${target}`,
+  data: { hProperties: { className: 'noteLink' } },
+  children: [textNode(target)],
+});
+
+/** 一段拆出来的文本：`target` 非空就是双链段，否则是普通文本段 */
+type Segment = { value: string; target: string | null };
+
+/** 把一段文本按双链切成普通文本段与目标段；没有双链时只有一段普通文本 */
+const splitWikilinks = (value: string): Segment[] => {
+  const matches = [...value.matchAll(WIKILINK_RE)];
+
+  if (matches.length === 0) {
+    return [{ value, target: null }];
+  }
+
+  const beforeTargets = matches.flatMap((match, index) => {
+    const { index: matchStart } = match;
+    const previousEnd =
+      index === 0 ? 0 : matches[index - 1].index + matches[index - 1][0].length;
+    const plainHead =
+      matchStart > previousEnd
+        ? [{ value: value.slice(previousEnd, matchStart), target: null }]
+        : [];
+
+    return [...plainHead, { value: match[0], target: match[1] }];
+  });
+
+  const lastMatch = matches[matches.length - 1];
+  const trailingStart = lastMatch.index + lastMatch[0].length;
+  const trailing =
+    trailingStart < value.length
+      ? [{ value: value.slice(trailingStart), target: null }]
+      : [];
+
+  return [...beforeTargets, ...trailing];
+};
+
+/** 递归映射正文树：子节点照常往下走；命中文本节点就在父节点这一层替换成链接节点 */
+const mapNode = (node: MdastNode): MdastNode => {
+  if (node.children === undefined) {
+    return node;
+  }
+
+  const children = node.children.flatMap((child) => {
+    if (
+      child.type === 'text' &&
+      !SKIP_PARENT_TYPES.has(node.type) &&
+      child.value !== undefined
+    ) {
+      const segments = splitWikilinks(child.value);
+
+      if (segments.some((segment) => segment.target !== null)) {
+        return segments.flatMap((segment) =>
+          segment.target === null
+            ? [textNode(segment.value)]
+            : [wikilinkNode(segment.target)],
+        );
+      }
+    }
+
+    return [mapNode(child)];
+  });
+
+  return { ...node, children };
+};
+
+/** remark 插件：把正文里的 `[[id]]` 拆成内部链接节点 */
+export const remarkWikilinks =
+  () =>
+  (tree: MdastNode): MdastNode => mapNode(tree);
+
+/** 这条链接要不要开新标签：同文档锚点、空 `href` 与双链内部链接留在本页 */
 const opensInNewTab = (href: unknown): boolean =>
-  typeof href === 'string' && href !== '' && !href.startsWith('#');
+  typeof href === 'string' &&
+  href !== '' &&
+  !href.startsWith('#') &&
+  !href.startsWith(NOTE_LINK_SCHEME);
 
 /** 递归一遍树：链接补 target / rel，子节点照同一口径处理 */
 const applyNewTab = (node: HastNode): HastNode => {

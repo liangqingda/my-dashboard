@@ -35,6 +35,7 @@ const PreviewOverlays = ({
   dockable,
   dockOrigin = 'page',
   nestedIn,
+  onOpenNote,
   remove,
   relativePath,
   removal,
@@ -126,6 +127,7 @@ const PreviewOverlays = ({
         nextLabel="下一个锚点区块"
         onClose={anchorBlock.close}
         onIndexChange={anchorBlock.setIndex}
+        onOpenNote={onOpenNote}
         peers={anchorPeers}
         previousLabel="上一个锚点区块"
         sectionFocus={sectionFocus}
@@ -144,6 +146,7 @@ const PreviewOverlays = ({
         nextLabel="下一个折叠块"
         onClose={detailBlock.close}
         onIndexChange={detailBlock.setIndex}
+        onOpenNote={onOpenNote}
         peers={detailPeers}
         previousLabel="上一个折叠块"
         sectionFocus={sectionFocus}

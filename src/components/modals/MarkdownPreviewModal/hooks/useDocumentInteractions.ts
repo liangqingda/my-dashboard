@@ -16,10 +16,15 @@
 import { useMemo } from 'react';
 import type { MouseEvent } from 'react';
 
-import type { MarkdownAnchorBlock, MarkdownDetailBlock } from '../types';
+import type {
+  MarkdownAnchorBlock,
+  MarkdownDetailBlock,
+  MarkdownPreviewNoteLink,
+} from '../types';
 import type { MarkdownPreviewFilter } from '../types/filter';
 import { collectAnchorBlocks } from '../utils/anchor-blocks';
 import { collectDetailBlocks } from '../utils/details-blocks';
+import { getClickedNoteTarget } from '../utils/prose-navigation';
 
 import { useAnchorBlockNavigation } from './useAnchorBlockNavigation';
 import type { AnchorBlockNavigationState } from './useAnchorBlockNavigation';
@@ -44,6 +49,8 @@ export type DocumentInteractionsOptions = {
   filtering: boolean;
   /** 开子区域预览之前先收起 header 弹层（两层浮层不该同时开着） */
   beforeOpen: () => void;
+  /** 正文双链内链：点 `[[id]]` 交给页面打开指向的那篇；不传则双链不挂点击行为 */
+  noteLink?: MarkdownPreviewNoteLink;
   /** 这四份阅读偏好的命名空间：由主预览给（子预览不读它们） */
   storageKey: string;
 };
@@ -83,6 +90,7 @@ export const useDocumentInteractions = ({
   filter,
   filtering,
   markdown,
+  noteLink,
   storageKey,
 }: DocumentInteractionsOptions): DocumentInteractionsState => {
   const anchorBlocks = useMemo(() => collectAnchorBlocks(markdown), [markdown]);
@@ -137,6 +145,13 @@ export const useDocumentInteractions = ({
     }
 
     anchorBlock.handleBodyClick(event);
+
+    const noteTarget = getClickedNoteTarget(event.target);
+
+    if (noteTarget !== null && noteLink !== undefined) {
+      event.preventDefault();
+      noteLink.onOpen(noteTarget);
+    }
   };
 
   const close = () => {

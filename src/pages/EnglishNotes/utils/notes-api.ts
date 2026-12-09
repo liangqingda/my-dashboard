@@ -66,6 +66,7 @@ const normalizeSummary = (raw: unknown): NoteSummary | null => {
     mastered: raw.mastered === true,
     name,
     nextReviewAt: nextReviewAt || null,
+    recordId: asString(raw.recordId),
     topic: asString(raw.topic),
     updatedAt: asString(raw.updatedAt),
   };

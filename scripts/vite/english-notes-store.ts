@@ -166,6 +166,18 @@ const listNoteNames = async (repoDir: string): Promise<string[]> => {
 /** 正文「基础信息」表里的记录 ID 行：`<tr><td>记录 ID / 试卷 ID</td><td>errors:xxx</td></tr>` */
 const RECORD_ID_PATTERN = /记录 ID[^<]{0,40}<\/td>\s*<td>([^<]*)<\/td>/u;
 
+/** 取正文记录 ID；取不到（表头被截断或表行缺失）返回空串 */
+const noteRecordId = (content: string): string =>
+  readCell(RECORD_ID_PATTERN, content);
+
+/** 从正文的记录 ID 取分类键：`errors:xxx` → `errors`；取不到返回空串 */
+export const categoryKeyFromContent = (content: string): string => {
+  const recordId = noteRecordId(content);
+  const separator = recordId.indexOf(':');
+
+  return separator > 0 ? recordId.slice(0, separator).trim() : '';
+};
+
 /** 正文「基础信息」表里的更新时间行：`<tr><td>笔记更新时间</td><td>2026-11-08 14:39</td></tr>` */
 const NOTE_UPDATED_AT_PATTERN = /笔记更新时间[\s\S]{0,40}?<td>([^<]+)/u;
 
@@ -178,14 +190,6 @@ const NOTE_NEXT_REVIEW_PATTERN = /下次复习[\s\S]{0,40}?<td>([^<]*)</u;
 /** 取出第一个捕获组并去空白；没匹配到返回空串 */
 const readCell = (pattern: RegExp, content: string): string =>
   (pattern.exec(content)?.[1] ?? '').trim();
-
-/** 从正文的记录 ID 取分类键：`errors:xxx` → `errors`；取不到返回空串 */
-export const categoryKeyFromContent = (content: string): string => {
-  const recordId = readCell(RECORD_ID_PATTERN, content);
-  const separator = recordId.indexOf(':');
-
-  return separator > 0 ? recordId.slice(0, separator).trim() : '';
-};
 
 /**
  * 从文件名取分类键：`errors/errors-back-west-spacing.md` → `errors`。
@@ -252,6 +256,8 @@ export const noteNextReviewAt = (content: string): string | null => {
 export type NoteSummary = {
   /** 相对笔记目录的路径，如 errors/errors-back-west-spacing.md */
   name: string;
+  /** 正文记录 ID（`errors:xxx`），双链按它定位；取不到为空串 */
+  recordId: string;
   /** 分类键，如 errors；正文记录 ID 优先，文件名兜底 */
   categoryKey: string;
   /** 是否已标熟归档（`mastered/…`），列表据此把它排到最后一组 */
@@ -280,6 +286,7 @@ const toNoteSummary = ({
   mastered: isMasteredNoteName(name),
   name,
   nextReviewAt: noteNextReviewAt(content),
+  recordId: noteRecordId(content),
   topic: noteTopic(content),
   updatedAt: noteUpdatedAt(content, updatedAt),
 });
@@ -387,6 +394,7 @@ const readNoteSummary = async (
     mastered: isMasteredNoteName(name),
     name,
     nextReviewAt: noteNextReviewAt(head.text),
+    recordId: noteRecordId(head.text),
     topic: noteTopic(head.text),
     updatedAt: noteUpdatedAt(head.text, info.mtime.toISOString()),
   };

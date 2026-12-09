@@ -7,6 +7,7 @@ import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewFilter,
   MarkdownPreviewMastered,
+  MarkdownPreviewNoteLink,
 } from '@/components/modals/MarkdownPreviewModal';
 
 import type { NoteDeleteMode, NoteSummary, UseNoteMasteryResult } from '../types';
@@ -125,6 +126,23 @@ const NotePreviewModal = ({
     [active, notes, onOpen],
   );
 
+  /**
+   * 正文双链：与文件列表同一份可见摘要，按记录 id 命中后换篇打开。
+   * 未命中不动作——可见范围之外的笔记不在这份列表里。
+   */
+  const noteLink = useMemo<MarkdownPreviewNoteLink | undefined>(
+    () => ({
+      onOpen: (target) => {
+        const targetNote = notes.find((note) => note.recordId === target);
+
+        if (targetNote !== undefined) {
+          onOpen(targetNote.name);
+        }
+      },
+    }),
+    [notes, onOpen],
+  );
+
   return (
     <MarkdownPreviewModal
       Editor={NoteEditor}
@@ -133,6 +151,7 @@ const NotePreviewModal = ({
       loading={loading}
       markdown={body ?? ''}
       mastered={mastered}
+      noteLink={noteLink}
       onClose={onClose}
       onMinimize={onMinimize}
       onNext={onNext}

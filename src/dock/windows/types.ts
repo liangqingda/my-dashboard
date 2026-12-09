@@ -1,4 +1,7 @@
-import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
+import type {
+  MarkdownPreviewDocuments,
+  MarkdownPreviewNoteLink,
+} from '@/components/modals/MarkdownPreviewModal';
 
 /** 后备阅读窗归一后的当前笔记身份（英语摘要 / 技术记录各自有多余字段，壳层只取这里要用的） */
 export type DockMarkdownActive = {
@@ -20,6 +23,8 @@ export type DockMarkdownNote = {
   content: string | null;
   /** 文件列表（当前索引这几篇） */
   documents: MarkdownPreviewDocuments | undefined;
+  /** 正文双链内链：按记录 id 打开指向的那篇；没有可用记录集时为 undefined */
+  noteLink: MarkdownPreviewNoteLink | undefined;
   /** 索引读失败的原因；null 表示没有读失败 */
   error: string | null;
   /** 正文是否还在取 */

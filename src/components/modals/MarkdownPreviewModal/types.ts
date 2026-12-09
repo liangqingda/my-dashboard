@@ -147,6 +147,11 @@ export type MarkdownPreviewModalProps = {
    */
   documents?: MarkdownPreviewDocuments;
   /**
+   * 正文双链（`[[id]]`）：点指向另一篇笔记的内链时打开它对应的那篇。
+   * 弹窗不认识笔记记录集，解析与打开都归调用方；不传则双链不挂点击行为。
+   */
+  noteLink?: MarkdownPreviewNoteLink;
+  /**
    * 这一窗是谁：页面打开的（默认）收起时要关掉页面状态；
    * 程序坞自己恢复出来的窗口传 `dock`，再收起只是回到图标、不关掉条目。
    */
@@ -241,6 +246,17 @@ export type MarkdownPreviewDocumentItem = {
   id: string;
   /** 显示名（文件名），放不下时中间省略 */
   name: string;
+};
+
+/**
+ * 正文双链（`[[id]]`）：点击内链打开指向的那篇笔记。
+ *
+ * 弹窗只把双链里的目标 id 交回调用方：记录集在哪个仓库、按什么字段命中、
+ * 命中后怎么打开，都由调用方决定；未命中时调用方自行降级（不动作或提示）。
+ */
+export type MarkdownPreviewNoteLink = {
+  /** 点双链：target 是 `[[ ]]` 里的记录 id，页面解析并打开 */
+  onOpen: (target: string) => void;
 };
 
 /**
@@ -486,6 +502,8 @@ export type SectionPreviewProps = {
   onClose: () => void;
   /** 换到第 index 段 */
   onIndexChange: (index: number) => void;
+  /** 正文双链内链：点 `[[id]]` 打开指向的那篇；不传则子预览里双链不挂点击行为 */
+  onOpenNote?: (target: string) => void;
   /**
    * 程序坞描述：给了它 header 才出现收坞按钮；不传则这一层不可收起。
    * 快照与稳定 id 由调用方按当前区块派生。
@@ -790,6 +808,8 @@ export type MarkdownDockActions = {
   mastered?: MarkdownPreviewMastered;
   /** Markdown 文件列表（页面这几篇） */
   documents?: MarkdownPreviewDocuments;
+  /** 正文双链内链：点 `[[id]]` 打开指向的那篇笔记 */
+  noteLink?: MarkdownPreviewNoteLink;
   /** 页面偏好命名空间 */
   storageScope: string;
   /** 标题 */

@@ -70,6 +70,7 @@ const MarkdownPreviewModal = ({
   Editor,
   remove,
   mastered,
+  noteLink,
   storageScope,
   dockable = true,
   dockOrigin = 'page',
@@ -129,6 +130,7 @@ const MarkdownPreviewModal = ({
     filter,
     filtering: !editing.editing,
     markdown: renderedMarkdown,
+    noteLink,
     storageKey,
   });
 
@@ -228,6 +230,7 @@ const MarkdownPreviewModal = ({
     loading,
     markdown,
     mastered,
+    noteLink,
     onClose: handleClose,
     onNext,
     onPrevious,
@@ -413,6 +416,7 @@ const MarkdownPreviewModal = ({
         dockOrigin={dockOrigin}
         dockable={dockable}
         nestedIn={dockable ? dockIdentity : undefined}
+        onOpenNote={noteLink?.onOpen}
         relativePath={relativePath}
         removal={removal}
         remove={remove}

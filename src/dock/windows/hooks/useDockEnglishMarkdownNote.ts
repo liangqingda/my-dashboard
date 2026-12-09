@@ -7,7 +7,10 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
+import type {
+  MarkdownPreviewDocuments,
+  MarkdownPreviewNoteLink,
+} from '@/components/modals/MarkdownPreviewModal';
 import { stepItem } from '@/utils/step-item';
 
 import { useActiveNote } from '@/pages/EnglishNotes/hooks/useActiveNote';
@@ -104,10 +107,32 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
     [activeName, list.notes, openByName, total],
   );
 
+  /**
+   * 正文双链：与文件列表同一份摘要，按记录 id 命中后换篇打开。
+   */
+  const noteLink = useMemo<MarkdownPreviewNoteLink | undefined>(
+    () =>
+      list.notes.length === 0
+        ? undefined
+        : {
+            onOpen: (target) => {
+              const targetNote = list.notes.find(
+                (item) => item.recordId === target,
+              );
+
+              if (targetNote !== undefined) {
+                void open(targetNote.name);
+              }
+            },
+          },
+    [list.notes, open],
+  );
+
   return {
     active: note.active,
     content: note.content,
     documents,
+    noteLink,
     /** 摘要列表读失败的原因：窗里据此区分「笔记没了」和「没读到」 */
     error: list.error,
     /*

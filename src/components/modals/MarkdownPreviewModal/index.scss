@@ -190,6 +190,12 @@
   text-underline-offset: 2px;
 }
 
+/* 双链内链：指向另一篇笔记，与外链同一档主色；下划线收成细实线，把内链与外链拉开一档 */
+.prose a.noteLink {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
 /* 筛选关键词命中片段：主色浅底 accent-soft-strong 标出命中词，文字仍随正文墨色 */
 .prose mark {
   padding: 0 1px;
