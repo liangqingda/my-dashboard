@@ -13,6 +13,7 @@ import { Button, Divider, Stack, Text } from '@mantine/core';
 import { IconPin, IconPinnedFilled, IconX } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 
 import type { FavoriteEntry } from '../../types';
@@ -126,7 +127,8 @@ const FavoritesPanel = ({
   const restFavorites = favorites.filter((entry) => !entry.pinned);
 
   return (
-    <Stack gap="sm">
+    <FreePanelBody>
+      <Stack gap="sm">
       {favorites.length === 0 ? (
         <Text c="dimmed" size="xs">
           还没有收藏的目录
@@ -150,7 +152,8 @@ const FavoritesPanel = ({
       >
         {isFavorite ? '取消收藏当前目录' : '收藏当前目录'}
       </Button>
-    </Stack>
+      </Stack>
+    </FreePanelBody>
   );
 };
 

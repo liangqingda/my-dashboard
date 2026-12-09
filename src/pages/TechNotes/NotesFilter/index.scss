@@ -40,7 +40,7 @@
   scrollbar-gutter: stable;
 }
 
-/* 底部收尾行：不随内容收缩，固定在面板底部；上下左右留白归壳与公共 FreePanelFooter */
+/* 底部收尾行：不随内容收缩，固定在面板底部；四向留白由公共 FreePanelFooter 自己收口 */
 .footer {
   flex: 0 0 auto;
 }

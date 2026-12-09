@@ -21,9 +21,6 @@ import styles from './index.scss';
 /** 默认弹层宽度：一档范围 + 关键词这类内容正好排得开 */
 const DROPDOWN_WIDTH = 272;
 
-/** 默认弹层内边距：与组件库弹层的一档内边距持平 */
-const DROPDOWN_PADDING = 12;
-
 const IconPopoverButton = ({
   active = false,
   children,
@@ -35,7 +32,6 @@ const IconPopoverButton = ({
   offset = 8,
   onChange,
   opened,
-  padding = DROPDOWN_PADDING,
   position = 'bottom-end',
   shortcut,
   size = 'sm',
@@ -85,15 +81,15 @@ const IconPopoverButton = ({
       </Popover.Target>
       <Popover.Dropdown className={styles.dropdown} style={{ padding: 0 }}>
         {/* 内边距与滚动都落在内层：弹层根节点一旦挂 `overflow` 就会把箭头裁掉。
-            四周留白由壳统一收口（`padding` 档）；分组块 / 条目 / 收尾行各自只带块内边距，
-            不再在壳外另叠一圈 */}
+            框体自身零 padding：四周留白归内容壳（`FreePanelBody`）/ 分组块 / 条目 /
+            收尾行各自的组件，壳不统一垫一圈 */}
         <div
           className={cx(
             styles.panel,
             maxHeight !== undefined && styles.scrollable,
           )}
           /* 百分比 / dvh 不是间距档：走 style 落 max-height，避免被 spacing 换算成 rem */
-          style={{ maxHeight, padding }}
+          style={{ maxHeight }}
         >
           {children}
         </div>

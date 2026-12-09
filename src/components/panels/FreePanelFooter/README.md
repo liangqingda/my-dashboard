@@ -4,7 +4,7 @@
 
 | 项 | 约定 |
 | --- | --- |
-| 结构 | `Group gap={8} wrap="nowrap" justify="flex-end"`：右侧 `Button variant="subtle" size="compact-xs"`（`flex: 0 0 auto`，不被挤掉）。上 `10px`、左右 `12px` 留白由这一行给；下方留白归外层弹层容器统一收口，这一行不再自留底边距。内容区与这一行之间不再另加 gap，上间距由这里的 padding 给 |
+| 结构 | `Group gap={8} wrap="nowrap" justify="flex-end"`：右侧 `Button variant="subtle" size="compact-xs"`（`flex: 0 0 auto`，不被挤掉）。四向留白由这一行自己收口：上下 `10px`、左右 `12px`。内容区与这一行之间不再另加 gap，上间距由这里的 padding 给；上接的内容壳需把底边距让掉（`FreePanelBody` 的 `padBottom={false}`），避免两处叠加 |
 | props | `disabled`（无条件可清时置灰，口径由调用方判）、`onReset`、`className`（落到外壳行，锁底部固定 / 不收缩等布局） |
 | 不负责 | 有没有条件生效、重置清什么、重置后要不要落存储 |
 

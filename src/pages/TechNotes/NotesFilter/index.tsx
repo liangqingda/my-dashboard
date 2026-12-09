@@ -21,6 +21,7 @@ import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/const
 import FreeChoice from '@/components/fields/FreeChoice';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
 import { useScrollEdge } from '@/hooks/useScrollEdge';
 import { cx } from '@/utils/cx';
@@ -81,7 +82,8 @@ const NotesFilter = ({
 
   return (
     <Stack className={styles.shell} gap={0}>
-      <Stack className={styles.body} gap="sm" ref={attachBody}>
+      <FreePanelBody padBottom={false}>
+        <Stack className={styles.body} gap="sm" ref={attachBody}>
         <FreeSearchInput
           ariaLabel="关键词"
           autoFocus
@@ -148,6 +150,7 @@ const NotesFilter = ({
           ))}
         </Stack>
       </Stack>
+      </FreePanelBody>
 
       {/* 底部重置：固定在面板底部，不随内容滚动；没滚到底时上方压一条边界阴影 */}
       <FreePanelFooter

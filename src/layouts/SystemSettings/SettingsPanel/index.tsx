@@ -11,6 +11,7 @@
 import { Button, Group, SegmentedControl, Slider, Stack, Switch } from '@mantine/core';
 import { IconRestore, IconWallpaper } from '@tabler/icons-react';
 
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
 import FreeShortcutList from '@/components/panels/FreeShortcutList';
@@ -51,7 +52,8 @@ const SettingsPanel = ({
     settings.wallpaper === null ? '未设置' : baseNameOfPath(settings.wallpaper);
 
   return (
-    <Stack gap="sm">
+    <FreePanelBody>
+      <Stack gap="sm">
       <FreePanelGroup title="外观">
         <FreePanelField
           label="毛玻璃浓度"
@@ -205,7 +207,8 @@ const SettingsPanel = ({
       <FreePanelGroup layout="stack" title="快捷键">
         <FreeShortcutList columns={1} rows={GLOBAL_SHORTCUTS} />
       </FreePanelGroup>
-    </Stack>
+      </Stack>
+    </FreePanelBody>
   );
 };
 

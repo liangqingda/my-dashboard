@@ -27,6 +27,7 @@ import {
 import { IconSettings } from '@tabler/icons-react';
 
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
 import FreeShortcutList from '@/components/panels/FreeShortcutList';
@@ -239,8 +240,9 @@ const VideoSettingsPopover = ({
       width={SETTINGS_PANEL_WIDTH}
       zIndex={zIndex}
     >
-      <div className={styles.panel}>
-        <FreePanelGroup title="播放">
+      <FreePanelBody>
+        <div className={styles.panel}>
+          <FreePanelGroup title="播放">
           <FreePanelField compact label="快进 / 后退步长">
             <NumberInput
               allowDecimal={false}
@@ -378,7 +380,8 @@ const VideoSettingsPopover = ({
         <FreePanelGroup layout="stack" title="快捷键">
           <FreeShortcutList rows={shortcutRows} />
         </FreePanelGroup>
-      </div>
+        </div>
+      </FreePanelBody>
     </IconPopoverButton>
   );
 };

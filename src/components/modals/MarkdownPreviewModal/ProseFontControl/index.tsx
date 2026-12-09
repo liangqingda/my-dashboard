@@ -8,6 +8,7 @@
 import { ActionIcon, Button, Group, Stack, Text } from '@mantine/core';
 import { IconMinus, IconPlus, IconTypography } from '@tabler/icons-react';
 
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
 
 import type { ProseFontControlProps } from '../types';
@@ -41,7 +42,8 @@ const ProseFontControl = ({
       width={DROPDOWN_WIDTH}
       zIndex={zIndex}
     >
-      <Stack gap={10}>
+      <FreePanelBody>
+        <Stack gap={10}>
         <Group justify="space-between" wrap="nowrap">
           <Text c="dimmed" size="xs">
             正文字号
@@ -81,6 +83,7 @@ const ProseFontControl = ({
           </Button>
         </Group>
       </Stack>
+      </FreePanelBody>
     </IconPopoverButton>
   );
 };

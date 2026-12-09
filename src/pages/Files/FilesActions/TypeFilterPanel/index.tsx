@@ -10,6 +10,7 @@ import { Divider, Group, Stack, UnstyledButton } from '@mantine/core';
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
 import FreeChoice from '@/components/fields/FreeChoice';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
 
 import {
@@ -63,7 +64,8 @@ const TypeFilterPanel = ({
 
   return (
     <Stack gap={0}>
-      <Stack gap="sm">
+      <FreePanelBody padBottom={false}>
+        <Stack gap="sm">
         <FreeSearchInput
           ariaLabel="按文件名搜索"
           autoFocus
@@ -112,7 +114,8 @@ const TypeFilterPanel = ({
             </UnstyledButton>
           ))}
         </Stack>
-      </Stack>
+        </Stack>
+      </FreePanelBody>
 
       <FreePanelFooter disabled={!filterActive} onReset={onReset} />
     </Stack>

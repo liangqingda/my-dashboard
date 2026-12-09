@@ -10,6 +10,7 @@ import { Button, Group, SegmentedControl } from '@mantine/core';
 import { IconSettings } from '@tabler/icons-react';
 
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
@@ -103,13 +104,13 @@ const ImageCropSettings = ({
       offset={4}
       onChange={onChangeOpened}
       opened={opened}
-      padding={8}
       position="bottom"
       tipDark={tipDark}
       width={232}
       zIndex={zIndex}
     >
-      <FreePanelGroup title="裁剪后">
+      <FreePanelBody padding={8}>
+        <FreePanelGroup title="裁剪后">
         <FreePanelField label="保存方式" wide>
           <SegmentedControl
             data={MODE_OPTIONS}
@@ -146,6 +147,7 @@ const ImageCropSettings = ({
           </FreePanelField>
         ) : null}
       </FreePanelGroup>
+      </FreePanelBody>
     </IconPopoverButton>
   );
 };

@@ -20,6 +20,7 @@ import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/const
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
 import type { MarkdownFilterNavigation } from '@/components/modals/MarkdownPreviewModal';
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
 
 import { FILTER_SCOPE_CODEC } from '../constants';
@@ -73,26 +74,28 @@ const NoteFilter = ({
 
   return (
     <Stack gap={0}>
-      <Stack gap="sm">
-        <FreeSearchInput
-          ariaLabel="关键词"
-          autoFocus
-          clearLabel="清空关键词"
-          description={matchHint === '' ? undefined : matchHint}
-          label="关键词"
-          onChange={onKeywordChange}
-          onKeyDown={handleKeyDown}
-          placeholder="题目、答案、讲解里搜"
-          styles={PANEL_FIELD_STYLES}
-          value={keyword}
-        />
-        <FreeSelectField
-          data={SCOPE_SELECT_DATA}
-          label="筛选范围"
-          onChange={(value) => onScopeChange(FILTER_SCOPE_CODEC.decode(value))}
-          value={scope}
-        />
-      </Stack>
+      <FreePanelBody padBottom={false}>
+        <Stack gap="sm">
+          <FreeSearchInput
+            ariaLabel="关键词"
+            autoFocus
+            clearLabel="清空关键词"
+            description={matchHint === '' ? undefined : matchHint}
+            label="关键词"
+            onChange={onKeywordChange}
+            onKeyDown={handleKeyDown}
+            placeholder="题目、答案、讲解里搜"
+            styles={PANEL_FIELD_STYLES}
+            value={keyword}
+          />
+          <FreeSelectField
+            data={SCOPE_SELECT_DATA}
+            label="筛选范围"
+            onChange={(value) => onScopeChange(FILTER_SCOPE_CODEC.decode(value))}
+            value={scope}
+          />
+        </Stack>
+      </FreePanelBody>
       <FreePanelFooter disabled={!active} onReset={onReset} />
     </Stack>
   );

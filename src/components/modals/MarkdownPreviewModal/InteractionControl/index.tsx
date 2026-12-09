@@ -20,6 +20,7 @@
 import { Box, Group, Stack, Text } from '@mantine/core';
 import { IconHandClick } from '@tabler/icons-react';
 
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreeSelectField from '@/components/fields/FreeSelectField';
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
 
@@ -137,7 +138,8 @@ const InteractionControl = ({
       width={DROPDOWN_WIDTH}
       zIndex={zIndex}
     >
-      <Stack gap={16}>
+      <FreePanelBody>
+        <Stack gap={16}>
         {hasAnchorLinks ? (
           <Stack gap={8}>
             <Group gap={6} wrap="nowrap">
@@ -189,6 +191,7 @@ const InteractionControl = ({
           </Stack>
         ) : null}
       </Stack>
+      </FreePanelBody>
     </IconPopoverButton>
   );
 };

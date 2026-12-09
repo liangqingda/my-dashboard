@@ -35,6 +35,7 @@
 | 多行输入（普通表单） | `Textarea` |
 | 下拉单选 / 多选 | `Select` / `MultiSelect` |
 | 勾选 / 单选（一个标记 + 一词标签，或行内裸标记） | `FreeChoice`（复选框与单选框是同一个组件的 `control` 两档：方框尺寸、与文字的 6px 间距、悬停底与可点区全站一份，别自己拼 `Checkbox` / `Radio` + `Tooltip` + classNames；带 `label` 是可点的一项、不给 `label` 是行内指示位；进组只传 `value`，语义归调用方） |
+| 弹层内容区到内壁的四周留白 | `FreePanelBody`（内容壳；上接 `FreePanelFooter` 时 `padBottom={false}`，底边距让给 footer 顶 padding） |
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
 | 弹层设置面板里的字段（标题 + 控件，可带当前值、可整行、可紧凑随内容宽） | `FreePanelField` |
 | 弹层面板里的字段（标题 + 下拉） | `FreeSelectField` |
@@ -179,7 +180,7 @@
 | `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton`、`GroupDivider`、`NoteRowActions` |
 | `tables` | 表格基线 | `FreeTable` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput` |
-| `panels` | 面板级排布件（底栏、分组、字段、边缘收起按钮、分组标题、快捷键清单、弹层条目列表、换块舞台） | `FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`PreviewItemList`、`PreviewSwitch` |
+| `panels` | 面板级排布件（内容壳、底栏、分组、字段、边缘收起按钮、分组标题、快捷键清单、弹层条目列表、换块舞台） | `FreePanelBody`、`FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`PreviewItemList`、`PreviewSwitch` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
 | `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter`、`TileVeil`、`AppErrorBoundary`、`BuildUpdateNotice` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |
@@ -247,6 +248,7 @@
 | --- | --- | --- |
 | `FreeTable` | `Free` | `src/components/tables/FreeTable/README.md` |
 | `FreeSelectField` | `Free` | `src/components/fields/FreeSelectField/README.md` |
+| `FreePanelBody` | `Free` | `src/components/panels/FreePanelBody/README.md` |
 | `FreePanelFooter` | `Free` | `src/components/panels/FreePanelFooter/README.md` |
 | `FreePanelGroup` | `Free` | `src/components/panels/FreePanelGroup/README.md` |
 | `FreePanelField` | `Free` | `src/components/panels/FreePanelField/README.md` |
@@ -317,7 +319,7 @@
 - **外观**只压底部一侧（顶部边界不做）：只走软影、不画实线描边，软影用就近浮层那档轻影，不另起配色；
   阴影随判定结果挂载 / 卸载，不靠常驻一层再调透明度。
 - 内容本来就不超一屏（不可滚动）时不显示阴影；判定余量留 1px，避免收尾余量把阴影抖出来。
-- **留白口径**：弹层四周内边距由壳（`IconPopoverButton` 的 `padding` 档）统一收口；底部收尾行（`FreePanelFooter`）只留内容与它之间的上间距、左右对齐，不再自留底边距，避免下方再叠一圈空留白。内容区与 footer 之间不再另加 gap。滚动条贴住弹层右缘、不压内容，由滚动容器的 `scrollbar-gutter` 让位。
+- **留白口径**：弹层框体（`IconPopoverButton`）自身零 padding，四周留白分两层收口——普通面板由内容壳 `FreePanelBody` 给上左右留白（默认 12），底部收尾行 `FreePanelFooter` 自己给四向内边距（上下 10、左右 12）。上接 footer 的面板把内容壳 `padBottom={false}`，内容与 footer 之间的间距归 footer 顶 padding，两处不叠加，也不另加 gap。自带行内留白的整列菜单（`PreviewItemList`）留白收在列表根，不走内容壳。滚动条贴住弹层右缘、不压内容，由滚动容器的 `scrollbar-gutter` 让位。
 
 ## 面板文案口径：默认不加边界说明
 

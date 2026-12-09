@@ -13,6 +13,7 @@ import { SegmentedControl } from '@mantine/core';
 import { IconSettings } from '@tabler/icons-react';
 
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
 
@@ -45,17 +46,19 @@ const NotesSettings = ({
     opened={opened}
     width={PANEL_WIDTH}
   >
-    <FreePanelGroup title="外观">
-      <FreePanelField label="分组展示">
-        <SegmentedControl
-          data={GROUPED_OPTIONS}
-          fullWidth
-          onChange={(value) => onGroupedChange(value === 'on')}
-          size="xs"
-          value={grouped ? 'on' : 'off'}
-        />
-      </FreePanelField>
-    </FreePanelGroup>
+    <FreePanelBody>
+      <FreePanelGroup title="外观">
+        <FreePanelField label="分组展示">
+          <SegmentedControl
+            data={GROUPED_OPTIONS}
+            fullWidth
+            onChange={(value) => onGroupedChange(value === 'on')}
+            size="xs"
+            value={grouped ? 'on' : 'off'}
+          />
+        </FreePanelField>
+      </FreePanelGroup>
+    </FreePanelBody>
   </IconPopoverButton>
 );
 

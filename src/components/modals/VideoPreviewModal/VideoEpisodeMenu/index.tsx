@@ -26,9 +26,6 @@ const ICON_STROKE = 1.8;
 /** 弹层宽度：长文件名在条目内省略，hover 看全 */
 const MENU_WIDTH = 260;
 
-/** 条目自带 10px 行内留白，弹层外壳只收 6px 边 */
-const MENU_PADDING = 6;
-
 const VideoEpisodeMenu = ({
   activeId,
   items,
@@ -46,7 +43,6 @@ const VideoEpisodeMenu = ({
     offset={4}
     onChange={onChangeOpened}
     opened={opened}
-    padding={MENU_PADDING}
     /* 正上方居中：按钮落在弹层底边中点，而不是贴着弹层右角 */
     position="top"
     shortcut="L"

@@ -28,6 +28,7 @@ import {
 
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
 import FreeInput from '@/components/fields/FreeInput';
+import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
 import FreeShortcutList from '@/components/panels/FreeShortcutList';
@@ -110,7 +111,8 @@ const SettingsPanel = ({
     : [videoApp, ...apps.map((app) => app.name)];
 
   return (
-    <Stack gap="sm">
+    <FreePanelBody>
+      <Stack gap="sm">
       <AppearanceGroup
         grouped={grouped}
         onGroupedChange={onGroupedChange}
@@ -239,6 +241,7 @@ const SettingsPanel = ({
       </FreePanelGroup>
 
     </Stack>
+    </FreePanelBody>
   );
 };
 

@@ -21,9 +21,6 @@ const ICON_STROKE = 1.9;
 /** 弹层宽度：文件名单行中间省略，hover 看全 */
 const MENU_WIDTH = 260;
 
-/** 条目自带 10px 行内留白，弹层外壳只收 6px 边 */
-const MENU_PADDING = 6;
-
 const DocumentListMenu = ({
   activeId,
   items,
@@ -40,7 +37,6 @@ const DocumentListMenu = ({
     offset={4}
     onChange={onChangeOpened}
     opened={opened}
-    padding={MENU_PADDING}
     shortcut="L"
     width={MENU_WIDTH}
     zIndex={zIndex}
