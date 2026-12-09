@@ -60,7 +60,7 @@ const NotesFilter = ({
 
   return (
     <Stack gap={0}>
-      <FreePanelBody padBottom={false}>
+      <FreePanelBody>
         <Stack gap="sm">
           <FreeSearchInput
             ariaLabel="关键词"

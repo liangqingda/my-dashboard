@@ -35,7 +35,7 @@
 | 多行输入（普通表单） | `Textarea` |
 | 下拉单选 / 多选 | `Select` / `MultiSelect` |
 | 勾选 / 单选（一个标记 + 一词标签，或行内裸标记） | `FreeChoice`（复选框与单选框是同一个组件的 `control` 两档：方框尺寸、与文字的 6px 间距、悬停底与可点区全站一份，别自己拼 `Checkbox` / `Radio` + `Tooltip` + classNames；带 `label` 是可点的一项、不给 `label` 是行内指示位；进组只传 `value`，语义归调用方） |
-| 弹层内容区到内壁的四周留白 | `FreePanelBody`（内容壳；上接 `FreePanelFooter` 时 `padBottom={false}`，底边距让给 footer 顶 padding） |
+| 弹层内容区到内壁的四周留白 | `FreePanelBody`（内容壳；四向留白永远保留，底栏上方间距也由它的底部 padding 给） |
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
 | 弹层设置面板里的字段（标题 + 控件，可带当前值、可整行、可紧凑随内容宽） | `FreePanelField` |
 | 弹层面板里的字段（标题 + 下拉） | `FreeSelectField` |
@@ -320,7 +320,7 @@
   `--app-float-shadow-edge` 令牌（亮色轻墨、暗色纯黑，与浮层影同套分主题口径），不在页面写死墨色透明度。
   阴影随判定结果挂载 / 卸载，不靠常驻一层再调透明度。
 - 内容本来就不超一屏（不可滚动）时不显示阴影；判定余量留 1px，避免收尾余量把阴影抖出来。
-- **留白口径**：弹层框体（`IconPopoverButton`）自身零 padding，四周留白分两层收口——普通面板由内容壳 `FreePanelBody` 给上左右留白（默认 12），底部收尾行 `FreePanelFooter` 自己给四向内边距（上下 10、左右 12）。上接 footer 的面板把内容壳 `padBottom={false}`，内容与 footer 之间的间距归 footer 顶 padding，两处不叠加，也不另加 gap。自带行内留白的整列菜单（`PreviewItemList`）留白收在列表根，不走内容壳。滚动条贴住弹层右缘、不压内容，由滚动容器的 `scrollbar-gutter` 让位。
+- **留白口径**：弹层框体（`IconPopoverButton`）自身零 padding，四周留白分两层收口——内容壳 `FreePanelBody` 给四向留白（默认 12，紧凑面板 8），底部收尾行 `FreePanelFooter` 只给左右 12、下 10，上方不垫，内容与 footer 之间的间距统一由内容壳的底部 padding 提供。内容壳**没有按场景传的留白/撑高开关**：四向永远保留、高度随内容；要「内容中间滚、footer 沉底」就把内容壳放进调用方自己的滚动区（滚动区做面板的 flex 子项），撑高与收缩归滚动区。自带行内留白的整列菜单（`PreviewItemList`）留白收在列表根，不走内容壳。滚动条贴住弹层右缘、不压内容，由滚动容器的 `scrollbar-gutter` 让位。
 
 ## 面板文案口径：默认不加边界说明
 

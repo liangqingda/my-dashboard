@@ -64,7 +64,7 @@ const TypeFilterPanel = ({
 
   return (
     <Stack gap={0}>
-      <FreePanelBody padBottom={false}>
+      <FreePanelBody>
         <Stack gap="sm">
         <FreeSearchInput
           ariaLabel="按文件名搜索"

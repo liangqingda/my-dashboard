@@ -82,75 +82,79 @@ const NotesFilter = ({
 
   return (
     <Stack className={styles.shell} gap={0}>
-      <FreePanelBody fill padBottom={false}>
-        <Stack className={styles.body} gap="sm" ref={attachBody}>
-        <FreeSearchInput
-          ariaLabel="关键词"
-          autoFocus
-          clearLabel="清空关键词"
-          label="关键词"
-          onChange={onKeywordChange}
-          placeholder="标题、结论、分类、项目、标签里搜"
-          styles={PANEL_FIELD_STYLES}
-          value={keyword}
-        />
+      {/* 滚动区自己是面板的 flex 子项：内容超高时由它收缩并出滚动条；
+          内容壳在它内部按自然高度排，四向留白（含底部）照常保留 */}
+      <Stack className={styles.scroller} gap={0} ref={attachBody}>
+        <FreePanelBody>
+          <Stack gap="sm">
+            <FreeSearchInput
+              ariaLabel="关键词"
+              autoFocus
+              clearLabel="清空关键词"
+              label="关键词"
+              onChange={onKeywordChange}
+              placeholder="标题、结论、分类、项目、标签里搜"
+              styles={PANEL_FIELD_STYLES}
+              value={keyword}
+            />
 
-        <FreeSelectField
-          data={RANGE_SELECT_DATA}
-          label="时间范围"
-          onChange={(value) => onRangeChange(value as NotesTimeRange)}
-          value={range}
-        />
+            <FreeSelectField
+              data={RANGE_SELECT_DATA}
+              label="时间范围"
+              onChange={(value) => onRangeChange(value as NotesTimeRange)}
+              value={range}
+            />
 
-        {/* 选了「指定日期」就把日历摊在下面：点一档就能直接选哪一天，不用再点一次 */}
-        {range === 'date' ? (
-          <DatePicker
-            className={styles.datePicker}
-            onChange={(value) => {
-              if (value !== null) {
-                onDateChange(value);
-              }
-            }}
-            size="xs"
-            value={selectedDay.isValid() ? date : null}
-          />
-        ) : null}
-
-        <Stack gap={2}>
-          <UnstyledButton className={styles.row} onClick={pickAll}>
-            <Group gap="xs" wrap="nowrap">
-              {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
-              <FreeChoice
-                checked={allSelected}
-                control="checkbox"
-                indeterminate={partiallySelected}
-                readOnly
+            {/* 选了「指定日期」就把日历摊在下面：点一档就能直接选哪一天，不用再点一次 */}
+            {range === 'date' ? (
+              <DatePicker
+                className={styles.datePicker}
+                onChange={(value) => {
+                  if (value !== null) {
+                    onDateChange(value);
+                  }
+                }}
+                size="xs"
+                value={selectedDay.isValid() ? date : null}
               />
-              <span>{ALL_CATEGORIES_LABEL}</span>
-            </Group>
-          </UnstyledButton>
+            ) : null}
 
-          <Divider my={4} size="xs" />
+            <Stack gap={2}>
+              <UnstyledButton className={styles.row} onClick={pickAll}>
+                <Group gap="xs" wrap="nowrap">
+                  {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
+                  <FreeChoice
+                    checked={allSelected}
+                    control="checkbox"
+                    indeterminate={partiallySelected}
+                    readOnly
+                  />
+                  <span>{ALL_CATEGORIES_LABEL}</span>
+                </Group>
+              </UnstyledButton>
 
-          {categories.map((category) => (
-            <UnstyledButton
-              className={styles.row}
-              key={category.key}
-              onClick={() => pickCategory(category.key)}
-            >
-              <Group gap="xs" wrap="nowrap">
-                <FreeChoice
-                  checked={selected.has(category.key)}
-                  control="checkbox"
-                  readOnly
-                />
-                <span>{category.name}</span>
-              </Group>
-            </UnstyledButton>
-          ))}
-        </Stack>
+              <Divider my={4} size="xs" />
+
+              {categories.map((category) => (
+                <UnstyledButton
+                  className={styles.row}
+                  key={category.key}
+                  onClick={() => pickCategory(category.key)}
+                >
+                  <Group gap="xs" wrap="nowrap">
+                    <FreeChoice
+                      checked={selected.has(category.key)}
+                      control="checkbox"
+                      readOnly
+                    />
+                    <span>{category.name}</span>
+                  </Group>
+                </UnstyledButton>
+              ))}
+            </Stack>
+          </Stack>
+        </FreePanelBody>
       </Stack>
-      </FreePanelBody>
 
       {/* 底部重置：固定在面板底部，不随内容滚动；没滚到底时上方压一条边界阴影 */}
       <FreePanelFooter
