@@ -1,5 +1,5 @@
 /**
- * 弹层面板底部的一行收尾：左边一句「这块筛选只影响什么」，右边「重置」。
+ * 弹层面板底部的一行收尾：左边一句「这块筛选只影响什么」（可选），右边「重置」。
  *
  * 两处面板（预览弹窗的正文筛选、英语列表的笔记筛选）原本各写一遍，
  * 外观还分叉了——一个手写 `UnstyledButton` + 自定义 scss，一个用组件库 `Button`。
@@ -13,11 +13,24 @@ import type { FreePanelFooterProps } from './types';
 
 import styles from './index.scss';
 
-const FreePanelFooter = ({ disabled, hint, onReset }: FreePanelFooterProps) => (
-  <Group align="flex-start" gap={8} justify="space-between" wrap="nowrap">
-    <Text c="dimmed" className={styles.hint} size="xs">
-      {hint}
-    </Text>
+const FreePanelFooter = ({
+  className,
+  disabled,
+  hint,
+  onReset,
+}: FreePanelFooterProps) => (
+  <Group
+    align="flex-start"
+    className={className}
+    gap={8}
+    justify={hint === undefined ? 'flex-end' : 'space-between'}
+    wrap="nowrap"
+  >
+    {hint === undefined ? null : (
+      <Text c="dimmed" className={styles.hint} size="xs">
+        {hint}
+      </Text>
+    )}
     <Button
       className={styles.reset}
       disabled={disabled}

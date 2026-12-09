@@ -70,77 +70,79 @@ const NotesFilter = ({
   };
 
   return (
-    <Stack gap="sm">
-      <FreeSearchInput
-        ariaLabel="关键词"
-        autoFocus
-        clearLabel="清空关键词"
-        label="关键词"
-        onChange={onKeywordChange}
-        placeholder="标题、结论、分类、项目、标签里搜"
-        styles={PANEL_FIELD_STYLES}
-        value={keyword}
-      />
-
-      <FreeSelectField
-        data={RANGE_SELECT_DATA}
-        label="时间范围"
-        onChange={(value) => onRangeChange(value as NotesTimeRange)}
-        value={range}
-      />
-
-      {/* 选了「指定日期」就把日历摊在下面：点一档就能直接选哪一天，不用再点一次 */}
-      {range === 'date' ? (
-        <DatePicker
-          className={styles.datePicker}
-          onChange={(value) => {
-            if (value !== null) {
-              onDateChange(value);
-            }
-          }}
-          size="xs"
-          value={selectedDay.isValid() ? date : null}
+    <Stack className={styles.shell} gap="sm">
+      <Stack className={styles.body} gap="sm">
+        <FreeSearchInput
+          ariaLabel="关键词"
+          autoFocus
+          clearLabel="清空关键词"
+          label="关键词"
+          onChange={onKeywordChange}
+          placeholder="标题、结论、分类、项目、标签里搜"
+          styles={PANEL_FIELD_STYLES}
+          value={keyword}
         />
-      ) : null}
 
-      <Stack gap={2}>
-        <UnstyledButton className={styles.row} onClick={pickAll}>
-          <Group gap="xs" wrap="nowrap">
-            {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
-            <FreeChoice
-              checked={allSelected}
-              control="checkbox"
-              indeterminate={partiallySelected}
-              readOnly
-            />
-            <span>{ALL_CATEGORIES_LABEL}</span>
-          </Group>
-        </UnstyledButton>
+        <FreeSelectField
+          data={RANGE_SELECT_DATA}
+          label="时间范围"
+          onChange={(value) => onRangeChange(value as NotesTimeRange)}
+          value={range}
+        />
 
-        <Divider my={4} size="xs" />
+        {/* 选了「指定日期」就把日历摊在下面：点一档就能直接选哪一天，不用再点一次 */}
+        {range === 'date' ? (
+          <DatePicker
+            className={styles.datePicker}
+            onChange={(value) => {
+              if (value !== null) {
+                onDateChange(value);
+              }
+            }}
+            size="xs"
+            value={selectedDay.isValid() ? date : null}
+          />
+        ) : null}
 
-        {categories.map((category) => (
-          <UnstyledButton
-            className={styles.row}
-            key={category.key}
-            onClick={() => pickCategory(category.key)}
-          >
+        <Stack gap={2}>
+          <UnstyledButton className={styles.row} onClick={pickAll}>
             <Group gap="xs" wrap="nowrap">
+              {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
               <FreeChoice
-                checked={selected.has(category.key)}
+                checked={allSelected}
                 control="checkbox"
+                indeterminate={partiallySelected}
                 readOnly
               />
-              <span>{category.name}</span>
+              <span>{ALL_CATEGORIES_LABEL}</span>
             </Group>
           </UnstyledButton>
-        ))}
+
+          <Divider my={4} size="xs" />
+
+          {categories.map((category) => (
+            <UnstyledButton
+              className={styles.row}
+              key={category.key}
+              onClick={() => pickCategory(category.key)}
+            >
+              <Group gap="xs" wrap="nowrap">
+                <FreeChoice
+                  checked={selected.has(category.key)}
+                  control="checkbox"
+                  readOnly
+                />
+                <span>{category.name}</span>
+              </Group>
+            </UnstyledButton>
+          ))}
+        </Stack>
       </Stack>
 
-      {/* 底部一句边界说明 + 重置：让「只筛列表」这件事当场可见 */}
+      {/* 底部重置：固定在面板底部，不随内容滚动 */}
       <FreePanelFooter
+        className={styles.footer}
         disabled={!active}
-        hint="只影响列表，不动笔记"
         onReset={onReset}
       />
     </Stack>

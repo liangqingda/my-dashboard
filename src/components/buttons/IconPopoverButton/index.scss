@@ -15,6 +15,8 @@
 /* 面板内容层：内边距由调用方给（默认 12），长面板在这里滚，不影响根节点上的箭头 */
 .panel {
   border-radius: inherit;
+  display: flex;
+  flex-direction: column;
 }
 
 /* 固定深底浅字 tip：口径同 FreeIconAction，压在媒体画面上不随主题反转；

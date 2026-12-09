@@ -1,11 +1,11 @@
 # 弹层面板底部收尾（`FreePanelFooter`）
 
-左侧一句「这块筛选只影响什么」，右侧「重置」。**只管排布、按钮形态与置灰口径**，文案与动作由调用方给。
+右侧「重置」一行（左侧边界说明可选）。**只管排布、按钮形态与置灰口径**，文案与动作由调用方给。
 
 | 项 | 约定 |
 | --- | --- |
-| 结构 | `Group gap={8} justify="space-between" wrap="nowrap"`：左侧 `Text c="dimmed" size="xs"`（`flex: 1 1 auto` + `min-width: 0`，可换行可压缩）+ 右侧 `Button variant="subtle" size="compact-xs"`（`flex: 0 0 auto`，不被说明文字挤掉） |
-| props | `hint`（左侧边界说明）、`disabled`（无条件可清时置灰，口径由调用方判）、`onReset` |
+| 结构 | `Group gap={8} wrap="nowrap"`：传了 `hint` 时左右两端（`space-between`），左侧 `Text c="dimmed" size="xs"`（`flex: 1 1 auto` + `min-width: 0`，可换行可压缩）+ 右侧 `Button variant="subtle" size="compact-xs"`（`flex: 0 0 auto`，不被说明文字挤掉）；不传 `hint` 时重置靠右 |
+| props | `hint`（左侧边界说明，可选）、`disabled`（无条件可清时置灰，口径由调用方判）、`onReset`、`className`（落到外壳行，锁底部固定 / 不收缩等布局） |
 | 不负责 | 有没有条件生效、重置清什么、重置后要不要落存储 |
 
 ## 它锁住什么
