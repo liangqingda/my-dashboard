@@ -16,6 +16,11 @@ export type FilterButtonProps = {
   shortcut?: string;
   /** 弹层宽度；内容里放日历这类宽控件时由调用方放宽 */
   width?: number;
+  /**
+   * 弹层最高到多少；设了就同时允许内部纵向滚动。分类越加越多的长面板用：
+   * 一屏放不下时在弹层内部滚动，不顶出屏幕。
+   */
+  maxHeight?: number | string;
   /** 弹层层级：按钮在弹窗 header 里、外面还叠着层次更高的窗口时由调用方抬上去 */
   zIndex?: number;
 };

@@ -20,6 +20,7 @@ const FilterButton = ({
   active,
   children,
   label,
+  maxHeight,
   onChange,
   opened,
   shortcut,
@@ -30,6 +31,7 @@ const FilterButton = ({
     active={active}
     icon={<IconFilter size={ICON_SIZE} stroke={ICON_STROKE} />}
     label={label}
+    maxHeight={maxHeight}
     onChange={onChange}
     opened={opened}
     shortcut={shortcut}

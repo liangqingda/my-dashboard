@@ -147,6 +147,7 @@ const TechNotes = () => {
             <FilterButton
               active={notesFilter.active}
               label="筛选笔记"
+              maxHeight="min(72vh, 620px)"
               onChange={setNotesFilterOpen}
               opened={notesFilterOpen}
               shortcut="S"
