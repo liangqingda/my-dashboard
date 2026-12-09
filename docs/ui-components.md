@@ -316,7 +316,8 @@
 - **边界判定**走 `@/hooks/useScrollEdge`：订阅滚动 / 窗口 resize / 子树节点与尺寸变化，
   返回是否还没滚到底；滚动事件 passive、rAF 合帧，挂载与内容补排后重算。业务不自己读
   `scrollTop / clientHeight / scrollHeight` 拼一套判定。
-- **外观**只压底部一侧（顶部边界不做）：只走软影、不画实线描边，软影用就近浮层那档轻影，不另起配色；
+- **外观**只压底部一侧（顶部边界不做）：只走软影、不画实线描边；配色与轻重走全局
+  `--app-float-shadow-edge` 令牌（亮色轻墨、暗色纯黑，与浮层影同套分主题口径），不在页面写死墨色透明度。
   阴影随判定结果挂载 / 卸载，不靠常驻一层再调透明度。
 - 内容本来就不超一屏（不可滚动）时不显示阴影；判定余量留 1px，避免收尾余量把阴影抖出来。
 - **留白口径**：弹层框体（`IconPopoverButton`）自身零 padding，四周留白分两层收口——普通面板由内容壳 `FreePanelBody` 给上左右留白（默认 12），底部收尾行 `FreePanelFooter` 自己给四向内边距（上下 10、左右 12）。上接 footer 的面板把内容壳 `padBottom={false}`，内容与 footer 之间的间距归 footer 顶 padding，两处不叠加，也不另加 gap。自带行内留白的整列菜单（`PreviewItemList`）留白收在列表根，不走内容壳。滚动条贴住弹层右缘、不压内容，由滚动容器的 `scrollbar-gutter` 让位。
