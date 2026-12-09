@@ -114,15 +114,7 @@ const TypeFilterPanel = ({
         </Stack>
       </Stack>
 
-      <FreePanelFooter
-        disabled={!filterActive}
-        hint={
-          mode === 'multi'
-            ? '勾选的类型才显示；勾 App 会露出直属含应用包的文件夹，可在设置里切换多选 / 单选'
-            : '一次只显示选中的一类；勾 App 会露出直属含应用包的文件夹，可在设置里切换多选 / 单选'
-        }
-        onReset={onReset}
-      />
+      <FreePanelFooter disabled={!filterActive} onReset={onReset} />
     </Stack>
   );
 };

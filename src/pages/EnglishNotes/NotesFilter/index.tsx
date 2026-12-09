@@ -102,12 +102,7 @@ const NotesFilter = ({
         />
       </Stack>
 
-      {/* 底部一句边界说明 + 重置：让「只筛列表」这件事当场可见 */}
-      <FreePanelFooter
-        disabled={!active}
-        hint="只影响列表，不动笔记"
-        onReset={onReset}
-      />
+      <FreePanelFooter disabled={!active} onReset={onReset} />
     </Stack>
   );
 };

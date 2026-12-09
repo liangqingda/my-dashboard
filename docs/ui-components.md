@@ -37,8 +37,8 @@
 | 勾选 / 单选（一个标记 + 一词标签，或行内裸标记） | `FreeChoice`（复选框与单选框是同一个组件的 `control` 两档：方框尺寸、与文字的 6px 间距、悬停底与可点区全站一份，别自己拼 `Checkbox` / `Radio` + `Tooltip` + classNames；带 `label` 是可点的一项、不给 `label` 是行内指示位；进组只传 `value`，语义归调用方） |
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
 | 弹层设置面板里的字段（标题 + 控件，可带当前值、可整行、可紧凑随内容宽） | `FreePanelField` |
-| 弹层面板里的字段（标题 + 下拉 + 一行口径说明） | `FreeSelectField` |
-| 弹层面板底部（边界说明可选 + 重置） | `FreePanelFooter`；内容区可滚动时底部边界阴影走 `useScrollEdge`（见「滚动边界阴影」一节） |
+| 弹层面板里的字段（标题 + 下拉） | `FreeSelectField` |
+| 弹层面板底部（重置行） | `FreePanelFooter`；内容区可滚动时底部边界阴影走 `useScrollEdge`（见「滚动边界阴影」一节） |
 | 日期选择 | `@mantine/dates` 的 `DatePicker`（内联日历）/ `DatePickerInput`（带弹层的日期输入）；全站日历口径（中文、周一为第一天）由 `src/main.tsx` 的 `DatesProvider` 统一给，不要自己拼日历或改用原生 `type="date"` |
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
 | 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
@@ -320,6 +320,12 @@
 - **留白口径**：弹层容器只留上与左右内边距、不收底边距；底部收尾行（`FreePanelFooter`）自己收口
   上下 `10px`、左右 `12px` 留白，内容区与 footer 之间不再另加 gap，避免叠出一圈空留白。滚动条贴住
   弹层右缘、不压内容，由滚动容器的 `scrollbar-gutter` 让位。
+
+## 面板文案口径：默认不加边界说明
+
+筛选 / 设置这类表单面板，控件标题之外**不再补**「只影响列表、不改笔记」「勾选后会露出…」之类
+解释操作影响范围或规则的边界 / 口径说明；`FreePanelFooter` 也不提供这类左侧文案。除非明确要求，新面板
+不要加。二次确认弹窗的后果警示、命中计数、空态、错误提示、路径显示等功能性信息不在此列。
 
 ## 例外：编辑器表层的输入控件
 

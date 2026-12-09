@@ -1,17 +1,3 @@
-/* 路径行：面包屑占剩余宽度，右侧一句「点图片即设为背景」不换行 */
-.pathRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
-
-.breadcrumb {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 /*
  * 网格：与文件页同一档列宽基准（150px）与 12px 等距；列数按弹窗宽度自动折，
  * 余宽交给 1fr 均分，不在右侧留空带。

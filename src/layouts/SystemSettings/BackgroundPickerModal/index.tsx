@@ -146,14 +146,7 @@ const BackgroundPickerModal = ({
       title="网站背景"
     >
       <Stack gap="sm">
-        <div className={styles.pathRow}>
-          <div className={styles.breadcrumb}>
-            <DirBreadcrumb currentDir={currentDir} onNavigate={openDir} />
-          </div>
-          <Text c="dimmed" size="xs">
-            点一张图片即设为背景
-          </Text>
-        </div>
+        <DirBreadcrumb currentDir={currentDir} onNavigate={openDir} />
 
         {error === null ? null : (
           <Text c="red" size="xs">

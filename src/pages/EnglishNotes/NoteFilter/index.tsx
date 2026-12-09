@@ -8,7 +8,7 @@
  * 关键词输入框挂回车导航：Enter 下一个命中、Shift+Enter 上一个，由弹窗层给的
  * `navigation` 滚动定位；当前 / 总数在输入框下方一行给出。
  *
- * 字段组与底部「说明 + 重置」用公共的 `FreeSelectField` / `FreePanelFooter`：
+ * 字段组与底部重置行用公共的 `FreeSelectField` / `FreePanelFooter`：
  * 这一页只定「筛什么」（全部 / 只看讲解 / 只看习题 / 只看错题 + 关键词），
  * 下拉外观、字段间距、底部那行不归这里。
  */
@@ -93,12 +93,7 @@ const NoteFilter = ({
           value={scope}
         />
       </Stack>
-      {/* 底部一句边界说明 + 重置：让「只筛预览」这件事当场可见 */}
-      <FreePanelFooter
-        disabled={!active}
-        hint="只影响预览，不改笔记"
-        onReset={onReset}
-      />
+      <FreePanelFooter disabled={!active} onReset={onReset} />
     </Stack>
   );
 };
