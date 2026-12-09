@@ -30,24 +30,25 @@
   overflow-y: hidden;
 }
 
-/* 可滚动的内容区：关键词 / 时间范围 / 日历 / 分类清单都走这里 */
+/* 可滚动的内容区：关键词 / 时间范围 / 日历 / 分类清单都走这里。
+   右侧吃掉滚动条让位，滑块贴住弹层右缘，不压到分类文字 */
 .body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
-/* 底部收尾行：不随内容收缩，固定在面板底部 */
+/* 底部收尾行：不随内容收缩，固定在面板底部；留白由公共 FreePanelFooter 收口 */
 .footer {
   flex: 0 0 auto;
 }
 
 /*
- * 底部边界阴影：内容还没滚到底时，收尾行上方压一条分割线 + 向上软影，提示底下还有内容；
- * 滚到底后整条撤掉。分割线取面板描边令牌，软影复用就近浮层那档轻影，不另起配色。
+ * 底部边界阴影：内容还没滚到底时，收尾行上方压一道向上软影，提示底下还有内容；
+ * 滚到底后整条撤掉。只走软影、不画实线描边，避免看起来像一道硬分隔线。
  */
 .footerShadow {
-  border-top: 1px solid var(--app-line);
-  box-shadow: 0 -8px 16px -10px rgb(23 37 34 / 22%);
+  box-shadow: 0 -10px 18px -12px rgb(23 37 34 / 30%);
 }

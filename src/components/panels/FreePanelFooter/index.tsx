@@ -9,6 +9,8 @@
 
 import { Button, Group, Text } from '@mantine/core';
 
+import { cx } from '@/utils/cx';
+
 import type { FreePanelFooterProps } from './types';
 
 import styles from './index.scss';
@@ -21,7 +23,7 @@ const FreePanelFooter = ({
 }: FreePanelFooterProps) => (
   <Group
     align="flex-start"
-    className={className}
+    className={cx(styles.root, className)}
     gap={8}
     justify={hint === undefined ? 'flex-end' : 'space-between'}
     wrap="nowrap"

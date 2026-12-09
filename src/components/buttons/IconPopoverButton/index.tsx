@@ -84,14 +84,15 @@ const IconPopoverButton = ({
         </Tooltip>
       </Popover.Target>
       <Popover.Dropdown className={styles.dropdown} style={{ padding: 0 }}>
-        {/* 内边距与滚动都落在内层：弹层根节点一旦挂 `overflow` 就会把箭头裁掉 */}
+        {/* 内边距与滚动都落在内层：弹层根节点一旦挂 `overflow` 就会把箭头裁掉。
+            底边距不下沉到容器：底部收尾行（footer）自己收口左右与下方留白，容器只留上与左右 */}
         <div
           className={cx(
             styles.panel,
             maxHeight !== undefined && styles.scrollable,
           )}
           /* 百分比 / dvh 不是间距档：走 style 落 max-height，避免被 spacing 换算成 rem */
-          style={{ maxHeight, padding }}
+          style={{ maxHeight, padding: `${padding}px ${padding}px 0` }}
         >
           {children}
         </div>

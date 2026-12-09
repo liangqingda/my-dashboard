@@ -9,10 +9,11 @@
 | 箭头 | `withArrow` + `arrowPosition="center"`：箭头始终指向触发按钮的中心，与侧栏收起态浮层同一种指法（只贴边不指人的箭头等于没有） |
 | 触发点外观 | 弹层打开期间给按钮传 `keepHover`：指针移进弹层后按钮仍保持悬停外观，一眼能看出「这块面板是从这颗按钮出来的」；收起即回常态 |
 | 滚动 | 长面板（`maxHeight`）的滚动落在弹层内层，不挂在弹层根节点上——根节点一旦 `overflow` 就会把伸出去的箭头裁掉 |
+| 内边距 | 容器只留上与左右内边距、不收底边距；底部收尾行（`FreePanelFooter`）自己收口左右与下方留白，避免 footer 下方再叠一圈空留白。条目自带行内留白的菜单不受影响 |
 | 面板阴影 | 就近面板取全站 `--app-float-shadow-popover` 软影，不走组件库 `shadow` prop 的中性黑淡影；浅色是墨色轻影，暗色换成纯黑加重一档（暗底上墨色影与底色没有明暗差）。外壳底色、描边仍由组件库弹窗外壳给 |
 | 按钮本体 | 走 `FreeIconAction`（`variant="subtle"` 由它给；尺寸档与语气默认 `sm` / `normal`，`active` 时传 `tone="accent"`），本目录**不再定义任何按钮样式**（连 `flex: 0 0 auto` 也在它里面）；图标尺寸由调用方给 |
 | 为什么用 `tooltip="none"` | 提示文案要拼「（已生效）」与「（键位）」，所以 tip 挂在这一层；按钮只出本体，才塞得进 `Popover.Target`（要单个能接 `ref` 的元素） |
-| props | `icon`（图标节点）、`label`（`aria-label` 与默认 tooltip 文案）、`size`（触发按钮的尺寸档，默认 `sm`；全局顶栏这类与页面图标按钮不同档的位置传数字）、`tone`（触发按钮的语气，默认 `normal`；`active` 时固定 `accent`）、`hint`（覆盖 tooltip，需要写进当前状态时传）、`active`（生效时常态用主色，且没传 `hint` 时 tooltip 追加「（已生效）」）、`shortcut`（触发该按钮的快捷键，tooltip 末尾追加「（键位）」；没有快捷键就不传）、`disabled`（禁用触发按钮）、`opened` / `onChange`、`width`（默认 272）、`offset`（弹层与按钮间距 px，默认 8）、`position`（弹层相对按钮的位置，默认 `bottom-end`）、`padding`（弹层内边距 px，默认 12；条目自带留白的菜单传 6）、`maxHeight`（设了就允许弹层内部纵向滚动，长面板用；弹层走 portal，百分比对到视口而不是弹窗，按弹窗高度封顶时用 dvh / vh 单位）、`tipDark`（可选，tip 固定深底浅字、不随主题反转，媒体画面上的提示用）、`children`（弹层内容） |
+| props | `icon`（图标节点）、`label`（`aria-label` 与默认 tooltip 文案）、`size`（触发按钮的尺寸档，默认 `sm`；全局顶栏这类与页面图标按钮不同档的位置传数字）、`tone`（触发按钮的语气，默认 `normal`；`active` 时固定 `accent`）、`hint`（覆盖 tooltip，需要写进当前状态时传）、`active`（生效时常态用主色，且没传 `hint` 时 tooltip 追加「（已生效）」）、`shortcut`（触发该按钮的快捷键，tooltip 末尾追加「（键位）」；没有快捷键就不传）、`disabled`（禁用触发按钮）、`opened` / `onChange`、`width`（默认 272）、`offset`（弹层与按钮间距 px，默认 8）、`position`（弹层相对按钮的位置，默认 `bottom-end`）、`padding`（弹层上 / 左右内边距 px，默认 12；条目自带留白的菜单传 6；底边距不收在这里，由底部收尾行收口）、`maxHeight`（设了就允许弹层内部纵向滚动，长面板用；弹层走 portal，百分比对到视口而不是弹窗，按弹窗高度封顶时用 dvh / vh 单位）、`tipDark`（可选，tip 固定深底浅字、不随主题反转，媒体画面上的提示用）、`children`（弹层内容） |
 | 不负责 | 开合时机（换篇、切视图、关弹窗时收起由调用方管）、Esc 归属、持久化 |
 
 ## 字段间距（`constants.ts`）
