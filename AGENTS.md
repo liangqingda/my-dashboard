@@ -93,8 +93,6 @@
 
 ## 提交约定
 
-- 仓库内文件有改动时：完成即提交**一次**，只包含本次改动；收尾必跑 `pnpm typecheck` /
-  `pnpm lint` / `pnpm build`（husky 也会跑 lint；改到 `agent/` 或 `scripts/vite/*` 再加 `pnpm test`），
-  有 origin 时随后推送，并在回复里报 commit hash 与推送结果。
-- 纯只读任务、或没有仓库文件改动时，不要造空提交。
-- 改了约定就要同步：细则写 `docs/`，本文件只留速览与索引，别把细则搬回入口文件。
+提交流程（一次提交、推送、报 hash、不造空提交）见 `~/AGENTS.md`「提交与推送」，本项目只补命令：
+`pnpm typecheck` / `pnpm lint` / `pnpm build`（husky 也会跑 lint；改到 `agent/` 或 `scripts/vite/*` 再加 `pnpm test`）。
+改了约定就要同步：细则写 `docs/`，本文件只留速览与索引。

@@ -70,8 +70,8 @@
 
 ## 5. 前端 / 视觉改动
 
-默认不做浏览器实测：不启 dev server、不截图，以 `pnpm typecheck` / `pnpm lint` / `pnpm build` 为准，
-除非用户明确要求浏览器验证。
+默认不做浏览器实测（口径见 `AGENTS.md` 硬约束「前端 / 视觉改动默认不做浏览器实测」），
+本项目的命令就是 `pnpm typecheck` / `pnpm lint` / `pnpm build`。
 
 ## 6. 提交前
 
