@@ -4,8 +4,8 @@
 
 | 项 | 约定 |
 | --- | --- |
-| 结构 | 纵向 flex 容器；四周外边距由 `padding`（px，默认 12）给，不设内部 gap、不承担滚动 |
-| props | `children`、`padding`（可选，默认 12；紧凑小面板传 8）、`padBottom`（可选，默认 `true`；上接 `FreePanelFooter` 时传 `false`） |
+| 结构 | 纵向 flex 容器；四周外边距由 `padding`（px，默认 12）给，不设内部 gap、不承担滚动；高度默认随内容 |
+| props | `children`、`padding`（可选，默认 12；紧凑小面板传 8）、`padBottom`（可选，默认 `true`；上接 `FreePanelFooter` 时传 `false`）、`fill`（可选，默认 `false`；壳内还有自己的滚动区、面板自滚时才传 `true`） |
 | 不负责 | 字段 / 分组块的块内边距（归 `FreePanelField` / `FreePanelGroup` 自己）；内容之间的间距（归调用方 `Stack` / `Group`）；滚动与底部收尾行（归内容滚动区与 `FreePanelFooter`） |
 
 ## 它锁住什么
@@ -17,5 +17,12 @@
 
 紧邻 `FreePanelFooter` 的面板把 `padBottom` 置 `false`：底部间距归 footer 的顶部 padding，
 避免内容壳底边距与 footer 顶边距叠成一圈空留白。其余三面留白仍由本容器收口。
+
+### 什么时候才 `fill`
+
+高度默认随内容，让弹层框体按内容撑高、整框滚动。只有「面板自己内部滚、footer 固定不滚」
+的面板（壳内还有一个 `overflow-y: auto` 的滚动区）才传 `fill`：内容壳占满父级剩余高度，
+内部滚动子项才拿得到可收缩空间。整体在弹层框体内滚动的面板不要传——内容壳一旦被 flex
+锁到框体高度，超高内容撑不开滚动容器，底部留白也会被吃掉。
 
 自带行内留白的整列菜单（`PreviewItemList`）不走这里，外边距由列表组件自己收口。
