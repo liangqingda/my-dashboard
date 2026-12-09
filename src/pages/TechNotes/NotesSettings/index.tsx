@@ -18,8 +18,6 @@ import FreePanelGroup from '@/components/panels/FreePanelGroup';
 
 import type { NotesSettingsProps } from './types';
 
-import styles from './index.scss';
-
 const ICON_SIZE = 16;
 const ICON_STROKE = 1.9;
 
@@ -57,9 +55,6 @@ const NotesSettings = ({
           value={grouped ? 'on' : 'off'}
         />
       </FreePanelField>
-      <p className={styles.hint}>
-        分组时表格按分类切段，段的顺序跟索引里的分类清单； 筛选与搜索照旧作用于全库。
-      </p>
     </FreePanelGroup>
   </IconPopoverButton>
 );

@@ -1,9 +1,7 @@
-/* 列表设置面板：只有分组显示一项，说明文字跟着两档按钮走 */
-
-/* 一句补充：两档按钮只写得下「平铺 / 分组」，切段口径在这里说 */
-.hint {
-  margin: -2px 0 0;
-  color: var(--app-ink-faint);
-  font-size: 0.72rem;
-  line-height: 1.5;
-}
+/*
+ * 本面板没有自己的样式：分组块、字段与弹层留白都在公共件里
+ * （`FreePanelGroup` / `FreePanelField` / `IconPopoverButton`）。
+ *
+ * 保留这个空壳文件是因为 `pages/<Page>/` 下的组件目录要求 `index.tsx` + `index.scss` 成对
+ * （见 `docs/code-splitting.md`）；哪天这一页真要加增量样式，写在这里，别回头去改公共件。
+ */

@@ -44,7 +44,7 @@ export type IconPopoverButtonProps = {
    */
   position?: PopoverProps['position'];
   /**
-   * 弹层内边距（px），默认 12。
+   * 弹层四周内边距（px），默认 12。
    * 内容自带行内留白的面板（如整列可点的菜单）收紧到 6，避免留白叠成一大圈。
    */
   padding?: number;
