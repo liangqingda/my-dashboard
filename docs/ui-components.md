@@ -317,7 +317,8 @@
 - **边界判定**走 `@/hooks/useScrollEdge`：订阅滚动 / 窗口 resize / 子树节点与尺寸变化，
   返回是否还没滚到底；滚动事件 passive、rAF 合帧，挂载与内容补排后重算。业务不自己读
   `scrollTop / clientHeight / scrollHeight` 拼一套判定。
-- **外观**收在 `FreePanelFooter` 自己身上：常驻 `border-top: 1px solid var(--app-line)`；
+- **外观**收在 `FreePanelFooter` 自己身上：常驻 `border-top: 1px solid var(--app-panel-footer-line)`
+  （比 `--app-line` 淡一档，白底上只留隐约一道）；
   判定为「还能往下滚」时传 `scrolling`，组件把上边框置透明、换挂 `--app-float-shadow-edge`
   软影（亮色轻墨、暗色纯黑，与浮层影同套分主题口径），页面不写死墨色透明度、也不自己写这组样式。
 - 内容本来就不超一屏（不可滚动）时永远只有实线上边框；判定余量留 1px，避免收尾余量把状态抖出来。

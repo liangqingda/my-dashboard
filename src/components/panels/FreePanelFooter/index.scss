@@ -1,11 +1,12 @@
 /*
  * 底部一行：重置按钮保持完整宽度不被挤掉。
  * 四向留白由这一行自己收口：上下 `10px`、左右 `12px`，内容区与这一行之间不另加 gap。
- * 上边框是常态分隔：停在这里就是一道实线边界。
+ * 上边框是常态分隔，走比 `--app-line` 更淡一档的 `--app-panel-footer-line`：
+ * 白底上也不该像一道硬分隔。
  */
 .root {
   padding: 10px 12px;
-  border-top: 1px solid var(--app-line);
+  border-top: 1px solid var(--app-panel-footer-line);
 }
 
 /*
