@@ -8,7 +8,8 @@
 | --- | --- |
 | 区域 | 默认自带圆角外框（`--mantine-radius-md`）+ 内部 `ScrollArea`：滚动条 6px，页面只负责把组件放进一个能撑满高度的容器（flex 列 / `flex: 1` 的父级）；要重置滚动位置时传 `viewportRef` |
 | 右缘对齐 | 外框用负右边距吃掉滚动条窄轨（`--app-scroll-rail`，菜单页里等于 `--page-pad-x`），滚动条浮在页面右内边距上、贴着窗口右缘，表格右缘与标题栏右侧按钮落在同一条竖线上。**不传 `offsetScrollbars`**：那一档让位按 `scrollbarSize` 写死且压过 `styles.viewport`，会把内容推回 16px 外（见 `docs/pages.md`「MenuContentLayout 负责什么」） |
-| 嵌入 | `embedded`：编辑器 / 详情正文里的表格用，不套外框与内部滚动，表头、行、表头下沿仍与独立表格同一套 |
+| 嵌入 | `embedded`：编辑器 / 详情正文里的表格用，不套外框与内部滚动，表头、行、表头下沿仍与独立表格同一套；固定列不参与（没有自己的横向滚动） |
+| 固定列 | 独立档默认首列左吸、末列（操作列）右吸：左右滚动时钉在原地位，滑过去的内容从它底下走；跨列铺满的行（空态、分组段头，带 `colspan`）不吸。固定格底色继承行底（`background: inherit`），行 hover / 行状态换的是 `tr` 的背景，固定格跟着一起换，业务不用各自补底色 |
 | 外观 | 列间无竖线，单元格只有下边线；表头小字号 + 字段色（`--app-ink-soft`）+ 略重于数据行的下边线（`--app-table-head-line`，不取 chrome 描线那一档），上方留 10px 内边距；表头上沿两角同取 `--mantine-radius-md`（外框未裁时由它自己圆） |
 | 吸顶 | 默认开（`stickyHeader`）：表头用 `--app-table-head-bg` 盖住滚上去的行，`z-index: 1`；吸顶基准是组件内部那个滚动视口 |
 | 网站背景 | 设了背景时表头换成顶栏同一道 22% chrome 浅着色，并在本行 `backdrop-filter` 虚化（`--app-table-head-backdrop`）：不这么换的话表头会继续叠 72% 的画布雾面，比透明数据行多一层、看着像另贴的一条实色。令牌挂在根节点 `[data-wallpaper]` 上，弹窗 portal 里的嵌入表格同样生效 |
@@ -18,7 +19,7 @@
 | 分段组件 | `FreeTable.Thead / Tbody / Tr / Th / Td / Tfoot / Caption` 从本组件取，业务别 import Mantine 的那几个 |
 | 分组体 | 分组表格**一段一个 `FreeTable.GroupBody`**（它就是一个 `tbody`），段头行（`GroupHeader`）放组体第一行：悬浮段内任意一行，段头标题与箭头一起变主色，口径与网格 / 服务列表的整段 hover 一致。段头行自己的 hover 底色另走一档 `--app-group-row-hover`（比数据行再亮一档的中性抬亮，不掺主色），靠亮度台阶与数据行区分，「这一组」与「这一行」分得开。折叠时组体里只剩段头行，不硬做高度动画；非分组、空态这类平铺行仍用 `Tbody` |
 | 操作列 | 操作列统一走 `FreeTable.ActionTh`（表头居中）/ `FreeTable.ActionTd`（单元格居中）/ `FreeTable.ActionGroup`（按钮组 6px 横排居中、不换行，不带底片背景与描边）；按钮仍是 `FreeIconAction` / `CopyIconButton`，列宽由业务按颗数预留。业务不要再自己写 `text-align: center` 或组内 `gap` |
-| 文本列 | 每一列的文案都**单行、不换行**，超出由 `FreeTruncatedText` 尾部省略（`ellipsis="end"`，表格列宽会随窗口变，不用 middle），被截断时 hover / 键盘聚焦弹全量 tip；业务不手写 `nowrap` + 省略号 + `Tooltip`，也不把长描述折进标题单元格当副行 |
+| 文本列 | 每一列的文案都**单行、不换行**：独立档的 th / td 由基础表给 `white-space: nowrap`，数字 / 日期列直接渲染也不换行；长文案由 `FreeTruncatedText` 尾部省略（`ellipsis="end"`，表格列宽会随窗口变，不用 middle），被截断时 hover / 键盘聚焦弹全量 tip。业务不手写 `nowrap` + 省略号 + `Tooltip`，也不把长描述折进标题单元格当副行；`embedded` 不参与单行口径（详情值列允许折行） |
 | 列宽 | 表格是 `table-layout: fixed`：列宽由第一行声明的 `width` 决定，没写宽度的列平分剩余空间，`min-width` 不生效。业务按 `docs/ui-components.md`「表格列宽口径」给增量：短内容列写固定 `rem`、正文列只让一列吃剩余宽度 |
 | 透传 | 其余 props 全部透传给 Mantine `Table`，所以 `withColumnBorders`、`stickyHeader` 等按需覆盖；`viewportRef` 转发给内部 `ScrollArea` |
 

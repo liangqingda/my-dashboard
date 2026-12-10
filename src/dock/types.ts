@@ -201,8 +201,8 @@ export type DockContextValue = {
   /** 改当前坞窗的铺满态（坞窗里的全屏开关与整屏同步都落这一份） */
   setWindowFullscreen: (active: boolean) => void;
   /**
-   * 程序坞条当前是否展开（与 `app:dock-open` 同步）：收进新窗口、进入全屏与快捷键
-   * 都改这一份状态，坞条只按它渲染。
+   * 程序坞条当前是否展开（与 `app:dock-open` 同步）：收进新窗口与快捷键改这一份并落存储；
+   * 进入全屏的临时收起 / 恢复只改本轮界面、不落存储。坞条只按它渲染。
    */
   dockOpen: boolean;
   /**

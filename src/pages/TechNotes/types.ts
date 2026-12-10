@@ -7,10 +7,12 @@
 import type { TechNotesIndex, TechRecord } from '@/utils/tech-notes';
 
 /** 取数 hook 的返回 */
-/** 技术笔记取数 hook 的返回（预留，当前页面直接消费 records / categories） */
+/** 技术笔记取数 hook 的返回（预留，当前页面直接消费 records / categories / groups） */
 export type UseTechNotesResult = {
   records: TechRecord[];
   categories: TechNotesIndex['categories'];
+  /** 分类组（父组 → 子分类）；筛选面板按它把清单收成层级 */
+  groups: TechNotesIndex['groups'];
   loading: boolean;
   error: string | null;
   /** 手动刷新（显示 loading） */

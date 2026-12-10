@@ -51,7 +51,6 @@
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
-  white-space: nowrap;
 }
 
 /* 时间列用等宽数字对齐 */
@@ -59,7 +58,6 @@
   color: var(--app-ink-soft);
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 /* 整行都是打开入口：行内任意位置（含分类、时间）点了就开详情 */

@@ -22,6 +22,8 @@ export type NotesFilterProps = {
   categoryKeys: string[];
   /** 可选分类：来自索引的分类清单 */
   categories: TechNotesIndex['categories'];
+  /** 分类组（父组 → 子分类）：把清单收成层级；空数组时全部平铺 */
+  groups: TechNotesIndex['groups'];
   /** 改关键词 */
   onKeywordChange: (keyword: string) => void;
   /** 换时间范围 */

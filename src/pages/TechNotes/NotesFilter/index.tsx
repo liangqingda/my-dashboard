@@ -1,10 +1,11 @@
 /**
  * 技术列表的筛选面板（页面 header 的筛选按钮点开就是这个）。
  *
- * 关键词一档输入 + 时间范围一档下拉 + 指定日期时出现的日历 + 分类一档复选清单，
- * 改动即时生效、不用点「应用」。面板本身无状态：条件由页面持有并持久化
- * （见 `hooks/useNotesFilter`），这里只把改动交回去——「刷新页面仍沿用上次的条件」
- * 因此只有一处实现。
+ * 关键词一档输入 + 时间范围一档下拉 + 指定日期时出现的日历 + 分类复选清单
+ * （顶层分类平铺，声明了分组的收成父组三态行 + 缩进子项，组织见
+ * `utils/filter-categories`），改动即时生效、不用点「应用」。面板本身无状态：
+ * 条件由页面持有并持久化（见 `hooks/useNotesFilter`），这里只把改动交回去——
+ * 「刷新页面仍沿用上次的条件」因此只有一处实现。
  *
  * 关键词框挂 `autoFocus`：弹层一打开就能直接打字；时间范围下拉与底部收尾都走公共的
  * `FreeSelectField` / `FreePanelFooter`，这一页只定「筛什么」。日历用
@@ -12,7 +13,7 @@
  * 面板本身就是一个弹层，里面再套一层 Portal 会被判成「点在外面」而把面板收掉。
  */
 
-import { useCallback, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import { Divider, Group, Stack, UnstyledButton } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import dayjs from 'dayjs';
@@ -26,6 +27,7 @@ import FreePanelFooter from '@/components/panels/FreePanelFooter';
 import { useScrollEdge } from '@/hooks/useScrollEdge';
 
 import type { NotesTimeRange } from '../types';
+import { buildFilterEntries, type FilterCategoryEntry } from '../utils/filter-categories';
 
 import { RANGE_SELECT_DATA } from './constants';
 import type { NotesFilterProps } from './types';
@@ -39,6 +41,7 @@ const NotesFilter = ({
   categories,
   categoryKeys,
   date,
+  groups,
   keyword,
   onCategoryKeysChange,
   onDateChange,
@@ -63,12 +66,30 @@ const NotesFilter = ({
   const active =
     range !== 'all' || categoryKeys.length > 0 || keyword.trim() !== '';
 
+  /** 分类清单的渲染序列：顶层分类平铺，声明了分组的收成父组 + 子项 */
+  const entries = useMemo(
+    () => buildFilterEntries(categories, groups),
+    [categories, groups],
+  );
+
   /** 勾 / 取消某一类：已在清单里就摘掉，不在就补上 */
   const pickCategory = (key: string) => {
     onCategoryKeysChange(
       selected.has(key)
         ? categoryKeys.filter((item) => item !== key)
         : [...categoryKeys, key],
+    );
+  };
+
+  /** 点父组：组内全勾就整组清空，否则把组内子项全部勾上 */
+  const pickGroup = (entry: Extract<FilterCategoryEntry, { kind: 'group' }>) => {
+    const childKeys = entry.children.map((child) => child.key);
+    const allChecked = childKeys.every((key) => selected.has(key));
+
+    onCategoryKeysChange(
+      allChecked
+        ? categoryKeys.filter((key) => !childKeys.includes(key))
+        : [...new Set([...categoryKeys, ...childKeys])],
     );
   };
 
@@ -134,22 +155,71 @@ const NotesFilter = ({
 
               <Divider my={4} size="xs" />
 
-              {categories.map((category) => (
-                <UnstyledButton
-                  className={styles.row}
-                  key={category.key}
-                  onClick={() => pickCategory(category.key)}
-                >
-                  <Group gap="xs" wrap="nowrap">
-                    <FreeChoice
-                      checked={selected.has(category.key)}
-                      control="checkbox"
-                      readOnly
-                    />
-                    <span>{category.name}</span>
-                  </Group>
-                </UnstyledButton>
-              ))}
+              {entries.map((entry) => {
+                if (entry.kind === 'group') {
+                  const childKeys = entry.children.map((child) => child.key);
+                  const checkedCount = childKeys.filter((key) =>
+                    selected.has(key),
+                  ).length;
+                  const groupChecked =
+                    checkedCount > 0 && checkedCount === childKeys.length;
+                  const groupIndeterminate =
+                    checkedCount > 0 && checkedCount < childKeys.length;
+
+                  return (
+                    <Fragment key={entry.group.key}>
+                      {/* 父组行：三态复选，点整行 = 整组全勾 / 全清 */}
+                      <UnstyledButton
+                        className={styles.groupRow}
+                        onClick={() => pickGroup(entry)}
+                      >
+                        <Group gap="xs" wrap="nowrap">
+                          <FreeChoice
+                            checked={groupChecked}
+                            control="checkbox"
+                            indeterminate={groupIndeterminate}
+                            readOnly
+                          />
+                          <span>{entry.group.name}</span>
+                        </Group>
+                      </UnstyledButton>
+                      {entry.children.map((child) => (
+                        <UnstyledButton
+                          className={styles.childRow}
+                          key={child.key}
+                          onClick={() => pickCategory(child.key)}
+                        >
+                          <Group gap="xs" wrap="nowrap">
+                            <FreeChoice
+                              checked={selected.has(child.key)}
+                              control="checkbox"
+                              readOnly
+                            />
+                            <span>{child.name}</span>
+                          </Group>
+                        </UnstyledButton>
+                      ))}
+                    </Fragment>
+                  );
+                }
+
+                return (
+                  <UnstyledButton
+                    className={styles.row}
+                    key={entry.category.key}
+                    onClick={() => pickCategory(entry.category.key)}
+                  >
+                    <Group gap="xs" wrap="nowrap">
+                      <FreeChoice
+                        checked={selected.has(entry.category.key)}
+                        control="checkbox"
+                        readOnly
+                      />
+                      <span>{entry.category.name}</span>
+                    </Group>
+                  </UnstyledButton>
+                );
+              })}
             </Stack>
           </Stack>
         </FreePanelBody>

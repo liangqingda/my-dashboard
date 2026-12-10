@@ -16,7 +16,7 @@
  * 文案或行数变了再按 `useLayoutEffect` 补量一次。tip 挂在目标元素旁边、由 `target` 指回去。
  */
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { Tooltip, UnstyledButton } from '@mantine/core';
 
@@ -30,6 +30,7 @@ import { resolveMiddleEllipsis } from './utils';
 import styles from './index.scss';
 
 const FreeTruncatedText = ({
+  children,
   className,
   disabled = false,
   ellipsis = 'middle',
@@ -40,34 +41,54 @@ const FreeTruncatedText = ({
   text,
   tipDark = false,
 }: FreeTruncatedTextProps) => {
+  /**
+   * 富内容档：`children` 给节点（行内代码 / 链接），display 与 tip 都是原样节点；
+   * 单行走尾部省略，`lines={2}` 走两行 clamp + 按高度判断截断；
+   * middle 拼法、原文比对都只服务文本档。
+   */
+  const rich = children !== undefined;
   const { measure, ref, targetRef } = useIsTruncated();
-  const isMiddle = ellipsis === 'middle';
+  const isMiddle = !rich && ellipsis === 'middle';
   const lineCount = Math.max(1, Math.trunc(lines));
   /**
    * 被指到的那一刻量出来的「是否截断」。**记着它量的是哪一段原文**：原文换了
    * （弹窗标题从这一条切到下一条）就按「还没量、放得下」算，tip 不沿用上一条的结论。
+   * 富内容档不比对原文，只存当场量出的截断结论。
    */
   const [measured, setMeasured] = useState({ source: '', truncated: false });
   /**
    * middle 档的拼好文案，记着它是「哪一段原文、几行」量的：两者任一变了就回落全文，
-   * 等重算一次（见下面的 `useLayoutEffect`）。end 档不需要状态，直接用 `text`。
+   * 等重算一次（见下面的 `useLayoutEffect`）。end 档与富内容档不需要状态，直接用原文。
    */
   const [middleText, setMiddleText] = useState({
-    display: text,
+    display: text ?? '',
     lines: lineCount,
-    source: text,
+    source: text ?? '',
   });
 
   const measureKind = lineCount > 1 ? 'height' : 'width';
-  const truncated = measured.source === text && measured.truncated;
-  const displayText =
-    isMiddle && middleText.source === text && middleText.lines === lineCount
-      ? middleText.display
-      : text;
+  const truncated = rich
+    ? measured.truncated
+    : measured.source === text && measured.truncated;
+
+  let displayText: ReactNode;
+
+  if (rich) {
+    displayText = children;
+  } else if (
+    isMiddle &&
+    middleText.source === text &&
+    middleText.lines === lineCount
+  ) {
+    displayText = middleText.display;
+  } else {
+    displayText = text as string;
+  }
 
   /**
    * middle 档：按容器实际排版算头 / 尾 / 省略号，省略号落在最后一行的水平中间。
    * 藏在隐藏视图里时盒子尺寸为 0，量不出结论，先按全文渲染，不误截断。
+   * 富内容档 isMiddle 已为 false，这里自然空转。
    */
   const resolveMiddle = useCallback(() => {
     if (!isMiddle) {
@@ -81,9 +102,9 @@ const FreeTruncatedText = ({
     }
 
     setMiddleText({
-      display: resolveMiddleEllipsis({ element, lines: lineCount, text }),
+      display: resolveMiddleEllipsis({ element, lines: lineCount, text: text as string }),
       lines: lineCount,
-      source: text,
+      source: text as string,
     });
   }, [isMiddle, lineCount, targetRef, text]);
 
@@ -105,6 +126,7 @@ const FreeTruncatedText = ({
    */
   useLayoutEffect(() => {
     if (
+      !rich &&
       isMiddle &&
       (middleText.source !== text || middleText.lines !== lineCount)
     ) {
@@ -116,15 +138,24 @@ const FreeTruncatedText = ({
     middleText.lines,
     middleText.source,
     resolveMiddle,
+    rich,
     text,
   ]);
 
   const checkTruncation = useCallback(() => {
+    if (rich) {
+      setMeasured({
+        source: '',
+        truncated: measure(lineCount > 1 ? 'height' : 'width'),
+      });
+      return;
+    }
+
     setMeasured({
-      source: text,
+      source: text as string,
       truncated: isMiddle ? displayText !== text : measure(measureKind),
     });
-  }, [displayText, isMiddle, measure, measureKind, text]);
+  }, [displayText, isMiddle, measure, measureKind, rich, text]);
 
   const [active, hoverHandlers] = useHoverIntent(checkTruncation);
 
@@ -173,7 +204,7 @@ const FreeTruncatedText = ({
             tooltip: cx('app-tip', styles.tooltip, tipDark && styles.tooltipDark),
             arrow: styles.arrow,
           }}
-          label={text}
+          label={rich ? children : text}
           multiline
           offset={10}
           opened

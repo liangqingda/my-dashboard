@@ -34,8 +34,15 @@ import styles from './index.scss';
  * 「标熟」是唯一写动作，经本机接口交给记录仓库自己的 `note.py` 改记录标记。
  */
 const TechNotes = () => {
-  const { categories, records, loading, error, refresh, reload } =
-    useTechNotes();
+  const {
+    categories,
+    groups: categoryGroups,
+    records,
+    loading,
+    error,
+    refresh,
+    reload,
+  } = useTechNotes();
 
   // 页面标题栏的「刷新当前页面」：重新读取索引
   useEffect(() => onPageRefresh(reload), [reload]);
@@ -157,6 +164,7 @@ const TechNotes = () => {
                 categories={categories}
                 categoryKeys={notesFilter.categoryKeys}
                 date={notesFilter.date}
+                groups={categoryGroups}
                 keyword={notesFilter.keyword}
                 onCategoryKeysChange={notesFilter.setCategoryKeys}
                 onDateChange={notesFilter.setDate}

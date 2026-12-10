@@ -1,15 +1,15 @@
 /**
- * 省略文本的契约：文案 + 交互与 tip 位置，省略与是否需要 tip 由组件自己判断。
+ * 省略文本的契约：文案 / 富内容 + 交互与 tip 位置，省略与是否需要 tip 由组件自己判断。
  */
 
 import type { FloatingPosition } from '@mantine/core';
+import type { ReactNode } from 'react';
 
 /** 省略位置：`middle` 头部与尾部都保留、中间省略（默认）；`end` 尾部省略 */
 export type TruncationEllipsis = 'end' | 'middle';
 
-export type FreeTruncatedTextProps = {
-  /** 文本内容 */
-  text: string;
+/** 两档共用的外观与交互 props */
+type BaseTruncatedTextProps = {
   /** 文本样式（字号、颜色、缩进等）；省略号与 tip 由组件负责，不要自己再写 overflow / ellipsis */
   className?: string;
   /** 禁用：按钮不响应点击，也不弹 tip（如编辑态） */
@@ -30,3 +30,14 @@ export type FreeTruncatedTextProps = {
   /** tip 固定深底浅字、不随主题反转：压在媒体画面上的提示用 */
   tipDark?: boolean;
 };
+
+/**
+ * 文本档（默认）：`text` 给纯字符串，middle 拼法 / 行数 / tip 全按它算。
+ * 富内容档：`children` 给节点（行内代码 / 链接这类），单行走尾部省略、`lines={2}` 走两行 clamp，
+ * display 与 tip 都是原样节点，不做中间拼法、不比对原文。
+ */
+export type FreeTruncatedTextProps = BaseTruncatedTextProps &
+  (
+    | { text: string; children?: never }
+    | { text?: undefined; children: ReactNode }
+  );

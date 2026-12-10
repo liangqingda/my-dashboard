@@ -24,6 +24,7 @@ import type {
   PreviewWorkspaceProps,
 } from '../types';
 import OutlineNav from '../OutlineNav';
+import { proseTableComponents } from '../ProseTable';
 import { scrollToHeading } from '../utils/prose-navigation';
 import { useActiveHeadingIndex } from '../hooks/useActiveHeadingIndex';
 import { useDocumentScrollMemory } from '../hooks/useDocumentScrollMemory';
@@ -220,7 +221,7 @@ const PreviewWorkspace = ({
             ref={attachBody}
             style={proseStyle}
           >
-            <FreeMarkdown markdown={visibleMarkdown} />
+            <FreeMarkdown components={proseTableComponents} markdown={visibleMarkdown} />
           </article>
         ) : null}
       </PreviewSwitch>

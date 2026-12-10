@@ -76,6 +76,34 @@
   letter-spacing: -0.01em;
 }
 
+/*
+ * 标题整块是刷新入口：与顶栏品牌同一档口径——悬停只把文字染主色，不铺底色。
+ * UnstyledButton 已复位边框 / 底 / 指针，这里只补字号继承（组件库给按钮定了中档字号，
+ * 不顶回去会把标题的 order 字号压成正文）与一段热区内边距；负左边距把热区向左补满、
+ * 不挪动排版。
+ */
+.titleButton {
+  display: inline-flex;
+  align-items: baseline;
+  margin-left: -6px;
+  padding: 2px 6px;
+  color: inherit;
+  font: inherit;
+  border-radius: var(--mantine-radius-sm);
+  transition: color 120ms var(--app-ease-standard);
+}
+
+.titleButton:hover,
+.titleButton:focus-visible {
+  color: var(--app-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titleButton {
+    transition: none;
+  }
+}
+
 /* 标题右侧的一组指标（存储 / 内存 / 交换这类补充信息）：标签做成细描边小标签，值用正常墨色，条间组间竖线 */
 .stats {
   display: flex;

@@ -1,0 +1,167 @@
+/**
+ * 预览弹窗里 GFM 表格的排版增量：fixed 布局、单元格单行不换行、超出尾部省略，
+ * 被截断时 hover / 键盘聚焦弹全量（行内代码 / 链接原样进 tip）。
+ *
+ * `FreeMarkdown` 只渲染节点、不管排版，这里通过它的 `components` 覆盖 `table` / `td` / `th`：
+ * `table` 包一层横向滚动槽并按各列文字长度比例分配列宽（colgroup），`td` / `th` 把单元格
+ * 节点交给 `FreeTruncatedText` 的富内容档（单行 end 省略、截断判断与 tip 都归它）。
+ * 渲染栈（插件表）仍锁在 `FreeMarkdown`，这里不碰。
+ */
+
+import type { ComponentProps, ComponentType, ReactNode } from 'react';
+import { Children, isValidElement } from 'react';
+
+import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+
+import styles from './index.scss';
+
+/** 单元格：富内容档单行不换行，超出尾部省略，截断才弹 tip；宽度随列现量，走 end 档 */
+const ProseTd = ({ children }: ComponentProps<'td'>) => (
+  <td>
+    <FreeTruncatedText ellipsis="end" position="top">
+      {children}
+    </FreeTruncatedText>
+  </td>
+);
+
+const ProseTh = ({ children }: ComponentProps<'th'>) => (
+  <th>
+    <FreeTruncatedText ellipsis="end" position="top">
+      {children}
+    </FreeTruncatedText>
+  </th>
+);
+
+/** 每列保底占比：长短悬殊时短列不至于被挤成一条缝 */
+const MIN_SHARE = 0.12;
+
+/** 递归统计节点里的文字长度：字符串 / 数字累加，元素往下钻，数组摊平；只当列宽权重 */
+const textLength = (node: ReactNode): number => {
+  if (node === null || node === undefined || typeof node === 'boolean') {
+    return 0;
+  }
+
+  if (typeof node === 'string' || typeof node === 'number') {
+    return String(node).length;
+  }
+
+  if (Array.isArray(node)) {
+    return node.reduce((sum, child) => sum + textLength(child), 0);
+  }
+
+  if (isValidElement(node)) {
+    return textLength((node.props as { children?: ReactNode }).children);
+  }
+
+  return 0;
+};
+
+/**
+ * 列宽权重：把 thead / tbody 每一行的单元格文字长度按列累加。跨列的空态 / 段头
+ *（colSpan > 1）不参与——它不代表某一列的内容量。
+ */
+const columnWeights = (children: ReactNode): number[] => {
+  const cells = Children.toArray(children).flatMap((group) => {
+    if (!isValidElement(group)) {
+      return [];
+    }
+
+    return Children.toArray(
+      (group.props as { children?: ReactNode }).children,
+    ).flatMap((row) => {
+      if (!isValidElement(row)) {
+        return [];
+      }
+
+      return Children.toArray(
+        (row.props as { children?: ReactNode }).children,
+      ).flatMap((cell, index) => {
+        if (!isValidElement(cell)) {
+          return [];
+        }
+
+        const { colSpan, children: cellChildren } = cell.props as {
+          colSpan?: number;
+          children?: ReactNode;
+        };
+
+        if (colSpan !== undefined && colSpan > 1) {
+          return [];
+        }
+
+        return [{ index, length: textLength(cellChildren) }];
+      });
+    });
+  });
+
+  const maxIndex = cells.reduce((max, cell) => Math.max(max, cell.index), -1);
+
+  if (maxIndex < 0) {
+    return [];
+  }
+
+  const weights = Array.from({ length: maxIndex + 1 }, () => 0);
+
+  for (const cell of cells) {
+    weights[cell.index] += cell.length;
+  }
+
+  return weights;
+};
+
+/**
+ * 列宽占比：先给每列保底 MIN_SHARE，剩余按 0.9 次幂的文字长度分配——次幂压一压长短悬殊，
+ * 让最长的一列（例句 / 原因长句、表达式）拿到更多份额但不吃掉整行；纯均分（全 0 长度）时退回等宽。
+ */
+const columnWidths = (weights: number[]): number[] => {
+  const sized = weights.map((w) => Math.pow(Math.max(w, 1), 0.9));
+  const total = sized.reduce((sum, w) => sum + w, 0) || 1;
+  const reserve = MIN_SHARE * sized.length;
+
+  return sized.map((w) => MIN_SHARE + (1 - reserve) * (w / total));
+};
+
+/**
+ * 作者手写的 raw HTML 表（基础信息键值格，自带 colgroup 与 inline style）：它自己定列宽与
+ * 折行口径，不挂我们的权重 colgroup——两套 colgroup 并存浏览器只认第一份，反而压掉作者的定宽。
+ */
+const hasAuthorColgroup = (children: ReactNode): boolean =>
+  Children.toArray(children).some(
+    (child) => isValidElement(child) && child.type === 'colgroup',
+  );
+
+/**
+ * 表格横向滚动槽 + 列宽分配：fixed 布局下 colgroup 的 width 直接定列，超长表格在这里
+ * 横向滚，不撑破正文栏；只有一列、或作者自带 colgroup 时不挂我们的 colgroup。
+ */
+const ProseTable = ({ children }: { children?: ReactNode }) => {
+  const weights = columnWeights(children);
+  const colgroup =
+    weights.length > 1 && !hasAuthorColgroup(children) ? (
+      <colgroup>
+        {columnWidths(weights).map((width) => (
+          <col key={width.toFixed(6)} style={{ width: `${width * 100}%` }} />
+        ))}
+      </colgroup>
+    ) : null;
+
+  return (
+    <div className={styles.scroll}>
+      <table>
+        {colgroup}
+        {children}
+      </table>
+    </div>
+  );
+};
+
+/** 传给 `FreeMarkdown` 的节点覆盖：模块级常量，身份稳定，memo 不被冲掉 */
+export const proseTableComponents: {
+  table: ComponentType<{ children?: ReactNode }>;
+  td: ComponentType<{ children?: ReactNode }>;
+  th: ComponentType<{ children?: ReactNode }>;
+} = {
+  table: ProseTable,
+  td: ProseTd,
+  th: ProseTh,
+};

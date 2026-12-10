@@ -9,11 +9,20 @@ import { isLocalCapable } from '@/utils/app-mode';
 import { fetchResponse } from '@/utils/http';
 import { isObject } from '@/utils/is-object';
 
+/** learn-tech 导出的分类组：父组（如「面试」）+ 子分类键清单 */
+export type TechCategoryGroup = {
+  key: string;
+  name: string;
+  children: string[];
+};
+
 /** learn-tech 导出的分类项 */
 export type TechCategory = {
   key: string;
   name: string;
   count: number;
+  /** 所属分组名（索引里带）；顶层分类没有这个字段 */
+  groupName?: string;
 };
 
 /** 一条知识点记录（字段由 learn-tech 的 export_index.py 决定） */
@@ -43,6 +52,8 @@ export type TechRecord = {
 export type TechNotesIndex = {
   generatedAt: string;
   count: number;
+  /** 分类组（父组 → 子分类）；旧索引没有这个字段时为空数组 */
+  groups: TechCategoryGroup[];
   categories: TechCategory[];
   records: TechRecord[];
 };
@@ -87,10 +98,13 @@ export const asIndex = (raw: unknown): TechNotesIndex | null => {
     .map(asRecord)
     .filter((record): record is TechRecord => record !== null);
 
+  const groups = Array.isArray(value.groups) ? value.groups : [];
+
   return {
     categories: value.categories,
     count: typeof value.count === 'number' ? value.count : records.length,
     generatedAt: typeof value.generatedAt === 'string' ? value.generatedAt : '',
+    groups,
     records,
   };
 };

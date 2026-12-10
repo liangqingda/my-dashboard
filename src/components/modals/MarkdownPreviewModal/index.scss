@@ -224,14 +224,17 @@
 }
 
 /* 表格整体描一圈外框并收 8px 圆角：要圆角就不能用 collapse（合并边框不参与圆角裁剪），
-   改成 separate + 零间距，行与行之间仍是 1px 单线 */
+   改成 separate + 零间距，行与行之间仍是 1px 单线。
+   fixed 布局：列宽由 ProseTable 的 colgroup 按各列文字长度权重分配，单元格单行不换行、
+   超出由 FreeTruncatedText 富内容档尾部省略，不再按内容把窄列挤成竖排单字；
+   外框间距归横向滚动槽（ProseTable/.scroll） */
 .prose table {
   width: 100%;
-  margin: 0 0 14px;
   border: 1px solid var(--app-line);
   border-radius: 8px;
   border-collapse: separate;
   border-spacing: 0;
+  table-layout: fixed;
   font-size: calc(0.78rem + var(--prose-grow) + var(--prose-extra));
   font-variant-numeric: tabular-nums;
 }
@@ -242,6 +245,23 @@
   border-bottom: 1px solid var(--app-line);
   text-align: left;
   vertical-align: middle;
+}
+
+/*
+ * 作者手写的基础信息表（raw HTML，带 inline style 的键值格）：GFM 那套 fixed + 100% 不压它——
+ * 它自己定列宽，按内容收窄、不撑满正文栏；collapse 合并边框，单元格四边细线补齐网格，
+ * 行线不再停在半道；内边距比 GFM 格再紧一档。
+ */
+.prose table[style] {
+  width: auto;
+  table-layout: auto;
+  border-collapse: collapse;
+  margin: 0 0 14px;
+}
+
+.prose table[style] td {
+  padding: 5px 12px;
+  border: 1px solid var(--app-line);
 }
 
 /* 行 hover 与外部 FreeTable 表格同取 --app-surface-hover：中性抬亮态，不染主色；

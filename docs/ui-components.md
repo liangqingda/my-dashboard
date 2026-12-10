@@ -18,7 +18,7 @@
 | 操作组间竖线 | `GroupDivider`（标题栏 / 弹窗 header 一排图标里分两组的短线，几何与颜色全站一份；压在媒体画面上传 `isOnMedia`） |
 | 图标按钮 + 就近弹层 | `IconPopoverButton`（按钮本体是 `FreeIconAction`，别自己拼 `Popover` + `ActionIcon`；弹层开着时触发点保持悬停外观、箭头指向触发点，长面板的滚动在内层，别把 `overflow` 挂到弹层根节点上把箭头裁掉） |
 | 长得像文字、或整行 / 整块可点的入口 | `UnstyledButton` |
-| 表格 | `FreeTable`（业务再包一层，见下文；列内文案统一单行省略 + hover tip，见「表格文本列口径」） |
+| 表格 | `FreeTable`（业务再包一层，见下文；列内文案统一单行省略 + hover tip，见「表格文本列口径」；首列左吸、末列右吸，见「表格固定列口径」） |
 | 列表 / 表格 / 网格的分组段头 | `GroupHeader`（段名 + 可选条数；折叠箭头与整行可点在它里面。收起集合用 `@/hooks/useGroupCollapse`，网格这类有段体的视图再加 `useGroupBodyAnimation` 做高度过渡；段 / 行的容器与底色归调用方） |
 | 阅读类弹窗（文档预览 / 条目详情） | `FreeModal`（业务弹窗基于它封装，见下文） |
 | 普通弹窗（说明 / 短表单 / 快捷命令这类内容量确定的小窗） | `FreeModal` 传 `frame="fixed"`（宽度走 `size`、高度随内容、正文自己滚） |
@@ -357,7 +357,8 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 - 文本单元格走 `FreeTruncatedText`，表格列宽会随窗口 / 分栏变，统一传 `ellipsis="end"`（尾部省略，按当下宽度现量）；`lines` 不换行保持默认 1。
 - 长描述单独成一列，不折进标题单元格当副行；标题本身也不允许多行折行撑高行高。
 - 业务不手写 `white-space: nowrap` + `text-overflow: ellipsis` + `Tooltip` 的组合，也不自己给每条常驻 tooltip——截断判断与「指到才挂 tip」都归 `FreeTruncatedText`。
-- 数字 / 日期列只保证等宽对齐与不换行，不需要省略 tip 时可直接渲染文本。
+- 数字 / 日期列只保证等宽对齐，不需要省略 tip 时可直接渲染文本；单行不换行由 `FreeTable` 基础表给（独立档 th / td 统一 `white-space: nowrap`），业务列样式不另写 `nowrap`。
+- 富内容单元格（行内代码 / 链接混排，如预览弹窗的 GFM 表格）走 `FreeTruncatedText` 的 `children` 档：同样单行尾部省略、`ellipsis="end"`，display 与 tip 都是原样节点，不做 middle 拼法、不比对原文。`lines={2}` 的两行 clamp 只留给非表格的网格 / 卡片条目（如 Files 的 FolderTile），表格不启用。
 - `td` 上只挂宽度 / 对齐 / 结构类；文字颜色、字号、`display` 这类外观类挂内层 `FreeTruncatedText`（或单元格内的包裹元素）。把 `display: block` 带到 `td` 上会把它从 table-cell 布局里挤出去，底边与同行其他单元格错位，行分隔线看起来断成几截。
 
 ## 表格列宽口径
@@ -368,6 +369,10 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 - **会变**（标题、名称、描述）：只让一列吃剩余宽度。不写宽度的列在 `table-layout: fixed` 下平分剩余空间，所以需要主次时给主列写表宽百分比、其余正文列留空；两列主次相当就都留空、让它平分。
 
 两条附带的：**不写 `px` 死宽、不用 `min-width` 兜底**——fixed 布局按第一行声明的 `width` 分配，`min-width` 基本不生效，写死 px 的结果是窄屏横向滚动、宽屏空出一大片；**百分比之和别顶到 100%**，`rem` 列另占一份，加起来超了同样横向滚动。
+
+## 表格固定列口径
+
+所有独立表格（非 `embedded`）首列左吸、末列右吸，由 `FreeTable` 默认给出，业务不另写：左右滚动时首列与操作列钉在原地位，滑过去的内容从它底下走。跨列铺满的行（空态、分组段头，带 `colspan`）不吸；`embedded` 表格没有自己的横向滚动，不参与固定。业务不要在单元格上自己写 `position: sticky` / `left` / `right`。
 
 ## 自检
 

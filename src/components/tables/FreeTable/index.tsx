@@ -33,7 +33,12 @@ const FreeTableBase = ({
 }: FreeTableProps) => {
   const table = (
     <Table
-      className={cx(styles.table, compact && styles.compact, className)}
+      className={cx(
+        styles.table,
+        compact && styles.compact,
+        embedded && styles.embedded,
+        className,
+      )}
       highlightOnHover
       highlightOnHoverColor="var(--app-surface-hover)"
       stickyHeader={stickyHeader}

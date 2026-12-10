@@ -1,0 +1,8 @@
+/* 预览弹窗 GFM 表格排版：只留横向滚动槽；外框 / 圆角 / 行 hover 由 .prose table 那一份给，
+   单元格省略与 tip 归 FreeTruncatedText 富内容档，这里不写第二套 */
+
+/* 横向滚动槽：超长表格在这里横向滚，不撑破正文那一栏；纵向滚动归 .prose */
+.scroll {
+  overflow-x: auto;
+  margin: 0 0 14px;
+}

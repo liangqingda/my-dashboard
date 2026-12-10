@@ -9,7 +9,7 @@
  */
 
 import { memo } from 'react';
-import Markdown from 'react-markdown';
+import Markdown, { type Components } from 'react-markdown';
 
 import { REHYPE_PLUGINS, REMARK_PLUGINS } from './constants';
 import { transformMarkdownUrl } from './utils';
@@ -18,10 +18,16 @@ import { transformMarkdownUrl } from './utils';
 export type FreeMarkdownProps = {
   /** 要渲染的 Markdown 原文（不在这里做筛选 / 裁剪） */
   markdown: string;
+  /**
+   * 调用方补的节点覆盖（表格排版这类渲染之外的排版增量）；渲染栈（插件表）仍锁在本组件。
+   * 覆盖对象要在模块级定义成常量：`memo` 浅比较 props，内联对象每次都是新身份，会冲掉缓存。
+   */
+  components?: Components;
 };
 
-const FreeMarkdown = ({ markdown }: FreeMarkdownProps) => (
+const FreeMarkdown = ({ components, markdown }: FreeMarkdownProps) => (
   <Markdown
+    components={components}
     rehypePlugins={REHYPE_PLUGINS}
     remarkPlugins={REMARK_PLUGINS}
     urlTransform={transformMarkdownUrl}

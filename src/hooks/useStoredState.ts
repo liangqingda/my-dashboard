@@ -12,6 +12,9 @@ import type { StoredCodec } from '@/utils/local-storage';
  *
  * `update` 返回是否真的写进了存储：多数偏好不看这个结果，程序坞用它区分「刷新后会丢」。
  *
+ * `setLocal` 只改本轮界面、不写存储：进全屏临时收起这类「退出就还原」的会话态用它，
+ * 落进存储的话刷新就把临时态当成了偏好。
+ *
  * 不用 `@mantine/hooks` 的 `useLocalStorage`：它每次 set 都写存储并派发 window 事件，默认开着
  * `sync`（别的标签页改同一个 key 会回读覆盖当前值），`key` 变化时还会重读一遍，存储不可用时
  * 再打 `console.warn`。这里只要「挂载读一次、之后只写」，明确不要跨标签页旧值
@@ -29,5 +32,10 @@ export const useStoredState = <T>(key: string, codec: StoredCodec<T>) => {
     [codec, key],
   );
 
-  return [value, update] as const;
+  /** 只改本轮界面状态、不写存储：临时收起 / 恢复这类会话态专用 */
+  const setLocal = useCallback((next: T) => {
+    setValue(next);
+  }, []);
+
+  return [value, update, setLocal] as const;
 };

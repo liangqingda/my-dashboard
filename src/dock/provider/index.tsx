@@ -34,8 +34,8 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     DOCK_ENTRIES_STORAGE_KEY,
     DOCK_ENTRIES_CODEC,
   );
-  /** 程序坞条展开态：坞条只按它渲染，快捷键 / 收进新窗口 / 进全屏都改这一份 */
-  const [dockOpen, setDockOpen] = useStoredState(
+  /** 程序坞条展开态：坞条只按它渲染，快捷键 / 收进新窗口改这一份并落存储；进全屏的临时收起 / 恢复走 setDockOpenLocal，不落存储 */
+  const [dockOpen, setDockOpen, setDockOpenLocal] = useStoredState(
     DOCK_OPEN_STORAGE_KEY,
     FLAG_CODEC,
   );
@@ -231,6 +231,8 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
    * 进入全屏先收起程序坞，退出时恢复进全屏前的展开态。
    * 原生全屏也算：虽然图片 / 视频预览会把浏览器全屏上报进 `fullscreenCount`，
    * 但别的入口直接进原生全屏时也得先收起，不能只靠减淡。
+   * 这一趟收起 / 恢复只改本轮界面、不落存储：它是全屏会话的临时让位，不是用户改了偏好；
+   * 落了存储，刷新（全屏随页面卸载 / 浏览器退出）回来就会按临时收起态渲染，进全屏前的展开态丢了。
    * 全屏期间用户手动开合（快捷键 `J`）以最后一次为准：`toggleDockOpen` 会把那个值写进恢复位，
    * 退出全屏不会再把它按回进全屏前的样子。
    * 全屏里关掉这一扇窗时恢复位已被 `handleWindowClosed` 改成「展开」，退出后坞条照样出来。
@@ -240,13 +242,13 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
     if (inside && !fullscreenRef.current) {
       openBeforeFullscreenRef.current = dockOpen;
-      setDockOpen(false);
+      setDockOpenLocal(false);
     } else if (!inside && fullscreenRef.current) {
-      setDockOpen(openBeforeFullscreenRef.current);
+      setDockOpenLocal(openBeforeFullscreenRef.current);
     }
 
     fullscreenRef.current = inside;
-  }, [dockOpen, fullscreenCount, nativeFullscreen, setDockOpen, windowFullscreen]);
+  }, [dockOpen, fullscreenCount, nativeFullscreen, setDockOpenLocal, windowFullscreen]);
 
   /**
    * 开合程序坞条：右下角开关与全站快捷键 `J` 共用。

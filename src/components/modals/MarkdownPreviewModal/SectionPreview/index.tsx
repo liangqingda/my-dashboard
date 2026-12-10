@@ -36,6 +36,7 @@ import { cx } from '@/utils/cx';
 
 import type { SectionPreviewProps } from '../types';
 import OutlineNav from '../OutlineNav';
+import { proseTableComponents } from '../ProseTable';
 import ProseFontControl from '../ProseFontControl';
 import { sectionPreviewStorageKey } from '../constants';
 import { useActiveHeadingIndex } from '../hooks/useActiveHeadingIndex';
@@ -306,7 +307,7 @@ const SectionPreview = ({
               ref={attachBody}
               style={proseStyle}
             >
-              <FreeMarkdown markdown={focus.markdown} />
+              <FreeMarkdown components={proseTableComponents} markdown={focus.markdown} />
             </article>
           ) : null}
         </PreviewSwitch>

@@ -7,6 +7,8 @@
   width: 100%;
   padding: 6px 8px;
   border-radius: 4px;
+  /* 选项文字比正文小一档：与 FreeChoice 一词标签同档，不继承根字号 */
+  font-size: 0.8125rem;
   transition: background var(--app-nav-row-transition);
 
   &:hover {

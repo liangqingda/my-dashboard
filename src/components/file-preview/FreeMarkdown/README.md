@@ -33,7 +33,12 @@
 
 ## props
 
-见 `index.tsx` 的 `FreeMarkdownProps`：只有 `markdown`（原文）。
+见 `index.tsx` 的 `FreeMarkdownProps`：
+
+| prop | 说明 |
+| --- | --- |
+| `markdown` | 原文（唯一必传） |
+| `components?` | 调用方补的节点覆盖（表格排版这类渲染之外的排版增量）；渲染栈（插件表）仍锁在本组件。覆盖对象要在模块级定义成常量：`memo` 浅比较 props，内联对象每次都是新身份，会冲掉缓存 |
 
 ## 边界
 
