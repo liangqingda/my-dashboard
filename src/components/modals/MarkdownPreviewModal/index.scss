@@ -264,6 +264,14 @@
   border: 1px solid var(--app-line);
 }
 
+/* 信息格的值允许自然折行：td 被 ProseTd 套了富内容档（单行 nowrap + 省略），这里退回正文排版，
+   不按 GFM 列那套单行截断 */
+.prose table[style] td .text {
+  width: auto;
+  white-space: normal;
+  text-overflow: clip;
+}
+
 /* 行 hover 与外部 FreeTable 表格同取 --app-surface-hover：中性抬亮态，不染主色；
    导航行（侧栏 / 目录，--app-nav-row-*）只染主色字色、不铺底色 */
 .prose tbody tr {

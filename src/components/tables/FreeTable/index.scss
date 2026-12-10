@@ -171,13 +171,3 @@
 .groupBody:hover > tr:first-child > td > button {
   color: var(--app-accent);
 }
-
-/*
- * 段头行 hover 底色另走一档（`--app-group-row-hover`：中性抬亮，比数据行再亮一档）：
- * 数据行是「这一行」，段头行是「这一组」的折叠入口，靠亮度台阶区分而不是染色。
- * 只换 Mantine 那个行变量，行 hover 仍由组件库判定，不给 tr 另铺一层背景
- *（铺了会盖掉行内的行内状态底）。
- */
-.groupBody > tr:first-child:hover {
-  --tr-hover-bg: var(--app-group-row-hover);
-}

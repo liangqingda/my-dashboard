@@ -190,7 +190,7 @@ const MenuContentLayout = ({
               arrowSize={5}
               label="刷新当前页面（R）"
               offset={8}
-              position="bottom"
+              position="right"
               withArrow
             >
               <UnstyledButton
