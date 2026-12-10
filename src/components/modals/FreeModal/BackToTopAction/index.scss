@@ -1,0 +1,32 @@
+/* 弹窗内容区右下角的回到顶部：压在正文之上，不参与正文排版 */
+
+/*
+ * 定位交给 `.body` 里这一层壳：绝对定位按最近的定位祖先（框体 `.content`）算，
+ * 所以固定帧里的正文怎么滚，按钮都停在内容区右下角。
+ * 层级压在正文之上、浮层 header（3）之下；加载遮罩在正文里，按钮那时本来就还没出现。
+ */
+.backToTop {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2;
+  animation: back-to-top-in 160ms var(--app-ease-standard);
+}
+
+@keyframes back-to-top-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backToTop {
+    animation: none;
+  }
+}

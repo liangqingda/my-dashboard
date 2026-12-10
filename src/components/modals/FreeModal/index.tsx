@@ -4,7 +4,7 @@
  */
 
 import { FocusTrap, Modal } from '@mantine/core';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import {
   DOCK_ARROW_HEIGHT,
@@ -15,6 +15,7 @@ import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context'
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
+import BackToTopAction from './BackToTopAction';
 import HeaderTitle from './HeaderTitle';
 import { useAutoHideHeader } from './hooks/useAutoHideHeader';
 import { useDeferredListToggle } from './hooks/useDeferredListToggle';
@@ -109,6 +110,9 @@ const FreeModal = ({
   trapFocus = true,
   zIndex,
 }: FreeModalProps) => {
+  /** 框体根节点：弹窗里的「回到顶部」按它划作用域，只认框内的滚动 */
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
   /**
    * 全屏切换入口：`showToggle: false` 时不画按钮（切换入口暂时该收掉时用，如编辑态），
    * 但只要给了 `onToggle`，`F` 快捷键照常生效；尺寸由 `active` 单独决定，两件事分开。
@@ -407,6 +411,7 @@ const FreeModal = ({
       }}
       padding={0}
       radius="md"
+      ref={rootRef}
       size={modalSize}
       style={{
         /* 非全屏的上下留白与可用高度（见 `index.scss` 的 `.root`）；全屏两档读不到 */
@@ -462,6 +467,8 @@ const FreeModal = ({
       */}
       <FocusTrap.InitialFocus />
       {children}
+      {/* 只在开着时挂：关掉即卸载，重开从「没滚过」重新算 */}
+      {opened ? <BackToTopAction rootRef={rootRef} /> : null}
     </Modal>
   );
 };

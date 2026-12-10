@@ -45,6 +45,11 @@ export type FreeIconActionProps = {
   tone?: FreeIconActionTone;
   /** 尺寸档，默认 `sm` */
   size?: FreeIconActionSize;
+  /**
+   * 悬浮档：压在内容上的常驻图标按钮（弹窗右下角的回到顶部这类），给玻璃底、描边与软影，
+   * 免得透明图标和正文混在一起；不传则是 header / 表格那排透明图标按钮。
+   */
+  floating?: boolean;
   /** 禁用 */
   disabled?: boolean;
   /**

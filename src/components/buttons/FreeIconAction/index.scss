@@ -18,6 +18,29 @@
   color: var(--app-accent);
 }
 
+/*
+ * 悬浮档：按钮压在正文上（弹窗右下角的回到顶部），透明图标会和文字混在一起，
+ * 所以垫一层玻璃底 + 描边 + 软影，把它从画布上托起来——与程序坞那颗控制钮同一份配方。
+ * 悬停只把底与描边抬实、字色升到 ink，不铺主色：它一直挂在内容边角，染成主色比正文还抢眼。
+ * 优先级靠多一档 `.floating`，不必依赖样式加载顺序。
+ */
+.button.floating {
+  color: var(--app-ink-soft);
+  background: color-mix(in srgb, var(--app-surface) 88%, transparent);
+  border: 1px solid var(--app-line);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgb(23 37 34 / 18%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+.button.floating:hover:not(:disabled):not([data-loading]),
+.button.floating[data-keep-hover]:not(:disabled):not([data-loading]) {
+  background: var(--app-surface);
+  border-color: var(--app-line-strong);
+  color: var(--app-ink);
+}
+
 /* 主操作（保存、刷新这类）：常态就用主色，在标题栏里能一眼找到 */
 .accent {
   color: var(--app-accent);

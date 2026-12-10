@@ -35,6 +35,7 @@ const FreeIconAction = ({
   children,
   className,
   disabled = false,
+  floating = false,
   keepHover = false,
   label,
   loading = false,
@@ -103,6 +104,7 @@ const FreeIconAction = ({
       aria-label={label}
       className={cx(
         styles.button,
+        floating && styles.floating,
         tipDark && styles.isOnMedia,
         TONE_CLASS[tone],
         className,
