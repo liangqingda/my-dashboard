@@ -114,9 +114,10 @@
    */
   --app-line: #c0cac4;
   --app-line-strong: #aebbb3;
-  /* 收尾行上沿的分隔线：只做「这里到底了」的轻提示，比 line 档再淡一档，
-     不抢内容；亮色尤其要淡，否则白底上像一道硬分隔 */
-  --app-panel-footer-line: #d9e1dc;
+  /* 收尾行上沿的分隔线：只做「这里到底了」的轻提示。
+     亮色下比 line 档淡得多（弹层底是 #f4f7f5，线要贴着底走才不显硬）；
+     暗色下反而要比 line 档亮，否则凹在面板底上看不见 */
+  --app-panel-footer-line: #e7ece9;
 
   /* accent (teal / verdigris) */
   --app-accent: #0e7a64;
@@ -372,8 +373,9 @@ html[data-mantine-color-scheme='dark'] {
 
   --app-line: #373a39;
   --app-line-strong: #4a4d4c;
-  /* 收尾行上沿分隔线：暗底同理再压一档，只留隐约一道 */
-  --app-panel-footer-line: #2d302f;
+  /* 收尾行上沿分隔线：暗底上「更淡」等于更暗、会直接消失，所以这一档反过来比 line 亮，
+     只清到一眼看得见「这里收尾」为止 */
+  --app-panel-footer-line: #444846;
 
   --app-accent: #3bc0a0;
   --app-accent-strong: #5fd6b6;

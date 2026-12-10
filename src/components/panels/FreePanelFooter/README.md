@@ -15,8 +15,9 @@
 
 ## 上边界：常态实线，滚动中换软影
 
-- 常态是 `border-top: 1px solid var(--app-panel-footer-line)`：比 `--app-line` 淡一档的专用令牌
-  （`global.scss` 亮暗各一档），在面板底色上只留隐约一道，白底也不显硬。
+- 常态是 `border-top: 1px solid var(--app-panel-footer-line)`，专用令牌亮暗各一档，**方向相反**：
+  亮色比 `--app-line` 淡得多（弹层底 `#f4f7f5` 上贴着底走，不显硬）；暗色比 `--app-line` 亮
+  （暗底上「再淡」等于消失）。两档都只到「一眼看得见这里收尾」为止，不要改成同一档深浅。
 - 上方内容还能继续往下滚时传 `scrolling`：这条实线置透明，换成 `--app-float-shadow-edge`
   向上软影。还在滚动时实线是**假的**边界（下面明明还有内容），软影才是「可继续滚」的暗示。
 - 滚到底后调用方撤掉 `scrolling`，实线自己回来。
