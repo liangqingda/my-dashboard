@@ -1,10 +1,22 @@
 /*
  * 底部一行：重置按钮保持完整宽度不被挤掉。
- * 自身只给左右与下侧留白；上方间距由内容壳（`FreePanelBody`）的底部 padding 提供，
- * 这里不再重复垫一段，避免两层留白叠成一圈松空。
+ * 四向留白由这一行自己收口：上下 `10px`、左右 `12px`，内容区与这一行之间不另加 gap。
+ * 上边框是常态分隔：停在这里就是一道实线边界。
  */
 .root {
-  padding: 0 12px 10px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--app-line);
+}
+
+/*
+ * 上方内容还能继续往下滚：上边框换成向上软影。
+ * 还在滚动时那条实线是假的边界（下面明明还有内容），只留软影做「可继续滚」的暗示；
+ * 滚到底后由调用方撤掉这个状态，实线边框自己回来。
+ * 配色与轻重走全局 `--app-float-shadow-edge` 令牌，亮色轻墨、暗色纯黑。
+ */
+.scrolling {
+  border-top-color: transparent;
+  box-shadow: var(--app-float-shadow-edge);
 }
 
 .reset {

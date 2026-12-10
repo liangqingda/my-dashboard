@@ -24,7 +24,6 @@ import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
 import { useScrollEdge } from '@/hooks/useScrollEdge';
-import { cx } from '@/utils/cx';
 
 import type { NotesTimeRange } from '../types';
 
@@ -54,7 +53,7 @@ const NotesFilter = ({
   const attachBody = useCallback((node: HTMLDivElement | null) => {
     setBodyElement(node);
   }, []);
-  /** 内容区是否还没滚到底：没到底时底部收尾行上方压一条边界阴影 */
+  /** 内容区是否还没滚到底：没到底时底栏的实线上边框换成向上软影 */
   const canScrollDown = useScrollEdge(bodyElement);
   const selected = new Set(categoryKeys);
   /** 清单里哪些分类被勾了：勾满 = 全选，勾一部分 = 半选，一个没勾 = 未选 */
@@ -156,11 +155,12 @@ const NotesFilter = ({
         </FreePanelBody>
       </Stack>
 
-      {/* 底部重置：固定在面板底部，不随内容滚动；没滚到底时上方压一条边界阴影 */}
+      {/* 底部重置：固定在面板底部，不随内容滚动；没滚到底时实线上边框换成本组件的向上软影 */}
       <FreePanelFooter
-        className={cx(styles.footer, canScrollDown && styles.footerShadow)}
+        className={styles.footer}
         disabled={!active}
         onReset={onReset}
+        scrolling={canScrollDown}
       />
     </Stack>
   );

@@ -35,11 +35,11 @@
 | 多行输入（普通表单） | `Textarea` |
 | 下拉单选 / 多选 | `Select` / `MultiSelect` |
 | 勾选 / 单选（一个标记 + 一词标签，或行内裸标记） | `FreeChoice`（复选框与单选框是同一个组件的 `control` 两档：方框尺寸、与文字的 6px 间距、悬停底与可点区全站一份，别自己拼 `Checkbox` / `Radio` + `Tooltip` + classNames；带 `label` 是可点的一项、不给 `label` 是行内指示位；进组只传 `value`，语义归调用方） |
-| 弹层内容区到内壁的四周留白 | `FreePanelBody`（内容壳；四向留白永远保留，底栏上方间距也由它的底部 padding 给） |
+| 弹层内容区到内壁的四周留白 | `FreePanelBody`（内容壳；四向留白永远保留，高度随内容，不按场景开关） |
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
 | 弹层设置面板里的字段（标题 + 控件，可带当前值、可整行、可紧凑随内容宽） | `FreePanelField` |
 | 弹层面板里的字段（标题 + 下拉） | `FreeSelectField` |
-| 弹层面板底部（重置行） | `FreePanelFooter`；内容区可滚动时底部边界阴影走 `useScrollEdge`（见「滚动边界阴影」一节） |
+| 弹层面板底部（重置行） | `FreePanelFooter`；上边框常态分隔，内容区可滚动时传 `scrolling` 换成软影，判定走 `useScrollEdge`（见「滚动边界」一节） |
 | 日期选择 | `@mantine/dates` 的 `DatePicker`（内联日历）/ `DatePickerInput`（带弹层的日期输入）；全站日历口径（中文、周一为第一天）由 `src/main.tsx` 的 `DatesProvider` 统一给，不要自己拼日历或改用原生 `type="date"` |
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
 | 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
@@ -308,19 +308,20 @@
   规则只能写 `global.scss`——`src/` 下其余 `.scss` 都会被隐式转成 CSS Module、类名带哈希，
   生成的选择器对不上那个全局类，规则静默失效（编译不报、产物也看不出少了一条）。
 
-## 滚动边界阴影（固定底栏的可滚提示）
+## 滚动边界（固定底栏的实线 / 软影切换）
 
-面板「内容区滚动 + 底部固定收尾行」时，内容没滚到底，收尾行上方压一道向上软影提示底下还有内容；
-滚到底后整条撤掉。判定与外观分开落：
+面板「内容区滚动 + 底部固定收尾行」时，收尾行上方平时是一道**实线上边框**；内容还没滚到底，
+这条实线换成**向上软影**（下面明明还有内容，实线等于假的边界），滚到底后软影撤掉、实线回来。
+判定与外观分开落：
 
 - **边界判定**走 `@/hooks/useScrollEdge`：订阅滚动 / 窗口 resize / 子树节点与尺寸变化，
   返回是否还没滚到底；滚动事件 passive、rAF 合帧，挂载与内容补排后重算。业务不自己读
   `scrollTop / clientHeight / scrollHeight` 拼一套判定。
-- **外观**只压底部一侧（顶部边界不做）：只走软影、不画实线描边；配色与轻重走全局
-  `--app-float-shadow-edge` 令牌（亮色轻墨、暗色纯黑，与浮层影同套分主题口径），不在页面写死墨色透明度。
-  阴影随判定结果挂载 / 卸载，不靠常驻一层再调透明度。
-- 内容本来就不超一屏（不可滚动）时不显示阴影；判定余量留 1px，避免收尾余量把阴影抖出来。
-- **留白口径**：弹层框体（`IconPopoverButton`）自身零 padding，四周留白分两层收口——内容壳 `FreePanelBody` 给四向留白（默认 12，紧凑面板 8），底部收尾行 `FreePanelFooter` 只给左右 12、下 10，上方不垫，内容与 footer 之间的间距统一由内容壳的底部 padding 提供。内容壳**没有按场景传的留白/撑高开关**：四向永远保留、高度随内容；要「内容中间滚、footer 沉底」就把内容壳放进调用方自己的滚动区（滚动区做面板的 flex 子项），撑高与收缩归滚动区。自带行内留白的整列菜单（`PreviewItemList`）留白收在列表根，不走内容壳。滚动条贴住弹层右缘、不压内容，由滚动容器的 `scrollbar-gutter` 让位。
+- **外观**收在 `FreePanelFooter` 自己身上：常驻 `border-top: 1px solid var(--app-line)`；
+  判定为「还能往下滚」时传 `scrolling`，组件把上边框置透明、换挂 `--app-float-shadow-edge`
+  软影（亮色轻墨、暗色纯黑，与浮层影同套分主题口径），页面不写死墨色透明度、也不自己写这组样式。
+- 内容本来就不超一屏（不可滚动）时永远只有实线上边框；判定余量留 1px，避免收尾余量把状态抖出来。
+- **留白口径**：弹层框体（`IconPopoverButton`）自身零 padding，四周留白分两层收口——内容壳 `FreePanelBody` 给四向留白（默认 12，紧凑面板 8），底部收尾行 `FreePanelFooter` 自己给上下 10、左右 12，两处各管各级、不互相让，也不另加 gap。内容壳**没有按场景传的留白/撑高开关**：四向永远保留、高度随内容；要「内容中间滚、footer 沉底」就把内容壳放进调用方自己的滚动区（滚动区做面板的 flex 子项），撑高与收缩归滚动区。自带行内留白的整列菜单（`PreviewItemList`）留白收在列表根，不走内容壳。滚动条贴住弹层右缘、不压内容，由滚动容器的 `scrollbar-gutter` 让位。
 
 ## 面板文案口径：默认不加边界说明
 

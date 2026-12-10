@@ -19,10 +19,11 @@ const FreePanelFooter = ({
   className,
   disabled,
   onReset,
+  scrolling = false,
 }: FreePanelFooterProps) => (
   <Group
     align="flex-start"
-    className={cx(styles.root, className)}
+    className={cx(styles.root, scrolling && styles.scrolling, className)}
     gap={8}
     justify="flex-end"
     wrap="nowrap"

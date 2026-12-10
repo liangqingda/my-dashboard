@@ -41,17 +41,8 @@
   scrollbar-gutter: stable;
 }
 
-/* 底部收尾行：不随内容收缩，固定在面板底部；左右与下侧留白由公共 FreePanelFooter 收口，
-   上间距由内容壳底部 padding 给 */
+/* 底部收尾行：不随内容收缩，固定在面板底部。留白、上边框与滚动中的软影都由
+   公共 FreePanelFooter 自己收口，页面只锁「底部固定、不被内容挤走」 */
 .footer {
   flex: 0 0 auto;
-}
-
-/*
- * 底部边界阴影：内容还没滚到底时，收尾行上方压一道向上软影，提示底下还有内容；
- * 滚到底后整条撤掉。只走软影、不画实线描边，避免看起来像一道硬分隔线。
- * 配色与轻重走全局 `--app-float-shadow-edge` 令牌，亮色轻墨、暗色纯黑，不在页面写死墨色透明度。
- */
-.footerShadow {
-  box-shadow: var(--app-float-shadow-edge);
 }
