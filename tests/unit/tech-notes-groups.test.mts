@@ -19,7 +19,7 @@ const record = (
   publishedAt: '',
   sourceUrl: '',
   sourceTitle: '',
-  project: null,
+  routeOrder: '',
   tags: [],
   note: `tech-notes/${id}.md`,
   exists: true,

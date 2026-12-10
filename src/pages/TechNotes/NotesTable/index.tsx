@@ -16,7 +16,7 @@ import type { NotesTableProps } from './types';
 import styles from './index.scss';
 
 /**
- * 表格平铺：一行一篇笔记。分类、项目都是单元格里的纯文字；结论单独成列，
+ * 表格平铺：一行一篇笔记。分类、学习顺序都是单元格里的纯文字；结论单独成列，
  * 单行尾部省略；表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，
  * 这里只管列宽与内容。发布时间与添加时间在详情的基础信息里，不占列。
  * 操作列与英语笔记表格同一份（`NoteRowActions`）：程序坞那颗按这一篇在不在坞里换去向，
@@ -94,11 +94,11 @@ const NotesTable = memo(
             </div>
           </FreeTable.Td>
         )}
-        <FreeTable.Td className={styles.projectWidth}>
+        <FreeTable.Td className={styles.orderWidth}>
           <FreeTruncatedText
-            className={styles.project}
+            className={styles.order}
             ellipsis="end"
-            text={record.project || EMPTY_CELL}
+            text={record.routeOrder || EMPTY_CELL}
           />
         </FreeTable.Td>
         <FreeTable.ActionTd className={styles.actionWidth}>
@@ -188,8 +188,8 @@ const NotesTable = memo(
                 分类
               </FreeTable.Th>
             )}
-            <FreeTable.Th className={styles.projectWidth} scope="col">
-              项目
+            <FreeTable.Th className={styles.orderWidth} scope="col">
+              学习顺序
             </FreeTable.Th>
             <FreeTable.ActionTh className={styles.actionWidth} scope="col">
               操作

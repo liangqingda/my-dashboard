@@ -29,8 +29,8 @@ export type TechRecord = {
   publishedAt: string;
   sourceUrl: string;
   sourceTitle: string;
-  /** 这条技术真的落进了哪个项目（仓库名）；null 表示还没用上 */
-  project: string | null;
+  /** 学习顺序：这条在所属分类整条路线上的绝对站号（第几站）；没挂路线为空串 */
+  routeOrder: string;
   tags: string[];
   /** 相对 learn-tech 根目录的笔记路径 */
   note: string;
@@ -64,7 +64,11 @@ const asRecord = (raw: unknown): TechRecord | null => {
     return null;
   }
 
-  return { ...(raw as TechRecord), mastered: raw.mastered === true };
+  return {
+    ...(raw as TechRecord),
+    mastered: raw.mastered === true,
+    routeOrder: typeof raw.routeOrder === 'string' ? raw.routeOrder : '',
+  };
 };
 
 /** 索引形状校验：records / categories 不是数组就当作脏数据 */

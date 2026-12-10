@@ -8,13 +8,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 分类、项目列放短内容，固定 rem 宽：窗口再宽也不跟着拉长，别把宽度占走 */
+/* 分类、学习顺序列放短内容，固定 rem 宽：窗口再宽也不跟着拉长，别把宽度占走 */
 .categoryWidth {
   width: 6.5rem;
 }
 
-.projectWidth {
-  width: 7.5rem;
+.orderWidth {
+  width: 4.5rem;
 }
 
 /* 笔记列按表宽比例占位（平铺 / 分组都跟着窗口变），剩余宽度全给描述列：
@@ -35,10 +35,11 @@
   font-size: 0.76rem;
 }
 
-.project {
+.order {
   display: block;
   color: var(--app-ink-soft);
   font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .category {
@@ -59,7 +60,7 @@
   flex: none;
 }
 
-/* 整行都是打开入口：行内任意位置（含分类、项目）点了就开预览 */
+/* 整行都是打开入口：行内任意位置（含分类、学习顺序）点了就开预览 */
 .row {
   cursor: pointer;
 }

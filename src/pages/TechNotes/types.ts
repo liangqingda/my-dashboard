@@ -27,7 +27,7 @@ export type NotesTimeRange = 'all' | 'hour' | 'day' | 'week' | 'month' | 'date';
 
 /** 列表筛选条件：关键词 + 时间范围 + 指定日期 + 分类 */
 export type NotesFilterCondition = {
-  /** 关键词；空串表示不按关键词筛，匹配标题 / 结论 / 分类 / 项目 / 标签 */
+  /** 关键词；空串表示不按关键词筛，匹配标题 / 结论 / 分类 / 标签 */
   keyword: string;
   /** 时间范围 */
   range: NotesTimeRange;

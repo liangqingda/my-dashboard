@@ -2,7 +2,7 @@
  * 技术笔记列表的筛选纯函数：按关键词、「笔记更新时间」与分类过滤记录摘要。
  *
  * 关键词只在索引已下发的摘要字段里做大小写不敏感子串匹配（标题、结论、分类标题、
- * 项目、标签），不拉正文、不回服务端重查；时间口径都用记录来源发布时间（`publishedAt`）：
+ * 标签），不拉正文、不回服务端重查；时间口径都用记录来源发布时间（`publishedAt`）：
  * 最近 N 小时 / 天 / 周 / 月按日历单位回退，指定日期按那一天 00:00–23:59 取整。
  * 时间未知（解析不出来）的记录在时间档位下一律不出现；各维度之间是「与」的关系。
  */
@@ -86,7 +86,6 @@ export const filterRecords = (
         record.title,
         record.summary,
         categoryLabel(categoryLabels, record.category),
-        record.project ?? '',
         ...record.tags,
       ]
         .join(' ')
