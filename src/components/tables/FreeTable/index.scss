@@ -76,6 +76,16 @@
 }
 
 /*
+ * Mantine 的 highlightOnHover 给开启的行挂 data-hover，并在 hover 把 --tr-hover-bg
+ * 换成高亮色；它自带的 hover 选择器权重低于上面这条静态行底，会被压回 --app-bg、
+ * 看着像没 hover。这里叠 data-hover 重新给出 hover 底，固定格 inherit 随之换色。
+ * 传 highlightOnHover={false} 的行没有 data-hover，停在静态底、不参与高亮。
+ */
+.table:not(.embedded) tbody tr[data-hover]:hover {
+  background: var(--tr-hover-bg);
+}
+
+/*
  * 首列左吸、末列右吸：左右滚动时钉在原地位，滑过去的内容从它底下走。
  * 跨列铺满的行（空态、分组段头，带 colspan）不吸——它本来就占满整行。
  * 固定格 z-index 比普通行高一档，表头角再高一档：横向滚动时表头固定格盖得住体固定格。
