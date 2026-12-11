@@ -1,6 +1,8 @@
 /**
  * 这一窗「关掉」时到底做什么、动画落点在哪。
  *
+ * - 引用层（`reference`，坞窗里临时看另一篇）：关闭只收掉这一层、回到下面那篇，
+ *   既不收回程序坞、也不刷新条目——它不参与收录，走坞窗那一支会把被引用那篇收成新条目；
  * - 坞窗（`origin: 'dock'`）：关闭就是收回它自己的图标，由程序坞那套动画负责；
  * - 页面弹窗：没换过篇就是**打开点**；换过篇才按「现在这一条」那一格现查（`@/utils/content-anchor`），
  *   查不到仍退回打开点。坞里已有同一条时只刷新条目（`sourceEl` 传 null，
@@ -36,8 +38,15 @@ export const useModalClosePlan = ({
   requestClose,
 }: UseModalClosePlanOptions): (() => void) => {
   const dockOrigin = dock?.origin;
+  const reference = dock?.reference === true;
 
   return useCallback(() => {
+    if (reference) {
+      requestClose();
+
+      return;
+    }
+
     if (dockOrigin === 'dock' && docked) {
       minimize();
 
@@ -52,5 +61,13 @@ export const useModalClosePlan = ({
 
     refreshEntry();
     requestClose(onMinimize);
-  }, [dockOrigin, docked, minimize, onMinimize, refreshEntry, requestClose]);
+  }, [
+    dockOrigin,
+    docked,
+    minimize,
+    onMinimize,
+    reference,
+    refreshEntry,
+    requestClose,
+  ]);
 };

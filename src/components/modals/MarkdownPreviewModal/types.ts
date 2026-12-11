@@ -557,6 +557,8 @@ export type PreviewWorkspaceProps = {
   switchKey: string;
   /** 这一趟换篇的方向：由翻篇的那一下明说，舞台不再按序号猜 */
   switchDirection: SlideDirection;
+  /** 引用层换块：旧块原地淡出、新块原地淡入，不走左右滑动 */
+  fade?: boolean;
   /** 全屏预览：目录全展开、正文放大 */
   fullscreen: boolean;
   /** 这层预览的偏好命名空间：目录收起状态存在里面 */

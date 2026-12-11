@@ -109,6 +109,7 @@ const EntryTileActions = memo(
           }}
           size="sm"
           tipDark={isOnMedia}
+          tone="ok"
         >
           <IconWindowOff size={ACTION_ICON_SIZE} />
         </FreeIconAction>

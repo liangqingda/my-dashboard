@@ -1,3 +1,4 @@
+import type { FreeModalBack } from '@/components/modals/FreeModal/types';
 import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewNoteLink,
@@ -25,6 +26,8 @@ export type DockMarkdownNote = {
   documents: MarkdownPreviewDocuments | undefined;
   /** 正文双链内链：按记录 id 打开指向的那篇；没有可用记录集时为 undefined */
   noteLink: MarkdownPreviewNoteLink | undefined;
+  /** 引用层（双链点开的那篇）的返回按钮；底层篇为 undefined，翻篇 / 计数已按引用模式收掉。关闭（Esc / X / 空格）与它同一口径，不收录这一层 */
+  back?: FreeModalBack | undefined;
   /** 索引读失败的原因；null 表示没有读失败 */
   error: string | null;
   /** 正文是否还在取 */

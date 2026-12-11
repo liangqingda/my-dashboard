@@ -5,7 +5,7 @@
 
 | 项 | 约定 |
 | --- | --- |
-| 程序坞按钮 | `docked` 决定去向：未收录是 `IconWindowMinimize`「加入程序坞」，已收录是 `IconWindowOff`「从程序坞移除」；与预览弹窗 header 同一套图标与文案 |
+| 程序坞按钮 | `docked` 决定去向：未收录是 `IconWindowMinimize`「加入程序坞」，已收录是 `IconWindowOff`「从程序坞移除」并取 `tone="ok"` 标记绿；与预览弹窗 header 同一套图标、文案与颜色口径 |
 | 复制按钮 | 走 `CopyIconButton`，复制 `relativePath`，成功反馈与失败提示都在它那里 |
 | 冒泡 | 两颗按钮都先 `stopPropagation()`：宿主行本身就是打开预览的入口，点操作不该顺带开窗 |
 | 飞入起点 | 程序坞按钮点击时把 `event.currentTarget` 交给 `onToggleDock`，作为条目飞入程序坞的动画起点 |

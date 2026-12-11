@@ -29,6 +29,11 @@ export type PreviewSwitchProps = {
   onSwitchingChange?: (switching: boolean) => void;
   /** 当前这一块内容 */
   children: ReactNode;
+  /**
+   * 引用层（临时看另一篇）换块时不走左右滑动：旧块原地淡出、新块原地淡入，
+   * 不从打开点平移。由调用方在引用层传入，与设置里的滑动开关无关。
+   */
+  fade?: boolean;
 };
 
 /** 舞台往下传的那一份：`motion` 由外壳读设置后算好 */

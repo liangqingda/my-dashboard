@@ -5,7 +5,7 @@
  * 页面还在时窗口走登记的 `MarkdownDockActions`，不实例化这份后备状态。
  */
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type {
   MarkdownPreviewDocuments,
@@ -51,6 +51,25 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
   const bootstrapped = useRef(false);
   const { open } = note;
 
+  /**
+   * 正文双链打开的引用栈：栈底是这扇窗原本那篇，每点一条双链把当前篇压进去再开目标。
+   * 引用层只收返回按钮（见返回值的 `back`），不挂内容列表的翻篇箭头与计数；
+   * 返回时弹出栈顶、按名字重取那一篇，栈空回到底层列表口径。
+   */
+  const [referenceStack, setReferenceStack] = useState<string[]>([]);
+  const referenceMode = referenceStack.length > 0;
+
+  const goBack = useCallback(() => {
+    if (referenceStack.length === 0) {
+      return;
+    }
+
+    const backName = referenceStack[referenceStack.length - 1];
+
+    setReferenceStack(referenceStack.slice(0, -1));
+    void open(backName);
+  }, [open, referenceStack]);
+
   /*
    * 一挂载就按快照里的笔记名取正文，不等摘要列表：列表那份请求只为翻篇范围与位置，
    * 拖着它一起串行，慢网络下窗要多等一个完整往返，正文区就空在那儿（骨架也没得撑）。
@@ -81,9 +100,14 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
     [index, list.notes, open],
   );
 
-  /** 换到文件列表里的另一篇：与翻篇同一条路（按笔记名重取正文） */
+  /** 底层列表口径的翻篇动作：引用层不收，只在栈空时交给壳层 */
+  const baseOnNext = total > 1 ? () => step(1) : null;
+  const baseOnPrevious = total > 1 ? () => step(-1) : null;
+
+  /** 换到文件列表里的另一篇：与翻篇同一条路（按笔记名重取正文）；这是底层列表的动作，清掉引用栈 */
   const openByName = useCallback(
     (name: string) => {
+      setReferenceStack([]);
       void open(name);
     },
     [open],
@@ -108,7 +132,8 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
   );
 
   /**
-   * 正文双链：与文件列表同一份摘要，按记录 id 命中后换篇打开。
+   * 正文双链：与文件列表同一份摘要，按记录 id 命中后压栈打开目标篇；
+   * 引用层的翻篇 / 计数由返回值按 `referenceMode` 收掉，只留返回按钮。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink | undefined>(
     () =>
@@ -121,11 +146,12 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
               );
 
               if (targetNote !== undefined) {
+                setReferenceStack((prev) => [...prev, activeName]);
                 void open(targetNote.name);
               }
             },
           },
-    [list.notes, open],
+    [activeName, list.notes, open],
   );
 
   return {
@@ -142,9 +168,17 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
     loading: note.loading,
     /** 标熟：勾选态、确认层与挪文件动作都由窗口自己的 `useActiveNote` 给 */
     mastery: note.mastery,
-    onNext: total > 1 ? () => step(1) : null,
-    onPrevious: total > 1 ? () => step(-1) : null,
-    position: index >= 0 ? { index: index + 1, total } : undefined,
+    /*
+     * 引用层不跟内容列表走：翻篇箭头、计数都收掉，只留返回按钮；
+     * 栈空（底层篇）才恢复列表口径的翻篇与位置。
+     */
+    back: referenceMode
+      ? { label: '返回上一篇', onClick: goBack }
+      : undefined,
+    onNext: referenceMode ? null : baseOnNext,
+    onPrevious: referenceMode ? null : baseOnPrevious,
+    position:
+      referenceMode || index < 0 ? undefined : { index: index + 1, total },
     refresh: note.refresh,
     relativePath: note.active
       ? getNoteRelativePath(note.active.name)

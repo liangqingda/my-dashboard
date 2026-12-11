@@ -19,6 +19,7 @@ const PreviewSwitch = ({
   className,
   direction,
   enabled = true,
+  fade = false,
   onSwitchingChange,
   switchKey,
 }: PreviewSwitchProps) => {
@@ -31,6 +32,7 @@ const PreviewSwitch = ({
       className={className}
       direction={direction}
       enabled={enabled}
+      fade={fade}
       motion={motion}
       onSwitchingChange={onSwitchingChange}
       switchKey={switchKey}

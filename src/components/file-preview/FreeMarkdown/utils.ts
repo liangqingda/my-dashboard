@@ -115,6 +115,17 @@ const mapNode = (node: MdastNode): MdastNode => {
   return { ...node, children };
 };
 
+/**
+ * 容错规范化：显示文字被反引号包成代码的不规范双链 `[[id|`label`]]`（表格里竖杠写作 `\|`）
+ * 会被 markdown 拆成相邻的开链文本、inlineCode、闭链文本，单节点正则拼不回来；这里先把反引号
+ * 从双链上剥掉、规范成 `[[id|label]]`，交给 `remarkWikilinks` 拆分。只动双链语法，不改写正文。
+ */
+export const normalizeWikilinkBackticks = (markdown: string): string =>
+  markdown.replace(
+    /\[\[([a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*)\\?\|`([^`]+)`\]\]/g,
+    '[[$1|$2]]',
+  );
+
 /** remark 插件：把正文里的 `[[id|原文]]` 拆成内部链接节点 */
 export const remarkWikilinks =
   () =>

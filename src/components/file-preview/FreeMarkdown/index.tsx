@@ -12,7 +12,7 @@ import { memo } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 
 import { REHYPE_PLUGINS, REMARK_PLUGINS } from './constants';
-import { transformMarkdownUrl } from './utils';
+import { normalizeWikilinkBackticks, transformMarkdownUrl } from './utils';
 
 /** Markdown 渲染层的入参 */
 export type FreeMarkdownProps = {
@@ -32,7 +32,7 @@ const FreeMarkdown = ({ components, markdown }: FreeMarkdownProps) => (
     remarkPlugins={REMARK_PLUGINS}
     urlTransform={transformMarkdownUrl}
   >
-    {markdown}
+    {normalizeWikilinkBackticks(markdown)}
   </Markdown>
 );
 

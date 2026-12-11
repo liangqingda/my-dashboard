@@ -66,9 +66,12 @@ export const useModalDockState = ({
    * 空格这时与点窗外那颗图标同口径——装回自己的内容，而不是把窗收起来 / 关掉。
    * 只属于点图标打开的窗：页面里点开接管的窗没有「挂着哪颗图标」这回事，
    * 翻到坞外内容就是普通翻篇，空格照它自己的去向走。
+   * 引用层（`reference`）不算「翻到坞外」：它是叠在窗口内容之上的一层，
+   * 空格与关闭同口径收掉这一层，不把窗口内容换成下面那篇。
    */
   const offDock =
     dock?.origin === 'dock' &&
+    dock.reference !== true &&
     fromIcon &&
     dockContext !== null &&
     !dockContext.entries.some((entry) => entry.id === dock.id);

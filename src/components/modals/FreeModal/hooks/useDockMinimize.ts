@@ -250,8 +250,15 @@ export const useDockMinimize = ({
     );
   }, []);
 
+  /*
+   * 引用层（坞窗里临时看另一篇）不画收坞按钮、`M` 也不动作：
+   * 它不是这条窗口的内容，收录它的只有「回到下面那篇」这一步，见 `docs/dock.md`。
+   * 关闭口径仍按已收录走（`canRemove`），Esc / 遮罩 / 空格才收得掉这一层。
+   */
+  const isReference = dock?.reference === true;
+
   return {
-    canMinimize: dock !== undefined && dockContext !== null,
+    canMinimize: dock !== undefined && dockContext !== null && !isReference,
     canRemove,
     collect,
     contentDocked,

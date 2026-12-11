@@ -82,6 +82,7 @@ const FreeModal = ({
   extraKeys,
   frame = 'fill',
   fullscreen,
+  fadeOnly = false,
   headerActions,
   headerOverlay,
   headerSecondary,
@@ -179,9 +180,10 @@ const FreeModal = ({
     surfaceId: dock?.surfaceId ?? dock?.id,
   });
 
-  /** 从打开点长出来、关闭缩回同一个打开点（换过篇才按现在这一条那一格）；坞窗交 Provider，这里只管页面弹窗；全屏不做几何位移，只淡入淡出 */
+  /** 从打开点长出来、关闭缩回同一个打开点（换过篇才按现在这一条那一格）；坞窗交 Provider，这里只管页面弹窗；全屏 / 引用层不做几何位移，只淡入淡出 */
   const { isClosing, requestClose, surfaceProps } = useModalSurfaceMotion({
     dock,
+    fadeOnly,
     fullscreenActive: fullscreen?.active === true,
     onClose,
     opened,
@@ -244,7 +246,11 @@ const FreeModal = ({
     dock,
     nav,
     !arrowsOwnedByMedia,
-    fromIcon,
+    /*
+     * 引用层（带 `back`，坞窗里临时看另一篇）不报程序坞条目翻篇与计数：
+     * 它只是父窗上叠的临时一层，header 只留返回；切坞条目仍走图标与快捷键。
+     */
+    fromIcon && back === undefined,
   );
   const effectiveZIndex =
     zIndex ?? (dock?.origin === 'dock' ? DOCK_WINDOW_Z_INDEX : undefined);

@@ -22,6 +22,8 @@ type UseModalSurfaceMotionOptions = {
   dock?: DockDescriptor;
   /** 当前是否全屏：全屏时不做几何位移 */
   fullscreenActive: boolean;
+  /** 只做淡入淡出、不做缩放 / 位移：叠在父弹窗之上的引用层传，原地切换 */
+  fadeOnly?: boolean;
   /** 动画播完之后的真正关闭 */
   onClose: () => void;
   /** 是否打开 */
@@ -42,6 +44,7 @@ type UseModalSurfaceMotionResult = {
 export const useModalSurfaceMotion = ({
   dock,
   fullscreenActive,
+  fadeOnly = false,
   onClose,
   opened,
   surfaceId,
@@ -71,7 +74,7 @@ export const useModalSurfaceMotion = ({
   const { isClosing, requestClose: playClose } = useModalMotion({
     contentKey: dock === undefined ? undefined : dockContentKey(dock.id),
     enabled: selfMotion,
-    geometryEnabled: !fullscreenActive,
+    geometryEnabled: !fullscreenActive && !fadeOnly,
     onClose,
     opened,
     surfaceId: motionSurfaceId,

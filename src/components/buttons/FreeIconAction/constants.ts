@@ -12,5 +12,6 @@ export const TONE_CLASS: Record<FreeIconActionTone, string | undefined> = {
   accent: styles.accent,
   danger: styles.danger,
   normal: undefined,
+  ok: styles.ok,
   soft: styles.soft,
 };

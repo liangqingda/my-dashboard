@@ -113,10 +113,15 @@ const MarkdownPreviewModal = ({
     onSave,
   });
 
-  /** 关闭请求：编辑态（含草稿预览）不关，只提示先退出编辑，其余照常关 */
+  /**
+   * 关闭请求：编辑态（含草稿预览）不关，只提示先退出编辑，其余照常关。
+   * 引用层（header 带返回、坞窗里临时看另一篇）的「关闭」是回到上一层：
+   * 它不参与收录，走坞窗那一支会把被引用那篇收成新条目（见 `docs/dock.md`）。
+   * 编辑态的拦截照样在这一层，先退出编辑再返回。
+   */
   const requestClose = useCloseRequest({
     blocking: editing.editing,
-    onClose,
+    onClose: back === undefined ? onClose : back.onClick ?? onClose,
     previewing: editing.previewing,
   });
 
@@ -214,6 +219,8 @@ const MarkdownPreviewModal = ({
         id: dockIdentity,
         kind: 'markdown-preview',
         origin: dockOrigin,
+        /* 引用层只是临时看另一篇：这一层不收坞，关闭即回到下面那篇 */
+        ...(back === undefined ? {} : { reference: true }),
         snapshot: {
           storageScope,
           title,
@@ -261,6 +268,7 @@ const MarkdownPreviewModal = ({
             : undefined
         }
         dock={dock}
+        fadeOnly={back !== undefined}
         fullscreen={{
           active: fullscreen,
           onToggle: toggleFullscreen,
@@ -346,8 +354,12 @@ const MarkdownPreviewModal = ({
             ? undefined
             : { onToggle: toggleListShortcut }
         }
+        /*
+         * 引用层（传了 `back`）只收返回按钮：翻篇箭头与计数属于底层列表，
+         * 叠在父弹窗之上的这一层不跟内容列表走，这里再兜一道，调用方漏传也不会冒出切换组。
+         */
         nav={
-          position
+          back === undefined && position
             ? {
                 disabled: editing.editing,
                 index: position.index,
@@ -374,7 +386,11 @@ const MarkdownPreviewModal = ({
         shortcutsEnabled={!loading && !interactions.subPreviewOpen}
         surfaceId={dockOrigin === 'dock' ? dockId : undefined}
         title={title}
-        topLayer={topLayer}
+        /*
+         * 引用层（传了 `back`）叠在父弹窗之上：登记为最上层，父层的 Esc / 空格 / 快捷键与焦点陷阱让位，
+         * 一次按键只收引用层；同时只做原地淡入淡出，不从打开点放大。
+         */
+        topLayer={topLayer || back !== undefined}
         trapFocus={!interactions.subPreviewOpen}
       >
         {/* 正文工作区：左侧目录 + 右侧阅读 / 编辑区；筛选 / 渲染 / 目录定位都归它 */}
@@ -382,6 +398,7 @@ const MarkdownPreviewModal = ({
           Editor={Editor}
           dockWindow={dockWindow}
           editing={editing}
+          fade={back !== undefined || dockOrigin === 'dock'}
           filter={filter}
           fontOffset={proseFont.offset}
           fullscreen={fullscreen}

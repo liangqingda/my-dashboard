@@ -97,6 +97,16 @@
   color: var(--app-glass-on-danger);
 }
 
+.button.isOnMedia.ok {
+  color: var(--app-glass-on-ok);
+}
+
+.button.isOnMedia.ok:hover:not(:disabled):not([data-loading]),
+.button.isOnMedia.ok[data-keep-hover]:not(:disabled):not([data-loading]) {
+  background-color: var(--app-glass-float);
+  color: var(--app-glass-on-ok);
+}
+
 /*
  * 禁用：清掉组件库给的灰底与描边。这一排图标平时是透明的，
  * 突然多一块底色会看着像「那一个被选中了」；只留变淡 + 不能点。
@@ -154,4 +164,17 @@
 .danger[data-keep-hover]:not(:disabled) {
   background: var(--app-status-danger-soft);
   color: var(--app-status-danger);
+}
+
+/*
+ * 状态已成立（已收录进程序坞这类「已经在里面」）：只描绿，不做实底，与 danger 同一条路。
+ */
+.ok {
+  color: var(--app-status-ok);
+}
+
+.ok:hover:not(:disabled),
+.ok[data-keep-hover]:not(:disabled) {
+  background: var(--app-status-ok-soft);
+  color: var(--app-status-ok);
 }

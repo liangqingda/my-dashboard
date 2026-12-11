@@ -137,6 +137,7 @@ const FallbackMarkdownModal = ({
   return (
     <MarkdownPreviewModal
       Editor={Editor}
+      back={note.back}
       dockId={entry.id}
       dockOrigin="dock"
       documents={note.documents}

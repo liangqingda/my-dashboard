@@ -48,6 +48,7 @@ const PreviewWorkspace = ({
   storageKey,
   switchDirection,
   switchKey,
+  fade = false,
 }: PreviewWorkspaceProps) => {
   /** 正文节点：滚动跟踪、阅读位置与点目录定位都读它 */
   const bodyRef = useRef<HTMLElement | null>(null);
@@ -183,6 +184,7 @@ const PreviewWorkspace = ({
         className={styles.pane}
         direction={switchDirection}
         enabled={opened}
+        fade={fade}
         onSwitchingChange={setSwitching}
         switchKey={switchKey}
       >

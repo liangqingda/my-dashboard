@@ -674,6 +674,7 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 | header 弹层开着 | 只收弹层，弹窗留着（两层浮层不该被一下全关掉，`closeOnEscape` 由 `panel` 把关） |
 | 删除确认层开着 | 只收确认层，弹窗留着（`closeOnEscape` 由 `remove` 的 `confirming` 把关；删除中 Esc 不动作） |
 | 子区域预览开着（锚点区块 / 折叠块任一层） | 只关那一层，主弹窗留着（`closeOnEscape` 由 `interactions.subPreviewOpen` 把关） |
+| 引用层（传了 `back`，正文双链点开的另一篇） | 只收这一层、回到下面那篇（描述符带 `reference`，不参与收录，也不会把被引用那篇收进程序坞） |
 | 编辑态 / 草稿预览 | 不关，只弹「编辑中不能关闭预览」的提示（`useCloseRequest`） |
 
 **空格与 Esc 同一口径**（同样封装在 `FreeModal` 里）：非编辑态按空格即关窗，并挡掉浏览器
