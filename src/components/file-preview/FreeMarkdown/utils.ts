@@ -1,5 +1,5 @@
 /**
- * FreeMarkdown 渲染栈的插件：外链统一在浏览器新标签打开；双链（`[[id]]`）解析成内部链接。
+ * FreeMarkdown 渲染栈的插件：外链统一在浏览器新标签打开；双链（`[[id|原文]]`）解析成内部链接。
  *
  * 外链这一件只做这一件，所以挂在渲染链上（`constants.ts` 的 `REHYPE_PLUGINS`），不换
  * `components={{ a }}`：换渲染器等于在 `FreeMarkdown` 之外再长一套链接行为，
@@ -17,8 +17,12 @@ import { defaultUrlTransform, type UrlTransform } from 'react-markdown';
 /** 双链链接的自定义协议前缀：内部识别用，不是可访问 URL */
 export const NOTE_LINK_SCHEME = 'note://';
 
-/** 双链 id：`分类:slug`，字符集与记录仓库的 `ID_RE` 同一口径 */
-const WIKILINK_RE = /\[\[([a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*)\]\]/g;
+/**
+ * 双链：`分类:slug`（字符集与记录仓库的 `ID_RE` 同一口径），`|` 后面是给读者看的原文。
+ * 表格单元格里分隔符写作 `\|`，markdown 表格解析后竖线前会留下反斜杠，这里一并吞掉。
+ */
+const WIKILINK_RE =
+  /\[\[([a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*)(?:\\?\|([^[\]\n]+))?\]\]/g;
 
 /** mdast 节点的最小形状：只够拆双链，其余字段不碰 */
 type MdastNode = {
@@ -42,15 +46,15 @@ const SKIP_PARENT_TYPES = new Set(['link', 'inlineCode', 'code']);
 
 const textNode = (value: string): MdastNode => ({ type: 'text', value });
 
-const wikilinkNode = (target: string): MdastNode => ({
+const wikilinkNode = (target: string, label?: string): MdastNode => ({
   type: 'link',
   url: `${NOTE_LINK_SCHEME}${target}`,
   data: { hProperties: { className: 'noteLink' } },
-  children: [textNode(target)],
+  children: [textNode(label?.trim() || target)],
 });
 
-/** 一段拆出来的文本：`target` 非空就是双链段，否则是普通文本段 */
-type Segment = { value: string; target: string | null };
+/** 一段拆出来的文本：`target` 非空就是双链段（`label` 是显示文字），否则是普通文本段 */
+type Segment = { value: string; target: string | null; label?: string };
 
 /** 把一段文本按双链切成普通文本段与目标段；没有双链时只有一段普通文本 */
 const splitWikilinks = (value: string): Segment[] => {
@@ -69,7 +73,7 @@ const splitWikilinks = (value: string): Segment[] => {
         ? [{ value: value.slice(previousEnd, matchStart), target: null }]
         : [];
 
-    return [...plainHead, { value: match[0], target: match[1] }];
+    return [...plainHead, { value: match[0], target: match[1], label: match[2] }];
   });
 
   const lastMatch = matches[matches.length - 1];
@@ -100,7 +104,7 @@ const mapNode = (node: MdastNode): MdastNode => {
         return segments.flatMap((segment) =>
           segment.target === null
             ? [textNode(segment.value)]
-            : [wikilinkNode(segment.target)],
+            : [wikilinkNode(segment.target, segment.label)],
         );
       }
     }
@@ -111,7 +115,7 @@ const mapNode = (node: MdastNode): MdastNode => {
   return { ...node, children };
 };
 
-/** remark 插件：把正文里的 `[[id]]` 拆成内部链接节点 */
+/** remark 插件：把正文里的 `[[id|原文]]` 拆成内部链接节点 */
 export const remarkWikilinks =
   () =>
   (tree: MdastNode): MdastNode => mapNode(tree);

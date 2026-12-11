@@ -49,7 +49,7 @@ export type DocumentInteractionsOptions = {
   filtering: boolean;
   /** 开子区域预览之前先收起 header 弹层（两层浮层不该同时开着） */
   beforeOpen: () => void;
-  /** 正文双链内链：点 `[[id]]` 交给页面打开指向的那篇；不传则双链不挂点击行为 */
+  /** 正文双链内链：点 `[[id|原文]]` 交给页面打开指向的那篇；不传则双链不挂点击行为 */
   noteLink?: MarkdownPreviewNoteLink;
   /** 这四份阅读偏好的命名空间：由主预览给（子预览不读它们） */
   storageKey: string;

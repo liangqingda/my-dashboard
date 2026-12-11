@@ -51,6 +51,6 @@ export type PreviewOverlaysProps = {
   remove?: MarkdownPreviewRemove;
   /** 删除确认层的状态 */
   removal: RemoveRequestState;
-  /** 正文双链内链：子预览里点 `[[id]]` 同样打开指向的那篇；不传则不挂 */
+  /** 正文双链内链：子预览里点 `[[id|原文]]` 同样打开指向的那篇；不传则不挂 */
   onOpenNote?: (target: string) => void;
 };
