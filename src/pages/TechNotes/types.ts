@@ -4,6 +4,7 @@
  * 正文按笔记路径按需取；字段口径归记录仓库的 `export_index.py`。
  */
 
+import type { SortState } from '@/hooks/useTableSort';
 import type { TechNotesIndex, TechRecord } from '@/utils/tech-notes';
 
 /** 取数 hook 的返回 */
@@ -39,7 +40,7 @@ export type NotesFilterCondition = {
   categoryKeys: string[];
 };
 
-/** 分组显示时的一段：段键、段标题与段内的行（段内沿用列表的添加时间倒序） */
+/** 分组显示时的一段：段键、段标题与段内的行（段内沿用表格当前的排序） */
 export type RecordGroup = {
   /** 段键：分类键；清单里没声明的分类用自身键，没有分类的记录是空串 */
   key: string;
@@ -48,6 +49,12 @@ export type RecordGroup = {
   /** 段内的行 */
   rows: TechRecord[];
 };
+
+/** 表格可排序的列：学习顺序 / 更新时间 */
+export type TechSortKey = 'order' | 'updated';
+
+/** 表格当前的排序状态：哪一列、什么方向（切换规则见 `@/hooks/useTableSort`） */
+export type TechSort = SortState<TechSortKey>;
 
 /** 分组显示偏好（见 `hooks/useNotesGrouped.ts`） */
 export type UseNotesGroupedResult = {

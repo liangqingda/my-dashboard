@@ -4,12 +4,17 @@ import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 import FilterButton from '@/components/buttons/FilterButton';
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
+import { useTableSort } from '@/hooks/useTableSort';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { visibleGroupRows } from '@/utils/grouped-rows';
 import { onPageRefresh } from '@/utils/page-refresh';
 import type { TechRecord } from '@/utils/tech-notes';
 
-import { NOTES_STORAGE_SCOPE } from './constants';
+import {
+  DEFAULT_TECH_SORT,
+  NOTES_STORAGE_SCOPE,
+  TECH_SORT_DEFAULTS,
+} from './constants';
 import NotePreviewModal from './NotePreviewModal';
 import NotesFilter from './NotesFilter';
 import NotesSettings from './NotesSettings';
@@ -22,7 +27,7 @@ import { clearNoteCache } from './utils/note-cache';
 import {
   buildCategoryLabels,
   groupByCategory,
-  orderByAddedDesc,
+  sortRecords,
 } from './utils/notes';
 
 import styles from './index.scss';
@@ -67,10 +72,13 @@ const TechNotes = () => {
   /** 列表设置弹层是否打开：由页面持有，关掉页面时不留一个悬着的弹层 */
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  /** 当前筛选后真正参与展示的记录：按添加时间倒序，表格与预览翻篇都用这一份 */
+  /** 表格排序：默认学习顺序升序；点同列反转、换列用该列自然默认 */
+  const { sort, sortBy } = useTableSort(DEFAULT_TECH_SORT, TECH_SORT_DEFAULTS);
+
+  /** 当前筛选后真正参与展示的记录：按表头排序，表格与预览翻篇都用这一份 */
   const visibleRecords = useMemo(
-    () => orderByAddedDesc(notesFilter.apply(records)),
-    [notesFilter, records],
+    () => sortRecords(notesFilter.apply(records), sort),
+    [notesFilter, records, sort],
   );
 
   /** 分组显示时的表格分段：段序跟分类清单；关掉分组就是 null，表格按平铺渲染 */
@@ -207,9 +215,11 @@ const TechNotes = () => {
             groups={groups}
             loading={loading}
             onOpen={openRecord}
+            onSort={sortBy}
             onToggleDock={toggleRecordDock}
             onToggleGroup={toggleGroup}
             rows={visibleRecords}
+            sort={sort}
             viewportRef={viewportRef}
           />
         </Stack>

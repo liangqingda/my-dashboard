@@ -34,6 +34,8 @@ export type TechRecord = {
   summary: string;
   /** 首次写入记录库的时间（ISO 8601）：知识库按它排「最近 20 条」 */
   addedAt: string;
+  /** 最近一次改动这条记录的时间（ISO 8601）：列表「更新时间」列与排序用它 */
+  updatedAt: string;
   /** 来源发布时间：判断这条是不是已经过时的唯一依据 */
   publishedAt: string;
   sourceUrl: string;

@@ -8,6 +8,7 @@
  */
 
 import type { MarkdownPreviewRemove } from '@/components/modals/MarkdownPreviewModal';
+import type { SortDirection } from '@/hooks/useTableSort';
 import { createChoiceCodec } from '@/utils/local-storage';
 import type { StoredCodec } from '@/utils/local-storage';
 import { scopedStorageKey } from '@/utils/page-storage';
@@ -15,6 +16,7 @@ import { scopedStorageKey } from '@/utils/page-storage';
 import type {
   NoteDeleteMode,
   NoteFilterScope,
+  NoteSortKey,
   NotesSort,
   NotesTimeRange,
   NotesViewMode,
@@ -25,6 +27,13 @@ import { describeNoteDelete, runNoteDelete } from './utils/delete-note';
 export const DEFAULT_NOTE_SORT: NotesSort = {
   key: 'updated',
   direction: 'desc',
+};
+
+/** 各列的自然默认方向：更新时间新的在前，下次复习最近的在前，分类按看板列顺序读 */
+export const NOTE_SORT_DEFAULTS: Record<NoteSortKey, SortDirection> = {
+  category: 'asc',
+  nextReview: 'asc',
+  updated: 'desc',
 };
 
 /** 表格里字段缺失时的占位，避免出现空单元格 */

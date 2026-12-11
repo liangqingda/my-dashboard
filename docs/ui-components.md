@@ -19,6 +19,7 @@
 | 图标按钮 + 就近弹层 | `IconPopoverButton`（按钮本体是 `FreeIconAction`，别自己拼 `Popover` + `ActionIcon`；弹层开着时触发点保持悬停外观、箭头指向触发点，长面板的滚动在内层，别把 `overflow` 挂到弹层根节点上把箭头裁掉） |
 | 长得像文字、或整行 / 整块可点的入口 | `UnstyledButton` |
 | 表格 | `FreeTable`（业务再包一层，见下文；列内文案统一单行省略 + hover tip，见「表格文本列口径」；首列左吸、末列右吸，见「表格固定列口径」） |
+| 表格里可点切换排序的列标题 | `SortableTh`（给整个表头单元格：标题按钮 + 排序图标 + `aria-sort`；排序状态与「点同列反转、换列取自然默认」归 `@/hooks/useTableSort`，别自己拼 `Th` + 图标按钮，也别各自推 `aria-sort`） |
 | 列表 / 表格 / 网格的分组段头 | `GroupHeader`（段名 + 可选条数；折叠箭头与整行可点在它里面。收起集合用 `@/hooks/useGroupCollapse`，网格这类有段体的视图再加 `useGroupBodyAnimation` 做高度过渡；段 / 行的容器与底色归调用方） |
 | 阅读类弹窗（文档预览 / 条目详情） | `FreeModal`（业务弹窗基于它封装，见下文） |
 | 普通弹窗（说明 / 短表单 / 快捷命令这类内容量确定的小窗） | `FreeModal` 传 `frame="fixed"`（宽度走 `size`、高度随内容、正文自己滚） |

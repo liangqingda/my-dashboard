@@ -2,11 +2,11 @@ import type { Ref } from 'react';
 
 import type { TechRecord } from '@/utils/tech-notes';
 
-import type { RecordGroup } from '../types';
+import type { RecordGroup, TechSort, TechSortKey } from '../types';
 
 /** 笔记列表表格的入参：只负责展示与转发点击，过滤、分组与取数在页面 / hook */
 export type NotesTableProps = {
-  /** 当前要展示的笔记摘要 */
+  /** 当前要展示的笔记摘要（已按 `sort` 排好序） */
   rows: TechRecord[];
   /** 分组显示时的分段（段序跟分类清单，清单外的分类与未分类排在后面）；不分组时为 null，按 `rows` 平铺 */
   groups: RecordGroup[] | null;
@@ -14,6 +14,10 @@ export type NotesTableProps = {
   collapsedGroups: ReadonlySet<string>;
   /** 点段头切换这一段展开 / 收起 */
   onToggleGroup: (key: string) => void;
+  /** 当前排序状态 */
+  sort: TechSort;
+  /** 点击可排序的列标题 */
+  onSort: (key: TechSortKey) => void;
   /** 分类键 → 中文标题 */
   categoryLabels: Map<string, string>;
   /** 点整行 / 文件名：打开预览 */

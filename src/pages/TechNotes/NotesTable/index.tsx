@@ -5,25 +5,28 @@ import NoteRowActions from '@/components/buttons/NoteRowActions';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
 import FreeTable from '@/components/tables/FreeTable';
+import SortableTh from '@/components/tables/SortableTh';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import { cx } from '@/utils/cx';
 import type { TechRecord } from '@/utils/tech-notes';
 
 import { EMPTY_CELL } from '../constants';
-import { categoryLabel } from '../utils/notes';
+import { categoryLabel, updatedAtLabel } from '../utils/notes';
 
 import type { NotesTableProps } from './types';
 
 import styles from './index.scss';
 
 /**
- * 表格平铺：一行一篇笔记。分类、学习顺序都是单元格里的纯文字；结论单独成列，
+ * 表格平铺：一行一篇笔记。分类、学习顺序、更新时间都是单元格里的纯文字；结论单独成列，
  * 单行尾部省略；表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，
- * 这里只管列宽与内容。发布时间与添加时间在详情的基础信息里，不占列。
+ * 这里只管列宽与内容。「学习顺序」与「更新时间」两列标题可点击切换排序
+ * （默认学习顺序升序，切换规则见 `useTableSort`）。
  * 操作列与英语笔记表格同一份（`NoteRowActions`）：程序坞那颗按这一篇在不在坞里换去向，
  * 复制那颗给相对路径；列宽按两颗 sm 按钮预留。
  *
  * 分组显示时多一层段头行：段序跟索引里的分类清单，清单没声明的分类与没有分类的
- * 记录排在清单之后；段内沿用列表的添加时间倒序——切段只决定「哪一段先出现」，
+ * 记录排在清单之后；段内沿用表头的排序——切段只决定「哪一段先出现」，
  * 不另排一套顺序。一段一个组体（`FreeTable.GroupBody`），段头行放组体第一行，
  * 悬浮段内任意行时段头跟着变主色；段头走公共 `GroupHeader`（与文件页 / 英语笔记同一颗），
  * 整行可点折叠；分类已由段头承担，分组时「分类」列整列收起。
@@ -33,6 +36,8 @@ const NotesTable = memo(
     rows,
     groups,
     collapsedGroups,
+    sort,
+    onSort,
     categoryLabels,
     dockedNoteKeys,
     onOpen,
@@ -48,7 +53,7 @@ const NotesTable = memo(
     /** 分组时收起「分类」列：段头已经写着分类，单元格再重复一遍只是白占宽度 */
     const hideCategory = groups !== null;
     /** 空态行的合并列数：跟着当前列数走，别让空态把表头撑出缺口 */
-    const columnCount = hideCategory ? 4 : 5;
+    const columnCount = hideCategory ? 5 : 6;
 
     /** 一行的渲染：平铺与分组共用，免得同一份单元格写两遍 */
     const renderRow = (record: TechRecord) => (
@@ -100,6 +105,9 @@ const NotesTable = memo(
             ellipsis="end"
             text={record.routeOrder || EMPTY_CELL}
           />
+        </FreeTable.Td>
+        <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
+          {updatedAtLabel(record.updatedAt) || EMPTY_CELL}
         </FreeTable.Td>
         <FreeTable.ActionTd className={styles.actionWidth}>
           <FreeTable.ActionGroup>
@@ -188,9 +196,20 @@ const NotesTable = memo(
                 分类
               </FreeTable.Th>
             )}
-            <FreeTable.Th className={styles.orderWidth} scope="col">
-              学习顺序
-            </FreeTable.Th>
+            <SortableTh
+              className={styles.orderWidth}
+              label="学习顺序"
+              onSort={onSort}
+              sort={sort}
+              sortKey="order"
+            />
+            <SortableTh
+              className={styles.timeWidth}
+              label="更新时间"
+              onSort={onSort}
+              sort={sort}
+              sortKey="updated"
+            />
             <FreeTable.ActionTh className={styles.actionWidth} scope="col">
               操作
             </FreeTable.ActionTh>

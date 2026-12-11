@@ -4,9 +4,10 @@
  * `utils/filter-records.ts`。
  */
 
+import { formatDateTime } from '@/utils/format';
 import type { TechCategory, TechNotesIndex, TechRecord } from '@/utils/tech-notes';
 
-import type { RecordGroup } from '../types';
+import type { RecordGroup, TechSort } from '../types';
 
 /** 分类键 → 中文标题；清单缺失或没声明的分类用键名兜底，不让它静默消失 */
 export const buildCategoryLabels = (
@@ -20,40 +21,77 @@ export const categoryLabel = (
   key: string,
 ): string => labels.get(key) ?? key;
 
-/** 添加时间的毫秒值；缺失或解析不出来时返回 null（排序里排最后） */
-const addedMs = (record: TechRecord): number | null => {
-  if (record.addedAt === '') {
+/** 时间串（ISO 8601）的毫秒值；缺失或解析不出来返回 null（排序里沉到最后） */
+const timeMs = (iso: string): number | null => {
+  if (iso === '') {
     return null;
   }
 
-  const parsed = Date.parse(record.addedAt);
+  const parsed = Date.parse(iso);
 
   return Number.isNaN(parsed) ? null : parsed;
 };
 
+/** 学习顺序的站号；没挂路线（空串）或不是数字返回 null（排序里沉到最后） */
+const routeStop = (routeOrder: string): number | null => {
+  const stop = Number.parseInt(routeOrder, 10);
+
+  return Number.isNaN(stop) ? null : stop;
+};
+
 /**
- * 列表展示顺序：按添加时间倒序（新添加的在最前），缺添加时间的排最后，
- * 同一时间按 ID 排，保证顺序稳定。
+ * 缺值的比较：两边都有值才比大小并取方向，缺值的一方两个方向都沉到最后——
+ * 没挂路线 / 读不出时间就没有可比的位置，不该因为反转方向跑到最前。
  */
-export const orderByAddedDesc = (records: TechRecord[]): TechRecord[] =>
-  records.toSorted((a, b) => {
-    const aMs = addedMs(a);
-    const bMs = addedMs(b);
+const compareOptional = (
+  a: number | null,
+  b: number | null,
+  factor: number,
+): number => {
+  if (a === null || b === null) {
+    return (a === null ? 1 : 0) - (b === null ? 1 : 0);
+  }
 
-    if (aMs === null && bMs === null) {
-      return a.id.localeCompare(b.id);
+  return (a - b) * factor;
+};
+
+/**
+ * 列表展示顺序：按当前排序列与方向排。「学习顺序」比站号、「更新时间」比时间戳，
+ * 缺值一律沉到最后；主键相同时按更新时间倒序、再按 ID 升序，保证同一份数据每次排出来一样。
+ */
+export const sortRecords = (
+  records: TechRecord[],
+  sort: TechSort,
+): TechRecord[] => {
+  const factor = sort.direction === 'asc' ? 1 : -1;
+
+  return records.toSorted((a, b) => {
+    const primary =
+      sort.key === 'order'
+        ? compareOptional(
+            routeStop(a.routeOrder),
+            routeStop(b.routeOrder),
+            factor,
+          )
+        : compareOptional(timeMs(a.updatedAt), timeMs(b.updatedAt), factor);
+
+    if (primary !== 0) {
+      return primary;
     }
 
-    if (aMs === null) {
-      return 1;
-    }
-
-    if (bMs === null) {
-      return -1;
-    }
-
-    return bMs - aMs || a.id.localeCompare(b.id);
+    return (
+      (timeMs(b.updatedAt) ?? 0) - (timeMs(a.updatedAt) ?? 0) ||
+      a.id.localeCompare(b.id)
+    );
   });
+};
+
+/** 「更新时间」列的展示文案，如 2026/12/10 20:52；读不出来返回空串，由调用方回落占位符 */
+export const updatedAtLabel = (iso: string): string => {
+  const ms = timeMs(iso);
+
+  return ms === null ? '' : formatDateTime(ms);
+};
 
 /** 没有分类键的记录收成一段时的段标题 */
 export const UNCATEGORIZED_GROUP_LABEL = '未分类';
@@ -71,7 +109,7 @@ const fallbackLabel = (key: string, record: TechRecord): string => {
  * 表格分组显示：把已排好序的行按分类切成段，段序跟索引里的分类清单
  * （`categories.json` 的顺序，也是页面「分类」筛选里的顺序）。
  *
- * 段内不再重排：行序就是平铺时的添加时间倒序，切段只决定「哪一段先出现」。
+ * 段内不再重排：行序就是平铺时的排序结果，切段只决定「哪一段先出现」。
  * 清单里没声明的分类与没有分类的记录排在清单之后，彼此按段标题排，保证顺序稳定；
  * 空分类不产生段（一段标题配零行没有意义），没有行时返回空数组。
  */

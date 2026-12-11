@@ -12,6 +12,7 @@
 | 分组显示（按分类分组、已掌握固定最后） | `useNotesGrouped` |
 | 列表筛选（关键词 + 时间范围 + 指定日期 + 分类） | `useNotesFilter` |
 | 预览正文筛选（范围 + 关键词） | `useNotePreviewFilter`（经 `useNotePreviewFilter.tsx` 装配成弹窗筛选槽） |
+| 表格排序状态（哪一列、方向、点列标题怎么切） | `useTableSort`（全站共享，各列自然默认方向在页面 `constants.ts`） |
 
 ## 派生口径
 

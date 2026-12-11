@@ -18,6 +18,11 @@
   width: 6.5rem;
 }
 
+/* 「更新时间」放 2026/12/10 20:52 这种定长文案，与英语笔记表同一档宽度 */
+.timeWidth {
+  width: 9.5rem;
+}
+
 /* 笔记列按表宽比例占位（平铺 / 分组都跟着窗口变），剩余宽度全给描述列：
    两列一起随屏幕增长，宽屏时标题与结论都能一行放下，窄屏再尾部省略 */
 .nameWidth {
@@ -41,6 +46,12 @@
   color: var(--app-ink-soft);
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* 更新时间比其余文本列再弱一档：它是判断内容新旧的参照，不是正文 */
+.time {
+  color: var(--app-ink-faint);
+  font-size: 0.74rem;
 }
 
 .category {

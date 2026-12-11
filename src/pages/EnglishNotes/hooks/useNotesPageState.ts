@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
+import { useTableSort } from '@/hooks/useTableSort';
 import { getErrorMessage } from '@/utils/error';
 import { visibleGroupRows } from '@/utils/grouped-rows';
 import { notify } from '@/utils/notify';
@@ -20,12 +21,9 @@ import {
   DEFAULT_NOTE_SORT,
   MASTERED_GROUP_KEY,
   NOTES_STORAGE_SCOPE,
+  NOTE_SORT_DEFAULTS,
 } from '../constants';
-import type {
-  NoteSummary,
-  NotesSort,
-  UseNotesPageStateResult,
-} from '../types';
+import type { NoteSummary, UseNotesPageStateResult } from '../types';
 import {
   getNoteRelativePath,
   groupNoteRows,
@@ -107,8 +105,8 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
 
   /** 预览窗是否只是收进了程序坞：保留 active 正文，恢复时同一套操作还能用 */
   const [previewMinimized, setPreviewMinimized] = useState(false);
-  /** 表格视图的排序状态：默认按更新时间倒序 */
-  const [sort, setSort] = useState<NotesSort>(DEFAULT_NOTE_SORT);
+  /** 表格视图的排序状态：默认按更新时间倒序；点同列反转、换列用该列自然默认 */
+  const { sort, sortBy } = useTableSort(DEFAULT_NOTE_SORT, NOTE_SORT_DEFAULTS);
   /** 列表筛选弹层是否打开：由页面持有，切视图、刷新时不留下一个悬着的面板 */
   const [notesFilterOpen, setNotesFilterOpen] = useState(false);
 
@@ -309,23 +307,6 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     },
     [activeIndex, openPreview, scopeNotes],
   );
-
-  /**
-   * 点击表格列标题：同一列上反转方向，换一列时用它的自然默认
-   * （更新时间默认新的在前，下次复习默认最近的在前，分类默认按看板列顺序）。
-   */
-  const sortBy = useCallback((key: NotesSort['key']) => {
-    setSort((current) => {
-      if (current.key === key) {
-        return {
-          key,
-          direction: current.direction === 'asc' ? 'desc' : 'asc',
-        };
-      }
-
-      return { key, direction: key === 'updated' ? 'desc' : 'asc' };
-    });
-  }, []);
 
   const minimizePreview = useCallback(() => setPreviewMinimized(true), []);
 

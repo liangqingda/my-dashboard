@@ -4,6 +4,7 @@
  */
 
 import type { MarkdownPreviewFilter } from '@/components/modals/MarkdownPreviewModal/types/filter';
+import type { SortState } from '@/hooks/useTableSort';
 
 /**
  * 列表里的一条笔记摘要：列表页只消费这些字段，正文不随列表下发。
@@ -139,16 +140,8 @@ export type NoteRowGroup = {
 /** 表格可排序的列 */
 export type NoteSortKey = 'category' | 'nextReview' | 'updated';
 
-/** 升序 / 倒序 */
-export type SortDirection = 'asc' | 'desc';
-
-/** 表格当前的排序状态 */
-export type NotesSort = {
-  /** 按哪一列排 */
-  key: NoteSortKey;
-  /** 排序方向 */
-  direction: SortDirection;
-};
+/** 表格当前的排序状态：哪一列、什么方向（切换规则见 `@/hooks/useTableSort`） */
+export type NotesSort = SortState<NoteSortKey>;
 
 /** 保存后自动提交到记录仓库的结果 */
 export type SavedNoteResult = {

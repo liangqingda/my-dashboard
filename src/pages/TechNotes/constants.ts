@@ -3,13 +3,26 @@
  * 分类的键、中文标题不在这里：唯一来源是 learn-tech 的索引，由中间件随数据下发。
  */
 
+import type { SortDirection } from '@/hooks/useTableSort';
 import { createChoiceCodec, type StoredCodec } from '@/utils/local-storage';
 import { scopedStorageKey } from '@/utils/page-storage';
 
-import type { NotesTimeRange } from './types';
+import type { NotesTimeRange, TechSort, TechSortKey } from './types';
 
 /** 表格里字段缺失时的占位，避免出现空单元格 */
 export const EMPTY_CELL = '—';
+
+/** 表格默认排序：学习顺序升序——先看「这个领域第几站」，没挂路线的沉到最后 */
+export const DEFAULT_TECH_SORT: TechSort = {
+  direction: 'asc',
+  key: 'order',
+};
+
+/** 各列的自然默认方向：学习顺序从第 1 站往后读，更新时间新的在前 */
+export const TECH_SORT_DEFAULTS: Record<TechSortKey, SortDirection> = {
+  order: 'asc',
+  updated: 'desc',
+};
 
 /**
  * 这一页在 localStorage 里的页面标识：对应路由 `/tech/notes`

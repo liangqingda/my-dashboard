@@ -5,29 +5,17 @@ import NoteRowActions from '@/components/buttons/NoteRowActions';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
 import FreeTable from '@/components/tables/FreeTable';
+import SortableTh from '@/components/tables/SortableTh';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { cx } from '@/utils/cx';
 
 import { EMPTY_CELL } from '../constants';
-import type { NoteRow, NoteSortKey, NotesSort } from '../types';
+import type { NoteRow } from '../types';
 import { getNoteRelativePath } from '../utils/notes';
 
 import type { NotesTableProps } from './types';
-import SortHeader from './SortHeader';
 
 import styles from './index.scss';
-
-/** 当前排序落到 aria-sort 的取值；未激活的列是 none */
-const ariaSortOf = (
-  sort: NotesSort,
-  key: NoteSortKey,
-): 'ascending' | 'descending' | 'none' => {
-  if (sort.key !== key) {
-    return 'none';
-  }
-
-  return sort.direction === 'asc' ? 'ascending' : 'descending';
-};
 
 /**
  * 表格平铺：一行一篇笔记，分类（列标题来自记录仓库的分类清单）只是
@@ -199,43 +187,28 @@ const NotesTable = memo(({
           </FreeTable.Th>
           <FreeTable.Th scope="col">目标知识点</FreeTable.Th>
           {hideCategory ? null : (
-            <FreeTable.Th
-              aria-sort={ariaSortOf(sort, 'category')}
+            <SortableTh
               className={styles.categoryWidth}
-              scope="col"
-            >
-              <SortHeader
-                label="分类"
-                onSort={onSort}
-                sort={sort}
-                sortKey="category"
-              />
-            </FreeTable.Th>
+              label="分类"
+              onSort={onSort}
+              sort={sort}
+              sortKey="category"
+            />
           )}
-          <FreeTable.Th
-            aria-sort={ariaSortOf(sort, 'nextReview')}
+          <SortableTh
             className={styles.timeWidth}
-            scope="col"
-          >
-            <SortHeader
-              label="下次复习"
-              onSort={onSort}
-              sort={sort}
-              sortKey="nextReview"
-            />
-          </FreeTable.Th>
-          <FreeTable.Th
-            aria-sort={ariaSortOf(sort, 'updated')}
+            label="下次复习"
+            onSort={onSort}
+            sort={sort}
+            sortKey="nextReview"
+          />
+          <SortableTh
             className={styles.timeWidth}
-            scope="col"
-          >
-            <SortHeader
-              label="更新时间"
-              onSort={onSort}
-              sort={sort}
-              sortKey="updated"
-            />
-          </FreeTable.Th>
+            label="更新时间"
+            onSort={onSort}
+            sort={sort}
+            sortKey="updated"
+          />
           <FreeTable.ActionTh className={styles.actionWidth} scope="col">
             操作
           </FreeTable.ActionTh>
