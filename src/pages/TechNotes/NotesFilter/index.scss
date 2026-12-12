@@ -4,54 +4,6 @@
 }
 
 /*
- * 分类选项行：整行可点切换。hover 取浮层行中性浅底（`--app-panel-row-hover`），只做「可点」
- * 暗示；选中态由勾选框自己表达，行底不染主色。不用 `--app-nav-row-*`——那是只染主色字色的
- * 导航行口径；也不用 `--app-surface-hover`，暗色下与弹层外壳只差一级明度，压在面板上读不出来。
- */
-.row {
-  width: 100%;
-  padding: 6px 8px;
-  border-radius: 4px;
-  /* 选项文字比正文小一档：与 FreeChoice 一词标签同档，不继承根字号 */
-  font-size: 0.8125rem;
-  transition: background var(--app-nav-row-transition);
-
-  &:hover {
-    background: var(--app-panel-row-hover);
-  }
-}
-
-/*
- * 父组行：与普通分类行同一热区、圆角与 hover 浅底，只把文字加重一档顶出层级；
- * 勾选三态（全勾 / 半选 / 未选）由 FreeChoice 自己表达，行底不染主色。
- */
-.groupRow {
-  width: 100%;
-  padding: 6px 8px;
-  border-radius: 4px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  transition: background var(--app-nav-row-transition);
-
-  &:hover {
-    background: var(--app-panel-row-hover);
-  }
-}
-
-/* 子项行：缩进一层，热区与 hover 同父组行；勾选态由 FreeChoice 表达 */
-.childRow {
-  width: 100%;
-  padding: 6px 8px 6px 28px;
-  border-radius: 4px;
-  font-size: 0.8125rem;
-  transition: background var(--app-nav-row-transition);
-
-  &:hover {
-    background: var(--app-panel-row-hover);
-  }
-}
-
-/*
  * 面板整体：纵向铺满弹层高度。内容区到顶就在内部滚动，底部「重置」一行始终沉在面板底部、
  * 不跟着内容滚走；弹层没到限高时（内容很少）面板高度由内容撑开，footer 自然落在最后一行。
  * 外层不整体滚动：滚动收口到 `.scroller`，footer 才不会被一起带走。

@@ -12,18 +12,7 @@
   overscroll-behavior: contain;
 }
 
-/* 一行可点的筛选项：整行热区，marker 与文字之间留一档 */
-.row {
-  padding: 4px 0;
-  color: var(--app-ink);
-  font-size: 0.78rem;
-  text-align: left;
-}
-
-.row:hover {
-  color: var(--app-accent);
-}
-
+/* 一行可点的筛选项由公共 `FreeCheckList` 给，页面只管滚动与底栏 */
 .footer {
   flex: 0 0 auto;
 }

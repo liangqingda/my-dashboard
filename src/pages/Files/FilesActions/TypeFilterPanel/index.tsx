@@ -1,13 +1,14 @@
 /**
  * 筛选弹层面板：顶部关键词按名称模糊搜索，下方是「全部 + 分类」列表，改动即时生效。
- * 「全部」与分类列表之间用分割线隔开：多选模式下「全部」是复选框（全勾选中、勾一部分半选、
- * 一个没勾未选），单选模式下是单选框；多选点某一类即勾 / 取消，单选一次只能有一类。
- * 底部重置把分类退回全选并清空关键词。
+ * 多选走公共 `FreeCheckList`（全部 / 半选 / 未选三态、整行热区、分割线都在组件里）；
+ * 单选仍在这里铺单选框，一次只能有一类。底部重置把分类退回全选并清空关键词。
  */
 
 import { Divider, Group, Stack, UnstyledButton } from '@mantine/core';
 
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
+import FreeCheckList from '@/components/fields/FreeCheckList';
+import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
 import FreeChoice from '@/components/fields/FreeChoice';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreePanelBody from '@/components/panels/FreePanelBody';
@@ -25,6 +26,15 @@ import type { TypeFilterPanelProps } from './types';
 
 import styles from './index.scss';
 
+/** 多选清单的选项：键与文案都来自文件分类常量 */
+const TYPE_ENTRIES: CheckListEntry<FileCategory>[] = FILE_CATEGORY_VALUES.map(
+  (value) => ({
+    kind: 'item',
+    key: value,
+    label: FILE_CATEGORY_LABELS[value],
+  }),
+);
+
 /** 单选时某一类是否被选中：只有恰好一类且就是它 */
 const isSingleChoice = (selected: FileCategory[], value: FileCategory): boolean =>
   selected.length === 1 && selected[0] === value;
@@ -37,83 +47,69 @@ const TypeFilterPanel = ({
   onKeywordChange,
   onReset,
 }: TypeFilterPanelProps) => {
-  const allSelected = isTypeFilterAllSelected(selected);
-  const partiallySelected = selected.length > 0 && !allSelected;
   /** 有没有条件生效：没全选或有关键词时「重置」可点 */
-  const filterActive = !allSelected || keyword.trim() !== '';
-
-  /** 点某一类：多选就勾 / 取消，单选就换成这一类 */
-  const pick = (value: FileCategory) => {
-    if (mode === 'single') {
-      onChange([value]);
-
-      return;
-    }
-
-    onChange(
-      selected.includes(value)
-        ? selected.filter((item) => item !== value)
-        : [...selected, value],
-    );
-  };
-
-  /** 点「全部」：多选时全勾 / 全清，单选时直接全选 */
-  const pickAll = () => {
-    onChange(mode === 'multi' && allSelected ? [] : [...FILE_CATEGORY_VALUES]);
-  };
+  const filterActive =
+    !isTypeFilterAllSelected(selected) || keyword.trim() !== '';
 
   return (
     <Stack gap={0}>
       <FreePanelBody>
         <Stack gap="sm">
-        <FreeSearchInput
-          ariaLabel="按文件名搜索"
-          autoFocus
-          clearLabel="清空关键词"
-          label="关键词"
-          onChange={onKeywordChange}
-          placeholder="按文件名搜"
-          styles={PANEL_FIELD_STYLES}
-          value={keyword}
-        />
+          <FreeSearchInput
+            ariaLabel="按文件名搜索"
+            autoFocus
+            clearLabel="清空关键词"
+            label="关键词"
+            onChange={onKeywordChange}
+            placeholder="按文件名搜"
+            styles={PANEL_FIELD_STYLES}
+            value={keyword}
+          />
 
-        <Stack gap={2}>
-          <UnstyledButton className={styles.row} onClick={pickAll}>
-            <Group gap="xs" wrap="nowrap">
-              {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
-              <FreeChoice
-                checked={allSelected}
-                control={mode === 'multi' ? 'checkbox' : 'radio'}
-                indeterminate={partiallySelected}
-                readOnly
-              />
-              <span>{TYPE_FILTER_ALL_LABEL}</span>
-            </Group>
-          </UnstyledButton>
+          {mode === 'multi' ? (
+            <FreeCheckList
+              allLabel={TYPE_FILTER_ALL_LABEL}
+              entries={TYPE_ENTRIES}
+              onChange={onChange}
+              selected={selected}
+            />
+          ) : (
+            <Stack gap={2}>
+              <UnstyledButton
+                className={styles.row}
+                onClick={() => onChange([...FILE_CATEGORY_VALUES])}
+              >
+                <Group gap="xs" wrap="nowrap">
+                  {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
+                  <FreeChoice
+                    checked={isTypeFilterAllSelected(selected)}
+                    control="radio"
+                    readOnly
+                  />
+                  <span>{TYPE_FILTER_ALL_LABEL}</span>
+                </Group>
+              </UnstyledButton>
 
-          <Divider my={4} size="xs" />
+              <Divider my={4} size="xs" />
 
-          {FILE_CATEGORY_VALUES.map((value) => (
-            <UnstyledButton
-              className={styles.row}
-              key={value}
-              onClick={() => pick(value)}
-            >
-              <Group gap="xs" wrap="nowrap">
-                <FreeChoice
-                  checked={
-                    mode === 'multi'
-                      ? selected.includes(value)
-                      : isSingleChoice(selected, value)
-                  }
-                  control={mode === 'multi' ? 'checkbox' : 'radio'}
-                  readOnly
-                />
-                <span>{FILE_CATEGORY_LABELS[value]}</span>
-              </Group>
-            </UnstyledButton>
-          ))}
-        </Stack>
+              {FILE_CATEGORY_VALUES.map((value) => (
+                <UnstyledButton
+                  className={styles.row}
+                  key={value}
+                  onClick={() => onChange([value])}
+                >
+                  <Group gap="xs" wrap="nowrap">
+                    <FreeChoice
+                      checked={isSingleChoice(selected, value)}
+                      control="radio"
+                      readOnly
+                    />
+                    <span>{FILE_CATEGORY_LABELS[value]}</span>
+                  </Group>
+                </UnstyledButton>
+              ))}
+            </Stack>
+          )}
         </Stack>
       </FreePanelBody>
 

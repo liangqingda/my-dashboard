@@ -13,13 +13,15 @@
  * 面板本身就是一个弹层，里面再套一层 Portal 会被判成「点在外面」而把面板收掉。
  */
 
-import { Fragment, useCallback, useMemo, useState } from 'react';
-import { Divider, Group, Stack, UnstyledButton } from '@mantine/core';
+import { useCallback, useMemo, useState } from 'react';
+import { Stack } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import dayjs from 'dayjs';
 
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
-import FreeChoice from '@/components/fields/FreeChoice';
+import FreeCheckList from '@/components/fields/FreeCheckList';
+import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
+import { checkListState, collectCheckKeys } from '@/components/fields/FreeCheckList/utils';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelBody from '@/components/panels/FreePanelBody';
@@ -27,7 +29,7 @@ import FreePanelFooter from '@/components/panels/FreePanelFooter';
 import { useScrollEdge } from '@/hooks/useScrollEdge';
 
 import type { NotesTimeRange } from '../types';
-import { buildFilterEntries, type FilterCategoryEntry } from '../utils/filter-categories';
+import { buildFilterEntries } from '../utils/filter-categories';
 
 import { RANGE_SELECT_DATA } from './constants';
 import type { NotesFilterProps } from './types';
@@ -58,13 +60,6 @@ const NotesFilter = ({
   }, []);
   /** 内容区是否还没滚到底：没到底时底栏的实线上边框换成向上软影 */
   const canScrollDown = useScrollEdge(bodyElement);
-  const selected = new Set(categoryKeys);
-  /** 清单里哪些分类被勾了：勾满 = 全选，勾一部分 = 半选，一个没勾 = 未选 */
-  const allSelected = categories.length > 0 && categories.every(({ key }) => selected.has(key));
-  const partiallySelected = categoryKeys.length > 0 && !allSelected;
-  /** 有没有条件生效：没有时「重置」置灰，点了也没东西可清 */
-  const active =
-    range !== 'all' || categoryKeys.length > 0 || keyword.trim() !== '';
 
   /** 分类清单的渲染序列：顶层分类平铺，声明了分组的收成父组 + 子项 */
   const entries = useMemo(
@@ -72,33 +67,43 @@ const NotesFilter = ({
     [categories, groups],
   );
 
-  /** 勾 / 取消某一类：已在清单里就摘掉，不在就补上 */
-  const pickCategory = (key: string) => {
-    onCategoryKeysChange(
-      selected.has(key)
-        ? categoryKeys.filter((item) => item !== key)
-        : [...categoryKeys, key],
-    );
-  };
+  /** 交给公共清单的选项序列：与上面的渲染序列同序，只是换成清单的条目形态 */
+  const checkEntries = useMemo<CheckListEntry<string>[]>(
+    () =>
+      entries.map((entry) =>
+        entry.kind === 'group'
+          ? {
+              kind: 'group',
+              key: entry.group.key,
+              label: entry.group.name,
+              items: entry.children.map((child) => ({
+                kind: 'item',
+                key: child.key,
+                label: child.name,
+              })),
+            }
+          : {
+              kind: 'item',
+              key: entry.category.key,
+              label: entry.category.name,
+            },
+      ),
+    [entries],
+  );
 
-  /** 点父组：组内全勾就整组清空，否则把组内子项全部勾上 */
-  const pickGroup = (entry: Extract<FilterCategoryEntry, { kind: 'group' }>) => {
-    const childKeys = entry.children.map((child) => child.key);
-    const allChecked = childKeys.every((key) => selected.has(key));
-
-    onCategoryKeysChange(
-      allChecked
-        ? categoryKeys.filter((key) => !childKeys.includes(key))
-        : [...new Set([...categoryKeys, ...childKeys])],
-    );
-  };
-
-  /** 点「全部」：已勾满就清成全部分类，没勾满就勾上清单里所有分类 */
-  const pickAll = () => {
-    onCategoryKeysChange(
-      allSelected ? [] : categories.map(({ key }) => key),
-    );
-  };
+  /**
+   * 分类是否真的收窄了结果：一个没勾（= 不限）与勾满（= 全要）都不算条件，
+   * 只有勾了一部分才让「重置」可点。
+   */
+  const allCategoryKeys = useMemo(
+    () => collectCheckKeys(checkEntries),
+    [checkEntries],
+  );
+  const categoriesFiltered =
+    categoryKeys.length > 0 &&
+    !checkListState(allCategoryKeys, categoryKeys, true).allSelected;
+  const active =
+    range !== 'all' || categoriesFiltered || keyword.trim() !== '';
 
   return (
     <Stack className={styles.shell} gap={0}>
@@ -139,88 +144,14 @@ const NotesFilter = ({
               />
             ) : null}
 
-            <Stack gap={2}>
-              <UnstyledButton className={styles.row} onClick={pickAll}>
-                <Group gap="xs" wrap="nowrap">
-                  {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档（不传 label） */}
-                  <FreeChoice
-                    checked={allSelected}
-                    control="checkbox"
-                    indeterminate={partiallySelected}
-                    readOnly
-                  />
-                  <span>{ALL_CATEGORIES_LABEL}</span>
-                </Group>
-              </UnstyledButton>
-
-              <Divider my={4} size="xs" />
-
-              {entries.map((entry) => {
-                if (entry.kind === 'group') {
-                  const childKeys = entry.children.map((child) => child.key);
-                  const checkedCount = childKeys.filter((key) =>
-                    selected.has(key),
-                  ).length;
-                  const groupChecked =
-                    checkedCount > 0 && checkedCount === childKeys.length;
-                  const groupIndeterminate =
-                    checkedCount > 0 && checkedCount < childKeys.length;
-
-                  return (
-                    <Fragment key={entry.group.key}>
-                      {/* 父组行：三态复选，点整行 = 整组全勾 / 全清 */}
-                      <UnstyledButton
-                        className={styles.groupRow}
-                        onClick={() => pickGroup(entry)}
-                      >
-                        <Group gap="xs" wrap="nowrap">
-                          <FreeChoice
-                            checked={groupChecked}
-                            control="checkbox"
-                            indeterminate={groupIndeterminate}
-                            readOnly
-                          />
-                          <span>{entry.group.name}</span>
-                        </Group>
-                      </UnstyledButton>
-                      {entry.children.map((child) => (
-                        <UnstyledButton
-                          className={styles.childRow}
-                          key={child.key}
-                          onClick={() => pickCategory(child.key)}
-                        >
-                          <Group gap="xs" wrap="nowrap">
-                            <FreeChoice
-                              checked={selected.has(child.key)}
-                              control="checkbox"
-                              readOnly
-                            />
-                            <span>{child.name}</span>
-                          </Group>
-                        </UnstyledButton>
-                      ))}
-                    </Fragment>
-                  );
-                }
-
-                return (
-                  <UnstyledButton
-                    className={styles.row}
-                    key={entry.category.key}
-                    onClick={() => pickCategory(entry.category.key)}
-                  >
-                    <Group gap="xs" wrap="nowrap">
-                      <FreeChoice
-                        checked={selected.has(entry.category.key)}
-                        control="checkbox"
-                        readOnly
-                      />
-                      <span>{entry.category.name}</span>
-                    </Group>
-                  </UnstyledButton>
-                );
-              })}
-            </Stack>
+            {/* 分类多选：全选行三态、父组三态与缩进都归公共清单；空选择 = 不按分类筛 */}
+            <FreeCheckList
+              allLabel={ALL_CATEGORIES_LABEL}
+              emptyMeansAll
+              entries={checkEntries}
+              onChange={onCategoryKeysChange}
+              selected={categoryKeys}
+            />
           </Stack>
         </FreePanelBody>
       </Stack>

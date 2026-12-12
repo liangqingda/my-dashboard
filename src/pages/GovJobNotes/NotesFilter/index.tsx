@@ -2,14 +2,18 @@
  * 公考列表的筛选面板（页面 header 的筛选按钮点开就是这个）。
  *
  * 关键词一档输入 + 复习状态下拉 + 类型复选 + 分类复选，改动即时生效、不用点「应用」。
- * 面板本身无状态：条件由页面持有并持久化（见 `hooks/useNotesFilter`）。
+ * 两组复选都走公共 `FreeCheckList`：全选行三态、整行热区、分割线都在组件里，
+ * 「一个没勾 = 不按这一项筛」由 `emptyMeansAll` 表达。面板本身无状态：
+ * 条件由页面持有并持久化（见 `hooks/useNotesFilter`）。
  */
 
 import { useCallback, useState } from 'react';
-import { Divider, Group, Stack, UnstyledButton } from '@mantine/core';
+import { Divider, Stack } from '@mantine/core';
 
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
-import FreeChoice from '@/components/fields/FreeChoice';
+import FreeCheckList from '@/components/fields/FreeCheckList';
+import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
+import { checkListState } from '@/components/fields/FreeCheckList/utils';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelBody from '@/components/panels/FreePanelBody';
@@ -26,7 +30,13 @@ import styles from './index.scss';
 
 const KINDS: readonly GovJobKind[] = ['note', 'error', 'practice'];
 
-/** 「全部」行的文案：一个都没勾时就是不按这一项筛 */
+/** 类型清单：键就是筛选里存的类型值 */
+const KIND_ENTRIES: CheckListEntry<GovJobKind>[] = KINDS.map((kind) => ({
+  kind: 'item',
+  key: kind,
+  label: KIND_LABELS[kind],
+}));
+
 const ALL_KINDS_LABEL = '全部类型';
 const ALL_CATEGORIES_LABEL = '全部分类';
 
@@ -50,53 +60,29 @@ const NotesFilter = ({
   /** 内容区是否还没滚到底：没到底时底栏的实线上边框换成向上软影 */
   const canScrollDown = useScrollEdge(bodyElement);
 
-  const selectedCategories = new Set(categoryKeys);
-  const selectedKinds = new Set(kinds);
+  /** 分类清单：分类键 + 名称 + 图标，勾选集合由页面给 */
+  const categoryEntries: CheckListEntry<string>[] = categories.map(
+    (category) => ({
+      kind: 'item',
+      key: category.key,
+      label: category.name,
+      icon: category.icon,
+    }),
+  );
 
-  /** 没勾 = 全是「全部」；勾满也是全部，但勾选框状态要区分「主动勾满」与「没勾」 */
-  const allKindsSelected =
-    kinds.length === 0 || KINDS.every((kind) => selectedKinds.has(kind));
-  const someKindsSelected = kinds.length > 0 && !allKindsSelected;
-
-  const allCategoriesSelected =
-    categoryKeys.length === 0 ||
-    (categories.length > 0 &&
-      categories.every(({ key }) => selectedCategories.has(key)));
-  const someCategoriesSelected =
-    categoryKeys.length > 0 && !allCategoriesSelected;
+  /**
+   * 两组复选是否真的收窄了结果：一个没勾（= 不限）与勾满（= 全要）都不算条件，
+   * 只有勾了一部分才让「重置」可点。
+   */
+  const kindsFiltered =
+    kinds.length > 0 && !checkListState([...KINDS], [...kinds], true).allSelected;
+  const categoryKeysAll = categoryEntries.map((entry) => entry.key);
+  const categoriesFiltered =
+    categoryKeys.length > 0 &&
+    !checkListState(categoryKeysAll, categoryKeys, true).allSelected;
 
   const active =
-    keyword.trim() !== '' || categoryKeys.length > 0 || kinds.length > 0 || due !== 'all';
-
-  /** 勾 / 取消某一类：已在清单里就摘掉，不在就补上 */
-  const pickCategory = (key: string) => {
-    onCategoryKeysChange(
-      selectedCategories.has(key)
-        ? categoryKeys.filter((item) => item !== key)
-        : [...categoryKeys, key],
-    );
-  };
-
-  /** 点「全部分类」：已勾满（或没勾）就清空，否则勾上清单里所有分类 */
-  const pickAllCategories = () => {
-    onCategoryKeysChange(
-      allCategoriesSelected ? [] : categories.map(({ key }) => key),
-    );
-  };
-
-  /** 勾 / 取消某一类型 */
-  const pickKind = (kind: GovJobKind) => {
-    onKindsChange(
-      selectedKinds.has(kind)
-        ? kinds.filter((item) => item !== kind)
-        : [...kinds, kind],
-    );
-  };
-
-  /** 点「全部类型」：勾满（或没勾）就清空，否则三种全勾上 */
-  const pickAllKinds = () => {
-    onKindsChange(allKindsSelected ? [] : [...KINDS]);
-  };
+    keyword.trim() !== '' || kindsFiltered || categoriesFiltered || due !== 'all';
 
   return (
     <Stack className={styles.shell} gap={0}>
@@ -122,73 +108,23 @@ const NotesFilter = ({
               value={due}
             />
 
-            <Stack gap={2}>
-              <UnstyledButton className={styles.row} onClick={pickAllKinds}>
-                <Group gap="xs" wrap="nowrap">
-                  {/* 标记只是这一行的指示位：热区与文字归整行，所以走裸档 */}
-                  <FreeChoice
-                    checked={allKindsSelected}
-                    control="checkbox"
-                    indeterminate={someKindsSelected}
-                    readOnly
-                  />
-                  <span>{ALL_KINDS_LABEL}</span>
-                </Group>
-              </UnstyledButton>
-
-              {KINDS.map((kind) => (
-                <UnstyledButton
-                  className={styles.row}
-                  key={kind}
-                  onClick={() => pickKind(kind)}
-                >
-                  <Group gap="xs" wrap="nowrap">
-                    <FreeChoice
-                      checked={selectedKinds.has(kind)}
-                      control="checkbox"
-                      readOnly
-                    />
-                    <span>{KIND_LABELS[kind]}</span>
-                  </Group>
-                </UnstyledButton>
-              ))}
-            </Stack>
+            <FreeCheckList
+              allLabel={ALL_KINDS_LABEL}
+              emptyMeansAll
+              entries={KIND_ENTRIES}
+              onChange={onKindsChange}
+              selected={[...kinds]}
+            />
 
             <Divider my={2} size="xs" />
 
-            <Stack gap={2}>
-              <UnstyledButton className={styles.row} onClick={pickAllCategories}>
-                <Group gap="xs" wrap="nowrap">
-                  <FreeChoice
-                    checked={allCategoriesSelected}
-                    control="checkbox"
-                    indeterminate={someCategoriesSelected}
-                    readOnly
-                  />
-                  <span>{ALL_CATEGORIES_LABEL}</span>
-                </Group>
-              </UnstyledButton>
-
-              {categories.map((category) => (
-                <UnstyledButton
-                  className={styles.row}
-                  key={category.key}
-                  onClick={() => pickCategory(category.key)}
-                >
-                  <Group gap="xs" wrap="nowrap">
-                    <FreeChoice
-                      checked={selectedCategories.has(category.key)}
-                      control="checkbox"
-                      readOnly
-                    />
-                    <span>
-                      {category.icon ? `${category.icon} ` : ''}
-                      {category.name}
-                    </span>
-                  </Group>
-                </UnstyledButton>
-              ))}
-            </Stack>
+            <FreeCheckList
+              allLabel={ALL_CATEGORIES_LABEL}
+              emptyMeansAll
+              entries={categoryEntries}
+              onChange={onCategoryKeysChange}
+              selected={categoryKeys}
+            />
           </Stack>
         </FreePanelBody>
       </Stack>

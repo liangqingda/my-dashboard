@@ -1,0 +1,24 @@
+/*
+ * 多选筛选清单的行：整行可点，hover 取浮层行中性浅底（`--app-panel-row-hover`），
+ * 只做「可点」暗示；选中态由勾选框自己表达，行底不染主色。不用 `--app-nav-row-*`——
+ * 那是只染主色字色的导航行口径；也不用 `--app-surface-hover`，暗色下与弹层外壳只差一级明度，
+ * 压在面板上读不出来。
+ */
+.row {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 4px;
+  /* 选项文字比正文小一档：与 FreeChoice 一词标签同档，不继承根字号 */
+  font-size: 0.8125rem;
+  text-align: left;
+  transition: background var(--app-nav-row-transition);
+
+  &:hover {
+    background: var(--app-panel-row-hover);
+  }
+}
+
+/* 父组下的子项：缩进一层，热区与 hover 同父行 */
+.childRow {
+  padding-left: 28px;
+}
