@@ -2,8 +2,9 @@
  * 多选筛选清单：顶部一行「全部…」，下面按顺序铺选项（可带父组）。
  *
  * 全选行的三态只有这一处实现：全勾 = 勾上，勾一部分 = 半选，一个都没勾 = 不勾；
- * 某个筛选把「空」当作「不限」时传 `emptyMeansAll`，全选行照旧勾上、子项保持不勾。
- * 页面只给选项、已选键与改动回调，不再各自算 `allSelected / partiallySelected`。
+ * 某个筛选把「空」当作「不限」时传 `emptyMeansAll`，此时空 = 全选，全选行与所有子项
+ * 都显示勾上（取消某一项才落成显式选择）。页面只给选项、已选键与改动回调，
+ * 不再各自算 `allSelected / partiallySelected`。
  */
 
 import { Fragment, useMemo, useState } from 'react';
@@ -72,19 +73,18 @@ function FreeCheckList<T extends string>({
   allLabel,
   emptyMeansAll = false,
   collapsible = false,
-  defaultCollapsed = false,
 }: FreeCheckListProps<T>) {
   const keys = useMemo(() => collectCheckKeys(entries), [entries]);
-  /** 可折叠清单默认是否收起：只在首次挂载时取一次，之后由用户点箭头控制 */
-  const [expanded, setExpanded] = useState(!defaultCollapsed);
+  /** 可折叠清单默认展开：收起由用户点箭头触发，状态只留会话内 */
+  const [expanded, setExpanded] = useState(true);
 
   /**
-   * 「空 = 不限」时勾满一律收成空数组：全选只保留「『全部』勾着、子项不勾」一种画法，
-   * 旧存储里存下的显式全量键也在这里兼容掉。
+   * 「空 = 不限」时的展示态：空选择就是全选，摊成全部键，让全选行与每个子项一致地显示勾上。
+   * 回写仍然把勾满归并成空数组（见 `emit`），存储里只有一种「不限」的写法。
    */
   const current = useMemo(
     () =>
-      emptyMeansAll ? collapseAllSelected(keys, selected) : selected,
+      emptyMeansAll && selected.length === 0 ? keys : selected,
     [emptyMeansAll, keys, selected],
   );
 

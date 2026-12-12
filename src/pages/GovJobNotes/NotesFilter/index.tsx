@@ -97,7 +97,6 @@ const NotesFilter = ({
             <FreeCheckList
               allLabel={ALL_CATEGORIES_LABEL}
               collapsible
-              defaultCollapsed
               emptyMeansAll
               entries={categoryEntries}
               onChange={onCategoryKeysChange}

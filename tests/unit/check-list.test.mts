@@ -59,9 +59,9 @@ describe('selectionAfterToggleAll', () => {
     assert.deepEqual(selectionAfterToggleAll(KEYS, [...KEYS], false), []);
   });
 
-  it('空 = 不限：先让子项显式全勾，再点一次清空', () => {
+  it('空 = 不限：空本身就是全部，点「全部」永远回全勾', () => {
     assert.deepEqual(selectionAfterToggleAll(KEYS, [], true), [...KEYS]);
-    assert.deepEqual(selectionAfterToggleAll(KEYS, [...KEYS], true), []);
+    assert.deepEqual(selectionAfterToggleAll(KEYS, [...KEYS], true), [...KEYS]);
     assert.deepEqual(selectionAfterToggleAll(KEYS, ['note'], true), [...KEYS]);
   });
 });
@@ -75,7 +75,7 @@ describe('checkListSummary', () => {
 });
 
 describe('collapseAllSelected', () => {
-  it('勾满收成空数组，避免「全部」与子项同时全勾', () => {
+  it('勾满收成空数组，存储里只留一种「不限」', () => {
     assert.deepEqual(collapseAllSelected(KEYS, [...KEYS]), []);
   });
 

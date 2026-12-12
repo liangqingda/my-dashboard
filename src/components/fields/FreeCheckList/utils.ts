@@ -24,7 +24,7 @@ export type CheckListState = {
 /**
  * 由选项键与已选键推出全选行的三态。
  *
- * - 某个键都没勾、且 `emptyMeansAll` 时，表示「不限」——全选行勾上、子项不勾；
+ * - 某个键都没勾、且 `emptyMeansAll` 时，表示「不限」——全选行勾上、子项也按全选显示；
  * - 勾满也是全选；
  * - 勾了一部分才是半选，空集合本身不算半选。
  */
@@ -49,20 +49,21 @@ export const checkListState = <T extends string>(
 /**
  * 点「全部」后的选择：
  * - 没全选 → 全勾；
- * - 已全选 → 清空（`emptyMeansAll` 时清空仍是「不限」，所以先让子项显式全勾一次，再点才清空）。
+ * - 已全选 → 清空；
+ * - `emptyMeansAll` 时「空」本身就是全部，所以这一行永远回全勾（收窄只能逐项取消）。
  */
 export const selectionAfterToggleAll = <T extends string>(
   keys: T[],
   selected: T[],
   emptyMeansAll: boolean,
 ): T[] => {
-  const { allSelected } = checkListState(keys, selected, emptyMeansAll);
-
-  if (!allSelected) {
+  if (emptyMeansAll) {
     return keys;
   }
 
-  return emptyMeansAll && selected.length === 0 ? keys : [];
+  const { allSelected } = checkListState(keys, selected, emptyMeansAll);
+
+  return allSelected ? [] : keys;
 };
 
 /** 勾 / 取消一个键：在已选里就摘掉，不在就补上（保持原有顺序） */

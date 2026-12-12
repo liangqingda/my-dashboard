@@ -38,10 +38,8 @@ export type FreeCheckListProps<T extends string = string> = {
    */
   emptyMeansAll?: boolean;
   /**
-   * 是否可折叠：长清单收起成一行「『全部…』+ 已选摘要 + 箭头」，
-   * 展开后才铺子项；短清单不必开。
+   * 是否可折叠：长清单可收起成一行「『全部…』+ 已选摘要 + 箭头」，
+   * 默认展开，收起由用户点箭头触发；短清单不必开。
    */
   collapsible?: boolean;
-  /** 首次挂载是否收起（仅 `collapsible` 时生效，之后由用户点箭头控制） */
-  defaultCollapsed?: boolean;
 };
