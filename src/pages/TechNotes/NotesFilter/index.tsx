@@ -76,16 +76,19 @@ const NotesFilter = ({
               kind: 'group',
               key: entry.group.key,
               label: entry.group.name,
+              icon: entry.group.icon,
               items: entry.children.map((child) => ({
                 kind: 'item',
                 key: child.key,
                 label: child.name,
+                icon: child.icon,
               })),
             }
           : {
               kind: 'item',
               key: entry.category.key,
               label: entry.category.name,
+              icon: entry.category.icon,
             },
       ),
     [entries],

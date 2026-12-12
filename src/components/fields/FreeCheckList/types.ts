@@ -14,6 +14,8 @@ export type CheckListItem<T extends string = string> = {
 export type CheckListGroup<T extends string = string> = {
   key: string;
   label: string;
+  /** 可选的分组图标（emoji），有就放在父行文案前 */
+  icon?: string;
   items: CheckListItem<T>[];
 };
 

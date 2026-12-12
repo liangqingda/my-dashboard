@@ -182,6 +182,8 @@
 
 ## 技术笔记页：列表按表头排序（默认学习顺序升序）
 
+索引里的分类与分组带 `icon`（记录仓库 `categories.json` 原样导出，固定自带的 emoji），
+筛选面板的分类清单与父组行直接用它；旧索引没有 `icon` 时只是纯文字，不在前端回填。
 `src/pages/TechNotes` 读 learn-tech 索引，展示顺序在页面定：按当前排序列与方向排
 （`utils/notes.ts` 的 `sortRecords`）。「学习顺序」比 `routeOrder` 的站号，「更新时间」比
 `updatedAt`（记录仓库写入的最近改动时间，ISO 8601）；两列标题可点切换方向，规则是「点同一列反转、

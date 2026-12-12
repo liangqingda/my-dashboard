@@ -14,6 +14,8 @@ export type TechCategoryGroup = {
   key: string;
   name: string;
   children: string[];
+  /** 分组图标（emoji，来自 categories.json）；旧索引没有这个字段 */
+  icon?: string;
 };
 
 /** learn-tech 导出的分类项 */
@@ -21,6 +23,8 @@ export type TechCategory = {
   key: string;
   name: string;
   count: number;
+  /** 分类图标（emoji，来自 categories.json）；旧索引没有这个字段 */
+  icon?: string;
   /** 所属分组名（索引里带）；顶层分类没有这个字段 */
   groupName?: string;
 };

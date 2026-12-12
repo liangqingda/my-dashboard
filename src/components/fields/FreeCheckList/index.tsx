@@ -192,6 +192,7 @@ function FreeCheckList<T extends string>({
             <Fragment key={entry.key}>
               <CheckRow
                 checked={groupChecked}
+                icon={entry.icon}
                 indeterminate={
                   checkedCount > 0 && checkedCount < childKeys.length
                 }

@@ -24,6 +24,7 @@ import FreeCheckList from '@/components/fields/FreeCheckList';
       kind: 'group',
       key: 'reading',
       label: '阅读',
+      icon: '📚',
       items: [{ kind: 'item', key: 'detail', label: '细节题' }],
     },
   ]}
@@ -32,7 +33,7 @@ import FreeCheckList from '@/components/fields/FreeCheckList';
 />
 ```
 
-- `entries`：`{ kind: 'item', key, label, icon? }` 或 `{ kind: 'group', key, label, items }`，按数组顺序渲染；`key` 就是勾选集合里存的值。
+- `entries`：`{ kind: 'item', key, label, icon? }` 或 `{ kind: 'group', key, label, icon?, items }`，按数组顺序渲染；`icon` 是分类自带的 emoji，父组行与子项都可带；`key` 就是勾选集合里存的值。
 - `selected` / `onChange`：已选键与回写，状态由页面持有。
 - `allLabel`：全选行文案（「全部分类」「全部类型」）。
 - `emptyMeansAll`：空数组是否表示「全部」。
@@ -53,7 +54,7 @@ import FreeCheckList from '@/components/fields/FreeCheckList';
 
 - 整行可点：勾选框是 `readOnly` 指示位，点击热区是整行（含文字）。
 - 半选：勾了一部分才半选；空集合本身不算半选，避免「什么都没选却显示半选」。
-- 父组行：组内全勾 = 勾上，勾一部分 = 半选；点父行 = 组内全勾 / 全清。
+- 父组行：组内全勾 = 勾上，勾一部分 = 半选；点父行 = 组内全勾 / 全清；父行图标由 `group.icon` 给，与子项同一位置。
 - 折叠只影响子项是否铺开：勾选状态、筛选结果不变；收起时列表下方的分割线一并隐藏。
 - 整行热区：勾选框是 `readOnly` 指示位，点整行才算操作；折叠表头的整行（含右侧摘要）也是一个按钮，不会留下点不动的死区。
 - 「全部」行与选项之间有一条 `Divider`，与既有筛选面板的排布一致。
