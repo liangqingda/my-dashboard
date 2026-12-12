@@ -77,12 +77,12 @@ export const PREVIEW_ALL_SCOPE = 'all';
 export const PREVIEW_WRONG_SCOPE = 'wrong';
 
 /**
- * 预览筛选：只看练习记录的范围值。
+ * 预览筛选：只看练习历史的范围值。
  *
- * 练习记录每轮是 `# 第 N 轮` + 得分表 + `## 🧪 本轮习题`；这一档留轮次标题、得分表与
- * 习题正文，去掉文档标题与练习历史索引。
+ * 练习记录文首的「练习历史」是各轮链接的索引；这一档只留它（连同文档标题），
+ * 不铺开任何一轮的得分表与题目。
  */
-export const PREVIEW_PRACTICE_SCOPE = 'practice';
+export const PREVIEW_HISTORY_SCOPE = 'history';
 
 /** 预览正文筛选的存储键：范围（小节标题）与关键词分两个键存 */
 export const PREVIEW_SCOPE_STORAGE_KEY = scopedStorageKey(

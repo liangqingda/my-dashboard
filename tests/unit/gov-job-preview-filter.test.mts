@@ -73,8 +73,8 @@ describe('公考预览筛选：范围档', () => {
     assert.deepEqual(listPreviewSections(fenced), ['1. 考什么', '2. 怎么算']);
   });
 
-  it('练习记录的小节档显示为「练习记录」，其余档名照标题', () => {
-    assert.equal(previewSectionLabel('🧪 本轮习题'), '练习记录');
+  it('练习记录的小节档显示为「练习历史」，其余档名照标题', () => {
+    assert.equal(previewSectionLabel('🧪 本轮习题'), '练习历史');
     assert.equal(previewSectionLabel('1. 考什么'), '1. 考什么');
   });
 
@@ -204,25 +204,36 @@ describe('公考预览筛选：只看错题', () => {
     );
   });
 
-  it('看练习记录：轮次标题、得分表、全部习题都留，封面与索引不留', () => {
+  it('看练习历史：只留文档标题与各轮链接，不铺开轮次与题目', () => {
     const doc = `# 📒 判断推理练习记录
+
+按轮次倒序记录，新一轮在上。
 
 练习历史：
 
-- 2026-12-12 09:04 · 练习（3/5）
+<!-- practice-index -->
+- [2026-12-12 09:04 · 练习（3/5）](#practice-2026-12-12-0904)
+<!-- /practice-index -->
 
 ${ROUND}`;
     const filtered = filterGovJobMarkdown(doc, {
       keyword: '',
-      scope: 'practice',
+      scope: 'history',
     });
 
-    assert.match(filtered, /# 🗓 2026-12-12 09:04 · 练习/u);
-    assert.match(filtered, /本轮得分/u);
-    assert.match(filtered, /### 1\. 定义判断/u);
-    assert.match(filtered, /### 2\. 逻辑判断/u);
-    assert.match(filtered, /### 3\. 类比推理/u);
-    assert.doesNotMatch(filtered, /练习历史/u);
+    assert.match(filtered, /# 📒 判断推理练习记录/u);
+    assert.match(filtered, /练习历史/u);
+    assert.match(filtered, /2026-12-12 09:04 · 练习（3\/5）/u);
+    assert.doesNotMatch(filtered, /本轮得分/u);
+    assert.doesNotMatch(filtered, /### 1\. 定义判断/u);
+    assert.doesNotMatch(filtered, /按轮次倒序记录/u);
+  });
+
+  it('没有练习历史的文档，这一档返回空串', () => {
+    assert.equal(
+      filterGovJobMarkdown(ROUND, { keyword: '', scope: 'history' }),
+      '',
+    );
   });
 
   it('有没有题目块决定子区域预览露不露「只看错题」', () => {

@@ -1,9 +1,9 @@
 /**
- * 公考预览弹窗的筛选槽：条件记在 localStorage，正文按 `##` 小节 + 关键词裁。
+ * 公考预览弹窗的筛选槽：条件记在 localStorage，正文按语义档 / `##` 小节 + 关键词裁。
  *
- * 范围档不是写死的枚举，而是**从当前正文里取**：换一篇笔记 / 错题 / 练习记录，
- * 下拉里就是这一篇的小节。存储值保留原文，当前文档没有这一节时按「全部」展示与筛选，
- * 切回有这一节的文档再自动还原（不会因为切换就把用户选过的范围清掉）。
+ * 语义档是「只看错题」「练习历史」，其余档从当前正文里取：换一篇笔记 / 错题 / 练习记录，
+ * 下拉里就是这一篇的小节。存储值保留原文，当前文档没有这一档时按「全部」展示与筛选，
+ * 切回适用的文档再自动还原（不会因为切换就把用户选过的范围清掉）。
  */
 
 import { useCallback, useMemo } from 'react';
@@ -14,8 +14,8 @@ import { useStoredState } from '@/hooks/useStoredState';
 
 import {
   PREVIEW_ALL_SCOPE,
+  PREVIEW_HISTORY_SCOPE,
   PREVIEW_KEYWORD_STORAGE_KEY,
-  PREVIEW_PRACTICE_SCOPE,
   PREVIEW_SCOPE_CODEC,
   PREVIEW_SCOPE_STORAGE_KEY,
   PREVIEW_WRONG_SCOPE,
@@ -23,6 +23,7 @@ import {
 } from '../constants';
 import {
   filterGovJobMarkdown,
+  hasPracticeHistory,
   isPracticeSection,
   listPreviewSections,
   previewSectionLabel,
@@ -49,19 +50,20 @@ export const usePreviewFilter = (
   /** 错题文件本身就是错题，没有「只看错题」这一档 */
   const wrongAvailable = kind !== 'error';
 
-  /** 这一篇有没有练习记录小节：没有就不出「练习记录」这一档的有效值 */
-  const practiceAvailable = sections.some(isPracticeSection);
+  /** 这一篇有没有练习历史：没有就退回「全部」 */
+  const historyAvailable = hasPracticeHistory(markdown);
 
-  /** 旧存储值存的是小节标题 `🧪 本轮习题`：按新的语义档 `practice` 认 */
-  const normalizedScope = isPracticeSection(scope)
-    ? PREVIEW_PRACTICE_SCOPE
-    : scope;
+  /** 旧存储值可能是 `practice` 或小节标题 `🧪 本轮习题`：都按「练习历史」认 */
+  const normalizedScope =
+    scope === 'practice' || isPracticeSection(scope)
+      ? PREVIEW_HISTORY_SCOPE
+      : scope;
 
   /** 当前文档没有存着的那一节 / 这一档不适用：展示与筛选都按「全部」，存储值留着 */
   const effectiveScope =
     normalizedScope === PREVIEW_ALL_SCOPE ||
     (normalizedScope === PREVIEW_WRONG_SCOPE && wrongAvailable) ||
-    (normalizedScope === PREVIEW_PRACTICE_SCOPE && practiceAvailable) ||
+    (normalizedScope === PREVIEW_HISTORY_SCOPE && historyAvailable) ||
     sections.includes(normalizedScope)
       ? normalizedScope
       : PREVIEW_ALL_SCOPE;
@@ -88,12 +90,15 @@ export const usePreviewFilter = (
       ...(wrongAvailable
         ? [{ label: '只看错题', value: PREVIEW_WRONG_SCOPE }]
         : []),
+      ...(historyAvailable && !sections.some(isPracticeSection)
+        ? [{ label: '练习历史', value: PREVIEW_HISTORY_SCOPE }]
+        : []),
       ...sections.map((section) => ({
         label: previewSectionLabel(section),
-        value: isPracticeSection(section) ? PREVIEW_PRACTICE_SCOPE : section,
+        value: isPracticeSection(section) ? PREVIEW_HISTORY_SCOPE : section,
       })),
     ],
-    [sections, wrongAvailable],
+    [historyAvailable, sections, wrongAvailable],
   );
 
   return useMemo<MarkdownPreviewFilter>(

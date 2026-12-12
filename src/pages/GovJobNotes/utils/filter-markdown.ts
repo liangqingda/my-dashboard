@@ -1,13 +1,13 @@
 /**
- * 公考笔记预览正文的筛选：**全部 / 只看错题 / 按 `##` 小节**，再叠关键词。
+ * 公考笔记预览正文的筛选：**全部 / 只看错题 / 练习历史 / 按 `##` 小节**，再叠关键词。
  *
  * 公考的笔记、错题、练习记录三种结构里，能稳定当「范围」的只有二级标题：
  * 笔记是 `## 1. 考什么` … `## 8. 资料链接`，错题是 `## 1. 题目与我的答案` … `## 5. 复查`，
  * 练习记录每轮一个 `## 🧪 本轮习题`（同名小节合并成一档）。范围值是去掉 `##` 与行内锚点后的
  * 小节标题原文，所以同一档在同类文档之间可复用；当前文档没有这一节时由上层按「全部」处理。
  *
- * 「练习记录」这一档留轮次标题 + 得分表 + 习题正文，去掉文档标题与练习历史索引：
- * 用户要看的是记录本身，不是这一页的封面。
+ * 「练习历史」这一档只留文档标题与文首那份「练习历史」索引（各轮链接），
+ * 不铺开任何一轮的得分表与题目；练习记录的 `## 🧪 本轮习题` 小节就映射到这一档。
  *
  * 「只看错题」与英语笔记同一份判定：`### n. 题型` / `### 第 n 题` 的题目块里，
  * `**判定**` 不是 ✅ 的算错题（❌ / ⚠️ 都算，没写判定不算）；每轮开头那张本轮信息表
@@ -25,13 +25,13 @@ import type { MarkdownChunk } from '@/utils/markdown-chunks';
 
 import {
   PREVIEW_ALL_SCOPE,
-  PREVIEW_PRACTICE_SCOPE,
+  PREVIEW_HISTORY_SCOPE,
   PREVIEW_WRONG_SCOPE,
 } from '../constants';
 
 /** 预览筛选条件：范围值 + 关键词 */
 export type GovJobPreviewCondition = {
-  /** `all` / `wrong` / 某个 `##` 小节的标题 */
+  /** `all` / `wrong` / `history` / 某个 `##` 小节的标题 */
   scope: string;
   keyword: string;
 };
@@ -42,9 +42,13 @@ const SECTION_LEVEL = 2;
 /** 练习记录的小节标题：每轮都是 `🧪 本轮习题`，可能带行内锚点 */
 const PRACTICE_SECTION = /本轮习题$/u;
 
-/** 这一档是不是练习记录的小节（下拉里显示为「练习记录」） */
+/** 这一档是不是练习记录的小节（下拉里显示为「练习历史」） */
 export const isPracticeSection = (title: string): boolean =>
   PRACTICE_SECTION.test(title);
+
+/** 练习历史的行：文首 `练习历史：` 或独立的 `## 练习历史` 小节 */
+const HISTORY_LINE = /^练习历史/u;
+const HISTORY_HEADING = /练习历史/u;
 
 /** 判定行：练习记录里的 `**判定**：✅ 正确` / `❌ 错误（正确答案 C）` */
 const VERDICT_LINE = /\*\*判定\*\*：\s*(.+)$/u;
@@ -105,9 +109,40 @@ const tableBlockOf = (chunk: MarkdownChunk): string => {
 };
 
 /**
+ * 这一块里的练习历史：标题行 + 从 `练习历史：` 开始的那段（含各轮链接）。
+ *
+ * 练习记录把索引写在文首 H1 的正文里（前面还有一句说明），所以取标题 + 从
+ * `练习历史` 这一行起的正文；独立成 `## 练习历史` 小节时整块都是历史。
+ */
+const historyBlockOf = (chunk: MarkdownChunk): string => {
+  if (
+    chunk.heading !== null &&
+    HISTORY_HEADING.test(markdownHeadingText(chunk.heading))
+  ) {
+    return chunkText(chunk);
+  }
+
+  const start = chunk.lines.findIndex((line) =>
+    HISTORY_LINE.test(line.trimStart()),
+  );
+
+  if (start === -1) {
+    return '';
+  }
+
+  return [chunk.heading, ...chunk.lines.slice(start)]
+    .filter((line): line is string => line !== null)
+    .join('\n');
+};
+
+/** 这一篇有没有练习历史（决定下拉里出不出这一档） */
+export const hasPracticeHistory = (markdown: string): boolean =>
+  splitMarkdownChunks(markdown).some((chunk) => historyBlockOf(chunk) !== '');
+
+/**
  * 当前正文里能当范围档的小节标题：按出现顺序、同名合并。
  *
- * 练习记录每轮都有 `## 🧪 本轮习题`，合并后仍是一档，选它就跨轮全筛。
+ * 练习记录每轮都有 `## 🧪 本轮习题`，合并后仍是一档；下拉里它显示为「练习历史」。
  */
 export const listPreviewSections = (markdown: string): string[] => {
   const sections: string[] = [];
@@ -128,13 +163,13 @@ export const listPreviewSections = (markdown: string): string[] => {
 };
 
 /**
- * 范围档的显示文案：`## 🧪 本轮习题` 这一档叫「练习记录」。
+ * 范围档的显示文案：`## 🧪 本轮习题` 这一档叫「练习历史」。
  *
- * 存储值与筛选口径仍用标题原文，只换下拉里的叫法——练习记录每轮都是这个小节，
- * 用户认的是「练习记录」这件事，不是「本轮习题」这个标题。
+ * 存储值仍是标题原文（下拉换成语义档 `history` 由上层映射），只换叫法——
+ * 练习记录每轮都是这个小节，用户认的是「练习历史」这件事。
  */
 export const previewSectionLabel = (title: string): string =>
-  isPracticeSection(title) ? '练习记录' : title;
+  isPracticeSection(title) ? '练习历史' : title;
 
 /**
  * 这一段里有没有题目块。
@@ -149,8 +184,8 @@ export const hasQuestionBlocks = (markdown: string): boolean =>
  * 按条件裁正文。
  *
  * @param markdown 笔记原文
- * @param condition 范围（`all` / `wrong` / 小节标题）+ 关键词
- * @returns 只含命中块与祖先标题的 Markdown；一条都不命中时返回空串
+ * @param condition 范围（`all` / `wrong` / `history` / 小节标题）+ 关键词
+ * @returns 只含命中内容的 Markdown；一条都不命中时返回空串
  */
 export const filterGovJobMarkdown = (
   markdown: string,
@@ -159,28 +194,31 @@ export const filterGovJobMarkdown = (
   const keyword = condition.keyword.trim().toLowerCase();
   const { scope } = condition;
   const wrongOnly = scope === PREVIEW_WRONG_SCOPE;
-  const practiceOnly = scope === PREVIEW_PRACTICE_SCOPE;
 
   if (scope === PREVIEW_ALL_SCOPE && keyword === '') {
     return markdown;
   }
 
   const chunks = splitMarkdownChunks(markdown);
+
+  /** 练习历史：只有文首那一份索引，命中直接交出，不走块级祖先逻辑 */
+  if (scope === PREVIEW_HISTORY_SCOPE) {
+    const blocks = chunks
+      .map(historyBlockOf)
+      .filter((block) => block !== '')
+      .filter(
+        (block) =>
+          keyword === '' || block.toLowerCase().includes(keyword),
+      );
+
+    return blocks.length > 0 ? `${blocks.join('\n\n')}\n` : '';
+  }
+
   const sections = chunks.map((_, index) => sectionTitleOf(chunks, index));
   const hit = chunks.map((chunk, index) => {
     if (wrongOnly) {
       return (
         isWrongAnswer(chunk) &&
-        (keyword === '' || chunkText(chunk).toLowerCase().includes(keyword))
-      );
-    }
-
-    if (practiceOnly) {
-      const section = sections[index];
-
-      return (
-        section !== null &&
-        isPracticeSection(section) &&
         (keyword === '' || chunkText(chunk).toLowerCase().includes(keyword))
       );
     }
@@ -214,9 +252,8 @@ export const filterGovJobMarkdown = (
 
   const parts = chunks
     .map((chunk, index) => {
-      /** 错题 / 练习记录：每轮开头的得分表跟着所在的一级标题留下 */
-      const table =
-        wrongOnly || practiceOnly ? tableBlockOf(chunk) : '';
+      /** 只看错题：每轮开头的得分表跟着所在的一级标题留下 */
+      const table = wrongOnly ? tableBlockOf(chunk) : '';
 
       if (table !== '' && chunk.heading !== null) {
         return `${chunk.heading}\n\n${table}`;
