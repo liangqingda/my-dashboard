@@ -8,9 +8,11 @@
 }
 
 /* 记录 ID 值格：原文与复制按钮一行、居中对齐，按钮不贴字；
-   用块级 flex 而非 inline-flex：单元格里 inline 盒按基线对齐，按钮会相对文字中线偏低 */
+   必须是行内盒 + vertical-align: middle：单元格的 vertical-align: middle 只居中行内内容，
+   块级盒从单元格顶部起排，按钮会偏高；纯 inline-flex 又按基线对齐，按钮偏低 */
 .recordIdValue {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  vertical-align: middle;
 }
