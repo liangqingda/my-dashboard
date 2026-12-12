@@ -1,5 +1,5 @@
 /**
- * 标熟 / 取消标熟一篇笔记：在记录仓库的 `learning-record-notes/mastered/` 与分类目录之间挪 md。
+ * 归档 / 取消归档一篇笔记：在记录仓库的 `learning-record-notes/archived/` 与分类目录之间挪 md。
  *
  * 为什么不让中间件自己 `rename`：挪动是记录仓库自己的规则（锁、目标位置是否已有一份、
  * 文件名与分类前缀的对应），由 `skills/take-english-study-notes/scripts/note.py master|restore`
@@ -22,9 +22,9 @@ const runPython = promisify(execFile);
 /** 脚本最长跑多久：只挪一个文件、抢一把笔记锁，超过这个时间说明仓库被别的进程占着 */
 const SCRIPT_TIMEOUT_MS = 15_000;
 
-/** 一次标熟状态变更的结果 */
+/** 一次归档状态变更的结果 */
 export type NoteMasteryResult = {
-  /** 挪动后的位置（相对笔记目录），如 `mastered/errors-a.md` 或 `errors/errors-a.md` */
+  /** 挪动后的位置（相对笔记目录），如 `archived/errors-a.md` 或 `errors/errors-a.md` */
   name: string;
   /** 变更后的状态：true 表示已在归档目录里 */
   mastered: boolean;
@@ -32,10 +32,10 @@ export type NoteMasteryResult = {
   moved: boolean;
 };
 
-/** 两个方向各自的动作名：报错与提示都用它，避免文案里写死「标熟」 */
+/** 两个方向各自的动作名：报错与提示都用它，避免文案里写死「归档」 */
 const ACTION_LABEL: Record<'master' | 'restore', string> = {
-  master: '标熟',
-  restore: '取消标熟',
+  master: '归档',
+  restore: '取消归档',
 };
 
 /**
@@ -98,12 +98,12 @@ export const masteryFailureMessage = (
 
   if (/already exists$/u.test(message)) {
     return mastered
-      ? '标熟目录里已经有同名笔记，这次没有改动'
+      ? '归档目录里已经有同名笔记，这次没有改动'
       : '分类目录里已经有同名笔记，这次没有改动';
   }
 
   if (/exists twice/u.test(message)) {
-    return '同一篇笔记同时存在分类目录与标熟目录两份，请先删掉其中一份';
+    return '同一篇笔记同时存在分类目录与归档目录两份，请先删掉其中一份';
   }
 
   return message ? `${label}失败：${message}` : `${label}这篇笔记失败`;
@@ -112,7 +112,7 @@ export const masteryFailureMessage = (
 /**
  * 笔记名里的分类前缀：`errors-errors-a.md` 的 `errors`。
  *
- * 归档目录里的文件名保留原分类前缀，取消标熟就靠它还原回哪个分类目录。
+ * 归档目录里的文件名保留原分类前缀，取消归档就靠它还原回哪个分类目录。
  */
 const categoryOf = (name: string): string =>
   path.basename(name).split('-')[0] ?? '';
@@ -121,7 +121,7 @@ const categoryOf = (name: string): string =>
  * 让记录仓库的笔记脚本把这篇笔记挪到想要的那一边。
  *
  * @param repoDir 记录仓库根目录
- * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md` 或 `mastered/errors-a.md`
+ * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md` 或 `archived/errors-a.md`
  * @param mastered 想要的状态：true 挪进归档目录，false 挪回分类目录
  * @returns 挪到的新位置与这次是否真的挪了
  * @throws 路径不合法、笔记不存在、目标位置已有一份、脚本不可用：消息可直接给用户看

@@ -46,7 +46,7 @@ type UseActiveNoteOptions = {
   /** 一篇被删掉了，交回列表把它摘掉 */
   onDeleted: (name: string) => void;
   /**
-   * 一篇被标熟了：文件挪进了归档目录，路径与分组归属都变了，
+   * 一篇被归档了：文件挪进了归档目录，路径与分组归属都变了，
    * 交回列表重取一次（页面那边只是重新读盘，不另存第二份摘要）。
    */
   onMastered: () => void;
@@ -74,7 +74,7 @@ export const useActiveNote = ({
   const [active, setActive] = useState<NoteSummary | null>(null);
   const [content, setContent] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  /** 标熟的二次确认层是否打开 */
+  /** 归档的二次确认层是否打开 */
   const [masterConfirming, setMasterConfirming] = useState(false);
   /** 是否正在挪文件：确认按钮 loading，期间整扇窗关不掉 */
   const [mastering, setMastering] = useState(false);
@@ -300,8 +300,8 @@ export const useActiveNote = ({
   );
 
   /**
-   * 标熟 / 取消标熟：勾选框只负责开确认层，真正的挪文件在 `confirm` 里。
-   * 方向按这一篇现在的状态反过来：没标熟就标熟，已标熟就挪回分类目录。
+   * 归档 / 取消归档：勾选框只负责开确认层，真正的挪文件在 `confirm` 里。
+   * 方向按这一篇现在的状态反过来：没归档就归档，已归档就挪回分类目录。
    */
   const requestMastery = useCallback(() => {
     if (!active) {
@@ -326,7 +326,7 @@ export const useActiveNote = ({
 
     const { mastered: current, name } = active;
     const next = !current;
-    const label = next ? '标熟' : '取消标熟';
+    const label = next ? '归档' : '取消归档';
 
     setMastering(true);
 

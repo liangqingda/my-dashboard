@@ -211,7 +211,7 @@ const EnglishMarkdownFallbackBody = ({
   );
 
   /**
-   * 标熟：窗口自己那一份 `useActiveNote` 已经带齐勾选态、确认层与挪文件动作，
+   * 归档：窗口自己那一份 `useActiveNote` 已经带齐勾选态、确认层与挪文件动作，
    * 这里只按页面同一套文案拼成预览弹窗要的形状（确认层由弹窗自己画）。
    * 挪成功后跟着关窗，与删除那条后备路径同一口径；失败留住确认层重试。
    */
@@ -262,7 +262,7 @@ const EnglishMarkdownFallbackBody = ({
   );
 };
 
-/** 技术后备窗：除标熟外只读；不挂保存 / 删除 / 筛选 / 编辑器 / 章节定位，刷新正文照常可用 */
+/** 技术后备窗：除归档外只读；不挂保存 / 删除 / 筛选 / 编辑器 / 章节定位，刷新正文照常可用 */
 const TechMarkdownFallbackBody = ({
   entry,
   initialMarkdown,
@@ -287,7 +287,7 @@ const TechMarkdownFallbackBody = ({
   const noteReady = note.active !== null;
 
   /**
-   * 标熟：技术侧不挪文件，勾完原地变状态、窗不关；失败留住确认层重试。
+   * 归档：技术侧不挪文件，勾完原地变状态、窗不关；失败留住确认层重试。
    * 文案与页面弹窗同一套（`TECH_*`），确认层仍由预览弹窗自己画。
    */
   const masteryControl = useMemo<MarkdownPreviewMastered | undefined>(
@@ -329,7 +329,7 @@ const TechMarkdownFallbackBody = ({
 
 /**
  * 公考后备窗：只读——正文、复习排期与掌握状态都由数据仓库自己的脚本写。
- * 保留文件列表、筛选、刷新与双链引用栈；不挂编辑 / 保存 / 删除 / 标熟。
+ * 保留文件列表、筛选、刷新与双链引用栈；不挂编辑 / 保存 / 删除 / 归档。
  */
 const GovJobMarkdownFallbackBody = ({
   entry,

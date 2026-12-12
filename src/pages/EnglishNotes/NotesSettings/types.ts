@@ -6,7 +6,7 @@ export type NotesSettingsProps = {
   opened: boolean;
   /** 开合弹层（点图标、点外面、Esc 都走它） */
   onOpenChange: (opened: boolean) => void;
-  /** 是否按分类分组展示（已掌握固定最后） */
+  /** 是否按分类分组展示（已归档固定最后） */
   grouped: boolean;
   /** 开合分组显示 */
   onGroupedChange: (grouped: boolean) => void;

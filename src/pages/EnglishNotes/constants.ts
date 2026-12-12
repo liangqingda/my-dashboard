@@ -46,43 +46,43 @@ export const EMPTY_CELL = '—';
 export const NOTES_DIR = 'learning-record-notes';
 
 /**
- * 标熟归档目录名（相对笔记目录）：`learning-record-notes/mastered/`。
+ * 归档目录名（相对笔记目录）：`learning-record-notes/archived/`。
  * 与 `scripts/vite/english-notes-store.ts` 的 `MASTERED_DIR` 是同一个值，同样只在展示路径时用。
  */
-export const MASTERED_DIR = 'mastered';
+export const MASTERED_DIR = 'archived';
 
 /**
- * 分组显示里「已掌握」那一组的键与标题。
+ * 分组显示里「已归档」那一组的键与标题。
  *
- * 键取 `mastered`，与归档目录同名：它不是分类（不在记录仓库的 `categories.json` 里），
- * 只是页面把标熟归档的笔记收拢成的最后一组，所以单独给一份常量，不混进分类方案。
+ * 键取 `mastered`：它不是分类（不在记录仓库的 `categories.json` 里），
+ * 只是页面把归档的笔记收拢成的最后一组，所以单独给一份常量，不混进分类方案。
  */
 export const MASTERED_GROUP_KEY = 'mastered';
 
-export const MASTERED_GROUP_LABEL = '已掌握';
+export const MASTERED_GROUP_LABEL = '已归档';
 
 /**
- * 标熟勾选框的说明（hover 出 tooltip）：说清「挪到哪、什么不变、怎么改回来」。
- * 已标熟与未标熟各一句——勾上之后再点一次就是取消，所以两边都要说清会挪去哪。
+ * 归档勾选框的说明（hover 出 tooltip）：说清「挪到哪、什么不变、怎么改回来」。
+ * 已归档与未归档各一句——勾上之后再点一次就是取消，所以两边都要说清会挪去哪。
  */
 export const NOTE_MASTERED_HINTS = {
-  done: '已标熟归档：文件在 learning-record-notes/mastered/ 里，取消勾选就挪回原分类目录',
+  done: '已归档：文件在 learning-record-notes/archived/ 里，取消勾选就挪回原分类目录',
   pending:
-    '标熟后把这一篇挪进 learning-record-notes/mastered/ 归档；只挪位置、不改名，记录与复习索引都不变',
+    '归档后把这一篇挪进 learning-record-notes/archived/；只挪位置、不改名，记录与复习索引都不变',
 } as const;
 
-/** 标熟的二次确认层文案：标题与说明都由这一份给，确认后做什么在 `hooks/useActiveNote.ts` */
+/** 归档的二次确认层文案：标题与说明都由这一份给，确认后做什么在 `hooks/useActiveNote.ts` */
 export const NOTE_MASTER_CONFIRM = {
-  description: '该笔记将挪入 learning-record-notes/mastered 归档，之后可取消归档。',
-  label: '标熟',
-  title: '把这篇笔记标熟？',
+  description: '该笔记将挪入 learning-record-notes/archived 归档，之后可取消归档。',
+  label: '归档',
+  title: '把这篇笔记归档？',
 } as const;
 
-/** 取消标熟的二次确认层文案：挪回文件名前缀指的那个分类目录 */
+/** 取消归档的二次确认层文案：挪回文件名前缀指的那个分类目录 */
 export const NOTE_RESTORE_CONFIRM = {
   description: '该笔记将挪回原分类目录',
-  label: '取消标熟',
-  title: '取消这篇笔记的标熟？',
+  label: '取消归档',
+  title: '取消这篇笔记的归档？',
 } as const;
 
 /**

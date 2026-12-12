@@ -8,7 +8,7 @@ import type { NoteRow, NoteRowGroup, NoteSortKey, NotesSort } from '../types';
 export type NotesTableProps = {
   /** 摊平后的行，已按 `sort` 排好序 */
   rows: NoteRow[];
-  /** 分组显示时的分段（段序跟分类清单、已掌握固定最后）；不分组时为 null，按 `rows` 平铺 */
+  /** 分组显示时的分段（段序跟分类清单、已归档固定最后）；不分组时为 null，按 `rows` 平铺 */
   groups: NoteRowGroup[] | null;
   /** 已收起的段键（会话内状态，归页面持有）：段头据此换箭头，段内行不渲染 */
   collapsedGroups: ReadonlySet<string>;

@@ -299,7 +299,7 @@ const MarkdownPreviewModal = ({
                 refreshing={refreshing}
                 relativePath={relativePath}
               />
-              {/* 标熟：排在编辑之前，自成一组；整块（含它前面那条竖线）一起出现一起收，不留孤线 */}
+              {/* 归档：排在编辑之前，自成一组；整块（含它前面那条竖线）一起出现一起收，不留孤线 */}
               {mastered !== undefined && !loading ? (
                 <>
                   {/* 常规线色档：这扇窗不是压在画面上的媒体浮层，与外壳那条竖线同一档 */}
@@ -309,7 +309,7 @@ const MarkdownPreviewModal = ({
                     control="checkbox"
                     disabled={mastered.disabled === true}
                     hint={mastered.hint}
-                    label="标熟"
+                    label="归档"
                     onChange={() => mastered.onRequest()}
                   />
                 </>
@@ -414,7 +414,7 @@ const MarkdownPreviewModal = ({
         />
       </FreeModal>
 
-      {/* 标熟的二次确认：挪文件不可撤销，先问一句；文案与动作都由调用方给 */}
+      {/* 归档的二次确认：挪文件不可撤销，先问一句；文案与动作都由调用方给 */}
       {mastered ? (
         <ConfirmModal
           confirmLabel={mastered.dialog.confirmLabel}

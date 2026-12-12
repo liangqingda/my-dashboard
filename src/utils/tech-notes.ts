@@ -50,7 +50,7 @@ export type TechRecord = {
   /** 相对 learn-tech 根目录的笔记路径 */
   note: string;
   exists: boolean;
-  /** 是否已掌握（预览弹窗的「标熟」勾选框状态）：索引里没带就是未标熟 */
+  /** 是否已掌握（预览弹窗的「归档」勾选框状态）：索引里没带就是未归档 */
   mastered: boolean;
 };
 
@@ -74,7 +74,7 @@ export const stripLeadingTitle = (markdown: string): string =>
 
 /**
  * 归一化一条记录：字段口径归记录仓库的 `export_index.py`，
- * 这里只把「已掌握」缺失当成未标熟（旧索引里没有这个字段）。
+ * 这里只把「已掌握」缺失当成未归档（旧索引里没有这个字段）。
  */
 const asRecord = (raw: unknown): TechRecord | null => {
   if (!isObject(raw)) {
@@ -183,7 +183,7 @@ export const fetchTechNote = async (note: string): Promise<string> => {
   return stripLeadingTitle(value);
 };
 
-/** 标熟回执 */
+/** 归档回执 */
 export type TechMasteryResult = {
   /** 变更后的状态 */
   mastered: boolean;
@@ -196,15 +196,15 @@ export type TechMasteryResult = {
   commitSkipped?: string;
 };
 
-/** 标熟回执读不出来时结果不明：不猜改没改，让用户刷新确认 */
-const MASTERY_RESULT_ERROR = '标熟结果读不出来，请刷新列表确认';
+/** 归档回执读不出来时结果不明：不猜改没改，让用户刷新确认 */
+const MASTERY_RESULT_ERROR = '归档结果读不出来，请刷新列表确认';
 
 /**
- * 标熟 / 取消标熟一条技术记录：由中间件调用 learn-tech 的 `note.py master|restore`
+ * 归档 / 取消归档一条技术记录：由中间件调用 learn-tech 的 `note.py master|restore`
  * 改记录标记并重建索引（仅开发模式可用，记录仓库里本来有别的改动时只写文件、不提交）。
  *
  * @param id 记录 id，如 `backend:esm-cjs-interop`
- * @param mastered 想要的状态：true 标熟，false 取消标熟
+ * @param mastered 想要的状态：true 归档，false 取消归档
  */
 export const setTechNoteMastery = async (
   id: string,
@@ -212,13 +212,13 @@ export const setTechNoteMastery = async (
 ): Promise<TechMasteryResult> => {
   if (!isLocalCapable()) {
     throw new Error(
-      `当前宿主没有本机接口，不能${mastered ? '标熟' : '取消标熟'}这条记录`,
+      `当前宿主没有本机接口，不能${mastered ? '归档' : '取消归档'}这条记录`,
     );
   }
 
   const response = await fetchResponse(INDEX_ENDPOINT, {
     body: { id, mastered },
-    failureMessage: mastered ? '标熟失败' : '取消标熟失败',
+    failureMessage: mastered ? '归档失败' : '取消归档失败',
     method: 'PATCH',
   });
 

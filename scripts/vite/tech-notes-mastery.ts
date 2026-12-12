@@ -1,5 +1,5 @@
 /**
- * 技术笔记的标熟 / 取消标熟：改 learn-tech 记录上的 `mastered` 标记，再刷新导出的索引。
+ * 技术笔记的归档 / 取消归档：改 learn-tech 记录上的 `mastered` 标记，再刷新导出的索引。
  *
  * 为什么不让中间件自己改 `records/tech.json`：记录怎么校验、字段怎么归一、锁怎么抢
  * 都是记录仓库自己的规则，由 `skills/tech-notes/scripts/note.py master|restore`
@@ -22,7 +22,7 @@ import type { CommitResult } from './repo-commit.js';
 
 const runPython = promisify(execFile);
 
-/** 记录仓库里与标熟有关的两个文件：一次标熟只该动这两处 */
+/** 记录仓库里与归档有关的两个文件：一次归档只该动这两处 */
 export const TECH_RECORDS_FILE = 'records/tech.json';
 export const TECH_INDEX_FILE = path.join('dist', 'tech-notes.index.json');
 
@@ -33,7 +33,7 @@ const EXPORT_SCRIPT = 'scripts/export_index.py';
 /** 脚本最长跑多久：一次只改一条记录 / 重建一份索引，超过说明仓库被别的进程占着 */
 const SCRIPT_TIMEOUT_MS = 20_000;
 
-/** 一次标熟状态变更的结果 */
+/** 一次归档状态变更的结果 */
 export type TechMasteryResult = {
   id: string;
   /** 变更后的状态 */
@@ -46,10 +46,10 @@ export type TechMasteryResult = {
   commitSkipped?: string;
 };
 
-/** 两个方向各自的动作名：报错与提交标题都用它，避免文案里写死「标熟」 */
+/** 两个方向各自的动作名：报错与提交标题都用它，避免文案里写死「归档」 */
 const ACTION_LABEL: Record<'master' | 'restore', string> = {
-  master: '标熟',
-  restore: '取消标熟',
+  master: '归档',
+  restore: '取消归档',
 };
 
 /** 脚本失败时把可读的原因找出来：优先 stderr 最后一段非空行 */
@@ -94,11 +94,11 @@ const stemOf = (id: string): string => {
 };
 
 /**
- * 标熟 / 取消标熟一条技术记录。
+ * 归档 / 取消归档一条技术记录。
  *
  * @param repoDir learn-tech 仓库根目录
  * @param id 记录 id，如 `backend:esm-cjs-interop`
- * @param mastered 想要的状态：true 标熟，false 取消标熟
+ * @param mastered 想要的状态：true 归档，false 取消归档
  * @throws 记录不存在、脚本不可用、索引重建失败：消息可直接给用户看
  */
 export const setTechRecordMastery = async (

@@ -18,8 +18,8 @@ export const NOTE_EXTENSION = '.md';
 /** 目录级的说明文件不算笔记，也不允许写 */
 const EXCLUDED_FILES = new Set(['readme.md']);
 
-/** 标熟归档目录（相对笔记目录）：里面是标了「已掌握」的笔记，不是分类 */
-export const MASTERED_DIR = 'mastered';
+/** 归档目录（相对笔记目录）：里面是归档的笔记，不是分类 */
+export const MASTERED_DIR = 'archived';
 
 /**
  * 笔记按分类分目录存放：`<category>/<category>-<slug>.md`，目录名必须等于文件名前缀。
@@ -27,13 +27,13 @@ export const MASTERED_DIR = 'mastered';
  * 不再放行中文：中文 slug 会落成非 ASCII 文件名，源仓库的写入器与校验器都已拒收，
  * 这里单方面宽容只会把源仓库的数据缺陷藏起来。顺带挡住 `..`、空白与多余层级。
  *
- * 标熟归档是唯一例外：`mastered/<category>-<slug>.md` 保留原分类前缀（只挪位置、不改名），
+ * 归档是唯一例外：`archived/<category>-<slug>.md` 保留原分类前缀（只挪位置、不改名），
  * 所以这一档不要求目录名等于前缀，其余目录照旧。
  */
 const NOTE_PATH_PATTERN =
-  /^(mastered|[a-z]+)\/([a-z]+)-([a-z0-9][a-z0-9-]*)\.md$/;
+  /^(archived|[a-z]+)\/([a-z]+)-([a-z0-9][a-z0-9-]*)\.md$/;
 
-/** 笔记是否是合法路径：分类目录必须与文件名前缀一致，标熟归档目录例外 */
+/** 笔记是否是合法路径：分类目录必须与文件名前缀一致，归档目录例外 */
 export const isNoteName = (name: string): boolean => {
   const match = NOTE_PATH_PATTERN.exec(name);
 
@@ -46,7 +46,7 @@ export const isNoteName = (name: string): boolean => {
   return directory === MASTERED_DIR || directory === prefix;
 };
 
-/** 这篇笔记是否已经标熟归档（`mastered/…`） */
+/** 这篇笔记是否已经归档（`archived/…`） */
 export const isMasteredNoteName = (name: string): boolean =>
   name.startsWith(`${MASTERED_DIR}/`);
 
@@ -114,7 +114,7 @@ export const readNote = async (
 /**
  * 目录下全部笔记的相对路径（`<category>/<name>.md`，已排除说明文件）。
  * 只扫一层分类目录：`learning-record-notes/` 根下只放 `categories.json`、`README.md`
- * 与标熟归档目录 `mastered/`，归档里的笔记也照常收进来。
+ * 与归档目录 `archived/`，归档里的笔记也照常收进来。
  */
 const listNoteNames = async (repoDir: string): Promise<string[]> => {
   const dir = notesDirOf(repoDir);
@@ -260,7 +260,7 @@ export type NoteSummary = {
   recordId: string;
   /** 分类键，如 errors；正文记录 ID 优先，文件名兜底 */
   categoryKey: string;
-  /** 是否已标熟归档（`mastered/…`），列表据此把它排到最后一组 */
+  /** 是否已归档（`archived/…`），列表据此把它排到最后一组 */
   mastered: boolean;
   /** 下次复习时间（ISO 串）；没排期时为 null */
   nextReviewAt: string | null;

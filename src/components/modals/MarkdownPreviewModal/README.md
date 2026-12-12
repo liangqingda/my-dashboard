@@ -30,7 +30,7 @@
 | `documents` | `MarkdownPreviewDocuments`（可选） | 打开这篇的那个页面本来有的那几篇 Markdown：传了才出现 header 的列表图标按钮与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
 | `noteLink` | `MarkdownPreviewNoteLink`（可选） | 正文双链 `[[id|原文]]` 的打开回调：点指向另一篇笔记的内链时把目标 id 交回调用方，由调用方在记录集里命中并打开；组件不认识笔记记录集，未命中由调用方降级。不传则双链不挂点击行为 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
-| `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header 第一组末尾的「标熟」勾选框（`FreeChoice`，排在编辑按钮左边，前面用 `GroupDivider` 自己隔出一条组间竖线——它自成一组）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
+| `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header 第一组末尾的「归档」勾选框（`FreeChoice`，排在编辑按钮左边，前面用 `GroupDivider` 自己隔出一条组间竖线——它自成一组）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
 | `sectionFocus` | `MarkdownPreviewSectionFocus`（可选） | 子区域预览 header 里的那个勾选框（如「只看错题」）：传了才出现，勾上后按 `apply` 裁这一段正文。`label` / `hint` / `apply` / `emptyHint` 由调用方给，`available(section)` 决定这一段出不出现——**组件不认识「错题」这类语义**；勾选态按入口记进这一层的偏好，只作用于「读」 |
 | `storageScope` | `string` | 这一页在 localStorage 里的页面标识（路由，如 `english-notes`，见 `@/utils/page-storage`）。字号 / 目录收起这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存：**同一个弹窗挂在不同页面时由页面传各自的标识**，组件不写死页面，否则两页会共用同一份偏好。全屏不在这里记，见下面的「全屏预览」 |
 | `dockable` | `boolean`（可选，默认 `true`） | 是否允许收起到程序坞。传 `false` 时主预览与子区域预览都不出收坞按钮、也不登记坞窗动作，阅读偏好仍按 `storageScope` 记。给正文没有对应坞窗后备能力的调用方用（如文件页的内置 Markdown 预览），避免收进去的窗恢复成读不到正文的空壳 |
@@ -431,21 +431,21 @@ header 文档操作组**最后一个**图标（垃圾桶，颜色与同排图标
 - **嵌套浮层边界**：确认层开着时主预览 `closeOnEscape={false}`、`trapFocus={false}`，
   Esc 与 Tab 先落在确认层上（与子区域预览同一套口径）。
 
-### 标熟勾选框
+### 归档勾选框
 
-header 第一组（文档操作组）末尾的一个 `FreeChoice` 勾选框（只有一词 `label`「标熟」，细节挂 `hint` 的
+header 第一组（文档操作组）末尾的一个 `FreeChoice` 勾选框（只有一词 `label`「归档」，细节挂 `hint` 的
 tooltip），**调用方传 `mastered` 才出现**，编辑态与加载中随整组收掉：
 
 - **受控，不自作主张**：组件只把点击交给 `mastered.onRequest`，勾选态完全由 `checked` 决定。
   这样「点一下 → 调用方弹确认 → 确认成功后才勾上」这条链路不会出现「先勾上再回滚」的闪跳；
-  `disabled` 由调用方给（正在提交时为真）——已勾上也照样能点：再点一次就是取消标熟，
+  `disabled` 由调用方给（正在提交时为真）——已勾上也照样能点：再点一次就是取消归档，
   方向由调用方按这一篇现在的状态决定，组件不替它猜；
-- **文案跟着方向走**：`dialog` 与 `hint` 都由调用方给，标熟与取消标熟各一份，
+- **文案跟着方向走**：`dialog` 与 `hint` 都由调用方给，归档与取消归档各一份，
   所以同一个勾选框在两个方向上问的话不一样；
-- **为什么不是开关**：它表达的是「这一篇归进已掌握那一档」，与「选中了哪些」同一类语义，
+- **为什么不是开关**：它表达的是「这一篇归进归档那一档」，与「选中了哪些」同一类语义，
   所以用勾选框而不是 `Switch`；
 - **与左边那组之间有一条竖线**：勾选框连同它前面那颗 `GroupDivider` 一起渲染，也就是
-  「文档操作组 | 标熟」；`FreeModal` 只在外壳自己那几个插槽之间画线，插槽内部的再分组由业务自己放
+  「文档操作组 | 归档」；`FreeModal` 只在外壳自己那几个插槽之间画线，插槽内部的再分组由业务自己放
   一颗 `GroupDivider`。这里取**常规线色档**（不带 `isOnMedia`）：本窗不是压在画面上的媒体浮层，
   与外壳那条竖线同一档；`FreeModal/HeaderDivider` 固定按媒体档出线，只给图片 / 视频预览用。
   整块在编辑态、加载中一起收掉，不留孤线；
@@ -610,9 +610,9 @@ header 文档操作组里的字号图标（排在筛选之后、刷新之前；�
   不依赖 CSS 的加载顺序；单类名会被 Mantine 那套 padding / min-height 顶回来；
 - 未编辑时是「编辑（铅笔）」；进入编辑态换成「退出编辑（返回箭头）/ 预览草稿（眼睛）/ 保存（对勾，主色）」；
 - 右侧图标分成三组：**文档操作组**（Markdown 文件列表 / 复制路径 / 筛选 / 正文字号 / 文档内交互方式 / 刷新，
-  再隔一条竖线接「标熟」勾选框）在 `headerActions`；**编辑流程**在 `headerSecondary`、**删除**排在第二组末尾的
+  再隔一条竖线接「归档」勾选框）在 `headerActions`；**编辑流程**在 `headerSecondary`、**删除**排在第二组末尾的
   `headerTail`——编辑与删除自成第二组（删除挨着编辑，不要把它算回文档操作组），
-  与文档操作组之间由外壳画一条组间竖线；标熟是文档级动作，仍归第一组，所以排在编辑之前，
+  与文档操作组之间由外壳画一条组间竖线；归档是文档级动作，仍归第一组，所以排在编辑之前，
   但它与文档操作组之间另有一条自己画的竖线（插槽内部再分组）；
   **外壳固定操作**（全屏、收录）由 `FreeModal` 自己给（`fullscreen` 插槽与 `dock` 描述符）；
 - **编辑态与草稿预览只保留编辑流程这一组**（退出、预览、保存），文档操作组整组不渲染——新增这类按钮
@@ -702,7 +702,7 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 按快照 `storageScope` 分派后备 adapter：英语侧 `useDockEnglishMarkdownNote` 内部就是页面同一个
 `useActiveNote` + `useEnglishNotes`，按笔记名恢复正文并完成翻篇 / 保存 / 刷新 / 删除，动作与提示和页面
 同一份；技术侧 `useDockTechMarkdownNote` 用技术 `useActiveNote` + `useTechNotes` 按笔记路径恢复正文、
-翻篇、刷新正文与标熟（技术侧唯一的写动作，改记录标记、不挪文件），其余仍只读；公考侧
+翻篇、刷新正文与归档（技术侧唯一的写动作，改记录标记、不挪文件），其余仍只读；公考侧
 `useDockGovJobMarkdownNote` 用公考 `useActiveNote` + `useGovJobNotes` 按条目路径恢复正文、翻篇与刷新正文，
 整扇只读（正文与复习排期由数据仓库自己的脚本写），双链同样压栈开引用层。
 英语筛选改用窗口自己的本地筛选状态，编辑沿用同一套 `Editor`，删除仍由窗口内的

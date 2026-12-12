@@ -2,7 +2,7 @@
  * 英语记录仓库的提交口径：每条提交只 stage 这次涉及的那几个文件。
  *
  * 暂存、判空与失败回滚都在 `repo-commit.ts`（技术侧写索引也用同一份），
- * 这里只定义「保存 / 标熟 / 删除各提交哪些路径、标题怎么写」。
+ * 这里只定义「保存 / 归档 / 删除各提交哪些路径、标题怎么写」。
  */
 
 import path from 'node:path';
@@ -29,14 +29,14 @@ export const commitNote = async (
   );
 
 /**
- * 提交一次标熟状态变更：一次移动同时涉及旧位置（删除）与新位置（新增），两个路径都要 stage。
+ * 提交一次归档状态变更：一次移动同时涉及旧位置（删除）与新位置（新增），两个路径都要 stage。
  *
- * 不推送：手动保存、标熟与取消标熟都只在本机留一条提交，删除才替用户推送。
+ * 不推送：手动保存、归档与取消归档都只在本机留一条提交，删除才替用户推送。
  *
  * @param repoDir 记录仓库根目录
  * @param name 变更前相对路径，如 errors/errors-a.md
- * @param nextName 变更后相对路径，如 mastered/errors-a.md
- * @param mastered 变到哪一边：true 是标熟，false 是取消标熟
+ * @param nextName 变更后相对路径，如 archived/errors-a.md
+ * @param mastered 变到哪一边：true 是归档，false 是取消归档
  */
 export const commitNoteMastery = async (
   repoDir: string,
@@ -47,8 +47,8 @@ export const commitNoteMastery = async (
   commitPaths(
     repoDir,
     [`${NOTES_DIR}/${name}`, `${NOTES_DIR}/${nextName}`],
-    `docs(notes): ${mastered ? '标熟' : '取消标熟'} ${path.basename(name, NOTE_EXTENSION)}`,
-    `通过 my-dashboard 的 Markdown 预览弹窗${mastered ? '标熟' : '取消标熟'}`,
+    `docs(notes): ${mastered ? '归档' : '取消归档'} ${path.basename(name, NOTE_EXTENSION)}`,
+    `通过 my-dashboard 的 Markdown 预览弹窗${mastered ? '归档' : '取消归档'}`,
   );
 
 /**

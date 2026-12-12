@@ -179,7 +179,7 @@ export const commitPaths = async (
 /**
  * 推送记录仓库：没配上游分支时不算失败，明确说明跳过。
  *
- * 只在删除流程里用（见 `commitNoteDeletion`）：手动保存与标熟只提交、不替用户推送，
+ * 只在删除流程里用（见 `commitNoteDeletion`）：手动保存与归档只提交、不替用户推送，
  * 删除同时改掉了 md 与记录两处文件，删完把这次提交推上去，远端才不会还留着一篇已经不存在的笔记。
  *
  * @param repoDir 记录仓库根目录

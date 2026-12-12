@@ -34,7 +34,7 @@ type Params = {
 export const useDockEnglishMarkdownNote = ({ title }: Params) => {
   const list = useEnglishNotes();
   /**
-   * 标熟不从坞窗发起（坞窗 header 没有那个勾选框）：真发生了也只是「文件挪了位置」，
+   * 归档不从坞窗发起（坞窗 header 没有那个勾选框）：真发生了也只是「文件挪了位置」，
    * 按页面同一条路重取一次列表即可；重取失败不影响这一扇窗的正文。
    */
   const onMastered = useCallback(() => {
@@ -166,7 +166,7 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
      * 摘要列表只影响翻篇范围与位置，不该拖着骨架不放。
      */
     loading: note.loading,
-    /** 标熟：勾选态、确认层与挪文件动作都由窗口自己的 `useActiveNote` 给 */
+    /** 归档：勾选态、确认层与挪文件动作都由窗口自己的 `useActiveNote` 给 */
     mastery: note.mastery,
     /*
      * 引用层不跟内容列表走：翻篇箭头、计数都收掉，只留返回按钮；

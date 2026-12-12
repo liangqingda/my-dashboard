@@ -129,13 +129,13 @@ export const saveEnglishNoteWithCommitNotice = async (
 };
 
 /**
- * 标熟 / 取消标熟一篇笔记并弹结果提示：说清挪没挪、提交到了哪一步。
+ * 归档 / 取消归档一篇笔记并弹结果提示：说清挪没挪、提交到了哪一步。
  *
  * 两个方向共用这一条提示：成功后提示里直接给出新位置，用户看得到文件去了哪；
  * 提交失败不算操作失败——文件已经挪到位，只是没进 git，按警告色提示。
  *
  * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md`
- * @param mastered 想要的状态：true 标熟归档，false 挪回分类目录
+ * @param mastered 想要的状态：true 归档，false 挪回分类目录
  * @returns 接口原始结果，由调用方决定关窗与列表重取
  */
 export const setNoteMasteryWithNotice = async (
@@ -148,12 +148,12 @@ export const setNoteMasteryWithNotice = async (
   const head = ((): string => {
     if (mastered) {
       return result.moved
-        ? `已标熟，笔记挪进 ${result.name}`
+        ? `已归档，笔记挪进 ${result.name}`
         : '这一篇原本就在归档里';
     }
 
     return result.moved
-      ? `已取消标熟，笔记挪回 ${result.name}`
+      ? `已取消归档，笔记挪回 ${result.name}`
       : '这一篇原本就在分类目录里';
   })();
 
@@ -169,7 +169,7 @@ export const setNoteMasteryWithNotice = async (
   notify({
     color: result.commitError ? 'orange' : 'teal',
     message: commitLine === '' ? head : `${head}；${commitLine}`,
-    title: mastered ? '已标熟' : '已取消标熟',
+    title: mastered ? '已归档' : '已取消归档',
   });
 
   return result;

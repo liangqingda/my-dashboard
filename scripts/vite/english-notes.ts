@@ -83,7 +83,7 @@ const deleteModeFromUrl = (url: string | undefined): DeleteNoteMode => {
  *   - `GET /api/english/notes`：全部笔记的**摘要**（每次请求实时读盘，不含正文）；
  *   - `GET /api/english/notes?name=<file>`：单篇「摘要 + 正文」，打开预览 / 保存后只刷这一篇；
  *   - `PUT /api/english/notes`：写回源文件后自动提交该文件；
- *   - `PATCH /api/english/notes`：标熟 / 取消标熟——md 在分类目录与 `mastered/` 之间挪一次，提交记录仓库；
+ *   - `PATCH /api/english/notes`：归档 / 取消归档——md 在分类目录与 `archived/` 之间挪一次，提交记录仓库；
  *   - `DELETE /api/english/notes?name=<file>`：删掉这一篇 md 与它的学习记录，提交并推送；
  *     带 `mode=markdown` 只删 md、记录留在记录库里，带 `mode=record` 只删记录、md 留着。
  * - 构建：索引（分类清单 + 摘要）写进 `english-notes.index.json`，每篇正文单独落成
@@ -266,7 +266,7 @@ export const englishNotes = (root: string): Plugin => {
           return;
         }
 
-        // 标熟 / 取消标熟：只挪文件、不改正文，挪完提交记录仓库。
+        // 归档 / 取消归档：只挪文件、不改正文，挪完提交记录仓库。
         if (req.method === 'PATCH') {
           try {
             const payload = await readJsonBody(req);
@@ -284,11 +284,11 @@ export const englishNotes = (root: string): Plugin => {
 
             // 两个方向都要显式声明：布尔值缺省就猜方向，等于替用户挪文件
             if (typeof mastered !== 'boolean') {
-              throw new Error('缺少标熟状态');
+              throw new Error('缺少归档状态');
             }
 
             if (!isNoteName(name)) {
-              throw new Error('这个文件不允许标熟');
+              throw new Error('这个文件不允许归档');
             }
 
             // 挪动交给记录仓库的脚本：锁内完成、目标位置已有同名文件就拒绝；
@@ -320,7 +320,7 @@ export const englishNotes = (root: string): Plugin => {
               JSON.stringify({
                 code: errorCode(error) || 'EINVAL',
                 message:
-                  error instanceof Error ? error.message : '标熟这篇笔记失败',
+                  error instanceof Error ? error.message : '归档这篇笔记失败',
               }),
             );
           }

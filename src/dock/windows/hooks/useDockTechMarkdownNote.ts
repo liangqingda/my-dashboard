@@ -1,8 +1,8 @@
 /**
  * 技术笔记程序坞窗的后备阅读状态：页面不在时按笔记路径自取正文，
- * 复用页面同一个技术 `useActiveNote` 完成翻篇与标熟。
+ * 复用页面同一个技术 `useActiveNote` 完成翻篇与归档。
  *
- * 技术笔记没有编辑器 / 保存 / 删除 / 筛选场景：后备路径只有「标熟」这一个写动作
+ * 技术笔记没有编辑器 / 保存 / 删除 / 筛选场景：后备路径只有「归档」这一个写动作
  * （经本机接口改记录标记），刷新正文照常只重读一次盘。页面还在时窗口走登记的
  * `MarkdownDockActions`，不实例化这份后备状态。
  */
@@ -150,7 +150,7 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
     /** 索引读失败的原因：窗里据此区分「笔记没了」和「没读到」 */
     error: list.error,
     loading: note.loading,
-    /** 标熟状态：技术侧唯一的写动作，窗里按它画勾选框 */
+    /** 归档状态：技术侧唯一的写动作，窗里按它画勾选框 */
     mastery: note.mastery,
     /*
      * 引用层不跟索引列表走：翻篇箭头、计数都收掉，只留返回按钮；
@@ -163,7 +163,7 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
     onPrevious: referenceMode ? null : baseOnPrevious,
     position:
       referenceMode || index < 0 ? undefined : { index: index + 1, total },
-    /** 只重读这一篇正文；技术侧除标熟外不改任何东西 */
+    /** 只重读这一篇正文；技术侧除归档外不改任何东西 */
     refresh: note.refresh,
     relativePath: note.active?.note ?? relativePath,
     remove: undefined,

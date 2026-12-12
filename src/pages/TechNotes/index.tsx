@@ -33,10 +33,10 @@ import {
 import styles from './index.scss';
 
 /**
- * 技术笔记页：展示 learn-tech 的知识点原文，预览弹窗里可以标熟 / 取消标熟。
+ * 技术笔记页：展示 learn-tech 的知识点原文，预览弹窗里可以归档 / 取消归档。
  *
  * 页面不改笔记正文：内容与索引都是记录仓库的产物，刷新只是重新取一次索引；
- * 「标熟」是唯一写动作，经本机接口交给记录仓库自己的 `note.py` 改记录标记。
+ * 「归档」是唯一写动作，经本机接口交给记录仓库自己的 `note.py` 改记录标记。
  */
 const TechNotes = () => {
   const {
@@ -96,7 +96,7 @@ const TechNotes = () => {
     [collapsedGroups, groups, visibleRecords],
   );
 
-  /** 详情的开合、取正文与翻篇；标熟写成功后重拉索引，让列表徽标跟上 */
+  /** 详情的开合、取正文与翻篇；归档写成功后重拉索引，让列表徽标跟上 */
   const activeNote = useActiveNote({ notes: pageRecords, onMastered: reload });
   /** 正文双链点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇 */
   const referenceNote = useActiveNote({

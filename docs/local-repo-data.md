@@ -13,16 +13,16 @@
 | `scripts/vite/english-notes-store.ts` | 只读侧：读盘、解析摘要、文件名合法性、读分类清单 |
 | `scripts/vite/english-notes-write.ts` | 保存一篇笔记：跑记录仓库的 `note.py write`，把「写没写进去 / 校验问题」收敛成页面要的形状 |
 | `scripts/vite/english-notes-delete.ts` | 删除一篇笔记：跑记录仓库的 `learning_records.py delete-note`，把它的结果收敛成页面要的形状 |
-| `scripts/vite/english-notes-mastery.ts` | 标熟 / 取消标熟一篇笔记：跑 `note.py master` / `restore` 把 md 在分类目录与 `mastered/` 之间挪一次，核对脚本回显的新路径 |
+| `scripts/vite/english-notes-mastery.ts` | 归档 / 取消归档一篇笔记：跑 `note.py master` / `restore` 把 md 在分类目录与 `archived/` 之间挪一次，核对脚本回显的新路径 |
 | `scripts/vite/english-records.ts` | 知识库路由壳：`GET /api/english/records`（列表 / 按 ID 详情）、`DELETE`（删除记录），构建期产出记录快照 |
 | `scripts/vite/english-records-store.ts` | 记录库只读侧：合并学习 / 已掌握两个目录、按更新时间倒序、ID 与详情路径校验 |
 | `scripts/vite/english-records-delete.ts` | 删除一条记录：跑 `learning_records.py delete-record`，只删记录、笔记不动 |
 | `scripts/vite/english-contract.ts` | 契约期望值的唯一来源：`repoDirOf`、`REPO_EXPECTATION`、`contractIssue`（笔记与记录共用） |
-| `scripts/vite/english-notes-commit.ts` | 英语仓库的提交口径：保存 / 标熟 / 删除各提交哪些路径、标题怎么写 |
+| `scripts/vite/english-notes-commit.ts` | 英语仓库的提交口径：保存 / 归档 / 删除各提交哪些路径、标题怎么写 |
 | `scripts/vite/repo-commit.ts` | 提交实现（两条仓库共用）：只 stage 本次路径、判空、失败回滚；`hasDirtyPaths` 给写侧判断「仓库本来就有别人的改动」 |
 | `scripts/vite/read-json-body.ts` | 读 JSON 请求体（上限 1MB）：写接口共用 |
-| `scripts/vite/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`PATCH /api/tech/notes`（标熟 / 取消标熟），构建期产出 `tech-notes.index.json` 与正文快照 |
-| `scripts/vite/tech-notes-mastery.ts` | 技术笔记标熟：跑 `note.py master\|restore` 改记录标记 → `export_index.py` 重建索引 → 两个文件本来就干净时提交 |
+| `scripts/vite/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`PATCH /api/tech/notes`（归档 / 取消归档），构建期产出 `tech-notes.index.json` 与正文快照 |
+| `scripts/vite/tech-notes-mastery.ts` | 技术笔记归档：跑 `note.py master\|restore` 改记录标记 → `export_index.py` 重建索引 → 两个文件本来就干净时提交 |
 | `scripts/vite/gov-job-notes.ts` | 公考：`GET /api/gov-job/notes`（列表 / 按路径取正文），构建期产出 `gov-job-notes.index.json` 与正文快照 |
 | `scripts/vite/gov-job-notes-store.ts` | 公考只读侧：合并笔记 / 错题索引与磁盘上的 md，派生条目类型（知识点 / 错题 / 练习记录）与复习字段 |
 | `scripts/vite/gov-job-contract.ts` | 公考契约：仓库定位（默认 `../learn-gov-job`）、`CONTRACT_VERSION` 与五项路径核对 |
@@ -99,20 +99,20 @@
   笔记里出现、清单没声明的键同样成列，按键名追加在末尾。
 - 清单里标 `hidden` 的分类（如套题 `paper`）不进看板与表格，也不占翻页计数。
 
-## 笔记按分类分目录，标熟归档在 `mastered/`
+## 笔记按分类分目录，归档在 `archived/`
 
 记录仓库的笔记放在 `learning-record-notes/<category>/<category>-<slug>.md`，目录名与文件名前缀
 必须一致（`errors/errors-back-west-spacing.md`），目录根只放 `categories.json` 与 `README.md`。
-**唯一的例外是标熟归档目录 `mastered/`**：`mastered/<category>-<slug>.md` 保留原分类前缀
+**唯一的例外是归档目录 `archived/`**：`archived/<category>-<slug>.md` 保留原分类前缀
 （只挪位置、不改名，所以记录 ID、复习索引与按路径引用都不变），它是归档而不是分类，
 不进 `categories.json`。读盘侧据此做四件事：
 
 - `isNoteName` 校验的是**相对笔记目录的路径**：`<category>/<category>-<slug>.md`，目录与前缀不一致、
-  旧版平铺名（`errors-foo.md`）、路径穿越写法一律拒绝；`mastered/<category>-<slug>.md` 只校验形态，
+  旧版平铺名（`errors-foo.md`）、路径穿越写法一律拒绝；`archived/<category>-<slug>.md` 只校验形态，
   目录不再要求等于前缀（首段仍必须是已声明分类的前缀）；
-- 列表摘要的 `name` 就是这条相对路径（`errors/errors-a.md` / `mastered/errors-a.md`），
+- 列表摘要的 `name` 就是这条相对路径（`errors/errors-a.md` / `archived/errors-a.md`），
   前端不要自己拼目录；摘要另带 `mastered` 布尔值，取自路径在不在归档目录里；
-- 构建产物按同一路径落文件（`english-notes/<category>/<file>.md`、`english-notes/mastered/<file>.md`），
+- 构建产物按同一路径落文件（`english-notes/<category>/<file>.md`、`english-notes/archived/<file>.md`），
   前端取正文时逐段编码，整串 `encodeURIComponent` 会把 `/` 编成 `%2F`，静态文件与中间件都取不到。
 
 ## 列表只发摘要，正文按名取
@@ -124,7 +124,7 @@
 | --- | --- | --- |
 | `GET /api/english/notes`（构建期 `english-notes.index.json`） | 分类清单 + 每篇**摘要** | 首屏列表 |
 | `GET /api/english/notes?name=…`（构建期 `english-notes/<category>/<文件名>`） | 这一篇的摘要 + 正文 | 打开预览、保存后重取 |
-| `PATCH /api/english/notes`（开发接口，body `{ name, mastered }`） | 变更后的 `{ name, mastered, moved, commit }` | 预览弹窗的「标熟」勾选框 |
+| `PATCH /api/english/notes`（开发接口，body `{ name, mastered }`） | 变更后的 `{ name, mastered, moved, commit }` | 预览弹窗的「归档」勾选框 |
 
 - 摘要里的 `categoryKey` / `topic` / `updatedAt` / `nextReviewAt` / `recordId` 由
   `english-notes-store.ts` 读盘时解析好
@@ -205,20 +205,20 @@
 （段名 + 条数，整行可点折叠，与英语笔记页、文件页同一颗），分组时「分类」列整列收起；
 收起的段不渲染行，预览翻篇按屏幕上还铺着的那一份顺序走。
 
-### 预览弹窗的标熟 / 取消标熟
+### 预览弹窗的归档 / 取消归档
 
-技术笔记没有可按目录归档的位置（笔记路径由 `category + id` 决定），所以标熟不是挪文件，
+技术笔记没有可按目录归档的位置（笔记路径由 `category + id` 决定），所以归档不是挪文件，
 而是在记录上记一个 `mastered` 标记：
 
 - 前端只发 `PATCH /api/tech/notes`，body 是 `{ id, mastered }`；方向必须显式给，缺省不猜；
 - 中间件跑 `python3 skills/tech-notes/scripts/note.py master|restore --id <id>`（cwd 是 learn-tech 根），
   再跑 `python3 scripts/export_index.py` 重建索引——只改 records 不重建，列表会停在旧状态；
-- 索引里 `mastered` 只在为 `true` 时出现，未标熟的记录字段与旧版一致（不会平白多出一整片 `false`）；
-  前端把缺失当未标熟（`asIndex` 归一化）；
+- 索引里 `mastered` 只在为 `true` 时出现，未归档的记录字段与旧版一致（不会平白多出一整片 `false`）；
+  前端把缺失当未归档（`asIndex` 归一化）；
 - 提交：动手前先看 `records/tech.json` / `dist/tech-notes.index.json` 是否本来就脏。干净才自动提交
-  （`docs(tech-notes): 标熟 <id>`，正文写明来自预览弹窗）；已经脏了就只写文件、不提交，
+  （`docs(tech-notes): 归档 <id>`，正文写明来自预览弹窗）；已经脏了就只写文件、不提交，
   把「仓库里还有其它改动」这一句带回页面提示——不把别的会话的改动捎进这次提交；
-- 标熟不改笔记正文、不改分类与列表顺序，所以勾完留在原行；平铺时分类列补一颗「已掌握」徽标，
+- 归档不改笔记正文、不改分类与列表顺序，所以勾完留在原行；平铺时分类列补一颗「已掌握」徽标，
   分组时分类列整列收起（徽标随之隐藏，与英语笔记页同一口径）。
 
 ## 公考页：知识点 / 错题 / 练习记录同页只读
@@ -233,7 +233,7 @@
 - 复习字段只透传索引：`nextReview`、`reviewCount`、`streak`、`lapseCount` 与掌握态
   （笔记看 `masteredAt`，错题看 `status === 'mastered'`）。排期规则住在记录仓库的
   `note.py review` / `errreview`，本项目不算日期、不写回。
-- **页面只读**：不提供编辑、删除、标熟与复习打卡；复习用数据仓库自己的命令（`note.py due` /
+- **页面只读**：不提供编辑、删除、归档与复习打卡；复习用数据仓库自己的命令（`note.py due` /
   `review` / `errreview`），改完刷新页面就能看到新排期。这样避免在本项目复刻目标仓库的排期与校验规则。
 
 接口与快照：
@@ -433,7 +433,7 @@
 1. **只在开发模式可用**（生产构建不暴露写接口）；
 2. **必须校验路径**：禁路径穿越（`..`、绝对路径、多余层级），禁写 `categories.json` 与目录说明文件；
    路径口径与记录仓库的 `check_note.py` 一致——只认 `<category>/<category>-<slug>.md`，目录名必须等于
-   文件名前缀（**标熟归档 `mastered/` 除外**：只校验形态，文件名前缀仍须是已声明分类），分类键小写字母、
+   文件名前缀（**归档 `archived/` 除外**：只校验形态，文件名前缀仍须是已声明分类），分类键小写字母、
    slug 只用小写 ASCII 字母 / 数字 / 连字符。中文 slug 在源仓库写入时
    就被拒收，这里不再放行，否则预览层会比数据源头更宽容，等于替源仓库藏缺陷；
 3. **正文交给记录仓库的笔记脚本落盘与校验**（`python3 skills/take-english-study-notes/scripts/note.py write
@@ -482,23 +482,23 @@ cwd 是记录仓库根目录；`mode=markdown` 加 `--keep-record`、`mode=recor
   `deleteFailureMessage` 按原因归类成「这篇笔记已经不在了」「读不到笔记分类清单，已拒绝删除」等，
   认不出的保留原文并加「删除失败：」前缀，不把英文句子直接丢给页面。
 
-## 标熟 / 取消标熟：只挪位置、不改名，再提交（不推送）
+## 归档 / 取消归档：只挪位置、不改名，再提交（不推送）
 
 `PATCH /api/english/notes`（仅开发模式，body `{ name, mastered }`，两个方向共用这一条）。
-预览弹窗 header 的「标熟」勾选框点一下先弹自己的二次确认（`NotePreviewModal` 里的
-`ConfirmModal`），确认后才发这一条请求；方向和勾选框现在的状态反过来——勾上就是标熟，
+预览弹窗 header 的「归档」勾选框点一下先弹自己的二次确认（`NotePreviewModal` 里的
+`ConfirmModal`），确认后才发这一条请求；方向和勾选框现在的状态反过来——勾上就是归档，
 再取消勾选就是把这一篇挪回原分类目录。
 
 | 步骤 | 谁做 | 失败时 |
 | --- | --- | --- |
 | 1 | 路由先按笔记路径规则校验 `name`（`isNoteName`）与布尔 `mastered`；已经是要的那个状态的直接回 `moved: false`，不跑脚本 | 抛错给前端，400 + 中文原因 |
-| 2 | `english-notes-mastery.ts` 跑 `note.py master`（标熟）或 `note.py restore`（取消标熟），`--file learning-record-notes/<name>`（cwd 是记录仓库根目录，上限 15s），解析 stdout 的 JSON 并核对回显路径：标熟应是 `learning-record-notes/mastered/<同名文件>`，取消应是 `learning-record-notes/<原分类目录>/<同名文件>` | 抛错；脚本的英文原因经 `masteryFailureMessage` 按方向翻成中文 |
-| 3 | `english-notes-commit.ts` 的 `commitNoteMastery(…, mastered)`：`git add` 旧路径 + 新路径 → `docs(notes): 标熟 <文件名去扩展名>` / `docs(notes): 取消标熟 <文件名去扩展名>` → 取短 hash | 提交失败不阻断挪动，原因回传页面（提示走橙色） |
+| 2 | `english-notes-mastery.ts` 跑 `note.py master`（归档）或 `note.py restore`（取消归档），`--file learning-record-notes/<name>`（cwd 是记录仓库根目录，上限 15s），解析 stdout 的 JSON 并核对回显路径：归档应是 `learning-record-notes/archived/<同名文件>`，取消应是 `learning-record-notes/<原分类目录>/<同名文件>` | 抛错；脚本的英文原因经 `masteryFailureMessage` 按方向翻成中文 |
+| 3 | `english-notes-commit.ts` 的 `commitNoteMastery(…, mastered)`：`git add` 旧路径 + 新路径 → `docs(notes): 归档 <文件名去扩展名>` / `docs(notes): 取消归档 <文件名去扩展名>` → 取短 hash | 提交失败不阻断挪动，原因回传页面（提示走橙色） |
 
 - **挪文件归记录仓库的脚本**：`note_store.set_mastered` 在 `.notes.lock` 内 `os.replace` 并 fsync 两个目录，
   目标位置已有同名文件时拒绝——本项目不自己 `mv`，也不判断「归档里有没有重名」；
-- **不改名、不改分类前缀**：`mastered/errors-a.md` 仍是 `errors` 分类，记录与复习索引都按原 ID 命中，
-  所以列表摘要除了路径与 `mastered` 之外什么都没变；取消标熟也按这个前缀挪回原分类目录，
+- **不改名、不改分类前缀**：`archived/errors-a.md` 仍是 `errors` 分类，记录与复习索引都按原 ID 命中，
+  所以列表摘要除了路径与 `mastered` 之外什么都没变；取消归档也按这个前缀挪回原分类目录，
   所以「原位置」不需要额外记——文件名前缀就写着它；
 - **不推送**：与手动保存同一条口径，只有删除流程会 `git push`；
 - **页面怎么用这个结果**：成功后关预览、清掉这一篇的正文缓存与坞条目、让列表静默重取一次

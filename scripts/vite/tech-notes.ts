@@ -34,7 +34,7 @@ type TechIndex = {
  * 这里只做「有就取、没有就说清」。
  *
  * - 开发 / preview：`GET /api/tech/notes` 回索引；`GET /api/tech/notes?name=notes/…md` 回单篇正文；
- *   `PATCH /api/tech/notes` 标熟 / 取消标熟一条记录（只改记录标记、重建索引，必要时提交记录仓库）。
+ *   `PATCH /api/tech/notes` 归档 / 取消归档一条记录（只改记录标记、重建索引，必要时提交记录仓库）。
  * - 构建：索引与正文各落成静态文件，供纯静态托管回退。
  */
 export const techNotes = (root: string): Plugin => {
@@ -99,7 +99,7 @@ export const techNotes = (root: string): Plugin => {
 
         const url = new URL(req.url ?? '/', 'http://localhost');
 
-        // 标熟 / 取消标熟：改记录里的标记，再让记录仓库自己重建索引
+        // 归档 / 取消归档：改记录里的标记，再让记录仓库自己重建索引
         if (req.method === 'PATCH') {
           try {
             const payload = await readJsonBody(req);
@@ -117,7 +117,7 @@ export const techNotes = (root: string): Plugin => {
 
             // 两个方向都要显式声明：缺省就猜方向，等于替用户改状态
             if (typeof mastered !== 'boolean') {
-              throw new Error('缺少标熟状态');
+              throw new Error('缺少归档状态');
             }
 
             res.end(
@@ -131,7 +131,7 @@ export const techNotes = (root: string): Plugin => {
               JSON.stringify({
                 code: 'EINVAL',
                 message:
-                  error instanceof Error ? error.message : '标熟这条记录失败',
+                  error instanceof Error ? error.message : '归档这条记录失败',
               }),
             );
           }

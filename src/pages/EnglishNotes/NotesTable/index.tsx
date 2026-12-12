@@ -22,11 +22,11 @@ import styles from './index.scss';
  * 「分类」单元格的内容，不再当列标题。分类、下次复习与更新时间三列标题可点击切换排序。
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
  *
- * 分组显示时多一层段头行：段序跟看板列（分类清单顺序），已掌握固定最后一段，
+ * 分组显示时多一层段头行：段序跟看板列（分类清单顺序），已归档固定最后一段，
  * 段内沿用表头的排序——切段只决定「哪一段先出现」，不另排一套顺序。
  * 一段一个组体（`FreeTable.GroupBody`），段头行放组体第一行，悬浮段内任意行时段头跟着变主色；
  * 段头走公共 `GroupHeader`（与文件页 / 服务页同一颗），整行可点折叠；分类已由段头承担，
- * 分组时「分类」列与「已掌握」徽标一起收起，不再逐行重复。
+ * 分组时「分类」列与「已归档」徽标一起收起，不再逐行重复。
  */
 const NotesTable = memo(({
   rows,
@@ -51,7 +51,7 @@ const NotesTable = memo(({
 
   /**
    * 一行的渲染：平铺与分组共用，免得同一份单元格写两遍。
-   * 「已掌握」标记只在平铺时补——分组时这一行就在「已掌握」段里，段头已经说过了。
+   * 「已归档」标记只在平铺时补——分组时这一行就在「已归档」段里，段头已经说过了。
    */
   const renderRow = (row: NoteRow) => {
     /** 整行都是打开入口；文件名按钮自己 stopPropagation，避免点它时触发两次 */
@@ -64,7 +64,7 @@ const NotesTable = memo(({
     const masteredLabel =
       row.note.mastered && !hideCategory ? (
         <Badge className={styles.masteredBadge} color="teal" size="xs" variant="light">
-          已掌握
+          已归档
         </Badge>
       ) : null;
 

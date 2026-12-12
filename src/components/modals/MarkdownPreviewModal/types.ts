@@ -137,7 +137,7 @@ export type MarkdownPreviewModalProps = {
    */
   remove?: MarkdownPreviewRemove;
   /**
-   * 「标熟」勾选框（如把一篇笔记归档到已掌握目录）。不传就没有这个勾选框——
+   * 「归档」勾选框（如把一篇笔记归档到归档目录）。不传就没有这个勾选框——
    * 弹窗不知道这篇该归到哪去，只画勾选框、把点击交给调用方去问一遍。
    */
   mastered?: MarkdownPreviewMastered;
@@ -212,7 +212,7 @@ export type MarkdownPreviewRemoveChoice = {
 };
 
 /**
- * 预览 header 上的「标熟」勾选框：把这一篇归进调用方的「已掌握」那一档。
+ * 预览 header 上的「归档」勾选框：把这一篇归进调用方的「归档」那一档。
  *
  * 组件不知道归档到哪、也不知道归了之后列表怎么变：勾选态与确认层的开关都由调用方给，
  * 点一下只回一个 `onRequest`，确认层里的「确定」才回 `onConfirm`。
@@ -221,11 +221,11 @@ export type MarkdownPreviewRemoveChoice = {
  * 从程序坞窗口打开都是同一份交互，不必各写一遍。
  */
 export type MarkdownPreviewMastered = {
-  /** 是否已经标熟：勾上就表示这一篇已经在归档里 */
+  /** 是否已经归档：勾上就表示这一篇已经在归档里 */
   checked: boolean;
-  /** 不可点（已标熟 / 正在提交） */
+  /** 不可点（已归档 / 正在提交） */
   disabled?: boolean;
-  /** hover 时补一句「标熟意味着什么」 */
+  /** hover 时补一句「归档意味着什么」 */
   hint?: string;
   /** 点勾选框：只开确认层，不直接动手 */
   onRequest: () => void;
@@ -235,7 +235,7 @@ export type MarkdownPreviewMastered = {
   mastering?: boolean;
   /** 关掉确认层 */
   onCancel: () => void;
-  /** 确认标熟：真正的动作在调用方手里 */
+  /** 确认归档：真正的动作在调用方手里 */
   onConfirm: () => void;
   /** 确认层文案：归档到哪、为什么不可撤销，只有调用方知道 */
   dialog: {
@@ -816,7 +816,7 @@ export type MarkdownDockActions = {
   filter?: MarkdownPreviewFilter;
   /** 删除能力 */
   remove?: MarkdownPreviewRemove;
-  /** 标熟能力：坞窗照页面那一份勾选态与确认层走，不自己另存 */
+  /** 归档能力：坞窗照页面那一份勾选态与确认层走，不自己另存 */
   mastered?: MarkdownPreviewMastered;
   /** Markdown 文件列表（页面这几篇） */
   documents?: MarkdownPreviewDocuments;

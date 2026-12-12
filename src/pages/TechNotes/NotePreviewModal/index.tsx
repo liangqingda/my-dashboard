@@ -24,7 +24,7 @@ type NotePreviewModalProps = {
   active: TechRecord | null;
   body: string | null;
   loading: boolean;
-  /** 标熟状态与动作：勾选框、确认层都走它 */
+  /** 归档状态与动作：勾选框、确认层都走它 */
   mastery: UseNoteMasteryResult;
   /** 页面看得见的那份笔记列表：文件列表就列这几篇 */
   notes: TechRecord[];
@@ -39,7 +39,7 @@ type NotePreviewModalProps = {
   onRefresh: () => Promise<void>;
   opened: boolean;
   position: { index: number; total: number } | undefined;
-  /** 叠层引用笔记：不画文件列表 / 标熟，header 带返回箭头并作为最上层弹窗让位底下那扇 */
+  /** 叠层引用笔记：不画文件列表 / 归档，header 带返回箭头并作为最上层弹窗让位底下那扇 */
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
   back?: FreeModalBack;
@@ -80,7 +80,7 @@ const NotePreviewModal = ({
   );
 
   /**
-   * 标熟勾选框：技术笔记没有归档目录，勾起来只改 learn-tech 记录里的标记，
+   * 归档勾选框：技术笔记没有归档目录，勾起来只改 learn-tech 记录里的标记，
    * 所以不关弹窗、不换篇，原地变一下状态就够了。
    * 静态托管没有本机接口，读不到也不该假装能写：那时整块不给。
    */

@@ -35,13 +35,13 @@ const NoteItem = memo(
     /** 这一篇在仓库里的相对路径：行锚点、复制与程序坞条目都用它 */
     const relativePath = getNoteRelativePath(note.name);
     /**
-     * 标熟标记：只在平列里补一个「已掌握」徽标——分组显示时它就在「已掌握」那一列，
+     * 归档标记：只在平列里补一个「已归档」徽标——分组显示时它就在「已归档」那一列，
      * 列标题已经说过了，不必每行再重复一遍。
      */
     const masteredLabel =
       note.mastered && category !== MASTERED_GROUP_KEY ? (
         <Badge color="teal" size="xs" variant="light">
-          已掌握
+          已归档
         </Badge>
       ) : null;
 

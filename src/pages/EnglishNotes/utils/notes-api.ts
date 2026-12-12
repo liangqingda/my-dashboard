@@ -228,18 +228,18 @@ export const saveEnglishNote = async (
   return {};
 };
 
-/** 标熟回执读不出来时结果不明：不猜挪没挪，让用户刷新确认 */
-const MASTER_RESULT_ERROR = '标熟结果读不出来，请刷新列表确认挪没挪';
+/** 归档回执读不出来时结果不明：不猜挪没挪，让用户刷新确认 */
+const MASTER_RESULT_ERROR = '归档结果读不出来，请刷新列表确认挪没挪';
 
 /**
- * 标熟 / 取消标熟一篇笔记：由插件在 `learning-record-notes/mastered/` 与分类目录之间
+ * 归档 / 取消归档一篇笔记：由插件在 `learning-record-notes/archived/` 与分类目录之间
  * 挪 md 并自动提交（仅开发模式可用）。
  *
  * 只挪位置、不改名，所以返回的是新路径而不是新的记录；已经是要的那个状态时重复请求
  * 不会失败（`moved: false`），页面据此就能把「本来就在那儿」与「这次刚挪」分开说。
  *
- * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md` 或 `mastered/errors-a.md`
- * @param mastered 想要的状态：true 标熟归档，false 挪回分类目录
+ * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md` 或 `archived/errors-a.md`
+ * @param mastered 想要的状态：true 归档，false 挪回分类目录
  */
 export const setEnglishNoteMastery = async (
   name: string,
@@ -247,13 +247,13 @@ export const setEnglishNoteMastery = async (
 ): Promise<NoteMasteryResult> => {
   if (!isLocalCapable()) {
     throw new Error(
-      `当前宿主没有本机接口，不能${mastered ? '标熟' : '取消标熟'}笔记`,
+      `当前宿主没有本机接口，不能${mastered ? '归档' : '取消归档'}笔记`,
     );
   }
 
   const response = await fetchResponse(notesEndpoint(), {
     body: { mastered, name },
-    failureMessage: mastered ? '标熟失败' : '取消标熟失败',
+    failureMessage: mastered ? '归档失败' : '取消归档失败',
     method: 'PATCH',
   });
 

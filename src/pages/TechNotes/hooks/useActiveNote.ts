@@ -23,17 +23,17 @@ import { readNoteCache, writeNoteCache } from '../utils/note-cache';
 /** 取数失败时的兜底文案 */
 const READ_ERROR_FALLBACK = '读取笔记正文失败';
 
-/** 标熟失败时的兜底文案 */
-const MASTERY_ERROR_FALLBACK = '改标熟状态失败';
+/** 归档失败时的兜底文案 */
+const MASTERY_ERROR_FALLBACK = '改归档状态失败';
 
-/** 标熟 / 取消标熟的提示：先报这次改没改，再补一句提交结果 */
+/** 归档 / 取消归档的提示：先报这次改没改，再补一句提交结果 */
 const notifyMastery = (result: TechMasteryResult): void => {
   const head = ((): string => {
     if (result.changed) {
       return result.mastered ? '记录已标为已掌握' : '记录已恢复为未掌握';
     }
 
-    return result.mastered ? '这条记录原本就是已掌握' : '这条记录原本就没标熟';
+    return result.mastered ? '这条记录原本就是已掌握' : '这条记录原本就未掌握';
   })();
 
   const commitLine = ((): string => {
@@ -51,7 +51,7 @@ const notifyMastery = (result: TechMasteryResult): void => {
   notify({
     color: result.commitError === undefined ? 'teal' : 'orange',
     message: commitLine === '' ? head : `${head}；${commitLine}`,
-    title: result.mastered ? '已标熟' : '已取消标熟',
+    title: result.mastered ? '已归档' : '已取消归档',
   });
 };
 
@@ -59,11 +59,11 @@ const notifyMastery = (result: TechMasteryResult): void => {
 type UseActiveNoteOptions = {
   /** 列表里的全部摘要：打开时按路径找它，拿到标题与分类归属 */
   notes: TechRecord[];
-  /** 标熟状态变过之后调：页面重拉索引，列表与缓存跟着对齐 */
+  /** 归档状态变过之后调：页面重拉索引，列表与缓存跟着对齐 */
   onMastered?: () => void;
 };
 
-/** 标熟相关的状态与动作：勾选框、二次确认层都读这一份 */
+/** 归档相关的状态与动作：勾选框、二次确认层都读这一份 */
 export type UseNoteMasteryResult = {
   /** 二次确认层是否打开 */
   confirming: boolean;
@@ -85,7 +85,7 @@ export type UseActiveNoteResult = {
   content: string | null;
   /** 正文是否还在取 */
   loading: boolean;
-  /** 标熟状态 */
+  /** 归档状态 */
   mastery: UseNoteMasteryResult;
   /** 打开一篇 */
   open: (record: TechRecord) => void;
@@ -111,7 +111,7 @@ export const useActiveNote = ({
   const [masterConfirming, setMasterConfirming] = useState(false);
   const [mastering, setMastering] = useState(false);
   const openSeq = useRef(0);
-  /** 一次性写操作的挂载守卫：标熟请求回来时页面 / 坞窗可能已经卸载 */
+  /** 一次性写操作的挂载守卫：归档请求回来时页面 / 坞窗可能已经卸载 */
   const mounted = useMounted();
 
   /** 按路径取当前这一篇的正文 */
@@ -129,7 +129,7 @@ export const useActiveNote = ({
     (record: TechRecord) => {
       openSeq.current += 1;
 
-      // 换篇先收起上一篇留下的确认层：那层问的是「要不要标熟这一篇」，不能跟着滚到下一篇
+      // 换篇先收起上一篇留下的确认层：那层问的是「要不要归档这一篇」，不能跟着滚到下一篇
       setMasterConfirming(false);
 
       const seq = openSeq.current;
@@ -213,8 +213,8 @@ export const useActiveNote = ({
   }, [mastering]);
 
   /**
-   * 确认标熟 / 取消标熟：按当前状态取反，成功后原地更新这一篇与正文缓存。
-   * 不关弹窗——技术笔记标熟不挪文件，勾选框原地变一下最清楚；失败保持确认层，
+   * 确认归档 / 取消归档：按当前状态取反，成功后原地更新这一篇与正文缓存。
+   * 不关弹窗——技术笔记归档不挪文件，勾选框原地变一下最清楚；失败保持确认层，
    * 让用户能直接重试。
    */
   const confirmMastery = useCallback(async (): Promise<boolean> => {
@@ -253,7 +253,7 @@ export const useActiveNote = ({
         notify({
           color: 'red',
           message: getErrorMessage(caught, MASTERY_ERROR_FALLBACK),
-          title: next ? '标熟失败' : '取消标熟失败',
+          title: next ? '归档失败' : '取消归档失败',
         });
       }
 

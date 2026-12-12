@@ -58,7 +58,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   } = useEnglishNotes();
 
   /**
-   * 标熟把文件挪了位置（路径与分组归属都变），列表按名对不上这一篇：
+   * 归档把文件挪了位置（路径与分组归属都变），列表按名对不上这一篇：
    * 静默重取一次最简单，也不会有「旧路径的摘要留着」这种半新半旧的列表。
    * 重取失败只提示，不打扰刚做完的操作——页面上的刷新按钮还能再来一次。
    */
@@ -67,12 +67,12 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
       notify({
         color: 'orange',
         message: getErrorMessage(error, '请手动刷新列表'),
-        title: '标熟成功，但列表刷新失败',
+        title: '归档成功，但列表刷新失败',
       });
     });
   }, [reload]);
 
-  /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除、标熟都在这个 hook 里 */
+  /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除、归档都在这个 hook 里 */
   const activeNote = useActiveNote({
     notes,
     onDeleted: removeSummary,
@@ -93,7 +93,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY);
   const { view } = viewMode;
 
-  /** 分组显示偏好：按分类分组，标熟归档的笔记自成一列 / 一段并固定最后 */
+  /** 分组显示偏好：按分类分组，归档的笔记自成一列 / 一段并固定最后 */
   const grouped = useNotesGrouped();
   /** 段头折叠：会话内状态，表格分组时收起哪几段；收起的段不参与翻篇 */
   const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
@@ -140,8 +140,8 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
 
   /**
    * 筛到某一类时看板只留那一列：其余列只会陪着一片「这一列还没有笔记」。
-   * 分组显示时「已掌握」那列也留着——筛的是分类，归档的笔记仍属于这个分类，
-   * 否则一筛分类，标熟过的笔记就从看板上消失了。
+   * 分组显示时「已归档」那列也留着——筛的是分类，归档的笔记仍属于这个分类，
+   * 否则一筛分类，归档过的笔记就从看板上消失了。
    */
   const visibleColumns = useMemo(() => {
     if (notesFilterCategoryKey === '') {
@@ -162,7 +162,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   );
 
   /**
-   * 分组显示时的表格分段：段序跟分类清单，已掌握固定最后；段内沿用上面的排序。
+   * 分组显示时的表格分段：段序跟分类清单，已归档固定最后；段内沿用上面的排序。
    * 关掉分组就是 null，表格按平铺渲染。
    */
   const groups = useMemo(
@@ -196,7 +196,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     }
 
     /*
-     * 看板按「这一篇现在所在的那一列」走：分组显示时标熟笔记在「已掌握」列，
+     * 看板按「这一篇现在所在的那一列」走：分组显示时归档笔记在「已归档」列，
      * 按分类键找不到它，计数与翻篇会落到一个不含它的列上。
      */
     return (

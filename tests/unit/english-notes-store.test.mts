@@ -24,8 +24,8 @@ const LEGAL = [
   'grammar/grammar-modal-verb-base-form.md',
   'usage/usage-cannot-vs-cant.md',
   'paper/paper-cet6-2026-11.md',
-  // 标熟归档：目录不是分类，但文件名前缀仍是原分类，所以只校验形态
-  'mastered/errors-wait-missing-preposition-for.md',
+  // 归档：目录不是分类，但文件名前缀仍是原分类，所以只校验形态
+  'archived/errors-wait-missing-preposition-for.md',
 ];
 
 /** 不合法的路径：中文、大写、下划线、目录与前缀不一致、缺少分类目录，以及路径穿越写法 */
@@ -45,9 +45,9 @@ const ILLEGAL = [
   'errors/../package.md',
   'errors/errors -foo.md',
   // 归档目录不是「什么都收」：缺分类前缀、再套一层目录、不是 md 都要拒
-  'mastered/headquarters.md',
-  'mastered/errors/errors-foo.md',
-  'mastered/errors-foo.txt',
+  'archived/headquarters.md',
+  'archived/errors/errors-foo.md',
+  'archived/errors-foo.txt',
 ];
 
 describe('笔记文件名校验', () => {
@@ -74,10 +74,10 @@ describe('笔记文件名校验', () => {
     assert.equal(isNoteName('errors-foo.md'), false);
   });
 
-  it('标熟归档目录只放宽「目录名 = 前缀」，其余形态照旧', () => {
-    assert.equal(isNoteName('mastered/errors-foo.md'), true);
-    assert.equal(isNoteName('mastered/headquarters.md'), false);
-    assert.equal(isMasteredNoteName('mastered/errors-foo.md'), true);
+  it('归档目录只放宽「目录名 = 前缀」，其余形态照旧', () => {
+    assert.equal(isNoteName('archived/errors-foo.md'), true);
+    assert.equal(isNoteName('archived/headquarters.md'), false);
+    assert.equal(isMasteredNoteName('archived/errors-foo.md'), true);
     assert.equal(isMasteredNoteName('errors/errors-foo.md'), false);
   });
 
@@ -270,13 +270,13 @@ describe('列表摘要', () => {
     }
   });
 
-  it('标熟归档的笔记也进列表，带 mastered 与原名前缀的分类', async () => {
+  it('归档的笔记也进列表，带 mastered 与原名前缀的分类', async () => {
     const repo = await mkdtemp(path.join(tmpdir(), 'my-dashboard-notes-'));
     const notesDir = path.join(repo, 'learning-record-notes');
 
-    await mkdir(path.join(notesDir, 'mastered'), { recursive: true });
+    await mkdir(path.join(notesDir, 'archived'), { recursive: true });
     await writeFile(
-      path.join(notesDir, 'mastered', 'errors-a.md'),
+      path.join(notesDir, 'archived', 'errors-a.md'),
       noteText('errors:a', 'a vs the', '2026-11-08 14:39'),
       'utf8',
     );
@@ -288,7 +288,7 @@ describe('列表摘要', () => {
 
       const [summary] = summaries;
 
-      assert.equal(summary.name, 'mastered/errors-a.md');
+      assert.equal(summary.name, 'archived/errors-a.md');
       assert.equal(summary.mastered, true);
       // 分类仍按文件名前缀算，与记录 ID 一起指向原来那个分类
       assert.equal(summary.categoryKey, 'errors');

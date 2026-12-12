@@ -43,9 +43,9 @@ type NotePreviewModalProps = {
   opened: boolean;
   position: { index: number; total: number } | undefined;
   remove: ((mode?: NoteDeleteMode) => Promise<void>) | undefined;
-  /** 标熟：勾选框状态、二次确认层与真正挪文件（见 `hooks/useActiveNote.ts`） */
+  /** 归档：勾选框状态、二次确认层与真正挪文件（见 `hooks/useActiveNote.ts`） */
   mastery: UseNoteMasteryResult;
-  /** 叠层引用笔记：不画文件列表 / 标熟 / 删除 / 编辑，header 带返回箭头并作为最上层弹窗让位底下那扇 */
+  /** 叠层引用笔记：不画文件列表 / 归档 / 删除 / 编辑，header 带返回箭头并作为最上层弹窗让位底下那扇 */
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
   back?: FreeModalBack;
@@ -80,8 +80,8 @@ const NotePreviewModal = ({
     [remove, standalone],
   );
   /**
-   * 标熟：勾选态来自这一篇的摘要（`mastered` 由读盘侧给出），只有正在挪时不可点——
-   * 已标熟再点一次就是取消标熟，方向由 `hooks/useActiveNote.ts` 按现在的状态反过来。
+   * 归档：勾选态来自这一篇的摘要（`mastered` 由读盘侧给出），只有正在挪时不可点——
+   * 已归档再点一次就是取消归档，方向由 `hooks/useActiveNote.ts` 按现在的状态反过来。
    * 二次确认层画在预览弹窗自己身上，这里只把文案与动作交过去——同一份交互，
    * 从程序坞窗口打开那一篇时也是这一套（走坞窗动作表透传）。
    * 收进程序坞后本弹窗只是隐藏（`opened` 为假），确认层交给坞窗那边的同一份能力画，
@@ -94,7 +94,7 @@ const NotePreviewModal = ({
         : {
             checked: active.mastered,
             confirming: mastery.confirming && opened,
-            /* 确认层文案跟着方向走：没标熟问「要标熟吗」，已标熟问「要取消吗」 */
+            /* 确认层文案跟着方向走：没归档问「要归档吗」，已归档问「要取消吗」 */
             dialog: {
               ...(active.mastered ? NOTE_RESTORE_CONFIRM : NOTE_MASTER_CONFIRM),
               confirmLabel: active.mastered
