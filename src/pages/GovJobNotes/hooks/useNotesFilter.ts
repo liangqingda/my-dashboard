@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { collapseAllSelected } from '@/components/fields/FreeCheckList/utils';
 import { useStoredState } from '@/hooks/useStoredState';
+import { readStoredString } from '@/utils/local-storage';
 
 import {
   DUE_CODEC,
@@ -45,7 +46,7 @@ export const useNotesFilter = (
 
   const categoryKeysAll = useMemo(() => [...maps.labels.keys()], [maps.labels]);
 
-  /** 第一次拿到分类清单时默认全选；一个都没勾时（含旧版存的空数组）也补成全部 */
+  /** 第一次拿到分类清单时默认全选；用户清空过（存储里有值）就不再自动补 */
   const initialized = useRef(false);
 
   useEffect(() => {
@@ -55,10 +56,10 @@ export const useNotesFilter = (
 
     initialized.current = true;
 
-    if (categoryKeys.length === 0) {
+    if (readStoredString(FILTER_CATEGORY_STORAGE_KEY) === null) {
       setCategoryKeys(categoryKeysAll);
     }
-  }, [categoryKeys, categoryKeysAll, setCategoryKeys]);
+  }, [categoryKeysAll, setCategoryKeys]);
 
   /**
    * 勾满与「一个没勾」筛选结果一样，统一归并成空后再判「条件是否生效」：

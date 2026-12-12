@@ -10,6 +10,7 @@ import dayjs from 'dayjs';
 
 import { collapseAllSelected } from '@/components/fields/FreeCheckList/utils';
 import { useStoredState } from '@/hooks/useStoredState';
+import { readStoredString } from '@/utils/local-storage';
 import type { TechRecord } from '@/utils/tech-notes';
 
 import {
@@ -64,15 +65,15 @@ export const useNotesFilter = (
   );
 
   /**
-   * 分类勾满等于「不按分类筛」，统一归并成空再判「条件是否生效」，
-   * 全选不会让 header 的筛选图标一直亮着。
+   * 分类勾满等于「不按分类筛」，统一归并成空：面板只画「『全部分类』勾着、子项不勾」，
+   * 旧存储里存下的全量键也不会让 header 的筛选图标一直亮着。
    */
   const categoryKeysAll = useMemo(
     () => [...categoryLabels.keys()],
     [categoryLabels],
   );
 
-  /** 第一次拿到分类清单时默认全选；一个都没勾时（含旧版存的空数组）也补成全部 */
+  /** 第一次拿到分类清单时默认全选；用户清空过（存储里有值）就不再自动补 */
   const initialized = useRef(false);
 
   useEffect(() => {
@@ -82,10 +83,10 @@ export const useNotesFilter = (
 
     initialized.current = true;
 
-    if (categoryKeys.length === 0) {
+    if (readStoredString(NOTES_FILTER_CATEGORY_STORAGE_KEY) === null) {
       setCategoryKeys(categoryKeysAll);
     }
-  }, [categoryKeys, categoryKeysAll, setCategoryKeys]);
+  }, [categoryKeysAll, setCategoryKeys]);
 
   const effectiveCategoryKeys = useMemo(
     () => collapseAllSelected(categoryKeysAll, categoryKeys),
