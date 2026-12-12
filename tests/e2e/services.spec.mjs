@@ -380,7 +380,9 @@ test('theme persists and all services stay listed in dark mode', async ({
         ).length,
     );
   expect(unnamed).toBe(0);
-  await page.getByRole('button', { name: '切换到暗色主题' }).click();
+  // 配色收在系统设置弹层里：选中「深色」后整站换主题，刷新后仍是深色
+  await page.getByRole('button', { name: '系统设置' }).click();
+  await page.getByText('深色', { exact: true }).click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute(
     'data-mantine-color-scheme',
@@ -396,7 +398,8 @@ test('theme persists and all services stay listed in dark mode', async ({
     ).toBeVisible();
   }
   await expect(page.getByText('3000', { exact: false }).first()).toBeVisible();
-  await page.getByRole('button', { name: '切换到亮色主题' }).click();
+  await page.getByRole('button', { name: '系统设置' }).click();
+  await page.getByText('浅色', { exact: true }).click();
   await page.screenshot({
     path: 'test-results/services-light.png',
     fullPage: true,

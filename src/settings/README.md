@@ -3,6 +3,10 @@
 全站偏好只有这一份：**读 `@/settings/hooks/useSettings`，改走 `update(patch)`**，
 消费方不各自另存 localStorage，也不在页面里再放一份同样的开关。
 
+配色也一样：最终由 Mantine 写到根节点的 `data-mantine-color-scheme`，但存的只有 `colorScheme` 这一项——
+组件库自带的 localStorage 管理器不启用（`utils/color-scheme-manager.ts`），否则同一个偏好在
+`mantine-color-scheme-value` 还会再存一份，刷新时反过来盖掉设置。
+
 ## 存哪、默认是什么
 
 - 一个键 `app:settings`，一个 JSON 对象（键 / 默认见 `constants.ts`，解码见 `utils/settings-codec.ts`）。
@@ -13,6 +17,7 @@
 
 | 字段 | 默认 | 含义 |
 | --- | --- | --- |
+| `colorScheme` | `light` | 全站配色：`auto` 跟随系统深浅（切换系统外观当场生效）、`light` / `dark` 固定一套 |
 | `glassStrength` | `100` | 全局毛玻璃浓度（0–100），100 是配方原样 |
 | `dockButton` | `collect` | 弹窗 header 收坞按钮点一下：只加入程序坞（弹窗留着）/ 收进并关闭 |
 | `dockVideoLimit` | `1` | 程序坞里最多留几个视频（1–4）：视频图标的格位与停泊保活的份数是同一个数，选几个就留几个缓存 |
@@ -27,6 +32,7 @@
 
 默认值除 `switchMotion` 外刻意与「加设置之前的行为」对齐（续读 / 续播默认开、收坞默认不关窗），
 用户不动设置就不会觉得哪儿变了；换内容的滑动是后加的统一口径，按用户要求直接作为默认。
+`colorScheme` 同理默认固定浅色：跟随系统要自己选，第一次打开不会因为系统是深色就换掉整站外观。
 **例外是 `dockVideoLimit`**：以前固定保活 2 个视频，按用户要求把默认收成 1，上限改由设置决定。
 **`resumeScope` 例外**：续读 / 续播开关默认开，但作用范围默认只覆盖程序坞恢复窗——页面弹窗每次从头，
 改到「所有弹窗」才对页面预览也接上次的位置 / 进度。
@@ -35,6 +41,8 @@
 
 | 消费点 | 读哪项 | 怎么落 |
 | --- | --- | --- |
+| `main.tsx` | `colorScheme` | 渲染前读一次（`utils/read-stored-settings`），作为 `MantineProvider` 的 `defaultColorScheme`，固定深色 / 跟随系统不会先闪一帧浅色；同时传 `utils/color-scheme-manager` 的不落盘管理器，组件库不再往 `mantine-color-scheme-value` 另存一份 |
+| `provider/index.tsx` | `colorScheme` | 每次改动调 `setColorScheme(settings.colorScheme)`：Mantine 据此写根节点的 `data-mantine-color-scheme` 换整套令牌；`auto` 时由它盯系统深浅变化 |
 | `provider/index.tsx` | `glassStrength` / `wallpaper` | 浓度写到 `documentElement` 的 `--app-glass-strength`；设了背景且当前是暗色再给根节点打 `data-wallpaper`（亮色主题不挂，存的路径保留、切回暗色再生效）。两项都挂根节点：弹窗走 portal，挂在 body 下，只挂布局节点就调不动 |
 | `layouts/BasicLayout` | `wallpaper` | 铺整站背景层（按缩略图 512 档取图 `WALLPAPER_THUMB_SIZE`，不取原图——原图解码与整屏 blur 的合成层见 `docs/memory.md`）并给 AppShell 挂 `.glass`（仅暗色主题；亮色回默认底色）：背景层上叠一道画布雾面 `--app-bg-veil`（内容区 72%），雾面全站只出现这一次；顶栏 / 侧栏只再加 22% 的浅着色 `--app-chrome-veil`，内容区不铺底色；表格表头由根节点的 `[data-wallpaper]` 切到同一道浅着色并在本行虚化（`--app-table-head-*`），不叠第二层雾面，弹窗 portal 里的嵌入表格也跟着换；服务列表 / 文件网格这两块盖住画布的内容容器换 `--app-content-panel-bg` / `--app-content-well-bg` 那档浅玻璃，底图从下面透出来（不另挂 `backdrop-filter`，背景层已经整张虚化）；两块平时都取凹槽底 `--app-content-well-bg` 同一档，亮色下不再铺纯白卡片贴在画布上。背景层用负层级压在内容面之下，所以 `global.scss` 把 `body` 底色清成透明——Mantine 默认那层白底会把负层级整个盖住（设了背景也看不见） |
 | `FreeModal` 的 `DockAction` | `dockButton` | 未收录时按档位选「只 collect」或「收进并关闭」；单键 `M` 与这颗按钮同档（已收录移除、未收录加入） |
@@ -54,3 +62,6 @@ blur 半径、饱和、压在媒体画面上的深色渐变与字色是固定配
 一次落三处：`types.ts` 的字段 + `constants.ts` 的默认值 + `utils/settings-codec.ts` 的校验；
 再在 `layouts/SystemSettings/SettingsPanel` 补一个字段，消费方读 `settings.<字段>`。
 不需要新存储键，也不需要页面各自存一份副本。
+
+要在首帧之前就生效的字段（目前只有 `colorScheme`）额外同步 `index.html` 里那段预渲染脚本——
+它在包加载前就要把根节点属性定下来，读法必须与 codec 一致。

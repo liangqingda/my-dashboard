@@ -17,10 +17,17 @@ import {
 } from '../constants';
 import type {
   AppSettings,
+  ColorSchemePreference,
   DockButtonMode,
   ResumeScope,
   SwitchMotionMode,
 } from '../types';
+
+/** 配色只有三档，脏值回落默认（固定浅色） */
+const readColorScheme = (value: unknown): ColorSchemePreference =>
+  value === 'auto' || value === 'light' || value === 'dark'
+    ? value
+    : DEFAULT_APP_SETTINGS.colorScheme;
 
 /** 收坞口径只有两档，脏值回落「只加入程序坞」 */
 const readDockButton = (value: unknown): DockButtonMode =>
@@ -80,6 +87,7 @@ export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
     }
 
     return {
+      colorScheme: readColorScheme(parsed.colorScheme),
       dockButton: readDockButton(parsed.dockButton),
       dockVideoLimit: readDockVideoLimit(parsed.dockVideoLimit),
       glassStrength: readGlassStrength(parsed.glassStrength),

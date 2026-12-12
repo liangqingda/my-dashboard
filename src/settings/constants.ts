@@ -21,12 +21,13 @@ export const DOCK_VIDEO_LIMIT_MIN = 1;
 export const DOCK_VIDEO_LIMIT_MAX = 4;
 
 /**
- * 默认设置：毛玻璃按配方原样、收坞按钮只加入程序坞（不关窗）、
+ * 默认设置：配色固定浅色（跟随系统要自己选）、毛玻璃按配方原样、收坞按钮只加入程序坞（不关窗）、
  * 预览默认续读 / 续播、换块走程序坞那套滑动（与加设置之前的口径对齐：之前是直接换，
  * 这里按用户要求默认改成滑动），程序坞只保活一个视频、不设背景、预览默认不全屏；
  * 续读 / 续播默认只作用于程序坞恢复窗，页面弹窗每次从头读 / 从头播。
  */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
+  colorScheme: 'light',
   dockButton: 'collect',
   dockVideoLimit: DOCK_VIDEO_LIMIT_MIN,
   glassStrength: GLASS_STRENGTH_MAX,

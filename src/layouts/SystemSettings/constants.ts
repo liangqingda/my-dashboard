@@ -20,6 +20,13 @@ export const SETTINGS_PANEL_MAX_HEIGHT = 'min(76vh, 640px)';
 /** 毛玻璃浓度的滑块档距（%）：5% 一档，拖一下就看得出深浅变化 */
 export const GLASS_STRENGTH_STEP = 5;
 
+/** 全站配色三档：跟随系统时由系统深浅决定，切换系统外观当场生效 */
+export const COLOR_SCHEME_OPTIONS = [
+  { label: '跟随系统', value: 'auto' },
+  { label: '浅色', value: 'light' },
+  { label: '深色', value: 'dark' },
+];
+
 /** 收坞按钮的两档文案 */
 export const DOCK_BUTTON_OPTIONS = [
   { label: '只加入程序坞', value: 'collect' },

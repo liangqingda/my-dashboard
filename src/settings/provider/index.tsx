@@ -1,14 +1,15 @@
 /**
- * 应用级设置的容器：读写 `app:settings`，并把「毛玻璃浓度」与「是否设了网站背景」
+ * 应用级设置的容器：读写 `app:settings`，并把「配色」「毛玻璃浓度」与「是否设了网站背景」
  * 落到根节点上。
  *
- * 两者都必须写在 `documentElement` 而不是某个布局节点：弹窗走 portal 挂在 body 下，
- * 只挂在 AppShell 上的变量它拿不到，遮罩 / 浮层玻璃、弹窗里的表头就调不动。
+ * 三者都必须写在 `documentElement` 而不是某个布局节点：弹窗走 portal 挂在 body 下，
+ * 只挂在 AppShell 上的变量它拿不到，遮罩 / 浮层玻璃、弹窗里的表头就调不动；
+ * 配色也靠根节点的 `data-mantine-color-scheme` 换整套令牌。
  */
 
 import { useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { useComputedColorScheme } from '@mantine/core';
+import { useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
 
 import { useStoredState } from '@/hooks/useStoredState';
 
@@ -25,6 +26,11 @@ const SettingsProvider = ({ children }: { children: ReactNode }) => {
     APP_SETTINGS_STORAGE_KEY,
     APP_SETTINGS_CODEC,
   );
+  /**
+   * 配色以设置里的 `colorScheme` 为准：`auto` 时 Mantine 自己盯系统深浅变化。
+   * 首帧的初始值由 `main.tsx` 传给它，这里只负责之后的每次改动。
+   */
+  const { setColorScheme } = useMantineColorScheme();
   /** 背景图只在暗色主题铺：亮色切回默认底色，存的路径保留，切回暗色再生效 */
   const isDark = useComputedColorScheme('light') === 'dark';
 
@@ -47,6 +53,10 @@ const SettingsProvider = ({ children }: { children: ReactNode }) => {
     },
     [setSettings],
   );
+
+  useEffect(() => {
+    setColorScheme(settings.colorScheme);
+  }, [setColorScheme, settings.colorScheme]);
 
   useEffect(() => {
     const root = document.documentElement;

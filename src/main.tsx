@@ -12,6 +12,8 @@ import App from '@/App';
 import AppErrorBoundary from '@/components/feedback/AppErrorBoundary';
 import { NOTIFICATION_Z_INDEX } from '@/dock/constants';
 import ServicesProvider from '@/services/provider';
+import { MEMORY_COLOR_SCHEME_MANAGER } from '@/settings/utils/color-scheme-manager';
+import { readStoredAppSettings } from '@/settings/utils/read-stored-settings';
 import { detectLocalCapability, setLocalCapable } from '@/utils/app-mode';
 import { ensurePointerOrigin } from '@/utils/pointer-origin';
 import '@/styles/global.scss';
@@ -86,14 +88,24 @@ ensurePointerOrigin();
 const bootstrap = async (): Promise<void> => {
   setLocalCapable(await detectLocalCapability());
 
+  /*
+   * 渲染前先把配色读出来：默认值晚一步才生效的话，固定深色 / 跟随系统（系统是深色）
+   * 会先闪一帧浅色。管理器不落盘，配色只认 `app:settings` 这一份。
+   */
+  const initialColorScheme = readStoredAppSettings().colorScheme;
+
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <MantineProvider defaultColorScheme="light" theme={theme}>
+      <MantineProvider
+        colorSchemeManager={MEMORY_COLOR_SCHEME_MANAGER}
+        defaultColorScheme={initialColorScheme}
+        theme={theme}
+      >
         {/* 全站日历统一口径：中文、周一为每周第一天 */}
         <DatesProvider settings={{ firstDayOfWeek: 1, locale: 'zh-cn' }}>
           {/* 层级压在全屏拖拽弹窗（700）、搬家全屏遮罩（645）与飞行块（720）之上，
               也压过程序坞恢复窗口（1000）与程序坞条（1010）：程序坞窗口里截图的提示要看得见。
-              右上角要躲开 44px 顶栏（否则压住顶栏右侧的主题切换），下移量写在 global.scss 的
+              右上角要躲开 44px 顶栏（否则压住顶栏右侧的设置按钮），下移量写在 global.scss 的
               `.app-notifications`，只对 top-right 生效 */}
           <Notifications
             className="app-notifications"

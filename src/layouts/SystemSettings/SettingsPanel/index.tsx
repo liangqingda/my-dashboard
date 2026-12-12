@@ -1,5 +1,5 @@
 /**
- * 系统设置面板：外观（毛玻璃浓度与网站背景）、
+ * 系统设置面板：外观（配色、毛玻璃浓度与网站背景）、
  * 程序坞（收坞按钮口径与视频缓存上限）、弹窗（预览续读 / 续播）、
  * 预览（Markdown / 图片 / 视频打开即全屏）、全站快捷键速查。
  *
@@ -20,12 +20,17 @@ import {
   GLASS_STRENGTH_MAX,
   GLASS_STRENGTH_MIN,
 } from '@/settings/constants';
-import type { ResumeScope, SwitchMotionMode } from '@/settings/types';
+import type {
+  ColorSchemePreference,
+  ResumeScope,
+  SwitchMotionMode,
+} from '@/settings/types';
 import { GLOBAL_SHORTCUTS } from '@/utils/global-shortcuts';
 
 import { baseNameOfPath } from '@/pages/Files/utils/files';
 
 import {
+  COLOR_SCHEME_OPTIONS,
   DOCK_BUTTON_OPTIONS,
   DOCK_VIDEO_LIMIT_OPTIONS,
   GLASS_STRENGTH_STEP,
@@ -55,6 +60,18 @@ const SettingsPanel = ({
     <FreePanelBody>
       <Stack gap="sm">
       <FreePanelGroup title="外观">
+        {/* 配色放第一项：换主题是整站最显眼的变化，进面板第一眼就能找到 */}
+        <FreePanelField label="主题" wide>
+          <SegmentedControl
+            data={COLOR_SCHEME_OPTIONS}
+            fullWidth
+            onChange={(value) =>
+              onChange({ colorScheme: value as ColorSchemePreference })
+            }
+            size="xs"
+            value={settings.colorScheme}
+          />
+        </FreePanelField>
         <FreePanelField
           label="毛玻璃浓度"
           value={`${settings.glassStrength}%`}

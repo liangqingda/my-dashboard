@@ -14,8 +14,13 @@ export type SwitchMotionMode = 'slide' | 'instant';
 /** 续读 / 续播设置的作用范围：只对程序坞恢复窗生效，还是对所有弹窗（页面窗与坞窗）生效 */
 export type ResumeScope = 'dock' | 'all';
 
+/** 全站配色：`auto` 跟随系统深浅，`light` / `dark` 固定一套 */
+export type ColorSchemePreference = 'auto' | 'light' | 'dark';
+
 /** 全站偏好：一次改动影响所有页面与弹窗的那几项 */
 export type AppSettings = {
+  /** 全站配色：默认固定浅色（与加这项设置之前一致），`auto` 起随系统深浅实时切换 */
+  colorScheme: ColorSchemePreference;
   /** 全局毛玻璃浓度（0–100）：100 为配方原样，调低只把玻璃层调淡 */
   glassStrength: number;
   /** header 收坞按钮点一下：`collect` 只加入程序坞、`minimize` 收进并关闭弹窗 */
