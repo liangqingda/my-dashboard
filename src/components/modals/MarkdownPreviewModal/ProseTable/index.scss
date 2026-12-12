@@ -7,9 +7,10 @@
   margin: 0 0 14px;
 }
 
-/* 记录 ID 值格：原文与复制按钮一行、居中对齐，按钮不贴字 */
+/* 记录 ID 值格：原文与复制按钮一行、居中对齐，按钮不贴字；
+   用块级 flex 而非 inline-flex：单元格里 inline 盒按基线对齐，按钮会相对文字中线偏低 */
 .recordIdValue {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
 }
