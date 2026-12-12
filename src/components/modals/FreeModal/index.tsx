@@ -12,6 +12,7 @@ import {
   DOCK_WINDOW_Z_INDEX,
 } from '@/dock/constants';
 import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context';
+import { useDockBarShown } from '@/dock/hooks/useDockBarShown';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
@@ -23,7 +24,6 @@ import { useDockArrowAnchor } from './hooks/useDockArrowAnchor';
 import { useDockNav } from './hooks/useDockNav';
 import { useDockMinimize } from './hooks/useDockMinimize';
 import { useEscapeOnFullscreenExit } from './hooks/useEscapeOnFullscreenExit';
-import { useFillFrameAtOpen } from './hooks/useFillFrameAtOpen';
 import { useModalClosePlan } from './hooks/useModalClosePlan';
 import { useModalDockState } from './hooks/useModalDockState';
 import { useModalLayerGate } from './hooks/useModalLayerGate';
@@ -158,16 +158,15 @@ const FreeModal = ({
    */
   const standDown = useModalLayerGate({ opened, topLayer });
 
-  /** 坞条露着才是铺满档；成不成立在开窗那一刻定，这一窗开着期间不跟着坞条开合翻 */
-  const fillFrame = useFillFrameAtOpen(opened);
   /**
-   * 非全屏框体的两种档位：`fill` 铺满坞条上方那一整块（全站默认），`fixed` 是内容量确定的小窗。
-   * 铺满档只在**坞条露着**时成立——坞条收着 / 坞里空着，框体回到统一之前那一档（上下同一档留白、
-   * 宽度走 `size`、居中），底部不为一条看不见的坞条空出位置；成不成立在开窗那一刻定，
-   * 这一窗开着期间不跟着坞条开合翻（见 `useFillFrameAtOpen`）。
-   * 铺满档的几何只在这里定一次——程序坞窗不再有单独的尺寸分支，它只多画一枚指向图标的箭头。
+   * 非全屏框体的两种档位：`fill` 与 `fixed`。**铺满档只属于从程序坞图标打开的那一扇**，
+   * 且坞条正露着（展开且有条目）时铺满它上方那一整块；尺寸跟着坞条显隐当场变。
+   * 其余一律是统一之前那一档——页面里的弹窗（含被坞窗接管的那一扇）、坞条收起时的坞窗，
+   * 都是上下同一档留白、宽度走 `size`、框体居中，底部不为一条看不见的坞条空出位置。
+   * 铺满档的几何只在这里定一次，坞窗只额外多画一枚指向图标的箭头。
    */
-  const isFill = frame === 'fill' && fillFrame;
+  const dockBarShown = useDockBarShown();
+  const isFill = frame === 'fill' && fromIcon && dockBarShown;
   const gapTop = isFill ? MODAL_FILL_EDGE_GAP : MODAL_FIXED_GAP;
   const gapBottom = isFill ? MODAL_FILL_BOTTOM_GAP : MODAL_FIXED_GAP;
   /**
