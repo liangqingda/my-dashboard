@@ -6,6 +6,9 @@
  * 练习记录每轮一个 `## 🧪 本轮习题`（同名小节合并成一档）。范围值是去掉 `##` 与行内锚点后的
  * 小节标题原文，所以同一档在同类文档之间可复用；当前文档没有这一节时由上层按「全部」处理。
  *
+ * 「练习记录」这一档留轮次标题 + 得分表 + 习题正文，去掉文档标题与练习历史索引：
+ * 用户要看的是记录本身，不是这一页的封面。
+ *
  * 「只看错题」与英语笔记同一份判定：`### n. 题型` / `### 第 n 题` 的题目块里，
  * `**判定**` 不是 ✅ 的算错题（❌ / ⚠️ 都算，没写判定不算）；每轮开头那张本轮信息表
  * （生成时间 / 本轮得分 / 题量与错题数）始终保留，先交代得分再列错题。
@@ -20,7 +23,11 @@ import {
 } from '@/utils/markdown-chunks';
 import type { MarkdownChunk } from '@/utils/markdown-chunks';
 
-import { PREVIEW_ALL_SCOPE, PREVIEW_WRONG_SCOPE } from '../constants';
+import {
+  PREVIEW_ALL_SCOPE,
+  PREVIEW_PRACTICE_SCOPE,
+  PREVIEW_WRONG_SCOPE,
+} from '../constants';
 
 /** 预览筛选条件：范围值 + 关键词 */
 export type GovJobPreviewCondition = {
@@ -31,6 +38,13 @@ export type GovJobPreviewCondition = {
 
 /** 范围档的层级：公考统一用二级标题分节 */
 const SECTION_LEVEL = 2;
+
+/** 练习记录的小节标题：每轮都是 `🧪 本轮习题`，可能带行内锚点 */
+const PRACTICE_SECTION = /本轮习题$/u;
+
+/** 这一档是不是练习记录的小节（下拉里显示为「练习记录」） */
+export const isPracticeSection = (title: string): boolean =>
+  PRACTICE_SECTION.test(title);
 
 /** 判定行：练习记录里的 `**判定**：✅ 正确` / `❌ 错误（正确答案 C）` */
 const VERDICT_LINE = /\*\*判定\*\*：\s*(.+)$/u;
@@ -114,6 +128,15 @@ export const listPreviewSections = (markdown: string): string[] => {
 };
 
 /**
+ * 范围档的显示文案：`## 🧪 本轮习题` 这一档叫「练习记录」。
+ *
+ * 存储值与筛选口径仍用标题原文，只换下拉里的叫法——练习记录每轮都是这个小节，
+ * 用户认的是「练习记录」这件事，不是「本轮习题」这个标题。
+ */
+export const previewSectionLabel = (title: string): string =>
+  isPracticeSection(title) ? '练习记录' : title;
+
+/**
  * 这一段里有没有题目块。
  *
  * 给子区域预览的「只看错题」用：讲解、原文这类区块没有题目，勾了也不会变化，
@@ -136,6 +159,7 @@ export const filterGovJobMarkdown = (
   const keyword = condition.keyword.trim().toLowerCase();
   const { scope } = condition;
   const wrongOnly = scope === PREVIEW_WRONG_SCOPE;
+  const practiceOnly = scope === PREVIEW_PRACTICE_SCOPE;
 
   if (scope === PREVIEW_ALL_SCOPE && keyword === '') {
     return markdown;
@@ -147,6 +171,16 @@ export const filterGovJobMarkdown = (
     if (wrongOnly) {
       return (
         isWrongAnswer(chunk) &&
+        (keyword === '' || chunkText(chunk).toLowerCase().includes(keyword))
+      );
+    }
+
+    if (practiceOnly) {
+      const section = sections[index];
+
+      return (
+        section !== null &&
+        isPracticeSection(section) &&
         (keyword === '' || chunkText(chunk).toLowerCase().includes(keyword))
       );
     }
@@ -180,8 +214,9 @@ export const filterGovJobMarkdown = (
 
   const parts = chunks
     .map((chunk, index) => {
-      /** 只看错题：每轮开头的得分表跟着所在的一级标题留下 */
-      const table = wrongOnly ? tableBlockOf(chunk) : '';
+      /** 错题 / 练习记录：每轮开头的得分表跟着所在的一级标题留下 */
+      const table =
+        wrongOnly || practiceOnly ? tableBlockOf(chunk) : '';
 
       if (table !== '' && chunk.heading !== null) {
         return `${chunk.heading}\n\n${table}`;

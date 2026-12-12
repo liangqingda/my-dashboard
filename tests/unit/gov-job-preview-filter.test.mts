@@ -5,6 +5,7 @@ import {
   filterGovJobMarkdown,
   hasQuestionBlocks,
   listPreviewSections,
+  previewSectionLabel,
 } from '../../src/pages/GovJobNotes/utils/filter-markdown.ts';
 
 const NOTE = `# 增长率分母怎么选
@@ -70,6 +71,11 @@ describe('公考预览筛选：范围档', () => {
     const fenced = '## 1. 考什么\n\n```md\n## 不是标题\n```\n\n## 2. 怎么算\n';
 
     assert.deepEqual(listPreviewSections(fenced), ['1. 考什么', '2. 怎么算']);
+  });
+
+  it('练习记录的小节档显示为「练习记录」，其余档名照标题', () => {
+    assert.equal(previewSectionLabel('🧪 本轮习题'), '练习记录');
+    assert.equal(previewSectionLabel('1. 考什么'), '1. 考什么');
   });
 
   it('没有二级标题时只有「全部」可选', () => {
@@ -196,6 +202,27 @@ describe('公考预览筛选：只看错题', () => {
       filterGovJobMarkdown(NOTE, { keyword: '', scope: 'wrong' }),
       '',
     );
+  });
+
+  it('看练习记录：轮次标题、得分表、全部习题都留，封面与索引不留', () => {
+    const doc = `# 📒 判断推理练习记录
+
+练习历史：
+
+- 2026-12-12 09:04 · 练习（3/5）
+
+${ROUND}`;
+    const filtered = filterGovJobMarkdown(doc, {
+      keyword: '',
+      scope: 'practice',
+    });
+
+    assert.match(filtered, /# 🗓 2026-12-12 09:04 · 练习/u);
+    assert.match(filtered, /本轮得分/u);
+    assert.match(filtered, /### 1\. 定义判断/u);
+    assert.match(filtered, /### 2\. 逻辑判断/u);
+    assert.match(filtered, /### 3\. 类比推理/u);
+    assert.doesNotMatch(filtered, /练习历史/u);
   });
 
   it('有没有题目块决定子区域预览露不露「只看错题」', () => {

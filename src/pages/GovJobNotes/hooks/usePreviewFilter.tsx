@@ -15,6 +15,7 @@ import { useStoredState } from '@/hooks/useStoredState';
 import {
   PREVIEW_ALL_SCOPE,
   PREVIEW_KEYWORD_STORAGE_KEY,
+  PREVIEW_PRACTICE_SCOPE,
   PREVIEW_SCOPE_CODEC,
   PREVIEW_SCOPE_STORAGE_KEY,
   PREVIEW_WRONG_SCOPE,
@@ -22,7 +23,9 @@ import {
 } from '../constants';
 import {
   filterGovJobMarkdown,
+  isPracticeSection,
   listPreviewSections,
+  previewSectionLabel,
 } from '../utils/filter-markdown';
 import type { GovJobKind } from '../types';
 
@@ -46,12 +49,21 @@ export const usePreviewFilter = (
   /** 错题文件本身就是错题，没有「只看错题」这一档 */
   const wrongAvailable = kind !== 'error';
 
+  /** 这一篇有没有练习记录小节：没有就不出「练习记录」这一档的有效值 */
+  const practiceAvailable = sections.some(isPracticeSection);
+
+  /** 旧存储值存的是小节标题 `🧪 本轮习题`：按新的语义档 `practice` 认 */
+  const normalizedScope = isPracticeSection(scope)
+    ? PREVIEW_PRACTICE_SCOPE
+    : scope;
+
   /** 当前文档没有存着的那一节 / 这一档不适用：展示与筛选都按「全部」，存储值留着 */
   const effectiveScope =
-    scope === PREVIEW_ALL_SCOPE ||
-    (scope === PREVIEW_WRONG_SCOPE && wrongAvailable) ||
-    sections.includes(scope)
-      ? scope
+    normalizedScope === PREVIEW_ALL_SCOPE ||
+    (normalizedScope === PREVIEW_WRONG_SCOPE && wrongAvailable) ||
+    (normalizedScope === PREVIEW_PRACTICE_SCOPE && practiceAvailable) ||
+    sections.includes(normalizedScope)
+      ? normalizedScope
       : PREVIEW_ALL_SCOPE;
 
   const active = effectiveScope !== PREVIEW_ALL_SCOPE || keyword.trim() !== '';
@@ -76,7 +88,10 @@ export const usePreviewFilter = (
       ...(wrongAvailable
         ? [{ label: '只看错题', value: PREVIEW_WRONG_SCOPE }]
         : []),
-      ...sections.map((section) => ({ label: section, value: section })),
+      ...sections.map((section) => ({
+        label: previewSectionLabel(section),
+        value: isPracticeSection(section) ? PREVIEW_PRACTICE_SCOPE : section,
+      })),
     ],
     [sections, wrongAvailable],
   );
@@ -97,7 +112,7 @@ export const usePreviewFilter = (
           placeholder="标题、题目、步骤里搜"
           scope={effectiveScope}
           scopeData={scopeData}
-          scopeLabel="筛选小节"
+          scopeLabel="筛选范围"
         />
       ),
     }),
