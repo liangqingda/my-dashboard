@@ -148,9 +148,13 @@ export const useDocumentInteractions = ({
 
     const noteTarget = getClickedNoteTarget(event.target);
 
-    if (noteTarget !== null && noteLink !== undefined) {
+    if (noteTarget !== null) {
+      /*
+       * 双链的 `note://` 不是可访问 URL：无论调用方接没接打开动作都得拦住默认导航，
+       * 否则浏览器按未知协议跳一次，整页变成空白
+       */
       event.preventDefault();
-      noteLink.onOpen(noteTarget);
+      noteLink?.onOpen(noteTarget);
     }
   };
 

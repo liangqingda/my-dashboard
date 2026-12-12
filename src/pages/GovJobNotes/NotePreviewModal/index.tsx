@@ -1,7 +1,12 @@
 /** 公考的只读预览窗：把页面数据与公共 Markdown 预览弹窗的 props 拼起来。 */
 
+import { useMemo } from 'react';
+
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
-import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
+import type {
+  MarkdownPreviewDocuments,
+  MarkdownPreviewNoteLink,
+} from '@/components/modals/MarkdownPreviewModal';
 
 import { NOTES_STORAGE_SCOPE } from '../constants';
 import { usePreviewFilter } from '../hooks/usePreviewFilter';
@@ -54,12 +59,30 @@ const NotePreviewModal = ({
   /** 正文筛选：关键词 + 只看错题 / 当前这篇的 `##` 小节，条件持久化、只作用于预览 */
   const filter = usePreviewFilter(body ?? '', active?.kind ?? 'note');
 
+  /**
+   * 正文双链：与文件列表同一份可见条目，按记录 id 命中后换篇打开。
+   * 未命中不动作——可见范围之外的记录不在这份列表里。
+   */
+  const noteLink = useMemo<MarkdownPreviewNoteLink>(
+    () => ({
+      onOpen: (target) => {
+        const targetItem = items.find((item) => item.id === target);
+
+        if (targetItem !== undefined) {
+          onOpen(targetItem.name);
+        }
+      },
+    }),
+    [items, onOpen],
+  );
+
   return (
     <MarkdownPreviewModal
       documents={documents}
       filter={filter}
       loading={loading}
       markdown={body ?? ''}
+      noteLink={noteLink}
       onClose={onClose}
       onNext={onNext}
       onPrevious={onPrevious}
