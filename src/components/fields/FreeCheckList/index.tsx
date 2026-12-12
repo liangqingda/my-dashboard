@@ -15,6 +15,7 @@ import { cx } from '@/utils/cx';
 import type { CheckListItem, FreeCheckListProps } from './types';
 import {
   checkListState,
+  collapseAllSelected,
   collectCheckKeys,
   selectionAfterToggle,
   selectionAfterToggleAll,
@@ -70,25 +71,41 @@ function FreeCheckList<T extends string>({
   emptyMeansAll = false,
 }: FreeCheckListProps<T>) {
   const keys = useMemo(() => collectCheckKeys(entries), [entries]);
+
+  /**
+   * 「空 = 不限」时勾满一律收成空数组：全选只保留「『全部』勾着、子项不勾」一种画法，
+   * 旧存储里存下的显式全量键也在这里兼容掉。
+   */
+  const current = useMemo(
+    () =>
+      emptyMeansAll ? collapseAllSelected(keys, selected) : selected,
+    [emptyMeansAll, keys, selected],
+  );
+
   const { allSelected, partiallySelected } = checkListState(
     keys,
-    selected,
+    current,
     emptyMeansAll,
   );
-  const chosen = new Set(selected);
+  const chosen = new Set(current);
+
+  /** 回写前同样归并：勾满不落成全量键，避免「全部 + 子项全勾」并存 */
+  const emit = (next: T[]) => {
+    onChange(emptyMeansAll ? collapseAllSelected(keys, next) : next);
+  };
 
   /** 点某一项：勾 / 取消它 */
-  const pick = (key: T) => onChange(selectionAfterToggle(selected, key));
+  const pick = (key: T) => emit(selectionAfterToggle(current, key));
 
   /** 点父组：组内全勾就整组清空，否则把组内子项全部勾上 */
   const pickGroup = (items: CheckListItem<T>[]) => {
     const childKeys = items.map((item) => item.key);
     const allChecked = childKeys.every((key) => chosen.has(key));
 
-    onChange(
+    emit(
       allChecked
-        ? selected.filter((key) => !childKeys.includes(key))
-        : [...new Set([...selected, ...childKeys])],
+        ? current.filter((key) => !childKeys.includes(key))
+        : [...new Set([...current, ...childKeys])],
     );
   };
 
@@ -99,7 +116,7 @@ function FreeCheckList<T extends string>({
         indeterminate={partiallySelected}
         label={allLabel}
         onPick={() =>
-          onChange(selectionAfterToggleAll(keys, selected, emptyMeansAll))
+          emit(selectionAfterToggleAll(keys, current, emptyMeansAll))
         }
       />
 

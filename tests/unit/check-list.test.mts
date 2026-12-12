@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   checkListState,
+  collapseAllSelected,
   selectionAfterToggle,
   selectionAfterToggleAll,
 } from '../../src/components/fields/FreeCheckList/utils.ts';
@@ -61,6 +62,24 @@ describe('selectionAfterToggleAll', () => {
     assert.deepEqual(selectionAfterToggleAll(KEYS, [], true), [...KEYS]);
     assert.deepEqual(selectionAfterToggleAll(KEYS, [...KEYS], true), []);
     assert.deepEqual(selectionAfterToggleAll(KEYS, ['note'], true), [...KEYS]);
+  });
+});
+
+describe('collapseAllSelected', () => {
+  it('勾满收成空数组，避免「全部」与子项同时全勾', () => {
+    assert.deepEqual(collapseAllSelected(KEYS, [...KEYS]), []);
+  });
+
+  it('勾了一部分保持原样', () => {
+    assert.deepEqual(collapseAllSelected(KEYS, ['note']), ['note']);
+  });
+
+  it('空数组保持空数组', () => {
+    assert.deepEqual(collapseAllSelected(KEYS, []), []);
+  });
+
+  it('没有选项时不误判为勾满', () => {
+    assert.deepEqual(collapseAllSelected([], []), []);
   });
 });
 

@@ -73,3 +73,16 @@ export const selectionAfterToggle = <T extends string>(
   selected.includes(key)
     ? selected.filter((item) => item !== key)
     : [...selected, key];
+
+/**
+ * 「空 = 不限」口径下的归并：勾满就收成空数组。
+ *
+ * 勾满与空数组筛选结果完全一样，但两者同时存在会出现「『全部』勾着、子项也全勾」的
+ * 双重表达。统一收成空数组后，全选状态只有「『全部』勾着、子项不勾」这一种画法；
+ * 也顺手兼容旧持久化里存下的显式全量键。
+ */
+export const collapseAllSelected = <T extends string>(
+  keys: T[],
+  selected: T[],
+): T[] =>
+  keys.length > 0 && keys.every((key) => selected.includes(key)) ? [] : selected;
