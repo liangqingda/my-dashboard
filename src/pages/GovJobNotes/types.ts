@@ -67,6 +67,24 @@ export type GovJobCategoryMaps = {
   orders: ReadonlyMap<string, number>;
 };
 
+/** 列表筛选中随输入生效的那部分：关键词 + 分类 */
+export type GovJobListFilter = {
+  /** 关键词；空串表示不按关键词筛，匹配标题、摘要、标签与分类名 */
+  keyword: string;
+  /** 已选分类键；空数组表示全部分类 */
+  categoryKeys: string[];
+};
+
+/** 列表搜索与分类筛选 hook 暴露的状态与动作 */
+export type UseListFilterResult = {
+  keyword: string;
+  setKeyword: (value: string) => void;
+  categoryKeys: string[];
+  setCategoryKeys: (value: string[]) => void;
+  /** 清掉关键词与分类（类型 / 到期两个开关另算） */
+  reset: () => void;
+};
+
 /** 表格可排序的列 */
 export type GovJobSortKey = 'category' | 'nextReview' | 'updated';
 

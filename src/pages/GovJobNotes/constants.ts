@@ -39,6 +39,17 @@ export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
   'view-mode',
 );
 
+/** 列表关键词与分类的存储键：关键词、分类分两个键存 */
+export const FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'filter-keyword',
+);
+
+export const FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'filter-category',
+);
+
 /** 预览筛选：不按小节筛时的范围值 */
 export const PREVIEW_ALL_SCOPE = 'all';
 
@@ -68,6 +79,34 @@ export const PREVIEW_KEYWORD_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,
   'preview-keyword',
 );
+
+/** 字符串数组的编解码：存 JSON 数组，逐项校验、去重；没写过或写坏了回落空数组 */
+export const STRING_LIST_CODEC: StoredCodec<string[]> = {
+  decode: (raw) => {
+    if (raw === null) {
+      return [];
+    }
+
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    return [
+      ...new Set(
+        parsed.filter((item): item is string => typeof item === 'string'),
+      ),
+    ];
+  },
+  encode: (value) => JSON.stringify(value),
+};
 
 /** 原样存字符串的编解码：没写过就是空串（关键词用它） */
 export const TEXT_CODEC: StoredCodec<string> = {

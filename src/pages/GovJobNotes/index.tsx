@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { UnstyledButton } from '@mantine/core';
+import { MultiSelect, UnstyledButton } from '@mantine/core';
 import { IconLayoutGrid, IconLayoutList } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
@@ -15,11 +16,13 @@ import NotesTable from './NotesTable';
 import { DEFAULT_SORT, SORT_DEFAULTS, VIEW_MODE_STORAGE_KEY } from './constants';
 import { useActiveNote } from './hooks/useActiveNote';
 import { useGovJobNotes } from './hooks/useGovJobNotes';
+import { useListFilter } from './hooks/useListFilter';
 import type { GovJobKind } from './types';
 import {
   buildCategoryMaps,
   buildColumns,
   countDue,
+  filterItems,
   isDue,
   buildRows,
   sortItems,
@@ -30,10 +33,11 @@ import styles from './index.scss';
 /**
  * 公考页：把 learn-gov-job 的知识点笔记、错题与练习记录放在同一页看。
  *
- * 看板按科目分列、表格平铺，两者共用同一份筛选与排序；筛选就在标题右侧的指标上：
- * 点「知识点 / 错题 / 练习记录」只看该类型、点「到期」只看已过期与今天到期的条目，
- * 再点一次取消，几个指标同时点就是叠加。预览只读——正文、复习排期与掌握状态都由
- * 数据仓库自己的脚本写，这一页不提供写入口。
+ * 看板按科目分列、表格平铺，两者共用同一份筛选与排序。筛选分两处：内容区顶部一行
+ * 搜索框与分类多选（这两项记 localStorage）；标题右侧指标点「知识点 / 错题 / 练习记录」
+ * 可多选（选几个看几种）、点「到期」只看已过期与今天到期的条目，再点一次取消。
+ * 两处条件叠加生效。预览只读——正文、复习排期与掌握状态都由数据仓库自己的脚本写，
+ * 这一页不提供写入口。
  */
 const GovJobNotes = () => {
   const { items, categories, loading, error, refresh, reload } = useGovJobNotes();
@@ -44,10 +48,17 @@ const GovJobNotes = () => {
   /** 分类键 → 标题 / 图标 / 列顺序 */
   const maps = useMemo(() => buildCategoryMaps(categories), [categories]);
 
-  /** 标题栏指标当筛选：类型一次只选一种，到期是开关，两者可叠加 */
-  const [kindFilter, setKindFilter] = useState<GovJobKind | null>(null);
+  /** 关键词与分类：记 localStorage，回来还按上次的条件 */
+  const listFilter = useListFilter();
+
+  /** 标题栏指标当筛选：类型可多选（空 = 全部），到期是开关，两者可叠加 */
+  const [kindFilters, setKindFilters] = useState<GovJobKind[]>([]);
   const [dueOnly, setDueOnly] = useState(false);
-  const filtering = kindFilter !== null || dueOnly;
+  const filtering =
+    listFilter.keyword.trim() !== '' ||
+    listFilter.categoryKeys.length > 0 ||
+    kindFilters.length > 0 ||
+    dueOnly;
 
   /** 展示形式：看板 / 表格，偏好记在 localStorage */
   const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY);
@@ -56,14 +67,30 @@ const GovJobNotes = () => {
 
   /** 当前筛选后真正参与展示的条目：按表头排序，看板、表格与翻篇都用这一份 */
   const visibleItems = useMemo(() => {
-    const kept = items.filter(
+    const matched = filterItems(
+      items,
+      {
+        categoryKeys: listFilter.categoryKeys,
+        keyword: listFilter.keyword,
+      },
+      maps,
+    );
+    const kept = matched.filter(
       (item) =>
-        (kindFilter === null || item.kind === kindFilter) &&
+        (kindFilters.length === 0 || kindFilters.includes(item.kind)) &&
         (!dueOnly || isDue(item)),
     );
 
     return sortItems(kept, sort, maps);
-  }, [dueOnly, items, kindFilter, maps, sort]);
+  }, [
+    dueOnly,
+    items,
+    kindFilters,
+    listFilter.categoryKeys,
+    listFilter.keyword,
+    maps,
+    sort,
+  ]);
 
   const columns = useMemo(
     () => buildColumns(visibleItems, categories),
@@ -84,9 +111,20 @@ const GovJobNotes = () => {
           total: visibleItems.length,
         };
 
-  /** 点同一类型再点一次取消：类型筛选是单选的开关 */
+  /** 清空全部筛选：关键词、分类、类型、到期一起复位 */
+  const resetFilter = () => {
+    listFilter.reset();
+    setKindFilters([]);
+    setDueOnly(false);
+  };
+
+  /** 类型筛选可多选：点一下加入、再点一次退出，全部退出即恢复不限 */
   const toggleKind = (kind: GovJobKind) =>
-    setKindFilter((current) => (current === kind ? null : kind));
+    setKindFilters((current) =>
+      current.includes(kind)
+        ? current.filter((item) => item !== kind)
+        : [...current, kind],
+    );
 
   /**
    * 标题栏指标：条数与筛选无关（始终按全部数据算），点整条即切换筛选。
@@ -102,15 +140,15 @@ const GovJobNotes = () => {
 
     return [
       {
-        active: kindFilter === 'note',
-        hint: '点击只看知识点，再点一次恢复全部',
+        active: kindFilters.includes('note'),
+        hint: '点击叠加「只看知识点」，再点取消；可与其他类型同时选',
         label: '知识点',
         onToggle: () => toggleKind('note'),
         value: `${noteCount} 篇`,
       },
       {
-        active: kindFilter === 'error',
-        hint: '点击只看错题，再点一次恢复全部',
+        active: kindFilters.includes('error'),
+        hint: '点击叠加「只看错题」，再点取消；可与其他类型同时选',
         label: '错题',
         onToggle: () => toggleKind('error'),
         value: `${errorCount} 道`,
@@ -118,8 +156,8 @@ const GovJobNotes = () => {
       ...(practiceCount > 0
         ? [
             {
-              active: kindFilter === 'practice',
-              hint: '点击只看练习记录，再点一次恢复全部',
+              active: kindFilters.includes('practice'),
+              hint: '点击叠加「只看练习记录」，再点取消；可与其他类型同时选',
               label: '练习记录',
               onToggle: () => toggleKind('practice'),
               value: `${practiceCount} 份`,
@@ -135,7 +173,17 @@ const GovJobNotes = () => {
         value: `${due} 条`,
       },
     ];
-  }, [dueOnly, items, kindFilter]);
+  }, [dueOnly, items, kindFilters]);
+
+  /** 分类多选的选项：图标 + 标题都来自数据仓库的 categories.json */
+  const categoryOptions = useMemo(
+    () =>
+      categories.map((category) => ({
+        label: `${category.icon} ${category.name}`,
+        value: category.key,
+      })),
+    [categories],
+  );
 
   return (
     <>
@@ -170,6 +218,37 @@ const GovJobNotes = () => {
             </UnstyledButton>
           </div>
         ) : null}
+
+        {/* 列表筛选：关键词与分类常驻一行，类型 / 到期在标题指标上点 */}
+        <div className={styles.toolbar}>
+          <FreeSearchInput
+            ariaLabel="搜索公考笔记"
+            onChange={listFilter.setKeyword}
+            placeholder="搜索标题、摘要、标签或分类"
+            value={listFilter.keyword}
+            width={240}
+          />
+          <MultiSelect
+            aria-label="按分类筛选"
+            clearable
+            comboboxProps={{ withinPortal: false }}
+            data={categoryOptions}
+            onChange={listFilter.setCategoryKeys}
+            placeholder="全部分类"
+            size="xs"
+            value={listFilter.categoryKeys}
+            w={200}
+          />
+          {filtering ? (
+            <UnstyledButton
+              className={styles.reset}
+              onClick={resetFilter}
+              type="button"
+            >
+              清空筛选
+            </UnstyledButton>
+          ) : null}
+        </div>
 
         {viewMode.mounted.board ? (
           <div className={cx(styles.pane, !viewMode.isBoardView && styles.hiddenPane)}>

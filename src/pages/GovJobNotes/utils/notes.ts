@@ -12,6 +12,7 @@ import type {
   GovJobCategoryMaps,
   GovJobColumn,
   GovJobItem,
+  GovJobListFilter,
   GovJobKind,
   GovJobRow,
   GovJobSort,
@@ -109,6 +110,41 @@ export const updatedLabel = (iso: string): string => {
   const ms = timeMs(iso);
 
   return ms === null ? '' : formatDateTime(ms);
+};
+
+/** 关键词是否命中：标题、摘要、标签与分类名 */
+const keywordMatch = (
+  item: GovJobItem,
+  keyword: string,
+  maps: GovJobCategoryMaps,
+): boolean => {
+  const needle = keyword.trim().toLowerCase();
+
+  if (needle === '') {
+    return true;
+  }
+
+  return [
+    item.title,
+    item.summary,
+    item.tags.join(' '),
+    categoryLabel(maps, item.categoryKey),
+  ].some((text) => text.toLowerCase().includes(needle));
+};
+
+/** 按关键词与分类过滤条目：没条件时原样返回 */
+export const filterItems = (
+  items: GovJobItem[],
+  condition: GovJobListFilter,
+  maps: GovJobCategoryMaps,
+): GovJobItem[] => {
+  const categories = new Set(condition.categoryKeys);
+
+  return items.filter(
+    (item) =>
+      keywordMatch(item, condition.keyword, maps) &&
+      (categories.size === 0 || categories.has(item.categoryKey)),
+  );
 };
 
 /** 是不是到期：已过期 + 今天到期（与标题栏「到期」同一口径） */

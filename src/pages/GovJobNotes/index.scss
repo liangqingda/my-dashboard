@@ -42,3 +42,28 @@
 .hiddenPane {
   display: none;
 }
+
+/* 列表筛选一行：搜索框 + 分类多选 +（有筛选时）清空 */
+.toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.reset {
+  padding: 3px 10px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 2px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.reset:hover {
+  border-color: var(--app-accent);
+  color: var(--app-accent);
+}

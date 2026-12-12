@@ -7,6 +7,7 @@ import {
   buildCategoryMaps,
   buildColumns,
   countDue,
+  filterItems,
   isDue,
   nextReviewLabel,
   sortItems,
@@ -49,6 +50,27 @@ describe('公考页的展示口径', () => {
       nextReviewLabel(dayjs().add(10, 'day').format(DAY)),
       dayjs().add(10, 'day').format('MM-DD'),
     );
+  });
+
+  it('关键词与分类：命中标题、摘要、标签、分类名，分类按已选键保留', () => {
+    const items = [
+      item({ title: '增长率分母', tags: ['资料分析'] }),
+      item({
+        categoryKey: 'verbal',
+        id: 'verbal:blank',
+        kind: 'error',
+        title: '逻辑填空呼应',
+      }),
+    ];
+    const apply = (condition) =>
+      filterItems(items, { categoryKeys: [], keyword: '', ...condition }, MAPS);
+
+    assert.equal(apply({ keyword: '分母' }).length, 1);
+    assert.equal(apply({ keyword: '资料分析' }).length, 1);
+    assert.equal(apply({ keyword: '言语理解' }).length, 1);
+    assert.equal(apply({ categoryKeys: ['verbal'] }).length, 1);
+    assert.equal(apply({ categoryKeys: ['verbal', 'reasoning'] }).length, 2);
+    assert.equal(apply({ keyword: '没这句' }).length, 0);
   });
 
   it('排序：分类按清单顺序，缺的下次复习两个方向都沉到最后', () => {
