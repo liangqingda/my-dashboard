@@ -71,8 +71,8 @@ export const NOTES_FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
 );
 
 /**
- * 已选分类键的编解码：存 JSON 字符串数组，逐项校验去重；没写过、写坏了回落空数组
- * （全部分类）。空数组是「不按分类筛」的合法默认态，区别于用户主动一个都不勾的边界情形。
+ * 已选分类键的编解码：存 JSON 字符串数组，逐项校验去重；没写过、写坏了回落空数组。
+ * 页面拿到清单后会把空数组补成全部分类，所以打开面板默认全选。
  */
 export const CATEGORY_KEYS_CODEC: StoredCodec<string[]> = {
   decode: (raw) => {
