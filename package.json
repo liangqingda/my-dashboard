@@ -15,7 +15,7 @@
     "preview": "vite preview",
     "serve": "bash scripts/serve.sh",
     "prepare": "husky",
-    "test": "node --test agent/*.test.mjs && node --experimental-strip-types --test tests/unit/*.test.mts",
+    "test": "node --test agent/*.test.mjs && node --experimental-strip-types --experimental-loader ./tests/unit/alias-loader.mjs --test tests/unit/*.test.mts",
     "test:e2e": "playwright test",
     "check:structure": "node scripts/check-structure.mjs",
     "check:scss": "liangqingda-check-scss src",

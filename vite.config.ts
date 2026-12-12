@@ -14,6 +14,7 @@ import { buildVersion } from './scripts/vite/build-version.js';
 import { capabilities } from './scripts/vite/capabilities.js';
 import { englishNotes } from './scripts/vite/english-notes.js';
 import { englishRecords } from './scripts/vite/english-records.js';
+import { govJobNotes } from './scripts/vite/gov-job-notes.js';
 import { localAgent } from './scripts/vite/local-agent.js';
 import { files } from './scripts/vite/files.js';
 import { runtime } from './scripts/vite/runtime.js';
@@ -141,6 +142,7 @@ export default defineConfig({
     assets(),
     englishNotes(rootDir),
     englishRecords(rootDir),
+    govJobNotes(rootDir),
     techNotes(rootDir),
     localAgent(rootDir),
     files(),

@@ -15,6 +15,7 @@ import {
   IconLanguage,
   IconNotes,
   IconRepeat,
+  IconSchool,
   IconServer,
 } from '@tabler/icons-react';
 
@@ -36,6 +37,7 @@ const navItems: NavItem[] = [
   { key: 'services', label: '服务', to: '/services', icon: IconServer },
   { key: 'files', label: '文件', to: '/files', icon: IconFolder },
   { key: 'tech-notes', label: '技术', to: '/tech/notes', icon: IconBulb },
+  { key: 'gov-job-notes', label: '公考', to: '/gov-job/notes', icon: IconSchool },
   {
     key: 'english',
     label: '英语',

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
+import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import { getErrorMessage } from '@/utils/error';
 import { visibleGroupRows } from '@/utils/grouped-rows';
@@ -22,6 +23,7 @@ import {
   MASTERED_GROUP_KEY,
   NOTES_STORAGE_SCOPE,
   NOTE_SORT_DEFAULTS,
+  VIEW_MODE_STORAGE_KEY,
 } from '../constants';
 import type { NoteSummary, UseNotesPageStateResult } from '../types';
 import {
@@ -39,7 +41,6 @@ import { useEnglishNotes } from './useEnglishNotes';
 import { useNotePreviewFilter } from './useNotePreviewFilter';
 import { useNotesFilter } from './useNotesFilter';
 import { useNotesGrouped } from './useNotesGrouped';
-import { useNotesViewMode } from './useNotesViewMode';
 
 /** 稳定的空数组，避免每次渲染都换新引用 */
 const NO_NOTES: NoteSummary[] = [];
@@ -89,7 +90,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   });
 
   /** 展示形式：分列看板 / 表格平铺，切换偏好记在 localStorage */
-  const viewMode = useNotesViewMode();
+  const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY);
   const { view } = viewMode;
 
   /** 分组显示偏好：按分类分组，标熟归档的笔记自成一列 / 一段并固定最后 */

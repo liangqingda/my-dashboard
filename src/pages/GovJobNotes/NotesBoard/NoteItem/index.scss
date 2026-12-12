@@ -1,0 +1,64 @@
+/* 看板单条：两行——类型徽标 + 标题，下次复习 + 复习次数 */
+
+.row {
+  /* 屏外条目跳过布局与绘制，只留 DOM 与滚动位置 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--app-line);
+}
+
+.row:hover {
+  background: var(--app-surface-hover);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 8px 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.badge {
+  flex: 0 0 auto;
+}
+
+/* 省略号与 tip 由 FreeTruncatedText 负责，这里只管字形与颜色 */
+.name {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  color: var(--app-ink);
+  font-family: var(--app-serif);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--app-ink-faint);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 到期日比复习次数更该被看见：单独一档颜色 */
+.due {
+  color: var(--app-ink-soft);
+}

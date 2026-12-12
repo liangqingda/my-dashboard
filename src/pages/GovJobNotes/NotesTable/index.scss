@@ -1,0 +1,80 @@
+/* 表格平铺：边框、表头、行 hover 与滚动由 FreeTable 统一负责，这里只补业务样式 */
+
+/* 「条目」列标题后面的数量，如「条目 (5)」 */
+.count {
+  margin-left: 4px;
+  color: var(--app-ink-faint);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 条目列按表宽比例占位，剩余宽度全给标题 */
+.nameWidth {
+  width: 40%;
+}
+
+.categoryWidth {
+  width: 6.5rem;
+}
+
+.kindWidth {
+  width: 6rem;
+}
+
+.dueWidth {
+  width: 7.5rem;
+}
+
+.reviewWidth {
+  width: 7rem;
+}
+
+/* 「更新时间」放 2026/12/10 20:52 这种定长文案 */
+.timeWidth {
+  width: 9.5rem;
+}
+
+/* 整行都是打开入口 */
+.row {
+  cursor: pointer;
+}
+
+.name {
+  display: block;
+  color: var(--app-ink);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.category {
+  display: block;
+  color: var(--app-ink-soft);
+  font-size: 0.78rem;
+}
+
+/* 类型单元格：类型徽标 + 已掌握徽标，两个都不被挤压 */
+.kindCell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.due {
+  color: var(--app-ink-soft);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.review {
+  color: var(--app-ink-soft);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 更新时间比其余文本列再弱一档：它是判断内容新旧的参照，不是正文 */
+.time {
+  color: var(--app-ink-faint);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}

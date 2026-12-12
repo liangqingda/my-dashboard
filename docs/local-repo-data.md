@@ -23,6 +23,9 @@
 | `scripts/vite/read-json-body.ts` | 读 JSON 请求体（上限 1MB）：写接口共用 |
 | `scripts/vite/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`PATCH /api/tech/notes`（标熟 / 取消标熟），构建期产出 `tech-notes.index.json` 与正文快照 |
 | `scripts/vite/tech-notes-mastery.ts` | 技术笔记标熟：跑 `note.py master\|restore` 改记录标记 → `export_index.py` 重建索引 → 两个文件本来就干净时提交 |
+| `scripts/vite/gov-job-notes.ts` | 公考：`GET /api/gov-job/notes`（列表 / 按路径取正文），构建期产出 `gov-job-notes.index.json` 与正文快照 |
+| `scripts/vite/gov-job-notes-store.ts` | 公考只读侧：合并笔记 / 错题索引与磁盘上的 md，派生条目类型（知识点 / 错题 / 练习记录）与复习字段 |
+| `scripts/vite/gov-job-contract.ts` | 公考契约：仓库定位（默认 `../learn-gov-job`）、`CONTRACT_VERSION` 与五项路径核对 |
 
 ## 要动别的仓库：能力放目标仓库，本项目只调用
 
@@ -215,6 +218,38 @@
   把「仓库里还有其它改动」这一句带回页面提示——不把别的会话的改动捎进这次提交；
 - 标熟不改笔记正文、不改分类与列表顺序，所以勾完留在原行；平铺时分类列补一颗「已掌握」徽标，
   分组时分类列整列收起（徽标随之隐藏，与英语笔记页同一口径）。
+
+## 公考页：知识点 / 错题 / 练习记录同页只读
+
+`src/pages/GovJobNotes`（路由 `/gov-job/notes`）读 learn-gov-job，把三类内容放在同一份列表里看：
+
+- 笔记索引 `records/gov-job.json`（`records`）与错题 `errors/errors.json`（`errors`）合并成元数据，
+  按 `note` 字段对上磁盘路径；磁盘上扫 `notes/<分类>/*.md` 与 `errors/<分类>/*.md`，索引里没有的文件
+  （目前是 `notes/<分类>/<分类>-练习记录.md`）也照常列出，标题取 H1、更新时间取文件 mtime。
+- 条目类型由位置与文件名派生：`errors/` 下是错题，`notes/` 下文件名含「练习记录」的是练习记录，
+  其余是知识点；分类键取索引的 `category` / `subject`，缺失时取目录名。
+- 复习字段只透传索引：`nextReview`、`reviewCount`、`streak`、`lapseCount` 与掌握态
+  （笔记看 `masteredAt`，错题看 `status === 'mastered'`）。排期规则住在记录仓库的
+  `note.py review` / `errreview`，本项目不算日期、不写回。
+- **页面只读**：不提供编辑、删除、标熟与复习打卡；复习用数据仓库自己的命令（`note.py due` /
+  `review` / `errreview`），改完刷新页面就能看到新排期。这样避免在本项目复刻目标仓库的排期与校验规则。
+
+接口与快照：
+
+| 入口 | 返回 | 用途 |
+| --- | --- | --- |
+| `GET /api/gov-job/notes`（构建期 `gov-job-notes.index.json`） | 分类清单 + 每条摘要 | 首屏列表 |
+| `GET /api/gov-job/notes?name=notes/…md`（构建期 `gov-job-notes/<相对路径>`） | 这一篇的正文 | 打开预览、刷新正文 |
+
+前端按 `isLocalCapable()` 切换接口与快照，正文路径逐段 `encodeURIComponent`（整串编码会把 `/` 编成
+`%2F`，静态文件与中间件都取不到）。契约每次请求都核对：`contractVersion` 必须等于
+`CONTRACT_VERSION`，`notesDir` / `errorsDir` / `recordsFile` / `errorsFile` / `categoriesFile`
+必须与读盘常量一致；对不上回 500 + 差异，构建期直接失败。
+
+页面形态：看板按分类清单分列（列内沿用表格当前排序，空列保留），表格平铺；两处共用同一份筛选
+（关键词、类型、复习状态、分类，条件记 localStorage）与排序（分类 / 下次复习 / 更新时间，默认更新时间倒序）。
+标题栏指标按全部数据算，不受筛选影响：知识点、错题篇数、练习记录份数（有才显示）与「到期」条数
+（已过期 + 今天到期；未排期不计入）。
 
 ## 前端取数
 

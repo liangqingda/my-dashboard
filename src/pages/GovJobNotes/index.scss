@@ -1,0 +1,44 @@
+/* 公考页错误提示条：页面外壳（内边距、标题、整页不滚动）由 MenuContentLayout 负责 */
+.errorBar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--app-line);
+  color: var(--app-status-danger);
+  font-size: 0.76rem;
+}
+
+.errorText {
+  overflow-wrap: anywhere;
+}
+
+.retry {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 2px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.retry:hover {
+  border-color: var(--app-accent);
+  color: var(--app-accent);
+}
+
+/* 展示形式各占一个面板：切过去的那一份第一次挂载后就一直留着，来回切只切显隐 */
+.pane {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 隐藏的那一份不参与布局与绘制；DOM 保留，切回来不用重新挂载 */
+.hiddenPane {
+  display: none;
+}

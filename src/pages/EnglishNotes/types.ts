@@ -4,6 +4,7 @@
  */
 
 import type { MarkdownPreviewFilter } from '@/components/modals/MarkdownPreviewModal/types/filter';
+import type { UseNotesViewModeResult } from '@/hooks/useNotesViewMode';
 import type { SortState } from '@/hooks/useTableSort';
 
 /**
@@ -51,21 +52,6 @@ export type EnglishNotesSnapshot = {
   notes: NoteSummary[];
   /** 记录仓库声明的分类清单（键、标题、顺序、是否展示），缺失时为空数组 */
   categories: NoteCategory[];
-};
-
-/** 笔记列表的展示形式：分列看板 / 表格平铺 */
-export type NotesViewMode = 'board' | 'table';
-
-/** 展示形式 hook 暴露的状态与动作（见 `hooks/useNotesViewMode.ts`） */
-export type UseNotesViewModeResult = {
-  /** 当前展示形式 */
-  view: NotesViewMode;
-  /** 当前是否为分列看板（图标与提示文案都按「切过去是什么」写） */
-  isBoardView: boolean;
-  /** 已经挂载过的展示形式：切过的都留着，来回切只切显隐 */
-  mounted: Record<NotesViewMode, boolean>;
-  /** 在两种展示形式之间切换 */
-  toggle: () => void;
 };
 
 /**

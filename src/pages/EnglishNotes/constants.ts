@@ -19,7 +19,6 @@ import type {
   NoteSortKey,
   NotesSort,
   NotesTimeRange,
-  NotesViewMode,
 } from './types';
 import { describeNoteDelete, runNoteDelete } from './utils/delete-note';
 
@@ -97,12 +96,6 @@ export const NOTES_STORAGE_SCOPE = 'english-notes';
 export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,
   'view-mode',
-);
-
-/** 展示形式的编解码：只认 board / table，写坏的存储值回落分列看板 */
-export const VIEW_MODE_CODEC = createChoiceCodec<NotesViewMode>(
-  ['board', 'table'],
-  'board',
 );
 
 /**

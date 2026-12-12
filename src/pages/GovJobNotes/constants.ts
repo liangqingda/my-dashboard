@@ -1,0 +1,124 @@
+/**
+ * 公考页的常量。
+ *
+ * 分类的键、中文标题、图标与列顺序**不在这里定义**：唯一来源是数据仓库的
+ * `notes/categories.json`，由中间件随快照一起下发（见 `docs/local-repo-data.md`）。
+ */
+
+import type { SortDirection } from '@/hooks/useTableSort';
+import { createChoiceCodec } from '@/utils/local-storage';
+import type { StoredCodec } from '@/utils/local-storage';
+import { scopedStorageKey } from '@/utils/page-storage';
+
+import type {
+  GovJobDue,
+  GovJobSort,
+  GovJobSortKey,
+} from './types';
+
+/** 表格里字段缺失时的占位，避免出现空单元格 */
+export const EMPTY_CELL = '—';
+
+/** 表格默认排序：按更新时间倒序，最近改过的在最上面 */
+export const DEFAULT_SORT: GovJobSort = {
+  direction: 'desc',
+  key: 'updated',
+};
+
+/** 各列的自然默认方向：分类按清单顺序读、下次复习最近的在前、更新时间新的在前 */
+export const SORT_DEFAULTS: Record<GovJobSortKey, SortDirection> = {
+  category: 'asc',
+  nextReview: 'asc',
+  updated: 'desc',
+};
+
+/**
+ * 这一页在 localStorage 里的页面标识：对应路由 `/gov-job/notes`
+ * （拼法见 `@/utils/page-storage`）。
+ */
+export const NOTES_STORAGE_SCOPE = 'gov-job-notes';
+
+/** 展示形式（分列看板 / 表格）的存储键 */
+export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'view-mode',
+);
+
+/** 列表筛选的存储键：关键词、分类、类型、复习状态分四个键存 */
+export const FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'filter-keyword',
+);
+
+export const FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'filter-category',
+);
+
+export const FILTER_KIND_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'filter-kind',
+);
+
+export const FILTER_DUE_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'filter-due',
+);
+
+/** 原样存字符串的编解码：没写过就是空串（关键词用它） */
+export const TEXT_CODEC: StoredCodec<string> = {
+  decode: (raw) => raw ?? '',
+  encode: (value) => value,
+};
+
+/**
+ * 字符串数组的编解码：存 JSON 数组，逐项校验、去重；没写过或写坏了回落空数组。
+ * 分类键与条目类型都用它——空数组都是「不按这一项筛」的合法默认态。
+ */
+export const STRING_LIST_CODEC: StoredCodec<string[]> = {
+  decode: (raw) => {
+    if (raw === null) {
+      return [];
+    }
+
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    return [
+      ...new Set(
+        parsed.filter((item): item is string => typeof item === 'string'),
+      ),
+    ];
+  },
+  encode: (value) => JSON.stringify(value),
+};
+
+/** 复习状态的编解码：只认五档，写坏的存储值回落「全部」 */
+export const DUE_CODEC = createChoiceCodec<GovJobDue>(
+  ['all', 'overdue', 'today', 'week', 'unscheduled'],
+  'all',
+);
+
+/** 复习状态下拉的五档：顺序即展示顺序 */
+export const DUE_OPTIONS: { value: GovJobDue; label: string }[] = [
+  { label: '全部复习状态', value: 'all' },
+  { label: '已过期', value: 'overdue' },
+  { label: '今天到期', value: 'today' },
+  { label: '7 天内到期', value: 'week' },
+  { label: '未排期', value: 'unscheduled' },
+];
+
+/** 下拉里只放档名 */
+export const DUE_SELECT_DATA = DUE_OPTIONS.map(({ label, value }) => ({
+  label,
+  value,
+}));

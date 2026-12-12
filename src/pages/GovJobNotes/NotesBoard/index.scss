@@ -1,0 +1,95 @@
+/* 公考看板：一列一科（列数与列标题来自数据仓库的分类清单），列内独立滚动；
+   hover 到某一列时这一列变宽，标题能整行展示。右缘让开滚动条窄轨，
+   与标题栏按钮对齐（与英语笔记看板同一套口径，见 `docs/pages.md`）。 */
+.board {
+  display: flex;
+  flex: 1 1 auto;
+  margin-inline-end: calc(-1 * var(--app-scroll-rail));
+  min-height: 0;
+}
+
+.column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 14px;
+  border-left: 1px solid var(--app-line);
+  /* 只过渡 flex-grow：宽度由兄弟列让出来，聚焦的那一列平滑吃进份额 */
+  transition: flex-grow 260ms var(--app-ease-layout);
+}
+
+/* hover 的这一列拿走更多份额（列数适中时约占三成半） */
+.column:hover {
+  flex-grow: 2;
+}
+
+.column:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+/* 最后一列右内边距改成一档窄轨：看板已吃掉这一档宽度，内容右缘仍停在页面右内边距上 */
+.column:last-child {
+  padding-right: var(--app-scroll-rail);
+}
+
+.columnTitle {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 0 8px;
+  color: var(--app-ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* 列标题后面的数量，如「资料分析 (2)」 */
+.columnCount {
+  margin-left: 4px;
+  color: var(--app-ink-faint);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 列内滚动：滚动条贴着列的右边缘、只占窄轨那么宽；
+   `scrollbar-gutter: stable` 常留滚动条那一格，行分隔线不会因滚动条忽隐忽现而抖动 */
+.columnBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-right: calc(-1 * var(--app-scroll-rail));
+  padding-right: calc(var(--app-scroll-rail) - var(--app-scrollbar-size));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--app-line);
+  list-style: none;
+}
+
+/* 窄屏：列不再挤成细条，改为固定宽 + 横向滚动，hover 也不再抢占份额 */
+@media (max-width: 900px) {
+  .board {
+    overflow-x: auto;
+  }
+
+  .column {
+    flex: 0 0 220px;
+  }
+
+  .column:hover {
+    flex-grow: 0;
+  }
+}
+
+/* 减弱动效时不做过宽过渡，宽度直接到位 */
+@media (prefers-reduced-motion: reduce) {
+  .column {
+    transition: none;
+  }
+}
