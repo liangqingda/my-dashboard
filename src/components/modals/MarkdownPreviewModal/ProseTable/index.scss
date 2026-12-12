@@ -15,3 +15,11 @@
   align-items: center;
   gap: 6px;
 }
+
+/*
+ * 按钮盒子对齐行框中心后，小写文字的视觉中心偏下，图标会看着挂高一格——
+ * 往下让 2px，落在小写 x-height 的视觉中心，不靠基线对齐（按钮无基线可对齐）。
+ */
+.recordIdCopyButton {
+  margin-top: 2px;
+}

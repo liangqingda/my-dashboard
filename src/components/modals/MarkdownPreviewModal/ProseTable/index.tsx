@@ -84,7 +84,13 @@ const ProseTr = ({ children }: ComponentProps<'tr'>) => {
       <td className={styles.recordIdValueCell}>
         {valueProps.children}
         {value ? (
-          <CopyIconButton iconSize={13} label="复制记录 ID" size="xs" text={value} />
+          <CopyIconButton
+            className={styles.recordIdCopyButton}
+            iconSize={13}
+            label="复制记录 ID"
+            size="xs"
+            text={value}
+          />
         ) : null}
       </td>
       {cells.slice(2)}
