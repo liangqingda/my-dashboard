@@ -4,7 +4,7 @@
  * 关键词一档输入 + 复习状态下拉 + 分类复选，改动即时生效、不用点「应用」。
  * 类型不在这里：它已经放到标题栏指标上，点一下即时切换（见页面 `index.tsx`）。
  * 分类复选走公共 `FreeCheckList`：全选行三态、整行热区、分割线都在组件里；
- * 一个没勾在筛选上等于「不按分类筛」，默认则是全部分类都勾上。面板本身无状态：
+ * 默认全部分类都勾上，一个都没勾会筛成空列表。面板本身无状态：
  * 条件由页面持有并持久化（见 `hooks/useNotesFilter`）。
  */
 
@@ -14,7 +14,7 @@ import { Stack } from '@mantine/core';
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
 import FreeCheckList from '@/components/fields/FreeCheckList';
 import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
-import { checkListState } from '@/components/fields/FreeCheckList/utils';
+import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelBody from '@/components/panels/FreePanelBody';
@@ -58,14 +58,12 @@ const NotesFilter = ({
     }),
   );
 
-  /**
-   * 分类复选是否真的收窄了结果：一个没勾（= 不限）与勾满（= 全要）都不算条件，
-   * 只有勾了一部分才让「重置」可点。
-   */
+  /** 勾满不算条件；勾一部分或一个没勾都让「重置」可点 */
   const categoryKeysAll = categoryEntries.map((entry) => entry.key);
-  const categoriesFiltered =
-    categoryKeys.length > 0 &&
-    !checkListState(categoryKeysAll, categoryKeys).allSelected;
+  const categoriesFiltered = isCheckSelectionNarrowed(
+    categoryKeysAll,
+    categoryKeys,
+  );
 
   const active =
     keyword.trim() !== '' || categoriesFiltered || due !== 'all';

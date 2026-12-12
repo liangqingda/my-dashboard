@@ -21,7 +21,10 @@ import dayjs from 'dayjs';
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
 import FreeCheckList from '@/components/fields/FreeCheckList';
 import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
-import { checkListState, collectCheckKeys } from '@/components/fields/FreeCheckList/utils';
+import {
+  collectCheckKeys,
+  isCheckSelectionNarrowed,
+} from '@/components/fields/FreeCheckList/utils';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelBody from '@/components/panels/FreePanelBody';
@@ -94,17 +97,15 @@ const NotesFilter = ({
     [entries],
   );
 
-  /**
-   * 分类是否真的收窄了结果：一个没勾（= 不限）与勾满（= 全要）都不算条件，
-   * 只有勾了一部分才让「重置」可点。
-   */
+  /** 勾满不算条件；勾一部分或一个没勾都让「重置」可点 */
   const allCategoryKeys = useMemo(
     () => collectCheckKeys(checkEntries),
     [checkEntries],
   );
-  const categoriesFiltered =
-    categoryKeys.length > 0 &&
-    !checkListState(allCategoryKeys, categoryKeys).allSelected;
+  const categoriesFiltered = isCheckSelectionNarrowed(
+    allCategoryKeys,
+    categoryKeys,
+  );
   const active =
     range !== 'all' || categoriesFiltered || keyword.trim() !== '';
 
@@ -147,7 +148,7 @@ const NotesFilter = ({
               />
             ) : null}
 
-            {/* 分类多选：全选行三态、父组三态与缩进都归公共清单；默认全选，全取消 = 不按分类筛 */}
+            {/* 分类多选：全选行三态、父组三态与缩进都归公共清单；默认全选，全取消会筛成空 */}
             <FreeCheckList
               allLabel={ALL_CATEGORIES_LABEL}
               collapsible

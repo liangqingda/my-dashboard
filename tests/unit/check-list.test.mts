@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   checkListState,
   checkListSummary,
-  collapseAllSelected,
+  isCheckSelectionNarrowed,
   selectionAfterToggle,
   selectionAfterToggleAll,
 } from '../../src/components/fields/FreeCheckList/utils.ts';
@@ -57,21 +57,21 @@ describe('checkListSummary', () => {
   });
 });
 
-describe('collapseAllSelected', () => {
-  it('勾满收成空数组，存储里只留一种「不限」', () => {
-    assert.deepEqual(collapseAllSelected(KEYS, [...KEYS]), []);
+describe('isCheckSelectionNarrowed', () => {
+  it('勾满不算收窄，筛选图标不亮', () => {
+    assert.equal(isCheckSelectionNarrowed(KEYS, [...KEYS]), false);
   });
 
-  it('勾了一部分保持原样', () => {
-    assert.deepEqual(collapseAllSelected(KEYS, ['note']), ['note']);
+  it('勾一部分算收窄', () => {
+    assert.equal(isCheckSelectionNarrowed(KEYS, ['note']), true);
   });
 
-  it('空数组保持空数组', () => {
-    assert.deepEqual(collapseAllSelected(KEYS, []), []);
+  it('一个都没勾也算收窄（会筛成空）', () => {
+    assert.equal(isCheckSelectionNarrowed(KEYS, []), true);
   });
 
-  it('没有选项时不误判为勾满', () => {
-    assert.deepEqual(collapseAllSelected([], []), []);
+  it('还没有选项时不算收窄', () => {
+    assert.equal(isCheckSelectionNarrowed([], []), false);
   });
 });
 

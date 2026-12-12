@@ -62,16 +62,13 @@ export const selectionAfterToggle = <T extends string>(
     : [...selected, key];
 
 /**
- * 判「分类条件是否真的收窄了结果」用的归并：勾满归并成空数组。
- *
- * 勾满与空数组在筛选上等价（都等于不按分类筛），归并后页面只判一次；
- * 清单本身按字面渲染，不再用这份归并后的值。
+ * 选择是否真的收窄了结果：勾满不算条件；一个都没勾也算条件（会筛成空列表）。
+ * 页面用它决定筛选图标是否高亮，清单本身只按字面渲染。
  */
-export const collapseAllSelected = <T extends string>(
+export const isCheckSelectionNarrowed = <T extends string>(
   keys: T[],
   selected: T[],
-): T[] =>
-  keys.length > 0 && keys.every((key) => selected.includes(key)) ? [] : selected;
+): boolean => keys.length > 0 && selected.length < keys.length;
 
 /** 折叠摘要：全选写「全部」，勾一部分报数量，一个没勾写「未选」 */
 export const checkListSummary = (

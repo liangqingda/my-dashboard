@@ -57,10 +57,11 @@ const toTimestamp = (publishedAt: string): number => {
 
 /** 有没有条件真的生效：决定 header 筛选图标高亮与「没筛到」的文案 */
 export const isNotesFilterActive = (
-  condition: NotesFilterCondition,
+  condition: Pick<NotesFilterCondition, 'date' | 'keyword' | 'range'>,
+  categoryNarrowed: boolean,
 ): boolean =>
   condition.keyword.trim() !== '' ||
-  condition.categoryKeys.length > 0 ||
+  categoryNarrowed ||
   buildWindow(condition.range, condition.date) !== null;
 
 /** 按条件过滤记录：没条件生效时原样返回 */
@@ -69,15 +70,14 @@ export const filterRecords = (
   condition: NotesFilterCondition,
   categoryLabels: Map<string, string>,
 ): TechRecord[] => {
-  const window = buildWindow(condition.range, condition.date);
-  const filteringByCategory = condition.categoryKeys.length > 0;
-  const query = condition.keyword.trim().toLowerCase();
-  const filteringByKeyword = query !== '';
-
-  if (window === null && !filteringByCategory && !filteringByKeyword) {
-    return records;
+  /** 分类清单已就绪却一个都没勾：没有分类能命中，直接空列表 */
+  if (condition.categoryKeys.length === 0 && categoryLabels.size > 0) {
+    return [];
   }
 
+  const window = buildWindow(condition.range, condition.date);
+  const query = condition.keyword.trim().toLowerCase();
+  const filteringByKeyword = query !== '';
   const selectedCategories = new Set(condition.categoryKeys);
 
   return records.filter((record) => {
@@ -96,7 +96,7 @@ export const filterRecords = (
       }
     }
 
-    if (filteringByCategory && !selectedCategories.has(record.category)) {
+    if (!selectedCategories.has(record.category)) {
       return false;
     }
 

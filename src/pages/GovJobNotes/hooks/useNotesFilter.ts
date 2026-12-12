@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { collapseAllSelected } from '@/components/fields/FreeCheckList/utils';
+import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import { useStoredState } from '@/hooks/useStoredState';
 import { readStoredString } from '@/utils/local-storage';
 
@@ -61,17 +61,11 @@ export const useNotesFilter = (
     }
   }, [categoryKeysAll, setCategoryKeys]);
 
-  /**
-   * 勾满与「一个没勾」筛选结果一样，统一归并成空后再判「条件是否生效」：
-   * 全选不该让 header 的筛选图标亮着。
-   */
-  const effectiveCategoryKeys = useMemo(
-    () => collapseAllSelected(categoryKeysAll, categoryKeys),
-    [categoryKeys, categoryKeysAll],
-  );
-
+  /** 只有勾选真的收窄了结果才亮筛选图标：全选不亮，一个没勾（会筛空）亮 */
   const active =
-    keyword.trim() !== '' || effectiveCategoryKeys.length > 0 || due !== 'all';
+    keyword.trim() !== '' ||
+    isCheckSelectionNarrowed(categoryKeysAll, categoryKeys) ||
+    due !== 'all';
 
   const apply = useCallback(
     (items: GovJobItem[]) =>

@@ -160,18 +160,22 @@ const dueMatch = (item: GovJobItem, due: GovJobDue): boolean => {
   return diff >= 0 && diff <= 7;
 };
 
-/** 按当前条件过滤条目：没条件时原样返回 */
+/** 按当前条件过滤条目：分类清单已就绪却一个都没勾时返回空列表 */
 export const filterItems = (
   items: GovJobItem[],
   condition: GovJobFilterCondition,
   maps: GovJobCategoryMaps,
 ): GovJobItem[] => {
+  if (condition.categoryKeys.length === 0 && maps.labels.size > 0) {
+    return [];
+  }
+
   const categories = new Set(condition.categoryKeys);
 
   return items.filter(
     (item) =>
       keywordMatch(item, condition.keyword, maps) &&
-      (categories.size === 0 || categories.has(item.categoryKey)) &&
+      categories.has(item.categoryKey) &&
       dueMatch(item, condition.due),
   );
 };

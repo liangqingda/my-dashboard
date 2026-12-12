@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import dayjs from 'dayjs';
 
-import { collapseAllSelected } from '@/components/fields/FreeCheckList/utils';
+import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import { useStoredState } from '@/hooks/useStoredState';
 import { readStoredString } from '@/utils/local-storage';
 import type { TechRecord } from '@/utils/tech-notes';
@@ -88,17 +88,11 @@ export const useNotesFilter = (
     }
   }, [categoryKeysAll, setCategoryKeys]);
 
-  const effectiveCategoryKeys = useMemo(
-    () => collapseAllSelected(categoryKeysAll, categoryKeys),
-    [categoryKeys, categoryKeysAll],
+  /** 只有勾选真的收窄了结果才亮筛选图标：全选不亮，一个没勾（会筛空）亮 */
+  const active = isNotesFilterActive(
+    { date, keyword, range },
+    isCheckSelectionNarrowed(categoryKeysAll, categoryKeys),
   );
-
-  const active = isNotesFilterActive({
-    categoryKeys: effectiveCategoryKeys,
-    date,
-    keyword,
-    range,
-  });
 
   const apply = useCallback(
     (records: TechRecord[]) =>

@@ -62,10 +62,11 @@ describe('公考页的展示口径', () => {
         title: '逻辑填空呼应',
       }),
     ];
+    const allCategories = CATEGORIES.map((category) => category.key);
     const apply = (condition) =>
       filterItems(
         items,
-        { categoryKeys: [], due: 'all', keyword: '', ...condition },
+        { categoryKeys: allCategories, due: 'all', keyword: '', ...condition },
         MAPS,
       );
 
@@ -74,6 +75,7 @@ describe('公考页的展示口径', () => {
     assert.equal(apply({ keyword: '言语理解' }).length, 1);
     assert.equal(apply({ categoryKeys: ['verbal'] }).length, 1);
     assert.equal(apply({ categoryKeys: ['verbal', 'reasoning'] }).length, 2);
+    assert.equal(apply({ categoryKeys: [] }).length, 0);
     assert.equal(apply({ keyword: '没这句' }).length, 0);
     assert.equal(apply({ due: 'overdue' }).length, 0);
     assert.equal(apply({ due: 'week' }).length, 0);
