@@ -5,8 +5,9 @@
  * 筛选本身是纯函数（见 `utils/notes`），这里只管状态、持久化与「没条件就不筛」。
  */
 
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
+import { collapseAllSelected } from '@/components/fields/FreeCheckList/utils';
 import { useStoredState } from '@/hooks/useStoredState';
 
 import {
@@ -31,6 +32,9 @@ import { filterItems } from '../utils/notes';
 const isKind = (value: string): value is GovJobKind =>
   value === 'note' || value === 'error' || value === 'practice';
 
+/** 类型全集：勾满等于不按类型筛，判「条件是否生效」时要用它归并 */
+const ALL_KINDS: GovJobKind[] = ['note', 'error', 'practice'];
+
 export const useNotesFilter = (
   maps: GovJobCategoryMaps,
 ): UseNotesFilterResult => {
@@ -52,21 +56,40 @@ export const useNotesFilter = (
   );
 
   const kinds = storedKinds.filter(isKind);
+  const categoryKeysAll = useMemo(() => [...maps.labels.keys()], [maps.labels]);
+
+  /**
+   * 勾满与「一个没勾」筛选结果一样，统一归并成空：面板只画「『全部』勾着、子项不勾」，
+   * header 的筛选图标也不会因为旧存储里的全量键一直亮着。
+   */
+  const effectiveKinds = useMemo(
+    () => collapseAllSelected(ALL_KINDS, kinds),
+    [kinds],
+  );
+  const effectiveCategoryKeys = useMemo(
+    () => collapseAllSelected(categoryKeysAll, categoryKeys),
+    [categoryKeys, categoryKeysAll],
+  );
 
   const active =
     keyword.trim() !== '' ||
-    categoryKeys.length > 0 ||
-    kinds.length > 0 ||
+    effectiveCategoryKeys.length > 0 ||
+    effectiveKinds.length > 0 ||
     due !== 'all';
 
   const apply = useCallback(
     (items: GovJobItem[]) =>
       filterItems(
         items,
-        { categoryKeys, due, keyword, kinds: storedKinds.filter(isKind) },
+        {
+          categoryKeys: effectiveCategoryKeys,
+          due,
+          keyword,
+          kinds: effectiveKinds,
+        },
         maps,
       ),
-    [categoryKeys, due, keyword, maps, storedKinds],
+    [due, effectiveCategoryKeys, effectiveKinds, keyword, maps],
   );
 
   const setKinds = useCallback(
@@ -84,10 +107,10 @@ export const useNotesFilter = (
   return {
     active,
     apply,
-    categoryKeys,
+    categoryKeys: effectiveCategoryKeys,
     due,
     keyword,
-    kinds,
+    kinds: effectiveKinds,
     reset,
     setCategoryKeys,
     setDue,

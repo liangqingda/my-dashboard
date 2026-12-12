@@ -5,9 +5,10 @@
  * 筛选本身是纯函数（见 `utils/filter-records`），这里只管状态、持久化与「没条件就不筛」。
  */
 
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import dayjs from 'dayjs';
 
+import { collapseAllSelected } from '@/components/fields/FreeCheckList/utils';
 import { useStoredState } from '@/hooks/useStoredState';
 import type { TechRecord } from '@/utils/tech-notes';
 
@@ -62,16 +63,34 @@ export const useNotesFilter = (
     [date, setDateState, setRangeState],
   );
 
-  const active = isNotesFilterActive({ categoryKeys, date, keyword, range });
+  /**
+   * 分类勾满等于「不按分类筛」，统一归并成空：面板只画「『全部分类』勾着、子项不勾」，
+   * 旧存储里存下的全量键也不会让 header 的筛选图标一直亮着。
+   */
+  const categoryKeysAll = useMemo(
+    () => [...categoryLabels.keys()],
+    [categoryLabels],
+  );
+  const effectiveCategoryKeys = useMemo(
+    () => collapseAllSelected(categoryKeysAll, categoryKeys),
+    [categoryKeys, categoryKeysAll],
+  );
+
+  const active = isNotesFilterActive({
+    categoryKeys: effectiveCategoryKeys,
+    date,
+    keyword,
+    range,
+  });
 
   const apply = useCallback(
     (records: TechRecord[]) =>
       filterRecords(
         records,
-        { categoryKeys, date, keyword, range },
+        { categoryKeys: effectiveCategoryKeys, date, keyword, range },
         categoryLabels,
       ),
-    [categoryKeys, categoryLabels, date, keyword, range],
+    [categoryLabels, date, effectiveCategoryKeys, keyword, range],
   );
 
   const reset = useCallback(() => {
@@ -84,7 +103,7 @@ export const useNotesFilter = (
   return {
     active,
     apply,
-    categoryKeys,
+    categoryKeys: effectiveCategoryKeys,
     date,
     keyword,
     range,
