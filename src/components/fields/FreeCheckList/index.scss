@@ -22,3 +22,51 @@
 .childRow {
   padding-left: 28px;
 }
+
+/* 可折叠清单的表头：左半边仍是全选热区，右侧放已选摘要与展开箭头 */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* 表头里的全选按钮：吃掉剩余宽度，但别把摘要与箭头挤出去 */
+.headerMain {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+/* 收起时的摘要：勾满写「全部」，勾一部分报数量 */
+.summary {
+  flex: 0 0 auto;
+  color: var(--app-ink-faint);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* 展开 / 收起箭头：独立热区，只负责折叠，不抢全选的点击 */
+.disclosure {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  color: var(--app-ink-faint);
+  transition: background var(--app-nav-row-transition);
+
+  &:hover {
+    background: var(--app-panel-row-hover);
+  }
+}
+
+/* 箭头方向：收起朝下，展开朝上 */
+.chevron {
+  transition: transform var(--app-nav-row-transition);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}

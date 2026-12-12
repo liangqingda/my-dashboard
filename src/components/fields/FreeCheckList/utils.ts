@@ -86,3 +86,15 @@ export const collapseAllSelected = <T extends string>(
   selected: T[],
 ): T[] =>
   keys.length > 0 && keys.every((key) => selected.includes(key)) ? [] : selected;
+
+/** 折叠摘要：全选写「全部」，勾一部分报数量，一个没勾写「未选」 */
+export const checkListSummary = (
+  allSelected: boolean,
+  selectedCount: number,
+): string => {
+  if (allSelected) {
+    return '全部';
+  }
+
+  return selectedCount > 0 ? `已选 ${selectedCount} 项` : '未选';
+};

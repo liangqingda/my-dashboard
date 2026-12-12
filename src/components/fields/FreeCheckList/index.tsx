@@ -6,8 +6,9 @@
  * 页面只给选项、已选键与改动回调，不再各自算 `allSelected / partiallySelected`。
  */
 
-import { Fragment, useMemo } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Divider, Group, Stack, UnstyledButton } from '@mantine/core';
+import { IconChevronDown } from '@tabler/icons-react';
 
 import FreeChoice from '@/components/fields/FreeChoice';
 import { cx } from '@/utils/cx';
@@ -15,6 +16,7 @@ import { cx } from '@/utils/cx';
 import type { CheckListItem, FreeCheckListProps } from './types';
 import {
   checkListState,
+  checkListSummary,
   collapseAllSelected,
   collectCheckKeys,
   selectionAfterToggle,
@@ -69,8 +71,12 @@ function FreeCheckList<T extends string>({
   onChange,
   allLabel,
   emptyMeansAll = false,
+  collapsible = false,
+  defaultCollapsed = false,
 }: FreeCheckListProps<T>) {
   const keys = useMemo(() => collectCheckKeys(entries), [entries]);
+  /** 可折叠清单默认是否收起：只在首次挂载时取一次，之后由用户点箭头控制 */
+  const [expanded, setExpanded] = useState(!defaultCollapsed);
 
   /**
    * 「空 = 不限」时勾满一律收成空数组：全选只保留「『全部』勾着、子项不勾」一种画法，
@@ -109,20 +115,64 @@ function FreeCheckList<T extends string>({
     );
   };
 
+  /** 收起时一行摘要：勾满就是「全部」，勾了一部分报数量，一个没勾是「未选」 */
+  const selectedCount = keys.filter((key) => chosen.has(key)).length;
+  const summary = checkListSummary(allSelected, selectedCount);
+  const showingEntries = !collapsible || expanded;
+
   return (
     <Stack gap={2}>
-      <CheckRow
-        checked={allSelected}
-        indeterminate={partiallySelected}
-        label={allLabel}
-        onPick={() =>
-          emit(selectionAfterToggleAll(keys, current, emptyMeansAll))
-        }
-      />
+      {collapsible ? (
+        <div className={styles.header}>
+          <UnstyledButton
+            className={cx(styles.row, styles.headerMain)}
+            onClick={() =>
+              emit(selectionAfterToggleAll(keys, current, emptyMeansAll))
+            }
+          >
+            <Group gap="xs" wrap="nowrap">
+              <FreeChoice
+                checked={allSelected}
+                control="checkbox"
+                indeterminate={partiallySelected}
+                readOnly
+              />
+              <span>{allLabel}</span>
+            </Group>
+          </UnstyledButton>
 
-      <Divider my={4} size="xs" />
+          <span className={styles.summary}>{summary}</span>
 
-      {entries.map((entry) => {
+          {/* 箭头只管展开 / 收起；点文字与勾选框仍是全选那一行 */}
+          <UnstyledButton
+            aria-expanded={expanded}
+            aria-label={expanded ? `收起${allLabel}` : `展开${allLabel}`}
+            className={styles.disclosure}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            <IconChevronDown
+              className={cx(styles.chevron, expanded && styles.chevronOpen)}
+              size={14}
+              stroke={1.8}
+            />
+          </UnstyledButton>
+        </div>
+      ) : (
+        <CheckRow
+          checked={allSelected}
+          indeterminate={partiallySelected}
+          label={allLabel}
+          onPick={() =>
+            emit(selectionAfterToggleAll(keys, current, emptyMeansAll))
+          }
+        />
+      )}
+
+      {showingEntries ? (
+        <>
+          <Divider my={4} size="xs" />
+
+          {entries.map((entry) => {
         if (entry.kind === 'group') {
           const childKeys = entry.items.map((item) => item.key);
           const checkedCount = childKeys.filter((key) => chosen.has(key)).length;
@@ -164,6 +214,8 @@ function FreeCheckList<T extends string>({
           />
         );
       })}
+        </>
+      ) : null}
     </Stack>
   );
 }

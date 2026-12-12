@@ -35,4 +35,11 @@ export type FreeCheckListProps<T extends string = string> = {
    * 默认 false：空 = 一个都没选，全选行不勾。
    */
   emptyMeansAll?: boolean;
+  /**
+   * 是否可折叠：长清单收起成一行「『全部…』+ 已选摘要 + 箭头」，
+   * 展开后才铺子项；短清单不必开。
+   */
+  collapsible?: boolean;
+  /** 首次挂载是否收起（仅 `collapsible` 时生效，之后由用户点箭头控制） */
+  defaultCollapsed?: boolean;
 };

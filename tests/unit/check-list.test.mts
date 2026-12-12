@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   checkListState,
+  checkListSummary,
   collapseAllSelected,
   selectionAfterToggle,
   selectionAfterToggleAll,
@@ -62,6 +63,14 @@ describe('selectionAfterToggleAll', () => {
     assert.deepEqual(selectionAfterToggleAll(KEYS, [], true), [...KEYS]);
     assert.deepEqual(selectionAfterToggleAll(KEYS, [...KEYS], true), []);
     assert.deepEqual(selectionAfterToggleAll(KEYS, ['note'], true), [...KEYS]);
+  });
+});
+
+describe('checkListSummary', () => {
+  it('全选写「全部」，勾一部分报数量，一个没勾写「未选」', () => {
+    assert.equal(checkListSummary(true, 10), '全部');
+    assert.equal(checkListSummary(false, 2), '已选 2 项');
+    assert.equal(checkListSummary(false, 0), '未选');
   });
 });
 
