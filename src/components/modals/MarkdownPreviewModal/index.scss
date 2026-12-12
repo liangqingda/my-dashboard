@@ -210,11 +210,13 @@
   color: var(--app-accent-contrast);
 }
 
+/* 引注块底色取 chrome 档（--app-surface-subtle），不抬成纯白卡片：
+   纯白压在画布纸上既晃眼、又像贴了一块白纸，与代码块同一档口径 */
 .prose blockquote {
   margin: 0 0 12px;
   padding: 8px 14px;
   border-left: 2px solid var(--app-accent);
-  background: var(--app-surface);
+  background: var(--app-surface-subtle);
   color: var(--app-ink-soft);
   font-family: var(--app-serif);
 }

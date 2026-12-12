@@ -11,7 +11,6 @@ import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSl
 import { recordDockId } from '@/dock/utils/dock-content';
 
 import RecordDetailBody from '../RecordDetailBody';
-import { RECORD_DETAIL_STORAGE_KEY } from '../constants';
 
 import type { RecordDetailModalProps } from './types';
 
@@ -38,13 +37,14 @@ const RecordDetailModal = ({
   title,
 }: RecordDetailModalProps) => {
   /**
-   * 页面弹窗的全屏是记住的阅读偏好：关掉重开、换一条记录都不重置。
-   * 程序坞恢复窗只当这一扇窗的会话态：初始从普通尺寸出来，不写存储，切到下一条记录也照样铺满。
+   * 全屏不记：每次打开都从普通尺寸开始，换一条记录也不重置这一次的尺寸。
+   * 程序坞恢复窗的全屏改走这一扇窗的会话态，切到下一条记录也照样铺满。
    */
-  const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen(
-    RECORD_DETAIL_STORAGE_KEY,
-    { session: dockOrigin === 'dock' },
-  );
+  const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen({
+    defaultActive: false,
+    opened: recordId !== null,
+    session: dockOrigin === 'dock',
+  });
   /** 换块滑动是否进行中：进行中先压住正文的取数转圈，滑完再放出来 */
   const [switching, setSwitching] = useState(false);
   const [slideDirection, stepWithDirection] = useSlideDirection();

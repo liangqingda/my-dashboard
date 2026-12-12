@@ -7,12 +7,11 @@
   margin: 0 0 14px;
 }
 
-/* 记录 ID 值格：原文与复制按钮一行、居中对齐，按钮不贴字；
-   必须是行内盒 + vertical-align: middle：单元格的 vertical-align: middle 只居中行内内容，
-   块级盒从单元格顶部起排，按钮会偏高；纯 inline-flex 又按基线对齐，按钮偏低 */
-.recordIdValue {
-  display: inline-flex;
+/* 记录 ID 值格：td 自身做 flex 行，文字与按钮在容器内垂直居中——
+   不依赖单元格 vertical-align（行内盒按基线对齐会偏低、块级盒从顶部起排会偏高）；
+   作者表 width:auto，td 改 flex 不影响列宽，padding / 边框仍由 table[style] td 给 */
+.recordIdValueCell {
+  display: flex;
   align-items: center;
   gap: 6px;
-  vertical-align: middle;
 }

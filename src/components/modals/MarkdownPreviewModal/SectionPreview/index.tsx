@@ -97,11 +97,14 @@ const SectionPreview = ({
   const [slideDirection, stepWithDirection] = useSlideDirection();
 
   /**
-   * 全屏与字号都是「怎么看」的偏好：页面弹窗按入口各记一套；
-   * 程序坞恢复窗（`dockOrigin: 'dock'`）只当这一扇窗的会话态，不写存储，换一段也照样铺满。
+   * 字号 / 目录收起是「怎么看」的偏好，按入口各记一套；
+   * 全屏不记——每次打开都固定从普通尺寸开始，这一次点开只属于这一次。
+   * 程序坞恢复窗（`dockOrigin: 'dock'`）的全屏改走这一扇窗的会话态，换一段也照样铺满。
    */
   const storageKey = sectionPreviewStorageKey(storageScope, variant);
-  const { fullscreen, toggle } = useModalFullscreen(storageKey, {
+  const { fullscreen, toggle } = useModalFullscreen({
+    defaultActive: false,
+    opened: section !== null,
     session: dockOrigin === 'dock',
   });
   const proseFont = useProseFontScale(storageKey);

@@ -1,14 +1,16 @@
 /**
  * 弹窗全屏的状态：把整个框体铺满视口，只放大可读空间。
  *
- * 三种口径：
- * - 页面弹窗默认把全屏当「怎么看」的偏好，记在 localStorage 里：换篇、关掉重开、刷新页面后
- *   都还是上次的样子；
- * - 页面弹窗也可以传 `defaultActive`：全站设置「打开即全屏」决定每次打开的初始尺寸，
- *   不再读写存储（关掉重开按设置重新来，手动改的尺寸只属于这一次）；
- * - **程序坞里的窗不写存储**（传 `session: true`）：全屏属于这一扇窗的这一次打开，
- *   收起 / 关窗后重新打开回到初始尺寸；初始铺满同样按全站「打开即全屏」由程序坞定好，
+ * 全屏是「这一次打开」的临时尺寸，**不进 localStorage**：进 / 退全屏都只是当下的动作，
+ * 记下来只会在下次打开时给一个意料之外的尺寸。三种口径：
+ * - 页面弹窗传 `defaultActive`（全站「打开即全屏」）：每打开一次按它定初始尺寸，
+ *   手动切换只属于这一次；
+ * - 不传 `defaultActive` 的弹窗（子区块预览、记录详情）固定从普通尺寸开始，同样只属于这一次；
+ * - **程序坞里的窗传 `session: true`**：改读这一扇窗的会话态（`windowFullscreen`），
  *   窗内翻到别的内容时由程序坞把会话带过去。
+ *
+ * 常驻挂载的弹窗（开着关着都在 DOM 里）必须传 `opened`：不然这一次切到的尺寸会留到下一次打开。
+ * 不传按「一直开着」算，只在挂载时用一次初始值。
  *
  * Esc 不归这里管：Esc 永远是「关掉弹窗」，全屏跟着一起关——同一个键在两种模式下意思不同，
  * 用户只会记住那一次「按了没关掉」。
@@ -17,25 +19,20 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { useDockOptional } from '@/dock/hooks/useDock';
-import { useStoredField } from '@/hooks/useStoredField';
-import { FLAG_FIELD_CODEC } from '@/utils/local-storage';
-
-/** 全屏在偏好对象里的字段名：各弹窗的命名空间不同，字段名一致 */
-export const FULLSCREEN_FIELD = 'fullscreen';
 
 type UseModalFullscreenOptions = {
   /**
-   * 这一层是不是程序坞窗口：为真时全屏不写存储，改读 / 改程序坞这一扇窗的会话态
+   * 这一层是不是程序坞窗口：为真时全屏改读 / 改程序坞这一扇窗的会话态
    * （`windowFullscreen`），窗内换内容会跟着新内容一起铺满。
    */
   session?: boolean;
   /**
-   * 打开时的初始全屏（全站设置里的「打开即全屏」）：传了就每次打开都按它来，
-   * 不读写存储；不传则继续按存储记住上次的尺寸。
+   * 每次打开时的初始全屏（全站设置里的「打开即全屏」）：给了就按它来；
+   * 不给（或给 `false`）就是固定从普通尺寸开始。
    */
   defaultActive?: boolean;
   /**
-   * 弹窗开着没有：配合 `defaultActive` 在每次打开时重新套用设置。
+   * 弹窗开着没有：配合 `defaultActive` 在每次打开时重新套用这一口径。
    * 不传按「一直开着」算，只在挂载时用一次初始值。
    */
   opened?: boolean;
@@ -44,24 +41,16 @@ type UseModalFullscreenOptions = {
 /**
  * 管理弹窗的全屏开关。
  *
- * @param storageKey 记住这组偏好的 localStorage 命名空间键（每个业务弹窗一个对象，互不影响）
- * @param options `session: true` 用于坞窗；`defaultActive` 用于「打开即全屏」的全站口径
+ * @param options `session: true` 用于坞窗；`defaultActive` 是每次打开时的初始全屏
  * @returns `fullscreen` 当前是否全屏，`toggle` 切换
  */
 export const useModalFullscreen = (
-  storageKey: string,
   options: UseModalFullscreenOptions = {},
 ): {
   fullscreen: boolean;
   toggle: () => void;
 } => {
-  const [stored, setStored] = useStoredField(
-    storageKey,
-    FULLSCREEN_FIELD,
-    FLAG_FIELD_CODEC,
-  );
-  const hasDefault = options.defaultActive !== undefined;
-  /** 会话态（程序坞窗）也要能按全站默认值铺一帧：初始值取默认，之后跟随会话态 */
+  /** 这一次的尺寸：初始按 `defaultActive`，之后只跟着用户手动切换变 */
   const [pageActive, setPageActive] = useState(
     options.session !== true && options.defaultActive === true,
   );
@@ -69,29 +58,22 @@ export const useModalFullscreen = (
   const dock = useDockOptional();
   const session = options.session === true ? dock : null;
 
-  /* 布局效果里重置：打开那一帧就按设置定好尺寸，不先画一次普通窗再跳成全屏 */
+  /* 布局效果里重置：打开那一帧就按口径定好尺寸，不先画一次上次的尺寸再跳回来 */
   useLayoutEffect(() => {
-    if (!hasDefault) {
-      return;
-    }
-
     const opened = options.opened !== false;
 
     if (opened && !wasOpened.current) {
-      setPageActive(options.defaultActive === true);
+      setPageActive(options.session !== true && options.defaultActive === true);
     }
 
     wasOpened.current = opened;
-  }, [hasDefault, options.defaultActive, options.opened]);
+  }, [options.defaultActive, options.opened, options.session]);
 
   /*
-   * 会话态（坞窗）的初始铺满来自 Provider 按全站设置写进 `windowFullscreen` 的那一份；
-   * 会话建立前的第一帧先用默认值撑住，避免先画普通窗再跳成全屏。
+   * 坞窗的初始铺满由 Provider 按全站设置写进 `windowFullscreen`，这里只跟着会话走；
+   * 没挂在 Provider 下（不该出现）时退回普通尺寸。
    */
-  const sessionStartActive =
-    session !== null ? session.windowFullscreen : pageActive;
-  const pageFullscreen = hasDefault ? pageActive : stored;
-  const fullscreen = session === null ? pageFullscreen : sessionStartActive;
+  const fullscreen = session === null ? pageActive : session.windowFullscreen;
 
   const toggle = useCallback(() => {
     if (session !== null) {
@@ -100,14 +82,8 @@ export const useModalFullscreen = (
       return;
     }
 
-    if (hasDefault) {
-      setPageActive((active) => !active);
-
-      return;
-    }
-
-    setStored(!stored);
-  }, [hasDefault, session, setStored, stored]);
+    setPageActive((active) => !active);
+  }, [session]);
 
   return { fullscreen, toggle };
 };

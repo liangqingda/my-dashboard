@@ -20,9 +20,9 @@ export const SAVED_HINT_DURATION = 3000;
  * 偏好命名空间的拼法：`<页面标识>:<组件>`。页面标识由调用方给（路由，如 `english-notes`，
  * 见 `@/utils/page-storage`），所以同一个预览弹窗挂在不同页面时各记各的偏好。
  *
- * 主预览这一套里存全屏（字段 `fullscreen`，见 `FreeModal` 的 `useModalFullscreen`）、
- * 正文字号偏移、目录收起状态、文档内交互四项。全屏 / 字号 / 目录收起都是「怎么看」的偏好，
- * 换篇、关掉重开、刷新页面后都保持上次的样子。
+ * 主预览这一套里存正文字号偏移、目录收起状态、文档内交互三项，都是「怎么看」的偏好，
+ * 换篇、关掉重开、刷新页面后都保持上次的样子。**全屏不在这里记**（见 `FreeModal` 的
+ * `useModalFullscreen`）：每次打开按全站「打开即全屏」重新定尺寸。
  */
 export const mainPreviewStorageKey = (scope: string): string =>
   scopedStorageKey(scope, 'markdown-preview');
@@ -30,7 +30,8 @@ export const mainPreviewStorageKey = (scope: string): string =>
 /**
  * 子区域预览的命名空间：锚点预览与折叠块预览各一套，都在同一个页面标识下
  * （`<标识>:anchor-section-preview` / `<标识>:details-section-preview`）。
- * 两层叠在主预览上，各自的全屏 / 字号 / 目录收起互不影响，也不会改到底下那篇。
+ * 两层叠在主预览上，各自的字号 / 目录收起 / 聚焦勾选互不影响，也不会改到底下那篇；
+ * 全屏不记，每次打开都固定从普通尺寸开始。
  */
 export const sectionPreviewStorageKey = (
   scope: string,

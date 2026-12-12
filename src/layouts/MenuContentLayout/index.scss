@@ -113,10 +113,11 @@
   min-width: 0;
 }
 
-/* 一条指标：标签不收缩，值吃剩余宽度、放不下才省略 */
+/* 一条指标：标签不收缩，值吃剩余宽度、放不下才省略。
+   标签小、值大，按中线居中而非基线对齐——基线对齐时小标签贴着数字基线，盒子显得偏高 */
 .stat {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
   min-width: 0;
 }

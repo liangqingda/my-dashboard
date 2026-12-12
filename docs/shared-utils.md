@@ -60,7 +60,7 @@
 | 组件是否仍挂载（异步回调写状态前挡卸载后的迟到响应） | `@/hooks/useMounted` |
 | 单击 / 双击的区分（单击延后一个双击窗口，第二下到来就作废） | `@/hooks/useSingleOrDoubleClick` |
 | 界面状态的本地持久化（展开 / 收起、全屏、视图形态） | `@/hooks/useStoredState` + `@/utils/local-storage` 的 `FLAG_CODEC` / `STRING_CODEC` / `createChoiceCodec(choices, fallback)` / `createRangedNumberCodec(min, max, fallback)`（滑块这类固定档位，脏值与越界回落默认）；不在组件里直接读写 `localStorage`，也不自己 try/catch |
-| 一个弹窗的整组偏好（同一次阅读的全屏 / 字号 / 目录收起…） | `@/hooks/useStoredField(key, field, codec)` + `FLAG_FIELD_CODEC` / `createChoiceFieldCodec(choices, fallback)` |
+| 一个弹窗的整组偏好（同一次阅读的字号 / 目录收起 / 聚焦勾选…；全屏这类「这一次打开」的尺寸不记） | `@/hooks/useStoredField(key, field, codec)` + `FLAG_FIELD_CODEC` / `createChoiceFieldCodec(choices, fallback)` |
 | 「id → 一条带保存时刻的记录」的本地记忆（阅读位置、视频续播点：过期自动删、超条数丢最久没更新） | `@/utils/stored-table` 的 `createStoredTable({ storageKey, maxEntries, maxAgeMs, isValid })`（存 localStorage 的一个键；读写失败静默降级，过期项在读取时顺手删掉） |
 | 存储键的拼法（不知道键该怎么起名） | `@/utils/page-storage` 的 `pageStorageScope` / `pageStorageKey` / `scopedStorageKey`；细则见下面「存储键的命名」，不要手拼字符串 |
 
@@ -80,14 +80,14 @@
   不写旧键迁移、不保留旧字段别名。
 - 例：`english-notes:view-mode`、`english-notes:notes-filter-range`、
   `english-notes:markdown-preview`、`english-notes:anchor-section-preview`、
-  `english-knowledge-base:record-detail`、`english-notes:fullscreen`、
+  `english-notes:fullscreen`、
   `files:current-dir`、`files:favorites`、`files:type-filter`、`files:view-mode`、
   `files:video-preview`（视频预览的一组偏好）、`files:video-open-mode`、`files:video-app`。
 - **应用级偏好**（整个工作台共用、不属于某一页，如主导航收起、程序坞）用 `app:<能力>`：
   `app:dock`、`app:dock-open`、`app:sidebar`、`app:markdown-scroll`、`app:video-progress`。
 - **同一个公共组件挂在不同页面必须各记一套**：页面把标识传给组件（如 `MarkdownPreviewModal` 的
   `storageScope`），组件内部再拼 `<标识>:<组件>`；组件不许自己写死页面标识，否则两页会共用同一份
-  全屏 / 字号。
+  字号 / 目录收起。
 - 同一组件持有的一组偏好存成一个对象（见上表那一行），字段名也留在该模块 `constants.ts`；
   页面里彼此独立的条件（视图形态、筛选范围 / 关键词）仍可一个键一个值，但前缀必须是这一页的标识；
   只有一项的命名空间不用为了凑格式再多套一层。

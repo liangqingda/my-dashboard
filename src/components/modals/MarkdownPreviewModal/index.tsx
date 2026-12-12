@@ -90,10 +90,10 @@ const MarkdownPreviewModal = ({
   /** 全站设置里的「Markdown 打开即全屏」：页面弹窗与程序坞恢复窗都按它决定初始铺满 */
   const { markdownFullscreen } = useSettings().settings;
   /**
-   * 全屏开关：页面弹窗与程序坞恢复窗都按全站设置决定每次打开是否铺满（手动改只属于这一次）；
-   * 程序坞窗不写存储（收起 / 关掉重开回到设置口径），窗内换一篇也照样铺满。
+   * 全屏开关：页面弹窗与程序坞恢复窗都按全站设置决定每次打开是否铺满（手动改只属于这一次，
+   * 不进存储）；程序坞窗改走这一扇窗的会话态，窗内换一篇也照样铺满。
    */
-  const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen(storageKey, {
+  const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen({
     defaultActive: markdownFullscreen,
     opened,
     session: dockOrigin === 'dock',

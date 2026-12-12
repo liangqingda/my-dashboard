@@ -238,7 +238,7 @@
 - 每个按钮的组件与能力（复制、筛选、字号、编辑流程、删除按钮都由调用方塞进对应插槽）；
   外壳只管**键位**：复制复制什么、删除时怎么确认仍归调用方（`copy.text` 与 `onRequestDelete`）；
 - 正文内容与其滚动方式；
-- 全屏状态的存储（用下面的 `useModalFullscreen` 才记得住，不传 `fullscreen` 就没有全屏按钮）。
+- 全屏的初始尺寸（用下面的 `useModalFullscreen` 才定得下来，不传 `fullscreen` 就没有全屏按钮）。
 
 ## props
 
@@ -275,7 +275,7 @@
 | `frame` / `size` / `centered` / `closeLabel` | `frame` 定非全屏框体的档位：`fill`（默认）只有从程序坞图标打开、且坞条露着时才铺满坞条上方，其余（页面里打开的、坞条收起时的坞窗）都是居中旧档；`fixed` 是固定尺寸小窗，宽度走 `size`（默认 `min(1200px, 92vw)`）、高度随内容。`size` 与 `centered` 在铺满档之外都参与（铺满时贴下沿摆、宽度铺到视口两侧）；`closeLabel` 是关闭按钮的 `aria-label` |
 | `contentClassName` / `bodyClassName` / `innerClassName` | 只加增量类名，复制框体 / header 样式不算；`innerClassName` 加在 Mantine 内层定位容器上（全屏时清两侧 5vw 内边距用） |
 
-## 全屏偏好：`hooks/useModalFullscreen`
+## 全屏状态：`hooks/useModalFullscreen`
 
 这里管的是「框体放大到视口」的阅读全屏；视频预览的**整块屏幕全屏**走浏览器 Fullscreen API，
 状态来自 `@/hooks/useBrowserFullscreen`，但**按钮仍用本组件的 `fullscreen` 插槽**（header 里
@@ -283,25 +283,29 @@
 
 
 ```ts
-const { fullscreen, toggle } = useModalFullscreen(storageKey);
-// 坞窗里只当一次打开会话，不写存储：
-const { fullscreen, toggle } = useModalFullscreen(storageKey, { session: true });
 // 页面预览按全站「打开即全屏」每次打开重置，手动切换只属于这一次：
-const { fullscreen, toggle } = useModalFullscreen(storageKey, {
+const { fullscreen, toggle } = useModalFullscreen({
   defaultActive: settings.markdownFullscreen,
   opened,
 });
+// 没有全站开关的弹窗固定从普通尺寸开始：
+const { fullscreen, toggle } = useModalFullscreen({
+  defaultActive: false,
+  opened,
+});
+// 坞窗里只当一次打开会话：
+const { fullscreen, toggle } = useModalFullscreen({ session: true, opened });
 ```
 
-- 每个业务弹窗**一个自己的命名空间**（localStorage 里的一个 JSON 对象，全屏存在它的 `fullscreen` 字段）：
-  键是 `<页面标识>:<组件>`（页面标识 = 路由，拼法见 `docs/shared-utils.md` 的「存储键的命名」），
-  如 `english-notes:markdown-preview`、`english-notes:anchor-section-preview`、
-  `english-notes:details-section-preview`、`english-knowledge-base:record-detail`——
-  md 预览的三层与记录详情各记各的；同一个弹窗挂到第二页时由那一页传自己的标识，不能沿用第一页的；
-- **程序坞恢复窗传 `session: true`**：全屏改读程序坞这一扇窗的会话态 `windowFullscreen`，
-  不读也不写上面的存储；收起 / 关窗后重新打开回到初始尺寸，窗内换一条内容时由程序坞把会话带过去；
-- **传 `defaultActive` + `opened`**：按全站「打开即全屏」在每次打开时重置，不读也不写上面的
-  存储（手动切换只属于这一次）；页面弹窗与程序坞恢复窗同一口径；
+- **全屏不进 localStorage**：进 / 退都只是当下的动作，记下来只会在下次打开时给一个意料之外的
+  尺寸；各业务弹窗的命名空间（`<页面标识>:<组件>`，拼法见 `docs/shared-utils.md` 的「存储键的命名」）
+  里只放字号、目录收起这类「怎么看」的阅读偏好；
+- **`defaultActive` 是每次打开的初始尺寸**：页面弹窗跟全站「打开即全屏」走（主预览），
+  没有对应开关的（子区块预览、记录详情）固定 `false`；不给 `defaultActive` 等同于 `false`；
+- **常驻挂载的弹窗必须传 `opened`**：关了再开按初始口径重来，这一次切到的尺寸不会留到下一次；
+  不传按「一直开着」算，只在挂载时取一次初始值；
+- **程序坞恢复窗传 `session: true`**：全屏改读这一扇窗的会话态 `windowFullscreen`（初始值由程序坞
+  按全站设置定好），窗内换一条内容时由程序坞把会话带过去；收起 / 关窗后重开按程序坞口径重新来；
 - 状态由调用方持有，用来参与正文排版；`Esc` 永远关弹窗（连带退出全屏），不是切全屏。
   浏览器整屏（`useBrowserFullscreen`）里这一下 Esc 被浏览器自己拿去退整屏、页面收不到 keydown，
   所以那两种预览把 `userExitTick` 交回外壳，退掉整屏后仍按 Esc 口径收场。

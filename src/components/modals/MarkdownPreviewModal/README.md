@@ -28,7 +28,7 @@
 | `Editor` | `ComponentType<MarkdownEditorProps>`（可选） | 这一类文档的定制编辑器；不传则点「编辑」只给定制提示 |
 | `filter` | `MarkdownPreviewFilter`（可选） | 预览态的内容筛选槽：传了才出现 header 的筛选图标按钮与就近弹层；筛什么、怎么持久化由调用方给。编辑态与保存始终用未筛选的原文 |
 | `documents` | `MarkdownPreviewDocuments`（可选） | 打开这篇的那个页面本来有的那几篇 Markdown：传了才出现 header 的列表图标按钮与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
-| `noteLink` | `MarkdownPreviewNoteLink`（可选） | 正文双链 `[[id|原文]]` 的打开回调：点指向另一篇笔记的内链时把目标 id 交回调用方，由调用方在记录集里命中并打开；组件不认识笔记记录集，未命中由调用方降级。不传则双链不挂点击行为 |
+| `noteLink` | `MarkdownPreviewNoteLink`（可选） | 正文双链 `[[id|原文]]` 的打开回调：点指向另一篇笔记的内链时把目标 id 交回调用方，由调用方在记录集里命中并打开；组件不认识笔记记录集，未命中由调用方降级。不传则点了不动作——双链的 `note://` 不是可访问 URL，无论传没传都拦住默认导航，不会让浏览器按未知协议跳成空白页 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
 | `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header 第一组末尾的「归档」勾选框（`FreeChoice`，排在编辑按钮左边，前面用 `GroupDivider` 自己隔出一条组间竖线——它自成一组）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
 | `sectionFocus` | `MarkdownPreviewSectionFocus`（可选） | 子区域预览 header 里的那个勾选框（如「只看错题」）：传了才出现，勾上后按 `apply` 裁这一段正文。`label` / `hint` / `apply` / `emptyHint` 由调用方给，`available(section)` 决定这一段出不出现——**组件不认识「错题」这类语义**；勾选态按入口记进这一层的偏好，只作用于「读」 |
@@ -60,6 +60,10 @@
 `--app-ink`，比正文与 `strong` 更显眼——代码仍靠等宽字体 + 芯片底与标题区分，不会被读成小标题。
 浅色下 chrome 比画布纸（`--app-bg`）略沉一档，芯片靠 `--app-line` 细边与纸面分开。
 新的 Markdown 渲染面复用这组令牌，不要在页面里另挑代码配色。
+
+**引用块（blockquote）**：底色同样取 chrome 档 `--app-surface-subtle`，不抬成纯白卡片
+（`--app-surface`）——纯白压在画布纸上晃眼、像贴了一块白纸，与代码块同一条理由；左侧 2px
+主色竖线是它唯一的强调，底色只做衬托，不再另描细边。
 
 **表格外框**：GFM 表格整体描一条 `--app-line` 外框、圆角 8px，行与行之间仍是 1px 单线（表头行靠
 `th` 的下边框、其余靠 `td`）。因此 `border-collapse` 必须是 `separate` + `border-spacing: 0`——
@@ -281,10 +285,10 @@ header 文档操作组里的「文档内交互方式」图标按钮（`Interacti
   所以 `section` 口径下会跨小节跳（讲解里的两个锚点分别指向两轮不同的 h1）；组里只有一块时两侧按钮都置灰；
 - **正文不重复本节标题**：区块从标题的下一行开始截取，标题只出现在 header；块内目录因此也只列
   下属标题（跳到 h2 时目录里是它的 h3…），目录高亮与点目录定位都按这份短了一层的正文算；
-- 字号 / 全屏 / 目录收起 / 聚焦勾选态是**这一层自己的**记住值（按 `variant` 存进锚点预览或折叠块预览的命名空间），
+- 字号 / 目录收起 / 聚焦勾选态是**这一层自己的**记住值（按 `variant` 存进锚点预览或折叠块预览的命名空间），
   与另一层、与主预览都不互相影响；换块不重置；字号弹层换块后按归属算作收起
-  （记录「这一块」的派生状态，不在 effect 里 `setState`）。**从程序坞恢复窗打开的这一层例外**：
-  全屏是这一扇窗的会话态（`session: true`），不写存储，换块 / 收起重开都不带全屏；字号与目录收起照旧记住；
+  （记录「这一块」的派生状态，不在 effect 里 `setState`）。**全屏不记**：页面里点开的、从程序坞恢复的
+  都固定从普通尺寸开始，这一次点开只属于这一次（坞窗内换块时铺满由程序坞的会话带着走）；
 - 换块时正文落到**那一块自己的阅读位置**（`hooks/useDocumentScrollMemory`），没记过才回顶部；目录高亮按**这一块**的标题重算；
 - **可单独收进程序坞**：`PreviewOverlays` 按当前区块派生 `dock` 描述符（id 含入口类型、笔记名与区块定位 key，快照存笔记名、`variant`、blockKey、切换口径与区块标题）；后备路径按笔记名取回整篇，复用同一套纯解析函数切回这一段，恢复窗带 `dockOrigin="dock"`、`dockId={entry.id}`，再收起只回坞；
 - **聚焦勾选框只裁「读」**（`sectionFocus`，英语笔记页的「只看错题」用它）：勾上后这一段正文按调用方的
@@ -536,7 +540,7 @@ header 右侧的图标按钮（排在刷新之后、编辑操作之前；编辑�
 （去外边距、描边与圆角），目录默认全展开且列加宽，只放大可读高度。
 正文那一栏（1020px、居中）**不分模式**：`.prose` 自己就收好，程序坞窗、页面窗、全屏窗同一档，
 窗宽出这一栏就左右让开；全屏只多放大 2px 字号。
-注意这条只属于**主预览**：子区域预览的全屏同样走外壳铺满档，正文放大口径与主预览一致；子区块没有对应的全站「打开即全屏」开关，坞里单独打开的子区块窗仍从普通尺寸出来。
+注意这条只属于**主预览**：子区域预览的全屏同样走外壳铺满档，正文放大口径与主预览一致；子区块没有对应的全站「打开即全屏」开关，页面里点开的与坞里恢复的都固定从普通尺寸开始。
 
 - **正文整体再放大 2px**（正文、各级标题、表格、折叠块标题同档）：各档字号都写成
   `calc(基准 + var(--prose-grow) + var(--prose-extra))`，`.prose` 里 `--prose-grow` 为 `0px`，
@@ -549,8 +553,8 @@ header 右侧的图标按钮（排在刷新之后、编辑操作之前；编辑�
   再点一次这个图标。
 - **每次打开按全站设置 `markdownFullscreen` 决定是否铺满**（顶栏「设置 → 预览 → Markdown」）：
   页面弹窗与程序坞恢复窗同一口径——打开时铺满就铺满、设置关着就从常规大小开始；在窗里手动点全屏只属于这一次，
-  关掉重开回到设置口径，不再写 `<页面标识>:markdown-preview` 的 `fullscreen` 字段。
-  **程序坞恢复窗不写存储**：窗内换一篇内容时由程序坞把这一扇的铺满会话带过去，收起 / 关窗后重开回到设置口径。
+  关掉重开回到设置口径，全屏不写 localStorage（见 `FreeModal` 的 `useModalFullscreen`）。
+  **程序坞恢复窗**：窗内换一篇内容时由程序坞把这一扇的铺满会话带过去，收起 / 关窗后重开回到设置口径。
 - **编辑态不退出全屏**：进编辑（含草稿预览）只收掉切换入口（header 按钮与 `F` 键），框体仍是铺满的
   ——「怎么看」不随「是不是在编辑」变，编辑器也不会因为点了一下铅笔就缩回阅读窗大小。
   实现靠 `FreeModal` 的 `fullscreen.showToggle`（尺寸由 `active` 单独决定），不要把整个 `fullscreen` 传成空。
@@ -672,7 +676,7 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 
 | 当时状态 | 按 Esc |
 | --- | --- |
-| 预览态（含全屏） | 关掉弹窗；页面弹窗记住全屏、下次打开还是全屏，程序坞恢复窗不记、重开按「打开即全屏」设置 |
+| 预览态（含全屏） | 关掉弹窗（全屏跟着一起结束）；下次打开按各自口径重来：主预览按「打开即全屏」设置，子区块预览固定普通尺寸 |
 | header 弹层开着 | 只收弹层，弹窗留着（两层浮层不该被一下全关掉，`closeOnEscape` 由 `panel` 把关） |
 | 删除确认层开着 | 只收确认层，弹窗留着（`closeOnEscape` 由 `remove` 的 `confirming` 把关；删除中 Esc 不动作） |
 | 子区域预览开着（锚点区块 / 折叠块任一层） | 只关那一层，主弹窗留着（`closeOnEscape` 由 `interactions.subPreviewOpen` 把关） |
