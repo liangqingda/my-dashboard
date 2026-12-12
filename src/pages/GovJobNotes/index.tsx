@@ -94,6 +94,11 @@ const GovJobNotes = () => {
 
   /** 打开的条目、正文与翻篇 */
   const activeNote = useActiveNote(visibleItems);
+  /**
+   * 正文双链点开的那一条：与英语 / 技术笔记同一套——单独一份取数状态，
+   * 再叠一扇只读预览窗，底下那篇连同阅读位置都留着，返回只收掉这一层。
+   */
+  const referenceNote = useActiveNote(visibleItems);
 
   const position =
     activeNote.active === null
@@ -250,10 +255,28 @@ const GovJobNotes = () => {
         onClose={activeNote.close}
         onNext={visibleItems.length > 1 ? () => activeNote.step(1) : null}
         onOpen={activeNote.open}
+        onOpenNote={referenceNote.open}
         onPrevious={visibleItems.length > 1 ? () => activeNote.step(-1) : null}
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={position}
+      />
+
+      {/* 双链引用层：叠在主预览之上，返回箭头收起这一层，底下那篇保留 */}
+      <NotePreviewModal
+        active={referenceNote.active}
+        back={{ label: '返回上一篇', onClick: referenceNote.close }}
+        body={referenceNote.content}
+        items={visibleItems}
+        loading={referenceNote.loading}
+        onClose={referenceNote.close}
+        onNext={null}
+        onOpen={referenceNote.open}
+        onPrevious={null}
+        onRefresh={referenceNote.refresh}
+        opened={referenceNote.active !== null}
+        position={undefined}
+        standalone
       />
     </>
   );

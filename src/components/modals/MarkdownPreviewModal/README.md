@@ -700,7 +700,10 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 按快照 `storageScope` 分派后备 adapter：英语侧 `useDockEnglishMarkdownNote` 内部就是页面同一个
 `useActiveNote` + `useEnglishNotes`，按笔记名恢复正文并完成翻篇 / 保存 / 刷新 / 删除，动作与提示和页面
 同一份；技术侧 `useDockTechMarkdownNote` 用技术 `useActiveNote` + `useTechNotes` 按笔记路径恢复正文、
-翻篇、刷新正文与标熟（技术侧唯一的写动作，改记录标记、不挪文件），其余仍只读。英语筛选改用窗口自己的本地筛选状态，编辑沿用同一套 `Editor`，删除仍由窗口内的
+翻篇、刷新正文与标熟（技术侧唯一的写动作，改记录标记、不挪文件），其余仍只读；公考侧
+`useDockGovJobMarkdownNote` 用公考 `useActiveNote` + `useGovJobNotes` 按条目路径恢复正文、翻篇与刷新正文，
+整扇只读（正文与复习排期由数据仓库自己的脚本写），双链同样压栈开引用层。
+英语筛选改用窗口自己的本地筛选状态，编辑沿用同一套 `Editor`，删除仍由窗口内的
 确认层完成。换页、刷新后打开坞窗，header 与翻篇都不会退回只读或指向已卸载页面的旧闭包。
 `M` 与层级见 `docs/dock.md`。
 

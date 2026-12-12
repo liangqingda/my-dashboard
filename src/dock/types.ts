@@ -10,7 +10,7 @@
 /**
  * Markdown 预览窗口恢复所需的最小快照：只留定位信息，正文按笔记名从仓库重读。
  * 正文动辄几十 KB，进 localStorage 没有意义——现象是页面不在时首帧空着，
- * 后备窗按 `storageScope` 分派到英语 / 技术各自的 adapter 取回，取不到再给一句「笔记已不在仓库」。
+ * 后备窗按 `storageScope` 分派到英语 / 技术 / 公考各自的 adapter 取回，取不到再给一句「笔记已不在仓库」。
  */
 export type MarkdownDockSnapshot = {
   title: string;

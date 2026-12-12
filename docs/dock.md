@@ -129,7 +129,8 @@ X 在所有弹窗里固定在最右。Mantine 原生关闭按钮一律不画。
   `useVideoCapture` / `useOpenExternal`，只把数据源换成快照列表并补一层窗口内确认层；
   Markdown 后备窗按快照 `storageScope` 分派：英语侧用页面同一个 `useActiveNote` +
   `useEnglishNotes` 按笔记名恢复正文、翻篇、保存、刷新与删除；技术侧用技术 `useActiveNote` +
-  `useTechNotes` 按笔记路径恢复正文、翻篇与刷新正文；只读、不挂写槽位；两套身份口径不混用。
+  `useTechNotes` 按笔记路径恢复正文、翻篇与刷新正文；公考侧用公考 `useActiveNote` +
+  `useGovJobNotes` 按条目路径恢复正文、翻篇与刷新正文，同样只读；三套身份口径不混用。
   不再依赖已卸载页面的闭包；记录窗用页面同一个 `useRecordDelete` +
   `useRecordDetailNav` + `useReviewRecords` 按记录 ID 恢复删除与翻页。
   动作函数只有一份，各宿主只换数据源。不会因为换页少一排按钮。

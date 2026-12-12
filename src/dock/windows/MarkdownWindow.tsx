@@ -3,7 +3,7 @@
  * 页面已经卸载时由窗口自己按快照恢复正文与同一套动作，header 与翻篇不会因为换页少一块。
  *
  * 两条路只差数据源：页面路径用登记的 `MarkdownDockActions`；后备路径按快照 `storageScope`
- * 分派到英语 / 技术各自的后备 adapter——英语可读写，技术只读，两套仓库的身份口径不混用。
+ * 分派到英语 / 技术 / 公考各自的后备 adapter——英语可读写，技术与公考只读，三套仓库的身份口径不混用。
  */
 
 import { useMemo } from 'react';
@@ -31,6 +31,9 @@ import {
 import { useNotePreviewFilter } from '@/pages/EnglishNotes/hooks/useNotePreviewFilter';
 import type { NoteDeleteMode } from '@/pages/EnglishNotes/types';
 import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
+import { NOTES_STORAGE_SCOPE as GOV_JOB_NOTES_SCOPE } from '@/pages/GovJobNotes/constants';
+import { usePreviewFilter as useGovJobPreviewFilter } from '@/pages/GovJobNotes/hooks/usePreviewFilter';
+import { GOV_JOB_SECTION_FOCUS } from '@/pages/GovJobNotes/utils/section-focus';
 import {
   NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE,
   TECH_MASTERED_HINTS,
@@ -41,6 +44,7 @@ import {
 import type { DockEntry, DockWindowProps } from '../types';
 
 import { useDockEnglishMarkdownNote } from './hooks/useDockEnglishMarkdownNote';
+import { useDockGovJobMarkdownNote } from './hooks/useDockGovJobMarkdownNote';
 import { useDockTechMarkdownNote } from './hooks/useDockTechMarkdownNote';
 import type { DockMarkdownNote } from './types';
 
@@ -54,7 +58,7 @@ type MarkdownEntry = Extract<DockEntry, { kind: 'markdown-preview' }>;
 const MISSING_NOTE_MARKDOWN =
   '> 这篇笔记已经不在仓库里了，可以关闭这扇窗，或从程序坞移除它。';
 
-/** 后备窗壳层入参：英语 / 技术 adapter 归一后都能套这一份弹窗装配 */
+/** 后备窗壳层入参：英语 / 技术 / 公考 adapter 归一后都能套这一份弹窗装配 */
 type FallbackShellProps = {
   entry: MarkdownEntry;
   note: DockMarkdownNote;
@@ -70,6 +74,22 @@ type FallbackShellProps = {
   onRequestClose: () => void;
 };
 
+/**
+ * 这一窗该挂哪种「子区域聚焦」：技术侧没有；公考与英语各有各的口径，按快照的页面标识分派，
+ * 不能给公考的窗套上英语那份判据。
+ */
+const sectionFocusFor = (scope: string) => {
+  if (scope === TECH_NOTES_SCOPE) {
+    return undefined;
+  }
+
+  if (scope === GOV_JOB_NOTES_SCOPE) {
+    return GOV_JOB_SECTION_FOCUS;
+  }
+
+  return NOTE_SECTION_FOCUS;
+};
+
 /** 页面还挂载：登记的动作就是页面那一套，窗口只负责转发 */
 const MarkdownLiveBody = ({
   actions,
@@ -79,36 +99,31 @@ const MarkdownLiveBody = ({
   actions: MarkdownDockActions;
   entryId: string;
   onRequestClose: () => void;
-}) => {
-  /* 技术侧只读：不挂英语编辑器与章节定位槽位 */
-  const isTech = actions.storageScope === TECH_NOTES_SCOPE;
-
-  return (
-    <MarkdownPreviewModal
-      Editor={isTech ? undefined : (actions.Editor ?? NoteEditor)}
-      dockId={entryId}
-      dockOrigin="dock"
-      documents={actions.documents}
-      filter={actions.filter}
-      loading={actions.loading ?? false}
-      markdown={actions.markdown}
-      mastered={actions.mastered}
-      noteLink={actions.noteLink}
-      onClose={onRequestClose}
-      onNext={actions.onNext ?? null}
-      onPrevious={actions.onPrevious ?? null}
-      onRefresh={actions.onRefresh ?? null}
-      onSave={actions.onSave}
-      opened
-      position={actions.position}
-      relativePath={actions.relativePath}
-      remove={actions.remove}
-      sectionFocus={isTech ? undefined : NOTE_SECTION_FOCUS}
-      storageScope={actions.storageScope}
-      title={actions.title}
-    />
-  );
-};
+}) => (
+  <MarkdownPreviewModal
+    Editor={actions.Editor}
+    dockId={entryId}
+    dockOrigin="dock"
+    documents={actions.documents}
+    filter={actions.filter}
+    loading={actions.loading ?? false}
+    markdown={actions.markdown}
+    mastered={actions.mastered}
+    noteLink={actions.noteLink}
+    onClose={onRequestClose}
+    onNext={actions.onNext ?? null}
+    onPrevious={actions.onPrevious ?? null}
+    onRefresh={actions.onRefresh ?? null}
+    onSave={actions.onSave}
+    opened
+    position={actions.position}
+    relativePath={actions.relativePath}
+    remove={actions.remove}
+    sectionFocus={sectionFocusFor(actions.storageScope)}
+    storageScope={actions.storageScope}
+    title={actions.title}
+  />
+);
 
 /** 后备窗共享弹窗：只吃归一后的阅读状态，写槽位由两侧 body 各自装好再传进来 */
 const FallbackMarkdownModal = ({
@@ -312,15 +327,62 @@ const TechMarkdownFallbackBody = ({
   );
 };
 
-/** 后备路径按仓库分派：技术快照走只读 adapter，其余按英语可读写 adapter */
-const MarkdownFallbackBody = ({ entry, ...rest }: Parameters<
-  typeof EnglishMarkdownFallbackBody
->[0]) =>
-  entry.snapshot.storageScope === TECH_NOTES_SCOPE ? (
-    <TechMarkdownFallbackBody entry={entry} {...rest} />
-  ) : (
-    <EnglishMarkdownFallbackBody entry={entry} {...rest} />
+/**
+ * 公考后备窗：只读——正文、复习排期与掌握状态都由数据仓库自己的脚本写。
+ * 保留文件列表、筛选、刷新与双链引用栈；不挂编辑 / 保存 / 删除 / 标熟。
+ */
+const GovJobMarkdownFallbackBody = ({
+  entry,
+  initialMarkdown,
+  initialRelativePath,
+  initialTitle,
+  onRequestClose,
+}: {
+  entry: MarkdownEntry;
+  initialMarkdown?: string;
+  initialRelativePath?: string;
+  initialTitle?: string;
+  onRequestClose: () => void;
+}) => {
+  const note = useDockGovJobMarkdownNote({
+    title: initialTitle ?? entry.snapshot.title,
+    relativePath: entry.snapshot.relativePath,
+  });
+  /* 筛选条件按这一篇正文现算：正文没回来时先按初始快照兜住，档位口径与页面同一份 */
+  const filter = useGovJobPreviewFilter(
+    note.content ?? initialMarkdown ?? '',
+    note.active?.kind ?? 'note',
   );
+
+  return (
+    <FallbackMarkdownModal
+      entry={entry}
+      filter={filter}
+      initialMarkdown={initialMarkdown}
+      initialRelativePath={initialRelativePath}
+      note={note}
+      onRefresh={note.active === null ? null : note.refresh}
+      onRequestClose={onRequestClose}
+      sectionFocus={GOV_JOB_SECTION_FOCUS}
+    />
+  );
+};
+
+/** 后备路径按仓库分派：技术快照走只读 adapter，公考只读，其余按英语可读写 adapter */
+const MarkdownFallbackBody = ({
+  entry,
+  ...rest
+}: Parameters<typeof EnglishMarkdownFallbackBody>[0]) => {
+  if (entry.snapshot.storageScope === TECH_NOTES_SCOPE) {
+    return <TechMarkdownFallbackBody entry={entry} {...rest} />;
+  }
+
+  if (entry.snapshot.storageScope === GOV_JOB_NOTES_SCOPE) {
+    return <GovJobMarkdownFallbackBody entry={entry} {...rest} />;
+  }
+
+  return <EnglishMarkdownFallbackBody entry={entry} {...rest} />;
+};
 
 const MarkdownWindowBody = ({
   entry,

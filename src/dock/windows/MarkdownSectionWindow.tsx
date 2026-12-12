@@ -1,7 +1,7 @@
 /**
  * 程序坞里的 Markdown 子区块预览窗。
  *
- * 快照只留区块定位：后备路径先按 `storageScope` 分派到英语 / 技术各自的 adapter 取回整篇，
+ * 快照只留区块定位：后备路径先按 `storageScope` 分派到英语 / 技术 / 公考各自的 adapter 取回整篇，
  * 再用与页面同一套纯解析函数切出这一段、重算前后切换范围。正文与动作不进快照，
  * 页面卸载、刷新之后照样能定位回同一段。
  */
@@ -33,6 +33,8 @@ import {
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 
 import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
+import { NOTES_STORAGE_SCOPE as GOV_JOB_NOTES_SCOPE } from '@/pages/GovJobNotes/constants';
+import { GOV_JOB_SECTION_FOCUS } from '@/pages/GovJobNotes/utils/section-focus';
 import { NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE } from '@/pages/TechNotes/constants';
 
 import { useDockOptional } from '../hooks/useDock';
@@ -40,6 +42,7 @@ import type { DockWindowProps } from '../types';
 import { isSameDockedNote, markdownDockDraft } from '../utils/dock-content';
 
 import { useDockEnglishMarkdownNote } from './hooks/useDockEnglishMarkdownNote';
+import { useDockGovJobMarkdownNote } from './hooks/useDockGovJobMarkdownNote';
 import { useDockTechMarkdownNote } from './hooks/useDockTechMarkdownNote';
 import type { DockMarkdownNote } from './types';
 
@@ -242,12 +245,35 @@ const TechSectionBody = ({ entry, onRequestClose }: BodyProps) => {
   return <SectionBodyShared entry={entry} note={note} onRequestClose={onRequestClose} />;
 };
 
-/** 后备路径按仓库分派 */
-const MarkdownSectionWindowBody = ({ entry, ...rest }: BodyProps) =>
-  entry.snapshot.storageScope === TECH_NOTES_SCOPE ? (
-    <TechSectionBody entry={entry} {...rest} />
-  ) : (
-    <EnglishSectionBody entry={entry} {...rest} />
+/** 公考子区块窗：只读，带「只看错题」 */
+const GovJobSectionBody = ({ entry, onRequestClose }: BodyProps) => {
+  const { snapshot } = entry;
+  const note = useDockGovJobMarkdownNote({
+    title: snapshot.noteTitle,
+    relativePath: snapshot.relativePath,
+  });
+
+  return (
+    <SectionBodyShared
+      entry={entry}
+      note={note}
+      onRequestClose={onRequestClose}
+      sectionFocus={GOV_JOB_SECTION_FOCUS}
+    />
   );
+};
+
+/** 后备路径按仓库分派 */
+const MarkdownSectionWindowBody = ({ entry, ...rest }: BodyProps) => {
+  if (entry.snapshot.storageScope === TECH_NOTES_SCOPE) {
+    return <TechSectionBody entry={entry} {...rest} />;
+  }
+
+  if (entry.snapshot.storageScope === GOV_JOB_NOTES_SCOPE) {
+    return <GovJobSectionBody entry={entry} {...rest} />;
+  }
+
+  return <EnglishSectionBody entry={entry} {...rest} />;
+};
 
 export default MarkdownSectionWindow;
