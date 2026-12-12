@@ -17,15 +17,20 @@ import {
   PREVIEW_KEYWORD_STORAGE_KEY,
   PREVIEW_SCOPE_CODEC,
   PREVIEW_SCOPE_STORAGE_KEY,
+  PREVIEW_WRONG_SCOPE,
   TEXT_CODEC,
 } from '../constants';
 import {
   filterGovJobMarkdown,
   listPreviewSections,
 } from '../utils/filter-markdown';
+import type { GovJobKind } from '../types';
 
 /** 预览正文的筛选：`MarkdownPreviewModal` 的 `filter` 槽直接吃返回值 */
-export const usePreviewFilter = (markdown: string): MarkdownPreviewFilter => {
+export const usePreviewFilter = (
+  markdown: string,
+  kind: GovJobKind,
+): MarkdownPreviewFilter => {
   const [scope, setScope] = useStoredState<string>(
     PREVIEW_SCOPE_STORAGE_KEY,
     PREVIEW_SCOPE_CODEC,
@@ -38,11 +43,16 @@ export const usePreviewFilter = (markdown: string): MarkdownPreviewFilter => {
   /** 当前正文的小节：同名合并、按出现顺序 */
   const sections = useMemo(() => listPreviewSections(markdown), [markdown]);
 
-  /** 当前文档没有存着的那一节：展示与筛选都按「全部」，存储值留着 */
+  /** 错题文件本身就是错题，没有「只看错题」这一档 */
+  const wrongAvailable = kind !== 'error';
+
+  /** 当前文档没有存着的那一节 / 这一档不适用：展示与筛选都按「全部」，存储值留着 */
   const effectiveScope =
-    scope !== PREVIEW_ALL_SCOPE && !sections.includes(scope)
-      ? PREVIEW_ALL_SCOPE
-      : scope;
+    scope === PREVIEW_ALL_SCOPE ||
+    (scope === PREVIEW_WRONG_SCOPE && wrongAvailable) ||
+    sections.includes(scope)
+      ? scope
+      : PREVIEW_ALL_SCOPE;
 
   const active = effectiveScope !== PREVIEW_ALL_SCOPE || keyword.trim() !== '';
 
@@ -63,9 +73,12 @@ export const usePreviewFilter = (markdown: string): MarkdownPreviewFilter => {
   const scopeData = useMemo(
     () => [
       { label: '全部内容', value: PREVIEW_ALL_SCOPE },
+      ...(wrongAvailable
+        ? [{ label: '只看错题', value: PREVIEW_WRONG_SCOPE }]
+        : []),
       ...sections.map((section) => ({ label: section, value: section })),
     ],
-    [sections],
+    [sections, wrongAvailable],
   );
 
   return useMemo<MarkdownPreviewFilter>(

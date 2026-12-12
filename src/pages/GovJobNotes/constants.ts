@@ -68,6 +68,14 @@ export const FILTER_DUE_STORAGE_KEY = scopedStorageKey(
 /** 预览筛选：不按小节筛时的范围值 */
 export const PREVIEW_ALL_SCOPE = 'all';
 
+/**
+ * 预览筛选：只看错题的范围值。
+ *
+ * 与英语笔记同一套判定：练习记录里 `### n. …` 题目块下 `**判定**` 不是 ✅ 的算错题
+ * （❌ / ⚠️ 都算，没写判定不算）；错题文件本身整篇都是错题，不受这一档影响。
+ */
+export const PREVIEW_WRONG_SCOPE = 'wrong';
+
 /** 预览正文筛选的存储键：范围（小节标题）与关键词分两个键存 */
 export const PREVIEW_SCOPE_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,

@@ -6,6 +6,7 @@ import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPrevi
 import { NOTES_STORAGE_SCOPE } from '../constants';
 import { usePreviewFilter } from '../hooks/usePreviewFilter';
 import type { GovJobItem } from '../types';
+import { GOV_JOB_SECTION_FOCUS } from '../utils/section-focus';
 
 type NotePreviewModalProps = {
   active: GovJobItem | null;
@@ -50,8 +51,8 @@ const NotePreviewModal = ({
           onSelect: onOpen,
         };
 
-  /** 正文筛选：关键词 + 当前这篇的 `##` 小节，条件持久化、只作用于预览 */
-  const filter = usePreviewFilter(body ?? '');
+  /** 正文筛选：关键词 + 只看错题 / 当前这篇的 `##` 小节，条件持久化、只作用于预览 */
+  const filter = usePreviewFilter(body ?? '', active?.kind ?? 'note');
 
   return (
     <MarkdownPreviewModal
@@ -66,6 +67,7 @@ const NotePreviewModal = ({
       opened={opened}
       position={position}
       relativePath={active?.name}
+      sectionFocus={GOV_JOB_SECTION_FOCUS}
       storageScope={NOTES_STORAGE_SCOPE}
       title={active?.title ?? ''}
     />

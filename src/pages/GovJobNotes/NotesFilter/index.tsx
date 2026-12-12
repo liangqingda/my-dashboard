@@ -8,7 +8,7 @@
  */
 
 import { useCallback, useState } from 'react';
-import { Divider, Stack } from '@mantine/core';
+import { Stack } from '@mantine/core';
 
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
 import FreeCheckList from '@/components/fields/FreeCheckList';
@@ -108,23 +108,25 @@ const NotesFilter = ({
               value={due}
             />
 
-            <FreeCheckList
-              allLabel={ALL_KINDS_LABEL}
-              emptyMeansAll
-              entries={KIND_ENTRIES}
-              onChange={onKindsChange}
-              selected={[...kinds]}
-            />
+            {/* 两组之间只留一档间距，不再画第三条线：每条线都要有含义，
+                组内的线负责分隔「全部」与子项，组间靠留白区分 */}
+            <Stack gap="md">
+              <FreeCheckList
+                allLabel={ALL_KINDS_LABEL}
+                emptyMeansAll
+                entries={KIND_ENTRIES}
+                onChange={onKindsChange}
+                selected={[...kinds]}
+              />
 
-            <Divider my={2} size="xs" />
-
-            <FreeCheckList
-              allLabel={ALL_CATEGORIES_LABEL}
-              emptyMeansAll
-              entries={categoryEntries}
-              onChange={onCategoryKeysChange}
-              selected={categoryKeys}
-            />
+              <FreeCheckList
+                allLabel={ALL_CATEGORIES_LABEL}
+                emptyMeansAll
+                entries={categoryEntries}
+                onChange={onCategoryKeysChange}
+                selected={categoryKeys}
+              />
+            </Stack>
           </Stack>
         </FreePanelBody>
       </Stack>

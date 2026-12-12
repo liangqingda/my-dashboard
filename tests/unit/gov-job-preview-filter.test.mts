@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   filterGovJobMarkdown,
+  hasQuestionBlocks,
   listPreviewSections,
 } from '../../src/pages/GovJobNotes/utils/filter-markdown.ts';
 
@@ -76,6 +77,30 @@ describe('公考预览筛选：范围档', () => {
   });
 });
 
+
+/** 一轮带判定的练习：错题档只留 ❌ 那一题，得分表始终留下 */
+const ROUND = `# 🗓 2026-12-12 09:04 · 练习
+
+<table>
+<tr><td>本轮得分</td><td>1/3</td></tr>
+<tr><td>题量与错题</td><td>3 题 · 错 1 题</td></tr>
+</table>
+
+## 🧪 本轮习题
+
+### 1. 定义判断
+
+**判定**：✅ 正确
+
+### 2. 逻辑判断
+
+**判定**：❌ 错误（正确答案 C）
+
+### 3. 类比推理
+
+只写了讲解，没有判定。
+`;
+
 describe('公考预览筛选：裁正文', () => {
   it('无条件时原样返回（保留原文最后一行空行）', () => {
     assert.equal(filterGovJobMarkdown(NOTE, { keyword: '', scope: 'all' }), NOTE);
@@ -138,5 +163,43 @@ describe('公考预览筛选：裁正文', () => {
       filterGovJobMarkdown(english, { keyword: 'gdp', scope: 'all' }),
       /GDP = 总量/u,
     );
+  });
+});
+
+describe('公考预览筛选：只看错题', () => {
+  it('只留判定不是 ✅ 的题目块', () => {
+    const filtered = filterGovJobMarkdown(ROUND, {
+      keyword: '',
+      scope: 'wrong',
+    });
+
+    assert.match(filtered, /### 2\. 逻辑判断/u);
+    assert.match(filtered, /正确答案 C/u);
+    assert.doesNotMatch(filtered, /### 1\. 定义判断/u);
+    // 没写判定的不算错题
+    assert.doesNotMatch(filtered, /### 3\. 类比推理/u);
+  });
+
+  it('每轮开头的得分表跟着一级标题留下', () => {
+    const filtered = filterGovJobMarkdown(ROUND, {
+      keyword: '',
+      scope: 'wrong',
+    });
+
+    assert.match(filtered, /# 🗓 2026-12-12 09:04 · 练习/u);
+    assert.match(filtered, /本轮得分/u);
+    assert.match(filtered, /3 题 · 错 1 题/u);
+  });
+
+  it('没有错题时返回空串，交给弹窗提示', () => {
+    assert.equal(
+      filterGovJobMarkdown(NOTE, { keyword: '', scope: 'wrong' }),
+      '',
+    );
+  });
+
+  it('有没有题目块决定子区域预览露不露「只看错题」', () => {
+    assert.equal(hasQuestionBlocks(ROUND), true);
+    assert.equal(hasQuestionBlocks('## 1. 考什么\n\n只有讲解。\n'), false);
   });
 });
