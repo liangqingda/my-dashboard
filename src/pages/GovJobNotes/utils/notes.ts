@@ -11,8 +11,6 @@ import type {
   GovJobCategory,
   GovJobCategoryMaps,
   GovJobColumn,
-  GovJobDue,
-  GovJobFilterCondition,
   GovJobItem,
   GovJobKind,
   GovJobRow,
@@ -113,69 +111,11 @@ export const updatedLabel = (iso: string): string => {
   return ms === null ? '' : formatDateTime(ms);
 };
 
-/** 复习状态过滤：已过期 / 今天到期 / 7 天内到期 / 未排期 */
-const dueMatch = (item: GovJobItem, due: GovJobDue): boolean => {
-  if (due === 'all') {
-    return true;
-  }
-
+/** 是不是到期：已过期 + 今天到期（与标题栏「到期」同一口径） */
+export const isDue = (item: GovJobItem): boolean => {
   const diff = daysFromToday(item.nextReviewAt);
 
-  if (due === 'unscheduled') {
-    return diff === null;
-  }
-
-  if (diff === null) {
-    return false;
-  }
-
-  if (due === 'overdue') {
-    return diff < 0;
-  }
-
-  if (due === 'today') {
-    return diff === 0;
-  }
-
-  return diff >= 0 && diff <= 7;
-};
-
-/** 关键词是否命中：标题、摘要、标签与分类名 */
-const keywordMatch = (
-  item: GovJobItem,
-  keyword: string,
-  maps: GovJobCategoryMaps,
-): boolean => {
-  const needle = keyword.trim().toLowerCase();
-
-  if (needle === '') {
-    return true;
-  }
-
-  return [
-    item.title,
-    item.summary,
-    item.tags.join(' '),
-    categoryLabel(maps, item.categoryKey),
-  ].some((text) => text.toLowerCase().includes(needle));
-};
-
-/** 按当前条件过滤条目：没条件时原样返回 */
-export const filterItems = (
-  items: GovJobItem[],
-  condition: GovJobFilterCondition,
-  maps: GovJobCategoryMaps,
-): GovJobItem[] => {
-  const categories = new Set(condition.categoryKeys);
-  const kinds = new Set(condition.kinds);
-
-  return items.filter(
-    (item) =>
-      keywordMatch(item, condition.keyword, maps) &&
-      (categories.size === 0 || categories.has(item.categoryKey)) &&
-      (kinds.size === 0 || kinds.has(item.kind)) &&
-      dueMatch(item, condition.due),
-  );
+  return diff !== null && diff <= 0;
 };
 
 /**
@@ -283,9 +223,4 @@ export const buildColumns = (
 };
 
 /** 到期条数：已过期 + 今天到期，标题栏统计口径 */
-export const countDue = (items: GovJobItem[]): number =>
-  items.filter((item) => {
-    const diff = daysFromToday(item.nextReviewAt);
-
-    return diff !== null && diff <= 0;
-  }).length;
+export const countDue = (items: GovJobItem[]): number => items.filter(isDue).length;

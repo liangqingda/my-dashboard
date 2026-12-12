@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { UnstyledButton } from '@mantine/core';
 import { IconLayoutGrid, IconLayoutList } from '@tabler/icons-react';
 
-import FilterButton from '@/components/buttons/FilterButton';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
@@ -12,17 +11,17 @@ import { onPageRefresh } from '@/utils/page-refresh';
 
 import NotePreviewModal from './NotePreviewModal';
 import NotesBoard from './NotesBoard';
-import NotesFilter from './NotesFilter';
 import NotesTable from './NotesTable';
 import { DEFAULT_SORT, SORT_DEFAULTS, VIEW_MODE_STORAGE_KEY } from './constants';
 import { useActiveNote } from './hooks/useActiveNote';
 import { useGovJobNotes } from './hooks/useGovJobNotes';
-import { useNotesFilter } from './hooks/useNotesFilter';
+import type { GovJobKind } from './types';
 import {
   buildCategoryMaps,
   buildColumns,
-  buildRows,
   countDue,
+  isDue,
+  buildRows,
   sortItems,
 } from './utils/notes';
 
@@ -31,8 +30,10 @@ import styles from './index.scss';
 /**
  * 公考页：把 learn-gov-job 的知识点笔记、错题与练习记录放在同一页看。
  *
- * 看板按科目分列、表格平铺，两者共用同一份筛选与排序；预览只读——
- * 正文、复习排期与掌握状态都由数据仓库自己的脚本写，这一页不提供写入口。
+ * 看板按科目分列、表格平铺，两者共用同一份筛选与排序；筛选就在标题右侧的指标上：
+ * 点「知识点 / 错题 / 练习记录」只看该类型、点「到期」只看已过期与今天到期的条目，
+ * 再点一次取消，几个指标同时点就是叠加。预览只读——正文、复习排期与掌握状态都由
+ * 数据仓库自己的脚本写，这一页不提供写入口。
  */
 const GovJobNotes = () => {
   const { items, categories, loading, error, refresh, reload } = useGovJobNotes();
@@ -43,38 +44,30 @@ const GovJobNotes = () => {
   /** 分类键 → 标题 / 图标 / 列顺序 */
   const maps = useMemo(() => buildCategoryMaps(categories), [categories]);
 
-  /** 列表筛选条件（关键词 + 分类 + 类型 + 复习状态）：条件持久化在 hook 里 */
-  const notesFilter = useNotesFilter(maps);
-  const [notesFilterOpen, setNotesFilterOpen] = useState(false);
+  /** 标题栏指标当筛选：类型一次只选一种，到期是开关，两者可叠加 */
+  const [kindFilter, setKindFilter] = useState<GovJobKind | null>(null);
+  const [dueOnly, setDueOnly] = useState(false);
+  const filtering = kindFilter !== null || dueOnly;
 
   /** 展示形式：看板 / 表格，偏好记在 localStorage */
   const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY);
   /** 表格排序：默认更新时间倒序；点同列反转、换列用该列自然默认 */
   const { sort, sortBy } = useTableSort(DEFAULT_SORT, SORT_DEFAULTS);
 
-  /** 筛选动作本身是稳定的：把它单独取出来，避免整个筛选对象变化就重排一遍 */
-  const applyFilter = notesFilter.apply;
-
   /** 当前筛选后真正参与展示的条目：按表头排序，看板、表格与翻篇都用这一份 */
-  const visibleItems = useMemo(
-    () => sortItems(applyFilter(items), sort, maps),
-    [applyFilter, items, maps, sort],
-  );
+  const visibleItems = useMemo(() => {
+    const kept = items.filter(
+      (item) =>
+        (kindFilter === null || item.kind === kindFilter) &&
+        (!dueOnly || isDue(item)),
+    );
 
-  /** 看板只留选中分类的那几列；没选分类就是全部列 */
-  const boardCategories = useMemo(() => {
-    if (notesFilter.categoryKeys.length === 0) {
-      return categories;
-    }
-
-    const selected = new Set(notesFilter.categoryKeys);
-
-    return categories.filter((category) => selected.has(category.key));
-  }, [categories, notesFilter.categoryKeys]);
+    return sortItems(kept, sort, maps);
+  }, [dueOnly, items, kindFilter, maps, sort]);
 
   const columns = useMemo(
-    () => buildColumns(visibleItems, boardCategories),
-    [boardCategories, visibleItems],
+    () => buildColumns(visibleItems, categories),
+    [categories, visibleItems],
   );
   const rows = useMemo(() => buildRows(visibleItems, maps), [maps, visibleItems]);
 
@@ -91,69 +84,77 @@ const GovJobNotes = () => {
           total: visibleItems.length,
         };
 
-  /** 标题栏指标：按全部数据算，不受筛选影响 */
+  /** 点同一类型再点一次取消：类型筛选是单选的开关 */
+  const toggleKind = (kind: GovJobKind) =>
+    setKindFilter((current) => (current === kind ? null : kind));
+
+  /**
+   * 标题栏指标：条数与筛选无关（始终按全部数据算），点整条即切换筛选。
+   * 到期口径是已过期 + 今天到期，与列表里的「到期」一致。
+   */
   const stats = useMemo(() => {
     const noteCount = items.filter((item) => item.kind === 'note').length;
     const errorCount = items.filter((item) => item.kind === 'error').length;
-    const practiceCount = items.filter((item) => item.kind === 'practice').length;
+    const practiceCount = items.filter(
+      (item) => item.kind === 'practice',
+    ).length;
     const due = countDue(items);
 
     return [
-      { label: '知识点', value: `${noteCount} 篇` },
-      { label: '错题', value: `${errorCount} 道` },
+      {
+        active: kindFilter === 'note',
+        hint: '点击只看知识点，再点一次恢复全部',
+        label: '知识点',
+        onToggle: () => toggleKind('note'),
+        value: `${noteCount} 篇`,
+      },
+      {
+        active: kindFilter === 'error',
+        hint: '点击只看错题，再点一次恢复全部',
+        label: '错题',
+        onToggle: () => toggleKind('error'),
+        value: `${errorCount} 道`,
+      },
       ...(practiceCount > 0
-        ? [{ label: '练习记录', value: `${practiceCount} 份` }]
+        ? [
+            {
+              active: kindFilter === 'practice',
+              hint: '点击只看练习记录，再点一次恢复全部',
+              label: '练习记录',
+              onToggle: () => toggleKind('practice'),
+              value: `${practiceCount} 份`,
+            },
+          ]
         : []),
       {
+        active: dueOnly,
+        hint: '点击只看已过期与今天到期，再点一次恢复全部',
         label: '到期',
+        onToggle: () => setDueOnly((current) => !current),
         tone: due > 0 ? ('danger' as const) : ('normal' as const),
         value: `${due} 条`,
       },
     ];
-  }, [items]);
+  }, [dueOnly, items, kindFilter]);
 
   return (
     <>
       <MenuContentLayout
         actions={
-          <>
-            {/* 筛选图标按钮：与英语笔记页同一颗，弹层里换成本页的筛选项 */}
-            <FilterButton
-              active={notesFilter.active}
-              label="筛选条目"
-              maxHeight="min(72vh, 620px)"
-              onChange={setNotesFilterOpen}
-              opened={notesFilterOpen}
-              shortcut="S"
-              width={288}
-            >
-              <NotesFilter
-                categories={categories}
-                categoryKeys={notesFilter.categoryKeys}
-                due={notesFilter.due}
-                keyword={notesFilter.keyword}
-                kinds={notesFilter.kinds}
-                onCategoryKeysChange={notesFilter.setCategoryKeys}
-                onDueChange={notesFilter.setDue}
-                onKeywordChange={notesFilter.setKeyword}
-                onKindsChange={notesFilter.setKinds}
-                onReset={notesFilter.reset}
-              />
-            </FilterButton>
-            <FreeIconAction
-              label={viewMode.isBoardView ? '切换为表格形式' : '切换为分列看板'}
-              onClick={viewMode.toggle}
-            >
-              {viewMode.isBoardView ? (
-                <IconLayoutGrid size={16} stroke={1.9} />
-              ) : (
-                <IconLayoutList size={16} stroke={1.9} />
-              )}
-            </FreeIconAction>
-          </>
+          <FreeIconAction
+            label={
+              viewMode.isBoardView ? '切换为表格形式' : '切换为分列看板'
+            }
+            onClick={viewMode.toggle}
+          >
+            {viewMode.isBoardView ? (
+              <IconLayoutGrid size={16} stroke={1.9} />
+            ) : (
+              <IconLayoutList size={16} stroke={1.9} />
+            )}
+          </FreeIconAction>
         }
         fill
-        onToggleFilter={() => setNotesFilterOpen(!notesFilterOpen)}
         stats={stats}
         title="公考"
       >
@@ -175,7 +176,7 @@ const GovJobNotes = () => {
             <NotesBoard
               columns={columns}
               error={error}
-              filtered={notesFilter.active}
+              filtered={filtering}
               loading={loading}
               onOpen={activeNote.open}
             />
@@ -185,7 +186,7 @@ const GovJobNotes = () => {
         {viewMode.mounted.table ? (
           <div className={cx(styles.pane, viewMode.isBoardView && styles.hiddenPane)}>
             <NotesTable
-              filtered={notesFilter.active}
+              filtered={filtering}
               loading={loading}
               onOpen={activeNote.open}
               onSort={sortBy}

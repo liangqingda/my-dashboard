@@ -6,15 +6,10 @@
  */
 
 import type { SortDirection } from '@/hooks/useTableSort';
-import { createChoiceCodec } from '@/utils/local-storage';
 import type { StoredCodec } from '@/utils/local-storage';
 import { scopedStorageKey } from '@/utils/page-storage';
 
-import type {
-  GovJobDue,
-  GovJobSort,
-  GovJobSortKey,
-} from './types';
+import type { GovJobSort, GovJobSortKey } from './types';
 
 /** 表格里字段缺失时的占位，避免出现空单元格 */
 export const EMPTY_CELL = '—';
@@ -42,27 +37,6 @@ export const NOTES_STORAGE_SCOPE = 'gov-job-notes';
 export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,
   'view-mode',
-);
-
-/** 列表筛选的存储键：关键词、分类、类型、复习状态分四个键存 */
-export const FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'filter-keyword',
-);
-
-export const FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'filter-category',
-);
-
-export const FILTER_KIND_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'filter-kind',
-);
-
-export const FILTER_DUE_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'filter-due',
 );
 
 /** 预览筛选：不按小节筛时的范围值 */
@@ -102,43 +76,6 @@ export const TEXT_CODEC: StoredCodec<string> = {
 };
 
 /**
- * 字符串数组的编解码：存 JSON 数组，逐项校验、去重；没写过或写坏了回落空数组。
- * 分类键与条目类型都用它——空数组都是「不按这一项筛」的合法默认态。
- */
-export const STRING_LIST_CODEC: StoredCodec<string[]> = {
-  decode: (raw) => {
-    if (raw === null) {
-      return [];
-    }
-
-    let parsed: unknown;
-
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      return [];
-    }
-
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    return [
-      ...new Set(
-        parsed.filter((item): item is string => typeof item === 'string'),
-      ),
-    ];
-  },
-  encode: (value) => JSON.stringify(value),
-};
-
-/** 复习状态的编解码：只认五档，写坏的存储值回落「全部」 */
-export const DUE_CODEC = createChoiceCodec<GovJobDue>(
-  ['all', 'overdue', 'today', 'week', 'unscheduled'],
-  'all',
-);
-
-/**
  * 预览范围的编解码：存小节标题原文（可能是中文、数字、emoji）。
  * 没写过或写坏（空串）回落「全部」；不在这里校验标题是否仍存在于当前文档——
  * 换一篇没有该小节的笔记时按「全部」展示但保留存储值，切回去还能自动还原。
@@ -147,18 +84,3 @@ export const PREVIEW_SCOPE_CODEC: StoredCodec<string> = {
   decode: (raw) => (raw === null || raw === '' ? PREVIEW_ALL_SCOPE : raw),
   encode: (value) => value,
 };
-
-/** 复习状态下拉的五档：顺序即展示顺序 */
-export const DUE_OPTIONS: { value: GovJobDue; label: string }[] = [
-  { label: '全部复习状态', value: 'all' },
-  { label: '已过期', value: 'overdue' },
-  { label: '今天到期', value: 'today' },
-  { label: '7 天内到期', value: 'week' },
-  { label: '未排期', value: 'unscheduled' },
-];
-
-/** 下拉里只放档名 */
-export const DUE_SELECT_DATA = DUE_OPTIONS.map(({ label, value }) => ({
-  label,
-  value,
-}));

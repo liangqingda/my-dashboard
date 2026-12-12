@@ -7,7 +7,7 @@ import {
   buildCategoryMaps,
   buildColumns,
   countDue,
-  filterItems,
+  isDue,
   nextReviewLabel,
   sortItems,
 } from '../../src/pages/GovJobNotes/utils/notes.ts';
@@ -51,36 +51,6 @@ describe('公考页的展示口径', () => {
     );
   });
 
-  it('筛选：关键词、分类、类型与复习状态叠加生效', () => {
-    const items = [
-      item({ title: '增长率分母', tags: ['资料分析'] }),
-      item({
-        categoryKey: 'verbal',
-        id: 'verbal:blank',
-        kind: 'error',
-        title: '逻辑填空呼应',
-      }),
-      item({
-        id: 'reasoning:practice',
-        kind: 'practice',
-        name: 'notes/reasoning/reasoning-练习记录.md',
-        nextReviewAt: today,
-        title: '判断推理练习记录',
-      }),
-    ];
-    const apply = (condition) =>
-      filterItems(items, { categoryKeys: [], due: 'all', keyword: '', kinds: [], ...condition }, MAPS);
-
-    assert.equal(apply({ keyword: '分母' }).length, 1);
-    assert.equal(apply({ keyword: '资料分析' }).length, 1);
-    assert.equal(apply({ categoryKeys: ['verbal'] }).length, 1);
-    assert.equal(apply({ kinds: ['error'] }).length, 1);
-    assert.equal(apply({ kinds: ['note', 'practice'] }).length, 2);
-    assert.equal(apply({ due: 'today' }).length, 1);
-    assert.equal(apply({ due: 'unscheduled' }).length, 2);
-    assert.equal(apply({ due: 'overdue' }).length, 0);
-  });
-
   it('排序：分类按清单顺序，缺的下次复习两个方向都沉到最后', () => {
     const items = [
       item({ id: 'b', categoryKey: 'reasoning', nextReviewAt: null }),
@@ -116,15 +86,15 @@ describe('公考页的展示口径', () => {
     assert.equal(columns[2].name, 'essay');
   });
 
-  it('到期条数只算已过期与今天', () => {
-    assert.equal(
-      countDue([
-        item({ nextReviewAt: dayjs().subtract(1, 'day').format(DAY) }),
-        item({ nextReviewAt: today }),
-        item({ nextReviewAt: dayjs().add(1, 'day').format(DAY) }),
-        item({ nextReviewAt: null }),
-      ]),
-      2,
-    );
+  it('到期条数只算已过期与今天，与单条判定的口径一致', () => {
+    const items = [
+      item({ nextReviewAt: dayjs().subtract(1, 'day').format(DAY) }),
+      item({ nextReviewAt: today }),
+      item({ nextReviewAt: dayjs().add(1, 'day').format(DAY) }),
+      item({ nextReviewAt: null }),
+    ];
+
+    assert.equal(countDue(items), 2);
+    assert.deepEqual(items.map(isDue), [true, true, false, false]);
   });
 });

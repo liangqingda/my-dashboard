@@ -46,21 +46,6 @@ export type GovJobSnapshot = {
   items: GovJobItem[];
 };
 
-/** 列表筛选的复习状态档：全部 / 已过期 / 今天到期 / 7 天内到期 / 未排期 */
-export type GovJobDue = 'all' | 'overdue' | 'today' | 'week' | 'unscheduled';
-
-/** 列表筛选条件：关键词 + 分类 + 类型 + 复习状态 */
-export type GovJobFilterCondition = {
-  /** 关键词；空串表示不按关键词筛，匹配标题、摘要、标签与分类名 */
-  keyword: string;
-  /** 已选分类键；空数组表示全部分类 */
-  categoryKeys: string[];
-  /** 已选类型；空数组表示全部类型 */
-  kinds: GovJobKind[];
-  /** 复习状态档 */
-  due: GovJobDue;
-};
-
 /** 看板的一列：分类 + 该列条目（沿用表格当前的排序） */
 export type GovJobColumn = GovJobCategory & {
   items: GovJobItem[];
@@ -98,23 +83,6 @@ export type UseGovJobNotesResult = {
   refresh: () => void;
   /** 静默刷新，供页面级刷新订阅 */
   reload: () => Promise<void>;
-};
-
-/** 列表筛选 hook 暴露的状态与动作 */
-export type UseNotesFilterResult = {
-  keyword: string;
-  categoryKeys: string[];
-  kinds: GovJobKind[];
-  due: GovJobDue;
-  /** 是否有条件生效（决定筛选图标高亮与空结果文案） */
-  active: boolean;
-  setKeyword: (keyword: string) => void;
-  setCategoryKeys: (keys: string[]) => void;
-  setKinds: (kinds: GovJobKind[]) => void;
-  setDue: (due: GovJobDue) => void;
-  reset: () => void;
-  /** 按当前条件过滤条目：没条件时原样返回 */
-  apply: (items: GovJobItem[]) => GovJobItem[];
 };
 
 /** 当前打开的那一篇：取正文 / 翻篇 / 刷新 */
