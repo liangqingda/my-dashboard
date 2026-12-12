@@ -6,3 +6,10 @@
   overflow-x: auto;
   margin: 0 0 14px;
 }
+
+/* 记录 ID 值格：原文与复制按钮一行、居中对齐，按钮不贴字 */
+.recordIdValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

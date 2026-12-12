@@ -2,15 +2,16 @@
  * 预览弹窗里 GFM 表格的排版增量：fixed 布局、单元格单行不换行、超出尾部省略，
  * 被截断时 hover / 键盘聚焦弹全量（行内代码 / 链接原样进 tip）。
  *
- * `FreeMarkdown` 只渲染节点、不管排版，这里通过它的 `components` 覆盖 `table` / `td` / `th`：
- * `table` 包一层横向滚动槽并按各列文字长度比例分配列宽（colgroup），`td` / `th` 把单元格
- * 节点交给 `FreeTruncatedText` 的富内容档（单行 end 省略、截断判断与 tip 都归它）。
- * 渲染栈（插件表）仍锁在 `FreeMarkdown`，这里不碰。
+ * `FreeMarkdown` 只渲染节点、不管排版，这里通过它的 `components` 覆盖 `table` / `tr` / `td` / `th`：
+ * `table` 包一层横向滚动槽并按各列文字长度比例分配列宽（colgroup），`tr` 只给基础信息表里的
+ * 记录 ID 行的值格挂复制按钮，`td` / `th` 把单元格节点交给 `FreeTruncatedText` 的富内容档
+ * （单行 end 省略、截断判断与 tip 都归它）。渲染栈（插件表）仍锁在 `FreeMarkdown`，这里不碰。
  */
 
 import type { ComponentProps, ComponentType, ReactNode } from 'react';
 import { Children, isValidElement } from 'react';
 
+import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 
 import styles from './index.scss';
@@ -32,29 +33,72 @@ const ProseTh = ({ children }: ComponentProps<'th'>) => (
   </th>
 );
 
-/** 每列保底占比：长短悬殊时短列不至于被挤成一条缝 */
-const MIN_SHARE = 0.12;
+/** 基础信息表里「记录 ID / 试卷 ID」行的标签原文：值格后面挂复制按钮，标签对不上的行原样放过 */
+const RECORD_ID_LABEL = '记录 ID / 试卷 ID';
 
-/** 递归统计节点里的文字长度：字符串 / 数字累加，元素往下钻，数组摊平；只当列宽权重 */
-const textLength = (node: ReactNode): number => {
+/** 递归拼出节点里的纯文本：字符串 / 数字拼接，元素往下钻，数组摊平；标签 / 值的提取来源 */
+const plainText = (node: ReactNode): string => {
   if (node === null || node === undefined || typeof node === 'boolean') {
-    return 0;
+    return '';
   }
 
   if (typeof node === 'string' || typeof node === 'number') {
-    return String(node).length;
+    return String(node);
   }
 
   if (Array.isArray(node)) {
-    return node.reduce((sum, child) => sum + textLength(child), 0);
+    return node.map(plainText).join('');
   }
 
   if (isValidElement(node)) {
-    return textLength((node.props as { children?: ReactNode }).children);
+    return plainText((node.props as { children?: ReactNode }).children);
   }
 
-  return 0;
+  return '';
 };
+
+/**
+ * 记录 ID 行：标签格原样渲染，值格把原文 children 与复制按钮排一行——复制动作归公共
+ * `CopyIconButton`，这里只认这一行、不另写剪贴板逻辑；值为空时不挂按钮。
+ */
+const ProseTr = ({ children }: ComponentProps<'tr'>) => {
+  const cells = Children.toArray(children);
+  const [labelCell, valueCell] = cells;
+
+  if (!isValidElement(labelCell) || !isValidElement(valueCell)) {
+    return <tr>{children}</tr>;
+  }
+
+  const label = plainText((labelCell.props as { children?: ReactNode }).children).trim();
+
+  if (label !== RECORD_ID_LABEL) {
+    return <tr>{children}</tr>;
+  }
+
+  const valueProps = valueCell.props as { children?: ReactNode };
+  const value = plainText(valueProps.children).trim();
+
+  return (
+    <tr>
+      {labelCell}
+      <td>
+        <span className={styles.recordIdValue}>
+          {valueProps.children}
+          {value ? (
+            <CopyIconButton iconSize={13} label="复制记录 ID" size="xs" text={value} />
+          ) : null}
+        </span>
+      </td>
+      {cells.slice(2)}
+    </tr>
+  );
+};
+
+/** 每列保底占比：长短悬殊时短列不至于被挤成一条缝 */
+const MIN_SHARE = 0.12;
+
+/** 递归统计节点里的文字长度：纯文本拼好再取长度，只当列宽权重 */
+const textLength = (node: ReactNode): number => plainText(node).length;
 
 /**
  * 列宽权重：把 thead / tbody 每一行的单元格文字长度按列累加。跨列的空态 / 段头
@@ -158,10 +202,12 @@ const ProseTable = ({ children }: { children?: ReactNode }) => {
 /** 传给 `FreeMarkdown` 的节点覆盖：模块级常量，身份稳定，memo 不被冲掉 */
 export const proseTableComponents: {
   table: ComponentType<{ children?: ReactNode }>;
+  tr: ComponentType<{ children?: ReactNode }>;
   td: ComponentType<{ children?: ReactNode }>;
   th: ComponentType<{ children?: ReactNode }>;
 } = {
   table: ProseTable,
+  tr: ProseTr,
   td: ProseTd,
   th: ProseTh,
 };
