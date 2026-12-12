@@ -19,6 +19,11 @@
   - `fixed`：固定尺寸的小窗，宽度走 `size`（默认 `min(1200px, 92vw)`）、高度随内容
     （上限同为非全屏可用高度，正文自己滚），上下留白同为 `MODAL_FIXED_GAP`、框体居中；
     只给内容量确定、明显不多的窗（确认、短表单、快捷命令这类），不跟视口长。
+  **`fill` 只在坞条露着（展开且有条目）时成立**：坞条收着、或坞里一条都没有时，框体退回上面
+  `fixed` 那一套几何（上下各 80px、宽度走 `size`、居中、四边描边与圆角都在），底部不为一条
+  看不见的坞条空出位置。成不成立在**开窗那一刻**定（`hooks/useFillFrameAtOpen`），这一窗开着
+  期间不跟着坞条开合翻——收进程序坞前会先把坞条展开量图标落点，跟着翻会让窗在缩小动画前
+  先弹成全宽。判据 `useDockBarShown` 与坞条自己渲染时读同一份。
   正文阅读窗的高度就是「视口高减去这一档的两条留白」，随视口自适应、不另设 px 硬上限；
   全屏时铺满 `100vw / 100dvh`。
   **程序坞窗没有自己的尺寸逻辑**：从图标打开的那一扇同样走 `fill`，只是多画一枚指着图标的箭头；
@@ -268,7 +273,7 @@
 | `closeOnEscape` / `closeOnSpace` / `spaceAction` / `restoreOwnerOnSpace` / `trapFocus` | Esc 是否关窗、空格是否允许收起 / 关窗（默认跟随 `closeOnEscape`）；`spaceAction` 定空格关闭的口径（`dismiss` 收回程序坞 / `close` 与 X 同一口径：关闭这一窗、条目留着），内容翻到程序坞外时两者都先装回自己那条；`restoreOwnerOnSpace` 默认 `true`，自己带空格去向设置的窗（视频预览）传 `false`、空格仍按设置走；窗内浮层 / 裁剪这类模式开着时由调用方关掉（叠在别的弹窗上面的确认层另由 `topLayer` 自动让位）；`trapFocus` 是否锁焦点，默认 `true` |
 | `shortcutsEnabled` | 默认 `true`；加载中、窗内浮层开着时传 `false`，一次收掉翻页、方向键、`F` 全屏、`M` 切程序坞、`L` 列表、`S` 面板、`C` 复制与删除键（空格也一并收；只关窗的 `closeOnSpace` 另把关） |
 | `topLayer` | 默认 `false`；本窗叠在别的弹窗上面且永远在最上面（确认层）时传 `true`：开着期间其它 `FreeModal` 的 Esc、空格、快捷键与焦点陷阱自动让位，一次按键只关这一层。叠层下方不用再各写一遍 `!confirming` 口径 |
-| `frame` / `size` / `centered` / `closeLabel` | `frame` 定非全屏框体的档位：`fill`（默认）铺满坞条上方，`size` 不参与；`fixed` 是固定尺寸小窗，宽度走 `size`（默认 `min(1200px, 92vw)`）、高度随内容。`centered` 只对 `fixed` 有意义（`fill` 贴下沿摆）；`closeLabel` 是关闭按钮的 `aria-label` |
+| `frame` / `size` / `centered` / `closeLabel` | `frame` 定非全屏框体的档位：`fill`（默认）在坞条露着时铺满坞条上方、坞条收着 / 空着时退回 `fixed` 那套几何；`fixed` 是固定尺寸小窗，宽度走 `size`（默认 `min(1200px, 92vw)`）、高度随内容。`size` 只在 `fixed`（以及 `fill` 退档时）参与，`centered` 同理（`fill` 铺满时贴下沿摆）；`closeLabel` 是关闭按钮的 `aria-label` |
 | `contentClassName` / `bodyClassName` / `innerClassName` | 只加增量类名，复制框体 / header 样式不算；`innerClassName` 加在 Mantine 内层定位容器上（全屏时清两侧 5vw 内边距用） |
 
 ## 全屏偏好：`hooks/useModalFullscreen`
@@ -304,8 +309,9 @@ const { fullscreen, toggle } = useModalFullscreen(storageKey, {
 
 ## 两种框体档位
 
-- `frame="fill"`（默认）：铺满坞条上方那一整块（上沿与左右贴边、下沿让开坞条），
-  高度就是「视口高减去这一档的两条留白」，配翻篇 / 全屏 / 目录；
+- `frame="fill"`（默认）：坞条露着时铺满它上方那一整块（上沿与左右贴边、下沿让开坞条），
+  高度就是「视口高减去这一档的两条留白」，配翻篇 / 全屏 / 目录；坞条收着 / 坞里空着时退回
+  `fixed` 那一套几何（上下各 80px、宽度走 `size`、居中），开窗那一刻定档、开着期间不翻；
 - `frame="fixed"`：固定尺寸小窗，宽度走 `size`、高度随内容（上限同为非全屏可用高度）、
   正文自己滚（`.body` 自带 `overflow-y: auto` 与左右内边距），给说明、短表单、快捷命令这类
   内容量确定、明显不多的窗。

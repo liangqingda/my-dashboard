@@ -23,6 +23,7 @@ import {
   DOCK_Z_INDEX,
 } from '../constants';
 import { useDock } from '../hooks/useDock';
+import { useDockBarShown } from '../hooks/useDockBarShown';
 import { groupDockEntries } from '../utils/dock-groups';
 
 import ClearConfirm from './clear-confirm';
@@ -85,7 +86,8 @@ const DockBar = () => {
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const empty = entries.length === 0;
-  const showing = dockOpen && !empty;
+  /** 展开且有条目才算露出来：判据与弹窗的非全屏尺寸同一份（`useDockBarShown`） */
+  const showing = useDockBarShown();
   const editActive = editing && showing;
   /** 全屏期间露出来的坞条先减淡让出内容，指针回到条上再恢复；右下角控件仍然整个让开 */
   const dimmed = showing && (fullscreenCount > 0 || nativeFullscreen);
