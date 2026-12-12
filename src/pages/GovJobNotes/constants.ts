@@ -65,6 +65,20 @@ export const FILTER_DUE_STORAGE_KEY = scopedStorageKey(
   'filter-due',
 );
 
+/** 预览筛选：不按小节筛时的范围值 */
+export const PREVIEW_ALL_SCOPE = 'all';
+
+/** 预览正文筛选的存储键：范围（小节标题）与关键词分两个键存 */
+export const PREVIEW_SCOPE_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'preview-scope',
+);
+
+export const PREVIEW_KEYWORD_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'preview-keyword',
+);
+
 /** 原样存字符串的编解码：没写过就是空串（关键词用它） */
 export const TEXT_CODEC: StoredCodec<string> = {
   decode: (raw) => raw ?? '',
@@ -107,6 +121,16 @@ export const DUE_CODEC = createChoiceCodec<GovJobDue>(
   ['all', 'overdue', 'today', 'week', 'unscheduled'],
   'all',
 );
+
+/**
+ * 预览范围的编解码：存小节标题原文（可能是中文、数字、emoji）。
+ * 没写过或写坏（空串）回落「全部」；不在这里校验标题是否仍存在于当前文档——
+ * 换一篇没有该小节的笔记时按「全部」展示但保留存储值，切回去还能自动还原。
+ */
+export const PREVIEW_SCOPE_CODEC: StoredCodec<string> = {
+  decode: (raw) => (raw === null || raw === '' ? PREVIEW_ALL_SCOPE : raw),
+  encode: (value) => value,
+};
 
 /** 复习状态下拉的五档：顺序即展示顺序 */
 export const DUE_OPTIONS: { value: GovJobDue; label: string }[] = [

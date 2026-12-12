@@ -38,6 +38,7 @@
 | 勾选 / 单选（一个标记 + 一词标签，或行内裸标记） | `FreeChoice`（复选框与单选框是同一个组件的 `control` 两档：方框尺寸、与文字的 6px 间距、悬停底与可点区全站一份，别自己拼 `Checkbox` / `Radio` + `Tooltip` + classNames；带 `label` 是可点的一项、不给 `label` 是行内指示位；进组只传 `value`，语义归调用方） |
 | 多选筛选清单（「全部」行 + 平铺 / 分组三态复选） | `FreeCheckList`（全选 / 半选 / 未选只有这一份；`emptyMeansAll` 区分「空 = 不限」与「空 = 没选」两种筛选口径，见其 README） |
 | 弹层内容区到内壁的四周留白 | `FreePanelBody`（内容壳；四向留白永远保留，高度随内容，不按场景开关） |
+| Markdown 预览弹窗里的正文筛选（关键词 + 范围、回车导航、重置） | `MarkdownPreviewFilterPanel`（范围档由页面给；英语笔记与公考共用，见其 README） |
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
 | 弹层设置面板里的字段（标题 + 控件，可带当前值、可整行、可紧凑随内容宽） | `FreePanelField` |
 | 弹层面板里的字段（标题 + 下拉） | `FreeSelectField` |
@@ -183,7 +184,7 @@
 | `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton`、`GroupDivider`、`NoteRowActions` |
 | `tables` | 表格基线 | `FreeTable` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput`、`FreeCheckList` |
-| `panels` | 面板级排布件（内容壳、底栏、分组、字段、边缘收起按钮、分组标题、快捷键清单、弹层条目列表、换块舞台） | `FreePanelBody`、`FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`PreviewItemList`、`PreviewSwitch` |
+| `panels` | 面板级排布件（内容壳、底栏、分组、字段、边缘收起按钮、分组标题、快捷键清单、弹层条目列表、换块舞台、预览筛选面板） | `FreePanelBody`、`FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`PreviewItemList`、`PreviewSwitch`、`MarkdownPreviewFilterPanel` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
 | `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter`、`TileVeil`、`AppErrorBoundary`、`BuildUpdateNotice` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |
@@ -256,6 +257,7 @@
 | `FreePanelFooter` | `Free` | `src/components/panels/FreePanelFooter/README.md` |
 | `FreePanelGroup` | `Free` | `src/components/panels/FreePanelGroup/README.md` |
 | `FreePanelField` | `Free` | `src/components/panels/FreePanelField/README.md` |
+| `MarkdownPreviewFilterPanel` | 能力件 | `src/components/panels/MarkdownPreviewFilterPanel/README.md` |
 | `FreeShortcutList` | `Free` | `src/components/panels/FreeShortcutList/README.md` |
 | `PanelCollapseHandle` | 能力件 | `src/components/panels/PanelCollapseHandle/README.md` |
 | `GroupHeader` | 能力件 | `src/components/panels/GroupHeader/README.md` |

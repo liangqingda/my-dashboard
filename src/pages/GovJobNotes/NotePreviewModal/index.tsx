@@ -4,6 +4,7 @@ import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
 import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
 
 import { NOTES_STORAGE_SCOPE } from '../constants';
+import { usePreviewFilter } from '../hooks/usePreviewFilter';
 import type { GovJobItem } from '../types';
 
 type NotePreviewModalProps = {
@@ -49,9 +50,13 @@ const NotePreviewModal = ({
           onSelect: onOpen,
         };
 
+  /** 正文筛选：关键词 + 当前这篇的 `##` 小节，条件持久化、只作用于预览 */
+  const filter = usePreviewFilter(body ?? '');
+
   return (
     <MarkdownPreviewModal
       documents={documents}
+      filter={filter}
       loading={loading}
       markdown={body ?? ''}
       onClose={onClose}

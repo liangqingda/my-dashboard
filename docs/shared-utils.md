@@ -39,6 +39,7 @@
 | 网格瓦片宽度的档位与吸附 | `@/utils/tile-width` 的 `TILE_WIDTHS` / `DEFAULT_TILE_WIDTH` / `snapTileWidth`（文件页用的名单） |
 | 缩略图请求限流与离屏卸载（进视口才申请槽位，离屏 3 秒撤 `src`） | `@/hooks/useThumbImage`（配 `@/utils/thumb-slots`，同时最多 2 条在途） |
 | Markdown 标题目录 | `@/utils/markdown-outline` 的 `extractMarkdownOutline` |
+| Markdown 按标题切块（块 = 标题 + 正文、父块下标、代码围栏内不算标题） | `@/utils/markdown-chunks` 的 `splitMarkdownChunks` / `chunkText` / `markdownHeadingText`（预览正文筛选共用，别再在页面里自己写 `#` 正则） |
 | 把本机文件 / 文件夹交给外部应用打开 | `@/utils/open-file` 的 `openFileExternally(path, appName?)`（播放器）、`openInVSCode(path, kind)`（文本文件 / 文件夹）、`openFolderInFinder(path)`（页面与程序坞窗口共用） |
 | 开合动画的几何算式（`from` / `to` 两个矩形 → 平移 + 等比缩放）、是否要减少动效 | `@/utils/motion-geometry` 的 `shiftBetweenRects(from, to)` / `prefersReducedMotion()`（程序坞与弹窗共用） |
 | 等一段 Web Animation 收场（`finished` 可能永不 settle，按「时长 + 余量」兜底放行） | `@/utils/motion-settle` 的 `settleAnimation(animation, duration, keepTerminal?)`（新写带 `fill: both` 的动画，收尾清理都挂它） |

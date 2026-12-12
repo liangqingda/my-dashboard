@@ -15,113 +15,19 @@
  * 只删不改：返回的仍是合法 Markdown；编辑与保存始终用未筛选的原文，不经过这里。
  */
 
+import {
+  chunkText,
+  splitMarkdownChunks,
+} from '@/utils/markdown-chunks';
+import type { MarkdownChunk } from '@/utils/markdown-chunks';
+
 import type { NoteFilterCondition, NoteFilterScope } from '../types';
-
-/** 标题行：1–4 个 # 加空白再加标题文本（与标题目录、块编辑器的口径一致） */
-const HEADING_LINE = /^(#{1,4})\s+\S/u;
-
-/** 代码围栏：围栏里的 `#` 不是标题，要跳过 */
-const FENCE = /^(?:```|~~~)/u;
 
 /** 判定行：`**判定**：✅ 正确` / `❌ 搭配错（分写正确）` / `⚠️ 部分正确` */
 const VERDICT_LINE = /\*\*判定\*\*：\s*(.+)$/u;
 
 /** 题目块的层级：笔记里题号一律是 `### n. 题型` */
 const QUESTION_LEVEL = 3;
-
-/** 一个标题块：标题行 + 它下面到下一个标题之间的行 */
-type MarkdownChunk = {
-  /** 标题层级 1–4；0 表示第一个标题之前的前言 */
-  level: number;
-  /** 标题行原文；前言为 null */
-  heading: string | null;
-  /** 标题之后、下一个标题之前的行 */
-  lines: string[];
-  /** 父块下标；-1 表示顶层 */
-  parent: number;
-};
-
-/** 块的可搜索 / 可输出原文 */
-const chunkText = (chunk: MarkdownChunk): string =>
-  (chunk.heading === null ? chunk.lines : [chunk.heading, ...chunk.lines]).join(
-    '\n',
-  );
-
-/**
- * 把正文按标题切成块。空行不是分隔符——讲解里的列表、表格、折叠块都要跟着自己的标题走。
- * 代码围栏要成对跳过，否则围栏里的注释会被当成标题，把后面的层级全顶偏。
- */
-const splitChunks = (markdown: string): MarkdownChunk[] => {
-  const lines = markdown.replace(/\r\n/gu, '\n').split('\n');
-  const chunks: MarkdownChunk[] = [];
-  /** 可作父级的块下标栈：遇到同级或更高级的标题就弹掉，剩下的最后一个就是父块 */
-  const open: number[] = [];
-
-  let heading: string | null = null;
-  let level = 0;
-  let body: string[] = [];
-  let inFence = false;
-
-  /** 收掉当前块：算好父级、入列，父级栈交给下一个标题接着用 */
-  const flush = (): void => {
-    const chunk: MarkdownChunk = { heading, level, lines: body, parent: -1 };
-
-    if (heading !== null) {
-      while (open.length > 0 && chunks[open[open.length - 1]].level >= level) {
-        open.length -= 1;
-      }
-
-      chunk.parent = open.length > 0 ? open[open.length - 1] : -1;
-    }
-
-    chunks[chunks.length] = chunk;
-
-    if (heading !== null) {
-      open[open.length] = chunks.length - 1;
-    }
-
-    heading = null;
-    level = 0;
-    body = [];
-  };
-
-  for (const line of lines) {
-    const trimmed = line.trimStart();
-
-    if (inFence) {
-      body[body.length] = line;
-
-      if (FENCE.test(trimmed)) {
-        inFence = false;
-      }
-
-      continue;
-    }
-
-    if (FENCE.test(trimmed)) {
-      inFence = true;
-      body[body.length] = line;
-
-      continue;
-    }
-
-    const matched = HEADING_LINE.exec(line);
-
-    if (matched) {
-      flush();
-      heading = line.trimEnd();
-      level = matched[1].length;
-
-      continue;
-    }
-
-    body[body.length] = line;
-  }
-
-  flush();
-
-  return chunks;
-};
 
 /** 这一块的判定是不是「做错了」：❌ / ⚠️ 都算，没写判定不算 */
 const isWrongAnswer = (chunk: MarkdownChunk): boolean => {
@@ -265,7 +171,7 @@ const matchesKeyword = (chunk: MarkdownChunk, keyword: string): boolean =>
  * 给子区域预览的「只看错题」用：没有题目的那类区块（讲解、原文）不该露一个勾了也不变化的开关。
  */
 export const hasQuestionBlocks = (markdown: string): boolean =>
-  splitChunks(markdown).some(
+  splitMarkdownChunks(markdown).some(
     (chunk) => chunk.heading !== null && QUESTION_HEADING.test(chunk.heading),
   );
 
@@ -281,7 +187,7 @@ export const filterNoteMarkdown = (
   condition: NoteFilterCondition,
 ): string => {
   const keyword = condition.keyword.trim().toLowerCase();
-  const chunks = splitChunks(markdown);
+  const chunks = splitMarkdownChunks(markdown);
   /** 哪几块算「讲解」：先算一遍题目及其祖先，再逐块查表 */
   const { hasQuestion, question } = explainTables(chunks);
   const hit = chunks.map((chunk, index) => {

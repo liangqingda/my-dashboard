@@ -1,0 +1,4 @@
+/* 本面板没有自己的样式：字段组、下拉与底部「说明 + 重置」都在公共件里
+   （FreeSelectField / FreePanelFooter / IconPopoverButton/constants.ts）。
+   保留这个空壳文件是因为 components 下的组件目录要求 index.tsx + index.scss 成对
+   （见 docs/code-splitting.md）。 */

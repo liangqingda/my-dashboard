@@ -1,48 +1,18 @@
 /**
  * 英语笔记预览的筛选面板（弹窗 header 的筛选按钮点开就是这个）。
  *
- * 关键词一档输入 + 范围一档下拉，改动即时生效、不用点「应用」。
- * 面板本身无状态：条件由页面持有并持久化（见 `hooks/useNoteFilter`），
- * 这里只把改动交回去——「换一篇、刷新页面仍保留筛选」因此只有一处实现。
- *
- * 关键词输入框挂回车导航：Enter 下一个命中、Shift+Enter 上一个，由弹窗层给的
- * `navigation` 滚动定位；当前 / 总数在输入框下方一行给出。
- *
- * 字段组与底部重置行用公共的 `FreeSelectField` / `FreePanelFooter`：
- * 这一页只定「筛什么」（全部 / 只看讲解 / 只看习题 / 只看错题 + 关键词），
- * 下拉外观、字段间距、底部那行不归这里。
+ * 面板的外观与交互（关键词 + 回车导航 + 命中计数 + 底部重置）全在公共件
+ * `MarkdownPreviewFilterPanel`；这里只定「筛什么」：范围是
+ * 全部 / 只看讲解 / 只看习题 / 只看错题（见 `constants.ts`），条件由
+ * `hooks/useNoteFilter` 持有并持久化。
  */
 
-import type { KeyboardEvent } from 'react';
-import { Stack } from '@mantine/core';
-
-import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
-import FreeSearchInput from '@/components/fields/FreeSearchInput';
-import FreeSelectField from '@/components/fields/FreeSelectField';
-import type { MarkdownFilterNavigation } from '@/components/modals/MarkdownPreviewModal';
-import FreePanelBody from '@/components/panels/FreePanelBody';
-import FreePanelFooter from '@/components/panels/FreePanelFooter';
+import MarkdownPreviewFilterPanel from '@/components/panels/MarkdownPreviewFilterPanel';
 
 import { FILTER_SCOPE_CODEC } from '../constants';
 
 import { SCOPE_SELECT_DATA } from './constants';
 import type { NoteFilterProps } from './types';
-
-/** 命中计数文案：无关键词不显示；有词但零命中显示「无匹配」 */
-const resolveMatchHint = (
-  navigation: MarkdownFilterNavigation | null,
-  keyword: string,
-): string => {
-  if (!navigation || keyword.trim() === '') {
-    return '';
-  }
-
-  if (navigation.total === 0) {
-    return '无匹配';
-  }
-
-  return `${navigation.current + 1} / ${navigation.total}`;
-};
 
 const NoteFilter = ({
   keyword,
@@ -54,50 +24,19 @@ const NoteFilter = ({
 }: NoteFilterProps) => {
   /** 有没有条件生效：没有时「重置」置灰，点了也没东西可清（口径与 hook 里的 active 一致） */
   const active = scope !== 'all' || keyword.trim() !== '';
-  /** 命中计数：无关键词不显示；有词但零命中显示「无匹配」 */
-  const matchHint = resolveMatchHint(navigation, keyword);
-
-  /** Enter 下一个、Shift+Enter 上一个；没有可切换的命中时不动作 */
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== 'Enter' || !navigation || navigation.total === 0) {
-      return;
-    }
-
-    event.preventDefault();
-
-    if (event.shiftKey) {
-      navigation.prev();
-    } else {
-      navigation.next();
-    }
-  };
 
   return (
-    <Stack gap={0}>
-      <FreePanelBody>
-        <Stack gap="sm">
-          <FreeSearchInput
-            ariaLabel="关键词"
-            autoFocus
-            clearLabel="清空关键词"
-            description={matchHint === '' ? undefined : matchHint}
-            label="关键词"
-            onChange={onKeywordChange}
-            onKeyDown={handleKeyDown}
-            placeholder="题目、答案、讲解里搜"
-            styles={PANEL_FIELD_STYLES}
-            value={keyword}
-          />
-          <FreeSelectField
-            data={SCOPE_SELECT_DATA}
-            label="筛选范围"
-            onChange={(value) => onScopeChange(FILTER_SCOPE_CODEC.decode(value))}
-            value={scope}
-          />
-        </Stack>
-      </FreePanelBody>
-      <FreePanelFooter disabled={!active} onReset={onReset} />
-    </Stack>
+    <MarkdownPreviewFilterPanel
+      active={active}
+      keyword={keyword}
+      navigation={navigation}
+      onKeywordChange={onKeywordChange}
+      onReset={onReset}
+      onScopeChange={(value) => onScopeChange(FILTER_SCOPE_CODEC.decode(value))}
+      placeholder="题目、答案、讲解里搜"
+      scope={scope}
+      scopeData={SCOPE_SELECT_DATA}
+    />
   );
 };
 
