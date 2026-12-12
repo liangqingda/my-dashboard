@@ -3,8 +3,8 @@
  *
  * 关键词一档输入 + 复习状态下拉 + 分类复选，改动即时生效、不用点「应用」。
  * 类型不在这里：它已经放到标题栏指标上，点一下即时切换（见页面 `index.tsx`）。
- * 分类复选走公共 `FreeCheckList`：全选行三态、整行热区、分割线都在组件里，
- * 「一个没勾 = 不按这一项筛」由 `emptyMeansAll` 表达。面板本身无状态：
+ * 分类复选走公共 `FreeCheckList`：全选行三态、整行热区、分割线都在组件里；
+ * 一个没勾在筛选上等于「不按分类筛」，默认则是全部分类都勾上。面板本身无状态：
  * 条件由页面持有并持久化（见 `hooks/useNotesFilter`）。
  */
 
@@ -65,7 +65,7 @@ const NotesFilter = ({
   const categoryKeysAll = categoryEntries.map((entry) => entry.key);
   const categoriesFiltered =
     categoryKeys.length > 0 &&
-    !checkListState(categoryKeysAll, categoryKeys, true).allSelected;
+    !checkListState(categoryKeysAll, categoryKeys).allSelected;
 
   const active =
     keyword.trim() !== '' || categoriesFiltered || due !== 'all';
@@ -97,7 +97,6 @@ const NotesFilter = ({
             <FreeCheckList
               allLabel={ALL_CATEGORIES_LABEL}
               collapsible
-              emptyMeansAll
               entries={categoryEntries}
               onChange={onCategoryKeysChange}
               selected={categoryKeys}

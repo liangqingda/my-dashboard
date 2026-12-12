@@ -27,16 +27,11 @@ export type CheckListEntry<T extends string = string> =
 /** 组件入参：条件由页面持有，组件只负责三态与回传 */
 export type FreeCheckListProps<T extends string = string> = {
   entries: CheckListEntry<T>[];
-  /** 已勾选键；空数组的含义由 `emptyMeansAll` 决定 */
+  /** 已勾选键；数组为空就是一项都没勾 */
   selected: T[];
   onChange: (keys: T[]) => void;
   /** 「全部…」行的文案，如「全部分类」 */
   allLabel: string;
-  /**
-   * 空数组是否表示「全部」（筛选口径：一个都没勾 = 不限）。
-   * 默认 false：空 = 一个都没选，全选行不勾。
-   */
-  emptyMeansAll?: boolean;
   /**
    * 是否可折叠：长清单可收起成一行「『全部…』+ 已选摘要 + 箭头」，
    * 默认展开，收起由用户点箭头触发；短清单不必开。

@@ -5,11 +5,12 @@
  * 筛选本身是纯函数（见 `utils/filter-records`），这里只管状态、持久化与「没条件就不筛」。
  */
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import dayjs from 'dayjs';
 
 import { collapseAllSelected } from '@/components/fields/FreeCheckList/utils';
 import { useStoredState } from '@/hooks/useStoredState';
+import { readStoredString } from '@/utils/local-storage';
 import type { TechRecord } from '@/utils/tech-notes';
 
 import {
@@ -71,6 +72,22 @@ export const useNotesFilter = (
     () => [...categoryLabels.keys()],
     [categoryLabels],
   );
+
+  /** 第一次拿到分类清单时默认全选；用户清空过（存储里有值）就不再自动补 */
+  const initialized = useRef(false);
+
+  useEffect(() => {
+    if (initialized.current || categoryKeysAll.length === 0) {
+      return;
+    }
+
+    initialized.current = true;
+
+    if (readStoredString(NOTES_FILTER_CATEGORY_STORAGE_KEY) === null) {
+      setCategoryKeys(categoryKeysAll);
+    }
+  }, [categoryKeysAll, setCategoryKeys]);
+
   const effectiveCategoryKeys = useMemo(
     () => collapseAllSelected(categoryKeysAll, categoryKeys),
     [categoryKeys, categoryKeysAll],
@@ -87,23 +104,23 @@ export const useNotesFilter = (
     (records: TechRecord[]) =>
       filterRecords(
         records,
-        { categoryKeys: effectiveCategoryKeys, date, keyword, range },
+        { categoryKeys, date, keyword, range },
         categoryLabels,
       ),
-    [categoryLabels, date, effectiveCategoryKeys, keyword, range],
+    [categoryKeys, categoryLabels, date, keyword, range],
   );
 
   const reset = useCallback(() => {
     setKeyword('');
     setRangeState('all');
     setDateState('');
-    setCategoryKeys([]);
-  }, [setCategoryKeys, setDateState, setKeyword, setRangeState]);
+    setCategoryKeys(categoryKeysAll);
+  }, [categoryKeysAll, setCategoryKeys, setDateState, setKeyword, setRangeState]);
 
   return {
     active,
     apply,
-    categoryKeys: effectiveCategoryKeys,
+    categoryKeys,
     date,
     keyword,
     range,

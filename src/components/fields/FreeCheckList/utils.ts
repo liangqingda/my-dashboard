@@ -1,6 +1,6 @@
 /**
  * 多选清单的三态推导：全选 / 半选 / 未选，以及点「全部」与点单项后的下一份选择。
- * 纯函数，组件只渲染；这样两种「空」口径（空 = 不限 / 空 = 没选）能用同一套判据。
+ * 纯函数，组件只渲染；选择按字面理解，空数组就是一项都没勾。
  */
 
 import type { CheckListEntry } from './types';
@@ -24,20 +24,16 @@ export type CheckListState = {
 /**
  * 由选项键与已选键推出全选行的三态。
  *
- * - 某个键都没勾、且 `emptyMeansAll` 时，表示「不限」——全选行勾上、子项也按全选显示；
- * - 勾满也是全选；
- * - 勾了一部分才是半选，空集合本身不算半选。
+ * - 勾满就是全选；
+ * - 勾了一部分才是半选，空集合本身既不全选也不半选。
  */
 export const checkListState = <T extends string>(
   keys: T[],
   selected: T[],
-  emptyMeansAll: boolean,
 ): CheckListState => {
   const chosen = new Set(selected);
   const allSelected =
-    keys.length > 0 &&
-    (keys.every((key) => chosen.has(key)) ||
-      (emptyMeansAll && selected.length === 0));
+    keys.length > 0 && keys.every((key) => chosen.has(key));
 
   return {
     allSelected,
@@ -46,22 +42,12 @@ export const checkListState = <T extends string>(
   };
 };
 
-/**
- * 点「全部」后的选择：
- * - 没全选 → 全勾；
- * - 已全选 → 清空；
- * - `emptyMeansAll` 时「空」本身就是全部，所以这一行永远回全勾（收窄只能逐项取消）。
- */
+/** 点「全部」后的选择：没全选 → 全勾；已全选 → 全部取消 */
 export const selectionAfterToggleAll = <T extends string>(
   keys: T[],
   selected: T[],
-  emptyMeansAll: boolean,
 ): T[] => {
-  if (emptyMeansAll) {
-    return keys;
-  }
-
-  const { allSelected } = checkListState(keys, selected, emptyMeansAll);
+  const { allSelected } = checkListState(keys, selected);
 
   return allSelected ? [] : keys;
 };
@@ -76,11 +62,10 @@ export const selectionAfterToggle = <T extends string>(
     : [...selected, key];
 
 /**
- * 「空 = 不限」口径下的归并：勾满就收成空数组。
+ * 判「分类条件是否真的收窄了结果」用的归并：勾满归并成空数组。
  *
- * 勾满与空数组筛选结果完全一样，但两者同时存在会出现「『全部』勾着、子项也全勾」的
- * 双重表达。统一收成空数组后，全选状态只有「『全部』勾着、子项不勾」这一种画法；
- * 也顺手兼容旧持久化里存下的显式全量键。
+ * 勾满与空数组在筛选上等价（都等于不按分类筛），归并后页面只判一次；
+ * 清单本身按字面渲染，不再用这份归并后的值。
  */
 export const collapseAllSelected = <T extends string>(
   keys: T[],

@@ -1,10 +1,9 @@
 /**
  * 多选筛选清单：顶部一行「全部…」，下面按顺序铺选项（可带父组）。
  *
- * 全选行的三态只有这一处实现：全勾 = 勾上，勾一部分 = 半选，一个都没勾 = 不勾；
- * 某个筛选把「空」当作「不限」时传 `emptyMeansAll`，此时空 = 全选，全选行与所有子项
- * 都显示勾上（取消某一项才落成显式选择）。页面只给选项、已选键与改动回调，
- * 不再各自算 `allSelected / partiallySelected`。
+ * 全选行的三态只有这一处实现：全勾 = 勾上，勾一部分 = 半选，一个都没勾 = 不勾。
+ * 选择按字面渲染：全选时每一项都勾上，点「全部」取消时每一项都不勾。
+ * 页面只给选项、已选键与改动回调，不再各自算 `allSelected / partiallySelected`。
  */
 
 import { Fragment, useMemo, useState } from 'react';
@@ -18,7 +17,6 @@ import type { CheckListItem, FreeCheckListProps } from './types';
 import {
   checkListState,
   checkListSummary,
-  collapseAllSelected,
   collectCheckKeys,
   selectionAfterToggle,
   selectionAfterToggleAll,
@@ -71,37 +69,19 @@ function FreeCheckList<T extends string>({
   selected,
   onChange,
   allLabel,
-  emptyMeansAll = false,
   collapsible = false,
 }: FreeCheckListProps<T>) {
   const keys = useMemo(() => collectCheckKeys(entries), [entries]);
   /** 可折叠清单默认展开：收起由用户点箭头触发，状态只留会话内 */
   const [expanded, setExpanded] = useState(true);
 
-  /**
-   * 「空 = 不限」时的展示态：空选择就是全选，摊成全部键，让全选行与每个子项一致地显示勾上。
-   * 回写仍然把勾满归并成空数组（见 `emit`），存储里只有一种「不限」的写法。
-   */
-  const current = useMemo(
-    () =>
-      emptyMeansAll && selected.length === 0 ? keys : selected,
-    [emptyMeansAll, keys, selected],
-  );
+  const { allSelected, partiallySelected } = checkListState(keys, selected);
+  const chosen = new Set(selected);
 
-  const { allSelected, partiallySelected } = checkListState(
-    keys,
-    current,
-    emptyMeansAll,
-  );
-  const chosen = new Set(current);
-
-  /** 回写前同样归并：勾满不落成全量键，避免「全部 + 子项全勾」并存 */
-  const emit = (next: T[]) => {
-    onChange(emptyMeansAll ? collapseAllSelected(keys, next) : next);
-  };
+  const emit = (next: T[]) => onChange(next);
 
   /** 点某一项：勾 / 取消它 */
-  const pick = (key: T) => emit(selectionAfterToggle(current, key));
+  const pick = (key: T) => emit(selectionAfterToggle(selected, key));
 
   /** 点父组：组内全勾就整组清空，否则把组内子项全部勾上 */
   const pickGroup = (items: CheckListItem<T>[]) => {
@@ -110,14 +90,13 @@ function FreeCheckList<T extends string>({
 
     emit(
       allChecked
-        ? current.filter((key) => !childKeys.includes(key))
-        : [...new Set([...current, ...childKeys])],
+        ? selected.filter((key) => !childKeys.includes(key))
+        : [...new Set([...selected, ...childKeys])],
     );
   };
 
-  /** 点「全部」：全选 / 清空（勾满时的归并由 `emit` 处理） */
-  const pickAll = () =>
-    emit(selectionAfterToggleAll(keys, current, emptyMeansAll));
+  /** 点「全部」：没勾满就全勾，已勾满就全部取消 */
+  const pickAll = () => emit(selectionAfterToggleAll(keys, selected));
 
   /** 收起时一行摘要：勾满就是「全部」，勾了一部分报数量，一个没勾是「未选」 */
   const selectedCount = keys.filter((key) => chosen.has(key)).length;

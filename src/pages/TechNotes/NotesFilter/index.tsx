@@ -104,7 +104,7 @@ const NotesFilter = ({
   );
   const categoriesFiltered =
     categoryKeys.length > 0 &&
-    !checkListState(allCategoryKeys, categoryKeys, true).allSelected;
+    !checkListState(allCategoryKeys, categoryKeys).allSelected;
   const active =
     range !== 'all' || categoriesFiltered || keyword.trim() !== '';
 
@@ -147,11 +147,10 @@ const NotesFilter = ({
               />
             ) : null}
 
-            {/* 分类多选：全选行三态、父组三态与缩进都归公共清单；空选择 = 不按分类筛 */}
+            {/* 分类多选：全选行三态、父组三态与缩进都归公共清单；默认全选，全取消 = 不按分类筛 */}
             <FreeCheckList
               allLabel={ALL_CATEGORIES_LABEL}
               collapsible
-              emptyMeansAll
               entries={checkEntries}
               onChange={onCategoryKeysChange}
               selected={categoryKeys}

@@ -6,10 +6,11 @@
  * 筛选本身是纯函数（见 `utils/notes`），这里只管状态、持久化与「没条件就不筛」。
  */
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { collapseAllSelected } from '@/components/fields/FreeCheckList/utils';
 import { useStoredState } from '@/hooks/useStoredState';
+import { readStoredString } from '@/utils/local-storage';
 
 import {
   DUE_CODEC,
@@ -45,9 +46,24 @@ export const useNotesFilter = (
 
   const categoryKeysAll = useMemo(() => [...maps.labels.keys()], [maps.labels]);
 
+  /** 第一次拿到分类清单时默认全选；用户清空过（存储里有值）就不再自动补 */
+  const initialized = useRef(false);
+
+  useEffect(() => {
+    if (initialized.current || categoryKeysAll.length === 0) {
+      return;
+    }
+
+    initialized.current = true;
+
+    if (readStoredString(FILTER_CATEGORY_STORAGE_KEY) === null) {
+      setCategoryKeys(categoryKeysAll);
+    }
+  }, [categoryKeysAll, setCategoryKeys]);
+
   /**
-   * 勾满与「一个没勾」筛选结果一样，统一归并成空：面板只画「『全部』勾着、子项不勾」，
-   * header 的筛选图标也不会因为旧存储里的全量键一直亮着。
+   * 勾满与「一个没勾」筛选结果一样，统一归并成空后再判「条件是否生效」：
+   * 全选不该让 header 的筛选图标亮着。
    */
   const effectiveCategoryKeys = useMemo(
     () => collapseAllSelected(categoryKeysAll, categoryKeys),
@@ -62,25 +78,25 @@ export const useNotesFilter = (
       filterItems(
         items,
         {
-          categoryKeys: effectiveCategoryKeys,
+          categoryKeys,
           due,
           keyword,
         },
         maps,
       ),
-    [due, effectiveCategoryKeys, keyword, maps],
+    [categoryKeys, due, keyword, maps],
   );
 
   const reset = useCallback(() => {
     setKeyword('');
-    setCategoryKeys([]);
+    setCategoryKeys(categoryKeysAll);
     setDue('all');
-  }, [setCategoryKeys, setDue, setKeyword]);
+  }, [categoryKeysAll, setCategoryKeys, setDue, setKeyword]);
 
   return {
     active,
     apply,
-    categoryKeys: effectiveCategoryKeys,
+    categoryKeys,
     due,
     keyword,
     reset,
