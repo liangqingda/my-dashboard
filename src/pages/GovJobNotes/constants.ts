@@ -6,10 +6,11 @@
  */
 
 import type { SortDirection } from '@/hooks/useTableSort';
+import { createChoiceCodec } from '@/utils/local-storage';
 import type { StoredCodec } from '@/utils/local-storage';
 import { scopedStorageKey } from '@/utils/page-storage';
 
-import type { GovJobSort, GovJobSortKey } from './types';
+import type { GovJobDue, GovJobSort, GovJobSortKey } from './types';
 
 /** 表格里字段缺失时的占位，避免出现空单元格 */
 export const EMPTY_CELL = '—';
@@ -39,7 +40,7 @@ export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
   'view-mode',
 );
 
-/** 列表关键词与分类的存储键：关键词、分类分两个键存 */
+/** 筛选面板的存储键：关键词、分类、复习状态分三个键存 */
 export const FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,
   'filter-keyword',
@@ -48,6 +49,11 @@ export const FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
 export const FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,
   'filter-category',
+);
+
+export const FILTER_DUE_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'filter-due',
 );
 
 /** 预览筛选：不按小节筛时的范围值 */
@@ -108,6 +114,12 @@ export const STRING_LIST_CODEC: StoredCodec<string[]> = {
   encode: (value) => JSON.stringify(value),
 };
 
+/** 复习状态的编解码：只认五档，写坏的存储值回落「全部」 */
+export const DUE_CODEC = createChoiceCodec<GovJobDue>(
+  ['all', 'overdue', 'today', 'week', 'unscheduled'],
+  'all',
+);
+
 /** 原样存字符串的编解码：没写过就是空串（关键词用它） */
 export const TEXT_CODEC: StoredCodec<string> = {
   decode: (raw) => raw ?? '',
@@ -123,3 +135,18 @@ export const PREVIEW_SCOPE_CODEC: StoredCodec<string> = {
   decode: (raw) => (raw === null || raw === '' ? PREVIEW_ALL_SCOPE : raw),
   encode: (value) => value,
 };
+
+/** 复习状态下拉的五档：顺序即展示顺序 */
+export const DUE_OPTIONS: { value: GovJobDue; label: string }[] = [
+  { label: '全部复习状态', value: 'all' },
+  { label: '已过期', value: 'overdue' },
+  { label: '今天到期', value: 'today' },
+  { label: '7 天内到期', value: 'week' },
+  { label: '未排期', value: 'unscheduled' },
+];
+
+/** 下拉里只放档名 */
+export const DUE_SELECT_DATA = DUE_OPTIONS.map(({ label, value }) => ({
+  label,
+  value,
+}));

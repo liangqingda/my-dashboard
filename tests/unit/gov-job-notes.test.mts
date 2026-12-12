@@ -63,7 +63,11 @@ describe('公考页的展示口径', () => {
       }),
     ];
     const apply = (condition) =>
-      filterItems(items, { categoryKeys: [], keyword: '', ...condition }, MAPS);
+      filterItems(
+        items,
+        { categoryKeys: [], due: 'all', keyword: '', ...condition },
+        MAPS,
+      );
 
     assert.equal(apply({ keyword: '分母' }).length, 1);
     assert.equal(apply({ keyword: '资料分析' }).length, 1);
@@ -71,6 +75,8 @@ describe('公考页的展示口径', () => {
     assert.equal(apply({ categoryKeys: ['verbal'] }).length, 1);
     assert.equal(apply({ categoryKeys: ['verbal', 'reasoning'] }).length, 2);
     assert.equal(apply({ keyword: '没这句' }).length, 0);
+    assert.equal(apply({ due: 'overdue' }).length, 0);
+    assert.equal(apply({ due: 'week' }).length, 0);
   });
 
   it('排序：分类按清单顺序，缺的下次复习两个方向都沉到最后', () => {

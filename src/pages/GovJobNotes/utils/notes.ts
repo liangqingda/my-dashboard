@@ -11,8 +11,9 @@ import type {
   GovJobCategory,
   GovJobCategoryMaps,
   GovJobColumn,
+  GovJobDue,
+  GovJobFilterCondition,
   GovJobItem,
-  GovJobListFilter,
   GovJobKind,
   GovJobRow,
   GovJobSort,
@@ -132,10 +133,37 @@ const keywordMatch = (
   ].some((text) => text.toLowerCase().includes(needle));
 };
 
-/** 按关键词与分类过滤条目：没条件时原样返回 */
+/** 复习状态过滤：已过期 / 今天到期 / 7 天内到期 / 未排期 */
+const dueMatch = (item: GovJobItem, due: GovJobDue): boolean => {
+  if (due === 'all') {
+    return true;
+  }
+
+  const diff = daysFromToday(item.nextReviewAt);
+
+  if (due === 'unscheduled') {
+    return diff === null;
+  }
+
+  if (diff === null) {
+    return false;
+  }
+
+  if (due === 'overdue') {
+    return diff < 0;
+  }
+
+  if (due === 'today') {
+    return diff === 0;
+  }
+
+  return diff >= 0 && diff <= 7;
+};
+
+/** 按当前条件过滤条目：没条件时原样返回 */
 export const filterItems = (
   items: GovJobItem[],
-  condition: GovJobListFilter,
+  condition: GovJobFilterCondition,
   maps: GovJobCategoryMaps,
 ): GovJobItem[] => {
   const categories = new Set(condition.categoryKeys);
@@ -143,7 +171,8 @@ export const filterItems = (
   return items.filter(
     (item) =>
       keywordMatch(item, condition.keyword, maps) &&
-      (categories.size === 0 || categories.has(item.categoryKey)),
+      (categories.size === 0 || categories.has(item.categoryKey)) &&
+      dueMatch(item, condition.due),
   );
 };
 

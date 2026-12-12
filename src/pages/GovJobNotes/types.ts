@@ -67,22 +67,20 @@ export type GovJobCategoryMaps = {
   orders: ReadonlyMap<string, number>;
 };
 
-/** 列表筛选中随输入生效的那部分：关键词 + 分类 */
-export type GovJobListFilter = {
+/** 列表筛选的复习状态档：全部 / 已过期 / 今天到期 / 7 天内到期 / 未排期 */
+export type GovJobDue = 'all' | 'overdue' | 'today' | 'week' | 'unscheduled';
+
+/**
+ * 筛选面板的条件：关键词 + 分类 + 复习状态。
+ * 类型不在条件里——它由标题栏指标切换，见页面 `index.tsx`。
+ */
+export type GovJobFilterCondition = {
   /** 关键词；空串表示不按关键词筛，匹配标题、摘要、标签与分类名 */
   keyword: string;
   /** 已选分类键；空数组表示全部分类 */
   categoryKeys: string[];
-};
-
-/** 列表搜索与分类筛选 hook 暴露的状态与动作 */
-export type UseListFilterResult = {
-  keyword: string;
-  setKeyword: (value: string) => void;
-  categoryKeys: string[];
-  setCategoryKeys: (value: string[]) => void;
-  /** 清掉关键词与分类（类型 / 到期两个开关另算） */
-  reset: () => void;
+  /** 复习状态档 */
+  due: GovJobDue;
 };
 
 /** 表格可排序的列 */
@@ -101,6 +99,22 @@ export type UseGovJobNotesResult = {
   refresh: () => void;
   /** 静默刷新，供页面级刷新订阅 */
   reload: () => Promise<void>;
+};
+
+/** 筛选 hook 暴露的状态与动作 */
+export type UseNotesFilterResult = {
+  /** 是否有任一条件生效 */
+  active: boolean;
+  /** 按当前条件过滤（引用稳定，条件不变就不重建） */
+  apply: (items: GovJobItem[]) => GovJobItem[];
+  keyword: string;
+  setKeyword: (keyword: string) => void;
+  categoryKeys: string[];
+  setCategoryKeys: (keys: string[]) => void;
+  due: GovJobDue;
+  setDue: (due: GovJobDue) => void;
+  /** 条件复位 */
+  reset: () => void;
 };
 
 /** 当前打开的那一篇：取正文 / 翻篇 / 刷新 */
