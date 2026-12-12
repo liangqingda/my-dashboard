@@ -115,6 +115,10 @@ function FreeCheckList<T extends string>({
     );
   };
 
+  /** 点「全部」：全选 / 清空（勾满时的归并由 `emit` 处理） */
+  const pickAll = () =>
+    emit(selectionAfterToggleAll(keys, current, emptyMeansAll));
+
   /** 收起时一行摘要：勾满就是「全部」，勾了一部分报数量，一个没勾是「未选」 */
   const selectedCount = keys.filter((key) => chosen.has(key)).length;
   const summary = checkListSummary(allSelected, selectedCount);
@@ -124,11 +128,19 @@ function FreeCheckList<T extends string>({
     <Stack gap={2}>
       {collapsible ? (
         <div className={styles.header}>
+          {/* 整行（勾选框 + 文案 + 状态摘要）是一个按钮：收起时点它展开，
+              展开后点它仍是全选 / 清空 */}
           <UnstyledButton
             className={cx(styles.row, styles.headerMain)}
-            onClick={() =>
-              emit(selectionAfterToggleAll(keys, current, emptyMeansAll))
-            }
+            onClick={() => {
+              if (!expanded) {
+                setExpanded(true);
+
+                return;
+              }
+
+              pickAll();
+            }}
           >
             <Group gap="xs" wrap="nowrap">
               <FreeChoice
@@ -139,11 +151,10 @@ function FreeCheckList<T extends string>({
               />
               <span>{allLabel}</span>
             </Group>
+
+            <span className={styles.summary}>{summary}</span>
           </UnstyledButton>
 
-          <span className={styles.summary}>{summary}</span>
-
-          {/* 箭头只管展开 / 收起；点文字与勾选框仍是全选那一行 */}
           <UnstyledButton
             aria-expanded={expanded}
             aria-label={expanded ? `收起${allLabel}` : `展开${allLabel}`}
@@ -162,9 +173,7 @@ function FreeCheckList<T extends string>({
           checked={allSelected}
           indeterminate={partiallySelected}
           label={allLabel}
-          onPick={() =>
-            emit(selectionAfterToggleAll(keys, current, emptyMeansAll))
-          }
+          onPick={pickAll}
         />
       )}
 

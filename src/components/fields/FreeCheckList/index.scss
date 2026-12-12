@@ -30,11 +30,15 @@
   gap: 2px;
 }
 
-/* 表头里的全选按钮：吃掉剩余宽度，但别把摘要与箭头挤出去 */
+/* 表头里的全选按钮：整行（勾选框 + 文案 + 摘要）都是热区，摘要贴右 */
 .headerMain {
+  display: flex;
   flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
   width: auto;
   min-width: 0;
+  gap: 8px;
 }
 
 /* 收起时的摘要：勾满写「全部」，勾一部分报数量 */
@@ -45,14 +49,14 @@
   white-space: nowrap;
 }
 
-/* 展开 / 收起箭头：独立热区，只负责折叠，不抢全选的点击 */
+/* 展开 / 收起箭头：独立热区，只负责折叠，不抢整行的点击 */
 .disclosure {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   border-radius: 4px;
   color: var(--app-ink-faint);
   transition: background var(--app-nav-row-transition);
