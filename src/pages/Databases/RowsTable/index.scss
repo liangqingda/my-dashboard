@@ -11,3 +11,19 @@
   color: var(--app-ink-soft);
   font-style: italic;
 }
+
+/*
+ * 列宽分档：fixed 布局下写了宽度的列按值走，没写的（text / varchar / jsonb 等）平分剩余。
+ * 布尔只放 true / false；数字按整数字段留；时间列给足一整条 ISO 时间戳，不再被压出省略号。
+ */
+.boolWidth {
+  width: 4.5rem;
+}
+
+.numWidth {
+  width: 7.5rem;
+}
+
+.timeWidth {
+  width: 16rem;
+}

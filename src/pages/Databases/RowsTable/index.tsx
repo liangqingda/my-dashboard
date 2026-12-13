@@ -19,6 +19,37 @@ import styles from './index.scss';
 /** 每一列的最小宽度（rem）：列多时让表格横向滚，而不是把每列压到看不清 */
 const MIN_COLUMN_WIDTH_REM = 8;
 
+/**
+ * 类型档 → 固定列宽。`table-layout: fixed` 下写了宽度的列按值走，没写的列平分剩余：
+ * 布尔 / 数字 / 时间各给一档 rem，文本列不定宽，由剩余宽度撑开，长文案交 FreeTruncatedText
+ * 尾部省略 + hover tip。时间列必须给足：ISO 时间戳 24 个字符，百分比列宽在宽屏上仍会截断。
+ */
+const WIDTH_TIER: Partial<
+  Record<string, 'boolWidth' | 'numWidth' | 'timeWidth'>
+> = {
+  bool: 'boolWidth',
+  int2: 'numWidth',
+  int4: 'numWidth',
+  int8: 'numWidth',
+  numeric: 'numWidth',
+  float4: 'numWidth',
+  float8: 'numWidth',
+  money: 'numWidth',
+  oid: 'numWidth',
+  date: 'timeWidth',
+  timestamp: 'timeWidth',
+  timestamptz: 'timeWidth',
+  timetz: 'timeWidth',
+  interval: 'timeWidth',
+};
+
+/** 列类型（`pg_type.typname`）→ 宽度档类名；认不出就走文本列、吸收剩余 */
+const widthClassOf = (type: string): string | undefined => {
+  const tier = WIDTH_TIER[type];
+
+  return tier === undefined ? undefined : styles[tier];
+};
+
 type RowsTableProps = {
   /** 列 */
   columns: DbResultColumn[];
@@ -61,6 +92,7 @@ const RowsTable = ({
 
           return sort && onSort ? (
             <SortableTh
+              className={widthClassOf(column.type)}
               key={columnKey}
               label={column.name}
               onSort={onSort}
@@ -68,7 +100,7 @@ const RowsTable = ({
               sortKey={column.name}
             />
           ) : (
-            <FreeTable.Th key={columnKey} scope="col">
+            <FreeTable.Th className={widthClassOf(column.type)} key={columnKey} scope="col">
               {column.name}
             </FreeTable.Th>
           );
@@ -94,7 +126,7 @@ const RowsTable = ({
                 const cellKey = `${column.name}-${columnIndex}`;
 
                 return (
-                  <FreeTable.Td key={cellKey}>
+                  <FreeTable.Td className={widthClassOf(column.type)} key={cellKey}>
                     {renderCell(row[columnIndex] ?? null)}
                   </FreeTable.Td>
                 );
