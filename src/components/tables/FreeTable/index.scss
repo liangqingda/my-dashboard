@@ -86,12 +86,14 @@
 }
 
 /*
- * 首列左吸、末列右吸：左右滚动时钉在原地位，滑过去的内容从它底下走。
+ * 首列左吸、操作列右吸：左右滚动时钉在原地位，滑过去的内容从它底下走。
+ * 右吸只认操作列（`ActionTh` / `ActionTd`），不认「最后一列」：末列若是注释 / 语句这类
+ * 宽文本列，吸在右边会盖住正在看的内容。
  * 跨列铺满的行（空态、分组段头，带 colspan）不吸——它本来就占满整行。
  * 固定格 z-index 比普通行高一档，表头角再高一档：横向滚动时表头固定格盖得住体固定格。
  */
 .table:not(.embedded) tbody td:first-child:not([colspan]),
-.table:not(.embedded) tbody td:last-child:not([colspan]) {
+.table:not(.embedded) tbody td.actionTd {
   position: sticky;
   z-index: 1;
   background: inherit;
@@ -101,13 +103,13 @@
   left: 0;
 }
 
-.table:not(.embedded) tbody td:last-child:not([colspan]) {
+.table:not(.embedded) tbody td.actionTd {
   right: 0;
 }
 
-/* 表头首列 / 末列同样吸住：横向滚动时不跟着滑走，角上比体固定格再高一档 */
+/* 表头首列 / 操作列同样吸住：横向滚动时不跟着滑走，角上比体固定格再高一档 */
 .table:not(.embedded) th:first-child,
-.table:not(.embedded) th:last-child {
+.table:not(.embedded) th.actionTh {
   position: sticky;
   z-index: 2;
 }
@@ -116,7 +118,7 @@
   left: 0;
 }
 
-.table:not(.embedded) th:last-child {
+.table:not(.embedded) th.actionTh {
   right: 0;
 }
 

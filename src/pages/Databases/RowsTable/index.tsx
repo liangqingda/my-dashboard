@@ -111,9 +111,9 @@ const RowsTable = ({
           );
         })}
         {actions ? (
-          <FreeTable.Th scope="col" style={{ width: '72px' }}>
-            <span className={styles.actionHead}>操作</span>
-          </FreeTable.Th>
+          <FreeTable.ActionTh scope="col" style={{ width: '72px' }}>
+            操作
+          </FreeTable.ActionTh>
         ) : null}
       </FreeTable.Tr>
     </FreeTable.Thead>
@@ -142,7 +142,9 @@ const RowsTable = ({
                 );
               })}
               {actions ? (
-                <FreeTable.Td className={styles.actionsCell}>{actions(rowIndex)}</FreeTable.Td>
+                <FreeTable.ActionTd>
+                  <FreeTable.ActionGroup>{actions(rowIndex)}</FreeTable.ActionGroup>
+                </FreeTable.ActionTd>
               ) : null}
             </FreeTable.Tr>
           );

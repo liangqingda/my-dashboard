@@ -135,7 +135,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
         actions={
           writable
             ? (rowIndex) => (
-                <Group gap={2} wrap="nowrap">
+                <>
                   <FreeIconAction
                     label="改这一行"
                     onClick={() => {
@@ -162,7 +162,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
                   >
                     <IconTrash size={14} stroke={1.9} />
                   </FreeIconAction>
-                </Group>
+                </>
               )
             : undefined
         }

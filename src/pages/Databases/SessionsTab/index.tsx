@@ -128,9 +128,9 @@ const SessionsTab = ({ mode }: SessionsTabProps) => {
               已跑
             </FreeTable.Th>
             <FreeTable.Th scope="col">语句</FreeTable.Th>
-            <FreeTable.Th scope="col" style={{ width: '44px' }}>
+            <FreeTable.ActionTh scope="col" style={{ width: '64px' }}>
               终止
-            </FreeTable.Th>
+            </FreeTable.ActionTh>
           </FreeTable.Tr>
         </FreeTable.Thead>
         <FreeTable.Tbody>
@@ -172,20 +172,22 @@ const SessionsTab = ({ mode }: SessionsTabProps) => {
                   </Text>
                 )}
               </FreeTable.Td>
-              <FreeTable.Td>
-                <FreeIconAction
-                  disabled={!canAdmin}
-                  label={canAdmin ? '终止这个会话' : '终止会话需要管理档'}
-                  onClick={() => {
-                    setActionError(null);
-                    setConfirming(session.pid);
-                  }}
-                  size="xs"
-                  tone="danger"
-                >
-                  <IconPlugX size={14} stroke={1.9} />
-                </FreeIconAction>
-              </FreeTable.Td>
+              <FreeTable.ActionTd>
+                <FreeTable.ActionGroup>
+                  <FreeIconAction
+                    disabled={!canAdmin}
+                    label={canAdmin ? '终止这个会话' : '终止会话需要管理档'}
+                    onClick={() => {
+                      setActionError(null);
+                      setConfirming(session.pid);
+                    }}
+                    size="xs"
+                    tone="danger"
+                  >
+                    <IconPlugX size={14} stroke={1.9} />
+                  </FreeIconAction>
+                </FreeTable.ActionGroup>
+              </FreeTable.ActionTd>
             </FreeTable.Tr>
           ))}
         </FreeTable.Tbody>

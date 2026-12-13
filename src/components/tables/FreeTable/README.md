@@ -9,7 +9,7 @@
 | 区域 | 默认自带圆角外框（`--mantine-radius-md`）+ 内部 `ScrollArea`：滚动条 6px，页面只负责把组件放进一个能撑满高度的容器（flex 列 / `flex: 1` 的父级）；要重置滚动位置时传 `viewportRef` |
 | 右缘对齐 | 外框用负右边距吃掉滚动条窄轨（`--app-scroll-rail`，菜单页里等于 `--page-pad-x`），滚动条浮在页面右内边距上、贴着窗口右缘，表格右缘与标题栏右侧按钮落在同一条竖线上。**不传 `offsetScrollbars`**：那一档让位按 `scrollbarSize` 写死且压过 `styles.viewport`，会把内容推回 16px 外（见 `docs/pages.md`「MenuContentLayout 负责什么」） |
 | 嵌入 | `embedded`：编辑器 / 详情正文里的表格用，不套外框与内部滚动，表头、行、表头下沿仍与独立表格同一套；固定列不参与（没有自己的横向滚动） |
-| 固定列 | 独立档默认首列左吸、末列（操作列）右吸：左右滚动时钉在原地位，滑过去的内容从它底下走；跨列铺满的行（空态、分组段头，带 `colspan`）不吸。固定格底色继承行底（`background: inherit`），行 hover / 行状态换的是 `tr` 的背景，固定格跟着一起换，业务不用各自补底色。铺这道静态行底时别压掉库的 `highlightOnHover` 高亮：静态底特异性更高会把 `:hover` 盖回底色，交互态借 `[data-hover]` 标记用更高权重让出来（判据见 `best-ui-interactions`「样式作用域与覆盖优先级」） |
+| 固定列 | 独立档默认首列左吸、操作列右吸：左右滚动时钉在原地位，滑过去的内容从它底下走；右吸按 `ActionTh` / `ActionTd` 认列，末列若不是操作列就不吸。跨列铺满的行（空态、分组段头，带 `colspan`）不吸。固定格底色继承行底（`background: inherit`），行 hover / 行状态换的是 `tr` 的背景，固定格跟着一起换，业务不用各自补底色。铺这道静态行底时别压掉库的 `highlightOnHover` 高亮：静态底特异性更高会把 `:hover` 盖回底色，交互态借 `[data-hover]` 标记用更高权重让出来（判据见 `best-ui-interactions`「样式作用域与覆盖优先级」） |
 | 外观 | 列间无竖线，单元格只有下边线；表头小字号 + 字段色（`--app-ink-soft`）+ 略重于数据行的下边线（`--app-table-head-line`，不取 chrome 描线那一档），上方留 10px 内边距；表头上沿两角同取 `--mantine-radius-md`（外框未裁时由它自己圆） |
 | 吸顶 | 默认开（`stickyHeader`）：表头用 `--app-table-head-bg` 盖住滚上去的行，`z-index: 1`；吸顶基准是组件内部那个滚动视口 |
 | 网站背景 | 设了背景时表头换成顶栏同一道 22% chrome 浅着色，并在本行 `backdrop-filter` 虚化（`--app-table-head-backdrop`）：不这么换的话表头会继续叠 72% 的画布雾面，比透明数据行多一层、看着像另贴的一条实色。令牌挂在根节点 `[data-wallpaper]` 上，弹窗 portal 里的嵌入表格同样生效 |
