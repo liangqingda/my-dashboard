@@ -33,13 +33,6 @@ export const MODE_LABELS: Record<DbMode, string> = {
   edit: '编辑（可写数据）',
 };
 
-/** 每档放行什么：切档时给一句人话，不用去翻文档 */
-export const MODE_DESCRIPTIONS: Record<DbMode, string> = {
-  admin: '全放行：DDL、运维、会话终止都可以执行，危险语句要手打确认短语',
-  browse: '只读：SELECT / EXPLAIN / SHOW 之外的语句会被服务端拦下',
-  edit: '可改数据：加上 INSERT / UPDATE / DELETE，不改结构',
-};
-
 /** 语句大类 → 展示名 */
 export const STATEMENT_KIND_LABELS: Record<DbStatementKind, string> = {
   admin: '运维',

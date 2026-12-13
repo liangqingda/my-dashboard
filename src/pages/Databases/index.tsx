@@ -29,7 +29,7 @@ import SessionsTab from './SessionsTab';
 import MaintenanceTab from './MaintenanceTab';
 import SqlTab from './SqlTab';
 import StructureTab from './StructureTab';
-import { DB_MODES, DB_TABS, MODE_DESCRIPTIONS, MODE_LABELS } from './constants';
+import { DB_MODES, DB_TABS } from './constants';
 import { useDbOverview } from './hooks/useDbOverview';
 import type { DbMode, DbTab, DbTarget } from './types';
 import { formatUptime, targetKeyOf } from './utils';
@@ -190,11 +190,6 @@ const Databases = () => {
               />
             </Group>
           </div>
-          {mode === 'browse' ? null : (
-            <Alert color="orange" p={6} title={`当前档位：${MODE_LABELS[mode]}`} variant="light">
-              <Text size="xs">{MODE_DESCRIPTIONS[mode]}</Text>
-            </Alert>
-          )}
           <div className={styles.body}>
             {tab === 'data' ? (
               <DataTab
