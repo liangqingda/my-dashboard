@@ -1,0 +1,28 @@
+/*
+ * 会话视图：一行说明 + 表格，表格吃掉剩余高度、自己内部滚动。
+ */
+.tab {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.header {
+  flex: 0 0 auto;
+}
+
+.tableWrap {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.center {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+}

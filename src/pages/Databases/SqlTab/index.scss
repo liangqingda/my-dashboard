@@ -1,0 +1,35 @@
+/*
+ * SQL 台：提示 / 编辑器 / 结果三段，结果区吃掉剩余高度。
+ */
+.tab {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* 语句按代码排：等宽字体，SQL 里的对齐才有意义 */
+.editor textarea {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* 数据库的报错是原文最有用的部分：允许断行、不省略 */
+.errorText {
+  word-break: break-word;
+}
+
+.result {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.center {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,0 +1,49 @@
+/*
+ * 结构视图：一行对象信息 + 整块滚动的列 / 索引清单。
+ */
+.tab {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.header {
+  flex: 0 0 auto;
+}
+
+/* 对象全名是这一屏的主标题，压过旁边的徽章与统计 */
+.name {
+  color: var(--app-ink-strong);
+  font-weight: 600;
+}
+
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sectionTitle {
+  color: var(--app-ink-soft);
+  font-weight: 600;
+}
+
+.center {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+}

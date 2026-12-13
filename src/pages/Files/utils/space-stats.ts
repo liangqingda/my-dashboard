@@ -19,7 +19,7 @@ import type {
   MemorySpace,
 } from '../types';
 
-/** 字节数 → 卷的可用空间：两位小数，满 1000 GB 改用 TB（文件体积仍用 `formatFileSize`） */
+/** 字节数 → 卷的可用空间：两位小数，满 1000 GB 改用 TB（文件体积仍用 `formatBytes`） */
 export const formatAvailableSpace = (bytes: number): string => {
   const size = Number.isFinite(bytes) && bytes >= 0 ? bytes : 0;
   const gb = size / 1024 ** 3;

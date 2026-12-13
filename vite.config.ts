@@ -12,6 +12,7 @@ import { assets } from './scripts/vite/assets.js';
 import { build } from './scripts/vite/build.js';
 import { buildVersion } from './scripts/vite/build-version.js';
 import { capabilities } from './scripts/vite/capabilities.js';
+import { databases } from './scripts/vite/db.ts';
 import { englishNotes } from './scripts/vite/english-notes.js';
 import { englishRecords } from './scripts/vite/english-records.js';
 import { govJobNotes } from './scripts/vite/gov-job-notes.js';
@@ -146,6 +147,7 @@ export default defineConfig({
     techNotes(rootDir),
     localAgent(rootDir),
     files(),
+    databases(),
     implicitScssModules(),
     react(),
     // 放最后：前面几个插件先应答自己的 /api 路径，剩下的才转发给本机 agent

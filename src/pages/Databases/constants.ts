@@ -1,0 +1,45 @@
+/**
+ * 数据库页的档位常量：分页档、右侧视图档、筛选操作符。
+ */
+
+import type { DbFilterOperator, DbTab } from './types';
+
+/** 每页条数档位 */
+export const PAGE_SIZE_OPTIONS = [25, 50, 100, 200];
+
+/** 默认每页条数 */
+export const DEFAULT_PAGE_SIZE = 50;
+
+/** 右侧视图的四个档：数据 / 结构 / SQL / 会话 */
+export const DB_TABS: ReadonlyArray<{ value: DbTab; label: string }> = [
+  { value: 'data', label: '数据' },
+  { value: 'structure', label: '结构' },
+  { value: 'sql', label: 'SQL' },
+  { value: 'sessions', label: '会话' },
+];
+
+/** 数据视图支持的筛选方式：顺序即下拉顺序 */
+export const FILTER_OPERATORS: ReadonlyArray<{
+  value: DbFilterOperator;
+  label: string;
+}> = [
+  { value: 'eq', label: '等于' },
+  { value: 'ne', label: '不等于' },
+  { value: 'contains', label: '包含' },
+  { value: 'gt', label: '大于' },
+  { value: 'gte', label: '大于等于' },
+  { value: 'lt', label: '小于' },
+  { value: 'lte', label: '小于等于' },
+  { value: 'isNull', label: '为空' },
+  { value: 'isNotNull', label: '不为空' },
+];
+
+/** 不需要填值的操作符：输入框在这一档隐藏 */
+export const NULL_OPERATORS: ReadonlyArray<DbFilterOperator> = ['isNull', 'isNotNull'];
+
+/** SQL 台的占位文案：给一个能直接跑的示例 */
+export const SQL_PLACEHOLDER =
+  'select * from pg_catalog.pg_tables where schemaname = \'public\' limit 50';
+
+/** SQL 台的长度上限：与服务端 `MAX_SQL_LENGTH` 同一档 */
+export const MAX_SQL_LENGTH = 20_000;

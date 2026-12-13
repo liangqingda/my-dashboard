@@ -1,5 +1,5 @@
 /**
- * 文件浏览页的纯函数：文件大小格式化、路径分段、类型筛选。不依赖 React。
+ * 文件浏览页的纯函数：路径分段与类型筛选。不依赖 React。
  */
 
 import { FILE_CATEGORY_VALUES } from '../constants';
@@ -10,26 +10,6 @@ import type {
   FilesRow,
   FolderEntry,
 } from '../types';
-
-/** 字节数 → 可读体积（B / KB / MB / GB）；负数与 NaN 按 0 处理 */
-export const formatFileSize = (bytes: number): string => {
-  const size = Number.isFinite(bytes) && bytes >= 0 ? bytes : 0;
-
-  if (size < 1024) {
-    return `${size} B`;
-  }
-
-  const units = ['KB', 'MB', 'GB'] as const;
-  let value = size / 1024;
-  let unitIndex = 0;
-
-  while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024;
-    unitIndex += 1;
-  }
-
-  return `${value.toFixed(value >= 100 ? 0 : 1)} ${units[unitIndex]}`;
-};
 
 /** 面包屑的一段：目录名 + 该段对应的绝对路径 */
 export type PathSegment = {

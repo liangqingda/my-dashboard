@@ -3,20 +3,17 @@ import { Tooltip, UnstyledButton } from '@mantine/core';
 import { useInViewport } from '@mantine/hooks';
 import { IconCloudDownload } from '@tabler/icons-react';
 
+import TileVeil from '@/components/feedback/TileVeil';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { useHoverIntent } from '@/hooks/useHoverIntent';
-import { cx } from '@/utils/cx';
-import TileVeil from '@/components/feedback/TileVeil';
 import { useThumbImage } from '@/hooks/useThumbImage';
+import { cx } from '@/utils/cx';
+import { formatBytes } from '@/utils/format';
 import { fileThumbUrl, videoAppIconUrl } from '@/utils/media-urls';
 import { DEFAULT_THUMB_SIZE } from '@/utils/thumb-size';
 
 import EntryTileActions from '../EntryTileActions';
-import {
-  CATEGORY_ICONS,
-  FILE_CATEGORY_LABELS,
-} from '../constants';
-import { formatFileSize } from '../utils/files';
+import { CATEGORY_ICONS, FILE_CATEGORY_LABELS } from '../constants';
 import { writeDragPayload } from '../utils/drag-image';
 import { tileIconSize } from '../utils/tile-metrics';
 import { prefetchVideoHead } from '../utils/video-prefetch';
@@ -173,7 +170,7 @@ const FileTile = memo(
             text={file.name}
           />
           <span className={styles.meta}>
-            {formatFileSize(file.size)}
+            {formatBytes(file.size)}
             {cloudPlaceholder ? (
               <Tooltip label="iCloud 云端文件，预览时下载到本机" withArrow>
                 <IconCloudDownload

@@ -1,6 +1,26 @@
 /**
- * 时间格式化：页面里所有「时刻 / 日期时间」都走这里，保证全站格式一致。
+ * 时间与体积格式化：页面里所有「时刻 / 日期时间 / 字节数」都走这里，保证全站格式一致。
  */
+
+/** 字节数 → 可读体积（B / KB / MB / GB / TB）；负数与 NaN 按 0 处理 */
+export const formatBytes = (bytes: number): string => {
+  const size = Number.isFinite(bytes) && bytes >= 0 ? bytes : 0;
+
+  if (size < 1024) {
+    return `${size} B`;
+  }
+
+  const units = ['KB', 'MB', 'GB', 'TB'] as const;
+  let value = size / 1024;
+  let unitIndex = 0;
+
+  while (value >= 1024 && unitIndex < units.length - 1) {
+    value /= 1024;
+    unitIndex += 1;
+  }
+
+  return `${value.toFixed(value >= 100 ? 0 : 1)} ${units[unitIndex]}`;
+};
 
 const CLOCK_FORMATTER = new Intl.DateTimeFormat('zh-CN', {
   hour: '2-digit',

@@ -1,0 +1,55 @@
+/*
+ * 数据库页：左目录 + 右视图两栏；两栏各自内部滚动，页面本身不滚。
+ */
+.shell {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 16px;
+  min-height: 0;
+}
+
+/* 目录列定宽：库名与表名长短差得多，跟着内容走会让右侧视图一直跳 */
+.catalog {
+  display: flex;
+  flex: 0 0 268px;
+  flex-direction: column;
+  min-height: 0;
+  padding-right: 14px;
+  border-right: 1px solid var(--app-line);
+}
+
+.content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* 当前对象全名：这一屏所有视图都属于它，字号压过右边的切换档 */
+.target {
+  color: var(--app-ink-strong);
+  font-weight: 600;
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.center {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+}

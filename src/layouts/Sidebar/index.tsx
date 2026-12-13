@@ -11,6 +11,7 @@ import {
 import {
   IconBulb,
   IconChevronRight,
+  IconDatabase,
   IconFolder,
   IconLanguage,
   IconNotes,
@@ -36,6 +37,7 @@ import styles from './index.scss';
 const navItems: NavItem[] = [
   { key: 'services', label: '服务', to: '/services', icon: IconServer },
   { key: 'files', label: '文件', to: '/files', icon: IconFolder },
+  { key: 'databases', label: '数据库', to: '/databases', icon: IconDatabase },
   { key: 'tech-notes', label: '技术', to: '/tech/notes', icon: IconBulb },
   { key: 'gov-job-notes', label: '公考', to: '/gov-job/notes', icon: IconSchool },
   {

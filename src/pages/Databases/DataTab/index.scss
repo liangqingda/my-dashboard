@@ -1,0 +1,37 @@
+/*
+ * 数据视图：工具栏 / 表格 / 翻页条三段，中间表格吃掉剩余高度、自己内部滚动。
+ */
+.tab {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.toolbar {
+  flex: 0 0 auto;
+}
+
+/* 表格外框要能撑满：FreeTable 自己是 `flex: 1`，父级不给高度就只剩内容高 */
+.tableWrap {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.center {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

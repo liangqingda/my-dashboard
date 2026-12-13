@@ -80,11 +80,15 @@
   `bothServers()` 同时挂到 `configureServer` 与 `configurePreviewServer`，不为生产模式抄第二份。
 - `/api` 到本机 agent 的转发**只在 preview 侧补**（`scripts/vite/agent-proxy.ts`），dev 继续用
   `server.proxy`；两者不叠加，避免同一请求转两次。
-- 转发插件必须排在插件数组最后：前面的 `/api/files`、`/api/english/*`、`/api/capabilities`、
-  `/api/runtime`、`/api/build` 先各自应答，剩下的才轮到 agent。
+- 转发插件必须排在插件数组最后：前面的 `/api/files`、`/api/english/*`、`/api/db/*`、
+  `/api/capabilities`、`/api/runtime`、`/api/build` 先各自应答，剩下的才轮到 agent。
 - 写接口的来源校验统一用 `isSameOrigin()`（`scripts/vite/middleware-host.ts`）：比 `Origin`
   与请求主机的主机名，不写死协议，并且兼顾 HTTP/2 的 `:authority` 伪头（h2 下没有 `headers.host`）。
   别在各自中间件里另写一份 `http://${headers.host}` 判断——换到 https 后会让所有 POST 静默 403。
+- 只读数据库接口（`scripts/vite/db*.ts`，挂 `/api/db/*`，页面是 `Databases`）直接连本机
+  PostgreSQL：默认走 `/tmp` 的 unix socket、当前系统用户，靠本地 trust 认证，不读密码文件；
+  需要换实例时用 `DASHBOARD_PG_HOST` / `PORT` / `USER` / `PASSWORD`。每个查询都在
+  `BEGIN READ ONLY` 里跑，写语句由数据库自己拒绝，不靠接口层白名单。
 - preview 进程不热更新插件 / 中间件源码：改 `scripts/vite/*` 或新增 `/api` 路由后，正在跑的
   preview 仍挂着改前的路由表，要重启宿主进程才生效（launchd 托管：
   `launchctl kickstart -k gui/<uid>/com.mydashboard.preview`，KeepAlive 自动拉起）。

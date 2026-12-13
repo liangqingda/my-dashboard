@@ -1,0 +1,76 @@
+/*
+ * 左栏目录：选库 / 搜索 / 分段清单，清单自己滚动。
+ */
+.panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.head {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.list {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.objects {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 对象行：图标 + 名称（吃掉剩余宽度）+ 体积，整行可点 */
+.object {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 6px;
+  border-radius: var(--mantine-radius-sm);
+  text-align: left;
+}
+
+.object:hover {
+  background: var(--app-panel-row-hover);
+}
+
+.objectActive {
+  background: var(--app-accent-soft);
+}
+
+.kindIcon {
+  flex: 0 0 auto;
+  color: var(--app-ink-soft);
+}
+
+.objectName {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+}
+
+.foot {
+  flex: 0 0 auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--app-line);
+}
