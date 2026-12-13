@@ -74,3 +74,8 @@
   padding-top: 6px;
   border-top: 1px solid var(--app-line);
 }
+
+/* 空 schema 的一行说明：与对象行同一段缩进，但不假装成一个可点的表 */
+.emptyGroup {
+  padding: 3px 6px;
+}

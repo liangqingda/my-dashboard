@@ -294,9 +294,22 @@ export const readOverview = async (): Promise<DbOverview> => {
  * 比按 schema 逐层请求少很多往返。
  *
  * @param database 库名
- * @returns 按 schema 分组的对象清单
+ * @returns 按 schema 分组的对象清单（含还没有对象的 schema）
  */
 export const readCatalog = async (database: string): Promise<DbSchema[]> => {
+  /**
+   * schema 单独列一遍：`public` 这类建好但还没有表的 schema 也要出现在目录里，
+   * 否则「0 个 schema」会让人以为库里连 schema 都没有。
+   */
+  const schemaRows = await queryRows<{ name: string }>(
+    database,
+    `select n.nspname as name
+       from pg_namespace n
+      where n.nspname <> 'information_schema'
+        and n.nspname !~ '^pg_'
+      order by n.nspname`,
+  );
+
   const rows = await queryRows<CatalogRow>(
     database,
     `select n.nspname as schema,
@@ -315,6 +328,10 @@ export const readCatalog = async (database: string): Promise<DbSchema[]> => {
   );
 
   const schemas = new Map<string, DbSchema>();
+
+  for (const row of schemaRows) {
+    schemas.set(row.name, { name: row.name, objects: [] });
+  }
 
   for (const row of rows) {
     let schema = schemas.get(row.schema);

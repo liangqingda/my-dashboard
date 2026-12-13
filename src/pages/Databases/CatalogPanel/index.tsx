@@ -22,7 +22,13 @@ import { cx } from '@/utils/cx';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import { useDbCatalog } from '../hooks/useDbCatalog';
-import type { DbDatabase, DbObject, DbObjectKind, DbTarget } from '../types';
+import type {
+  DbDatabase,
+  DbObject,
+  DbObjectKind,
+  DbSchema,
+  DbTarget,
+} from '../types';
 import { targetKeyOf } from '../utils';
 
 import styles from './index.scss';
@@ -88,6 +94,27 @@ const CatalogPanel = ({
     0,
   );
 
+  /** 一段的展开内容：空的 schema 也说一句，不然只有段头会让人以为没读到 */
+  const renderGroupBody = (schema: DbSchema, collapsed: boolean) => {
+    if (collapsed) {
+      return null;
+    }
+
+    if (schema.objects.length === 0) {
+      return (
+        <Text c="dimmed" className={styles.emptyGroup} size="xs">
+          还没有对象
+        </Text>
+      );
+    }
+
+    return (
+      <div className={styles.objects}>
+        {schema.objects.map((object) => renderObject(schema.name, object))}
+      </div>
+    );
+  };
+
   const renderObject = (schema: string, object: DbObject) => {
     const target: DbTarget = {
       database: database ?? '',
@@ -145,11 +172,7 @@ const CatalogPanel = ({
             label={schema.name}
             onToggle={() => toggleGroup(schema.name)}
           />
-          {collapsed ? null : (
-            <div className={styles.objects}>
-              {schema.objects.map((object) => renderObject(schema.name, object))}
-            </div>
-          )}
+          {renderGroupBody(schema, collapsed)}
         </section>
       );
     });
