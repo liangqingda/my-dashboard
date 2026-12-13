@@ -48,7 +48,7 @@ pnpm preview          # 预览构建产物（本机接口与 dev 等价，可直
 
 ## 本机服务 agent
 
-「服务」页展示并启停本机各开发服务（如 my-dashboard、study-lab）；根路由 `/` 直接跳到服务页，
+「服务」页展示并启停本机各开发服务（如 my-dashboard、postgres、redis）；根路由 `/` 直接跳到服务页，
 不再有概览页。
 浏览器无法直接操作本地进程，因此由本地 agent（`agent/server.mjs`，零依赖 Node HTTP
 服务，仅监听 `127.0.0.1:8787`）负责探测、启停与编译状态判定；前端通过 Vite 的

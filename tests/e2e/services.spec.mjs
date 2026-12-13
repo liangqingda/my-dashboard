@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
 const fixture = () =>
-  ['my-dashboard', 'study-lab', 'postgres', 'redis'].map((id, index) => ({
+  ['my-dashboard', 'demo-app', 'postgres', 'redis'].map((id, index) => ({
     id,
     name: id,
-    description: ['个人工作台', '全栈学习工作台', 'PostgreSQL 18', 'Redis'][
+    description: ['个人工作台', '多端口演示服务', 'PostgreSQL 18', 'Redis'][
       index
     ],
     cwd: `/projects/${id}`,
@@ -12,7 +12,7 @@ const fixture = () =>
     portLabel: null,
     extraPorts: index === 1 ? [{ port: 3002, label: '后端' }] : [],
     url: index < 2 ? `http://localhost:${3000 + index}` : null,
-    deployedUrl: index === 1 ? 'https://study-lab.example.com/' : null,
+    deployedUrl: index === 1 ? 'https://demo-app.example.com/' : null,
     repo: index < 2 ? `https://github.com/example/${id}` : null,
     autoStart: index === 0,
     canStop: true,
@@ -261,7 +261,7 @@ test('deployment completion releases button and reports result', async ({
 }) => {
   const state = await mock(page);
   const button = page.getByRole('button', {
-    name: '部署 study-lab',
+    name: '部署 demo-app',
     exact: true,
   });
   await button.click();
@@ -392,7 +392,7 @@ test('theme persists and all services stay listed in dark mode', async ({
     path: 'test-results/services-dark.png',
     fullPage: true,
   });
-  for (const id of ['my-dashboard', 'study-lab', 'postgres', 'redis']) {
+  for (const id of ['my-dashboard', 'demo-app', 'postgres', 'redis']) {
     await expect(
       page.getByRole('article', { name: id, exact: true }),
     ).toBeVisible();
