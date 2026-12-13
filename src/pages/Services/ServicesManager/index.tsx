@@ -16,7 +16,6 @@ import ServiceStatusPill from '../ServiceStatusPill';
 import type { RuntimeRowKey, ServiceGroupKey } from '../types';
 import {
   classifyService,
-  isOwnService,
   matchesFilter,
   resolveRuntimeRows,
   runtimeRowVisible,
@@ -27,10 +26,12 @@ import type { ServicesManagerProps } from './types';
 import frameStyles from '../ServiceRowFrame/index.scss';
 import styles from './index.scss';
 
-/** 分组标题：与文件页分组同一颗 `GroupHeader`，这里只给文案 */
+/**
+ * 分组标题：与文件页分组同一颗 `GroupHeader`，这里只给文案
+ */
 const GROUP_LABELS: Record<ServiceGroupKey, string> = {
-  own: '本站服务',
-  external: '其它登记服务',
+  runtime: '页面运行环境',
+  registered: '登记服务',
 };
 
 /**
@@ -52,7 +53,8 @@ const renderActions = (key: RuntimeRowKey) => {
 };
 
 /**
- * 服务列表：运行时三层与当前网站自身的 dev 进程一组，其它登记服务一组。
+ * 服务列表分两组：页面运行环境（宿主 / agent / 入口，不归 `services.json` 管）
+ * 与登记服务（`services.json` 里能启停的条目，含本站 dev 进程）。
  *
  * 分组交互与文件页分组保持一致：标题整行可点折叠、箭头随状态旋转、收放有高度过渡，
  * 段与段之间用分割线隔开；折叠状态只留在会话内，与文件页一样不持久化。
@@ -76,18 +78,14 @@ const ServicesManager = ({
   const visibleServices = services.filter((service) =>
     matchesFilter(classifyService(service), filter),
   );
-  /** 本站自身的 dev 进程与运行时三层归一组，其余登记服务归另一组 */
-  const ownServices = visibleServices.filter(isOwnService);
-  const externalServices = visibleServices.filter(
-    (service) => !isOwnService(service),
-  );
-  /** 空态判定要两类条目一起算：运行时还有可见条目时，不显示「无符合条目」 */
-  const visibleRuntimeRows = resolveRuntimeRows(info, agentOnline, infoError).filter(
-    (row) => runtimeRowVisible(row, filter),
-  );
+  const visibleRuntimeRows = resolveRuntimeRows(
+    info,
+    agentOnline,
+    infoError,
+  ).filter((row) => runtimeRowVisible(row, filter));
   const visibleRuntimeCount = visibleRuntimeRows.length;
-  /** 本站组在运行时全被筛掉、且自身 dev 也不可见时，整组隐藏，避免孤立标题 */
-  const ownGroupVisible = visibleRuntimeCount > 0 || ownServices.length > 0;
+  /** 运行时被筛掉时整组隐藏，避免留一个空标题 */
+  const runtimeGroupVisible = visibleRuntimeCount > 0;
   const emptyAfterFilter =
     !loading &&
     filter !== null &&
@@ -131,51 +129,38 @@ const ServicesManager = ({
       <div aria-busy={loading} className={styles.list}>
         {loading && <Text className={styles.empty}>正在读取服务…</Text>}
 
-        {ownGroupVisible &&
+        {runtimeGroupVisible &&
           renderGroup(
-            'own',
-            <>
-              {visibleRuntimeRows.map((row) => (
-                // 兜底条目（读不到运行时信息）不给按钮：构建与重启都无从谈起
-                <ServiceRowFrame
-                  actions={info ? renderActions(row.key) : null}
-                  badges={
-                    <>
-                      <Badge color="gray" size="xs" variant="light">
-                        运行时
-                      </Badge>
-                      {row.autoStart && (
-                        <span className={frameStyles.autoStart}>开机自启</span>
-                      )}
-                      <ServiceStatusPill compact view={row.status} />
-                    </>
-                  }
-                  checks={row.checks}
-                  description={row.description}
-                  key={row.key}
-                  label={row.name}
-                  ports={row.ports}
-                  title={row.name}
-                />
-              ))}
-              {ownServices.map((service) => (
-                <ServiceRow
-                  busy={busy}
-                  key={service.id}
-                  offline={!agentOnline}
-                  onRestart={restart}
-                  onStart={start}
-                  onStop={stop}
-                  service={service}
-                />
-              ))}
-            </>,
+            'runtime',
+            visibleRuntimeRows.map((row) => (
+              // 兜底条目（读不到运行时信息）不给按钮：构建与重启都无从谈起
+              <ServiceRowFrame
+                actions={info ? renderActions(row.key) : null}
+                badges={
+                  <>
+                    <Badge color="gray" size="xs" variant="light">
+                      运行时
+                    </Badge>
+                    {row.autoStart && (
+                      <span className={frameStyles.autoStart}>开机自启</span>
+                    )}
+                    <ServiceStatusPill compact view={row.status} />
+                  </>
+                }
+                checks={row.checks}
+                description={row.description}
+                key={row.key}
+                label={row.name}
+                ports={row.ports}
+                title={row.name}
+              />
+            )),
           )}
 
-        {externalServices.length > 0 &&
+        {visibleServices.length > 0 &&
           renderGroup(
-            'external',
-            externalServices.map((service) => (
+            'registered',
+            visibleServices.map((service) => (
               <ServiceRow
                 busy={busy}
                 key={service.id}
