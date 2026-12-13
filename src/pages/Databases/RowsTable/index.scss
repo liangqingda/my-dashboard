@@ -27,3 +27,15 @@
 .timeWidth {
   width: 16rem;
 }
+
+/* 操作列表头压到最小：只放一个词，宽度由行内图标决定 */
+.actionHead {
+  display: block;
+  text-align: right;
+}
+
+/* 行操作靠右排：改 / 删一眼在同一侧，不跟数据列抢注意力 */
+.actionsCell > * {
+  display: flex;
+  justify-content: flex-end;
+}

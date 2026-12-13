@@ -1,0 +1,83 @@
+# 数据库页
+
+浏览、改数据、改结构、运维本机 PostgreSQL 的一个页面，入口 `/databases`。只在本机宿主可用
+（`isLocalCapable()`），数据来自 Vite 中间件的 `/api/db/*`，不经过 agent 代理。
+
+## 三档模式
+
+右上是档位开关，**不落盘**：每次进页面都从「浏览」开始，要写自己切。
+
+| 档位 | 放行 | 界面表现 |
+| --- | --- | --- |
+| 浏览 | `read` | 行编辑器、新增 / 删除、表操作、快照、装扩展全部隐藏或禁用 |
+| 编辑 | `read` + `write` | 数据页可增删改行；结构、运维动作仍禁用 |
+| 管理 | 全部 | 表操作、会话终止、快照、装扩展可用 |
+
+档位只是界面先拦一道，服务端 `db-execute.ts` 的 `modeAllows` 会再判一次并回 `EMODE`。
+所以「把按钮藏了」不算安全边界，改前端不放松后端。
+
+## 语句怎么分类
+
+`scripts/vite/db-guard.ts` 按顶层分号切分，抹掉注释与字符串后判类：
+
+- `read`：`SELECT` / `EXPLAIN` / `SHOW` / `VALUES` / `TABLE`；`SELECT ... INTO` 判 `ddl`。
+- `write`：`INSERT` / `UPDATE` / `DELETE` / `MERGE` / `COPY`；`WITH` 后面跟着写语句也算。
+- `ddl`：`CREATE` / `ALTER` / `DROP` / `TRUNCATE` / `COMMENT` 等。
+- `admin`：`VACUUM` / `ANALYZE` / `REINDEX` / 事务控制 / 会话函数等副作用语句，认不出的也归这里。
+
+两条硬规则：
+
+1. `BEGIN` / `COMMIT` / `SAVEPOINT` 由页面统一管，手写这些直接 `EINVAL` 拒掉。
+2. 危险语句给一句 `confirmPhrase`（要手打的表名或对象名）：`DROP` / `TRUNCATE`、
+   没有 `WHERE` 的 `UPDATE` / `DELETE`、`ALTER TABLE ... DROP COLUMN`、`ALTER SYSTEM`。
+   打错字本地先挡住，服务端再比一次，不符回 `ECONFIRM`。
+
+## 写路径
+
+- 行级增删改：`db-mutate.ts`，值全参数化，列名先跟目录核对；行定位是 `rowId`
+  （主键 JSON，无主键的普通表退到 `ctid`），禁止空条件。
+- SQL 台：`preview`（分类 + 每档放行 + 单条 `EXPLAIN` 估算行数）→ 危险语句弹窗手打短语 →
+  `execute`。多语句共用一条事务；`VACUUM` 这类不进事务的语句单独走无事务连接。
+- DDL 执行前自动 `pg_dump -Fc` 快照（`snapshot: false` 可关），失败只记 note 不挡执行。
+- 每次写都记 `~/.config/my-dashboard/db-log.jsonl`（超过 2MB 裁到最近 500 行），
+  在「运维」页签读最近 50 条。
+
+## 页签
+
+| 页签 | 内容 | 写动作 |
+| --- | --- | --- |
+| 数据 | 分页 / 排序 / 筛选，行级增删改 | 编辑档起 |
+| 结构 | 列的清单、索引清单、表体积与行数 | 管理档：VACUUM / ANALYZE / REINDEX / TRUNCATE / DROP |
+| SQL | 预检 + 确认 + 执行，结果表格，20 条会话内历史 | 按档位与语句类别 |
+| 会话 | `pg_stat_activity` | 管理档：终止某个 pid |
+| 运维 | 实例指标、表健康、未使用索引、锁、扩展、执行日志 | 管理档：快照、装扩展 |
+
+数据不轮询：进页面、页面重新可见 / 窗口聚焦（`onPageRefresh`）、手动刷新三个时机取数。
+
+## 接口
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/db/overview` | 版本、连接数、库清单与体积、运行时长 |
+| GET | `/api/db/catalog?database=` | schema → 表 / 视图 / 物化视图 |
+| GET | `/api/db/table?database=&schema=&name=` | 列、索引、体积、行数 |
+| GET | `/api/db/rows?database=&schema=&name=&page=…` | 分页行数据 + `rowIds` + 是否可编辑 |
+| GET | `/api/db/activity` | 当前会话 |
+| GET | `/api/db/health?database=` | 实例指标、表健康、未使用索引、锁、扩展 |
+| GET | `/api/db/log?limit=` | 执行日志，新的在前 |
+| POST | `/api/db/preview` | 分类、每档放行、危险短语、影响行数估算 |
+| POST | `/api/db/execute` | 执行，带 `mode` / `confirm` / `snapshot` |
+| POST | `/api/db/rows/{insert,update,delete}` | 行级写入 |
+| POST | `/api/db/session/terminate` | 终止会话（管理档） |
+| POST | `/api/db/backup` | 手动 `pg_dump` 快照（管理档） |
+
+错误码：`EMODE` 403（档位不够）、`ECONFIRM` 409（确认短语不符）、`EINVAL` 400（语句不合法）、
+`EFORBIDDEN` 403（数据库拒权）、`ENOENT` 404（对象不存在）。
+
+## 文件
+
+- 页面：`index.tsx`（目录 + 页签 + 档位）、`CatalogPanel`、`DataTab`、`StructureTab`、
+  `SqlTab`、`SessionsTab`、`MaintenanceTab`，以及 `ColumnsTable` / `IndexesTable` /
+  `HealthTables` / `LogPanel` / `RowsTable` / `RowEditor` / `ConfirmExecuteModal`。
+- 取数：`hooks/useDb*`，端点拼装与回包校验在 `utils/api.ts`。
+- 中间件：`scripts/vite/db*.ts`；接口清单见 `docs/local-capability.md`。

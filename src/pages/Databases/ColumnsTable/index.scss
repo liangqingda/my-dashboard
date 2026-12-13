@@ -1,0 +1,11 @@
+/* 结构页的一段：标题 + 表，段之间靠外层 body 的 gap 拉开 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sectionTitle {
+  color: var(--app-ink-soft);
+  font-weight: 600;
+}

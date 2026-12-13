@@ -9,8 +9,14 @@ import { fetchJson } from '@/utils/http';
 import { isObject } from '@/utils/is-object';
 
 import type {
+  DbCell,
+  DbExecution,
+  DbHealth,
+  DbLogEntry,
+  DbMode,
+  DbMutation,
   DbOverview,
-  DbQueryResult,
+  DbPreview,
   DbRowFilter,
   DbRowsPage,
   DbRowSort,
@@ -149,20 +155,197 @@ export const fetchDbSessions = (): Promise<{ sessions: DbSession[] }> =>
   });
 
 /**
- * 跑一条只读 SQL。
+ * 执行前的预检：分类、判档位、估影响行数，不执行。
  *
  * @param database 目标库
  * @param sql 语句
- * @returns 列、行与耗时
+ * @param mode 当前档位
+ * @returns 预检结果
  */
-export const runDbQuery = (
+export const runDbPreview = (
   database: string,
   sql: string,
-): Promise<{ result: DbQueryResult }> =>
-  fetchJson(`${DB_PREFIX}/query`, {
-    body: { database, sql },
+  mode: DbMode,
+): Promise<{ preview: DbPreview }> =>
+  fetchJson(`${DB_PREFIX}/preview`, {
+    body: { database, mode, sql },
+    failureMessage: '预检失败',
+    method: 'POST',
+    parse: (payload) => envelopeOf<{ preview: DbPreview }>(payload, 'preview', 'object'),
+    payloadLabel: '预检结果',
+  });
+
+/**
+ * 执行一段 SQL。
+ *
+ * @param database 目标库
+ * @param sql 语句
+ * @param mode 当前档位
+ * @param options 确认短语与是否备份
+ * @returns 逐条结果与旁路说明
+ */
+export const runDbExecute = (
+  database: string,
+  sql: string,
+  mode: DbMode,
+  options: { confirm?: string; snapshot?: boolean } = {},
+): Promise<{ execution: DbExecution }> =>
+  fetchJson(`${DB_PREFIX}/execute`, {
+    body: { confirm: options.confirm ?? '', database, mode, snapshot: options.snapshot !== false, sql },
     failureMessage: '执行 SQL 失败',
     method: 'POST',
-    parse: (payload) => envelopeOf<{ result: DbQueryResult }>(payload, 'result', 'object'),
-    payloadLabel: '查询结果',
+    parse: (payload) => envelopeOf<{ execution: DbExecution }>(payload, 'execution', 'object'),
+    payloadLabel: '执行结果',
+  });
+
+/** 行级写入的公共入参 */
+type RowWriteBase = {
+  /** 目标对象 */
+  target: DbTarget;
+  /** 档位 */
+  mode: DbMode;
+};
+
+/**
+ * 插一行。
+ *
+ * @param input 目标、档位与列值
+ * @returns 影响行数
+ */
+export const insertDbRow = (input: RowWriteBase & {
+  /** 列值；`null` 写 NULL */
+  values: Record<string, DbCell>;
+}): Promise<{ mutation: DbMutation }> =>
+  fetchJson(`${DB_PREFIX}/rows/insert`, {
+    body: {
+      database: input.target.database,
+      mode: input.mode,
+      schema: input.target.schema,
+      table: input.target.name,
+      values: input.values,
+    },
+    failureMessage: '插入失败',
+    method: 'POST',
+    parse: (payload) => envelopeOf<{ mutation: DbMutation }>(payload, 'mutation', 'object'),
+    payloadLabel: '插入结果',
+  });
+
+/**
+ * 改一行。
+ *
+ * @param input 目标、档位、行标识与要改的列
+ * @returns 影响行数
+ */
+export const updateDbRow = (input: RowWriteBase & {
+  /** 行标识（服务端下发） */
+  rowId: string;
+  /** 要改的列 */
+  values: Record<string, DbCell>;
+}): Promise<{ mutation: DbMutation }> =>
+  fetchJson(`${DB_PREFIX}/rows/update`, {
+    body: {
+      database: input.target.database,
+      mode: input.mode,
+      rowId: input.rowId,
+      schema: input.target.schema,
+      table: input.target.name,
+      values: input.values,
+    },
+    failureMessage: '保存失败',
+    method: 'POST',
+    parse: (payload) => envelopeOf<{ mutation: DbMutation }>(payload, 'mutation', 'object'),
+    payloadLabel: '保存结果',
+  });
+
+/**
+ * 删一行。
+ *
+ * @param input 目标、档位与行标识
+ * @returns 影响行数
+ */
+export const deleteDbRow = (input: RowWriteBase & {
+  /** 行标识 */
+  rowId: string;
+}): Promise<{ mutation: DbMutation }> =>
+  fetchJson(`${DB_PREFIX}/rows/delete`, {
+    body: {
+      database: input.target.database,
+      mode: input.mode,
+      rowId: input.rowId,
+      schema: input.target.schema,
+      table: input.target.name,
+    },
+    failureMessage: '删除失败',
+    method: 'POST',
+    parse: (payload) => envelopeOf<{ mutation: DbMutation }>(payload, 'mutation', 'object'),
+    payloadLabel: '删除结果',
+  });
+
+/**
+ * 一个库的健康快照。
+ *
+ * @param database 库名
+ * @returns 表统计、未使用索引、锁与扩展
+ */
+export const fetchDbHealth = (database: string): Promise<{ health: DbHealth }> =>
+  fetchJson(withParams('/health', new URLSearchParams({ database })), {
+    failureMessage: '读取实例健康失败',
+    parse: (payload) => envelopeOf<{ health: DbHealth }>(payload, 'health', 'object'),
+    payloadLabel: '实例健康',
+  });
+
+/**
+ * 最近的执行记录。
+ *
+ * @param limit 条数
+ * @returns 新的在前
+ */
+export const fetchDbLog = (limit: number): Promise<{ entries: DbLogEntry[] }> =>
+  fetchJson(withParams('/log', new URLSearchParams({ limit: String(limit) })), {
+    failureMessage: '读取执行日志失败',
+    parse: (payload) => envelopeOf<{ entries: DbLogEntry[] }>(payload, 'entries', 'array'),
+    payloadLabel: '执行日志',
+  });
+
+/**
+ * 终止一个会话。
+ *
+ * @param pid 进程 id
+ * @param mode 档位（必须管理）
+ * @returns 目标是否被终止
+ */
+export const terminateDbSession = (pid: number, mode: DbMode): Promise<{ terminated: boolean }> =>
+  fetchJson(`${DB_PREFIX}/session/terminate`, {
+    body: { mode, pid },
+    failureMessage: '终止会话失败',
+    method: 'POST',
+    parse: (payload) =>
+      isObject(payload) && typeof payload.terminated === 'boolean'
+        ? (payload as { terminated: boolean })
+        : null,
+    payloadLabel: '终止结果',
+  });
+
+/**
+ * 手动给一个库做快照。
+ *
+ * @param database 库名
+ * @param mode 档位（必须管理）
+ * @returns 快照路径与体积
+ */
+export const createDbBackup = (
+  database: string,
+  mode: DbMode,
+): Promise<{ directory: string; snapshot: { path: string; bytes: number } }> =>
+  fetchJson(`${DB_PREFIX}/backup`, {
+    body: { database, mode },
+    failureMessage: '备份失败',
+    method: 'POST',
+    parse: (payload) =>
+      envelopeOf<{ directory: string; snapshot: { path: string; bytes: number } }>(
+        payload,
+        'snapshot',
+        'object',
+      ),
+    payloadLabel: '备份结果',
   });

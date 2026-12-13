@@ -42,6 +42,13 @@ export const formatUptime = (seconds: number): string => {
 export const cellText = (cell: Exclude<DbCell, null>): string =>
   typeof cell === 'string' ? cell : String(cell);
 
+/**
+ * 标识符加引号：页面里拼 SQL 片段（建表语句、drop index）时统一走这里。
+ *
+ * 与服务端 `quoteIdent` 同一口径：双引号包裹、内部双引号翻倍。
+ */
+export const identifierOf = (name: string): string => `"${name.replace(/"/gu, '""')}"`;
+
 /** 选中对象的稳定键：切表时用来重建数据视图、判断是否同一张表 */
 export const targetKeyOf = (target: DbTarget): string =>
   `${target.database}.${target.schema}.${target.name}`;

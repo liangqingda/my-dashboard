@@ -1,24 +1,44 @@
 /**
- * 数据视图：筛选 + 分页 + 排序，全部走服务端，翻页不把整表拉到前端。
+ * 数据视图：筛选 + 分页 + 排序全部走服务端；编辑档下每行多出「改 / 删」，并能新增一行。
+ *
+ * 行定位只认服务端给的行标识（`rowIds`）：有主键用主键，没有主键用 `ctid`；
+ * 页面不拼 `WHERE`，也不允许「没有定位条件」的删除。
  */
 
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Alert, Button, Group, Loader, Select, Text } from '@mantine/core';
-import { IconRefresh } from '@tabler/icons-react';
+import {
+  Alert,
+  Button,
+  Group,
+  Loader,
+  Select,
+  Text,
+} from '@mantine/core';
+import {
+  IconPencil,
+  IconPlus,
+  IconRefresh,
+  IconTrash,
+} from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
+import ConfirmModal from '@/components/modals/ConfirmModal';
+import { useMounted } from '@/hooks/useMounted';
 import { useTableSort } from '@/hooks/useTableSort';
 import type { SortState } from '@/hooks/useTableSort';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import FilterBar from '../FilterBar';
+import RowEditor from '../RowEditor';
 import RowsTable from '../RowsTable';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../constants';
+import { useDbMutation } from '../hooks/useDbMutation';
 import { useDbRows } from '../hooks/useDbRows';
-import type { DbRowFilter, DbTarget } from '../types';
-import { describeTotal } from '../utils';
+import type { DbCell, DbMode, DbRowFilter, DbTarget } from '../types';
+import { cellText, describeTotal } from '../utils';
+import { deleteDbRow } from '../utils/api';
 
 import styles from './index.scss';
 
@@ -31,12 +51,20 @@ const SORT_DEFAULTS: Record<string, 'asc'> = {};
 type DataTabProps = {
   /** 当前选中的对象；为空时只给提示 */
   target: DbTarget | null;
+  /** 当前档位：浏览档不给改 */
+  mode: DbMode;
 };
 
-const DataTab = ({ target }: DataTabProps) => {
+const DataTab = ({ mode, target }: DataTabProps) => {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [filter, setFilter] = useState<DbRowFilter | null>(null);
+  /** 编辑中的行：`null` 关着，`{ row: null }` 是新增 */
+  const [editor, setEditor] = useState<{ row: { cells: DbCell[]; rowId: string } | null } | null>(
+    null,
+  );
+  /** 待删除的行下标 */
+  const [deleting, setDeleting] = useState<number | null>(null);
 
   const { sort, sortBy } = useTableSort<string>(NO_SORT, SORT_DEFAULTS);
   const { data, error, loading, reload } = useDbRows(target, {
@@ -46,6 +74,8 @@ const DataTab = ({ target }: DataTabProps) => {
     sortColumn: sort.key,
     sortDirection: sort.direction,
   });
+  const { clearError, error: deleteError, run, saving } = useDbMutation();
+  const mounted = useMounted();
 
   useEffect(() => onPageRefresh(reload), [reload]);
 
@@ -54,6 +84,8 @@ const DataTab = ({ target }: DataTabProps) => {
       <FreeEmpty description="选中后这里显示它的数据" message="从左侧选一张表" />
     );
   }
+
+  const writable = mode !== 'browse' && data?.editable === true;
 
   const handleSort = (key: string) => {
     sortBy(key);
@@ -66,11 +98,74 @@ const DataTab = ({ target }: DataTabProps) => {
     });
   };
 
+  const editingRow =
+    editor && editor.row
+      ? {
+          cells: editor.row.cells,
+          rowId: editor.row.rowId,
+        }
+      : null;
+
+  const deletingCells =
+    deleting === null ? null : (data?.rows[deleting] ?? null);
+
+  const confirmDelete = async () => {
+    const rowId = deleting === null ? null : (data?.rowIds[deleting] ?? null);
+
+    if (!rowId) {
+      return;
+    }
+
+    const result = await run(
+      () => deleteDbRow({ mode, rowId, target }),
+      '删除失败',
+    );
+
+    if (result && mounted.current) {
+      setDeleting(null);
+      await reload();
+    }
+  };
+
   let tableContent: ReactNode = null;
 
   if (data) {
     tableContent = (
       <RowsTable
+        actions={
+          writable
+            ? (rowIndex) => (
+                <Group gap={2} wrap="nowrap">
+                  <FreeIconAction
+                    label="改这一行"
+                    onClick={() => {
+                      const rowId = data.rowIds[rowIndex];
+
+                      if (rowId) {
+                        setEditor({
+                          row: { cells: data.rows[rowIndex] ?? [], rowId },
+                        });
+                      }
+                    }}
+                    size="xs"
+                  >
+                    <IconPencil size={14} stroke={1.9} />
+                  </FreeIconAction>
+                  <FreeIconAction
+                    label="删这一行"
+                    onClick={() => {
+                      clearError();
+                      setDeleting(rowIndex);
+                    }}
+                    size="xs"
+                    tone="danger"
+                  >
+                    <IconTrash size={14} stroke={1.9} />
+                  </FreeIconAction>
+                </Group>
+              )
+            : undefined
+        }
         columns={data.columns}
         emptyMessage="这一页没有数据"
         onSort={handleSort}
@@ -105,10 +200,27 @@ const DataTab = ({ target }: DataTabProps) => {
             setPage(0);
           }}
         />
-        <FreeIconAction label="刷新这一页" onClick={retry}>
-          <IconRefresh size={16} stroke={1.9} />
-        </FreeIconAction>
+        <Group gap={6} wrap="nowrap">
+          {writable ? (
+            <Button
+              leftSection={<IconPlus size={14} stroke={2} />}
+              onClick={() => setEditor({ row: null })}
+              size="xs"
+              variant="default"
+            >
+              新增行
+            </Button>
+          ) : null}
+          <FreeIconAction label="刷新这一页" onClick={retry}>
+            <IconRefresh size={16} stroke={1.9} />
+          </FreeIconAction>
+        </Group>
       </Group>
+      {!writable && data && data.editable ? (
+        <Text c="dimmed" size="xs">
+          当前是浏览档：切到「编辑」才能改数据
+        </Text>
+      ) : null}
       {error ? (
         <Alert color="red" title="读取失败" variant="light">
           <Group justify="space-between" wrap="nowrap">
@@ -157,6 +269,59 @@ const DataTab = ({ target }: DataTabProps) => {
           </Button>
         </Group>
       </div>
+      {editor ? (
+        <RowEditor
+          columns={data?.columns ?? []}
+          mode={mode}
+          onClose={() => setEditor(null)}
+          onSaved={() => {
+            setEditor(null);
+            void reload().catch(() => {
+              // 读失败会落进 error
+            });
+          }}
+          opened
+          row={editingRow}
+          target={target}
+        />
+      ) : null}
+      <ConfirmModal
+        confirmLabel="删除"
+        danger
+        description={
+          deletingCells ? (
+            <div className={styles.confirmBody}>
+              <Text size="sm">
+                {`从 ${target.schema}.${target.name} 删除这一行，删除后无法撤销。`}
+              </Text>
+              <Text c="dimmed" size="xs">
+                {data?.columns
+                  .slice(0, 4)
+                  .map((column, index) => {
+                    const cell = deletingCells[index];
+
+                    return `${column.name} = ${cell === null ? 'NULL' : cellText(cell)}`;
+                  })
+                  .join(' · ')}
+              </Text>
+              {deleteError ? (
+                <Alert color="red" title="没有删除" variant="light">
+                  <Text className={styles.errorText} size="sm">
+                    {deleteError}
+                  </Text>
+                </Alert>
+              ) : null}
+            </div>
+          ) : (
+            '这一行已经不在了，刷新后重试。'
+          )
+        }
+        loading={saving}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => void confirmDelete()}
+        opened={deleting !== null}
+        title="删除这一行？"
+      />
     </div>
   );
 };

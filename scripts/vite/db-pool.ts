@@ -32,6 +32,18 @@ const PORT = Number(process.env.DASHBOARD_PG_PORT ?? '5432');
 const USER = process.env.DASHBOARD_PG_USER ?? process.env.USER ?? 'postgres';
 const PASSWORD = process.env.DASHBOARD_PG_PASSWORD;
 
+/** 连接参数（给 `pg_dump` 这类子进程复用，别再各自读一遍环境变量） */
+export const DB_CONNECTION = {
+  /** socket 目录或主机名 */
+  host: HOST,
+  /** 密码；本机 trust 认证时为空串 */
+  password: PASSWORD ?? '',
+  /** 端口 */
+  port: PORT,
+  /** 角色 */
+  user: USER,
+} as const;
+
 /** 一个单元格的值：日期 / 二进制 / 大数都归一化成前端能直接渲染的形状 */
 export type QueryCell = string | number | boolean | null;
 
@@ -43,8 +55,10 @@ export type QueryColumn = {
   type: string;
 };
 
-/** 一次只读查询的结果 */
+/** 一次查询的结果 */
 export type QueryOutcome = {
+  /** 语句类型（`SELECT` / `INSERT` / `ALTER TABLE` …，PG 的 command tag） */
+  command: string;
   /** 结果列 */
   columns: QueryColumn[];
   /** 结果行（按列顺序）；对象 / 数组已转成文本 */
@@ -56,6 +70,9 @@ export type QueryOutcome = {
   /** 语句耗时（毫秒，不含建连接） */
   durationMs: number;
 };
+
+/** 写 / 运维语句的超时：DDL 与 VACUUM 比读慢，但不能无限挂着 */
+export const WRITE_STATEMENT_TIMEOUT_MS = 120_000;
 
 /** 按数据库缓存的连接池：一个库一个，最多两条连接 */
 const pools = new Map<string, Pool>();
@@ -132,6 +149,75 @@ export const withReadOnlyClient = async <Result>(
   }
 };
 
+/**
+ * 在一条可写事务里跑一段逻辑：成功提交、失败整段回滚。
+ *
+ * 多条语句共用这一条事务，所以 `CREATE TABLE` + `INSERT` 这类组合要么全成要么全不成；
+ * 提交由本函数负责，调用方（含 SQL 台）不许自己写 `BEGIN` / `COMMIT`。
+ *
+ * @param database 数据库名
+ * @param run 拿到连接后的逻辑（返回结果集就给最后一条语句的）
+ * @returns `run` 的返回值
+ */
+export const withWriteClient = async <Result>(
+  database: string,
+  run: (client: DbClient) => Promise<Result>,
+): Promise<Result> => {
+  const client = await poolFor(database).connect();
+
+  try {
+    await client.query('BEGIN');
+    await client.query(
+      `SET LOCAL statement_timeout = ${WRITE_STATEMENT_TIMEOUT_MS}`,
+    );
+
+    const result = await run(client);
+
+    await client.query('COMMIT');
+
+    return result;
+  } catch (error) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // 连接已经坏了：回滚失败按释放丢弃处理
+    }
+
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+/**
+ * 不开事务、直接跑：`VACUUM` / `CREATE INDEX CONCURRENTLY` / `CREATE DATABASE`
+ * 这类语句放进事务块会被数据库拒绝，只能裸跑（失败了就半途而废，页面会如实报错）。
+ *
+ * @param database 数据库名
+ * @param run 拿到连接后的逻辑
+ * @returns `run` 的返回值
+ */
+export const withBareClient = async <Result>(
+  database: string,
+  run: (client: DbClient) => Promise<Result>,
+): Promise<Result> => {
+  const client = await poolFor(database).connect();
+
+  try {
+    await client.query(`SET statement_timeout = ${WRITE_STATEMENT_TIMEOUT_MS}`);
+
+    return await run(client);
+  } finally {
+    try {
+      await client.query('RESET statement_timeout');
+    } catch {
+      // 连接已被服务端断开：复位失败无所谓，release 时会丢弃
+    }
+
+    client.release();
+  }
+};
+
 /** 把值截到上限，并标出原本有多长 */
 const clip = (text: string): string =>
   text.length > MAX_CELL_LENGTH
@@ -178,7 +264,7 @@ const toCell = (value: unknown): QueryCell => {
  * @param client 当前连接
  * @returns oid → typname
  */
-const typeNamesFor = async (
+export const typeNamesFor = async (
   database: string,
   client: DbClient,
 ): Promise<Map<number, string>> => {
@@ -219,23 +305,8 @@ export const queryReadOnly = async (
     const names = await typeNamesFor(database, client);
     const started = Date.now();
     const result = await client.query({ text: sql, values: params });
-    const durationMs = Date.now() - started;
-    const truncated = result.rows.length > MAX_ROWS;
-    const rows = (truncated ? result.rows.slice(0, MAX_ROWS) : result.rows).map(
-      (row: Record<string, unknown>) =>
-        result.fields.map((field) => toCell(row[field.name])),
-    );
 
-    return {
-      columns: result.fields.map((field) => ({
-        name: field.name,
-        type: names.get(field.dataTypeID) ?? String(field.dataTypeID),
-      })),
-      durationMs,
-      rowCount: result.rows.length,
-      rows,
-      truncated,
-    };
+    return buildOutcome(result, names, Date.now() - started);
   });
 
 /**
@@ -259,6 +330,46 @@ export const queryRows = async <Row extends Record<string, unknown>>(
 
     return result.rows;
   });
+
+/** pg 查询结果的形状（只取用得到的几个字段，避免把整包 `QueryResult` 类型铺出去） */
+type RawResult = {
+  command: string;
+  fields: Array<{ name: string; dataTypeID: number }>;
+  rows: Array<Record<string, unknown>>;
+};
+
+/**
+ * 把一次 pg 结果转成回包：列类型名、行值归一化、超长截断。
+ *
+ * 读与写共用：`INSERT … RETURNING` 的结果与 `SELECT` 同一副形状，页面不需要两套渲染。
+ *
+ * @param result pg 的结果
+ * @param names 类型名表
+ * @param durationMs 耗时
+ * @returns 回包
+ */
+export const buildOutcome = async (
+  result: RawResult,
+  names: Map<number, string>,
+  durationMs: number,
+): Promise<QueryOutcome> => {
+  const truncated = result.rows.length > MAX_ROWS;
+  const rows = (truncated ? result.rows.slice(0, MAX_ROWS) : result.rows).map(
+    (row) => result.fields.map((field) => toCell(row[field.name])),
+  );
+
+  return {
+    columns: result.fields.map((field) => ({
+      name: field.name,
+      type: names.get(field.dataTypeID) ?? String(field.dataTypeID),
+    })),
+    command: result.command,
+    durationMs,
+    rowCount: result.rows.length,
+    rows,
+    truncated,
+  };
+};
 
 /**
  * 把数据库错误翻成页面能直接显示的一句话。

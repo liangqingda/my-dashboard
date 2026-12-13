@@ -85,10 +85,14 @@
 - 写接口的来源校验统一用 `isSameOrigin()`（`scripts/vite/middleware-host.ts`）：比 `Origin`
   与请求主机的主机名，不写死协议，并且兼顾 HTTP/2 的 `:authority` 伪头（h2 下没有 `headers.host`）。
   别在各自中间件里另写一份 `http://${headers.host}` 判断——换到 https 后会让所有 POST 静默 403。
-- 只读数据库接口（`scripts/vite/db*.ts`，挂 `/api/db/*`，页面是 `Databases`）直接连本机
+- 数据库接口（`scripts/vite/db*.ts`，挂 `/api/db/*`，页面是 `Databases`）直接连本机
   PostgreSQL：默认走 `/tmp` 的 unix socket、当前系统用户，靠本地 trust 认证，不读密码文件；
-  需要换实例时用 `DASHBOARD_PG_HOST` / `PORT` / `USER` / `PASSWORD`。每个查询都在
-  `BEGIN READ ONLY` 里跑，写语句由数据库自己拒绝，不靠接口层白名单。
+  需要换实例时用 `DASHBOARD_PG_HOST` / `PORT` / `USER` / `PASSWORD`；`DASHBOARD_PG_DUMP`
+  可换 `pg_dump` 路径。读走只读事务；写由 `db-execute.ts` 按档位（`browse` / `edit` / `admin`）
+  与 `db-guard.ts` 的语句分类放行，逐条在一条可写事务里跑，不进事务的运维语句单独走
+  无事务连接。危险语句要 `confirm` 手打短语（`ECONFIRM`），DDL 前自动 `pg_dump -Fc` 快照，
+  每次写记进 `~/.config/my-dashboard/db-log.jsonl`。完整的接口表与分类规则见
+  `src/pages/Databases/README.md`。
 - preview 进程不热更新插件 / 中间件源码：改 `scripts/vite/*` 或新增 `/api` 路由后，正在跑的
   preview 仍挂着改前的路由表，要重启宿主进程才生效（launchd 托管：
   `launchctl kickstart -k gui/<uid>/com.mydashboard.preview`，KeepAlive 自动拉起）。

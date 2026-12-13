@@ -1,14 +1,21 @@
 /**
  * 数据库页：左边是「库 → schema → 表 / 视图」的目录，右边是对选中对象的四个视图。
  *
- * 只接本机 PostgreSQL（`/api/db/*` 由 Vite 中间件提供），默认只读：
- * 数据分页 / 结构 / 只读 SQL 台 / 会话清单，写操作与 DDL 不在这一期。
+ * 只接本机 PostgreSQL（`/api/db/*` 由 Vite 中间件提供）；查询、改数据、改结构、运维都在这一页，
+ * 能做什么由右上角的档位决定（浏览 / 编辑 / 管理），档位只管界面放不放行，服务端还会再拦一次。
  * 实例概览（版本、连接数、库体积、运行时长）挂在标题行右侧的 stats 上。
  */
 
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Alert, Button, Loader, SegmentedControl, Text } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Group,
+  Loader,
+  SegmentedControl,
+  Text,
+} from '@mantine/core';
 
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import type { MenuContentStat } from '@/layouts/MenuContentLayout';
@@ -19,11 +26,12 @@ import { onPageRefresh } from '@/utils/page-refresh';
 import CatalogPanel from './CatalogPanel';
 import DataTab from './DataTab';
 import SessionsTab from './SessionsTab';
+import MaintenanceTab from './MaintenanceTab';
 import SqlTab from './SqlTab';
 import StructureTab from './StructureTab';
-import { DB_TABS } from './constants';
+import { DB_MODES, DB_TABS, MODE_DESCRIPTIONS, MODE_LABELS } from './constants';
 import { useDbOverview } from './hooks/useDbOverview';
-import type { DbTab, DbTarget } from './types';
+import type { DbMode, DbTab, DbTarget } from './types';
 import { formatUptime, targetKeyOf } from './utils';
 
 import styles from './index.scss';
@@ -38,6 +46,15 @@ const Databases = () => {
   const [preferredDatabase, setPreferredDatabase] = useState<string | null>(null);
   const [selection, setSelection] = useState<DbTarget | null>(null);
   const [tab, setTab] = useState<DbTab>('data');
+  /** 档位不落盘：每次进页面都从浏览档开始，写完想改别的再自己切 */
+  const [mode, setMode] = useState<DbMode>('browse');
+  /** 从结构页跳进 SQL 台时带过去的语句；`seq` 只用来让同一句也能再点一次 */
+  const [draft, setDraft] = useState<{ seq: number; sql: string } | null>(null);
+
+  const openSql = (sql: string) => {
+    setDraft((current) => ({ seq: (current?.seq ?? 0) + 1, sql }));
+    setTab('sql');
+  };
 
   const database = useMemo(() => {
     if (!overview) {
@@ -152,28 +169,50 @@ const Databases = () => {
                 ? `${activeTarget.schema}.${activeTarget.name}`
                 : '未选择对象'}
             </Text>
-            <SegmentedControl
-              data={DB_TABS.map((item) => ({
-                label: item.label,
-                value: item.value,
-              }))}
-              onChange={(next) => setTab(next)}
-              size="xs"
-              value={tab}
-            />
+            <Group gap={8} wrap="nowrap">
+              <SegmentedControl
+                data={DB_TABS.map((item) => ({
+                  label: item.label,
+                  value: item.value,
+                }))}
+                onChange={(next) => setTab(next)}
+                size="xs"
+                value={tab}
+              />
+              <SegmentedControl
+                data={DB_MODES.map((item) => ({
+                  label: item.label,
+                  value: item.value,
+                }))}
+                onChange={setMode}
+                size="xs"
+                value={mode}
+              />
+            </Group>
           </div>
+          {mode === 'browse' ? null : (
+            <Alert color="orange" p={6} title={`当前档位：${MODE_LABELS[mode]}`} variant="light">
+              <Text size="xs">{MODE_DESCRIPTIONS[mode]}</Text>
+            </Alert>
+          )}
           <div className={styles.body}>
             {tab === 'data' ? (
               <DataTab
                 key={activeTarget ? targetKeyOf(activeTarget) : 'none'}
+                mode={mode}
                 target={activeTarget}
               />
             ) : null}
-            {tab === 'structure' ? <StructureTab target={activeTarget} /> : null}
-            {tab === 'sql' && database !== null ? (
-              <SqlTab database={database} />
+            {tab === 'structure' ? (
+              <StructureTab mode={mode} onOpenSql={openSql} target={activeTarget} />
             ) : null}
-            {tab === 'sessions' ? <SessionsTab /> : null}
+            {tab === 'sql' && database !== null ? (
+              <SqlTab database={database} draft={draft} mode={mode} />
+            ) : null}
+            {tab === 'sessions' ? <SessionsTab mode={mode} /> : null}
+            {tab === 'maintenance' && database !== null ? (
+              <MaintenanceTab database={database} mode={mode} />
+            ) : null}
           </div>
         </section>
       </div>

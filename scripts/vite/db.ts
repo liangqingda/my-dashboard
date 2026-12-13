@@ -1,15 +1,24 @@
 /**
- * 数据库页的本机接口：`/api/db/*`，只读。
+ * 数据库页的本机接口：`/api/db/*`。
  *
- * - `GET /api/db/overview`：实例版本、连接、关键参数与库清单；
- * - `GET /api/db/catalog?database=`：库里的 schema / 表 / 视图；
- * - `GET /api/db/table?database=&schema=&name=`：列、索引、体积；
- * - `GET /api/db/rows?database=&schema=&name=&page=&pageSize=&sort=&direction=&column=&operator=&value=`：分页数据；
- * - `GET /api/db/activity`：当前会话；
- * - `POST /api/db/query`：只读 SQL 台。
+ * 读：
+ * - `GET /overview`：实例版本、连接、关键参数与库清单；
+ * - `GET /catalog?database=`：库里的 schema / 表 / 视图；
+ * - `GET /table?database=&schema=&name=`：列、索引、体积；
+ * - `GET /rows?database=&schema=&name=&page=&pageSize=&sort=&direction=&column=&operator=&value=`：分页数据；
+ * - `GET /activity`：当前会话；
+ * - `GET /health?database=`：表统计、未使用索引、锁与扩展；
+ * - `GET /log?limit=`：最近的执行记录。
  *
- * 写接口的口径一处不多：`POST` 先过同源校验；真正的写入由数据库拒绝——
- * 所有语句都在 `BEGIN READ ONLY` 里执行（见 `db-pool.ts`），这里不做关键字黑名单。
+ * 写：
+ * - `POST /preview`：分类 + 判档位 + 估影响行数，不执行；
+ * - `POST /execute`：按档位执行 SQL（危险语句要确认短语）；
+ * - `POST /rows/insert|update|delete`：行级写入，定位只认服务端下发的行标识；
+ * - `POST /session/terminate`：终止会话；
+ * - `POST /backup`：手动做一次 `pg_dump` 快照。
+ *
+ * 档位与危险判定在 `db-execute.ts` / `db-guard.ts`：页面上的按钮只是提示，
+ * 拦截在服务端；`browse` 档仍然走 `BEGIN READ ONLY`，写语句由数据库自己拒绝。
  */
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -17,19 +26,25 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 
 import { readCatalog, readOverview, readSessions, readTable } from './db-catalog.ts';
-import { closeDbPools, dbFailureMessage, queryReadOnly } from './db-pool.ts';
+import { closeDbPools, dbFailureMessage } from './db-pool.ts';
 import { readRows } from './db-rows.ts';
 import type { DbFilterOperator, DbRowFilter, DbRowSort } from './db-rows.ts';
+import {
+  runBackup,
+  runDeleteRow,
+  runExecute,
+  runHealth,
+  runInsertRow,
+  runLog,
+  runPreview,
+  runTerminate,
+  runUpdateRow,
+} from './db-write-routes.ts';
 import { errorCode, withCode } from './http-error.ts';
-import { isObject } from './is-object.ts';
-import { bothServers, isSameOrigin } from './middleware-host.ts';
-import { readJsonBody } from './read-json-body.ts';
+import { bothServers } from './middleware-host.ts';
 
 /** 挂载路径：connect 会把前缀剥掉，子路由只剩 `/overview` 这类尾巴 */
 const ROUTE = '/api/db';
-
-/** 请求体上限之外的另一道闸：SQL 台不许贴进来几 MB 的文本 */
-const MAX_SQL_LENGTH = 20_000;
 
 /** 支持的筛选方式：与 `db-rows.ts` 的联合类型保持同一份名单 */
 const FILTER_OPERATORS = new Set<string>([
@@ -117,32 +132,6 @@ const requireMethod = (req: IncomingMessage, method: string): void => {
   }
 };
 
-/** `POST /api/db/query`：只读 SQL 台 */
-const runSqlQuery = async (req: IncomingMessage): Promise<unknown> => {
-  if (!isSameOrigin(req)) {
-    throw withCode('只接受本站页面发起的请求', 'EFORBIDDEN');
-  }
-
-  const payload = await readJsonBody(req);
-
-  if (!isObject(payload)) {
-    throw withCode('请求体格式不正确', 'EINVAL');
-  }
-
-  const database = typeof payload.database === 'string' ? payload.database.trim() : '';
-  const sql = typeof payload.sql === 'string' ? payload.sql.trim() : '';
-
-  if (!database || !sql) {
-    throw withCode('数据库与 SQL 都不能为空', 'EINVAL');
-  }
-
-  if (sql.length > MAX_SQL_LENGTH) {
-    throw withCode(`SQL 太长（上限 ${MAX_SQL_LENGTH} 字符）`, 'EINVAL');
-  }
-
-  return { result: await queryReadOnly(database, sql) };
-};
-
 /** 按子路径分发；每个分支自己校验方法与参数 */
 const dispatch = async (req: IncomingMessage, url: URL): Promise<unknown> => {
   const path = url.pathname.replace(/\/+$/u, '');
@@ -200,10 +189,58 @@ const dispatch = async (req: IncomingMessage, url: URL): Promise<unknown> => {
     return { sessions: await readSessions() };
   }
 
-  if (path === '/query') {
+  if (path === '/health') {
+    requireMethod(req, 'GET');
+
+    return runHealth(paramOf(url, 'database'));
+  }
+
+  if (path === '/log') {
+    requireMethod(req, 'GET');
+
+    return runLog(intParamOf(url, 'limit', 50));
+  }
+
+  if (path === '/preview') {
     requireMethod(req, 'POST');
 
-    return runSqlQuery(req);
+    return runPreview(req);
+  }
+
+  if (path === '/execute') {
+    requireMethod(req, 'POST');
+
+    return runExecute(req);
+  }
+
+  if (path === '/rows/insert') {
+    requireMethod(req, 'POST');
+
+    return runInsertRow(req);
+  }
+
+  if (path === '/rows/update') {
+    requireMethod(req, 'POST');
+
+    return runUpdateRow(req);
+  }
+
+  if (path === '/rows/delete') {
+    requireMethod(req, 'POST');
+
+    return runDeleteRow(req);
+  }
+
+  if (path === '/session/terminate') {
+    requireMethod(req, 'POST');
+
+    return runTerminate(req);
+  }
+
+  if (path === '/backup') {
+    requireMethod(req, 'POST');
+
+    return runBackup(req);
   }
 
   throw withCode('没有这个数据库接口', 'ENOENT');
@@ -213,7 +250,7 @@ const dispatch = async (req: IncomingMessage, url: URL): Promise<unknown> => {
 const statusFor = (error: unknown): number => {
   const code = errorCode(error);
 
-  if (code === 'EINVAL') {
+  if (code === 'EINVAL' || code === '25006') {
     return 400;
   }
 
@@ -221,8 +258,12 @@ const statusFor = (error: unknown): number => {
     return 405;
   }
 
-  if (code === 'EFORBIDDEN') {
+  if (code === 'EFORBIDDEN' || code === 'EMODE') {
     return 403;
+  }
+
+  if (code === 'ECONFIRM') {
+    return 409;
   }
 
   if (code === 'ENOENT' || code === '3D000' || code === '42P01') {
@@ -233,11 +274,7 @@ const statusFor = (error: unknown): number => {
     return 403;
   }
 
-  if (
-    code === '25006' ||
-    code === '42601' ||
-    code === '42703'
-  ) {
+  if (code === '42601' || code === '42703') {
     return 400;
   }
 

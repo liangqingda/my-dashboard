@@ -26,3 +26,15 @@
   align-items: center;
   justify-content: center;
 }
+
+/* 终止确认里要列库与语句：竖向排，长语句自己断行 */
+.confirmBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.queryText {
+  font-family: var(--mantine-font-family-monospace);
+  word-break: break-word;
+}

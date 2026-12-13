@@ -35,3 +35,15 @@
   justify-content: space-between;
   gap: 12px;
 }
+
+/* 删除确认里要列出这一行的几列：竖向排，窄窗不挤 */
+.confirmBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 数据库报错原文要能断行 */
+.errorText {
+  word-break: break-word;
+}

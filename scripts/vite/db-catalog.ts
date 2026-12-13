@@ -201,7 +201,8 @@ export type DbSession = {
 };
 
 /** 概览与库清单都要连维护库：`postgres` 一定存在，连它查 `pg_database` */
-const MAINTENANCE_DATABASE = 'postgres';
+/** 系统库：实例级查询（会话、库清单）都在它上面跑，避免依赖某个业务库 */
+export const MAINTENANCE_DATABASE = 'postgres';
 
 /** `relkind` → 对象类型档 */
 const toKind = (relkind: string): DbObjectKind => {

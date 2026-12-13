@@ -1,0 +1,7 @@
+/* 日志面板：语句 + 失败原因 + 快照路径竖着排，长语句自己断行 */
+.logCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  word-break: break-word;
+}

@@ -1,0 +1,84 @@
+/*
+ * 运维视图：一屏指标 + 整块滚动的表健康 / 索引 / 锁 / 扩展 / 日志。
+ */
+.tab {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.header {
+  flex: 0 0 auto;
+}
+
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* 指标铺成一排，窄了自动折行：每格只放一行数字，不占高度 */
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.metric {
+  background: var(--app-panel-soft);
+  border-radius: var(--mantine-radius-sm);
+  display: flex;
+  flex: 1 1 132px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+}
+
+.metricValue {
+  color: var(--app-ink-strong);
+  font-weight: 600;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sectionTitle {
+  color: var(--app-ink-soft);
+  font-weight: 600;
+}
+
+/* 可装扩展跟在已装后面：小按钮一行铺开，装完就消失 */
+.available {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.center {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.path {
+  font-family: var(--mantine-font-family-monospace);
+  word-break: break-all;
+}
+
+.confirmBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

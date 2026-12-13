@@ -1,0 +1,11 @@
+/* 运维页签的三张读表：段落标题与间距跟运维页签同一口径 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sectionTitle {
+  color: var(--app-ink-soft);
+  font-weight: 600;
+}

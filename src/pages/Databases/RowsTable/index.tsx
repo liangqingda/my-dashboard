@@ -5,6 +5,8 @@
  * 不给就只是普通表头（SQL 台的结果不重排）。
  */
 
+import type { ReactNode } from 'react';
+
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
 import SortableTh from '@/components/tables/SortableTh';
@@ -61,6 +63,8 @@ type RowsTableProps = {
   onSort?: (key: string) => void;
   /** 没有行时的说明 */
   emptyMessage: string;
+  /** 行操作列：给了就在右侧多一列（改 / 删），入参是行下标 */
+  actions?: (rowIndex: number) => ReactNode;
 };
 
 /** 空值单独成态：NULL 与空串在数据库里不是一回事，不能都渲染成空白 */
@@ -73,6 +77,7 @@ const renderCell = (cell: DbCell) => {
 };
 
 const RowsTable = ({
+  actions,
   columns,
   emptyMessage,
   onSort,
@@ -105,12 +110,17 @@ const RowsTable = ({
             </FreeTable.Th>
           );
         })}
+        {actions ? (
+          <FreeTable.Th scope="col" style={{ width: '72px' }}>
+            <span className={styles.actionHead}>操作</span>
+          </FreeTable.Th>
+        ) : null}
       </FreeTable.Tr>
     </FreeTable.Thead>
     <FreeTable.Tbody>
       {rows.length === 0 ? (
         <FreeTable.Tr>
-          <FreeTable.Td colSpan={Math.max(columns.length, 1)}>
+          <FreeTable.Td colSpan={Math.max(columns.length + (actions ? 1 : 0), 1)}>
             <FreeEmpty compact message={emptyMessage} />
           </FreeTable.Td>
         </FreeTable.Tr>
@@ -131,6 +141,9 @@ const RowsTable = ({
                   </FreeTable.Td>
                 );
               })}
+              {actions ? (
+                <FreeTable.Td className={styles.actionsCell}>{actions(rowIndex)}</FreeTable.Td>
+              ) : null}
             </FreeTable.Tr>
           );
         })

@@ -1,0 +1,4 @@
+/* 数据库报错原文要能断行：长约束名与整段 SQL 都不该被省略 */
+.errorText {
+  word-break: break-word;
+}

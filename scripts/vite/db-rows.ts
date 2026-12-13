@@ -1,5 +1,8 @@
 /**
- * 表数据分页：按主键（没有主键时按 `ctid`）稳定排序，单列筛选，只读。
+ * 表数据分页：按主键（没有主键时按 `ctid`）稳定排序，单列筛选。
+ *
+ * 每行额外带一个行标识：有主键用主键值，没有主键用 `ctid`，视图没有标识。
+ * 行级改 / 删只认这个标识，页面不需要自己拼 `WHERE`。
  *
  * 这里刻意不用 OFFSET + count 之外的玩法：本机库都是几十 MB 的量级，`count(*)`
  * 跑得动；真超时就退回规划器估算值，并把 `totalExact` 标成 false，页面据此把
@@ -48,10 +51,16 @@ export type DbRowsColumn = QueryColumn & {
 
 /** 一页数据 */
 export type DbRowsPage = {
-  /** 列 */
+  /** 列（不含内部用的 `__ctid`） */
   columns: DbRowsColumn[];
   /** 行（按列顺序） */
   rows: QueryCell[][];
+  /** 每行的定位标识（JSON），`null` = 这一行不可定位，不能改也不能删 */
+  rowIds: Array<string | null>;
+  /** 定位用的键：主键列名；没有主键时为空数组（此时按 `ctid` 定位） */
+  keys: string[];
+  /** 是否可改：普通表且有可用的定位方式 */
+  editable: boolean;
   /** 当前页（从 0 开始） */
   page: number;
   /** 每页条数 */
@@ -90,7 +99,7 @@ const COMPARISONS: Record<'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte', string> = {
 };
 
 /** 标识符加引号：schema / 表 / 列名都从目录里取，仍然按 SQL 规则转义一遍 */
-const quoteIdent = (value: string): string => `"${value.replace(/"/gu, '""')}"`;
+export const quoteIdent = (value: string): string => `"${value.replace(/"/gu, '""')}"`;
 
 /** 把用户输入里的 LIKE 通配符转义掉，`contains` 才是「包含这段文字」 */
 const escapeLike = (value: string): string =>
@@ -226,29 +235,54 @@ export const readRows = async (
     // count 超时：沿用规划器估算值，页面会把总数显示成「约 N 行」
   }
 
-  const result = await queryReadOnly(
-    database,
-    `select * from ${target}${where}${order} limit ${pageSize} offset ${page * pageSize}`,
-    values,
-  );
-
   const primaryNames = new Set(
     columns.filter((column) => column.primary).map((column) => column.name),
   );
+  const writable = columns[0]?.kind === 'r' || columns[0]?.kind === 'p';
+  const hasPrimary = primaryNames.size > 0;
+  // 没有主键的普通表补一列物理位置：它是这张表唯一能稳定定位到某一行、又不要求用户改表结构的东西
+  const ctidSelect = writable && !hasPrimary ? ', ctid::text as __ctid' : '';
+  const result = await queryReadOnly(
+    database,
+    `select *${ctidSelect} from ${target}${where}${order} limit ${pageSize} offset ${page * pageSize}`,
+    values,
+  );
+
+  const visible = result.columns.filter((column) => column.name !== '__ctid');
+  const ctidIndex = result.columns.findIndex((column) => column.name === '__ctid');
+  const keyIndexes = visible.flatMap((column, index) =>
+    primaryNames.has(column.name) ? [{ index, name: column.name }] : [],
+  );
+  const rowIds = result.rows.map((row) => {
+    if (hasPrimary) {
+      return JSON.stringify(
+        Object.fromEntries(keyIndexes.map((item) => [item.name, row[item.index] ?? null])),
+      );
+    }
+
+    if (ctidIndex >= 0) {
+      return JSON.stringify({ __ctid: row[ctidIndex] ?? null });
+    }
+
+    return null;
+  });
 
   return {
-    columns: result.columns.map((column) => ({
+    columns: visible.map((column) => ({
       name: column.name,
       primary: primaryNames.has(column.name),
       type: column.type,
     })),
     durationMs: result.durationMs,
+    editable: writable && (hasPrimary || ctidIndex >= 0),
     hasNext: totalExact
       ? (page + 1) * pageSize < total
       : result.rows.length === pageSize,
+    keys: [...primaryNames],
     page,
     pageSize,
-    rows: result.rows,
+    rowIds,
+    rows: result.rows.map((row) => row.slice(0, visible.length)),
     total,
     totalExact,
   };

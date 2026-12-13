@@ -1,5 +1,5 @@
 /*
- * SQL 台：提示 / 编辑器 / 结果三段，结果区吃掉剩余高度。
+ * SQL 台：提示 / 编辑器 / 结果三段，结果区吃掉剩余高度，历史与确认信息排在下面。
  */
 .tab {
   display: flex;
@@ -32,4 +32,22 @@
   flex: 1 1 auto;
   align-items: center;
   justify-content: center;
+}
+
+/* 历史只留一行，多了自己滚：它是顺手回点，不占正文 */
+.history {
+  flex: 0 0 auto;
+  max-height: 58px;
+}
+
+.historyItem {
+  font-family: var(--mantine-font-family-monospace);
+  font-weight: 400;
+  max-width: 320px;
+}
+
+.confirmBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
