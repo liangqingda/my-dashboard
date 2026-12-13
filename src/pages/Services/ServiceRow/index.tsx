@@ -1,16 +1,13 @@
 import { memo } from 'react';
-import { Button, Text } from '@mantine/core';
+import { Button } from '@mantine/core';
 import {
   IconBrandGithub,
-  IconExternalLink,
   IconPlayerPlay,
   IconPlayerStop,
   IconRefresh,
-  IconRocket,
 } from '@tabler/icons-react';
 
 import { ACTION_LABELS } from '@/services/constants';
-import { formatDateTime } from '@/utils/format';
 
 import { PRIMARY_ACTION_TONES } from '../constants';
 import ServiceLogPanel from '../ServiceLogPanel';
@@ -39,7 +36,7 @@ const PRIMARY_ACTION_GLYPHS: Record<
   restart: IconRefresh,
 };
 
-/** 单个服务：状态、启停 / 部署操作；展开的日志面板交给 ServiceLogPanel */
+/** 单个服务：状态与启停操作；展开的日志面板交给 ServiceLogPanel */
 const ServiceRow = ({
   service,
   busy,
@@ -47,12 +44,11 @@ const ServiceRow = ({
   onStart,
   onStop,
   onRestart,
-  onDeploy,
 }: ServiceRowProps) => {
   const primaryAction = resolvePrimaryAction(service);
   const PrimaryGlyph = PRIMARY_ACTION_GLYPHS[primaryAction];
   const primaryLabel = ACTION_LABELS[primaryAction];
-  const disabled = offline || Boolean(busy[service.id]) || service.deploying;
+  const disabled = offline || Boolean(busy[service.id]);
   const openable = canOpenService(service);
   const ports = formatServicePorts(service);
   const statusView = deriveStatusView({
@@ -95,20 +91,6 @@ const ServiceRow = ({
               <IconBrandGithub aria-hidden="true" size={17} />
             </a>
           )}
-          {service.deployedUrl && (
-            <Button
-              aria-label={`访问 ${service.name} 线上网页`}
-              component="a"
-              href={service.deployedUrl}
-              leftSection={<IconExternalLink size={14} />}
-              rel="noreferrer"
-              size="xs"
-              target="_blank"
-              variant="light"
-            >
-              线上网页
-            </Button>
-          )}
           {showRestartShortcut && (
             <Button
               aria-label={`重启 ${service.name}`}
@@ -134,20 +116,6 @@ const ServiceRow = ({
           >
             {primaryLabel}
           </Button>
-          {service.canDeploy && (
-            <Button
-              aria-label={`部署 ${service.name}`}
-              color="indigo"
-              disabled={disabled}
-              leftSection={<IconRocket size={14} />}
-              loading={service.deploying || busy[service.id] === 'deploy'}
-              onClick={() => onDeploy(service.id)}
-              size="xs"
-              variant="light"
-            >
-              {service.deploying ? '部署中' : '部署'}
-            </Button>
-          )}
         </>
       }
       badges={
@@ -164,18 +132,6 @@ const ServiceRow = ({
       ports={ports}
       title={service.name}
     >
-      {service.deployOutcome && !service.deploying && (
-        <Text
-          c={service.deployOutcome === 'failed' ? 'red' : 'dimmed'}
-          mt={4}
-          size="xs"
-        >
-          最近部署{service.deployOutcome === 'success' ? '成功' : '失败'}
-          {service.lastDeployAt
-            ? ` · ${formatDateTime(service.lastDeployAt)}`
-            : ''}
-        </Text>
-      )}
       <ServiceLogPanel offline={offline} service={service} />
     </ServiceRowFrame>
   );

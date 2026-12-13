@@ -66,7 +66,7 @@ const ServicesManager = ({
   info,
   infoError,
 }: ServicesManagerProps) => {
-  const { services, loading, busy, start, stop, restart, deploy } = useServices();
+  const { services, loading, busy, start, stop, restart } = useServices();
   /** 分组折叠：会话内状态，两组共用同一份收起集合 */
   const { collapsedGroups, toggleGroup } = useGroupCollapse<ServiceGroupKey>();
   /** 分组段高度过渡：收起 / 展开按实测高度跑平滑动画 */
@@ -163,7 +163,6 @@ const ServicesManager = ({
                   busy={busy}
                   key={service.id}
                   offline={!agentOnline}
-                  onDeploy={deploy}
                   onRestart={restart}
                   onStart={start}
                   onStop={stop}
@@ -181,7 +180,6 @@ const ServicesManager = ({
                 busy={busy}
                 key={service.id}
                 offline={!agentOnline}
-                onDeploy={deploy}
                 onRestart={restart}
                 onStart={start}
                 onStop={stop}

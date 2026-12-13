@@ -5,7 +5,6 @@
 import { useCallback, useRef, useState } from 'react';
 
 import {
-  deployService,
   restartService,
   startService,
   stopService,
@@ -31,7 +30,7 @@ type Params = {
   refreshAfterSettled: () => Promise<void>;
 };
 
-/** 封装服务的启动 / 停止 / 重启 / 部署，同一个服务同一时刻只跑一个操作 */
+/** 封装服务的启动 / 停止 / 重启，同一个服务同一时刻只跑一个操作 */
 export function useServiceActions({
   services,
   agentOnline,
@@ -65,7 +64,7 @@ export function useServiceActions({
           if (!result.stopped || result.remaining?.length) {
             throw new Error('服务仍在运行，请检查日志后重试');
           }
-        } else if (action === 'start' || action === 'restart') {
+        } else {
           const result =
             action === 'start'
               ? await startService(id)
@@ -77,23 +76,14 @@ export function useServiceActions({
           ) {
             throw new Error('服务尚未就绪，请检查日志');
           }
-        } else {
-          const result = await deployService(id);
-
-          if (!result.deploying) {
-            throw new Error('部署未开始，请检查日志');
-          }
         }
 
-        // 部署结果由后续的状态读取（跟踪刷新）来确认，这里不抢先报成功
-        if (action !== 'deploy') {
-          notify({
-            title: `${label}成功`,
-            message: `「${serviceName}」${label}成功`,
-            color: 'teal',
-            autoClose: 4000,
-          });
-        }
+        notify({
+          title: `${label}成功`,
+          message: `「${serviceName}」${label}成功`,
+          color: 'teal',
+          autoClose: 4000,
+        });
       } catch (err) {
         if (restartsSelf && isConnectionError(err)) {
           interrupted = true;
@@ -151,10 +141,6 @@ export function useServiceActions({
     (id: string) => runAction(id, 'restart'),
     [runAction],
   );
-  const deploy = useCallback(
-    (id: string) => runAction(id, 'deploy'),
-    [runAction],
-  );
 
-  return { busy, start, stop, restart, deploy };
+  return { busy, start, stop, restart };
 }

@@ -141,11 +141,7 @@ async function init() {
       lastExit: null,
       lastOutcome: null,
       stopInitiatedAt: null,
-      deployChild: null,
-      deployState: null,
-      lastDeployAt: null,
       logPath: path.join(LOG_DIR, `${config.id}.log`),
-      deployLogPath: path.join(LOG_DIR, `${config.id}-deploy.log`),
       operation: null,
     });
   }
@@ -175,10 +171,6 @@ async function getStatus(entry) {
     description: config.description ?? '',
     cwd: config.cwd,
     port: config.port ?? null,
-    portLabel: config.portLabel ?? null,
-    extraPorts: Array.isArray(config.extraPorts)
-      ? config.extraPorts.map((p) => (typeof p === 'number' ? { port: p } : p))
-      : [],
     // url 显式给 null 表示不可访问的后端服务（数据库等），不自动拼 http 地址
     url:
       config.url !== undefined
@@ -186,7 +178,6 @@ async function getStatus(entry) {
         : config.port
           ? `http://localhost:${config.port}`
           : null,
-    deployedUrl: config.deployedUrl ?? null,
     repo: config.repo ?? null,
     autoStart: config.autoStart ?? false,
     // 承载当前页面的服务（如工作台自身）停止后页面就没了，只允许重启
@@ -196,13 +187,6 @@ async function getStatus(entry) {
     build,
     lastStartedAt,
     lastExit,
-    deploying: entry.deployState === 'running',
-    deployOutcome:
-      entry.deployState === 'success' || entry.deployState === 'failed'
-        ? entry.deployState
-        : null,
-    lastDeployAt: entry.lastDeployAt,
-    canDeploy: Array.isArray(config.deployCmd) && config.deployCmd.length > 0,
     startCmd: config.startCmd,
     stopCmd: config.stopCmd ?? [],
     // 日志正文只走 GET /api/services/:id/log，列表接口只给展示字段
@@ -295,82 +279,6 @@ async function startService(id) {
     const err = new Error(`启动 ${id} 失败: ${error.message}`);
     err.status = 422;
     throw err;
-  }
-}
-
-/** 重新部署服务（如构建并上传到 CloudBase）。一次性命令，输出写入服务日志。 */
-async function deployService(id) {
-  const entry = registry.get(id);
-
-  if (!entry) {
-    const err = new Error(`未知服务 "${id}"`);
-    err.status = 404;
-    throw err;
-  }
-
-  const cmd = entry.config.deployCmd;
-
-  if (!cmd || cmd.length === 0) {
-    const err = new Error(`服务 "${id}" 未配置部署命令（deployCmd）`);
-    err.status = 400;
-    throw err;
-  }
-
-  if (entry.deployState === 'running') {
-    return { id, deploying: true, alreadyDeploying: true };
-  }
-
-  entry.deployState = 'running';
-  try {
-    await rotateLog(entry.deployLogPath);
-    const time = new Date().toLocaleTimeString();
-    await appendFile(
-      entry.deployLogPath,
-      `\n===== [${time}] 重新部署开始 =====\n`,
-      'utf8',
-    );
-
-    const deployLogFd = openSync(entry.deployLogPath, 'a');
-    entry.deployState = 'running';
-    entry.deployChild = spawn(cmd[0], cmd.slice(1), {
-      cwd: entry.config.cwd,
-      env: { ...process.env, ...(entry.config.env || {}) },
-      stdio: ['ignore', deployLogFd, deployLogFd],
-      detached: true,
-    });
-    closeSync(deployLogFd);
-    entry.deployChild.unref();
-
-    const finishDeploy = (state) => {
-      entry.deployState = state;
-      entry.lastDeployAt = new Date().toISOString();
-      entry.deployChild = null;
-    };
-
-    entry.deployChild.once('error', (error) => {
-      finishDeploy('failed');
-      appendFile(
-        entry.deployLogPath,
-        `===== 部署失败：${error.message} =====\n`,
-        'utf8',
-      ).catch(() => {});
-    });
-
-    entry.deployChild.once('exit', (code) => {
-      const state = code === 0 ? 'success' : 'failed';
-      finishDeploy(state);
-      appendFile(
-        entry.deployLogPath,
-        `===== [${new Date().toLocaleTimeString()}] 部署${code === 0 ? '成功' : `失败（exit ${code}）`} =====\n`,
-        'utf8',
-      ).catch(() => {});
-    });
-
-    return { id, deploying: true };
-  } catch (error) {
-    entry.deployState = 'failed';
-    entry.lastDeployAt = new Date().toISOString();
-    throw error;
   }
 }
 
@@ -578,11 +486,9 @@ let restarting = false;
 async function restartAgent() {
   if (
     restarting ||
-    [...registry.values()].some(
-      (entry) => entry.deployState === 'running' || entry.operation,
-    )
+    [...registry.values()].some((entry) => entry.operation)
   ) {
-    const error = new Error('agent 正忙，请等待启动或部署结束后再重启');
+    const error = new Error('agent 正忙，请等待当前操作结束后再重启');
     error.status = 409;
     throw error;
   }
@@ -633,7 +539,7 @@ async function withServiceOperation(id, operation, action) {
     error.status = 404;
     throw error;
   }
-  if (entry.operation || entry.deployState === 'running') {
+  if (entry.operation) {
     const error = new Error('服务正在执行操作，请稍候');
     error.status = 409;
     throw error;
@@ -710,11 +616,7 @@ const server = http.createServer(async (req, res) => {
         url.searchParams.get('lines'),
         DEFAULT_LINES,
       );
-      const logPath =
-        url.searchParams.get('kind') === 'deploy'
-          ? entry.deployLogPath
-          : entry.logPath;
-      const log = await readTail(logPath, lines);
+      const log = await readTail(entry.logPath, lines);
       sendJson(res, 200, { id: parsed.id, log, lines });
       return;
     }
@@ -729,11 +631,7 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 409, { message: '启动期间暂不能清空日志' });
         return;
       }
-      const logPath =
-        url.searchParams.get('kind') === 'deploy'
-          ? entry.deployLogPath
-          : entry.logPath;
-      await writeFile(logPath, '', 'utf8');
+      await writeFile(entry.logPath, '', 'utf8');
       sendJson(res, 200, { id: parsed.id, cleared: true });
       return;
     }
@@ -779,17 +677,6 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (parsed && parsed.action === 'deploy' && req.method === 'POST') {
-      sendJson(
-        res,
-        200,
-        await withServiceOperation(parsed.id, 'deploy', () =>
-          deployService(parsed.id),
-        ),
-      );
-      return;
-    }
-
     sendJson(res, 404, { message: '接口不存在' });
   } catch (error) {
     const status = error.status ?? 500;
@@ -802,10 +689,9 @@ const server = http.createServer(async (req, res) => {
 const rotationTimer = setInterval(() => {
   for (const entry of registry.values()) {
     if (entry.starting) continue;
-    void Promise.all([
-      rotateLog(entry.logPath),
-      rotateLog(entry.deployLogPath),
-    ]).catch((error) => console.error('[agent] 日志轮转失败:', error.message));
+    void rotateLog(entry.logPath).catch((error) =>
+      console.error('[agent] 日志轮转失败:', error.message),
+    );
   }
   void rotateLog(path.join(LOG_DIR, 'agent.log')).catch((error) =>
     console.error('[agent] 日志轮转失败:', error.message),

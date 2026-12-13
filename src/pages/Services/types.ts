@@ -8,8 +8,8 @@ import type { BuildState, ServiceAction } from '@/services/types';
 /** 状态徽标的色系 */
 export type PillTone = 'ok' | 'warn' | 'danger' | 'muted';
 
-/** 服务行的主操作动作：停止 / 启动 / 重启（部署另有按钮） */
-export type PrimaryServiceAction = Exclude<ServiceAction, 'deploy'>;
+/** 服务行的主操作动作：停止 / 启动 / 重启 */
+export type PrimaryServiceAction = ServiceAction;
 
 /** 状态徽标要展示的内容 */
 export type PillView = {
@@ -37,7 +37,7 @@ export type ServiceLogState = {
   error: string | null;
   /** 是否正在清空 */
   clearing: boolean;
-  /** 清空当前 kind 的日志并重新读取 */
+  /** 清空日志并重新读取 */
   clear: () => Promise<void>;
 };
 
@@ -60,7 +60,7 @@ export type ServiceFilter =
 export type ServiceCategory = {
   /** 进程 / 状态是否在运行 */
   running: boolean;
-  /** 编译失败、部署失败等异常 */
+  /** 编译失败等异常 */
   failed: boolean;
   /** 是否开机自启 */
   autoStart: boolean;

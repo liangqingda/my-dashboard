@@ -19,7 +19,7 @@ import { notify } from '@/utils/notify';
 import styles from './index.scss';
 
 const ReconnectAgentButton = () => {
-  const { agentOnline, busy, services, refreshing, refresh } = useServices();
+  const { agentOnline, busy, refreshing, refresh } = useServices();
   const [starting, setStarting] = useState(false);
   const [restarting, setRestarting] = useState(false);
   const [showRefreshActivity] = useDebouncedValue(refreshing, 200);
@@ -68,10 +68,8 @@ const ReconnectAgentButton = () => {
     }
   };
 
-  // 在线、有服务正在操作或部署时不允许重启，否则会打断进行中的任务
-  const restartBlocked =
-    Object.keys(busy).length > 0 ||
-    services.some((service) => service.deploying);
+  // 在线、有服务正在操作时不允许重启，否则会打断进行中的任务
+  const restartBlocked = Object.keys(busy).length > 0;
 
   if (agentOnline) {
     return (

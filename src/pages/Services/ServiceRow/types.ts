@@ -17,6 +17,4 @@ export type ServiceRowProps = {
   onStop: (id: string) => void;
   /** 重启 */
   onRestart: (id: string) => void;
-  /** 部署 */
-  onDeploy: (id: string) => void;
 };

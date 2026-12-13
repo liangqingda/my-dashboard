@@ -1,6 +1,5 @@
 /**
- * 服务快照取数：合并进行中的请求、页面重新可见时补刷一次、
- * 部署结果发生变化时发通知。
+ * 服务快照取数：合并进行中的请求、页面重新可见时补刷一次。
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -9,7 +8,6 @@ import { fetchServices } from '@/services/api';
 import type { ServiceStatus, ServicesSnapshotState } from '@/services/types';
 import { isSameServiceList } from '@/services/utils';
 import { getErrorMessage } from '@/utils/error';
-import { notify } from '@/utils/notify';
 
 /** 读取服务列表；同一时刻只允许一个请求在飞 */
 export function useServicesRefresh(): ServicesSnapshotState {
@@ -20,8 +18,6 @@ export function useServicesRefresh(): ServicesSnapshotState {
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const pending = useRef<Promise<void> | undefined>(undefined);
-  /** 上一次看到的部署结果指纹：用来判断「这次才算部署完成」 */
-  const outcomes = useRef<Partial<Record<string, string>>>({});
 
   const refresh = useCallback((): Promise<void> => {
     if (pending.current) {
@@ -42,29 +38,6 @@ export function useServicesRefresh(): ServicesSnapshotState {
         setError(null);
         setLastUpdated(new Date().toISOString());
 
-        list.forEach((service) => {
-          const key = `${service.deployOutcome ?? ''}:${service.lastDeployAt ?? ''}`;
-          const previous = outcomes.current[service.id];
-
-          outcomes.current[service.id] = key;
-
-          if (
-            previous === undefined ||
-            previous === key ||
-            !service.deployOutcome
-          ) {
-            return;
-          }
-
-          const success = service.deployOutcome === 'success';
-
-          notify({
-            title: success ? '部署成功' : '部署失败',
-            message: `「${service.name}」${success ? '部署完成' : '部署失败，请查看部署日志'}`,
-            color: success ? 'teal' : 'red',
-            autoClose: success ? 5000 : false,
-          });
-        });
       } catch (err) {
         setAgentOnline(false);
         setError(getErrorMessage(err, '无法连接本机服务'));

@@ -80,7 +80,7 @@ export const toRuntimeRows = (
         ? { label: '在线', tone: 'ok' }
         : { label: '离线', tone: 'danger' },
       description:
-        '常驻本机的中控进程：页面通过它探测各开发服务状态，执行启动 / 停止 / 重启与部署，并读取服务日志',
+        '常驻本机的中控进程：页面通过它探测各开发服务状态，执行启动 / 停止 / 重启，并读取服务日志',
       ports: [{ label: '8787' }],
       autoStart: true,
       checks: [],

@@ -15,9 +15,6 @@ const isSameService = (prev: ServiceStatus, next: ServiceStatus): boolean =>
   prev.running === next.running &&
   prev.build === next.build &&
   prev.canStop === next.canStop &&
-  prev.deploying === next.deploying &&
-  prev.deployOutcome === next.deployOutcome &&
-  prev.lastDeployAt === next.lastDeployAt &&
   prev.lastStartedAt === next.lastStartedAt &&
   prev.pids.join(',') === next.pids.join(',') &&
   (prev.lastExit?.at ?? '') === (next.lastExit?.at ?? '');

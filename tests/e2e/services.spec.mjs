@@ -9,17 +9,10 @@ const fixture = () =>
     ],
     cwd: `/projects/${id}`,
     port: [3000, 3001, 5432, 6379][index],
-    portLabel: null,
-    extraPorts: index === 1 ? [{ port: 3002, label: '后端' }] : [],
     url: index < 2 ? `http://localhost:${3000 + index}` : null,
-    deployedUrl: index === 1 ? 'https://demo-app.example.com/' : null,
     repo: index < 2 ? `https://github.com/example/${id}` : null,
     autoStart: index === 0,
     canStop: true,
-    canDeploy: index === 1,
-    deploying: false,
-    deployOutcome: null,
-    lastDeployAt: null,
     running: true,
     pids: [123],
     build: 'ok',
@@ -35,7 +28,6 @@ async function mock(page) {
     online: true,
     stopSucceeds: true,
     stops: 0,
-    deploys: 0,
     tokens: 0,
     expireToken: false,
     logs: 0,
@@ -97,16 +89,6 @@ async function mock(page) {
         remaining: state.stopSucceeds ? [] : [123],
       });
     }
-    if (pathname.endsWith('/deploy')) {
-      state.deploys++;
-      state.services[1].deploying = true;
-      setTimeout(() => {
-        state.services[1].deploying = false;
-        state.services[1].deployOutcome = 'success';
-        state.services[1].lastDeployAt = new Date().toISOString();
-      }, 300);
-      return json({ deploying: true });
-    }
     return json({ started: true });
   });
   await page.goto('/services');
@@ -120,23 +102,8 @@ test('service tools stay hidden until their dialogs are opened', async ({
 }) => {
   const state = await mock(page);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByText('服务操作和部署结果会记录在这里。')).toHaveCount(
-    0,
-  );
   await expect(page.getByText('pg status', { exact: true })).toHaveCount(0);
   expect(state.commandRequests).toBe(0);
-
-  const activityButton = page.getByRole('button', {
-    name: '最近操作',
-    exact: true,
-  });
-  await activityButton.focus();
-  await page.keyboard.press('Enter');
-  const activity = page.getByRole('dialog', { name: '最近操作', exact: true });
-  await expect(activity).toContainText('服务操作和部署结果会记录在这里。');
-  await page.keyboard.press('Escape');
-  await expect(activity).toHaveCount(0);
-  await expect(activityButton).toBeFocused();
 
   await page.getByRole('button', { name: '全局快捷命令', exact: true }).click();
   const commands = page.getByRole('dialog', {
@@ -256,27 +223,6 @@ test('stop failure never shows success and expired session is renewed', async ({
   expect(state.stops).toBe(2);
 });
 
-test('deployment completion releases button and reports result', async ({
-  page,
-}) => {
-  const state = await mock(page);
-  const button = page.getByRole('button', {
-    name: '部署 demo-app',
-    exact: true,
-  });
-  await button.click();
-  await expect(page.getByText('部署成功', { exact: true })).toBeVisible();
-  await expect(button).toBeEnabled();
-  await expect(page.getByText(/最近部署成功/)).toBeVisible();
-  expect(state.deploys).toBe(1);
-  await page.getByRole('button', { name: '最近操作', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: '最近操作' })).toContainText(
-    '部署完成',
-  );
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('region', { name: '最近操作' })).toHaveCount(0);
-});
-
 test('offline status disables actions and reconnect reloads commands', async ({
   page,
 }) => {
@@ -329,7 +275,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    for (const name of ['最近操作', '全局快捷命令']) {
+    for (const name of ['全局快捷命令']) {
       await page.getByRole('button', { name, exact: true }).click();
       const dialog = page.getByRole('dialog', { name, exact: true });
       await expect(dialog).toBeVisible();

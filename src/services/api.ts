@@ -7,7 +7,6 @@ import { AGENT_RECOVERY_INTERVAL, AGENT_RECOVERY_TIMEOUT } from '@/services/cons
 import type {
   BuildOutcome,
   CliCommand,
-  LogKind,
   RuntimeInfo,
   ServiceStatus,
 } from '@/services/types';
@@ -149,18 +148,17 @@ export const buildApp = async (): Promise<BuildOutcome> => {
 export const fetchServiceLog = (
   id: string,
   lines = 80,
-  kind: LogKind = 'service',
   signal?: AbortSignal,
 ) =>
   requestAgent<{ id: string; log: string; lines: number }>(
-    `/services/${encodeURIComponent(id)}/log?lines=${lines}&kind=${kind}`,
+    `/services/${encodeURIComponent(id)}/log?lines=${lines}`,
     { signal },
   );
 
 /** 清空单个服务的日志文件 */
-export const clearServiceLog = (id: string, kind: LogKind = 'service') =>
+export const clearServiceLog = (id: string) =>
   requestAgent<{ id: string; cleared: boolean }>(
-    `/services/${encodeURIComponent(id)}/log/clear?kind=${kind}`,
+    `/services/${encodeURIComponent(id)}/log/clear`,
     { method: 'POST' },
   );
 
@@ -185,13 +183,6 @@ export const stopService = (id: string) =>
 export const restartService = (id: string) =>
   requestAgent<{ id: string; started?: boolean }>(
     `/services/${encodeURIComponent(id)}/restart`,
-    { method: 'POST' },
-  );
-
-/** 重新部署服务（如构建并上传到 CloudBase） */
-export const deployService = (id: string) =>
-  requestAgent<{ id: string; deploying: boolean; alreadyDeploying?: boolean }>(
-    `/services/${encodeURIComponent(id)}/deploy`,
     { method: 'POST' },
   );
 

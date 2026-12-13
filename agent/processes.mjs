@@ -31,12 +31,7 @@ export async function processIdentity(pid) {
 
 /** Only port listeners with a matching executable/project directory are service processes. */
 export async function findServiceProcesses(config) {
-  const ports = [
-    config.port,
-    ...(config.extraPorts ?? []).map((item) =>
-      typeof item === 'number' ? item : item.port,
-    ),
-  ].filter(Boolean);
+  const ports = [config.port].filter(Boolean);
   const pids = new Set();
   for (const port of ports) {
     const output = await run('lsof', [
@@ -100,13 +95,6 @@ export async function findServiceRoot(target, config) {
   const cwd = await canonical(config.cwd);
   let root = target;
   let pid = target.pid;
-  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const script = config.launcherScript;
-  const scriptPattern = script
-    ? new RegExp(
-        `(?:^|\\s)(?:${escape(path.join(cwd, script))}|${escape(script)})(?:\\s|$)`,
-      )
-    : null;
   for (let depth = 0; depth < 16; depth++) {
     const parent = Number(await run('ps', ['-p', String(pid), '-o', 'ppid=']));
     if (parent <= 1 || parent === process.pid || !Number.isInteger(parent))
@@ -119,8 +107,7 @@ export async function findServiceRoot(target, config) {
       break;
     if (
       belongsToService(info, { cwd }) &&
-      (/pnpm(?:\.cjs|\.js)?\s+(?:run\s+)?dev(?:\s|$)/.test(info.identity) ||
-        scriptPattern?.test(info.identity))
+      /pnpm(?:\.cjs|\.js)?\s+(?:run\s+)?dev(?:\s|$)/.test(info.identity)
     ) {
       root = { pid: parent, identity: info.identity };
     }

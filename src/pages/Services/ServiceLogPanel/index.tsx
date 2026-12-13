@@ -1,13 +1,11 @@
 /**
- * 服务日志面板：折叠开关 + 运行 / 部署日志切换 + 清空，展开后按固定间隔跟踪日志尾巴。
+ * 服务日志面板：折叠开关 + 清空，展开后按固定间隔跟踪日志尾巴。
  */
 
-import { useState } from 'react';
 import {
   Button,
   Group,
   Loader,
-  SegmentedControl,
   Text,
   UnstyledButton,
 } from '@mantine/core';
@@ -19,7 +17,6 @@ import {
 
 import { useStoredState } from '@/hooks/useStoredState';
 import { FLAG_CODEC } from '@/utils/local-storage';
-import type { LogKind } from '@/services/types';
 
 import { useServiceLog } from '../hooks/useServiceLog';
 import { resolveLogContent } from '../utils';
@@ -35,13 +32,10 @@ const ServiceLogPanel = ({ offline, service }: ServiceLogPanelProps) => {
     logExpandedStorageKey(service.id),
     FLAG_CODEC,
   );
-  const [kind, setKind] = useState<LogKind>('service');
   const { log, loading, error, clearing, clear } = useServiceLog({
     enabled: expanded && !offline,
-    kind,
     serviceId: service.id,
   });
-  const kindLabel = kind === 'deploy' ? '部署' : '运行';
   const logContent = resolveLogContent(log, loading);
 
   return (
@@ -73,26 +67,11 @@ const ServiceLogPanel = ({ offline, service }: ServiceLogPanelProps) => {
       {expanded && (
         <div id={`log-${service.id}`}>
           <Group gap="xs" justify="space-between" mt="xs">
-            {service.canDeploy ? (
-              <SegmentedControl
-                aria-label={`${service.name} 日志类型`}
-                data={[
-                  { label: '运行日志', value: 'service' },
-                  { label: '部署日志', value: 'deploy' },
-                ]}
-                onChange={(value) => {
-                  setKind(value);
-                }}
-                size="xs"
-                value={kind}
-              />
-            ) : (
-              <Text c="dimmed" size="xs">
-                运行日志
-              </Text>
-            )}
+            <Text c="dimmed" size="xs">
+              运行日志
+            </Text>
             <Button
-              aria-label={`清空 ${service.name} ${kindLabel}日志`}
+              aria-label={`清空 ${service.name} 运行日志`}
               color="red"
               disabled={offline || service.build === 'starting'}
               leftSection={<IconTrash size={13} />}
@@ -110,7 +89,7 @@ const ServiceLogPanel = ({ offline, service }: ServiceLogPanelProps) => {
             </Text>
           )}
           <pre
-            aria-label={`${service.name} ${kindLabel}日志内容`}
+            aria-label={`${service.name} 日志内容`}
             className={styles.log}
             tabIndex={0}
           >

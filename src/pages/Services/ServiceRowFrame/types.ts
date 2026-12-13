@@ -25,6 +25,6 @@ export type ServiceRowFrameProps = {
   ports?: RowTag[];
   /** 检查项标签（入口层证书等），排在端口之后，与端口用竖线隔开 */
   checks?: RowTag[];
-  /** 说明行以下的内容：部署结果、日志面板 */
+  /** 说明行以下的内容：日志面板 */
   children?: ReactNode;
 };

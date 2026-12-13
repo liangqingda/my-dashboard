@@ -13,11 +13,11 @@ import type { UseServicesResult } from '@/services/types';
 /**
  * 组装服务状态上下文。
  * 空闲时完全不轮询：进入页面、窗口重新可见 / 获得焦点、侧边栏刷新图标各触发一次读取；
- * 只有部署、启动或某个操作正在进行时才按 1 秒跟踪，结束后立刻停。
+ * 只有启动或某个操作正在进行时才按 1 秒跟踪，结束后立刻停。
  */
 export function useServicesController(): UseServicesResult {
   const snapshot = useServicesRefresh();
-  const { busy, start, stop, restart, deploy } = useServiceActions({
+  const { busy, start, stop, restart } = useServiceActions({
     services: snapshot.services,
     agentOnline: snapshot.agentOnline,
     refreshAfterSettled: snapshot.refreshAfterSettled,
@@ -25,9 +25,8 @@ export function useServicesController(): UseServicesResult {
 
   const tracking = useMemo(
     () =>
-      snapshot.services.some(
-        (service) => service.deploying || service.build === 'starting',
-      ) || Object.keys(busy).length > 0,
+      snapshot.services.some((service) => service.build === 'starting') ||
+      Object.keys(busy).length > 0,
     [snapshot.services, busy],
   );
 
@@ -59,7 +58,6 @@ export function useServicesController(): UseServicesResult {
     start,
     stop,
     restart,
-    deploy,
   };
 }
 

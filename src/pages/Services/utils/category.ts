@@ -11,7 +11,6 @@ import type {
 /** 归类所需的登记服务字段，类型收窄在本页契约内，不跨层依赖服务类型 */
 type ClassifiableService = Pick<ServiceCategory, 'running' | 'autoStart'> & {
   build: 'ok' | 'fail' | 'starting' | 'stopped' | 'unknown';
-  deployOutcome: 'success' | 'failed' | null;
   /** 工作台自身：不可单独停止，停掉当前页面就打不开 */
   canStop: boolean;
 };
@@ -21,7 +20,7 @@ export const classifyService = (
   service: ClassifiableService,
 ): ServiceCategory => ({
   running: service.running,
-  failed: service.build === 'fail' || service.deployOutcome === 'failed',
+  failed: service.build === 'fail',
   autoStart: service.autoStart,
 });
 
@@ -47,7 +46,7 @@ export const summarizeCategories = (
   total: number;
   /** 正在运行的个数 */
   running: number;
-  /** 构建失败或部署失败的个数 */
+  /** 构建失败的个数 */
   failed: number;
   /** 开机自启的个数 */
   autoStart: number;

@@ -41,11 +41,6 @@ test(
       stopCmd: [],
       successMarkers: ['ready'],
       failMarkers: ['error'],
-      deployCmd: [
-        process.execPath,
-        '-e',
-        "setTimeout(()=>console.log('deployed'),500)",
-      ],
     };
     await writeFile(configFile, JSON.stringify([config]));
     const child = fork(new URL('./server.mjs', import.meta.url), [], {
@@ -104,20 +99,7 @@ test(
       const list = await (await fetch(`${agentPort}/api/services`)).json();
       assert.equal(list[0].running, true);
       assert.equal(list[0].build, 'ok');
-      const deploys = await Promise.all([post('deploy'), post('deploy')]);
-      assert.deepEqual(
-        deploys.map((response) => response.status).sort(),
-        [200, 409],
-      );
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      const completed = await (await fetch(`${agentPort}/api/services`)).json();
-      assert.equal(completed[0].deploying, false);
-      assert.equal(completed[0].deployOutcome, 'success');
-      assert.equal(completed[0].build, 'ok');
-      const deployLog = await (
-        await fetch(`${agentPort}/api/services/fixture/log?kind=deploy`)
-      ).json();
-      assert.match(deployLog.log, /deployed/);
+      assert.equal((await post('deploy')).status, 404);
       assert.equal((await post('restart')).status, 200);
       assert.equal((await post('stop')).status, 200);
       assert.equal(
@@ -165,51 +147,3 @@ test(
   },
 );
 
-test(
-  'external dev launcher is identified through its listener ancestry',
-  { timeout: 15000 },
-  async () => {
-    const dir = await mkdtemp(
-      path.join(os.tmpdir(), 'dashboard-launcher-test-'),
-    );
-    await mkdir(path.join(dir, 'scripts'));
-    const port = await freePort();
-    const serviceFile = path.join(dir, 'service.mjs');
-    const launcherFile = path.join(dir, 'scripts/dev.mjs');
-    await writeFile(
-      serviceFile,
-      `import http from 'node:http'; http.createServer((q,s)=>s.end()).listen(${port},'127.0.0.1',()=>console.log('ready'));`,
-    );
-    await writeFile(
-      launcherFile,
-      `import {spawn} from 'node:child_process'; spawn(process.execPath,[${JSON.stringify(serviceFile)}],{stdio:'inherit'});`,
-    );
-    const launcher = spawn(process.execPath, ['scripts/dev.mjs'], {
-      cwd: dir,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    const exited = once(launcher, 'exit');
-    let owned;
-    try {
-      await once(launcher.stdout, 'data');
-      const { findServiceProcesses, findServiceRoot, terminateTree } =
-        await import('./processes.mjs');
-      const config = { cwd: dir, port, launcherScript: 'scripts/dev.mjs' };
-      [owned] = await findServiceProcesses(config);
-      assert.notEqual(owned.pid, launcher.pid);
-      const root = await findServiceRoot(owned, config);
-      assert.equal(root.pid, launcher.pid);
-      await terminateTree(root.pid, root.identity);
-      await exited;
-      assert.deepEqual(await findServiceProcesses(config), []);
-    } finally {
-      if (launcher.exitCode === null && !launcher.signalCode) launcher.kill();
-      if (owned) {
-        const { terminateTree } = await import('./processes.mjs');
-        await terminateTree(owned.pid, owned.identity);
-      }
-      await exited;
-      await rm(dir, { recursive: true, force: true });
-    }
-  },
-);

@@ -26,13 +26,12 @@ const runtimeRow = (
 });
 
 describe('服务页归类口径', () => {
-  it('登记服务按运行态、编译 / 部署失败、自启标记归类', () => {
+  it('登记服务按运行态、编译失败、自启标记归类', () => {
     assert.deepEqual(
       classifyService({
         running: true,
         autoStart: true,
         build: 'ok',
-        deployOutcome: null,
         canStop: true,
       }),
       { running: true, failed: false, autoStart: true },
@@ -43,7 +42,6 @@ describe('服务页归类口径', () => {
         running: false,
         autoStart: false,
         build: 'fail',
-        deployOutcome: 'failed',
         canStop: true,
       }),
       { running: false, failed: true, autoStart: false },
@@ -69,9 +67,9 @@ describe('服务页归类口径', () => {
 
   it('开机自启筛选只保留自启条目，计数一并纳入运行时条目', () => {
     const categories = [
-      classifyService({ running: true, autoStart: true, build: 'ok', deployOutcome: null, canStop: true }),
+      classifyService({ running: true, autoStart: true, build: 'ok', canStop: true }),
       classifyRuntimeRow(runtimeRow()),
-      classifyService({ running: true, autoStart: false, build: 'ok', deployOutcome: null, canStop: true }),
+      classifyService({ running: true, autoStart: false, build: 'ok', canStop: true }),
     ];
 
     const summary = summarizeCategories(categories);

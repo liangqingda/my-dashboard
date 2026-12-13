@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { clearServiceLog, fetchServiceLog } from '@/services/api';
-import type { LogKind } from '@/services/types';
 import { getErrorMessage } from '@/utils/error';
 
 import type { ServiceLogState } from '../types';
@@ -14,8 +13,6 @@ import { LOG_REFRESH_INTERVAL, LOG_TAIL_LINES } from '../constants';
 type Params = {
   /** 服务 id */
   serviceId: string;
-  /** 读运行日志还是部署日志 */
-  kind: LogKind;
   /** 是否应该读取（展开且在线） */
   enabled: boolean;
 };
@@ -23,7 +20,6 @@ type Params = {
 /** 读取并跟踪单个服务的日志尾巴 */
 export function useServiceLog({
   serviceId,
-  kind,
   enabled,
 }: Params): ServiceLogState {
   const [log, setLog] = useState('');
@@ -49,7 +45,6 @@ export function useServiceLog({
         const result = await fetchServiceLog(
           serviceId,
           LOG_TAIL_LINES,
-          kind,
           controller.signal,
         );
 
@@ -76,13 +71,13 @@ export function useServiceLog({
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [enabled, serviceId, kind, revision]);
+  }, [enabled, serviceId, revision]);
 
   const clear = useCallback(async (): Promise<void> => {
     setClearing(true);
 
     try {
-      await clearServiceLog(serviceId, kind);
+      await clearServiceLog(serviceId);
       setLog('');
       setError(null);
       setRevision((current) => current + 1);
@@ -91,7 +86,7 @@ export function useServiceLog({
     } finally {
       setClearing(false);
     }
-  }, [kind, serviceId]);
+  }, [serviceId]);
 
   return { log, loading, error, clearing, clear };
 }
