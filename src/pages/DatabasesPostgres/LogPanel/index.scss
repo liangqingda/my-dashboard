@@ -1,7 +1,6 @@
-/* 日志面板：语句 + 失败原因 + 快照路径竖着排，长语句自己断行 */
-.logCell {
-  display: flex;
-  flex-direction: column;
+/* 结果列：成功 / 失败 + 可选详情图标一行排开，详情收在图标 hover 的 tip 里 */
+.result {
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
-  word-break: break-word;
 }

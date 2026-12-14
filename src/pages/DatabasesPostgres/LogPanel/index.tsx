@@ -4,7 +4,7 @@
  * 服务端把日志写在 `~/.config/my-dashboard/db-log.jsonl`，这里只读最近 N 条（新的在前）。
  */
 
-import { Alert, Text } from '@mantine/core';
+import { Text } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
@@ -12,6 +12,7 @@ import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { formatDateTime } from '@/utils/format';
 
 import { STATEMENT_KIND_COLORS, STATEMENT_KIND_LABELS } from '../constants';
+import ResultHint from '../ResultHint';
 import type { DbLogEntry } from '../types';
 
 import styles from './index.scss';
@@ -73,9 +74,14 @@ const LogPanel = ({ entries }: LogPanelProps) => {
               </Text>
             </FreeTable.Td>
             <FreeTable.Td>
-              <Text c={entry.ok ? 'teal' : 'red'} size="xs">
-                {entry.ok ? '成功' : '失败'}
-              </Text>
+              <span className={styles.result}>
+                <Text c={entry.ok ? 'teal' : 'red'} size="xs">
+                  {entry.ok ? '成功' : '失败'}
+                </Text>
+                {entry.message || entry.snapshot ? (
+                  <ResultHint message={entry.message} snapshot={entry.snapshot} />
+                ) : null}
+              </span>
             </FreeTable.Td>
             <FreeTable.Td>
               <Text c="dimmed" size="xs">
@@ -83,19 +89,7 @@ const LogPanel = ({ entries }: LogPanelProps) => {
               </Text>
             </FreeTable.Td>
             <FreeTable.Td>
-              <div className={styles.logCell}>
-                <FreeTruncatedText ellipsis="end" text={entry.sql} />
-                {entry.message ? (
-                  <Alert color="red" p={4} variant="light">
-                    <Text size="xs">{entry.message}</Text>
-                  </Alert>
-                ) : null}
-                {entry.snapshot ? (
-                  <Text c="dimmed" size="xs">
-                    {`快照：${entry.snapshot}`}
-                  </Text>
-                ) : null}
-              </div>
+              <FreeTruncatedText ellipsis="end" text={entry.sql} />
             </FreeTable.Td>
           </FreeTable.Tr>
         ))}

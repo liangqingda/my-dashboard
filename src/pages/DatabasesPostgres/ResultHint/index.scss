@@ -1,0 +1,8 @@
+/* 结果列详情图标：跟在成功 / 失败后面，弱色不抢结果本身的颜色 */
+.hint {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  color: var(--app-ink-faint);
+  cursor: default;
+}

@@ -90,6 +90,6 @@
 
 - 页面：`index.tsx`（目录 + 页签 + 档位）、`CatalogPanel`、`DataTab`、`StructureTab`、
   `SqlTab`、`SessionsTab`、`MaintenanceTab`，以及 `ColumnsTable` / `IndexesTable` /
-  `HealthTables` / `LogPanel` / `RowsTable` / `RowEditor` / `ConfirmExecuteModal`。
+  `HealthTables` / `LogPanel` / `ResultHint` / `RowsTable` / `RowEditor` / `ConfirmExecuteModal`。
 - 取数：`hooks/useDb*`，端点拼装与回包校验在 `utils/api.ts`。
 - 中间件：`scripts/vite/db*.ts`；接口清单见 `docs/local-capability.md`。
