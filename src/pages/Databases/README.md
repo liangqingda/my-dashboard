@@ -58,7 +58,7 @@
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/api/db/overview` | 版本、连接数、库清单与体积、运行时长 |
+| GET | `/api/db/overview` | 版本、连接数、库清单（整库 + 用户对象两档体积）、运行时长 |
 | GET | `/api/db/catalog?database=` | schema → 表 / 视图 / 物化视图 |
 | GET | `/api/db/table?database=&schema=&name=` | 列、索引、体积、行数 |
 | GET | `/api/db/rows?database=&schema=&name=&page=…` | 分页行数据 + `rowIds` + 是否可编辑 |
@@ -73,6 +73,15 @@
 
 错误码：`EMODE` 403（档位不够）、`ECONFIRM` 409（确认短语不符）、`EINVAL` 400（语句不合法）、
 `EFORBIDDEN` 403（数据库拒权）、`ENOENT` 404（对象不存在）。
+
+## 体积口径
+
+库清单给两档体积，口径不同、别互相加：
+
+- `sizeBytes` / `sizePretty`：整库（`pg_database_size`），含 `pg_catalog` 系统目录
+  （每个库 initdb 自带 ~8 MB，不随业务数据涨），顶栏「库」指标汇总用这档。
+- `userBytes` / `userPretty`：用户对象合计（表 / 分区表 / 视图 / 物化视图，排除 `pg_*` 与
+  `information_schema`），与目录树同一口径，下拉框标签用这档，能和树里逐项相加；整库口径挂悬停提示。
 
 ## 文件
 

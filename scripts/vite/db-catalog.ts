@@ -35,14 +35,18 @@ export type DbSchema = {
   objects: DbObject[];
 };
 
-/** 一个库的规模 */
+/** 一个库的规模：整库与用户对象两档体积，口径不同，别互相加 */
 export type DbDatabase = {
   /** 库名 */
   name: string;
-  /** 体积（字节） */
+  /** 整库体积（字节，`pg_database_size`，含 `pg_catalog` 系统目录） */
   sizeBytes: number;
-  /** 人类可读体积 */
+  /** 整库体积的人类可读形式 */
   sizePretty: string;
+  /** 用户对象合计体积（字节，与目录树同一口径，可逐项相加） */
+  userBytes: number;
+  /** 用户对象合计体积的人类可读形式 */
+  userPretty: string;
 };
 
 /** 实例概览：版本、连接、关键参数、扩展与库清单 */
@@ -105,6 +109,12 @@ type DatabaseRow = {
   name: string;
   size_bytes: string;
   size_pretty: string;
+};
+
+/** 用户对象合计查询里的一行（`bigint` 在驱动里是字符串） */
+type UserSizeRow = {
+  user_bytes: string;
+  user_pretty: string;
 };
 
 /** 目录查询里的一行 */
@@ -222,6 +232,42 @@ const toKind = (relkind: string): DbObjectKind => {
 };
 
 /**
+ * 读一个库的用户对象合计体积：与目录树同一口径（表 / 分区表 / 视图 / 物化视图，
+ * 排除 `pg_*` 与 `information_schema`），所以下拉框的数字能和树里逐项相加。
+ *
+ * 连不上该库时回落到整库：下拉标签宁可偏大，也不静默少报。
+ *
+ * @param database 库名
+ * @param fallback 整库体积（读不到时兜底）
+ * @returns 用户对象合计的字节与可读形式
+ */
+const readUserSize = async (
+  database: string,
+  fallback: { bytes: number; pretty: string },
+): Promise<{ userBytes: number; userPretty: string }> => {
+  try {
+    const rows = await queryRows<UserSizeRow>(
+      database,
+      `select coalesce(sum(pg_total_relation_size(c.oid)), 0)::bigint as user_bytes,
+              pg_size_pretty(coalesce(sum(pg_total_relation_size(c.oid)), 0)) as user_pretty
+         from pg_class c
+         join pg_namespace n on n.oid = c.relnamespace
+        where c.relkind in ('r', 'p', 'v', 'm')
+          and n.nspname <> 'information_schema'
+          and n.nspname !~ '^pg_'`,
+    );
+    const row = rows[0];
+
+    return {
+      userBytes: Number(row?.user_bytes ?? 0),
+      userPretty: row?.user_pretty ?? '0 bytes',
+    };
+  } catch {
+    return { userBytes: fallback.bytes, userPretty: fallback.pretty };
+  }
+};
+
+/**
  * 读实例概览与库清单。
  *
  * @returns 版本、连接、关键参数、扩展与可连接的库
@@ -264,13 +310,22 @@ export const readOverview = async (): Promise<DbOverview> => {
     throw new Error('读不到实例信息');
   }
 
+  const sizedDatabases = await Promise.all(
+    databases.map(async (item) => {
+      const sizeBytes = Number(item.size_bytes);
+      const sizePretty = item.size_pretty;
+      const user = await readUserSize(item.name, {
+        bytes: sizeBytes,
+        pretty: sizePretty,
+      });
+
+      return { name: item.name, sizeBytes, sizePretty, ...user };
+    }),
+  );
+
   return {
     connections: row.connections,
-    databases: databases.map((item) => ({
-      name: item.name,
-      sizeBytes: Number(item.size_bytes),
-      sizePretty: item.size_pretty,
-    })),
+    databases: sizedDatabases,
     dataDirectory: row.data_directory,
     extensions: row.extensions ? row.extensions.split(',') : [],
     maxConnections: row.max_connections,

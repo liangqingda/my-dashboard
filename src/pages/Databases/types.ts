@@ -31,14 +31,18 @@ export type DbSchema = {
   objects: DbObject[];
 };
 
-/** 一个库 */
+/** 一个库：整库与用户对象两档体积，口径不同，别互相加 */
 export type DbDatabase = {
   /** 库名 */
   name: string;
-  /** 体积（字节） */
+  /** 整库体积（字节，`pg_database_size`，含 `pg_catalog` 系统目录） */
   sizeBytes: number;
-  /** 人类可读体积 */
+  /** 整库体积的人类可读形式 */
   sizePretty: string;
+  /** 用户对象合计体积（字节，与目录树同一口径，可逐项相加） */
+  userBytes: number;
+  /** 用户对象合计体积的人类可读形式 */
+  userPretty: string;
 };
 
 /** 实例概览 */

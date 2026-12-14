@@ -6,7 +6,15 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Alert, Loader, ScrollArea, Select, Text, UnstyledButton } from '@mantine/core';
+import {
+  Alert,
+  Loader,
+  ScrollArea,
+  Select,
+  Text,
+  Tooltip,
+  UnstyledButton,
+} from '@mantine/core';
 import {
   IconEye,
   IconStack2,
@@ -69,6 +77,9 @@ const CatalogPanel = ({
   useEffect(() => onPageRefresh(reload), [reload]);
 
   const activeKey = active ? targetKeyOf(active) : '';
+
+  /** 当前库：下拉标签只露用户对象合计，整库口径挂悬停提示 */
+  const selected = databases.find((item) => item.name === database);
 
   /** 搜索时按对象名过滤；命中的 schema 强制展开，收起状态只在无关键词时生效 */
   const visibleSchemas = useMemo(() => {
@@ -181,22 +192,30 @@ const CatalogPanel = ({
   return (
     <div className={styles.panel}>
       <div className={styles.head}>
-        <Select
-          allowDeselect={false}
-          aria-label="数据库"
-          data={databases.map((item) => ({
-            label: `${item.name} · ${item.sizePretty}`,
-            value: item.name,
-          }))}
-          onChange={(next) => {
-            if (next) {
-              onDatabaseChange(next);
-            }
-          }}
-          placeholder="选择数据库"
-          size="xs"
-          value={database}
-        />
+        <Tooltip
+          disabled={!selected}
+          label={`整库 ${selected?.sizePretty ?? ''}（含系统目录）；用户对象 ${selected?.userPretty ?? ''}`}
+          position="bottom-start"
+          transitionProps={{ duration: 80 }}
+          withArrow
+        >
+          <Select
+            allowDeselect={false}
+            aria-label="数据库"
+            data={databases.map((item) => ({
+              label: `${item.name} · ${item.userPretty}`,
+              value: item.name,
+            }))}
+            onChange={(next) => {
+              if (next) {
+                onDatabaseChange(next);
+              }
+            }}
+            placeholder="选择数据库"
+            size="xs"
+            value={database}
+          />
+        </Tooltip>
         <FreeSearchInput
           ariaLabel="搜表名"
           onChange={setKeyword}

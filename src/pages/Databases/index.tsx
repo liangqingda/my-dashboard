@@ -95,6 +95,7 @@ const Databases = () => {
         value: `${overview.connections} / ${overview.maxConnections}`,
       },
       {
+        hint: '整库物理体积（含 pg_catalog 系统目录）；下拉框显示的是用户对象合计，与目录树可加',
         label: '库',
         value: `${overview.databases.length} 个 · ${formatBytes(totalBytes)}`,
       },
