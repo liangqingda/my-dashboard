@@ -57,11 +57,15 @@
 }
 
 /*
- * 独立档单元格一律单行：长文案交内层 FreeTruncatedText 尾部省略 + hover tip，
- * 数字 / 日期列直接渲染也不换行把行高撑开；业务因此不用在列样式里各写一份 nowrap。
- * embedded 跟着外层排（编辑器输入框、详情表的值列允许折行）不参与。
+ * 表头标题一律单行：窄列（操作列 / 计数列）标题也不许折成两行，列宽按标题与按钮预留；
+ * 业务不用在列样式里各写一份 nowrap。数据单元格独立档单行：长文案交内层 FreeTruncatedText
+ * 尾部省略 + hover tip，数字 / 日期列直接渲染也不把行高撑开；embedded 跟着外层排
+ * （编辑器输入框、详情表的值列允许折行）不参与。
  */
-.table:not(.embedded) th,
+.table th {
+  white-space: nowrap;
+}
+
 .table:not(.embedded) td {
   white-space: nowrap;
 }

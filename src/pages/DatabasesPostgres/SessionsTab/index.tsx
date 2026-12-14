@@ -129,7 +129,7 @@ const SessionsTab = ({ mode }: SessionsTabProps) => {
             </FreeTable.Th>
             <FreeTable.Th scope="col">语句</FreeTable.Th>
             <FreeTable.ActionTh scope="col" style={{ width: '64px' }}>
-              终止
+              操作
             </FreeTable.ActionTh>
           </FreeTable.Tr>
         </FreeTable.Thead>

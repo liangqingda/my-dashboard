@@ -168,7 +168,7 @@ const MaintenanceTab = ({ database, mode }: MaintenanceTabProps) => {
           </Text>
           <Group gap={6}>
             {health.installedExtensions.map((name) => (
-              <Badge key={name} size="sm" variant="light">
+              <Badge key={name} size="sm" variant="default">
                 {name}
               </Badge>
             ))}

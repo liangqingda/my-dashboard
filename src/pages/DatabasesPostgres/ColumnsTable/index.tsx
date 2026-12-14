@@ -21,7 +21,7 @@ const ColumnsTable = ({ table }: ColumnsTableProps) => (
     <Text className={styles.sectionTitle} size="sm">
       {`列 · ${table.columns.length}`}
     </Text>
-    <FreeTable compact embedded>
+    <FreeTable embedded>
       <FreeTable.Thead>
         <FreeTable.Tr>
           <FreeTable.Th scope="col" style={{ width: '22%' }}>

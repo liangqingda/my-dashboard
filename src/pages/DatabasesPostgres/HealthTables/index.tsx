@@ -40,7 +40,7 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
       {health.tables.length === 0 ? (
         <FreeEmpty compact message="这个库还没有用户表" />
       ) : (
-        <FreeTable compact embedded tabularNums>
+        <FreeTable embedded tabularNums>
           <FreeTable.Thead>
             <FreeTable.Tr>
               <FreeTable.Th scope="col">
@@ -110,7 +110,7 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
       {health.unusedIndexes.length === 0 ? (
         <FreeEmpty compact message="没有从未被使用的索引" />
       ) : (
-        <FreeTable compact embedded>
+        <FreeTable embedded>
           <FreeTable.Thead>
             <FreeTable.Tr>
               <FreeTable.Th scope="col" style={{ width: '32%' }}>
@@ -122,9 +122,9 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
               <FreeTable.Th scope="col" style={{ width: '12%' }}>
                 体积
               </FreeTable.Th>
-              <FreeTable.Th scope="col" style={{ width: '64px' }}>
-                语句
-              </FreeTable.Th>
+              <FreeTable.ActionTh scope="col" style={{ width: '64px' }}>
+                操作
+              </FreeTable.ActionTh>
             </FreeTable.Tr>
           </FreeTable.Thead>
           <FreeTable.Tbody>
@@ -143,20 +143,22 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
                     {index.sizePretty}
                   </Text>
                 </FreeTable.Td>
-                <FreeTable.Td>
-                  <FreeIconAction
-                    label="复制删这条索引的语句"
-                    onClick={() =>
-                      onCopy(
-                        `drop index ${identifierOf(index.schema)}.${identifierOf(index.name)};`,
-                        ` drop index ${index.name}`,
-                      )
-                    }
-                    size="xs"
-                  >
-                    <IconCopy size={13} stroke={1.9} />
-                  </FreeIconAction>
-                </FreeTable.Td>
+                <FreeTable.ActionTd>
+                  <FreeTable.ActionGroup>
+                    <FreeIconAction
+                      label="复制删这条索引的语句"
+                      onClick={() =>
+                        onCopy(
+                          `drop index ${identifierOf(index.schema)}.${identifierOf(index.name)};`,
+                          ` drop index ${index.name}`,
+                        )
+                      }
+                      size="xs"
+                    >
+                      <IconCopy size={13} stroke={1.9} />
+                    </FreeIconAction>
+                  </FreeTable.ActionGroup>
+                </FreeTable.ActionTd>
               </FreeTable.Tr>
             ))}
           </FreeTable.Tbody>
@@ -175,7 +177,7 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
       {health.locks.length === 0 ? (
         <FreeEmpty compact message="当前没有锁" />
       ) : (
-        <FreeTable compact embedded tabularNums>
+        <FreeTable embedded tabularNums>
           <FreeTable.Thead>
             <FreeTable.Tr>
               <FreeTable.Th scope="col" style={{ width: '8%' }}>

@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Alert,
+  Badge,
   Button,
   Group,
   Loader,
@@ -35,8 +36,9 @@ import SqlTab from './SqlTab';
 import StructureTab from './StructureTab';
 import { DB_MODES, DB_TABS } from './constants';
 import { useDbOverview } from './hooks/useDbOverview';
+import { useDbTable } from './hooks/useDbTable';
 import type { DbMode, DbTab, DbTarget } from './types';
-import { formatUptime, targetKeyOf } from './utils';
+import { formatUptime, hasOwnStorage, OBJECT_KIND_LABELS, targetKeyOf } from './utils';
 
 import styles from './index.scss';
 
@@ -81,8 +83,20 @@ const DatabasesPostgres = () => {
   const activeTarget =
     selection && selection.database === database ? selection : null;
 
+  /*
+   * 表结构（列 / 索引 / 活行死行）只服务结构视图：标题右边摆类型徽章与行统计，
+   * 切到别的视图就不取数
+   */
+  const {
+    error: tableError,
+    loading: tableLoading,
+    reload: reloadTable,
+    table,
+  } = useDbTable(activeTarget, tab === 'structure');
+
   // 顶栏刷新把实例概览一起重读：库清单与连接数都可能变
   useEffect(() => onPageRefresh(reload), [reload]);
+  useEffect(() => onPageRefresh(reloadTable), [reloadTable]);
 
   const stats = useMemo<MenuContentStat[]>(() => {
     if (!overview) {
@@ -174,12 +188,22 @@ const DatabasesPostgres = () => {
             </Alert>
           ) : null}
           <div className={styles.head}>
-            <Group gap={4} wrap="nowrap">
+            <Group gap={8} wrap="nowrap">
               <Text className={styles.target} size="sm">
                 {activeTarget
                   ? `${activeTarget.schema}.${activeTarget.name}`
                   : '未选择对象'}
               </Text>
+              {activeTarget ? (
+                <Badge size="sm" variant="default">
+                  {OBJECT_KIND_LABELS[activeTarget.kind]}
+                </Badge>
+              ) : null}
+              {table && hasOwnStorage(table.kind) ? (
+                <Text c="dimmed" size="xs">
+                  {`活行 ${table.liveTuples} · 死行 ${table.deadTuples}`}
+                </Text>
+              ) : null}
               {tab === 'sql' && database !== null ? (
                 <FreeIconAction
                   ariaBusy={sqlBusy}
@@ -230,7 +254,15 @@ const DatabasesPostgres = () => {
               />
             ) : null}
             {tab === 'structure' ? (
-              <StructureTab mode={mode} onOpenSql={openSql} target={activeTarget} />
+              <StructureTab
+                error={tableError}
+                loading={tableLoading}
+                mode={mode}
+                onOpenSql={openSql}
+                reload={reloadTable}
+                table={table}
+                target={activeTarget}
+              />
             ) : null}
             {tab === 'sql' && database !== null ? (
               <SqlTab

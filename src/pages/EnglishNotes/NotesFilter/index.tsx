@@ -1,41 +1,48 @@
 /**
  * 英语列表的筛选面板（页面 header 的筛选按钮点开就是这个）。
  *
- * 关键词一档输入 + 时间范围一档下拉 + 指定日期时出现的日历 + 分类一档下拉，
- * 改动即时生效、不用点「应用」。面板本身无状态：条件由页面持有并持久化
- * （见 `hooks/useNotesFilter`），这里只把改动交回去——「刷新页面仍沿用上次的条件」
- * 因此只有一处实现。与预览弹窗里的正文筛选（`NoteFilter`）互不相干：
- * 这一份只决定列表显示哪些笔记。
+ * 关键词一档输入 + 时间范围一档下拉 + 指定日期时出现的日历 + 分类多选清单
+ * （全选行三态、整行热区都归公共 `FreeCheckList`），改动即时生效、不用点「应用」。
+ * 面板本身无状态：条件由页面持有并持久化（见 `hooks/useNotesFilter`），这里只把改动
+ * 交回去——「刷新页面仍沿用上次的条件」因此只有一处实现。与预览弹窗里的正文筛选
+ * （`NoteFilter`）互不相干：这一份只决定列表显示哪些笔记。
  *
- * 关键词框挂 `autoFocus`：弹层一打开就能直接打字；两个下拉与底部收尾都走公共的
+ * 关键词框挂 `autoFocus`：弹层一打开就能直接打字；时间范围下拉与底部收尾都走公共的
  * `FreeSelectField` / `FreePanelFooter`，这一页只定「筛什么」。日历用
  * `@mantine/dates` 的 `DatePicker`（内联渲染、不带自己的弹层）：
  * 面板本身就是一个弹层，里面再套一层 Portal 会被判成「点在外面」而把面板收掉。
  */
 
+import { useMemo } from 'react';
 import { Stack } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import dayjs from 'dayjs';
 
 import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/constants';
+import FreeCheckList from '@/components/fields/FreeCheckList';
+import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
+import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
 
-import { ALL_CATEGORIES, NOTES_FILTER_RANGE_CODEC, UNCATEGORIZED_CATEGORY } from '../constants';
+import { NOTES_FILTER_RANGE_CODEC, UNCATEGORIZED_CATEGORY } from '../constants';
 
 import { RANGE_SELECT_DATA } from './constants';
 import type { NotesFilterProps } from './types';
 
 import styles from './index.scss';
 
+/** 「全部分类」行的文案：勾满即不按分类筛 */
+const ALL_CATEGORIES_LABEL = '全部分类';
+
 const NotesFilter = ({
-  categoryKey,
   categories,
+  categoryKeys,
   date,
   keyword,
-  onCategoryChange,
+  onCategoryKeysChange,
   onDateChange,
   onKeywordChange,
   onRangeChange,
@@ -43,20 +50,25 @@ const NotesFilter = ({
   range,
 }: NotesFilterProps) => {
   const selectedDay = dayjs(date);
-  /** 分类下拉的数据：第一项是「全部分类」，其余来自记录仓库的分类清单 */
-  const categoryData = [
-    { label: '全部分类', value: ALL_CATEGORIES },
-    ...categories.map((category) => ({
-      label: category.label,
-      // 空键是「未分类」：状态里的空串另有含义（不按分类筛），这里换成占位值
-      value: category.key === '' ? UNCATEGORIZED_CATEGORY : category.key,
-    })),
-  ];
-  /** 当前分类在下拉里的取值：空串（不按分类筛）落回「全部分类」 */
-  const categoryValue = categoryKey === '' ? ALL_CATEGORIES : categoryKey;
+  /** 分类清单条目：空键（未分类）在勾选集合里换占位值，真要匹配时再换回空串 */
+  const checkEntries = useMemo<CheckListEntry<string>[]>(
+    () =>
+      categories.map((category) => ({
+        kind: 'item',
+        key: category.key === '' ? UNCATEGORIZED_CATEGORY : category.key,
+        label: category.label,
+      })),
+    [categories],
+  );
+  /** 勾满不算条件；勾一部分或一个没勾都让「重置」可点 */
+  const allCategoryKeys = checkEntries.map((entry) => entry.key);
+  const categoriesFiltered = isCheckSelectionNarrowed(
+    allCategoryKeys,
+    categoryKeys,
+  );
   /** 有没有条件生效：没有时「重置」置灰，点了也没东西可清 */
   const active =
-    range !== 'all' || categoryKey !== '' || keyword.trim() !== '';
+    range !== 'all' || categoriesFiltered || keyword.trim() !== '';
 
   return (
     <Stack gap={0}>
@@ -94,13 +106,12 @@ const NotesFilter = ({
             />
           ) : null}
 
-          <FreeSelectField
-            data={categoryData}
-            label="分类"
-            onChange={(value) =>
-              onCategoryChange(value === ALL_CATEGORIES ? '' : value)
-            }
-            value={categoryValue}
+          {/* 分类多选：全选行三态与整行热区归公共清单；默认全选，全取消会筛成空 */}
+          <FreeCheckList
+            allLabel={ALL_CATEGORIES_LABEL}
+            entries={checkEntries}
+            onChange={onCategoryKeysChange}
+            selected={categoryKeys}
           />
         </Stack>
       </FreePanelBody>

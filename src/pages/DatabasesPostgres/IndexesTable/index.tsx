@@ -30,7 +30,7 @@ const IndexesTable = ({ onCopy, table }: IndexesTableProps) => (
     {table.indexes.length === 0 ? (
       <FreeEmpty compact message="这张表没有索引" />
     ) : (
-      <FreeTable compact embedded>
+      <FreeTable embedded>
         <FreeTable.Thead>
           <FreeTable.Tr>
             <FreeTable.Th scope="col" style={{ width: '22%' }}>
@@ -45,9 +45,9 @@ const IndexesTable = ({ onCopy, table }: IndexesTableProps) => (
             <FreeTable.Th scope="col" style={{ width: '9%' }}>
               体积
             </FreeTable.Th>
-            <FreeTable.Th scope="col" style={{ width: '44px' }}>
-              复制
-            </FreeTable.Th>
+            <FreeTable.ActionTh scope="col" style={{ width: '64px' }}>
+              操作
+            </FreeTable.ActionTh>
           </FreeTable.Tr>
         </FreeTable.Thead>
         <FreeTable.Tbody>
@@ -81,20 +81,22 @@ const IndexesTable = ({ onCopy, table }: IndexesTableProps) => (
                   {index.sizePretty}
                 </Text>
               </FreeTable.Td>
-              <FreeTable.Td>
-                <FreeIconAction
-                  label="复制删这条索引的语句"
-                  onClick={() =>
-                    onCopy(
-                      `drop index ${identifierOf(table.schema)}.${identifierOf(index.name)};`,
-                      ` drop index ${index.name}`,
-                    )
-                  }
-                  size="xs"
-                >
-                  <IconCopy size={13} stroke={1.9} />
-                </FreeIconAction>
-              </FreeTable.Td>
+              <FreeTable.ActionTd>
+                <FreeTable.ActionGroup>
+                  <FreeIconAction
+                    label="复制删这条索引的语句"
+                    onClick={() =>
+                      onCopy(
+                        `drop index ${identifierOf(table.schema)}.${identifierOf(index.name)};`,
+                        ` drop index ${index.name}`,
+                      )
+                    }
+                    size="xs"
+                  >
+                    <IconCopy size={13} stroke={1.9} />
+                  </FreeIconAction>
+                </FreeTable.ActionGroup>
+              </FreeTable.ActionTd>
             </FreeTable.Tr>
           ))}
         </FreeTable.Tbody>

@@ -24,6 +24,21 @@ const theme = createTheme({
    * 弹窗 header 上的图标 tip 默认 300 会被这两层盖住；tip 本身是浮层，压在最上面才可读。
    */
   components: {
+    /*
+     * Badge 默认圆角取 sm（4px）、左右内边距压到 4px：状态 / 分类小标签（主键、唯一、
+     * 已掌握、状态档…）不要胶囊造型、也不松垮；个别自己写 scss 的浮标（PreviewCounter）
+     * 以其自身样式为准。vars 在 size 档 resolver 之后合并，覆盖档位自带的 padding-x。
+     */
+    Badge: {
+      defaultProps: {
+        radius: 'sm',
+      },
+      vars: () => ({
+        root: {
+          '--badge-padding-x': '4px',
+        },
+      }),
+    },
     Tooltip: {
       defaultProps: {
         /*

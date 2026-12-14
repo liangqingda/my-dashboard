@@ -353,8 +353,8 @@ export type NotesFilterCondition = {
   range: NotesTimeRange;
   /** 指定日期，`YYYY-MM-DD`；只有 `range === 'date'` 时参与筛选，其余档位保留上次选的那天 */
   date: string;
-  /** 分类键；空串表示全部分类 */
-  categoryKey: string;
+  /** 已选分类键；勾满等于不按分类筛，一个都没勾会筛成空列表 */
+  categoryKeys: string[];
 };
 
 /**
@@ -443,8 +443,10 @@ export type UseNotesFilterResult = {
   range: NotesTimeRange;
   /** 当前指定日期 */
   date: string;
-  /** 当前分类键，空串表示全部分类 */
-  categoryKey: string;
+  /** 已选分类键；勾满等于不按分类筛，一个都没勾会筛成空列表 */
+  categoryKeys: string[];
+  /** 分类勾选是否真的收窄了结果：勾满不亮，一个没勾（会筛空）亮 */
+  categoriesFiltered: boolean;
   /** 是否有条件生效（决定 header 筛选图标的高亮与空结果文案） */
   active: boolean;
   /** 改关键词（写回 localStorage） */
@@ -453,8 +455,8 @@ export type UseNotesFilterResult = {
   setRange: (range: NotesTimeRange) => void;
   /** 改指定日期（写回 localStorage） */
   setDate: (date: string) => void;
-  /** 改分类（写回 localStorage） */
-  setCategoryKey: (key: string) => void;
+  /** 换一批已选分类（写回 localStorage） */
+  setCategoryKeys: (keys: string[]) => void;
   /** 清空条件：回到「无关键词 + 全部时间 + 全部分类」 */
   reset: () => void;
   /** 按当前条件过滤笔记摘要：没条件时原样返回 */

@@ -23,6 +23,7 @@ import {
   MASTERED_GROUP_KEY,
   NOTES_STORAGE_SCOPE,
   NOTE_SORT_DEFAULTS,
+  UNCATEGORIZED_CATEGORY,
   VIEW_MODE_STORAGE_KEY,
 } from '../constants';
 import type { NoteSummary, UseNotesPageStateResult } from '../types';
@@ -111,26 +112,34 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   /** 列表筛选弹层是否打开：由页面持有，切视图、刷新时不留下一个悬着的面板 */
   const [notesFilterOpen, setNotesFilterOpen] = useState(false);
 
+  /**
+   * 分类方案一次算好：列有哪些、标题、顺序都由记录仓库的分类清单决定，
+   * 清单里没出现、但笔记里出现的分类键也会成一列，不会静默消失。
+   * 用全部笔记算：筛选不该让分类清单少一项，也不该凭筛选结果重排看板。
+   */
+  const plan = useMemo(() => buildCategoryPlan(notes, categories), [
+    notes,
+    categories,
+  ]);
+
+  /** 勾选集合里的分类键：未分类的空键换占位值，与面板条目同一套口径 */
+  const filterCategoryKeys = useMemo(
+    () =>
+      plan.columns.map((column) =>
+        column.key === '' ? UNCATEGORIZED_CATEGORY : column.key,
+      ),
+    [plan],
+  );
+
   /** 列表筛选条件（关键词 + 时间范围 + 指定日期 + 分类）：条件持久化在 hook 里 */
-  const notesFilter = useNotesFilter();
-  const { apply: applyNotesFilter, categoryKey: notesFilterCategoryKey } =
-    notesFilter;
+  const notesFilter = useNotesFilter(filterCategoryKeys);
+  const { apply: applyNotesFilter } = notesFilter;
 
   /** 当前筛选后真正参与展示的笔记：看板、表格与预览翻篇都用这一份 */
   const filteredNotes = useMemo(
     () => applyNotesFilter(notes),
     [applyNotesFilter, notes],
   );
-
-  /**
-   * 分类方案一次算好：列有哪些、标题、顺序都由记录仓库的分类清单决定，
-   * 清单里没出现、但笔记里出现的分类键也会成一列，不会静默消失。
-   * 用全部笔记算：筛选不该让分类下拉少一项，也不该凭筛选结果重排看板。
-   */
-  const plan = useMemo(() => buildCategoryPlan(notes, categories), [
-    notes,
-    categories,
-  ]);
 
   /** 各列一次算好，看板与翻页共用同一份结果（每列只排一次；只看筛选后的笔记） */
   const columns = useMemo(
@@ -139,21 +148,23 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   );
 
   /**
-   * 筛到某一类时看板只留那一列：其余列只会陪着一片「这一列还没有笔记」。
+   * 分类勾选收窄时看板只留勾中的那几列：其余列只会陪着一片「这一列还没有笔记」。
    * 分组显示时「已归档」那列也留着——筛的是分类，归档的笔记仍属于这个分类，
    * 否则一筛分类，归档过的笔记就从看板上消失了。
    */
   const visibleColumns = useMemo(() => {
-    if (notesFilterCategoryKey === '') {
+    if (!notesFilter.categoriesFiltered) {
       return columns;
     }
 
+    const selected = new Set(notesFilter.categoryKeys);
+
     return columns.filter(
       (column) =>
-        column.key === notesFilterCategoryKey ||
-        column.key === MASTERED_GROUP_KEY,
+        column.key === MASTERED_GROUP_KEY ||
+        selected.has(column.key === '' ? UNCATEGORIZED_CATEGORY : column.key),
     );
-  }, [columns, notesFilterCategoryKey]);
+  }, [columns, notesFilter.categoriesFiltered, notesFilter.categoryKeys]);
 
   /** 表格视图的行：一行一篇，按当前排序状态排好 */
   const rows = useMemo(

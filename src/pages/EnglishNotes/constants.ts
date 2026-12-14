@@ -212,14 +212,10 @@ export const TEXT_CODEC: StoredCodec<string> = {
 };
 
 /**
- * 列表筛选里「分类」的两个特殊值。
- *
- * - `ALL_CATEGORIES`：不按分类筛（真实分类键来自正文记录 ID 前缀，不会长成这样）；
- * - `UNCATEGORIZED_CATEGORY`：只看认不出分类的那些笔记（它们的分类键是空串，
- *   而空串在状态里另有含义——「不按分类筛」，所以得换一个值来指代）。
+ * 列表筛选里「未分类」的占位键：认不出分类的笔记，分类键是空串，
+ * 面板条目与勾选集合里换这个值指代它，真要匹配时再换回空串
+ * （见 `utils/filter-notes`）。
  */
-export const ALL_CATEGORIES = '__all__';
-
 export const UNCATEGORIZED_CATEGORY = '__uncategorized__';
 
 /**
@@ -251,3 +247,35 @@ export const NOTES_FILTER_RANGE_CODEC = createChoiceCodec<NotesTimeRange>(
   ['all', 'hour', 'day', 'week', 'month', 'date'],
   'all',
 );
+
+/**
+ * 已选分类键的编解码：存 JSON 字符串数组，逐项校验去重；没写过、写坏了回落空数组。
+ * 空数组是用户主动一个都不勾（会筛成空列表）的边界情形，默认全选由 hook 首次取到
+ * 分类清单时补，不靠这个 codec。
+ */
+export const CATEGORY_KEYS_CODEC: StoredCodec<string[]> = {
+  decode: (raw) => {
+    if (raw === null) {
+      return [];
+    }
+
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    return [
+      ...new Set(
+        parsed.filter((item): item is string => typeof item === 'string'),
+      ),
+    ];
+  },
+  encode: (value) => JSON.stringify(value),
+};

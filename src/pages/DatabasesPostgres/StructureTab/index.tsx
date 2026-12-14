@@ -1,20 +1,20 @@
 /**
- * 结构视图：表的档位 / 体积 / 行数 + 列清单 + 索引清单，管理档下带表级运维动作。
+ * 结构视图：列清单 + 索引清单，管理档下带表级运维动作。
+ *
+ * 对象类型徽章与活行 / 死行统计摆在页面标题行（页面层取数），体积左侧目录已有，
+ * 这里不重复；本视图只摆列与索引。
  *
  * 动作都是在 SQL 台里也做得到的事，放这里只是为了少打一遍表名：
  * 复制建表语句、VACUUM ANALYZE、ANALYZE、REINDEX、TRUNCATE、DROP TABLE。
  * 改数据的两项（TRUNCATE / DROP）要手打表名，服务端还会再校验一次确认短语。
  *
- * 普通视图没有物理存储、行统计与索引，头部只给类型徽章，也不摆索引区；
- * 物化视图有实体，照常显示。分区父表的体积与行数由叶子分区汇总（服务端算好，
- * 这里标一句「含分区」，避免被读成父表自身的占用量）。
+ * 普通视图没有物理存储、行统计与索引，不摆索引区；物化视图有实体，照常显示。
  */
 
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Alert,
-  Badge,
   Button,
   Group,
   Loader,
@@ -39,10 +39,9 @@ import { onPageRefresh } from '@/utils/page-refresh';
 
 import ColumnsTable from '../ColumnsTable';
 import ConfirmExecuteModal from '../ConfirmExecuteModal';
-import { useDbTable } from '../hooks/useDbTable';
 import IndexesTable from '../IndexesTable';
 import type { DbMode, DbTable, DbTarget } from '../types';
-import { identifierOf, hasOwnStorage, OBJECT_KIND_LABELS } from '../utils';
+import { identifierOf, hasOwnStorage } from '../utils';
 import { runDbExecute } from '../utils/api';
 
 import styles from './index.scss';
@@ -54,6 +53,14 @@ type StructureTabProps = {
   mode: DbMode;
   /** 打开 SQL 台并带入一段语句 */
   onOpenSql: (sql: string) => void;
+  /** 表结构（列 / 索引 / 活行死行）；由页面层取好传进来 */
+  table: DbTable | null;
+  /** 表结构读取中 */
+  loading: boolean;
+  /** 表结构读取失败；空串表示没有失败 */
+  error: string | null;
+  /** 重读表结构 */
+  reload: () => Promise<void>;
 };
 
 /** 一次待确认的表级动作 */
@@ -87,8 +94,15 @@ const createTableSql = (table: DbTable): string => {
   return `create table ${identifierOf(table.schema)}.${identifierOf(table.name)} (\n${columns.join(',\n')}\n);`;
 };
 
-const StructureTab = ({ mode, onOpenSql, target }: StructureTabProps) => {
-  const { error, loading, reload, table } = useDbTable(target);
+const StructureTab = ({
+  error,
+  loading,
+  mode,
+  onOpenSql,
+  reload,
+  table,
+  target,
+}: StructureTabProps) => {
   const mounted = useMounted();
   const [pending, setPending] = useState<TableAction | null>(null);
   const [running, setRunning] = useState(false);
@@ -181,21 +195,7 @@ const StructureTab = ({ mode, onOpenSql, target }: StructureTabProps) => {
 
   return (
     <div className={styles.tab}>
-      <Group className={styles.header} justify="space-between" wrap="nowrap">
-        <Group gap={8} wrap="nowrap">
-          {table ? (
-            <>
-              <Badge size="sm" variant="light">
-                {OBJECT_KIND_LABELS[table.kind]}
-              </Badge>
-              {hasOwnStorage(table.kind) ? (
-                <Text c="dimmed" size="xs">
-                  {`${table.totalPretty}${table.kind === 'partitioned' ? '（含分区）' : ''} · 活行 ${table.liveTuples} · 死行 ${table.deadTuples}`}
-                </Text>
-              ) : null}
-            </>
-          ) : null}
-        </Group>
+      <Group className={styles.header} justify="flex-end" wrap="nowrap">
         <Group gap={4} wrap="nowrap">
           {table ? (
             <Menu position="bottom-end" width={210}>

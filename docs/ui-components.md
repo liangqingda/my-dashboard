@@ -54,8 +54,37 @@
 | 折叠 / 展开 | `Collapse`、`Accordion` |
 | 面板右边缘收起 / 展开对切 | `PanelCollapseHandle`（外观 / 键位 / a11y 在组件，收起状态与存储归调用方） |
 | 布局排布 | `Stack`、`Group`、`Box`、`AppShell` 等布局组件，不堆自定义 flex 容器 |
-| 徽标 / 状态标记 | `Badge` |
+| 徽标 / 状态标记 | `Badge`（variant 与语义色板见下文「Badge 选用」；默认圆角 `sm` = 4px、左右内边距 4px，配置在 `main.tsx` 的 theme） |
 | 进度 | `Progress`、`RingProgress` |
+
+## Badge 选用：variant 先行，再定颜色
+
+先选 `variant`，再按语义选 `color`；外观默认（圆角 `sm` = 4px、左右内边距 4px）在 `main.tsx` 的 theme 统一给，业务不传 `radius` / 自定义 padding。
+
+**variant 什么时候用**
+
+| variant | 外观 | 什么时候用 |
+| --- | --- | --- |
+| `light` | 浅底深字 | **默认档**：一切静态状态 / 类型 / 分类标记，绝大多数 tag 用它 |
+| `default` | 中性浅灰底深灰字 | 纯分类 / 无状态的对象名（表类型、扩展名、条目分类），不染色、不参与语义色 |
+| `outline` | 透明底 + 同色描边 + 同色字 | 辅助数值 / 计量（如分数），弱于状态色块、不抢主标记 |
+| `filled` | 浓底白字 | 仅强强调（当前激活 / 选中 / 重点）；静态清单里不用 |
+| `subtle` / `transparent` / `white` / `gradient` | — | 本项目不用：静态 tag 不需要透明染字、白底或渐变；要更弱就降颜色或换 `default` |
+
+**语义色板（`light` 档下的 `color`）**
+
+| 语义 | color | 例子 |
+| --- | --- | --- |
+| 成功 / 完成 / 已掌握 / 已归档 | `teal` | 已掌握、已归档 |
+| 危险 / 错误 / 不可逆 | `red` | 错题 |
+| 注意 / 结构性变更 | `orange` | DDL 结构语句 |
+| 信息 / 标识 | `blue` | 知识点、熟悉、写语句、主键 |
+| 中性 / 次要 / 进行中 | `gray` | 练习记录、学习中、读语句、运行时 |
+
+- 一个颜色只表一类语义，不跨页复用成第二义；`teal` 不兼表 DB「唯一」这类库内属性。
+- 库内多分类色（SQL 语句运维 `violet`、DB 主键 / 唯一这组约束标识）由各自 `constants.ts` 定，要求彼此可区分、不抢上面五个语义色。
+- 纯分类对象名用 `default`、不传 `color`，别让它落回主色 `teal`。
+- 尺寸：表格行内 `xs`；头部横幅 / 成组罗列（对象类型、扩展名）用 `sm`。
 
 **分组段头只有一颗**：任何视图（表格分组行、网格分组段、列表分段）的段头都从 `GroupHeader` 取，
 段名后的条数传 `count`，不收 / 展都靠它自带的箭头与整行点击。收起集合在
@@ -371,7 +400,7 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 - 文本单元格走 `FreeTruncatedText`，表格列宽会随窗口 / 分栏变，统一传 `ellipsis="end"`（尾部省略，按当下宽度现量）；`lines` 不换行保持默认 1。
 - 长描述单独成一列，不折进标题单元格当副行；标题本身也不允许多行折行撑高行高。
 - 业务不手写 `white-space: nowrap` + `text-overflow: ellipsis` + `Tooltip` 的组合，也不自己给每条常驻 tooltip——截断判断与「指到才挂 tip」都归 `FreeTruncatedText`。
-- 数字 / 日期列只保证等宽对齐，不需要省略 tip 时可直接渲染文本；单行不换行由 `FreeTable` 基础表给（独立档 th / td 统一 `white-space: nowrap`），业务列样式不另写 `nowrap`。
+- 数字 / 日期列只保证等宽对齐，不需要省略 tip 时可直接渲染文本；单行不换行由 `FreeTable` 基础表给：表头标题（th）一律 `nowrap`（含 embedded，窄列标题不许折行），数据单元格独立档 `nowrap`、embedded 详情值列允许折行，业务列样式不另写 `nowrap`。
 - 富内容单元格（行内代码 / 链接混排，如预览弹窗的 GFM 表格）走 `FreeTruncatedText` 的 `children` 档：同样单行尾部省略、`ellipsis="end"`，display 与 tip 都是原样节点，不做 middle 拼法、不比对原文。`lines={2}` 的两行 clamp 只留给非表格的网格 / 卡片条目（如 Files 的 FolderTile），表格不启用。
 - `td` 上只挂宽度 / 对齐 / 结构类；文字颜色、字号、`display` 这类外观类挂内层 `FreeTruncatedText`（或单元格内的包裹元素）。把 `display: block` 带到 `td` 上会把它从 table-cell 布局里挤出去，底边与同行其他单元格错位，行分隔线看起来断成几截。
 

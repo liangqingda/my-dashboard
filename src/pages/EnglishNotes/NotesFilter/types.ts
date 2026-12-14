@@ -16,8 +16,8 @@ export type NotesFilterProps = {
   range: NotesTimeRange;
   /** 当前指定日期，`YYYY-MM-DD` */
   date: string;
-  /** 当前分类键，空串表示全部分类 */
-  categoryKey: string;
+  /** 已选分类键；勾满等于全部分类，一个都没勾会筛成空列表 */
+  categoryKeys: string[];
   /** 可选分类：来自记录仓库的分类清单（页面算好的看板列） */
   categories: NoteCategory[];
   /** 改关键词 */
@@ -26,8 +26,8 @@ export type NotesFilterProps = {
   onRangeChange: (range: NotesTimeRange) => void;
   /** 改指定日期 */
   onDateChange: (date: string) => void;
-  /** 换分类 */
-  onCategoryChange: (key: string) => void;
+  /** 换一批已选分类 */
+  onCategoryKeysChange: (keys: string[]) => void;
   /** 清空条件 */
   onReset: () => void;
 };

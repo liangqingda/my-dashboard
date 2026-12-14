@@ -59,41 +59,38 @@ const matchesKeyword = (note: NoteSummary, query: string): boolean =>
 
 /** 有没有条件真的生效：决定 header 筛选图标高亮与「没筛到」的文案 */
 export const isNotesFilterActive = (
-  condition: NotesFilterCondition,
+  condition: Pick<NotesFilterCondition, 'date' | 'keyword' | 'range'>,
+  categoryNarrowed: boolean,
 ): boolean =>
   condition.keyword.trim() !== '' ||
-  condition.categoryKey !== '' ||
+  categoryNarrowed ||
   buildWindow(condition.range, condition.date) !== null;
 
-/** 按条件过滤笔记摘要：没条件生效时原样返回 */
+/** 按条件过滤笔记摘要：分类勾满时每项都命中，一个都没勾则筛成空列表 */
 export const filterNotes = (
   notes: NoteSummary[],
   condition: NotesFilterCondition,
 ): NoteSummary[] => {
   const window = buildWindow(condition.range, condition.date);
-  const filteringByCategory = condition.categoryKey !== '';
   const query = condition.keyword.trim().toLowerCase();
   const filteringByKeyword = query !== '';
 
-  if (window === null && !filteringByCategory && !filteringByKeyword) {
-    return notes;
-  }
-
   /**
-   * 真正要比的分类键：`UNCATEGORIZED_CATEGORY` 指向「未分类」，
-   * 而那些笔记的分类键正是空串——空串在状态里表示「不按分类筛」，所以要先换回来。
+   * 真正要比的分类键集合：`UNCATEGORIZED_CATEGORY` 指向「未分类」，
+   * 而那些笔记的分类键正是空串——占位值要先换回来；空集合一项都不命中。
    */
-  const wantedCategory =
-    condition.categoryKey === UNCATEGORIZED_CATEGORY
-      ? ''
-      : condition.categoryKey;
+  const selectedCategories = new Set(
+    condition.categoryKeys.map((key) =>
+      key === UNCATEGORIZED_CATEGORY ? '' : key,
+    ),
+  );
 
   return notes.filter((note) => {
     if (filteringByKeyword && !matchesKeyword(note, query)) {
       return false;
     }
 
-    if (filteringByCategory && note.categoryKey !== wantedCategory) {
+    if (!selectedCategories.has(note.categoryKey)) {
       return false;
     }
 
