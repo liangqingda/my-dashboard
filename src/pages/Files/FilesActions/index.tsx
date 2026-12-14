@@ -103,7 +103,7 @@ const FilesActions = ({
       <IconPopoverButton
         active={isFavorite}
         disabled={favoriteDisabled}
-        hint={isFavorite ? '取消收藏当前目录' : '收藏当前目录'}
+        hint="收藏列表"
         icon={
           isFavorite ? (
             <IconBookmarkFilled size={ICON_SIZE} stroke={ICON_STROKE} />
