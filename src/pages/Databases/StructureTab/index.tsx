@@ -4,6 +4,9 @@
  * 动作都是在 SQL 台里也做得到的事，放这里只是为了少打一遍表名：
  * 复制建表语句、VACUUM ANALYZE、ANALYZE、REINDEX、TRUNCATE、DROP TABLE。
  * 改数据的两项（TRUNCATE / DROP）要手打表名，服务端还会再校验一次确认短语。
+ *
+ * 普通视图没有物理存储也没有行统计（`pg_database_size` 与 `n_live_tup` 都是 0 或空），
+ * 头部只给类型徽章，不摆体积与行数；物化视图有实体，照常显示。
  */
 
 import { useEffect, useState } from 'react';
@@ -187,9 +190,11 @@ const StructureTab = ({ mode, onOpenSql, target }: StructureTabProps) => {
               <Badge size="sm" variant="light">
                 {OBJECT_KIND_LABELS[table.kind]}
               </Badge>
-              <Text c="dimmed" size="xs">
-                {`${table.totalPretty} · 活行 ${table.liveTuples} · 死行 ${table.deadTuples}`}
-              </Text>
+              {table.kind === 'view' ? null : (
+                <Text c="dimmed" size="xs">
+                  {`${table.totalPretty} · 活行 ${table.liveTuples} · 死行 ${table.deadTuples}`}
+                </Text>
+              )}
             </>
           ) : null}
         </Group>
