@@ -162,11 +162,6 @@ const StructureTab = ({ mode, onOpenSql, target }: StructureTabProps) => {
     content = (
       <ScrollArea className={styles.scroll} offsetScrollbars type="hover">
         <div className={styles.body}>
-          {table.comment ? (
-            <Text c="dimmed" size="sm">
-              {table.comment}
-            </Text>
-          ) : null}
           <ColumnsTable table={table} />
           {hasOwnStorage(table.kind) ? (
             <IndexesTable onCopy={(sql, label) => void copy(sql, label)} table={table} />

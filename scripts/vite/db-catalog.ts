@@ -170,8 +170,6 @@ export type DbTable = {
   name: string;
   /** 对象类型档 */
   kind: DbObjectKind;
-  /** 表注释 */
-  comment: string | null;
   /** 总字节 */
   totalBytes: number;
   /** 表本身字节 */
@@ -414,7 +412,6 @@ export const readCatalog = async (database: string): Promise<DbSchema[]> => {
 type TableMetaRow = {
   oid: number;
   kind: string;
-  comment: string | null;
   total_bytes: string;
   table_bytes: string;
   index_bytes: string;
@@ -487,7 +484,6 @@ export const readTable = async (
     const metaResult = await client.query<TableMetaRow>(
       `select c.oid as oid,
               c.relkind as kind,
-              obj_description(c.oid, 'pg_class') as comment,
               pg_total_relation_size(c.oid) as total_bytes,
               pg_relation_size(c.oid) as table_bytes,
               pg_indexes_size(c.oid) as index_bytes,
@@ -580,7 +576,6 @@ export const readTable = async (
         primary: column.primary,
         type: column.type,
       })),
-      comment: meta.comment,
       deadTuples: Number(stats.dead_tuples),
       indexBytes: Number(stats.index_bytes),
       indexes: indexesResult.rows.map((index) => ({

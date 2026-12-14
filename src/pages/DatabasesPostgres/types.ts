@@ -123,8 +123,6 @@ export type DbTable = {
   name: string;
   /** 类型档 */
   kind: DbObjectKind;
-  /** 注释 */
-  comment: string | null;
   /** 总体积 */
   totalBytes: number;
   /** 表体积 */
