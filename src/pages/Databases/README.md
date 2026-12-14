@@ -81,7 +81,7 @@
 - `sizeBytes` / `sizePretty`：整库（`pg_database_size`），含 `pg_catalog` 系统目录
   （每个库 initdb 自带 ~8 MB，不随业务数据涨），顶栏「库」指标汇总用这档。
 - `userBytes` / `userPretty`：用户对象合计（表 / 分区表 / 视图 / 物化视图，排除 `pg_*` 与
-  `information_schema`），与目录树同一口径，下拉框标签用这档，能和树里逐项相加；整库口径挂悬停提示。
+  `information_schema`），与目录树同一口径，下拉框标签用这档，能和树里逐项相加。
 - 结构页的单对象体积 / 行数：分区父表没有自己的存储，按叶子分区（`pg_partition_tree`）求和，
   并在头部标「含分区」；普通视图两者都没有，只留类型徽章，索引区也不摆。
 
