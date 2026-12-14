@@ -444,8 +444,34 @@ type IndexRow = {
   size_pretty: string;
 };
 
+/** 分区父表的汇总统计：父表自身没有存储，按叶子分区求和 */
+type PartitionTotalsRow = {
+  total_bytes: string;
+  table_bytes: string;
+  index_bytes: string;
+  total_pretty: string;
+  live_tuples: string;
+  dead_tuples: string;
+};
+
+/**
+ * 分区父表的实体统计：`pg_total_relation_size` 与行统计对父表本身都是 0
+ * （数据都在叶子分区里），直接显示会让人以为表是空的，所以按叶子分区求和。
+ */
+const PARTITION_TOTALS_SQL = `select coalesce(sum(pg_total_relation_size(t.relid)), 0) as total_bytes,
+       coalesce(sum(pg_relation_size(t.relid)), 0) as table_bytes,
+       coalesce(sum(pg_indexes_size(t.relid)), 0) as index_bytes,
+       pg_size_pretty(coalesce(sum(pg_total_relation_size(t.relid)), 0)) as total_pretty,
+       coalesce(sum((select s.n_live_tup from pg_stat_user_tables s where s.relid = t.relid)), 0)::bigint as live_tuples,
+       coalesce(sum((select s.n_dead_tup from pg_stat_user_tables s where s.relid = t.relid)), 0)::bigint as dead_tuples
+  from pg_partition_tree($1::regclass) t
+ where t.isleaf`;
+
 /**
  * 读一张表 / 视图的结构：列、索引、体积与行数估算。
+ *
+ * 分区父表没有自己的存储，体积与行数由叶子分区求和得到（见 `PARTITION_TOTALS_SQL`）；
+ * 普通视图没有物理实体，体积与行数按数据库视角都是 0，页面据此不展示这两项。
  *
  * @param database 库名
  * @param schema schema 名
@@ -479,6 +505,36 @@ export const readTable = async (
 
     if (!meta) {
       return null;
+    }
+
+    /**
+     * 体积与行数：普通表 / 视图 / 物化视图用 meta 自己的值；
+     * 分区父表换成叶子分区的汇总，否则会显示成「0 bytes · 活行 0」。
+     */
+    const stats = {
+      dead_tuples: meta.dead_tuples,
+      index_bytes: meta.index_bytes,
+      live_tuples: meta.live_tuples,
+      table_bytes: meta.table_bytes,
+      total_bytes: meta.total_bytes,
+      total_pretty: meta.total_pretty,
+    };
+
+    if (meta.kind === 'p') {
+      const totalsResult = await client.query<PartitionTotalsRow>(
+        PARTITION_TOTALS_SQL,
+        [String(meta.oid)],
+      );
+      const totals = totalsResult.rows[0];
+
+      if (totals) {
+        stats.dead_tuples = totals.dead_tuples;
+        stats.index_bytes = totals.index_bytes;
+        stats.live_tuples = totals.live_tuples;
+        stats.table_bytes = totals.table_bytes;
+        stats.total_bytes = totals.total_bytes;
+        stats.total_pretty = totals.total_pretty;
+      }
     }
 
     const columnsResult = await client.query<ColumnRow>(
@@ -525,8 +581,8 @@ export const readTable = async (
         type: column.type,
       })),
       comment: meta.comment,
-      deadTuples: Number(meta.dead_tuples),
-      indexBytes: Number(meta.index_bytes),
+      deadTuples: Number(stats.dead_tuples),
+      indexBytes: Number(stats.index_bytes),
       indexes: indexesResult.rows.map((index) => ({
         definition: index.definition,
         name: index.name,
@@ -537,12 +593,12 @@ export const readTable = async (
         unique: index.is_unique,
       })),
       kind: toKind(meta.kind),
-      liveTuples: Number(meta.live_tuples),
+      liveTuples: Number(stats.live_tuples),
       name,
       schema,
-      tableBytes: Number(meta.table_bytes),
-      totalBytes: Number(meta.total_bytes),
-      totalPretty: meta.total_pretty,
+      tableBytes: Number(stats.table_bytes),
+      totalBytes: Number(stats.total_bytes),
+      totalPretty: stats.total_pretty,
     };
   });
 

@@ -5,8 +5,9 @@
  * 复制建表语句、VACUUM ANALYZE、ANALYZE、REINDEX、TRUNCATE、DROP TABLE。
  * 改数据的两项（TRUNCATE / DROP）要手打表名，服务端还会再校验一次确认短语。
  *
- * 普通视图没有物理存储也没有行统计（`pg_database_size` 与 `n_live_tup` 都是 0 或空），
- * 头部只给类型徽章，不摆体积与行数；物化视图有实体，照常显示。
+ * 普通视图没有物理存储、行统计与索引，头部只给类型徽章，也不摆索引区；
+ * 物化视图有实体，照常显示。分区父表的体积与行数由叶子分区汇总（服务端算好，
+ * 这里标一句「含分区」，避免被读成父表自身的占用量）。
  */
 
 import { useEffect, useState } from 'react';
@@ -41,7 +42,7 @@ import ConfirmExecuteModal from '../ConfirmExecuteModal';
 import { useDbTable } from '../hooks/useDbTable';
 import IndexesTable from '../IndexesTable';
 import type { DbMode, DbTable, DbTarget } from '../types';
-import { identifierOf, OBJECT_KIND_LABELS } from '../utils';
+import { identifierOf, hasOwnStorage, OBJECT_KIND_LABELS } from '../utils';
 import { runDbExecute } from '../utils/api';
 
 import styles from './index.scss';
@@ -167,7 +168,9 @@ const StructureTab = ({ mode, onOpenSql, target }: StructureTabProps) => {
             </Text>
           ) : null}
           <ColumnsTable table={table} />
-          <IndexesTable onCopy={(sql, label) => void copy(sql, label)} table={table} />
+          {hasOwnStorage(table.kind) ? (
+            <IndexesTable onCopy={(sql, label) => void copy(sql, label)} table={table} />
+          ) : null}
         </div>
       </ScrollArea>
     );
@@ -190,11 +193,11 @@ const StructureTab = ({ mode, onOpenSql, target }: StructureTabProps) => {
               <Badge size="sm" variant="light">
                 {OBJECT_KIND_LABELS[table.kind]}
               </Badge>
-              {table.kind === 'view' ? null : (
+              {hasOwnStorage(table.kind) ? (
                 <Text c="dimmed" size="xs">
-                  {`${table.totalPretty} · 活行 ${table.liveTuples} · 死行 ${table.deadTuples}`}
+                  {`${table.totalPretty}${table.kind === 'partitioned' ? '（含分区）' : ''} · 活行 ${table.liveTuples} · 死行 ${table.deadTuples}`}
                 </Text>
-              )}
+              ) : null}
             </>
           ) : null}
         </Group>

@@ -12,6 +12,14 @@ export const OBJECT_KIND_LABELS: Record<DbObjectKind, string> = {
   view: '视图',
 };
 
+/**
+ * 这档对象有没有自己的物理实体（体积、行数、索引）。
+ *
+ * 普通视图只是查询的别名，既不落盘也没有索引与行统计；物化视图与分区表都有实体
+ * （分区表的数字由叶子分区汇总，服务端已处理好）。结构页据此决定摆不摆统计与索引区。
+ */
+export const hasOwnStorage = (kind: DbObjectKind): boolean => kind !== 'view';
+
 /** 条数口径：精确值直接给数字，估算值前面加「约」 */
 export const describeTotal = (total: number, exact: boolean): string =>
   exact ? `${total.toLocaleString('zh-CN')} 行` : `约 ${total.toLocaleString('zh-CN')} 行`;
