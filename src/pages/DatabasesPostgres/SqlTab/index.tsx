@@ -44,8 +44,6 @@ type SqlTabProps = {
   database: string;
   /** 当前档位 */
   mode: DbMode;
-  /** 从别处带进来的语句（结构页的「在 SQL 台查询」）；`seq` 变了才覆盖编辑器 */
-  draft?: { seq: number; sql: string } | null;
   /** 执行入口注册给父级：head 行的执行按钮调用它 */
   onRegisterRun: (run: (() => void) | null) => void;
   /** 执行进行中回传父级，驱动 head 行按钮的 loading */
@@ -73,7 +71,7 @@ const summarize = (execution: DbExecution): string => {
     .join(' · ');
 };
 
-const SqlTab = ({ database, draft, mode, onBusyChange, onRegisterRun }: SqlTabProps) => {
+const SqlTab = ({ database, mode, onBusyChange, onRegisterRun }: SqlTabProps) => {
   const [history, setHistory] = useState<string[]>([]);
   const [pending, setPending] = useState<PendingRun | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
@@ -82,18 +80,7 @@ const SqlTab = ({ database, draft, mode, onBusyChange, onRegisterRun }: SqlTabPr
   // 换库 / 换档位就把上一条结果清掉：留着会让人以为结果属于当前这一档
   useEffect(() => reset(), [database, mode, reset]);
 
-  /**
-   * 结构页带过来的语句直接铺进编辑器（不自动执行，让人先看一眼表名）。
-   * 值跟着 `draft.seq` 存：新的一次带入 `seq` 变了，编辑器自然换成新语句，
-   * 不必在 effect 里同步一份。
-   */
-  const [sqlState, setSqlState] = useState({ seq: 0, text: '' });
-  const draftSeq = draft?.seq ?? sqlState.seq;
-  const sql = draft && draft.seq !== sqlState.seq ? draft.sql : sqlState.text;
-
-  const setSql = (text: string) => {
-    setSqlState({ seq: draftSeq, text });
-  };
+  const [sql, setSql] = useState('');
 
   const run = useCallback(
     async (text: string, confirm?: string) => {

@@ -54,18 +54,11 @@ const DatabasesPostgres = () => {
   const [tab, setTab] = useState<DbTab>('data');
   /** 档位不落盘：每次进页面都从浏览档开始，写完想改别的再自己切 */
   const [mode, setMode] = useState<DbMode>('browse');
-  /** 从结构页跳进 SQL 台时带过去的语句；`seq` 只用来让同一句也能再点一次 */
-  const [draft, setDraft] = useState<{ seq: number; sql: string } | null>(null);
   /** SQL 台把执行入口注册到这一层：head 行的图标按钮调用它，进行中状态回传给按钮 */
   const [sqlRun, setSqlRun] = useState<(() => void) | null>(null);
   const [sqlBusy, setSqlBusy] = useState(false);
   const handleSqlBusy = useCallback((busy: boolean) => setSqlBusy(busy), []);
   const handleSqlRun = useCallback((run: (() => void) | null) => setSqlRun(run), []);
-
-  const openSql = (sql: string) => {
-    setDraft((current) => ({ seq: (current?.seq ?? 0) + 1, sql }));
-    setTab('sql');
-  };
 
   const database = useMemo(() => {
     if (!overview) {
@@ -239,9 +232,9 @@ const DatabasesPostgres = () => {
                     setMode(next);
                   }
                 }}
-                size="xs"
+                size="compact-xs"
                 value={mode}
-                w={92}
+                w={72}
               />
             </Group>
           </div>
@@ -257,8 +250,6 @@ const DatabasesPostgres = () => {
               <StructureTab
                 error={tableError}
                 loading={tableLoading}
-                mode={mode}
-                onOpenSql={openSql}
                 reload={reloadTable}
                 table={table}
                 target={activeTarget}
@@ -267,7 +258,6 @@ const DatabasesPostgres = () => {
             {tab === 'sql' && database !== null ? (
               <SqlTab
                 database={database}
-                draft={draft}
                 mode={mode}
                 onBusyChange={handleSqlBusy}
                 onRegisterRun={handleSqlRun}

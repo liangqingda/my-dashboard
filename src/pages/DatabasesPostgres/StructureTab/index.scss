@@ -1,5 +1,5 @@
 /*
- * 结构视图：一行对象信息 + 整块滚动的列 / 索引清单。
+ * 结构视图：整块滚动的列 / 索引清单。
  */
 .tab {
   display: flex;
@@ -7,10 +7,6 @@
   flex-direction: column;
   gap: 10px;
   min-height: 0;
-}
-
-.header {
-  flex: 0 0 auto;
 }
 
 .scroll {
