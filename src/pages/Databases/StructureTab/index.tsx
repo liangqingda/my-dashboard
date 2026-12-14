@@ -182,9 +182,6 @@ const StructureTab = ({ mode, onOpenSql, target }: StructureTabProps) => {
     <div className={styles.tab}>
       <Group className={styles.header} justify="space-between" wrap="nowrap">
         <Group gap={8} wrap="nowrap">
-          <Text className={styles.name} size="sm">
-            {`${target.schema}.${target.name}`}
-          </Text>
           {table ? (
             <>
               <Badge size="sm" variant="light">

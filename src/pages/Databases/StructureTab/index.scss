@@ -13,12 +13,6 @@
   flex: 0 0 auto;
 }
 
-/* 对象全名是这一屏的主标题，压过旁边的徽章与统计 */
-.name {
-  color: var(--app-ink-strong);
-  font-weight: 600;
-}
-
 .scroll {
   flex: 1 1 auto;
   min-height: 0;
