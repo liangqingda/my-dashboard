@@ -675,6 +675,30 @@ html::-webkit-scrollbar-thumb {
 }
 
 /*
+ * 段间分隔线收成居中短竖：组件库默认 control 的 `::before` 从 top:0 撑到 bottom:0，在 xs 小档里
+ * 像一根贯穿全高的分割栏，压在选中块两侧偏重；这里上下各留 20%，竖线占档高六成、垂直居中。
+ * 这条不带 `.app-panel-group` 前缀：段间分隔是控件自身形态，组外（数据库页等）同样要这份口径。
+ * 纵向档位本项目未使用，`:not([data-orientation='vertical'])` 先排掉它的横线分隔，免得被改短。
+ */
+.mantine-\53 egmentedControl-root[data-with-items-borders]:not([data-orientation='vertical'])
+  .mantine-\53 egmentedControl-control::before {
+  bottom: 20%;
+  top: 20%;
+}
+
+/*
+ * 浅色下分隔线换全站描线令牌：组件库取 gray-3，压在浅凹槽底上被抗锯齿摊薄到几乎看不见；
+ * `--app-line` 比它深一档，凹槽上一眼可辨。深色沿用组件库 dark-4（在深色凹槽上本就可见），不另设。
+ * 变量挂在 control 上继承给 `::before`；选中项及其后一项的透明分隔在 `::before` 自身上设
+ * `--separator-color: transparent`，就近命中，不会被这里的继承值盖掉。
+ */
+:where([data-mantine-color-scheme='light'])
+  .mantine-\53 egmentedControl-root[data-with-items-borders]
+  .mantine-\53 egmentedControl-control {
+  --separator-color: var(--app-line);
+}
+
+/*
  * Select / Combobox 下拉列表：外壳压在就近弹层面板之上，组件库默认与面板外壳同取
  * white / dark-6，两层同色时列表边界糊在面板里。这里把外壳换成站点浮层令牌
  * `--app-panel-overlay-bg`，比面板外壳只偏一档明度；行悬停走站点浮层行口径

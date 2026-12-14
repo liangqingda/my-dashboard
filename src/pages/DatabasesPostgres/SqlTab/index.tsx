@@ -9,7 +9,7 @@
  * 真正要留痕的写操作由服务端记进 `db-log.jsonl`，在「运维」页签里看。
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import {
   Alert,
@@ -21,7 +21,6 @@ import {
   Text,
   Textarea,
 } from '@mantine/core';
-import { IconPlayerPlay } from '@tabler/icons-react';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
@@ -30,7 +29,6 @@ import ConfirmExecuteModal from '../ConfirmExecuteModal';
 import RowsTable from '../RowsTable';
 import {
   MAX_SQL_LENGTH,
-  MODE_LABELS,
   SQL_HISTORY_LIMIT,
   SQL_PLACEHOLDER,
   STATEMENT_KIND_COLORS,
@@ -48,6 +46,10 @@ type SqlTabProps = {
   mode: DbMode;
   /** 从别处带进来的语句（结构页的「在 SQL 台查询」）；`seq` 变了才覆盖编辑器 */
   draft?: { seq: number; sql: string } | null;
+  /** 执行入口注册给父级：head 行的执行按钮调用它 */
+  onRegisterRun: (run: (() => void) | null) => void;
+  /** 执行进行中回传父级，驱动 head 行按钮的 loading */
+  onBusyChange: (busy: boolean) => void;
 };
 
 /** 需要确认时暂存的一次执行 */
@@ -71,7 +73,7 @@ const summarize = (execution: DbExecution): string => {
     .join(' · ');
 };
 
-const SqlTab = ({ database, draft, mode }: SqlTabProps) => {
+const SqlTab = ({ database, draft, mode, onBusyChange, onRegisterRun }: SqlTabProps) => {
   const [history, setHistory] = useState<string[]>([]);
   const [pending, setPending] = useState<PendingRun | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
@@ -93,20 +95,23 @@ const SqlTab = ({ database, draft, mode }: SqlTabProps) => {
     setSqlState({ seq: draftSeq, text });
   };
 
-  const run = async (text: string, confirm?: string) => {
-    const result = await execute(database, text, mode, { confirm });
+  const run = useCallback(
+    async (text: string, confirm?: string) => {
+      const result = await execute(database, text, mode, { confirm });
 
-    if (result) {
-      setPending(null);
-      setBlocked(null);
-      setHistory((current) => [text, ...current.filter((item) => item !== text)].slice(0, SQL_HISTORY_LIMIT));
-    }
-  };
+      if (result) {
+        setPending(null);
+        setBlocked(null);
+        setHistory((current) => [text, ...current.filter((item) => item !== text)].slice(0, SQL_HISTORY_LIMIT));
+      }
+    },
+    [execute, database, mode],
+  );
 
   /**
    * 点执行：浏览档直接跑；其余档先预检，被拦就说明原因，要确认就弹窗。
    */
-  const start = async () => {
+  const start = useCallback(async () => {
     const text = sql.trim();
 
     if (!text || loading) {
@@ -140,7 +145,7 @@ const SqlTab = ({ database, draft, mode }: SqlTabProps) => {
     }
 
     await run(text);
-  };
+  }, [sql, loading, mode, database, run, prepare]);
 
   // 只在输入框里接 ⌘/Ctrl + Enter，不挂全局按键
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -151,6 +156,18 @@ const SqlTab = ({ database, draft, mode }: SqlTabProps) => {
   };
 
   const busy = loading || pending !== null;
+
+  /** 把执行入口与进行中状态注册给父级 head 行的按钮；切走页签时清空 */
+  useEffect(() => {
+    onRegisterRun(start);
+    onBusyChange(busy);
+
+    return () => {
+      onRegisterRun(null);
+      onBusyChange(false);
+    };
+  }, [onRegisterRun, onBusyChange, start, busy]);
+
   let resultContent: ReactNode = null;
 
   if (execution?.result) {
@@ -192,20 +209,6 @@ const SqlTab = ({ database, draft, mode }: SqlTabProps) => {
 
   return (
     <div className={styles.tab}>
-      <Group justify="space-between" wrap="nowrap">
-        <Text c="dimmed" size="xs">
-          {`在 ${database} 上执行 · ⌘/Ctrl + Enter 运行 · 当前档位：${MODE_LABELS[mode]}`}
-        </Text>
-        <Button
-          leftSection={<IconPlayerPlay size={14} stroke={1.9} />}
-          loading={busy}
-          onClick={() => void start()}
-          size="xs"
-          variant="default"
-        >
-          执行
-        </Button>
-      </Group>
       <Textarea
         aria-label="SQL 语句"
         autosize

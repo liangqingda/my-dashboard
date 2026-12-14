@@ -1,12 +1,13 @@
 /**
- * 数据库页：左边是「库 → schema → 表 / 视图」的目录，右边是对选中对象的四个视图。
+ * PG 页（数据库分组下的 PostgreSQL 子页）：左边是「库 → schema → 表 / 视图」的目录，
+ * 右边是对选中对象的四个视图。
  *
  * 只接本机 PostgreSQL（`/api/db/*` 由 Vite 中间件提供）；查询、改数据、改结构、运维都在这一页，
  * 能做什么由右上角的档位决定（浏览 / 编辑 / 管理），档位只管界面放不放行，服务端还会再拦一次。
  * 实例概览（版本、连接数、库体积、运行时长）挂在标题行右侧的 stats 上。
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Alert,
@@ -14,9 +15,12 @@ import {
   Group,
   Loader,
   SegmentedControl,
+  Select,
   Text,
 } from '@mantine/core';
+import { IconPlayerPlay } from '@tabler/icons-react';
 
+import FreeIconAction from '@/components/buttons/FreeIconAction';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import type { MenuContentStat } from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
@@ -39,7 +43,7 @@ import styles from './index.scss';
 /** 连接占用超过这一档就把指标标红：再往上连就要被拒了 */
 const CONNECTION_WARN = 0.85;
 
-const Databases = () => {
+const DatabasesPostgres = () => {
   const localCapable = isLocalCapable();
   const { error, loading, overview, reload } = useDbOverview();
   /** 用户点过的库；为空或已被删掉时回落到清单第一个 */
@@ -50,6 +54,11 @@ const Databases = () => {
   const [mode, setMode] = useState<DbMode>('browse');
   /** 从结构页跳进 SQL 台时带过去的语句；`seq` 只用来让同一句也能再点一次 */
   const [draft, setDraft] = useState<{ seq: number; sql: string } | null>(null);
+  /** SQL 台把执行入口注册到这一层：head 行的图标按钮调用它，进行中状态回传给按钮 */
+  const [sqlRun, setSqlRun] = useState<(() => void) | null>(null);
+  const [sqlBusy, setSqlBusy] = useState(false);
+  const handleSqlBusy = useCallback((busy: boolean) => setSqlBusy(busy), []);
+  const handleSqlRun = useCallback((run: (() => void) | null) => setSqlRun(run), []);
 
   const openSql = (sql: string) => {
     setDraft((current) => ({ seq: (current?.seq ?? 0) + 1, sql }));
@@ -111,7 +120,7 @@ const Databases = () => {
 
   if (!localCapable) {
     return (
-      <MenuContentLayout fill title="数据库">
+      <MenuContentLayout fill title="PG">
         <Alert color="yellow" title="只在本地可用" variant="light">
           <Text size="sm">
             这一页直接读本机 PostgreSQL；当前宿主没有挂本机接口，只能看这一行说明。
@@ -165,11 +174,25 @@ const Databases = () => {
             </Alert>
           ) : null}
           <div className={styles.head}>
-            <Text className={styles.target} size="sm">
-              {activeTarget
-                ? `${activeTarget.schema}.${activeTarget.name}`
-                : '未选择对象'}
-            </Text>
+            <Group gap={4} wrap="nowrap">
+              <Text className={styles.target} size="sm">
+                {activeTarget
+                  ? `${activeTarget.schema}.${activeTarget.name}`
+                  : '未选择对象'}
+              </Text>
+              {tab === 'sql' && database !== null ? (
+                <FreeIconAction
+                  ariaBusy={sqlBusy}
+                  label="执行 SQL"
+                  loading={sqlBusy}
+                  onClick={() => sqlRun?.()}
+                  size="xs"
+                  tooltipLabel="执行 SQL（⌘/Ctrl + Enter）"
+                >
+                  <IconPlayerPlay size={14} stroke={1.9} />
+                </FreeIconAction>
+              ) : null}
+            </Group>
             <Group gap={8} wrap="nowrap">
               <SegmentedControl
                 data={DB_TABS.map((item) => ({
@@ -180,14 +203,21 @@ const Databases = () => {
                 size="xs"
                 value={tab}
               />
-              <SegmentedControl
+              <Select
+                allowDeselect={false}
+                aria-label="执行档位"
                 data={DB_MODES.map((item) => ({
                   label: item.label,
                   value: item.value,
                 }))}
-                onChange={setMode}
+                onChange={(next) => {
+                  if (next) {
+                    setMode(next);
+                  }
+                }}
                 size="xs"
                 value={mode}
+                w={92}
               />
             </Group>
           </div>
@@ -203,7 +233,13 @@ const Databases = () => {
               <StructureTab mode={mode} onOpenSql={openSql} target={activeTarget} />
             ) : null}
             {tab === 'sql' && database !== null ? (
-              <SqlTab database={database} draft={draft} mode={mode} />
+              <SqlTab
+                database={database}
+                draft={draft}
+                mode={mode}
+                onBusyChange={handleSqlBusy}
+                onRegisterRun={handleSqlRun}
+              />
             ) : null}
             {tab === 'sessions' ? <SessionsTab mode={mode} /> : null}
             {tab === 'maintenance' && database !== null ? (
@@ -216,10 +252,10 @@ const Databases = () => {
   }
 
   return (
-    <MenuContentLayout fill stats={stats} title="数据库">
+    <MenuContentLayout fill stats={stats} title="PG">
       {content}
     </MenuContentLayout>
   );
 };
 
-export default Databases;
+export default DatabasesPostgres;

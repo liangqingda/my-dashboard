@@ -1,5 +1,5 @@
 /**
- * 数据库页的档位常量：分页档、右侧视图档、筛选操作符。
+ * PG 页的档位常量：分页档、右侧视图档、筛选操作符。
  */
 
 import type { DbFilterOperator, DbMode, DbStatementKind, DbTab } from './types';
@@ -25,13 +25,6 @@ export const DB_MODES: ReadonlyArray<{ value: DbMode; label: string }> = [
   { value: 'edit', label: '编辑' },
   { value: 'admin', label: '管理' },
 ];
-
-/** 档位短名：跟在「当前档位：」后面那一句 */
-export const MODE_LABELS: Record<DbMode, string> = {
-  admin: '管理（全放行）',
-  browse: '浏览（只读）',
-  edit: '编辑（可写数据）',
-};
 
 /** 语句大类 → 展示名 */
 export const STATEMENT_KIND_LABELS: Record<DbStatementKind, string> = {

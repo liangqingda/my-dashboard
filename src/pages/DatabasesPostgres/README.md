@@ -1,6 +1,7 @@
-# 数据库页
+# PG 页（数据库 → PG）
 
-浏览、改数据、改结构、运维本机 PostgreSQL 的一个页面，入口 `/databases`。只在本机宿主可用
+浏览、改数据、改结构、运维本机 PostgreSQL 的一个页面，入口 `/databases/postgres`，
+侧栏收在「数据库」分组下（分组的第一项就是它）。只在本机宿主可用
 （`isLocalCapable()`），数据来自 Vite 中间件的 `/api/db/*`，不经过 agent 代理。
 
 ## 三档模式
