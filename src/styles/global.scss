@@ -680,19 +680,33 @@ html::-webkit-scrollbar-thumb {
  * `--app-panel-overlay-bg`，比面板外壳只偏一档明度；行悬停走站点浮层行口径
  * `--app-panel-row-hover`，不染主色。选中主色填充、勾选图标仍走组件库默认。
  *
+ * 阴影走全站就近浮层令牌 `--app-float-shadow-popover`（与系统设置弹层同一档墨色软影）：
+ * 下拉是脱离文档流的就近浮层，平贴在内容上托不出层次，统一挂这一层；不引组件库
+ * `shadow` prop 的中性黑淡影。
+ *
  * 本构建里 Combobox / Popover 不生成可挂钩的静态类，外壳根节点靠 `data-composed`
  * （仅组件库合成的下拉有，普通 `Popover.Dropdown` 面板不带）唯一区分；选项靠
- * `data-combobox-option`。这两条只能写本文件：`src/` 下其余 `.scss` 都会被 CSS Module
+ * `data-combobox-option`。这几条只能写本文件：`src/` 下其余 `.scss` 都会被 CSS Module
  * 哈希，全局属性选择器对不上。
  */
 [data-composed] {
   background-color: var(--app-panel-overlay-bg);
+  box-shadow: var(--app-float-shadow-popover);
 }
 
 [data-combobox-option]:where(
     :not([data-combobox-selected], [data-combobox-active], [data-combobox-disabled]):hover
   ) {
   background-color: var(--app-panel-row-hover);
+}
+
+/*
+ * Menu 操作菜单面板：与合成下拉同一档就近浮层阴影，不写 `shadow="md"`（组件库那档
+ * 中性黑淡影压在浅底上托不起层次）。`data-menu-dropdown` 是 Menu 面板根节点上唯一
+ * 可挂钩的属性，普通 Popover.Dropdown 不带，不会误伤 IconPopoverButton 自带的阴影。
+ */
+[data-menu-dropdown] {
+  box-shadow: var(--app-float-shadow-popover);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -200,7 +200,7 @@ const StructureTab = ({ mode, onOpenSql, target }: StructureTabProps) => {
         </Group>
         <Group gap={4} wrap="nowrap">
           {table ? (
-            <Menu position="bottom-end" shadow="md" width={210}>
+            <Menu position="bottom-end" width={210}>
               <Menu.Target>
                 <Button
                   rightSection={<IconChevronDown size={13} stroke={2} />}
