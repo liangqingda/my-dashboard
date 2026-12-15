@@ -7,10 +7,10 @@
  */
 
 import { execFile } from 'node:child_process';
-import { mkdir, readdir, rename as renamePath, rm, stat } from 'node:fs/promises';
+import { lstat, mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { getSystemErrorName, promisify } from 'node:util';
 
 import type { Dirent } from 'node:fs';
 
@@ -685,15 +685,48 @@ const resolveEntryName = (raw: string): string => {
   return name;
 };
 
-/** 路径是否已存在；读不到按不存在处理 */
+/** 路径是否已存在；失效软链也占用名称 */
 const pathExists = async (target: string): Promise<boolean> => {
   try {
-    await stat(target);
+    await lstat(target);
 
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    if (errorCode(error) === 'ENOENT') {
+      return false;
+    }
+
+    throw error;
   }
+};
+
+/** Node 的 rename 会覆盖目标。让内核一次完成排他检查与移动，不支持时直接失败。 */
+const EXCLUSIVE_RENAME = `
+import ctypes, os, sys
+lib = ctypes.CDLL(None, use_errno=True)
+src, dst = map(os.fsencode, sys.argv[1:])
+if sys.platform == 'darwin':
+    result = lib.renamex_np(src, dst, 4)  # RENAME_EXCL
+else:
+    result = lib.renameat2(-100, src, -100, dst, 1)  # AT_FDCWD, RENAME_NOREPLACE
+print(ctypes.get_errno() if result else 0)
+`;
+
+const renameExclusive = async (source: string, target: string): Promise<void> => {
+  const { stdout } = await execFileAsync('python3', ['-I', '-c', EXCLUSIVE_RENAME, source, target]);
+  const errno = Number(stdout.trim());
+
+  if (errno === 0) {
+    return;
+  }
+
+  const code = getSystemErrorName(-errno);
+
+  if (code === 'EEXIST' || code === 'ENOTEMPTY') {
+    throw new EntryConflictError(`已存在同名条目：${path.basename(target)}`);
+  }
+
+  throw Object.assign(new Error(`移动失败：${code}`), { code });
 };
 
 /** 在目录里找一个不重名的文件夹名：基础名被占用就依次追加 2、3… */
@@ -769,11 +802,7 @@ export const renameEntry = async (
 
   const target = path.join(path.dirname(source), name);
 
-  if (await pathExists(target)) {
-    throw new EntryConflictError(`已存在同名条目：${name}`);
-  }
-
-  await renamePath(source, target);
+  await renameExclusive(source, target);
 
   return { name, path: target };
 };
@@ -799,10 +828,6 @@ export const moveEntry = async (
 
   const target = path.join(targetDir, path.basename(source));
 
-  if (await pathExists(target)) {
-    throw new EntryConflictError(`目标文件夹已有同名条目：${path.basename(source)}`);
-  }
-
   if (
     sourceInfo.isDirectory() &&
     (target === source || target.startsWith(`${source}${path.sep}`))
@@ -810,7 +835,7 @@ export const moveEntry = async (
     throw new Error('不能把文件夹移动到它自身或其子文件夹内');
   }
 
-  await renamePath(source, target);
+  await renameExclusive(source, target);
 };
 
 /**

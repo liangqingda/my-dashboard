@@ -36,7 +36,9 @@
 ## 写路径
 
 - 行级增删改：`db-mutate.ts`，值全参数化，列名先跟目录核对；行定位是 `rowId`
-  （主键 JSON，无主键的普通表退到 `ctid`），禁止空条件。
+  （完整主键 JSON，使用未裁剪的 PostgreSQL 文本值），无主键表仅允许浏览和新增。
+- 单行写入在事务内核对影响行数，非一行则回滚并返回 409。
+- 列表可截断展示值。编辑弹窗按主键读取完整原值，只提交变化的列，区分空串与 NULL。
 - SQL 台：`preview`（分类 + 每档放行 + 单条 `EXPLAIN` 估算行数）→ 危险语句弹窗手打短语 →
   `execute`。多语句共用一条事务；`VACUUM` 这类不进事务的语句单独走无事务连接。
 - DDL 执行前自动 `pg_dump -Fc` 快照（`snapshot: false` 可关），失败只记 note 不挡执行。
@@ -68,6 +70,7 @@
 | GET | `/api/db/log?limit=` | 执行日志，新的在前 |
 | POST | `/api/db/preview` | 分类、每档放行、危险短语、影响行数估算 |
 | POST | `/api/db/execute` | 执行，带 `mode` / `confirm` / `snapshot` |
+| POST | `/api/db/rows/detail` | 按完整主键读取编辑原值 |
 | POST | `/api/db/rows/{insert,update,delete}` | 行级写入 |
 | POST | `/api/db/session/terminate` | 终止会话（管理档） |
 | POST | `/api/db/backup` | 手动 `pg_dump` 快照（管理档） |

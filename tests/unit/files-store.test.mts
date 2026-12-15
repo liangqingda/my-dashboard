@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {
   mkdir,
   mkdtemp,
+  readFile,
+  readlink,
   rm,
   symlink,
   utimes,
@@ -18,6 +20,7 @@ import {
   compareByUpdatedDesc,
   compareFilesByCategoryThenUpdated,
   createFolder,
+  EntryConflictError,
   deleteEntry,
   listDirectory,
   moveEntry,
@@ -412,5 +415,29 @@ describe('files-store', () => {
       () => deleteEntry(path.join(root, 'no-such-entry')),
       /目录不存在/,
     );
+  });
+
+  it('并发移动同名文件仅一个成功，另一个保留原内容', async () => {
+    const sources = ['folder-a', 'folder-b'].map((dir) => path.join(root, dir, 'race.txt'));
+
+    await Promise.all(sources.map((source, index) => writeFile(source, String(index))));
+    const results = await Promise.allSettled(sources.map((source) => moveEntry(source, root)));
+    const winner = results.findIndex((result) => result.status === 'fulfilled');
+    const loser = results.findIndex((result) => result.status === 'rejected' && result.reason instanceof EntryConflictError);
+
+    assert.ok(winner >= 0 && loser >= 0);
+    assert.equal(await readFile(path.join(root, 'race.txt'), 'utf8'), String(winner));
+    assert.equal(await readFile(sources[loser]!, 'utf8'), String(loser));
+  });
+
+  it('重命名不能替换失效软链', async () => {
+    const link = path.join(root, 'dangling');
+    const source = path.join(root, 'source.txt');
+
+    await symlink('missing', link);
+    await writeFile(source, 'original');
+    await assert.rejects(renameEntry(source, 'dangling'), EntryConflictError);
+    assert.equal(await readlink(link), 'missing');
+    assert.equal(await readFile(source, 'utf8'), 'original');
   });
 });

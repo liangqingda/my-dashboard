@@ -162,9 +162,9 @@ export type DbRowsPage = {
   rows: DbCell[][];
   /** 每行的定位标识（JSON），`null` = 这一行不可定位 */
   rowIds: Array<string | null>;
-  /** 定位用的键：主键列名；空数组表示按 `ctid` 定位 */
+  /** 定位用的键：主键列名；空数组禁止改删 */
   keys: string[];
-  /** 是否可改：普通表且有可用的定位方式 */
+  /** 是否支持新增；改删还要求有主键 */
   editable: boolean;
   /** 当前页（从 0 开始） */
   page: number;

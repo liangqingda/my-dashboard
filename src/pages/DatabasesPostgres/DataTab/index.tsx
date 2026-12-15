@@ -1,7 +1,7 @@
 /**
  * 数据视图：筛选 + 分页 + 排序全部走服务端；编辑档下每行多出「改 / 删」，并能新增一行。
  *
- * 行定位只认服务端给的行标识（`rowIds`）：有主键用主键，没有主键用 `ctid`；
+ * 行定位只认服务端给的行标识（`rowIds`）：仅有主键的表可改删；
  * 页面不拼 `WHERE`，也不允许「没有定位条件」的删除。
  */
 
@@ -28,6 +28,8 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 import { useMounted } from '@/hooks/useMounted';
 import { useTableSort } from '@/hooks/useTableSort';
 import type { SortState } from '@/hooks/useTableSort';
+import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import FilterBar from '../FilterBar';
@@ -36,9 +38,9 @@ import RowsTable from '../RowsTable';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../constants';
 import { useDbMutation } from '../hooks/useDbMutation';
 import { useDbRows } from '../hooks/useDbRows';
-import type { DbCell, DbMode, DbRowFilter, DbTarget } from '../types';
+import type { DbCell, DbMode, DbResultColumn, DbRowFilter, DbTarget } from '../types';
 import { cellText, describeTotal } from '../utils';
-import { deleteDbRow } from '../utils/api';
+import { deleteDbRow, fetchEditRow } from '../utils/api';
 
 import styles from './index.scss';
 
@@ -60,9 +62,10 @@ const DataTab = ({ mode, target }: DataTabProps) => {
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [filter, setFilter] = useState<DbRowFilter | null>(null);
   /** 编辑中的行：`null` 关着，`{ row: null }` 是新增 */
-  const [editor, setEditor] = useState<{ row: { cells: DbCell[]; rowId: string } | null } | null>(
+  const [editor, setEditor] = useState<{ columns: DbResultColumn[]; row: { cells: DbCell[]; rowId: string } | null } | null>(
     null,
   );
+  const [reading, setReading] = useState<string | null>(null);
   /** 待删除的行下标 */
   const [deleting, setDeleting] = useState<number | null>(null);
 
@@ -98,13 +101,32 @@ const DataTab = ({ mode, target }: DataTabProps) => {
     });
   };
 
-  const editingRow =
-    editor && editor.row
-      ? {
-          cells: editor.row.cells,
-          rowId: editor.row.rowId,
+  const openEditor = async (rowId: string, columns: DbResultColumn[]) => {
+    setReading(rowId);
+
+    try {
+      const { values } = await fetchEditRow({ mode, rowId, target });
+      const cells = columns.map(({ name }) => {
+        if (!Object.hasOwn(values, name)) {
+          throw new Error('表结构已变化，请刷新后重试');
         }
-      : null;
+
+        return values[name] ?? null;
+      });
+
+      if (mounted.current) {
+        setEditor({ columns, row: { cells, rowId } });
+      }
+    } catch (caught) {
+      if (mounted.current) {
+        notify({ color: 'red', message: getErrorMessage(caught, '读取原值失败') });
+      }
+    } finally {
+      if (mounted.current) {
+        setReading(null);
+      }
+    }
+  };
 
   const deletingCells =
     deleting === null ? null : (data?.rows[deleting] ?? null);
@@ -133,18 +155,18 @@ const DataTab = ({ mode, target }: DataTabProps) => {
     tableContent = (
       <RowsTable
         actions={
-          writable
+          writable && data.keys.length > 0
             ? (rowIndex) => (
                 <>
                   <FreeIconAction
+                    disabled={reading !== null}
                     label="改这一行"
+                    loading={reading === data.rowIds[rowIndex]}
                     onClick={() => {
                       const rowId = data.rowIds[rowIndex];
 
                       if (rowId) {
-                        setEditor({
-                          row: { cells: data.rows[rowIndex] ?? [], rowId },
-                        });
+                        void openEditor(rowId, data.columns);
                       }
                     }}
                     size="xs"
@@ -152,6 +174,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
                     <IconPencil size={14} stroke={1.9} />
                   </FreeIconAction>
                   <FreeIconAction
+                    disabled={reading !== null}
                     label="删这一行"
                     onClick={() => {
                       clearError();
@@ -203,8 +226,9 @@ const DataTab = ({ mode, target }: DataTabProps) => {
         <Group gap={6} wrap="nowrap">
           {writable ? (
             <Button
+              disabled={reading !== null}
               leftSection={<IconPlus size={14} stroke={2} />}
-              onClick={() => setEditor({ row: null })}
+              onClick={() => setEditor({ columns: data.columns, row: null })}
               size="xs"
               variant="default"
             >
@@ -216,6 +240,9 @@ const DataTab = ({ mode, target }: DataTabProps) => {
           </FreeIconAction>
         </Group>
       </Group>
+      {writable && data.keys.length === 0 ? (
+        <Text c="dimmed" size="xs">此表没有主键，仅支持新增行。</Text>
+      ) : null}
       {!writable && data && data.editable ? (
         <Text c="dimmed" size="xs">
           当前是浏览档：切到「编辑」才能改数据
@@ -271,7 +298,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
       </div>
       {editor ? (
         <RowEditor
-          columns={data?.columns ?? []}
+          columns={editor.columns}
           mode={mode}
           onClose={() => setEditor(null)}
           onSaved={() => {
@@ -281,7 +308,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
             });
           }}
           opened
-          row={editingRow}
+          row={editor.row}
           target={target}
         />
       ) : null}

@@ -3,8 +3,7 @@
  *
  * 三条硬约束：
  * 1. 只接受普通表（`relkind in ('r','p')`），视图 / 物化视图不给改；
- * 2. 定位必须有键：有主键用主键，没有主键用 `ctid`（行物理位置），两者都没有直接拒绝——
- *    `UPDATE` / `DELETE` 不带 `WHERE` 是这张页最不能出现的语句；
+ * 2. 改删必须使用完整主键，提交前核对影响行数；
  * 3. 列名只从目录里取，值一律走参数占位符，拼接的只有已经转义过的标识符。
  */
 
@@ -13,8 +12,9 @@ import type { PoolClient } from 'pg';
 import { appendLog } from './db-backup.ts';
 import { modeAllows } from './db-execute.ts';
 import type { DbMode } from './db-execute.ts';
-import { queryRows, withWriteClient } from './db-pool.ts';
-import { quoteIdent } from './db-rows.ts';
+import { withWriteClient } from './db-pool.ts';
+import { quoteIdent, readRowColumns, readTextRows } from './db-rows.ts';
+import { isObject } from './is-object.ts';
 import { withCode } from './http-error.ts';
 
 /** 一次行级写入的结果 */
@@ -27,44 +27,11 @@ export type DbMutationResult = {
   statement: string;
 };
 
-/** 可写列 */
-type WritableColumn = {
-  name: string;
-  type: string;
-  nullable: boolean;
-};
+/** 写入与编辑详情使用同一份目录信息。 */
+const readWritableColumns = async (database: string, schema: string, table: string) => {
+  const rows = await readRowColumns(database, schema, table);
 
-/** 目录查询的一行 */
-type ColumnRow = {
-  name: string;
-  type: string;
-  nullable: boolean;
-};
-
-/** 取普通表的列：没有就说明不是可写关系 */
-const readWritableColumns = async (
-  database: string,
-  schema: string,
-  table: string,
-): Promise<WritableColumn[]> => {
-  const rows = await queryRows<ColumnRow>(
-    database,
-    `select a.attname as name,
-            format_type(a.atttypid, a.atttypmod) as type,
-            not a.attnotnull as nullable
-       from pg_attribute a
-       join pg_class c on c.oid = a.attrelid
-       join pg_namespace n on n.oid = c.relnamespace
-      where n.nspname = $1
-        and c.relname = $2
-        and c.relkind in ('r', 'p')
-        and a.attnum > 0
-        and not a.attisdropped
-      order by a.attnum`,
-    [schema, table],
-  );
-
-  if (rows.length === 0) {
+  if (rows[0]?.kind !== 'r' && rows[0]?.kind !== 'p') {
     throw withCode('只有普通表能改数据：视图与物化视图请在 SQL 台里操作', 'EINVAL');
   }
 
@@ -78,8 +45,12 @@ const assertEditable = (mode: DbMode): void => {
   }
 };
 
-/** 解析行标识：服务端下发的 JSON，键是列名（或 `__ctid`） */
-const parseRowId = (rowId: string): Record<string, string | null> => {
+/** 只按目录里的完整主键生成条件，客户端不能指定其他定位列。 */
+export const whereClause = (
+  columns: readonly { name: string; primary: boolean }[],
+  rowId: string,
+  offset: number,
+): { sql: string; params: string[] } => {
   let parsed: unknown;
 
   try {
@@ -88,38 +59,51 @@ const parseRowId = (rowId: string): Record<string, string | null> => {
     throw withCode('行标识不合法', 'EINVAL');
   }
 
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw withCode('行标识不合法', 'EINVAL');
+  const keys = columns.filter((column) => column.primary);
+
+  if (!isObject(parsed) || !keys.length || Object.keys(parsed).length !== keys.length) {
+    throw withCode('需要完整主键才能定位一行', 'EINVAL');
   }
 
-  const entries = Object.entries(parsed as Record<string, unknown>);
+  const params = keys.map(({ name }) => {
+    const value = parsed[name];
 
-  if (entries.length === 0) {
-    throw withCode('缺少定位条件：不允许无 WHERE 的写入', 'EINVAL');
-  }
-
-  return Object.fromEntries(
-    entries.map(([key, value]) => [key, value === null ? null : String(value)]),
-  );
-};
-
-/** 定位条件：主键列或 `ctid`，参数从 `offset` 之后开始编号 */
-const whereClause = (
-  keys: Record<string, string | null>,
-  offset: number,
-): { sql: string; params: unknown[] } => {
-  const params: unknown[] = [];
-  const parts = Object.entries(keys).map(([column, value], index) => {
-    params.push(value);
-
-    if (column === '__ctid') {
-      return `ctid = $${offset + index}::tid`;
+    if (!Object.hasOwn(parsed, name) || typeof value !== 'string') {
+      throw withCode('主键列缺失或值不合法', 'EINVAL');
     }
 
-    return `${quoteIdent(column)} = $${offset + index}`;
+    return value;
   });
+  const sql = keys.map(({ name }, index) => `${quoteIdent(name)} = $${offset + index}`).join(' and ');
 
-  return { params, sql: parts.join(' and ') };
+  return { params, sql };
+};
+
+/** 在事务提交前调用，异常由 withWriteClient 回滚。 */
+export const assertSingleRow = (count: number): void => {
+  if (count !== 1) {
+    throw withCode(`匹配到 ${count} 行，无法定位唯一记录，请刷新后重试`, 'ECONFLICT');
+  }
+};
+
+/** 编辑时按主键取未裁剪的值，按列名返回，避免列顺序变化导致错位。 */
+export const readEditRow = async (
+  database: string, schema: string, table: string, rowId: string, mode: DbMode,
+) => {
+  assertEditable(mode);
+
+  const columns = await readWritableColumns(database, schema, table);
+  const where = whereClause(columns, rowId, 1);
+  const fields = columns.map(({ name }) => quoteIdent(name)).join(', ');
+  const rows = await readTextRows(
+    database,
+    `select ${fields} from ${quoteIdent(schema)}.${quoteIdent(table)} where ${where.sql} limit 2`,
+    where.params,
+  );
+
+  assertSingleRow(rows.length);
+
+  return Object.fromEntries(columns.map(({ name }, index) => [name, rows[0]?.[index]]));
 };
 
 /** 展示用的语句：把参数换回字面量，仅供读，不复用去执行 */
@@ -155,6 +139,7 @@ const runMutation = async (
       const result = await client.query({ text: sql, values: params });
 
       affected = result.rowCount ?? 0;
+      assertSingleRow(affected);
     });
   } catch (error) {
     failure = error;
@@ -268,11 +253,10 @@ export const updateRow = async (
     }
   }
 
-  const keys = parseRowId(rowId);
   const assignments = entries.map(
     ([name], index) => `${quoteIdent(name)} = $${index + 1}`,
   );
-  const where = whereClause(keys, entries.length + 1);
+  const where = whereClause(columns, rowId, entries.length + 1);
   const sql = `update ${quoteIdent(schema)}.${quoteIdent(table)} set ${assignments.join(', ')} where ${where.sql}`;
 
   return runMutation(
@@ -304,15 +288,7 @@ export const deleteRow = async (
   assertEditable(mode);
 
   const columns = await readWritableColumns(database, schema, table);
-  const known = new Set(columns.map((column) => column.name));
-
-  for (const name of Object.keys(parseRowId(rowId))) {
-    if (name !== '__ctid' && !known.has(name)) {
-      throw withCode(`表里没有列 ${name}`, 'EINVAL');
-    }
-  }
-
-  const where = whereClause(parseRowId(rowId), 1);
+  const where = whereClause(columns, rowId, 1);
   const sql = `delete from ${quoteIdent(schema)}.${quoteIdent(table)} where ${where.sql}`;
 
   return runMutation(

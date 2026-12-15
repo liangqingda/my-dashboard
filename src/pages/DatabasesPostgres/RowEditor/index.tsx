@@ -3,22 +3,23 @@
  *
  * 三态很清楚：勾了 NULL 就是 `null`；没勾且输入框有内容就是那个字符串；
  * 新增时输入框留空 = 这一列不传（走数据库默认值），改行时不会有这个第三态——
- * 改行送的是每一列的当前值，留空就是真的改成空串。
+ * 改行只送值发生变化的列，留空就是真的改成空串。
  *
  * 行定位只认父级传下来的 `rowId`，弹窗自己不拼 `WHERE`。
  */
 
 import { useState } from 'react';
-import { Alert, Button, Group, Text } from '@mantine/core';
+import { Alert, Button, Group, Text, Textarea } from '@mantine/core';
 
 import FreeChoice from '@/components/fields/FreeChoice';
-import FreeInput from '@/components/fields/FreeInput';
 import FreeModal from '@/components/modals/FreeModal';
 import { useMounted } from '@/hooks/useMounted';
 import { notify } from '@/utils/notify';
 
 import { insertDbRow, updateDbRow } from '../utils/api';
 import type { DbCell, DbMode, DbMutation, DbResultColumn, DbTarget } from '../types';
+
+import { collectValues } from './utils';
 
 import styles from './index.scss';
 
@@ -81,26 +82,7 @@ const RowEditor = ({
     setNulls((current) => current.map((item, at) => (at === index ? next : item)));
   };
 
-  /** 组装提交值：改行送全部列，新增跳过留空列 */
-  const collect = (): Record<string, DbCell> => {
-    const payload: Record<string, DbCell> = {};
-
-    columns.forEach((column, index) => {
-      if (nulls[index]) {
-        payload[column.name] = null;
-
-        return;
-      }
-
-      const text = values[index] ?? '';
-
-      if (editing || text !== '') {
-        payload[column.name] = text;
-      }
-    });
-
-    return payload;
-  };
+  const changes = collectValues(columns, row?.cells, values, nulls);
 
   const submit = async () => {
     setSaving(true);
@@ -108,8 +90,8 @@ const RowEditor = ({
 
     try {
       const payload = row
-        ? await updateDbRow({ mode, rowId: row.rowId, target, values: collect() })
-        : await insertDbRow({ mode, target, values: collect() });
+        ? await updateDbRow({ mode, rowId: row.rowId, target, values: changes })
+        : await insertDbRow({ mode, target, values: changes });
 
       if (!mounted.current) {
         return;
@@ -144,7 +126,7 @@ const RowEditor = ({
       <div className={styles.body}>
         <Text c="dimmed" size="xs">
           {editing
-            ? `${target.schema}.${target.name} · 改完一次性提交，任一列失败整行不落`
+            ? `${target.schema}.${target.name} · 仅保存改动的列，任一列失败整行不落`
             : `${target.schema}.${target.name} · 留空的列不写，走数据库默认值`}
         </Text>
         <div className={styles.grid}>
@@ -158,17 +140,20 @@ const RowEditor = ({
                   {column.type}
                 </Text>
               </Group>
-              <FreeInput
-                ariaLabel={`${column.name} 的值`}
-                onChange={(next) => {
+              <Textarea
+                aria-label={`${column.name} 的值`}
+                autosize
+                maxRows={10}
+                minRows={1}
+                onChange={(event) => {
                   // 勾了 NULL 就不收输入：值由复选框决定，输入框只显示占位
                   if (nulls[index] !== true) {
-                    setValueAt(index, next);
+                    setValueAt(index, event.currentTarget.value);
                   }
                 }}
                 placeholder={placeholderOf(column, nulls[index] === true)}
                 value={nulls[index] ? '' : (values[index] ?? '')}
-                width="100%"
+                w="100%"
               />
               <FreeChoice
                 checked={nulls[index] === true}
@@ -190,7 +175,7 @@ const RowEditor = ({
           <Button onClick={onClose} size="xs" variant="default">
             取消
           </Button>
-          <Button loading={saving} onClick={() => void submit()} size="xs">
+          <Button disabled={editing && !Object.keys(changes).length} loading={saving} onClick={() => void submit()} size="xs">
             {editing ? '保存' : '插入'}
           </Button>
         </Group>

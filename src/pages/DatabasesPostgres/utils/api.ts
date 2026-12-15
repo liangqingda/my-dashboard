@@ -230,6 +230,22 @@ export const insertDbRow = (input: RowWriteBase & {
     payloadLabel: '插入结果',
   });
 
+/** 按完整主键读取编辑原值，列表摘要永远不进入表单。 */
+export const fetchEditRow = (input: RowWriteBase & { rowId: string }) =>
+  fetchJson(`${DB_PREFIX}/rows/detail`, {
+    body: {
+      database: input.target.database,
+      mode: input.mode,
+      rowId: input.rowId,
+      schema: input.target.schema,
+      table: input.target.name,
+    },
+    failureMessage: '读取原值失败',
+    method: 'POST',
+    parse: (payload) => envelopeOf<{ values: Record<string, string | null> }>(payload, 'values', 'object'),
+    payloadLabel: '编辑原值',
+  });
+
 /**
  * 改一行。
  *

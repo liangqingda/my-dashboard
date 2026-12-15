@@ -12,7 +12,7 @@ import { backupDirectory, createSnapshot, readLog } from './db-backup.ts';
 import { executeSql, previewSql, terminateSession } from './db-execute.ts';
 import type { DbMode } from './db-execute.ts';
 import { readHealth } from './db-health.ts';
-import { deleteRow, insertRow, updateRow } from './db-mutate.ts';
+import { deleteRow, insertRow, readEditRow, updateRow } from './db-mutate.ts';
 import { isObject } from './is-object.ts';
 import { isSameOrigin } from './middleware-host.ts';
 import { readJsonBody } from './read-json-body.ts';
@@ -153,6 +153,15 @@ const valuesOf = (payload: Record<string, unknown>): Record<string, string | nul
       return [key, String(value)];
     }),
   );
+};
+
+/** 编辑弹窗单独读取完整值。 */
+export const runReadEditRow = async (req: IncomingMessage): Promise<unknown> => {
+  const payload = await readObjectBody(req);
+  const { database, schema, table, mode } = rowTargetOf(payload);
+  const rowId = stringOf(payload, 'rowId', { required: true, max: 20_000 });
+
+  return { values: await readEditRow(database, schema, table, rowId, mode) };
 };
 
 /** `POST /rows/insert` */

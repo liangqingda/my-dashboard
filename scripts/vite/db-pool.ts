@@ -1,7 +1,7 @@
 /**
  * 本机 PostgreSQL 的连接与查询收口：连接参数、连接池、只读事务、行值归一化。
  *
- * 这个模块只做「读」：每条语句都跑在 `BEGIN READ ONLY` 事务里，语句自带写入也会被数据库
+ * 读写分别使用独立事务。只读入口的每条语句都跑在 `BEGIN READ ONLY` 事务里，语句自带写入也会被数据库
  * 拒绝——比按关键字拦 SQL 可靠，`WITH x AS (DELETE …)` 这种写法拦关键字是拦不住的。
  * 语句超时同一次设好，调用方不必自己再设 deadline。
  *
@@ -219,7 +219,7 @@ export const withBareClient = async <Result>(
 };
 
 /** 把值截到上限，并标出原本有多长 */
-const clip = (text: string): string =>
+export const clip = (text: string): string =>
   text.length > MAX_CELL_LENGTH
     ? `${text.slice(0, MAX_CELL_LENGTH)}…（共 ${text.length} 字符）`
     : text;

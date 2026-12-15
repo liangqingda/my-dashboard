@@ -1,7 +1,7 @@
 /**
  * 表数据分页：按主键（没有主键时按 `ctid`）稳定排序，单列筛选。
  *
- * 每行额外带一个行标识：有主键用主键值，没有主键用 `ctid`，视图没有标识。
+ * 每行额外带一个行标识：仅有主键的表允许逐行改删。
  * 行级改 / 删只认这个标识，页面不需要自己拼 `WHERE`。
  *
  * 这里刻意不用 OFFSET + count 之外的玩法：本机库都是几十 MB 的量级，`count(*)`
@@ -9,7 +9,7 @@
  * 总数显示成「约 N 行」，不假装精确。
  */
 
-import { queryReadOnly, queryRows } from './db-pool.ts';
+import { clip, queryRows, withReadOnlyClient } from './db-pool.ts';
 import type { QueryCell, QueryColumn } from './db-pool.ts';
 import { withCode } from './http-error.ts';
 
@@ -51,15 +51,15 @@ export type DbRowsColumn = QueryColumn & {
 
 /** 一页数据 */
 export type DbRowsPage = {
-  /** 列（不含内部用的 `__ctid`） */
+  /** 列 */
   columns: DbRowsColumn[];
   /** 行（按列顺序） */
   rows: QueryCell[][];
   /** 每行的定位标识（JSON），`null` = 这一行不可定位，不能改也不能删 */
   rowIds: Array<string | null>;
-  /** 定位用的键：主键列名；没有主键时为空数组（此时按 `ctid` 定位） */
+  /** 定位用的键：主键列名；没有主键时为空数组 */
   keys: string[];
-  /** 是否可改：普通表且有可用的定位方式 */
+  /** 是否支持新增；改删还要求有主键 */
   editable: boolean;
   /** 当前页（从 0 开始） */
   page: number;
@@ -105,6 +105,51 @@ export const quoteIdent = (value: string): string => `"${value.replace(/"/gu, '"
 const escapeLike = (value: string): string =>
   value.replace(/[\\%_]/gu, (match) => `\\${match}`);
 
+/** 列表与写入共用主键定义，排除 INCLUDE 列。 */
+export const readRowColumns = async (database: string, schema: string, name: string) => {
+  const columns = await queryRows<RowColumn>(
+    database,
+    `select a.attname as name,
+            format_type(a.atttypid, a.atttypmod) as type,
+            exists (select 1
+                      from pg_index i
+                     where i.indrelid = a.attrelid
+                       and i.indisprimary
+                       and a.attnum = any(i.indkey[0:i.indnkeyatts - 1])) as primary,
+            c.relkind as kind,
+            greatest(c.reltuples, 0)::bigint as row_estimate
+       from pg_attribute a
+       join pg_class c on c.oid = a.attrelid
+       join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = $1
+        and c.relname = $2
+        and c.relkind in ('r', 'p', 'v', 'm')
+        and a.attnum > 0
+        and not a.attisdropped
+      order by a.attnum`,
+    [schema, name],
+  );
+
+  if (columns.length === 0) {
+    throw withCode('这个表 / 视图已经不存在了', 'ENOENT');
+  }
+
+  return columns;
+};
+
+/** 保留 PostgreSQL 文本格式，避免时间精度、数组和大数在 JS 转换中丢失。 */
+export const readTextRows = async (database: string, text: string, values: unknown[]) =>
+  withReadOnlyClient(database, async (client) => {
+    const result = await client.query<Array<string | null>>({
+      rowMode: 'array',
+      text,
+      types: { getTypeParser: () => (value: string) => value },
+      values,
+    });
+
+    return result.rows;
+  });
+
 /**
  * 读一页表数据。
  *
@@ -129,33 +174,7 @@ export const readRows = async (
     filter?: DbRowFilter;
   },
 ): Promise<DbRowsPage> => {
-  const columns = await queryRows<RowColumn>(
-    database,
-    `select a.attname as name,
-            format_type(a.atttypid, a.atttypmod) as type,
-            exists (select 1
-                      from pg_index i
-                     where i.indrelid = a.attrelid
-                       and i.indisprimary
-                       and a.attnum = any(i.indkey)) as primary,
-            c.relkind as kind,
-            greatest(c.reltuples, 0)::bigint as row_estimate
-       from pg_attribute a
-       join pg_class c on c.oid = a.attrelid
-       join pg_namespace n on n.oid = c.relnamespace
-      where n.nspname = $1
-        and c.relname = $2
-        and c.relkind in ('r', 'p', 'v', 'm')
-        and a.attnum > 0
-        and not a.attisdropped
-      order by a.attnum`,
-    [schema, name],
-  );
-
-  if (columns.length === 0) {
-    throw withCode('这个表 / 视图已经不存在了', 'ENOENT');
-  }
-
+  const columns = await readRowColumns(database, schema, name);
   const names = new Set(columns.map((column) => column.name));
   const page = Number.isFinite(options.page) ? Math.max(0, Math.trunc(options.page)) : 0;
   const pageSize = Math.min(
@@ -239,50 +258,34 @@ export const readRows = async (
     columns.filter((column) => column.primary).map((column) => column.name),
   );
   const writable = columns[0]?.kind === 'r' || columns[0]?.kind === 'p';
-  const hasPrimary = primaryNames.size > 0;
-  // 没有主键的普通表补一列物理位置：它是这张表唯一能稳定定位到某一行、又不要求用户改表结构的东西
-  const ctidSelect = writable && !hasPrimary ? ', ctid::text as __ctid' : '';
-  const result = await queryReadOnly(
+  const started = Date.now();
+  const fields = columns.map((column) => quoteIdent(column.name)).join(', ');
+  const rows = await readTextRows(
     database,
-    `select *${ctidSelect} from ${target}${where}${order} limit ${pageSize} offset ${page * pageSize}`,
+    `select ${fields} from ${target}${where}${order} limit ${pageSize} offset ${page * pageSize}`,
     values,
   );
-
-  const visible = result.columns.filter((column) => column.name !== '__ctid');
-  const ctidIndex = result.columns.findIndex((column) => column.name === '__ctid');
-  const keyIndexes = visible.flatMap((column, index) =>
-    primaryNames.has(column.name) ? [{ index, name: column.name }] : [],
+  const keyIndexes = columns.flatMap((column, index) =>
+    column.primary ? [{ index, name: column.name }] : [],
   );
-  const rowIds = result.rows.map((row) => {
-    if (hasPrimary) {
-      return JSON.stringify(
-        Object.fromEntries(keyIndexes.map((item) => [item.name, row[item.index] ?? null])),
-      );
-    }
-
-    if (ctidIndex >= 0) {
-      return JSON.stringify({ __ctid: row[ctidIndex] ?? null });
-    }
-
-    return null;
-  });
+  const rowIds = rows.map((row) =>
+    keyIndexes.length
+      ? JSON.stringify(Object.fromEntries(keyIndexes.map(({ name: key, index }) => [key, row[index]])))
+      : null,
+  );
 
   return {
-    columns: visible.map((column) => ({
-      name: column.name,
-      primary: primaryNames.has(column.name),
-      type: column.type,
-    })),
-    durationMs: result.durationMs,
-    editable: writable && (hasPrimary || ctidIndex >= 0),
+    columns: columns.map(({ name: key, primary, type }) => ({ name: key, primary, type })),
+    durationMs: Date.now() - started,
+    editable: writable,
     hasNext: totalExact
       ? (page + 1) * pageSize < total
-      : result.rows.length === pageSize,
+      : rows.length === pageSize,
     keys: [...primaryNames],
     page,
     pageSize,
     rowIds,
-    rows: result.rows.map((row) => row.slice(0, visible.length)),
+    rows: rows.map((row) => row.map((cell) => cell === null ? null : clip(cell))),
     total,
     totalExact,
   };

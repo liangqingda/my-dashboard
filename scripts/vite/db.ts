@@ -35,6 +35,7 @@ import {
   runExecute,
   runHealth,
   runInsertRow,
+  runReadEditRow,
   runLog,
   runPreview,
   runTerminate,
@@ -213,6 +214,12 @@ const dispatch = async (req: IncomingMessage, url: URL): Promise<unknown> => {
     return runExecute(req);
   }
 
+  if (path === '/rows/detail') {
+    requireMethod(req, 'POST');
+
+    return runReadEditRow(req);
+  }
+
   if (path === '/rows/insert') {
     requireMethod(req, 'POST');
 
@@ -262,7 +269,7 @@ const statusFor = (error: unknown): number => {
     return 403;
   }
 
-  if (code === 'ECONFIRM') {
+  if (code === 'ECONFLICT' || code === 'ECONFIRM') {
     return 409;
   }
 
