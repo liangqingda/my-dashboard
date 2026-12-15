@@ -120,8 +120,9 @@ export const deleteEnglishNoteWithNotice = async (
 export const saveEnglishNoteWithCommitNotice = async (
   name: string,
   content: string,
+  original: string,
 ): Promise<{ notice?: string }> => {
-  const saved = await saveEnglishNote(name, content);
+  const saved = await saveEnglishNote(name, content, original);
 
   return saved.commitError
     ? { notice: `自动提交失败：${saved.commitError}` }

@@ -3,6 +3,7 @@
  * 笔记来源为 learn-english 仓库的 learning-record-notes/*.md。
  */
 
+import type { MarkdownSave } from '@/components/modals/MarkdownPreviewModal';
 import type { MarkdownPreviewFilter } from '@/components/modals/MarkdownPreviewModal/types/filter';
 import type { UseNotesViewModeResult } from '@/hooks/useNotesViewMode';
 import type { SortState } from '@/hooks/useTableSort';
@@ -228,7 +229,7 @@ export type UseActiveNoteResult = {
   /** 关闭弹窗并清掉正文 */
   close: () => void;
   /** 保存编辑后的正文，返回值叠加在弹窗的「已保存」提示上 */
-  save: (markdown: string) => Promise<{ notice?: string }>;
+  save: MarkdownSave;
   /** 重取当前这一篇 */
   refresh: () => Promise<void>;
   /** 删除当前这一篇（两边都删，`mode` 可只删一边），成功后关弹窗并把它从列表里摘掉 */

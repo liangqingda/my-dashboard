@@ -64,6 +64,7 @@ const rejected = (issues: object[]): object => ({
   written: false,
 });
 
+const VERSION = 'a'.repeat(64);
 const NOTE = 'learning-record-notes/errors/errors-a.md';
 
 const cleanup = async (repo: string): Promise<void> => {
@@ -71,11 +72,25 @@ const cleanup = async (repo: string): Promise<void> => {
 };
 
 describe('保存笔记：调用记录仓库的笔记脚本', () => {
+  it('冲突单独标记，缺失版本时拒绝执行写入', async () => {
+    const repo = await makeRepo(echoing({ code: 'ECONFLICT', error: '版本冲突' }, 3));
+
+    try {
+      await assert.rejects(writeNoteFile(repo, NOTE, '草稿', VERSION), {
+        code: 'ECONFLICT',
+        message: '版本冲突',
+      });
+      await assert.rejects(writeNoteFile(repo, NOTE, '草稿', ''), /有效的笔记版本/u);
+    } finally {
+      await cleanup(repo);
+    }
+  });
+
   it('正常写入时把脚本的写入与校验状态收敛出来', async () => {
     const repo = await makeRepo(echoing(accepted()));
 
     try {
-      const result = await writeNoteFile(repo, NOTE, '# 正文\n');
+      const result = await writeNoteFile(repo, NOTE, '# 正文\n', VERSION);
 
       assert.deepEqual(result, { status: 'valid', written: true });
     } finally {
@@ -95,6 +110,7 @@ describe('保存笔记：调用记录仓库的笔记脚本', () => {
         'assert argv[0] == "write", argv',
         'assert argv[1] == "--file", argv',
         `assert argv[2] == ${JSON.stringify(NOTE)}, argv`,
+        `assert argv[5:] == ["--expected-sha256", "${VERSION}"], argv`,
         'assert argv[3] == "--content-file", argv',
         'content = Path(argv[4]).read_text(encoding="utf-8")',
         `assert content == json.loads(${literal(body)}), repr(content)`,
@@ -104,7 +120,7 @@ describe('保存笔记：调用记录仓库的笔记脚本', () => {
     );
 
     try {
-      const result = await writeNoteFile(repo, NOTE, body);
+      const result = await writeNoteFile(repo, NOTE, body, VERSION);
 
       assert.equal(result.written, true);
     } finally {
@@ -125,7 +141,7 @@ describe('保存笔记：调用记录仓库的笔记脚本', () => {
 
     try {
       await assert.rejects(
-        writeNoteFile(repo, NOTE, '# 正文\n'),
+        writeNoteFile(repo, NOTE, '# 正文\n', VERSION),
         /笔记校验未通过，已撤销保存。第 12 行：轮次信息表/u,
       );
     } finally {
@@ -148,7 +164,7 @@ describe('保存笔记：调用记录仓库的笔记脚本', () => {
 
     try {
       await assert.rejects(
-        writeNoteFile(repo, 'README.md', '# 正文\n'),
+        writeNoteFile(repo, 'README.md', '# 正文\n', VERSION),
         /note path must live under learning-record-notes/u,
       );
     } finally {

@@ -17,6 +17,7 @@ import type {
   MarkdownPreviewMastered,
   MarkdownPreviewRemove,
   MarkdownPreviewSectionFocus,
+  MarkdownSave,
 } from '@/components/modals/MarkdownPreviewModal';
 import { useMarkdownDockActions } from '@/components/modals/MarkdownPreviewModal/DockActions/hooks/useMarkdownDockActions';
 import { isLocalCapable } from '@/utils/app-mode';
@@ -69,7 +70,7 @@ type FallbackShellProps = {
   Editor?: ComponentType<MarkdownEditorProps>;
   mastered?: MarkdownPreviewMastered;
   remove?: MarkdownPreviewRemove;
-  onSave?: (markdown: string) => Promise<{ notice?: string }>;
+  onSave?: MarkdownSave;
   onRefresh?: (() => Promise<void> | void) | null;
   onRequestClose: () => void;
 };

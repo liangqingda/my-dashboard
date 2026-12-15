@@ -304,7 +304,7 @@ export const queryReadOnly = async (
   withReadOnlyClient(database, async (client) => {
     const names = await typeNamesFor(database, client);
     const started = Date.now();
-    const result = await client.query({ text: sql, values: params });
+    const result = await client.query<unknown[]>({ rowMode: 'array', text: sql, values: params });
 
     return buildOutcome(result, names, Date.now() - started);
   });
@@ -335,7 +335,7 @@ export const queryRows = async <Row extends Record<string, unknown>>(
 type RawResult = {
   command: string;
   fields: Array<{ name: string; dataTypeID: number }>;
-  rows: Array<Record<string, unknown>>;
+  rows: unknown[][];
 };
 
 /**
@@ -355,7 +355,7 @@ export const buildOutcome = async (
 ): Promise<QueryOutcome> => {
   const truncated = result.rows.length > MAX_ROWS;
   const rows = (truncated ? result.rows.slice(0, MAX_ROWS) : result.rows).map(
-    (row) => result.fields.map((field) => toCell(row[field.name])),
+    (row) => row.map(toCell),
   );
 
   return {

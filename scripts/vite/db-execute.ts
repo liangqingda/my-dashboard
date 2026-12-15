@@ -23,6 +23,7 @@ import {
   queryRows,
   typeNamesFor,
   withBareClient,
+  withReadOnlyClient,
   withWriteClient,
 } from './db-pool.ts';
 import type { QueryOutcome } from './db-pool.ts';
@@ -165,48 +166,29 @@ export const previewSql = async (
   };
 };
 
-/** 执行一条语句并记下 command / affected */
-const runStatement = async (
-  client: PoolClient,
-  statement: ClassifiedStatement,
-): Promise<{ command: string; affected: number; result: unknown }> => {
-  const result = await client.query({ text: statement.text });
-
-  return {
-    affected: result.rowCount ?? 0,
-    command: result.command,
-    result,
-  };
-};
-
 /** 把逐条结果收成回包：有结果集的最后一条作为 `result` */
 const collect = async (
   client: PoolClient,
   statements: ClassifiedStatement[],
   started: number,
-  namesPromise: Promise<Map<number, string>>,
+  names: Map<number, string>,
 ): Promise<{ outcomes: DbStatementOutcome[]; result: QueryOutcome | null }> => {
   const outcomes: DbStatementOutcome[] = [];
   let result: QueryOutcome | null = null;
 
   for (const statement of statements) {
-    const outcome = await runStatement(client, statement);
-    const raw = outcome.result as {
-      command: string;
-      fields: Array<{ name: string; dataTypeID: number }>;
-      rows: Array<Record<string, unknown>>;
-    };
+    const raw = await client.query<unknown[]>({ rowMode: 'array', text: statement.text });
 
     outcomes.push({
-      affected: outcome.affected,
-      command: outcome.command,
+      affected: raw.rowCount ?? 0,
+      command: raw.command,
       text: statement.text.slice(0, 200),
     });
 
     if (raw.fields.length > 0) {
       result = await buildOutcome(
         raw,
-        await namesPromise,
+        names,
         Date.now() - started,
       );
     }
@@ -263,27 +245,16 @@ export const executeSql = async (
   let failure: unknown = null;
 
   try {
-    if (mode === 'browse' || (plan.statements.length === 1 && plan.kind === 'read')) {
-      // 浏览档整段走只读事务；单条读也走它，省一条写连接
-      result = await queryReadOnly(database, plan.statements.map((item) => item.text).join('; '));
-      outcomes = [{ affected: result.rowCount, command: result.command, text: plan.statements[0]?.text.slice(0, 200) ?? '' }];
-    } else if (plan.bare) {
-      await withBareClient(database, async (client) => {
-        const names = typeNamesFor(database, client);
-        const collected = await collect(client, plan.statements, started, names);
+    const readOnly = mode === 'browse' || (plan.statements.length === 1 && plan.kind === 'read');
+    const withClient = readOnly ? withReadOnlyClient : plan.bare ? withBareClient : withWriteClient;
+    const collected = await withClient(database, async (client) => {
+      const names = await typeNamesFor(database, client);
 
-        outcomes = collected.outcomes;
-        result = collected.result;
-      });
-    } else {
-      await withWriteClient(database, async (client) => {
-        const names = typeNamesFor(database, client);
-        const collected = await collect(client, plan.statements, started, names);
+      return collect(client, plan.statements, started, names);
+    });
 
-        outcomes = collected.outcomes;
-        result = collected.result;
-      });
-    }
+    outcomes = collected.outcomes;
+    result = collected.result;
   } catch (error) {
     failure = error;
   }

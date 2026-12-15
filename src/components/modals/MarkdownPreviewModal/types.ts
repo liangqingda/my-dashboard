@@ -17,6 +17,8 @@ import type {
   MarkdownPreviewFilter,
 } from './types/filter';
 
+export type MarkdownSave = (markdown: string, original: string) => Promise<{ notice?: string }>;
+
 /**
  * 定制编辑器可选实现的能力：按标题目录的下标把自己那一节滚进视野。
  * 编辑态正文不渲染，目录没法靠 `scrollIntoView` 找标题，只能由编辑器自己定位；
@@ -115,7 +117,7 @@ export type MarkdownPreviewModalProps = {
    */
   onRefresh?: (() => Promise<void> | void) | null;
   /** 保存编辑后的 Markdown；提供后 header 才会出现「编辑」图标按钮 */
-  onSave?: (markdown: string) => Promise<{ notice?: string }>;
+  onSave?: MarkdownSave;
   /**
    * 这一类 Markdown 的定制编辑器。不传则点「编辑」只给出定制提示——
    * 通用组件不假设任何文档结构，编辑逻辑归调用方（见 personalize-edit-markdown）。
@@ -702,7 +704,7 @@ export type NoteEditingOptions = {
   /** 是否提供了定制编辑器 */
   hasEditor: boolean;
   /** 保存落盘，由调用方实现 */
-  onSave?: (markdown: string) => Promise<{ notice?: string }>;
+  onSave?: MarkdownSave;
 };
 
 /** 保存状态提示：都记着所属文档，换篇后自动失效 */
@@ -809,7 +811,7 @@ export type MarkdownDockActions = {
   /** 重取正文 */
   onRefresh?: (() => Promise<void> | void) | null;
   /** 保存编辑 */
-  onSave?: (markdown: string) => Promise<{ notice?: string }>;
+  onSave?: MarkdownSave;
   /** 这一类文档的编辑器 */
   Editor?: ComponentType<MarkdownEditorProps>;
   /** 预览态筛选 */

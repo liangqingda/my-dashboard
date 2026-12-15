@@ -30,6 +30,8 @@ export function useNoteEditing({
   hasEditor,
   onSave,
 }: NoteEditingOptions): NoteEditingState {
+  // 编辑期间后台重取可能更新 markdown，保存仍须比对进入编辑时的原文。
+  const [original, setOriginal] = useState('');
   const [draft, setDraftState] = useState<string | null>(null);
   /** 编辑态下是否切到「预览草稿」：编辑器留在原地，只是换成只读渲染 */
   const [previewing, setPreviewing] = useState(false);
@@ -47,7 +49,7 @@ export function useNoteEditing({
   /** 「已保存」提示的定时器句柄，连续保存时先清掉上一个 */
   const savedTimer = useRef<number | null>(null);
   const editing = draft !== null;
-  const dirty = draft !== null && draft !== markdown;
+  const dirty = draft !== null && draft !== original;
   /** 当前这一篇的提示：标题对不上（换篇了）就当没有 */
   const currentHints = hints.document === documentTitle ? hints : EMPTY_HINTS;
 
@@ -83,6 +85,7 @@ export function useNoteEditing({
   /** 真正退出编辑态（草稿丢掉，弹窗本身还开着，关闭按钮随之恢复） */
   const stopEditing = useCallback(() => {
     clearSavedTimer();
+    setOriginal('');
     setDraftState(null);
     setPreviewing(false);
     setAskDiscard(false);
@@ -109,6 +112,7 @@ export function useNoteEditing({
     setAskDiscard(false);
     setPreviewing(false);
     setHints(EMPTY_HINTS);
+    setOriginal(markdown);
     setDraftState(markdown);
   };
 
@@ -134,7 +138,9 @@ export function useNoteEditing({
     updateHints({ error: null });
 
     try {
-      const result = await onSave(savedDraft);
+      const result = await onSave(savedDraft, original);
+
+      setOriginal(savedDraft);
 
       // 保存期间用户又改了内容，就别把他的新输入一起清掉
       setDraftState((current) => (current === savedDraft ? null : current));

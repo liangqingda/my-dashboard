@@ -232,7 +232,7 @@ export const useActiveNote = ({
    * 重取失败不影响保存结果，下次打开会重新取。
    */
   const save = useCallback(
-    async (markdown: string) => {
+    async (markdown: string, original: string) => {
       if (!active) {
         return {};
       }
@@ -240,6 +240,7 @@ export const useActiveNote = ({
       const result = await saveEnglishNoteWithCommitNotice(
         active.name,
         markdown,
+        original,
       );
 
       try {

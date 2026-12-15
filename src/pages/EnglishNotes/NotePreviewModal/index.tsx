@@ -8,6 +8,7 @@ import type {
   MarkdownPreviewFilter,
   MarkdownPreviewMastered,
   MarkdownPreviewNoteLink,
+  MarkdownSave,
 } from '@/components/modals/MarkdownPreviewModal';
 import type { FreeModalBack } from '@/components/modals/FreeModal/types';
 
@@ -39,7 +40,7 @@ type NotePreviewModalProps = {
   onNext: (() => void) | null;
   onPrevious: (() => void) | null;
   onRefresh: (() => Promise<void>) | null;
-  onSave: ((markdown: string) => Promise<{ notice?: string }>) | undefined;
+  onSave: MarkdownSave | undefined;
   opened: boolean;
   position: { index: number; total: number } | undefined;
   remove: ((mode?: NoteDeleteMode) => Promise<void>) | undefined;

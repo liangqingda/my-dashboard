@@ -105,6 +105,29 @@ export const quoteIdent = (value: string): string => `"${value.replace(/"/gu, '"
 const escapeLike = (value: string): string =>
   value.replace(/[\\%_]/gu, (match) => `\\${match}`);
 
+/** 同值时追加剩余主键。无主键的实体表用关系和物理位置区分分区内外的行。 */
+export const rowOrder = (
+  columns: Pick<RowColumn, 'name' | 'primary' | 'kind'>[],
+  sort?: DbRowSort,
+): string => {
+  const parts = sort
+    ? [`${quoteIdent(sort.column)} ${sort.direction === 'desc' ? 'DESC' : 'ASC'} nulls last`]
+    : [];
+  const keys = columns.filter((column) => column.primary);
+
+  for (const key of keys) {
+    if (key.name !== sort?.column) {
+      parts.push(`${quoteIdent(key.name)} ASC`);
+    }
+  }
+
+  if (!keys.length && columns[0] && ['r', 'p', 'm'].includes(columns[0].kind)) {
+    parts.push('tableoid ASC', 'ctid ASC');
+  }
+
+  return parts.length ? ` order by ${parts.join(', ')}` : '';
+};
+
 /** 列表与写入共用主键定义，排除 INCLUDE 列。 */
 export const readRowColumns = async (database: string, schema: string, name: string) => {
   const columns = await queryRows<RowColumn>(
@@ -216,27 +239,8 @@ export const readRows = async (
     }
   }
 
-  const orderParts: string[] = [];
-
-  if (options.sort) {
-    orderParts.push(
-      `${quoteIdent(options.sort.column)} ${options.sort.direction === 'desc' ? 'DESC' : 'ASC'} nulls last`,
-    );
-  } else {
-    const primaryKey = columns
-      .filter((column) => column.primary)
-      .map((column) => `${quoteIdent(column.name)} ASC`);
-
-    if (primaryKey.length > 0) {
-      orderParts.push(...primaryKey);
-    } else if (columns[0]?.kind === 'r' || columns[0]?.kind === 'p') {
-      // 没有主键的普通表用物理位置兜住翻页稳定性；视图没有 ctid，只能不排序
-      orderParts.push('ctid ASC');
-    }
-  }
-
   const where = conditions.length > 0 ? ` where ${conditions.join(' and ')}` : '';
-  const order = orderParts.length > 0 ? ` order by ${orderParts.join(', ')}` : '';
+  const order = rowOrder(columns, options.sort);
   const estimate = Number(columns[0]?.row_estimate ?? 0);
   let total = estimate;
   let totalExact = false;

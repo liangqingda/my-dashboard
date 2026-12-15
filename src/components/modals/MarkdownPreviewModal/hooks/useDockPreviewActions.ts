@@ -13,6 +13,7 @@ import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewMastered,
   MarkdownPreviewNoteLink,
+  MarkdownSave,
   MarkdownPreviewRemove,
 } from '../types';
 import type { MarkdownPreviewFilter } from '../types/filter';
@@ -29,7 +30,7 @@ type UseDockPreviewActionsOptions = {
   onPrevious?: (() => void) | null;
   onNext?: (() => void) | null;
   onRefresh?: (() => Promise<void> | void) | null;
-  onSave?: (markdown: string) => Promise<{ notice?: string }>;
+  onSave?: MarkdownSave;
   Editor?: ComponentType<MarkdownEditorProps>;
   filter?: MarkdownPreviewFilter;
   documents?: MarkdownPreviewDocuments;

@@ -437,7 +437,9 @@
    slug 只用小写 ASCII 字母 / 数字 / 连字符。中文 slug 在源仓库写入时
    就被拒收，这里不再放行，否则预览层会比数据源头更宽容，等于替源仓库藏缺陷；
 3. **正文交给记录仓库的笔记脚本落盘与校验**（`python3 skills/take-english-study-notes/scripts/note.py write
-   --file learning-record-notes/<name> --content-file <临时草稿>`，cwd 是记录仓库根目录）：
+   --file learning-record-notes/<name> --content-file <临时草稿> --expected-sha256 <原文哈希>`，cwd 是记录仓库根目录）：
+   前端对进入编辑时的原文按 UTF-8 计算 SHA-256，PUT 必传 `expectedSha256`。脚本在锁内发现文件
+   已变化或消失时以 3 退出并返回 `ECONFLICT`，接口回 409，保留草稿且不提交。
    脚本在 `learning-record-notes/.notes.lock` 排他锁内先原子写入候选正文、再跑 `check_note.py`，
    **校验不过立刻回滚成保存前的正文**并把 `check.issues` 返回（退出码 1）——本项目只把问题行拼成一句
    `笔记校验未通过，已撤销保存。第 N 行：…` 回给页面，**不自己写 md、也不自己判断格式**。

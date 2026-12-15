@@ -239,7 +239,12 @@ export const englishNotes = (root: string): Plugin => {
 
             // 整篇正文交给记录仓库的笔记脚本写：它在锁内落盘并校验，
             // 校验不过就回滚并把问题行带回来，本项目不自己检查 md 格式
-            await writeNoteFile(repoDir, `${NOTES_DIR}/${name}`, content);
+            await writeNoteFile(
+              repoDir,
+              `${NOTES_DIR}/${name}`,
+              content,
+              typeof payload.expectedSha256 === 'string' ? payload.expectedSha256 : '',
+            );
 
             const saved = await readNote(repoDir, name);
 
@@ -253,7 +258,7 @@ export const englishNotes = (root: string): Plugin => {
               JSON.stringify({ commit, name, updatedAt: saved.updatedAt }),
             );
           } catch (error) {
-            res.statusCode = 400;
+            res.statusCode = errorCode(error) === 'ECONFLICT' ? 409 : 400;
             res.end(
               JSON.stringify({
                 code: errorCode(error) || 'EINVAL',

@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
+import { withCode } from './http-error.ts';
 import { isObject } from './is-object.ts';
 
 const runPython = promisify(execFile);
@@ -131,6 +132,7 @@ const scriptError = (error: unknown, payload: unknown): string => {
  * @param repoDir 记录仓库根目录
  * @param note 笔记相对仓库根目录的路径，如 `learning-record-notes/errors/errors-a.md`
  * @param content 整篇 Markdown 正文
+ * @param expectedSha256 进入编辑时原文的 SHA-256
  * @returns 脚本是否落盘、校验状态
  * @throws 路径不合法、校验未通过（正文已回滚）、脚本不可用时抛错，消息可直接给用户看
  */
@@ -138,7 +140,12 @@ export const writeNoteFile = async (
   repoDir: string,
   note: string,
   content: string,
+  expectedSha256: string,
 ): Promise<NoteWriteResult> => {
+  if (!/^[0-9a-f]{64}$/u.test(expectedSha256)) {
+    throw new Error('缺少有效的笔记版本，请刷新后再编辑');
+  }
+
   const directory = await mkdtemp(path.join(tmpdir(), 'my-dashboard-note-'));
   const draft = path.join(directory, 'note.md');
 
@@ -147,7 +154,7 @@ export const writeNoteFile = async (
 
     const { stdout } = await runPython(
       'python3',
-      [NOTE_SCRIPT, 'write', '--file', note, '--content-file', draft],
+      [NOTE_SCRIPT, 'write', '--file', note, '--content-file', draft, '--expected-sha256', expectedSha256],
       {
         cwd: repoDir,
         env: { ...process.env, LEARN_ENGLISH_REPO_ROOT: repoDir },
@@ -163,6 +170,10 @@ export const writeNoteFile = async (
     };
   } catch (error) {
     const payload = readFailurePayload(error);
+    if (isObject(payload) && payload.code === 'ECONFLICT') {
+      throw withCode(scriptError(error, payload), 'ECONFLICT');
+    }
+
     const issues = readIssues(payload);
 
     if (issues.length > 0) {

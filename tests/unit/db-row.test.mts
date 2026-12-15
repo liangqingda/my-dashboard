@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
 import { assertSingleRow, whereClause } from '../../scripts/vite/db-mutate.ts';
-import { clip } from '../../scripts/vite/db-pool.ts';
+import { buildOutcome, clip } from '../../scripts/vite/db-pool.ts';
+import { rowOrder } from '../../scripts/vite/db-rows.ts';
+import { deletionOf } from '../../src/pages/DatabasesPostgres/DataTab/utils.ts';
 import { collectValues } from '../../src/pages/DatabasesPostgres/RowEditor/utils.ts';
 
 const columns = ['title', 'body', 'extra'].map((name) => ({ name, type: 'text' }));
@@ -36,4 +38,34 @@ it('仅允许影响一行', () => {
   assertSingleRow(1);
   assert.throws(() => assertSingleRow(0), { code: 'ECONFLICT' });
   assert.throws(() => assertSingleRow(2), { code: 'ECONFLICT' });
+});
+
+it('确认期间刷新列表仍删除原行，未定位的行不生成确认目标', () => {
+  const page = { columns, rowIds: ['A', 'B'], rows: [['first'], ['second']] };
+  const selected = deletionOf(page, 0);
+
+  page.rows.reverse();
+  page.rowIds.reverse();
+  assert.equal(selected?.rowId, 'A');
+  assert.deepEqual(selected?.cells, ['first']);
+  assert.equal(deletionOf(page, 2), null);
+});
+
+it('同值排序补齐复合主键，分区物理位置带关系标识，普通视图不使用系统列', () => {
+  const keys = ['a', 'b'].map((name) => ({ kind: 'r', name, primary: true }));
+
+  assert.equal(rowOrder(keys), ' order by "a" ASC, "b" ASC');
+  assert.equal(rowOrder(keys, { column: 'b', direction: 'desc' }), ' order by "b" DESC nulls last, "a" ASC');
+  assert.equal(rowOrder(keys, { column: 'x', direction: 'asc' }), ' order by "x" ASC nulls last, "a" ASC, "b" ASC');
+  assert.equal(rowOrder([{ name: 'x', kind: 'p', primary: false }]), ' order by tableoid ASC, ctid ASC');
+  assert.equal(rowOrder([{ name: 'x', kind: 'v', primary: false }]), '');
+});
+
+it('查询按位置保留同名列和 NULL', async () => {
+  const fields = [23, 25].map((dataTypeID) => ({ name: 'id', dataTypeID }));
+  const rows = [[1, 'two'], [2, null]];
+  const result = await buildOutcome({ command: 'SELECT', fields, rows }, new Map(), 0);
+
+  assert.deepEqual(result.rows, rows);
+  assert.deepEqual(result.columns.map((column) => column.name), ['id', 'id']);
 });

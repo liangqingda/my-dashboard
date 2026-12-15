@@ -199,9 +199,14 @@ export const fetchEnglishNote = async (
 export const saveEnglishNote = async (
   name: string,
   content: string,
+  original: string,
 ): Promise<SavedNoteResult> => {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(original));
+  const expectedSha256 = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
   const response = await fetchResponse('/api/english/notes', {
-    body: { content, name },
+    body: { content, expectedSha256, name },
     failureMessage: isLocalCapable()
       ? '保存失败'
       : '当前宿主没有本机接口，不能保存笔记',

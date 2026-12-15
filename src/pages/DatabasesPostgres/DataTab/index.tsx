@@ -42,6 +42,8 @@ import type { DbCell, DbMode, DbResultColumn, DbRowFilter, DbTarget } from '../t
 import { cellText, describeTotal } from '../utils';
 import { deleteDbRow, fetchEditRow } from '../utils/api';
 
+import { deletionOf } from './utils';
+
 import styles from './index.scss';
 
 /** 用户还没点过列标题：不显式排序，服务端按主键 / ctid 给稳定的翻页顺序 */
@@ -66,8 +68,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
     null,
   );
   const [reading, setReading] = useState<string | null>(null);
-  /** 待删除的行下标 */
-  const [deleting, setDeleting] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<ReturnType<typeof deletionOf>>(null);
 
   const { sort, sortBy } = useTableSort<string>(NO_SORT, SORT_DEFAULTS);
   const { data, error, loading, reload } = useDbRows(target, {
@@ -128,11 +129,8 @@ const DataTab = ({ mode, target }: DataTabProps) => {
     }
   };
 
-  const deletingCells =
-    deleting === null ? null : (data?.rows[deleting] ?? null);
-
   const confirmDelete = async () => {
-    const rowId = deleting === null ? null : (data?.rowIds[deleting] ?? null);
+    const rowId = deleting?.rowId;
 
     if (!rowId) {
       return;
@@ -178,7 +176,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
                     label="删这一行"
                     onClick={() => {
                       clearError();
-                      setDeleting(rowIndex);
+                      setDeleting(deletionOf(data, rowIndex));
                     }}
                     size="xs"
                     tone="danger"
@@ -316,16 +314,16 @@ const DataTab = ({ mode, target }: DataTabProps) => {
         confirmLabel="删除"
         danger
         description={
-          deletingCells ? (
+          deleting ? (
             <div className={styles.confirmBody}>
               <Text size="sm">
                 {`从 ${target.schema}.${target.name} 删除这一行，删除后无法撤销。`}
               </Text>
               <Text c="dimmed" size="xs">
-                {data?.columns
+                {deleting.columns
                   .slice(0, 4)
                   .map((column, index) => {
-                    const cell = deletingCells[index];
+                    const cell = deleting.cells[index];
 
                     return `${column.name} = ${cell === null ? 'NULL' : cellText(cell)}`;
                   })
