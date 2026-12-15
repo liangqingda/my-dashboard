@@ -15,6 +15,8 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
+import type { DbLogEntry, DbSnapshot } from '../../src/contracts/databases.ts';
+
 import { DB_CONNECTION } from './db-pool.ts';
 
 const execFileAsync = promisify(execFile);
@@ -33,40 +35,6 @@ const LOG_MAX_BYTES = 2 * 1024 * 1024;
 
 /** 备份超时：本机几十 MB 的库够用 */
 const DUMP_TIMEOUT_MS = 120_000;
-
-/** 一条执行记录 */
-export type DbLogEntry = {
-  /** 执行时刻（ISO） */
-  at: string;
-  /** 库 */
-  database: string;
-  /** 语句全文（多句按原样存，用 `; ` 连接） */
-  sql: string;
-  /** 当时选中的档位 */
-  mode: string;
-  /** 语句大类 */
-  kind: string;
-  /** 是否成功 */
-  ok: boolean;
-  /** 耗时（毫秒） */
-  durationMs: number;
-  /** 最后一条语句的 command tag */
-  command: string;
-  /** 影响行数（最后一条语句） */
-  affected: number;
-  /** 失败原因；成功为空串 */
-  message: string;
-  /** 这次执行前的快照路径；没备份为空串 */
-  snapshot: string;
-};
-
-/** 备份结果 */
-export type DbSnapshot = {
-  /** 落盘路径 */
-  path: string;
-  /** 文件体积（字节） */
-  bytes: number;
-};
 
 /** 确保配置目录存在（0700：只有当前用户能进） */
 const ensureConfigDir = async (): Promise<void> => {

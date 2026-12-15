@@ -14,16 +14,14 @@ import { getSystemErrorName, promisify } from 'node:util';
 
 import type { Dirent } from 'node:fs';
 
+import type { AppEntry, DirListing, FileCategory, FileEntry, FolderEntry } from '../../src/contracts/files.ts';
+
 import { describeAppEntry, isAppBundleName } from './files-apps.ts';
 import { isCloudPlaceholder } from './files-cloud.ts';
 import { pickNativeDirectory } from './files-picker.ts';
 import { errorCode } from './http-error.ts';
-import type { AppEntry } from './files-apps.ts';
 
 const execFileAsync = promisify(execFile);
-
-/** 文件归类：前端按这一档换图标、做类型筛选；认不出扩展名的落 `other` */
-export type FileCategory = 'video' | 'image' | 'pdf' | 'markdown' | 'app' | 'other';
 
 /** 各分类识别的扩展名（小写、带点）；归类只看扩展名，不读文件内容 */
 const CATEGORY_EXTENSIONS: Readonly<Record<Exclude<FileCategory, 'app' | 'other'>, readonly string[]>> = {
@@ -101,63 +99,6 @@ export const compareByUpdatedDesc = (
   a: { updatedMs: number; name: string },
   b: { updatedMs: number; name: string },
 ): number => b.updatedMs - a.updatedMs || a.name.localeCompare(b.name);
-
-/** 目录里的一条子文件夹 */
-export type FolderEntry = {
-  /** 文件夹名（不含路径） */
-  name: string;
-  /** 文件夹的绝对路径，点开时原样回传给中间件 */
-  path: string;
-  /** 该文件夹直属的条目数（文件夹 + 文件，不递归子目录） */
-  itemCount: number;
-  /**
-   * 背景选择弹窗里可见的条目数：直属图片文件 + 内含图片的直属子目录。
-   * 弹窗只列图片，深层才有的图片按所属子目录露出，点开该目录才看得到；只统计这一层会被展示的条目。
-   */
-  imageEntryCount: number;
-  /** 文件夹内出现过的文件分类（含深层，按扫描预算收口）；按类型筛选时用它决定要不要露出这个文件夹 */
-  categories: FileCategory[];
-  /** 直属子项里有没有应用包（`.app`，含符号链接）：只勾「App」时据此露出真正的应用目录 */
-  hasApps: boolean;
-  /** 最后修改时间（毫秒）：子文件夹之间按它「新的在前」 */
-  updatedMs: number;
-};
-
-/** 目录里的一条文件 */
-export type FileEntry = {
-  /** 文件名（含扩展名） */
-  name: string;
-  /** 文件的绝对路径 */
-  path: string;
-  /** 文件大小（字节） */
-  size: number;
-  /** 最后修改时间（ISO 8601） */
-  updatedAt: string;
-  /** 最后修改时间（毫秒）：同类别内按它「新的在前」 */
-  updatedMs: number;
-  /** 文件归类，用于区分图标与类型筛选 */
-  category: FileCategory;
-  /** 文本类文件，点一下交给 VSCode 打开；Markdown / PDF / 媒体等都不是 */
-  editorOpenable: boolean;
-  /** iCloud 云端占位：真实字节未落地，缩略图 / 预览要先触发下载再读 */
-  cloudPlaceholder: boolean;
-};
-
-/** 一次目录扫描的结果 */
-export type DirListing = {
-  /** 当前目录的绝对路径 */
-  path: string;
-  /** 当前目录名 */
-  name: string;
-  /** 父目录绝对路径；已经是文件系统根时为 null */
-  parent: string | null;
-  /** 子文件夹（按修改时间新的在前） */
-  folders: FolderEntry[];
-  /** 直属应用包（`.app`，按修改时间新的在前）；单独成列，不混进文件夹 */
-  apps: AppEntry[];
-  /** 直属文件（先按类别、同类别内按修改时间新的在前） */
-  files: FileEntry[];
-};
 
 /** 以点开头的隐藏条目不进列表，避免把系统文件铺到页面上 */
 const isHiddenName = (name: string): boolean => name.startsWith('.');
@@ -559,7 +500,7 @@ export const mergeAppEntries = (
  * 扫描一个目录：子文件夹直属条目数 + 直属文件的大小与修改时间。
  * 单个条目读不到就跳过，不影响同级其它条目；目录本身读不到时抛错给路由壳归类。
  */
-export const listDirectory = async (input: string): Promise<DirListing> => {
+export const listDirectory = async (input: string): Promise<Omit<DirListing, 'space' | 'memory'>> => {
   const dir = resolveDir(input);
 
   let entries: Dirent[];

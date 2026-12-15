@@ -10,25 +10,9 @@ import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
+import type { DirSpace, VolumeSpace } from '../../src/contracts/files.ts';
+
 const execFileAsync = promisify(execFile);
-
-/** 一个卷的剩余空间 */
-export type VolumeSpace = {
-  /** 卷名：外接卷取挂载点最后一段（`/Volumes/T7` → `T7`）；启动卷为 null，页面只显示数字 */
-  name: string | null;
-  /** 挂载点绝对路径（启动卷是 `/`） */
-  mountPoint: string;
-  /** 剩余可用字节 */
-  freeBytes: number;
-};
-
-/** 一次目录扫描带的卷空间：启动卷恒有，当前目录在别的卷上时再带那一卷 */
-export type DirSpace = {
-  /** 本机启动卷（`/`）的剩余可用空间 */
-  system: VolumeSpace;
-  /** 当前目录所在的外接卷；目录就在启动卷上时为 null */
-  external: VolumeSpace | null;
-};
 
 /** `df -k` 的一块是 1024 字节 */
 const DF_BLOCK_BYTES = 1024;

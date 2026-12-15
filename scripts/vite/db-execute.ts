@@ -12,13 +12,22 @@
 
 import type { PoolClient } from 'pg';
 
+import type {
+  DbClassifiedStatement,
+  DbExecution,
+  DbMode,
+  DbPreview,
+  DbQueryResult,
+  DbSnapshot,
+  DbStatementKind,
+  DbStatementOutcome,
+} from '../../src/contracts/databases.ts';
+
 import { appendLog, createSnapshot } from './db-backup.ts';
-import type { DbSnapshot } from './db-backup.ts';
 import { MAINTENANCE_DATABASE } from './db-catalog.ts';
 import { classifySql } from './db-guard.ts';
-import type { ClassifiedStatement, SqlKind } from './db-guard.ts';
 import {
-  buildOutcome,
+  queryDisplay,
   queryReadOnly,
   queryRows,
   typeNamesFor,
@@ -26,11 +35,7 @@ import {
   withReadOnlyClient,
   withWriteClient,
 } from './db-pool.ts';
-import type { QueryOutcome } from './db-pool.ts';
 import { errorCode, withCode } from './http-error.ts';
-
-/** 页面档位：浏览 / 编辑 / 管理 */
-export type DbMode = 'browse' | 'edit' | 'admin';
 
 /**
  * 当前档位是否放行某一类语句（写行接口也走这一份，不各自判 mode）。
@@ -39,68 +44,18 @@ export type DbMode = 'browse' | 'edit' | 'admin';
  * @param kind 语句大类
  * @returns 是否放行
  */
-export const modeAllows = (mode: DbMode, kind: SqlKind): boolean =>
+export const modeAllows = (mode: DbMode, kind: DbStatementKind): boolean =>
   MODE_KINDS[mode].includes(kind);
 
 /** 每档放行的语句大类 */
-const MODE_KINDS: Record<DbMode, readonly SqlKind[]> = {
+const MODE_KINDS: Record<DbMode, readonly DbStatementKind[]> = {
   admin: ['read', 'write', 'ddl', 'admin'],
   browse: ['read'],
   edit: ['read', 'write'],
 };
 
-/** 一次预检的结果：页面据此在确认弹窗里说清楚「会发生什么」 */
-export type DbPreview = {
-  /** 当前档位 */
-  mode: DbMode;
-  /** 最严重的一档 */
-  kind: SqlKind;
-  /** 当前档位是否允许执行 */
-  allowed: boolean;
-  /** 逐条分类 */
-  statements: ClassifiedStatement[];
-  /** 是否需要二次确认 */
-  requiresConfirm: boolean;
-  /** 需要手打的短语 */
-  confirmPhrase: string;
-  /** 是否需要裸跑（不进事务） */
-  bare: boolean;
-  /** 预计影响行数（单条读 / 写且能取到计划时给） */
-  estimate: number | null;
-  /** 不允许时的原因（能直接给用户看） */
-  reason: string;
-};
-
-/** 逐条执行的结果 */
-export type DbStatementOutcome = {
-  /** 语句开头（长语句截断显示） */
-  text: string;
-  /** command tag */
-  command: string;
-  /** 影响行数 */
-  affected: number;
-};
-
-/** 一次执行的结果 */
-export type DbExecution = {
-  /** 档位 */
-  mode: DbMode;
-  /** 最严重的一档 */
-  kind: SqlKind;
-  /** 逐条结果 */
-  statements: DbStatementOutcome[];
-  /** 总耗时 */
-  durationMs: number;
-  /** 最后一条有结果集的语句（`INSERT … RETURNING`、`SELECT` 都在这里） */
-  result: QueryOutcome | null;
-  /** 这次执行前的快照 */
-  snapshot: DbSnapshot | null;
-  /** 快照 / 日志这类旁路动作的说明（失败也给一句，不假装成功） */
-  note: string;
-};
-
 /** 把档位压成一句话：拦下来时直接告诉用户该切哪一档 */
-const modeHint = (kind: SqlKind): string =>
+const modeHint = (kind: DbStatementKind): string =>
   kind === 'write'
     ? '这是写数据的语句，先把档位切到「编辑」'
     : '这条语句会改结构或动实例，先把档位切到「管理」';
@@ -108,7 +63,7 @@ const modeHint = (kind: SqlKind): string =>
 /** 单条语句的预计影响行数：`EXPLAIN` 取顶层 Plan Rows，取不到就返回 null */
 const estimateOf = async (
   database: string,
-  statement: ClassifiedStatement,
+  statement: DbClassifiedStatement,
 ): Promise<number | null> => {
   if (statement.kind !== 'read' && statement.kind !== 'write') {
     return null;
@@ -150,7 +105,7 @@ export const previewSql = async (
   );
   const estimate =
     plan.statements.length === 1
-      ? await estimateOf(database, plan.statements[0] as ClassifiedStatement)
+      ? await estimateOf(database, plan.statements[0] as DbClassifiedStatement)
       : null;
 
   return {
@@ -169,28 +124,24 @@ export const previewSql = async (
 /** 把逐条结果收成回包：有结果集的最后一条作为 `result` */
 const collect = async (
   client: PoolClient,
-  statements: ClassifiedStatement[],
+  statements: DbClassifiedStatement[],
   started: number,
   names: Map<number, string>,
-): Promise<{ outcomes: DbStatementOutcome[]; result: QueryOutcome | null }> => {
+): Promise<{ outcomes: DbStatementOutcome[]; result: DbQueryResult | null }> => {
   const outcomes: DbStatementOutcome[] = [];
-  let result: QueryOutcome | null = null;
+  let result: DbQueryResult | null = null;
 
   for (const statement of statements) {
-    const raw = await client.query<unknown[]>({ rowMode: 'array', text: statement.text });
+    const { affected, result: current } = await queryDisplay(client, statement.text, names, started);
 
     outcomes.push({
-      affected: raw.rowCount ?? 0,
-      command: raw.command,
+      affected,
+      command: current.command,
       text: statement.text.slice(0, 200),
     });
 
-    if (raw.fields.length > 0) {
-      result = await buildOutcome(
-        raw,
-        names,
-        Date.now() - started,
-      );
+    if (current.columns.length > 0) {
+      result = current;
     }
   }
 
@@ -241,7 +192,7 @@ export const executeSql = async (
 
   const started = Date.now();
   let outcomes: DbStatementOutcome[] = [];
-  let result: QueryOutcome | null = null;
+  let result: DbQueryResult | null = null;
   let failure: unknown = null;
 
   try {

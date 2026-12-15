@@ -9,23 +9,14 @@
 
 import type { PoolClient } from 'pg';
 
+import type { DbMode, DbMutation } from '../../src/contracts/databases.ts';
+
 import { appendLog } from './db-backup.ts';
 import { modeAllows } from './db-execute.ts';
-import type { DbMode } from './db-execute.ts';
 import { withWriteClient } from './db-pool.ts';
 import { quoteIdent, readRowColumns, readTextRows } from './db-rows.ts';
 import { isObject } from './is-object.ts';
 import { withCode } from './http-error.ts';
-
-/** 一次行级写入的结果 */
-export type DbMutationResult = {
-  /** 影响行数 */
-  affected: number;
-  /** 耗时（毫秒） */
-  durationMs: number;
-  /** 实际执行的语句（已把参数换回字面量，只用于展示） */
-  statement: string;
-};
 
 /** 写入与编辑详情使用同一份目录信息。 */
 const readWritableColumns = async (database: string, schema: string, table: string) => {
@@ -129,7 +120,7 @@ const runMutation = async (
   params: unknown[],
   mode: DbMode,
   describe: string,
-): Promise<DbMutationResult> => {
+): Promise<DbMutation> => {
   const started = Date.now();
   let affected = 0;
   let failure: unknown = null;
@@ -188,7 +179,7 @@ export const insertRow = async (
   table: string,
   values: Record<string, string | null>,
   mode: DbMode,
-): Promise<DbMutationResult> => {
+): Promise<DbMutation> => {
   assertEditable(mode);
 
   const columns = await readWritableColumns(database, schema, table);
@@ -236,7 +227,7 @@ export const updateRow = async (
   rowId: string,
   values: Record<string, string | null>,
   mode: DbMode,
-): Promise<DbMutationResult> => {
+): Promise<DbMutation> => {
   assertEditable(mode);
 
   const columns = await readWritableColumns(database, schema, table);
@@ -284,7 +275,7 @@ export const deleteRow = async (
   table: string,
   rowId: string,
   mode: DbMode,
-): Promise<DbMutationResult> => {
+): Promise<DbMutation> => {
   assertEditable(mode);
 
   const columns = await readWritableColumns(database, schema, table);

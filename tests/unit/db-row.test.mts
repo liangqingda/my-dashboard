@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
+import type { PoolClient, Query } from 'pg';
+
+import { cachedPageValue, invalidatePages } from '../../scripts/vite/db-cache.ts';
 import { assertSingleRow, whereClause } from '../../scripts/vite/db-mutate.ts';
-import { buildOutcome, clip } from '../../scripts/vite/db-pool.ts';
+import { clip, queryDisplay } from '../../scripts/vite/db-pool.ts';
 import { rowOrder } from '../../scripts/vite/db-rows.ts';
 import { deletionOf } from '../../src/pages/DatabasesPostgres/DataTab/utils.ts';
 import { collectValues } from '../../src/pages/DatabasesPostgres/RowEditor/utils.ts';
@@ -61,11 +64,74 @@ it('同值排序补齐复合主键，分区物理位置带关系标识，普通�
   assert.equal(rowOrder([{ name: 'x', kind: 'v', primary: false }]), '');
 });
 
-it('查询按位置保留同名列和 NULL', async () => {
+const display = (rows: unknown[][]) => {
   const fields = [23, 25].map((dataTypeID) => ({ name: 'id', dataTypeID }));
+  const client = {
+    query(query: Query) {
+      for (const row of rows) {
+        query.emit('row', row);
+      }
+
+      query.emit('end', { command: 'SELECT', fields, rowCount: rows.length });
+    },
+  };
+
+  return queryDisplay(client as unknown as PoolClient, 'select', new Map(), Date.now());
+};
+
+it('查询按位置保留同名列和 NULL', async () => {
   const rows = [[1, 'two'], [2, null]];
-  const result = await buildOutcome({ command: 'SELECT', fields, rows }, new Map(), 0);
+  const { result } = await display(rows);
 
   assert.deepEqual(result.rows, rows);
   assert.deepEqual(result.columns.map((column) => column.name), ['id', 'id']);
+  assert.equal(result.truncated, false);
+});
+
+it('逐行保留前 500 行，限制二进制展示长度，保留完整行数', async () => {
+  const rows = Array.from({ length: 500 }, (_, i) => [i, Buffer.alloc(2000)]);
+
+  assert.equal((await display(rows)).result.truncated, false);
+  const { affected, result } = await display([...rows, [500, null]]);
+
+  assert.equal(affected, 501);
+  assert.equal(result.rowCount, 501);
+  assert.equal(result.truncated, true);
+  assert.equal(result.rows.length, 500);
+  assert.match(String(result.rows[0]?.[1]), /共 2000 字节/);
+});
+
+it('相同条件并发只查一次，筛选、数据库、手动失效和过期独立处理', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  invalidatePages();
+  t.after(() => invalidatePages());
+  let calls = 0;
+  const load = (db: string, filter = '') =>
+    cachedPageValue(db, ['count', 'table', filter], async () => ++calls);
+
+  assert.deepEqual(await Promise.all([load('a'), load('a')]), [1, 1]);
+  assert.equal(await load('b'), 2);
+  assert.equal(await load('a', 'other'), 3);
+  invalidatePages('a');
+  assert.equal(await load('b'), 2);
+  assert.equal(await load('a'), 4);
+  t.mock.timers.tick(15_001);
+  assert.equal(await load('a'), 5);
+});
+
+it('失败不缓存，失效前的旧请求失败不会删除新结果', async () => {
+  const key = ['columns', 'test'];
+  const read = (value: number) => cachedPageValue('test', key, async () => value);
+  const fail = () => cachedPageValue('test', key, async () => {
+    throw new Error('failed');
+  });
+
+  await assert.rejects(fail());
+  const pending = fail();
+
+  invalidatePages('test');
+  assert.equal(await read(1), 1);
+  await assert.rejects(pending);
+  assert.equal(await read(2), 1);
+  invalidatePages('test');
 });

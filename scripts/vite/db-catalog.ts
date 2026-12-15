@@ -6,84 +6,15 @@
  * 每条查询都经 `withReadOnlyClient` 跑在只读事务里，出问题由路由层翻成人话。
  */
 
+import type {
+  DbObjectKind,
+  DbOverview,
+  DbSchema,
+  DbSession,
+  DbTable,
+} from '../../src/contracts/databases.ts';
+
 import { queryRows, withReadOnlyClient } from './db-pool.ts';
-
-/** 数据库对象类型：普通表 / 分区表 / 视图 / 物化视图 */
-export type DbObjectKind = 'table' | 'partitioned' | 'view' | 'matview';
-
-/** 一条可浏览的对象（表 / 视图） */
-export type DbObject = {
-  /** 名称 */
-  name: string;
-  /** 类型档 */
-  kind: DbObjectKind;
-  /** 规划器估算行数（`reltuples`），未 ANALYZE 时可能是 -1 / 0 */
-  rowEstimate: number;
-  /** 含索引与 TOAST 的总体积（字节） */
-  sizeBytes: number;
-  /** 人类可读体积 */
-  sizePretty: string;
-  /** 表注释 */
-  comment: string | null;
-};
-
-/** 一个 schema 下的对象清单 */
-export type DbSchema = {
-  /** schema 名 */
-  name: string;
-  /** 对象 */
-  objects: DbObject[];
-};
-
-/** 一个库的规模：整库与用户对象两档体积，口径不同，别互相加 */
-export type DbDatabase = {
-  /** 库名 */
-  name: string;
-  /** 整库体积（字节，`pg_database_size`，含 `pg_catalog` 系统目录） */
-  sizeBytes: number;
-  /** 整库体积的人类可读形式 */
-  sizePretty: string;
-  /** 用户对象合计体积（字节，与目录树同一口径，可逐项相加） */
-  userBytes: number;
-  /** 用户对象合计体积的人类可读形式 */
-  userPretty: string;
-};
-
-/** 实例概览：版本、连接、关键参数、扩展与库清单 */
-export type DbOverview = {
-  /** 服务端版本号（如 18.4） */
-  serverVersion: string;
-  /** `version()` 的整段输出 */
-  versionText: string;
-  /** 监听端口 */
-  port: string;
-  /** 数据目录 */
-  dataDirectory: string;
-  /** 实例启动时间（ISO） */
-  startedAt: string;
-  /** 已运行秒数 */
-  uptimeSeconds: number;
-  /** 当前连接数 */
-  connections: number;
-  /** 连接上限 */
-  maxConnections: number;
-  /** 共享缓冲 */
-  sharedBuffers: string;
-  /** 单算子可用内存 */
-  workMem: string;
-  /** WAL 级别 */
-  walLevel: string;
-  /** 归档模式 */
-  archiveMode: string;
-  /** 预加载库（`pg_stat_statements` 是否可用看这里） */
-  sharedPreloadLibraries: string;
-  /** I/O 计时是否打开 */
-  trackIoTiming: string;
-  /** 已安装扩展 */
-  extensions: string[];
-  /** 可连接的库 */
-  databases: DbDatabase[];
-};
 
 /** 概览查询里的一行（`bigint` 在驱动里是字符串，统一 `Number` 收口） */
 type OverviewRow = {
@@ -126,86 +57,6 @@ type CatalogRow = {
   size_bytes: string;
   size_pretty: string;
   comment: string | null;
-};
-
-/** 表结构里的列 */
-export type DbColumn = {
-  /** 列名 */
-  name: string;
-  /** 带修饰的类型名（如 `character varying(32)`） */
-  type: string;
-  /** 是否可空 */
-  nullable: boolean;
-  /** 默认值表达式 */
-  default: string | null;
-  /** 列注释 */
-  comment: string | null;
-  /** 是否主键成员 */
-  primary: boolean;
-};
-
-/** 表结构里的索引 */
-export type DbIndex = {
-  /** 索引名 */
-  name: string;
-  /** 建索引语句 */
-  definition: string;
-  /** 是否唯一索引 */
-  unique: boolean;
-  /** 是否主键索引 */
-  primary: boolean;
-  /** 扫描次数（`pg_stat_user_indexes`） */
-  scans: number;
-  /** 体积（字节） */
-  sizeBytes: number;
-  /** 人类可读体积 */
-  sizePretty: string;
-};
-
-/** 一张表的完整结构 */
-export type DbTable = {
-  /** schema 名 */
-  schema: string;
-  /** 表名 */
-  name: string;
-  /** 对象类型档 */
-  kind: DbObjectKind;
-  /** 总字节 */
-  totalBytes: number;
-  /** 表本身字节 */
-  tableBytes: number;
-  /** 索引字节 */
-  indexBytes: number;
-  /** 人类可读的总字节 */
-  totalPretty: string;
-  /** 活行数（统计信息） */
-  liveTuples: number;
-  /** 死行数 */
-  deadTuples: number;
-  /** 列 */
-  columns: DbColumn[];
-  /** 索引 */
-  indexes: DbIndex[];
-};
-
-/** 一条客户端会话 */
-export type DbSession = {
-  /** 进程 id */
-  pid: number;
-  /** 用户名 */
-  username: string | null;
-  /** 所在库 */
-  database: string | null;
-  /** 状态（active / idle / idle in transaction …） */
-  state: string | null;
-  /** 等待类型 */
-  waitType: string | null;
-  /** 等待事件 */
-  waitEvent: string | null;
-  /** 语句已跑秒数（没有语句时为 null） */
-  querySeconds: number | null;
-  /** 语句开头（截到 400 字符） */
-  query: string | null;
 };
 
 /** 概览与库清单都要连维护库：`postgres` 一定存在，连它查 `pg_database` */

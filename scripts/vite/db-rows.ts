@@ -4,76 +4,15 @@
  * 每行额外带一个行标识：仅有主键的表允许逐行改删。
  * 行级改 / 删只认这个标识，页面不需要自己拼 `WHERE`。
  *
- * 这里刻意不用 OFFSET + count 之外的玩法：本机库都是几十 MB 的量级，`count(*)`
- * 跑得动；真超时就退回规划器估算值，并把 `totalExact` 标成 false，页面据此把
- * 总数显示成「约 N 行」，不假装精确。
+ * 总数短期复用，超时退回估算。翻页依据额外读取的一行。
  */
 
+import type { DbRowsOptions, DbRowSort, DbRowsPage } from '../../src/contracts/databases.ts';
+
+import { cachedPageValue, invalidatePages } from './db-cache.ts';
 import { clip, queryRows, withReadOnlyClient } from './db-pool.ts';
-import type { QueryCell, QueryColumn } from './db-pool.ts';
+import { streamRows } from './db-stream.ts';
 import { withCode } from './http-error.ts';
-
-/** 单列筛选支持的操作符 */
-export type DbFilterOperator =
-  | 'eq'
-  | 'ne'
-  | 'gt'
-  | 'gte'
-  | 'lt'
-  | 'lte'
-  | 'contains'
-  | 'isNull'
-  | 'isNotNull';
-
-/** 服务端排序 */
-export type DbRowSort = {
-  /** 排序列（必须是这一张表的列） */
-  column: string;
-  /** 方向 */
-  direction: 'asc' | 'desc';
-};
-
-/** 服务端筛选 */
-export type DbRowFilter = {
-  /** 过滤列 */
-  column: string;
-  /** 操作符 */
-  operator: DbFilterOperator;
-  /** 比较值（`isNull` / `isNotNull` 忽略） */
-  value: string;
-};
-
-/** 数据页的一列：带上是否主键，前端据此定默认排序列 */
-export type DbRowsColumn = QueryColumn & {
-  /** 是否主键成员 */
-  primary: boolean;
-};
-
-/** 一页数据 */
-export type DbRowsPage = {
-  /** 列 */
-  columns: DbRowsColumn[];
-  /** 行（按列顺序） */
-  rows: QueryCell[][];
-  /** 每行的定位标识（JSON），`null` = 这一行不可定位，不能改也不能删 */
-  rowIds: Array<string | null>;
-  /** 定位用的键：主键列名；没有主键时为空数组 */
-  keys: string[];
-  /** 是否支持新增；改删还要求有主键 */
-  editable: boolean;
-  /** 当前页（从 0 开始） */
-  page: number;
-  /** 每页条数 */
-  pageSize: number;
-  /** 总行数：`totalExact` 为 false 时是估算值 */
-  total: number;
-  /** 总数是否精确（`count(*)` 成功才算） */
-  totalExact: boolean;
-  /** 是否还有下一页 */
-  hasNext: boolean;
-  /** 查询耗时（毫秒） */
-  durationMs: number;
-};
 
 /** 列探测查询的一行 */
 type RowColumn = {
@@ -161,12 +100,14 @@ export const readRowColumns = async (database: string, schema: string, name: str
 };
 
 /** 保留 PostgreSQL 文本格式，避免时间精度、数组和大数在 JS 转换中丢失。 */
+const textTypes = { getTypeParser: () => (value: string) => value };
+
 export const readTextRows = async (database: string, text: string, values: unknown[]) =>
   withReadOnlyClient(database, async (client) => {
     const result = await client.query<Array<string | null>>({
       rowMode: 'array',
       text,
-      types: { getTypeParser: () => (value: string) => value },
+      types: textTypes,
       values,
     });
 
@@ -186,18 +127,15 @@ export const readRows = async (
   database: string,
   schema: string,
   name: string,
-  options: {
-    /** 页码，从 0 开始 */
-    page: number;
-    /** 每页条数 */
-    pageSize: number;
-    /** 排序；不传时按主键 / ctid 排 */
-    sort?: DbRowSort;
-    /** 单列筛选 */
-    filter?: DbRowFilter;
-  },
+  options: DbRowsOptions,
 ): Promise<DbRowsPage> => {
-  const columns = await readRowColumns(database, schema, name);
+  if (options.refresh) {
+    invalidatePages(database);
+  }
+
+  const columns = await cachedPageValue(database, ['columns', schema, name], () =>
+    readRowColumns(database, schema, name),
+  );
   const names = new Set(columns.map((column) => column.name));
   const page = Number.isFinite(options.page) ? Math.max(0, Math.trunc(options.page)) : 0;
   const pageSize = Math.min(
@@ -241,55 +179,65 @@ export const readRows = async (
 
   const where = conditions.length > 0 ? ` where ${conditions.join(' and ')}` : '';
   const order = rowOrder(columns, options.sort);
-  const estimate = Number(columns[0]?.row_estimate ?? 0);
-  let total = estimate;
-  let totalExact = false;
+  const started = Date.now();
+  const count = cachedPageValue(database, ['count', target, where, ...values], async () => {
+    try {
+      return await withReadOnlyClient(database, async (client) => {
+        await client.query('SET LOCAL statement_timeout = 500');
+        const result = await client.query<{ count: string }>(
+          `select count(*)::bigint as count from ${target}${where}`,
+          values,
+        );
 
-  try {
-    const counted = await queryRows<{ count: string }>(
-      database,
-      `select count(*)::bigint as count from ${target}${where}`,
-      values,
-    );
+        return { total: Number(result.rows[0]?.count), totalExact: true };
+      });
+    } catch (error) {
+      if (!(error instanceof Error && 'code' in error && error.code === '57014')) {
+        throw error;
+      }
 
-    total = Number(counted[0]?.count ?? 0);
-    totalExact = true;
-  } catch {
-    // count 超时：沿用规划器估算值，页面会把总数显示成「约 N 行」
-  }
+      return { total: Number(columns[0]?.row_estimate ?? 0), totalExact: false };
+    }
+  });
 
   const primaryNames = new Set(
     columns.filter((column) => column.primary).map((column) => column.name),
   );
   const writable = columns[0]?.kind === 'r' || columns[0]?.kind === 'p';
-  const started = Date.now();
   const fields = columns.map((column) => quoteIdent(column.name)).join(', ');
-  const rows = await readTextRows(
-    database,
-    `select ${fields} from ${target}${where}${order} limit ${pageSize} offset ${page * pageSize}`,
-    values,
-  );
+  const text = `select ${fields} from ${target}${where}${order} limit ${pageSize + 1} offset ${page * pageSize}`;
   const keyIndexes = columns.flatMap((column, index) =>
     column.primary ? [{ index, name: column.name }] : [],
   );
-  const rowIds = rows.map((row) =>
-    keyIndexes.length
-      ? JSON.stringify(Object.fromEntries(keyIndexes.map(({ name: key, index }) => [key, row[index]])))
-      : null,
+  const rowIds: DbRowsPage['rowIds'] = [];
+  const rows: DbRowsPage['rows'] = [];
+  let hasNext = false;
+  const pageQuery = withReadOnlyClient(database, (client) =>
+    streamRows<Array<string | null>>(client, { rowMode: 'array', text, types: textTypes, values }, (row) => {
+      if (rows.length === pageSize) {
+        hasNext = true;
+
+        return;
+      }
+
+      rowIds.push(keyIndexes.length
+        ? JSON.stringify(Object.fromEntries(keyIndexes.map(({ name: key, index }) => [key, row[index]])))
+        : null);
+      rows.push(row.map((cell) => cell === null ? null : clip(cell)));
+    }),
   );
+  const [{ total, totalExact }] = await Promise.all([count, pageQuery]);
 
   return {
     columns: columns.map(({ name: key, primary, type }) => ({ name: key, primary, type })),
     durationMs: Date.now() - started,
     editable: writable,
-    hasNext: totalExact
-      ? (page + 1) * pageSize < total
-      : rows.length === pageSize,
+    hasNext,
     keys: [...primaryNames],
     page,
     pageSize,
     rowIds,
-    rows: rows.map((row) => row.map((cell) => cell === null ? null : clip(cell))),
+    rows,
     total,
     totalExact,
   };

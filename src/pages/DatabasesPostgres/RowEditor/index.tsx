@@ -17,14 +17,14 @@ import { useMounted } from '@/hooks/useMounted';
 import { notify } from '@/utils/notify';
 
 import { insertDbRow, updateDbRow } from '../utils/api';
-import type { DbCell, DbMode, DbMutation, DbResultColumn, DbTarget } from '../types';
+import type { DbCell, DbMode, DbMutation, DbRowsColumn, DbTarget } from '../types';
 
 import { collectValues } from './utils';
 
 import styles from './index.scss';
 
 /** 输入框占位：勾了 NULL 就写 NULL，主键另说一句 */
-const placeholderOf = (column: DbResultColumn, isNull: boolean): string => {
+const placeholderOf = (column: DbRowsColumn, isNull: boolean): string => {
   if (isNull) {
     return 'NULL';
   }
@@ -38,7 +38,7 @@ type RowEditorProps = {
   /** 目标对象 */
   target: DbTarget;
   /** 列 */
-  columns: DbResultColumn[];
+  columns: DbRowsColumn[];
   /** 档位（父级保证至少是编辑档） */
   mode: DbMode;
   /** 要改的行：`null` 表示新增 */

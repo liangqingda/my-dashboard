@@ -27,7 +27,7 @@ export const useDbRows = (target: DbTarget | null, query: DbRowsQuery) => {
   const requestId = useRef(0);
   const { filter, page, pageSize, sortColumn, sortDirection } = query;
 
-  const reload = useCallback(async (): Promise<void> => {
+  const load = useCallback(async (refresh: boolean): Promise<void> => {
     if (!target) {
       setData(null);
       setLoading(false);
@@ -47,6 +47,7 @@ export const useDbRows = (target: DbTarget | null, query: DbRowsQuery) => {
         filter: filter ?? undefined,
         page,
         pageSize,
+        refresh,
         sort: sortColumn
           ? { column: sortColumn, direction: sortDirection }
           : undefined,
@@ -76,7 +77,7 @@ export const useDbRows = (target: DbTarget | null, query: DbRowsQuery) => {
   useEffect(() => {
     // 首屏这次放进宏任务：effect 体里直接取数会在同一轮渲染写状态，触发级联渲染
     const timer = window.setTimeout(() => {
-      void reload().catch(() => {
+      void load(false).catch(() => {
         // 失败已经落进 error，这里只兜住宏任务里的未处理拒绝
       });
     }, 0);
@@ -85,7 +86,9 @@ export const useDbRows = (target: DbTarget | null, query: DbRowsQuery) => {
       window.clearTimeout(timer);
       requestId.current += 1;
     };
-  }, [reload]);
+  }, [load]);
+
+  const reload = useCallback(() => load(true), [load]);
 
   return { data, error, loading, reload };
 };

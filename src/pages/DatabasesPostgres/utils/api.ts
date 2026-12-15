@@ -17,9 +17,8 @@ import type {
   DbMutation,
   DbOverview,
   DbPreview,
-  DbRowFilter,
+  DbRowsOptions,
   DbRowsPage,
-  DbRowSort,
   DbSchema,
   DbSession,
   DbTable,
@@ -106,22 +105,14 @@ export const fetchDbTable = (target: DbTarget): Promise<{ table: DbTable }> => {
  */
 export const fetchDbRows = (
   target: DbTarget,
-  options: {
-    /** 页码（从 0 开始） */
-    page: number;
-    /** 每页条数 */
-    pageSize: number;
-    /** 排序 */
-    sort?: DbRowSort;
-    /** 筛选 */
-    filter?: DbRowFilter;
-  },
+  options: DbRowsOptions,
 ): Promise<{ page: DbRowsPage }> => {
   const params = new URLSearchParams({
     database: target.database,
     name: target.name,
     page: String(options.page),
     pageSize: String(options.pageSize),
+    ...(options.refresh ? { refresh: '1' } : {}),
     schema: target.schema,
     ...(options.sort
       ? { direction: options.sort.direction, sort: options.sort.column }

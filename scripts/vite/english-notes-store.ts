@@ -7,6 +7,8 @@ import path from 'node:path';
 
 import type { Dirent } from 'node:fs';
 
+import type { NoteSummary } from '../../src/contracts/english-notes.ts';
+
 import { isObject } from './is-object.ts';
 
 /** 笔记目录（相对记录仓库根目录） */
@@ -251,24 +253,6 @@ export const noteNextReviewAt = (content: string): string | null => {
 };
 
 /** 笔记的记录 ID（正文基础信息表里的 `errors:xxx`），取不到返回空串 */
-
-/** 列表用的笔记摘要：不带正文，只带页面要展示与排序的字段 */
-export type NoteSummary = {
-  /** 相对笔记目录的路径，如 errors/errors-back-west-spacing.md */
-  name: string;
-  /** 正文记录 ID（`errors:xxx`），双链按它定位；取不到为空串 */
-  recordId: string;
-  /** 分类键，如 errors；正文记录 ID 优先，文件名兜底 */
-  categoryKey: string;
-  /** 是否已归档（`archived/…`），列表据此把它排到最后一组 */
-  mastered: boolean;
-  /** 下次复习时间（ISO 串）；没排期时为 null */
-  nextReviewAt: string | null;
-  /** 目标知识点（摘自正文基础信息表）；缺失时为空串 */
-  topic: string;
-  /** 笔记更新时间（ISO 串）；正文里的「笔记更新时间」优先，缺失时回落文件 mtime */
-  updatedAt: string;
-};
 
 /** 列表摘要 + 正文，供单篇接口与构建产物使用 */
 export type NoteDetail = NoteSummary & {

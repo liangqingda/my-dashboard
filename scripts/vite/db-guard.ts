@@ -9,30 +9,16 @@
  * 不让一条没认出来的写语句从浏览档混过去。
  */
 
-import { withCode } from './http-error.ts';
+import type { DbClassifiedStatement, DbStatementKind } from '../../src/contracts/databases.ts';
 
-/** 语句大类：读 / 写数据 / 改结构 / 运维与会话 */
-export type SqlKind = 'read' | 'write' | 'ddl' | 'admin';
-/** 一条语句的分类结果 */
-export type ClassifiedStatement = {
-  /** 原始语句（去掉首尾空白与结尾分号） */
-  text: string;
-  /** 大类 */
-  kind: SqlKind;
-  /** 危险点：「删除整表」「没有 WHERE 的更新」这类，空数组表示常规操作 */
-  danger: string[];
-  /** 不能放进事务块、必须裸跑（VACUUM、CREATE INDEX CONCURRENTLY、CREATE DATABASE…） */
-  bare: boolean;
-  /** 执行前要手打的确认短语；不危险时为空串 */
-  confirmPhrase: string;
-};
+import { withCode } from './http-error.ts';
 
 /** 一次提交的整体计划 */
 export type SqlPlan = {
   /** 最严重的那一档（浏览档只放行 `read`） */
-  kind: SqlKind;
+  kind: DbStatementKind;
   /** 逐条分类 */
-  statements: ClassifiedStatement[];
+  statements: DbClassifiedStatement[];
   /** 是否有任意一条要确认 */
   requiresConfirm: boolean;
   /** 要手打的短语（多条形如 `a, b`） */
@@ -42,7 +28,7 @@ export type SqlPlan = {
 };
 
 /** 档位从轻到重：整体严重度取最大值 */
-const KIND_ORDER: SqlKind[] = ['read', 'write', 'ddl', 'admin'];
+const KIND_ORDER: DbStatementKind[] = ['read', 'write', 'ddl', 'admin'];
 
 /** 只读语句的第一个词 */
 const READ_HEADS = new Set(['select', 'table', 'values', 'show', 'describe']);
@@ -414,7 +400,7 @@ const judgeDanger = (
  * @param raw 单条语句（不含结尾分号）
  * @returns 大类、危险点、是否裸跑与确认短语
  */
-export const classifyStatement = (raw: string): ClassifiedStatement => {
+export const classifyStatement = (raw: string): DbClassifiedStatement => {
   const text = raw.trim().replace(/;+$/u, '').trim();
   const normalized = normalize(text);
   const head = headOf(normalized);
@@ -459,7 +445,7 @@ export const classifyStatement = (raw: string): ClassifiedStatement => {
     };
   }
 
-  let kind: SqlKind = 'admin';
+  let kind: DbStatementKind = 'admin';
 
   if (READ_HEADS.has(head)) {
     kind = SIDE_EFFECT_FUNCTIONS.some((name) => normalized.includes(`${name}(`))
@@ -503,7 +489,7 @@ export const classifySql = (sql: string): SqlPlan => {
     throw withCode('SQL 不能为空', 'EINVAL');
   }
 
-  const kind = statements.reduce<SqlKind>(
+  const kind = statements.reduce<DbStatementKind>(
     (worst, statement) =>
       KIND_ORDER.indexOf(statement.kind) > KIND_ORDER.indexOf(worst)
         ? statement.kind

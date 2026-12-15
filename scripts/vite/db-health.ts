@@ -5,91 +5,9 @@
  * 「哪个表在疯扫」「哪条索引白建了」「谁在等锁」这类本机调优最常问的三件事。
  */
 
+import type { DbHealth } from '../../src/contracts/databases.ts';
+
 import { queryRows } from './db-pool.ts';
-
-/** 一张表的运行统计 */
-export type DbTableHealth = {
-  /** schema */
-  schema: string;
-  /** 表名 */
-  name: string;
-  /** 活行数 */
-  liveTuples: number;
-  /** 死行数 */
-  deadTuples: number;
-  /** 顺序扫描次数 */
-  seqScans: number;
-  /** 索引扫描次数 */
-  indexScans: number;
-  /** 最近一次 vacuum（自动或手动） */
-  lastVacuum: string | null;
-  /** 体积（字节） */
-  sizeBytes: number;
-  /** 人类可读体积 */
-  sizePretty: string;
-};
-
-/** 一条没被用过的索引 */
-export type DbUnusedIndex = {
-  /** schema */
-  schema: string;
-  /** 表名 */
-  table: string;
-  /** 索引名 */
-  name: string;
-  /** 人类可读体积 */
-  sizePretty: string;
-};
-
-/** 一把锁 */
-export type DbLock = {
-  /** 进程 id */
-  pid: number;
-  /** 角色 */
-  username: string | null;
-  /** 库 */
-  database: string | null;
-  /** 锁对象类型 */
-  lockType: string;
-  /** 关系名（没有关系对象时为 null） */
-  relation: string | null;
-  /** 锁模式 */
-  mode: string;
-  /** 是否已获得（false = 正在等） */
-  granted: boolean;
-  /** 语句跑了多少秒 */
-  seconds: number | null;
-  /** 语句开头 */
-  query: string | null;
-};
-
-/** 健康快照 */
-export type DbHealth = {
-  /** 库名 */
-  database: string;
-  /** 库体积 */
-  sizePretty: string;
-  /** 缓存命中率（0–1） */
-  cacheHitRate: number;
-  /** 提交次数 */
-  commits: number;
-  /** 回滚次数 */
-  rollbacks: number;
-  /** 死锁次数 */
-  deadlocks: number;
-  /** 临时文件体积 */
-  tempPretty: string;
-  /** 表统计 */
-  tables: DbTableHealth[];
-  /** 未使用索引 */
-  unusedIndexes: DbUnusedIndex[];
-  /** 锁 */
-  locks: DbLock[];
-  /** 已装扩展 */
-  installedExtensions: string[];
-  /** 可装但没装的扩展 */
-  availableExtensions: string[];
-};
 
 /** 表统计查询的一行 */
 type TableRow = {

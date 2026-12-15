@@ -25,10 +25,15 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import type { Plugin } from 'vite';
 
+import type {
+  DbFilterOperator,
+  DbRowFilter,
+  DbRowSort,
+} from '../../src/contracts/databases.ts';
+
 import { readCatalog, readOverview, readSessions, readTable } from './db-catalog.ts';
 import { closeDbPools, dbFailureMessage } from './db-pool.ts';
 import { readRows } from './db-rows.ts';
-import type { DbFilterOperator, DbRowFilter, DbRowSort } from './db-rows.ts';
 import {
   runBackup,
   runDeleteRow,
@@ -47,18 +52,18 @@ import { bothServers } from './middleware-host.ts';
 /** 挂载路径：connect 会把前缀剥掉，子路由只剩 `/overview` 这类尾巴 */
 const ROUTE = '/api/db';
 
-/** 支持的筛选方式：与 `db-rows.ts` 的联合类型保持同一份名单 */
-const FILTER_OPERATORS = new Set<string>([
-  'eq',
-  'ne',
-  'gt',
-  'gte',
-  'lt',
-  'lte',
-  'contains',
-  'isNull',
-  'isNotNull',
-]);
+/** 支持的筛选方式：按共享契约检查所有操作符 */
+const FILTER_OPERATORS: Record<DbFilterOperator, true> = {
+  eq: true,
+  ne: true,
+  gt: true,
+  gte: true,
+  lt: true,
+  lte: true,
+  contains: true,
+  isNull: true,
+  isNotNull: true,
+};
 
 /** 回包统一带 JSON 头与「不缓存」：数据实时变，别让浏览器拿旧页 */
 const sendJson = (
@@ -115,7 +120,7 @@ const filterOf = (url: URL): DbRowFilter | undefined => {
 
   const operator = url.searchParams.get('operator') ?? 'eq';
 
-  if (!FILTER_OPERATORS.has(operator)) {
+  if (!Object.hasOwn(FILTER_OPERATORS, operator)) {
     throw withCode(`不支持的筛选方式：${operator}`, 'EINVAL');
   }
 
@@ -178,6 +183,7 @@ const dispatch = async (req: IncomingMessage, url: URL): Promise<unknown> => {
           filter: filterOf(url),
           page: intParamOf(url, 'page', 0),
           pageSize: intParamOf(url, 'pageSize', 50),
+          refresh: url.searchParams.get('refresh') === '1',
           sort: sortOf(url),
         },
       ),

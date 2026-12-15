@@ -12,6 +12,10 @@
 import { Pool } from 'pg';
 import type { PoolClient } from 'pg';
 
+import type { DbCell, DbQueryResult } from '../../src/contracts/databases.ts';
+
+import { invalidatePages } from './db-cache.ts';
+import { streamRows } from './db-stream.ts';
 import { errorCode } from './http-error.ts';
 
 /** 池里借出的连接：`PoolClient` 是接口、`Pool` 是值，两笔分开放 */
@@ -43,33 +47,6 @@ export const DB_CONNECTION = {
   /** 角色 */
   user: USER,
 } as const;
-
-/** 一个单元格的值：日期 / 二进制 / 大数都归一化成前端能直接渲染的形状 */
-export type QueryCell = string | number | boolean | null;
-
-/** 一列的名字与类型名（`pg_type.typname`，如 `int4` / `jsonb`） */
-export type QueryColumn = {
-  /** 列名 */
-  name: string;
-  /** 类型名 */
-  type: string;
-};
-
-/** 一次查询的结果 */
-export type QueryOutcome = {
-  /** 语句类型（`SELECT` / `INSERT` / `ALTER TABLE` …，PG 的 command tag） */
-  command: string;
-  /** 结果列 */
-  columns: QueryColumn[];
-  /** 结果行（按列顺序）；对象 / 数组已转成文本 */
-  rows: QueryCell[][];
-  /** 实际返回的行数（截断前） */
-  rowCount: number;
-  /** 是否因为超过上限被截断 */
-  truncated: boolean;
-  /** 语句耗时（毫秒，不含建连接） */
-  durationMs: number;
-};
 
 /** 写 / 运维语句的超时：DDL 与 VACUUM 比读慢，但不能无限挂着 */
 export const WRITE_STATEMENT_TIMEOUT_MS = 120_000;
@@ -174,6 +151,7 @@ export const withWriteClient = async <Result>(
     const result = await run(client);
 
     await client.query('COMMIT');
+    invalidatePages(database);
 
     return result;
   } catch (error) {
@@ -209,6 +187,7 @@ export const withBareClient = async <Result>(
     return await run(client);
   } finally {
     try {
+      invalidatePages();
       await client.query('RESET statement_timeout');
     } catch {
       // 连接已被服务端断开：复位失败无所谓，release 时会丢弃
@@ -220,12 +199,13 @@ export const withBareClient = async <Result>(
 
 /** 把值截到上限，并标出原本有多长 */
 export const clip = (text: string): string =>
+  // 拷贝前缀，避免 V8 的切片字符串继续引用整段原文。
   text.length > MAX_CELL_LENGTH
-    ? `${text.slice(0, MAX_CELL_LENGTH)}…（共 ${text.length} 字符）`
+    ? `${Buffer.from(text.slice(0, MAX_CELL_LENGTH), 'utf16le').toString('utf16le')}…（共 ${text.length} 字符）`
     : text;
 
 /** 行值归一化：日期给 ISO、二进制给十六进制、对象 / 数组给 JSON 文本 */
-const toCell = (value: unknown): QueryCell => {
+const toCell = (value: unknown): DbCell => {
   if (value === null || value === undefined) {
     return null;
   }
@@ -235,7 +215,11 @@ const toCell = (value: unknown): QueryCell => {
   }
 
   if (Buffer.isBuffer(value)) {
-    return `${'\\x'}${value.toString('hex')}`;
+    const prefix = value.toString('hex', 0, (MAX_CELL_LENGTH - 2) / 2);
+
+    return value.length * 2 + 2 > MAX_CELL_LENGTH
+      ? `\\x${prefix}…（共 ${value.length} 字节）`
+      : `\\x${prefix}`;
   }
 
   if (typeof value === 'string') {
@@ -300,13 +284,12 @@ export const queryReadOnly = async (
   database: string,
   sql: string,
   params: unknown[] = [],
-): Promise<QueryOutcome> =>
+): Promise<DbQueryResult> =>
   withReadOnlyClient(database, async (client) => {
     const names = await typeNamesFor(database, client);
-    const started = Date.now();
-    const result = await client.query<unknown[]>({ rowMode: 'array', text: sql, values: params });
+    const { result } = await queryDisplay(client, sql, names, Date.now(), params);
 
-    return buildOutcome(result, names, Date.now() - started);
+    return result;
   });
 
 /**
@@ -331,43 +314,37 @@ export const queryRows = async <Row extends Record<string, unknown>>(
     return result.rows;
   });
 
-/** pg 查询结果的形状（只取用得到的几个字段，避免把整包 `QueryResult` 类型铺出去） */
-type RawResult = {
-  command: string;
-  fields: Array<{ name: string; dataTypeID: number }>;
-  rows: unknown[][];
-};
-
-/**
- * 把一次 pg 结果转成回包：列类型名、行值归一化、超长截断。
- *
- * 读与写共用：`INSERT … RETURNING` 的结果与 `SELECT` 同一副形状，页面不需要两套渲染。
- *
- * @param result pg 的结果
- * @param names 类型名表
- * @param durationMs 耗时
- * @returns 回包
- */
-export const buildOutcome = async (
-  result: RawResult,
+/** 逐行裁剪，只留展示所需的前 500 行。受影响行数独立于结果集行数。 */
+export const queryDisplay = async (
+  client: DbClient,
+  text: string,
   names: Map<number, string>,
-  durationMs: number,
-): Promise<QueryOutcome> => {
-  const truncated = result.rows.length > MAX_ROWS;
-  const rows = (truncated ? result.rows.slice(0, MAX_ROWS) : result.rows).map(
-    (row) => row.map(toCell),
-  );
+  started: number,
+  values: unknown[] = [],
+): Promise<{ affected: number; result: DbQueryResult }> => {
+  const rows: DbCell[][] = [];
+  let rowCount = 0;
+  const raw = await streamRows<unknown[]>(client, { rowMode: 'array', text, values }, (row) => {
+    rowCount += 1;
+
+    if (rows.length < MAX_ROWS) {
+      rows.push(row.map(toCell));
+    }
+  });
 
   return {
-    columns: result.fields.map((field) => ({
-      name: field.name,
-      type: names.get(field.dataTypeID) ?? String(field.dataTypeID),
-    })),
-    command: result.command,
-    durationMs,
-    rowCount: result.rows.length,
-    rows,
-    truncated,
+    affected: raw.rowCount ?? 0,
+    result: {
+      columns: raw.fields.map((field) => ({
+        name: field.name,
+        type: names.get(field.dataTypeID) ?? String(field.dataTypeID),
+      })),
+      command: raw.command,
+      durationMs: Date.now() - started,
+      rowCount,
+      rows,
+      truncated: rowCount > rows.length,
+    },
   };
 };
 
@@ -421,6 +398,7 @@ export const dbFailureMessage = (error: unknown, fallback: string): string => {
 export const closeDbPools = async (): Promise<void> => {
   const closing = [...pools.values()].map((pool) => pool.end());
 
+  invalidatePages();
   pools.clear();
   typeNames.clear();
 

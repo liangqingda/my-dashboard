@@ -14,6 +14,8 @@ import path from 'node:path';
 
 import type { Plugin } from 'vite';
 
+import type { RuntimeInfo } from '../../src/contracts/services.ts';
+
 import { bothServers } from './middleware-host.ts';
 import type { MiddlewareHost } from './middleware-host.ts';
 
@@ -148,7 +150,7 @@ const attachRuntime =
                 httpPort,
                 certificate: hasCertificate(root),
               },
-            }),
+            } satisfies RuntimeInfo),
           );
         } catch (error) {
           res.statusCode = 500;

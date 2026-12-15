@@ -19,6 +19,8 @@ import { execFile } from 'node:child_process';
 import { freemem, totalmem } from 'node:os';
 import { promisify } from 'node:util';
 
+import type { MemorySpace } from '../../src/contracts/files.ts';
+
 const execFileAsync = promisify(execFile);
 
 /** 交换空间：总量与已用 */
@@ -27,20 +29,6 @@ export type SwapUsage = {
   totalBytes: number;
   /** 已写入交换的字节 */
   usedBytes: number;
-};
-
-/** 本机内存：总量与可用量恒有，压缩页 / 交换读不到时为 null */
-export type MemorySpace = {
-  /** 物理内存总量 */
-  totalBytes: number;
-  /** 可用（可重新分配）的内存 */
-  freeBytes: number;
-  /** 压缩页占用：仍在 RAM 里，只是被压小 */
-  compressedBytes: number | null;
-  /** 交换空间总量：落在 SSD 上的 swapfile */
-  swapTotalBytes: number | null;
-  /** 交换空间已用 */
-  swapUsedBytes: number | null;
 };
 
 /** 从 vm_stat 首页取页大小：Apple Silicon 16384、Intel 4096，输出里写了就照抄 */

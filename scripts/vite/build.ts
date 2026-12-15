@@ -14,6 +14,8 @@ import path from 'node:path';
 
 import type { Plugin } from 'vite';
 
+import type { BuildOutcome } from '../../src/contracts/services.ts';
+
 import { bothServers, isSameOrigin } from './middleware-host.ts';
 import type { MiddlewareHost } from './middleware-host.ts';
 
@@ -31,16 +33,6 @@ const FAILURE_MESSAGE_CHARS = 160;
 
 /** 同一时刻只允许一个构建：两个构建同时写 `dist/` 会互相覆盖成一个坏产物 */
 let building = false;
-
-/** 构建结果：前端据此弹提示；失败时 message 是一条可读原因 */
-type BuildResult = {
-  /** 是否构建成功 */
-  ok: boolean;
-  /** 耗时（毫秒） */
-  durationMs: number;
-  /** 失败原因；成功时为空串 */
-  message: string;
-};
 
 /**
  * 从构建输出里挑一条给用户看的失败原因。
@@ -64,7 +56,7 @@ export const resolveBuildFailure = (output: string): string => {
 };
 
 /** 跑一次 `vite build`，把成功与否、耗时与输出尾部收成一个结果 */
-const runBuild = (root: string): Promise<BuildResult> =>
+const runBuild = (root: string): Promise<BuildOutcome> =>
   new Promise((resolve) => {
     const startedAt = Date.now();
     const viteBin = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');

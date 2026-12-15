@@ -15,23 +15,11 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
+import type { AppEntry } from '../../src/contracts/files.ts';
+
 import { errorCode, withCode } from './http-error.ts';
 
 const execFileAsync = promisify(execFile);
-
-/** 列表里的一条应用包 */
-export type AppEntry = {
-  /** 显示名：文件名的 `.app` 后缀去掉 */
-  name: string;
-  /** `.app` 包绝对路径，卸载时原样回传 */
-  path: string;
-  /** 包的最后修改时间（ISO 8601） */
-  updatedAt: string;
-  /** 最后修改时间（毫秒）：应用之间按它「新的在前」 */
-  updatedMs: number;
-  /** 是否系统自带（符号链接指向 `/System` 等只读位置），这类应用不给卸载入口 */
-  system: boolean;
-};
 
 /** Info.plist 里本模块用得上的字段，缺一项就按 null */
 export type AppBundleInfo = {

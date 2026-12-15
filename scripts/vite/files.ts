@@ -40,6 +40,8 @@ import { pipeline } from 'node:stream';
 import type { ReadStream } from 'node:fs';
 import type { Plugin } from 'vite';
 
+import type { DirListing } from '../../src/contracts/files.ts';
+
 import { appIconPng } from './files-app-icons.js';
 import { bothServers, isSameOrigin } from './middleware-host.ts';
 import { cropImageFile } from './files-crop.js';
@@ -772,7 +774,7 @@ export const files = (): Plugin => ({
           readMemorySpace(),
         ]);
 
-        res.end(JSON.stringify({ listing: { ...listing, space, memory } }));
+        res.end(JSON.stringify({ listing: { ...listing, space, memory } satisfies DirListing }));
       } catch (error) {
         sendErrorResponse(res, error, '读取目录失败');
       }

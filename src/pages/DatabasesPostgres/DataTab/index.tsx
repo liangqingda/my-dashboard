@@ -38,7 +38,7 @@ import RowsTable from '../RowsTable';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../constants';
 import { useDbMutation } from '../hooks/useDbMutation';
 import { useDbRows } from '../hooks/useDbRows';
-import type { DbCell, DbMode, DbResultColumn, DbRowFilter, DbTarget } from '../types';
+import type { DbCell, DbMode, DbRowsColumn, DbRowFilter, DbTarget } from '../types';
 import { cellText, describeTotal } from '../utils';
 import { deleteDbRow, fetchEditRow } from '../utils/api';
 
@@ -64,7 +64,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [filter, setFilter] = useState<DbRowFilter | null>(null);
   /** 编辑中的行：`null` 关着，`{ row: null }` 是新增 */
-  const [editor, setEditor] = useState<{ columns: DbResultColumn[]; row: { cells: DbCell[]; rowId: string } | null } | null>(
+  const [editor, setEditor] = useState<{ columns: DbRowsColumn[]; row: { cells: DbCell[]; rowId: string } | null } | null>(
     null,
   );
   const [reading, setReading] = useState<string | null>(null);
@@ -102,7 +102,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
     });
   };
 
-  const openEditor = async (rowId: string, columns: DbResultColumn[]) => {
+  const openEditor = async (rowId: string, columns: DbRowsColumn[]) => {
     setReading(rowId);
 
     try {
