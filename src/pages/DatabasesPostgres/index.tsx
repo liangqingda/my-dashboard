@@ -15,11 +15,11 @@ import {
   Button,
   Group,
   Loader,
+  Menu,
   SegmentedControl,
-  Select,
   Text,
 } from '@mantine/core';
-import { IconPlayerPlay } from '@tabler/icons-react';
+import { IconCheck, IconChevronDown, IconPlayerPlay } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
@@ -220,22 +220,33 @@ const DatabasesPostgres = () => {
                 size="xs"
                 value={tab}
               />
-              <Select
-                allowDeselect={false}
-                aria-label="执行档位"
-                data={DB_MODES.map((item) => ({
-                  label: item.label,
-                  value: item.value,
-                }))}
-                onChange={(next) => {
-                  if (next) {
-                    setMode(next);
-                  }
-                }}
-                size="compact-xs"
-                value={mode}
-                w={72}
-              />
+              <Menu position="bottom-end" width={140}>
+                <Menu.Target>
+                  <Button
+                    aria-label="执行档位"
+                    rightSection={<IconChevronDown size={13} stroke={2} />}
+                    size="compact-xs"
+                    variant="default"
+                  >
+                    {DB_MODES.find((item) => item.value === mode)?.label ?? mode}
+                  </Button>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  {DB_MODES.map((item) => (
+                    <Menu.Item
+                      key={item.value}
+                      leftSection={
+                        item.value === mode ? (
+                          <IconCheck size={14} stroke={1.9} />
+                        ) : undefined
+                      }
+                      onClick={() => setMode(item.value)}
+                    >
+                      {item.label}
+                    </Menu.Item>
+                  ))}
+                </Menu.Dropdown>
+              </Menu>
             </Group>
           </div>
           <div className={styles.body}>
