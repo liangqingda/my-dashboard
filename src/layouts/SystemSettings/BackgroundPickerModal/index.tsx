@@ -8,7 +8,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Center, Loader, Stack, Text } from '@mantine/core';
+import { Center, Loader, ScrollArea, Text } from '@mantine/core';
 import {
   IconBookmark,
   IconBookmarkFilled,
@@ -145,49 +145,51 @@ const BackgroundPickerModal = ({
       opened={opened}
       title="网站背景"
     >
-      <Stack gap="sm">
+      <div className={styles.root}>
         <DirBreadcrumb currentDir={currentDir} onNavigate={openDir} />
 
-        {error === null ? null : (
-          <Text c="red" size="xs">
-            {error}
-          </Text>
-        )}
+        <ScrollArea className={styles.scroll} scrollbars="y" type="auto">
+          {error === null ? null : (
+            <Text c="red" size="xs">
+              {error}
+            </Text>
+          )}
 
-        {loading ? (
-          <Center h={160}>
-            <Loader size="sm" />
-          </Center>
-        ) : null}
+          {loading ? (
+            <Center h={160}>
+              <Loader size="sm" />
+            </Center>
+          ) : null}
 
-        {isEmpty ? (
-          <Text c="dimmed" size="xs">
-            这个目录里没有图片或子文件夹
-          </Text>
-        ) : null}
+          {isEmpty ? (
+            <Text c="dimmed" size="xs">
+              这个目录里没有图片或子文件夹
+            </Text>
+          ) : null}
 
-        {listing === null ? null : (
-          <div className={styles.grid}>
-            {folders.map((folder) => (
-              <FolderTile
-                folder={folder}
-                key={folder.path}
-                metaCount={folder.imageEntryCount}
-                onOpen={openDir}
-              />
-            ))}
-            {images.map((file) => (
-              <FileTile
-                file={file}
-                hideActions
-                key={file.path}
-                onOpen={() => selectImage(file.path)}
-                pending={file.path === value}
-              />
-            ))}
-          </div>
-        )}
-      </Stack>
+          {listing === null ? null : (
+            <div className={styles.grid}>
+              {folders.map((folder) => (
+                <FolderTile
+                  folder={folder}
+                  key={folder.path}
+                  metaCount={folder.imageEntryCount}
+                  onOpen={openDir}
+                />
+              ))}
+              {images.map((file) => (
+                <FileTile
+                  file={file}
+                  hideActions
+                  key={file.path}
+                  onOpen={() => selectImage(file.path)}
+                  pending={file.path === value}
+                />
+              ))}
+            </div>
+          )}
+        </ScrollArea>
+      </div>
     </FreeModal>
   );
 };

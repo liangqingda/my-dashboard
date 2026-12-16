@@ -1,4 +1,23 @@
 /*
+ * 正文壳：面包屑固定在顶部，网格区吃剩余高度并自己滚；四向内边距与其它非全屏弹窗同档。
+ * `.body`（FreeModal）默认零内边距，留白由业务侧这一层给，不在外壳里另开档位。
+ */
+.root {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px 18px 16px;
+}
+
+/* 网格 / 提示 Notice 的滚动区：撑开剩余高度，纵向自己滚 */
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/*
  * 网格：与文件页同一档列宽基准（150px）与 12px 等距；列数按弹窗宽度自动折，
  * 余宽交给 1fr 均分，不在右侧留空带。
  */
@@ -6,5 +25,4 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: 12px;
-  padding-bottom: 2px;
 }
