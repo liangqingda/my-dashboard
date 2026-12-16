@@ -56,6 +56,7 @@ const DatabasesPostgres = () => {
   const [mode, setMode] = useState<DbMode>('browse');
   /** SQL 台把执行入口注册到这一层：head 行的图标按钮调用它，进行中状态回传给按钮 */
   const [sqlRun, setSqlRun] = useState<(() => void) | null>(null);
+  const [sql, setSql] = useState('');
   const [sqlBusy, setSqlBusy] = useState(false);
   const handleSqlBusy = useCallback((busy: boolean) => setSqlBusy(busy), []);
   // React 会把函数参数当作状态更新器，包一层才能保存执行入口本身。
@@ -201,6 +202,7 @@ const DatabasesPostgres = () => {
               {tab === 'sql' && database !== null ? (
                 <FreeIconAction
                   ariaBusy={sqlBusy}
+                  disabled={!sql.trim() || sqlBusy}
                   label="执行 SQL"
                   loading={sqlBusy}
                   onClick={() => sqlRun?.()}
@@ -273,6 +275,8 @@ const DatabasesPostgres = () => {
                 mode={mode}
                 onBusyChange={handleSqlBusy}
                 onRegisterRun={handleSqlRun}
+                onSqlChange={setSql}
+                sql={sql}
               />
             ) : null}
             {tab === 'sessions' ? <SessionsTab mode={mode} /> : null}

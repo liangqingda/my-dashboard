@@ -48,6 +48,9 @@ type SqlTabProps = {
   onRegisterRun: (run: (() => void) | null) => void;
   /** 执行进行中回传父级，驱动 head 行按钮的 loading */
   onBusyChange: (busy: boolean) => void;
+  /** 当前输入，供标题栏执行按钮判断是否可用 */
+  sql: string;
+  onSqlChange: (sql: string) => void;
 };
 
 /** 需要确认时暂存的一次执行 */
@@ -71,7 +74,7 @@ const summarize = (execution: DbExecution): string => {
     .join(' · ');
 };
 
-const SqlTab = ({ database, mode, onBusyChange, onRegisterRun }: SqlTabProps) => {
+const SqlTab = ({ database, mode, onBusyChange, onRegisterRun, onSqlChange, sql }: SqlTabProps) => {
   const [history, setHistory] = useState<string[]>([]);
   const [pending, setPending] = useState<PendingRun | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
@@ -80,7 +83,7 @@ const SqlTab = ({ database, mode, onBusyChange, onRegisterRun }: SqlTabProps) =>
   // 换库 / 换档位就把上一条结果清掉：留着会让人以为结果属于当前这一档
   useEffect(() => reset(), [database, mode, reset]);
 
-  const [sql, setSql] = useState('');
+  useEffect(() => () => onSqlChange(''), [onSqlChange]);
 
   const run = useCallback(
     async (text: string, confirm?: string) => {
@@ -203,7 +206,7 @@ const SqlTab = ({ database, mode, onBusyChange, onRegisterRun }: SqlTabProps) =>
         maxLength={MAX_SQL_LENGTH}
         maxRows={14}
         minRows={5}
-        onChange={(event) => setSql(event.currentTarget.value)}
+        onChange={(event) => onSqlChange(event.currentTarget.value)}
         onKeyDown={handleKeyDown}
         placeholder={SQL_PLACEHOLDER}
         value={sql}
@@ -243,7 +246,7 @@ const SqlTab = ({ database, mode, onBusyChange, onRegisterRun }: SqlTabProps) =>
               <Button
                 className={styles.historyItem}
                 key={item}
-                onClick={() => setSql(item)}
+                onClick={() => onSqlChange(item)}
                 size="compact-xs"
                 variant="light"
               >
