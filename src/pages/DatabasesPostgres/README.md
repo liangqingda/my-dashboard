@@ -22,9 +22,9 @@
 `scripts/server/databases/db-guard.ts` 按顶层分号切分，抹掉注释与字符串后判类：
 
 - `read`：`SELECT` / `EXPLAIN` / `SHOW` / `VALUES` / `TABLE`；`SELECT ... INTO` 判 `ddl`。
-- `write`：`INSERT` / `UPDATE` / `DELETE` / `MERGE` / `COPY`；`WITH` 后面跟着写语句也算。
+- `write`：`INSERT` / `UPDATE` / `DELETE` / `MERGE`；`WITH` 后面跟着写语句也算。
 - `ddl`：`CREATE` / `ALTER` / `DROP` / `TRUNCATE` / `COMMENT` 等。
-- `admin`：`VACUUM` / `ANALYZE` / `REINDEX` / 事务控制 / 会话函数等副作用语句，认不出的也归这里。
+- `admin`：`VACUUM` / `ANALYZE` / `REINDEX` / `COPY` / 会话函数等副作用语句，认不出的也归这里。事务控制语句直接拒绝。
 
 两条硬规则：
 
