@@ -14,7 +14,7 @@ import {
   noteNextReviewAt,
   noteTopic,
   noteUpdatedAt,
-} from '../../scripts/vite/english-notes-store.ts';
+} from '../../scripts/server/english/english-notes-store.ts';
 
 /** 合法的笔记路径：`<category>/<category>-<slug>.md`，目录与文件名前缀一致，slug 只用小写 ASCII */
 const LEGAL = [

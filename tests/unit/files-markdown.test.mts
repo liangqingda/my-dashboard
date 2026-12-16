@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { readMarkdownFile } from '../../scripts/vite/files-markdown.ts';
+import { readMarkdownFile } from '../../scripts/server/files/files-markdown.ts';
 
 let root = '';
 

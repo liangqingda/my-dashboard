@@ -19,7 +19,7 @@
 
 ## 语句怎么分类
 
-`scripts/vite/db-guard.ts` 按顶层分号切分，抹掉注释与字符串后判类：
+`scripts/server/databases/db-guard.ts` 按顶层分号切分，抹掉注释与字符串后判类：
 
 - `read`：`SELECT` / `EXPLAIN` / `SHOW` / `VALUES` / `TABLE`；`SELECT ... INTO` 判 `ddl`。
 - `write`：`INSERT` / `UPDATE` / `DELETE` / `MERGE` / `COPY`；`WITH` 后面跟着写语句也算。
@@ -106,4 +106,4 @@
   `SqlTab`、`SessionsTab`、`MaintenanceTab`，以及 `ColumnsTable` / `IndexesTable` /
   `HealthTables` / `LogPanel` / `ResultHint` / `RowsTable` / `RowEditor` / `ConfirmExecuteModal`。
 - 取数：`hooks/useDb*`，端点拼装与回包校验在 `utils/api.ts`。
-- 中间件：`scripts/vite/db*.ts`；接口清单见 `docs/local-capability.md`。
+- 中间件：`scripts/server/databases/`；接口清单见 `docs/local-capability.md`。

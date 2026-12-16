@@ -9,7 +9,7 @@ import {
   exportDirectory,
   parseByteRange,
   videoEtag,
-} from '../../scripts/vite/files-media.ts';
+} from '../../scripts/server/files/files-media.ts';
 
 describe('files-media 的纯函数', () => {
   it('解析 Range：首尾、开区间与后缀三种写法', () => {

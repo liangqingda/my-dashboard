@@ -2,7 +2,7 @@
  * 裁剪设置：header 上的一颗设置图标，点开两件事——裁剪后是覆盖源文件还是另存到所选目录。
  *
  * 选择存进页面命名空间（`<标识>:image-preview`）的 `cropSaveMode` 与 `cropDir`，下次打开沿用它；
- * 两种落点的具体规则写在 `docs/local-repo-data.md` 与弹窗 README 里，面板不再重复解释。
+ * 两种落点的具体规则写在 `docs/local-files.md` 与弹窗 README 里，面板不再重复解释。
  */
 
 import { useState } from 'react';

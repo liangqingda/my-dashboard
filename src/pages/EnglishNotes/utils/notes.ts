@@ -2,7 +2,7 @@
  * 英语笔记模块的纯工具函数：分列、排序、文件名展示。
  *
  * 分类键、目标知识点、笔记更新时间、下次复习都由读盘侧解析好随摘要下发
- * （见 `docs/local-repo-data.md`），这里不再扫正文，只做展示与排序需要的换算。
+ * （见 `docs/local-english.md`），这里不再扫正文，只做展示与排序需要的换算。
  */
 
 import { formatDateTime } from '@/utils/format';

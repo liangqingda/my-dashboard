@@ -254,7 +254,7 @@
 - 本组件内部的键盘监听为**零**：能按的键都在 `FreeModal`（播放、静音、翻篇、方向键、全屏、删除）里判，
   业务层不自己 `addEventListener('keydown')`。
 - 视频流由 Vite 中间件 `GET /api/files/content` 按 Range 提供，截图由 `POST /api/files/capture`
-  写进设置里的目录（默认桌面）；两者都只在开发模式存在（见 `docs/local-repo-data.md`）。
+  写进设置里的目录（默认桌面）；两者都依赖本机能力（见 `docs/local-files.md`）。
 - `utils/seek.ts` 只算「挪到哪个时间点」，写回 `currentTime` 留在弹窗，
   避免挪动逻辑（含 NaN 时长兜底）在控制栏与方向键两处各写一遍。
 

@@ -57,7 +57,7 @@
 - 读盘 / 调系统失败的错误码沿用系统语义：`ENOENT`（不存在）、`EACCES` / `EPERM`（没权限）、
   `EEXIST`（重名）、`EINVAL`（请求不合法）、`EFBIG`（太大）、`EIO`（其它）。
 - 自造的业务码只有契约类：`CONTRACT_MISMATCH`（记录仓库 `contract.json` 与代码对不上）。
-- 造错误用 `scripts/vite/http-error.ts` 的 `withCode(message, code)`，取码用 `errorCode(error)`；
+- 造错误用 `scripts/server/shared/http-error.ts` 的 `withCode(message, code)`，取码用 `errorCode(error)`；
   不要在各自模块再抄一份。路由壳用 `files.ts` 的 `sendErrorResponse(res, error, 兜底文案)` 统一收口，
   它会按 `statusForReadError` 归类状态码并把 `code` 写进回包。
 
@@ -82,10 +82,10 @@
   `server.proxy`；两者不叠加，避免同一请求转两次。
 - 转发插件必须排在插件数组最后：前面的 `/api/files`、`/api/english/*`、`/api/db/*`、
   `/api/capabilities`、`/api/runtime`、`/api/build` 先各自应答，剩下的才轮到 agent。
-- 写接口的来源校验统一用 `isSameOrigin()`（`scripts/vite/middleware-host.ts`）：比 `Origin`
+- 写接口的来源校验统一用 `isSameOrigin()`（`scripts/server/shared/middleware-host.ts`）：比 `Origin`
   与请求主机的主机名，不写死协议，并且兼顾 HTTP/2 的 `:authority` 伪头（h2 下没有 `headers.host`）。
   别在各自中间件里另写一份 `http://${headers.host}` 判断——换到 https 后会让所有 POST 静默 403。
-- 数据库接口（`scripts/vite/db*.ts`，挂 `/api/db/*`，页面是 `DatabasesPostgres`）直接连本机
+- 数据库接口（`scripts/server/databases/`，挂 `/api/db/*`，页面是 `DatabasesPostgres`）直接连本机
   PostgreSQL：默认走 `/tmp` 的 unix socket、当前系统用户，靠本地 trust 认证，不读密码文件；
   需要换实例时用 `DASHBOARD_PG_HOST` / `PORT` / `USER` / `PASSWORD`；`DASHBOARD_PG_DUMP`
   可换 `pg_dump` 路径。读走只读事务；写由 `db-execute.ts` 按档位（`browse` / `edit` / `admin`）
@@ -93,10 +93,19 @@
   无事务连接。危险语句要 `confirm` 手打短语（`ECONFIRM`），DDL 前自动 `pg_dump -Fc` 快照，
   每次写记进 `~/.config/my-dashboard/db-log.jsonl`。完整的接口表与分类规则见
   `src/pages/DatabasesPostgres/README.md`。
-- preview 进程不热更新插件 / 中间件源码：改 `scripts/vite/*` 或新增 `/api` 路由后，正在跑的
+- preview 进程不热更新插件 / 中间件源码：改 `scripts/vite/` 或 `scripts/server/` 或新增 `/api` 路由后，正在跑的
   preview 仍挂着改前的路由表，要重启宿主进程才生效（launchd 托管：
   `launchctl kickstart -k gui/<uid>/com.mydashboard.preview`，KeepAlive 自动拉起）。
   前端 `dist/` 改动刷新页面即可，与中间件源码改动不是一条重启口径。
+
+## 本机数据写入
+
+- 编辑与删除使用打开操作时的稳定标识。列表刷新后不得按原下标重新定位。
+- 摘要、截断值和格式化文本仅供展示。整篇覆盖前在写入锁内核对原文版本，冲突时保留草稿。见 [英语笔记](local-english.md)。
+- 单行改删在事务内校验定位条件和影响行数，具体约束见 [数据库写路径](../src/pages/DatabasesPostgres/README.md)。
+- 文件移动和改名必须由文件系统操作保证不覆盖已有目标。见 [本机文件](local-files.md)。
+- 业务数据落盘、提交和推送分别报告结果。提交或推送失败时提示已完成的操作，避免用户重复写入。
+- 修改上述路径时用隔离数据覆盖对应的冲突、失败或回滚场景。
 
 ## 用法
 
@@ -112,5 +121,5 @@ pnpm dev                     # 开发（有 HMR，内存更高）
 
 ```bash
 grep -rn "import.meta.env.DEV" src        # 应当只剩 app-mode 的说明性注释
-grep -rn "configureServer(server)" scripts/vite   # 应当没有：一律走 bothServers
+grep -rn "configureServer(server)" scripts/vite scripts/server   # 应当没有：一律走 bothServers
 ```

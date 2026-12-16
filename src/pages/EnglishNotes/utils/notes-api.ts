@@ -1,9 +1,9 @@
 /**
  * 英语笔记模块的数据访问层。
- * 开发时走 Vite 插件的 /api/english/notes（实时读取 learn-english 仓库），
- * 构建产物走 english-notes.index.json（列表索引）+ english-notes/<文件名>（按篇正文）。
+ * dev / preview 走 Vite 插件的 /api/english/notes（实时读取 learn-english 仓库），
+ * 纯静态托管走 english-notes.index.json（列表索引）+ english-notes/<文件名>（按篇正文）。
  *
- * 列表只取摘要：正文按名按需取，不再随列表整包下发（见 docs/local-repo-data.md）。
+ * 列表只取摘要：正文按名按需取，不再随列表整包下发（见 docs/local-english.md）。
  */
 
 import { isLocalCapable } from '@/utils/app-mode';
@@ -28,7 +28,7 @@ const notesEndpoint = (): string =>
   isLocalCapable() ? '/api/english/notes' : '/english-notes.index.json';
 
 /**
- * 构建产物里每篇正文所在的目录，与 `scripts/vite/english-notes.ts` 的
+ * 构建产物里每篇正文所在的目录，与 `scripts/server/english/english-notes.ts` 的
  * `NOTES_BODY_DIR` 是同一个值；改目录时两处一起改。
  * 正文按文件名直接取（文件名口径已在写入侧校验，见 plugins 的 `isNoteName`）。
  */
@@ -140,7 +140,7 @@ export const fetchEnglishNotes = async (
   return normalize(payload);
 };
 
-/** 开发态单篇接口的归一化：正文必须有，摘要字段缺了按空串处理 */
+/** 本机宿主单篇接口的归一化：正文必须有，摘要字段缺了按空串处理 */
 const normalizeBody = (raw: unknown, name: string): NoteBody | null => {
   if (!isObject(raw) || typeof raw.content !== 'string') {
     return null;
@@ -157,8 +157,8 @@ const normalizeBody = (raw: unknown, name: string): NoteBody | null => {
  * 读取单篇正文：打开预览、保存之后只需要取这一篇，不必拉全列表正文。
  * 文件不存在时返回 null（例如刚好被删掉）。
  *
- * - 开发态：`GET /api/english/notes?name=…`，顺带回来最新摘要；
- * - 构建产物：直接取 `english-notes/<文件名>`，只有正文。
+ * - 本机宿主：`GET /api/english/notes?name=…`，顺带回来最新摘要；
+ * - 纯静态托管：直接取 `english-notes/<文件名>`，只有正文。
  */
 export const fetchEnglishNote = async (
   name: string,
@@ -193,7 +193,7 @@ export const fetchEnglishNote = async (
 };
 
 /**
- * 把编辑后的 Markdown 写回源文件，并由插件把改动提交到记录仓库（仅开发模式可用）。
+ * 把编辑后的 Markdown 写回源文件，并由插件把改动提交到记录仓库（需要本机能力）。
  * 保存成功后需要重新读取一次这一篇，页面才会拿到新的正文与摘要。
  */
 export const saveEnglishNote = async (
@@ -238,7 +238,7 @@ const MASTER_RESULT_ERROR = '归档结果读不出来，请刷新列表确认挪
 
 /**
  * 归档 / 取消归档一篇笔记：由插件在 `learning-record-notes/archived/` 与分类目录之间
- * 挪 md 并自动提交（仅开发模式可用）。
+ * 挪 md 并自动提交（需要本机能力）。
  *
  * 只挪位置、不改名，所以返回的是新路径而不是新的记录；已经是要的那个状态时重复请求
  * 不会失败（`moved: false`），页面据此就能把「本来就在那儿」与「这次刚挪」分开说。
@@ -290,7 +290,7 @@ const DELETE_RESULT_ERROR = '删除结果读不出来，请刷新列表确认删
 
 /**
  * 删除一篇笔记：插件按 `mode` 决定删 Markdown、删 Record 还是两边都删，
- * 再自动提交并推送（仅开发模式可用）。
+ * 再自动提交并推送（需要本机能力）。
  * 页面靠返回值说清「这边删没删、那边留没留」「提交 / 推送成没成」，不把中间状态藏起来。
  *
  * @param name 笔记相对笔记目录的路径，如 `errors/errors-a.md`

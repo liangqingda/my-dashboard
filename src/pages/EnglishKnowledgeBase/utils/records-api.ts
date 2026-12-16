@@ -1,9 +1,9 @@
 /**
  * 知识库模块的数据访问层。
- * 开发时走 Vite 插件的 `/api/english/records`（实时读取 learn-english 仓库），
- * 构建产物走 `english-records.index.json`（列表索引）+ `english-records/<category>/<key>.json`（按条详情）。
+ * dev / preview 走 Vite 插件的 `/api/english/records`（实时读取 learn-english 仓库），
+ * 纯静态托管走 `english-records.index.json`（列表索引）+ `english-records/<category>/<key>.json`（按条详情）。
  *
- * 列表只取摘要：详情按 ID 按需取，不在首屏陪跑一堆讲解正文（见 `docs/local-repo-data.md`）。
+ * 列表只取摘要：详情按 ID 按需取，不在首屏陪跑一堆讲解正文（见 `docs/local-english.md`）。
  */
 
 import { isLocalCapable } from '@/utils/app-mode';
@@ -26,7 +26,7 @@ const recordsEndpoint = (): string =>
   isLocalCapable() ? '/api/english/records' : '/english-records.index.json';
 
 /**
- * 构建产物里每条详情所在的目录，与 `scripts/vite/english-records.ts` 的
+ * 构建产物里每条详情所在的目录，与 `scripts/server/english/english-records.ts` 的
  * `RECORDS_DETAIL_DIR`、存档模块的 `recordDetailPath` 是同一个口径；改目录时三处一起改。
  */
 const DETAIL_DIR = 'english-records';
@@ -202,8 +202,8 @@ const detailPath = (id: string): string => {
 /**
  * 按 ID 读取一条详情；记录已不在库中时返回 null（例如刚被删掉）。
  *
- * - 开发态：`GET /api/english/records?id=…`；
- * - 构建产物：直接取 `english-records/<category>/<key>.json`。
+ * - 本机宿主：`GET /api/english/records?id=…`；
+ * - 纯静态托管：直接取 `english-records/<category>/<key>.json`。
  */
 export const fetchRecordDetail = async (
   id: string,
@@ -251,7 +251,7 @@ const normalizeCommit = (raw: unknown): RecordCommit => {
 
 /**
  * 删除一条记录：中间件交记录仓库的 `delete-record` 删记录（笔记文件不动），
- * 再自动提交并推送（仅开发模式可用）。
+ * 再自动提交并推送（需要本机能力）。
  * 页面靠返回值说明提交 / 推送成没成，不把中间状态藏起来。
  */
 export const deleteReviewRecord = async (

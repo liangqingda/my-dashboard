@@ -28,7 +28,7 @@ pnpm check:imports    # 仅检查页面 / 组件 / 布局目录内部是否用�
 pnpm component:new <路径> # 生成合规组件（index.tsx + index.scss）
 pnpm test             # 单元测试 + 隔离 agent 的 HTTP/进程集成测试
 pnpm test:e2e         # 浏览器交互和响应式布局回归测试
-pnpm build            # 类型检查 + 构建
+pnpm build            # 生产构建，类型检查单独运行 pnpm typecheck
 pnpm preview          # 预览构建产物（本机接口与 dev 等价，可直接当日常形态用）
 ```
 
@@ -170,7 +170,7 @@ Markdown 笔记（目录名与文件名前缀一致）：分列看板，一列�
 记录仓库加一个分类，这里自动多一列，不需要改代码；笔记里出现、但清单没声明的分类按键名追加成列，
 不会被静默丢掉。
 
-数据不经过本机 agent，由 Vite 插件 `scripts/vite/english-notes.ts` 直接读盘：
+数据不经过本机 agent，由 Vite 插件 `scripts/server/english/english-notes.ts` 直接读盘：
 
 - 带本机接口时：`GET /api/english/notes` 每次请求实时读取各分类子目录里的 `*.md`（不读目录根下的
   `categories.json` / `README.md`），返回**列表摘要**（相对路径 + 分类键 + 目标知识点 + 笔记更新时间）与
@@ -231,7 +231,7 @@ header 里的返回箭头，退出后关闭才恢复。
 带本机中间件的宿主回 `{ local: true }`，纯静态托管探测失败即按只读处理。
 同一份 dist 因此在 dev、preview、静态托管三种宿主下都自洽。
 
-dev 与 preview 共用同一批中间件（`scripts/vite/*` 用 `bothServers` 同时挂两个钩子）；
+dev 与 preview 共用同一批中间件（通过 `scripts/server/shared/middleware-host.ts` 的 `bothServers` 挂载）；
 preview 没有 `server.proxy`，由 `scripts/vite/agent-proxy.ts` 把 `/api` 转发给本机 agent，
 它排在插件数组最后，只接手前面几个插件没应答的路径。契约与落点见 `docs/local-capability.md`。
 
@@ -290,7 +290,10 @@ LaunchAgent 只在用户登录后才运行，没开自动登录时需要先登�
 .husky/               # git 提交钩子（pre-commit 跑 lint + typecheck）
 agent/                # 本机服务 agent（server.mjs、services.json、logs/）
 scripts/              # 工程脚本（结构检查、组件脚手架）
+  vite/               # 宿主能力、构建、资源托管和 agent 代理
+  server/             # 按业务域组织的本机接口与共享基础设施
 src/
+  contracts/          # 前后端共用的传输类型
   layouts/            # 布局（BasicLayout / Header / Sidebar / MenuContentLayout）
   pages/              # 页面，页面代码与它的 components / hooks / utils 就近放在同一目录
     <Page>/           # 一个菜单页一个目录；清单以 src/pages 目录与 Sidebar 的 navItems 为准

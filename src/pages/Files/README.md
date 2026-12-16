@@ -23,7 +23,7 @@
 | 压力 | 低 / 中 / 高 | 可用占比分档（≥40% 低、≥15% 中） | 始终有 |
 | 外接盘 … | 该卷剩余 | 当前目录所在的外接卷 | 不在外接卷上时不出现 |
 
-取数由中间件 `scripts/vite/files-memory.ts` 收口（`vm_stat` 的可用页 / 压缩页 + `sysctl -n vm.swapusage`），
+取数由中间件 `scripts/server/files/files-memory.ts` 收口（`vm_stat` 的可用页 / 压缩页 + `sysctl -n vm.swapusage`），
 页面只消费归一化后的 `MemorySpace`。**「交换」不等于「硬盘内存 / 硬盘当内存」**：这是最容易认错的一条，
 解释挂在「交换」标签的悬停提示上，改口径时别把这句删掉。
 
@@ -63,7 +63,7 @@
   攒批与搬走仍归 `useDragPending` / 移动弹窗。
 - 图片预览 header 可进裁剪：保存按设置「替换源文件」或另存到所选目录下的 `<文件名> - 裁剪/`
   目录（未选目录时回落源文件同级；文件名 `<文件名> - N.<扩展名>`，N 递增）；写盘与刷新目录由
-  `useImagePreview` 收口，接口契约见 `docs/local-repo-data.md` 的「图片裁剪」。
+  `useImagePreview` 收口，接口契约见 `docs/local-files.md` 的「图片裁剪」。
 - 应用出卸载按钮（网格 hover 浮出、表格站在操作列里），二次确认列出残留后删整包并清理缓存 / 配置 / 数据；
   系统自带应用只展示与打开，两套视图都不给卸载入口。
 

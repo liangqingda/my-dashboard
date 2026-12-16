@@ -11,7 +11,7 @@
 | 场景 | 命令 |
 | --- | --- |
 | 任何改动 | `pnpm typecheck` / `pnpm lint` / `pnpm build` |
-| 动 `agent/` 或 `scripts/vite/*` | 再加 `pnpm test`（node 原生测试，不碰浏览器） |
+| 动 `agent/`、`scripts/vite/`、`scripts/server/` 或 `vite.config.ts` | 再加 `pnpm test`（node 原生测试，不碰浏览器） |
 | 用户明确要求浏览器验证 | `pnpm test:e2e`；默认不跑（见 `AGENTS.md`「前端 / 视觉改动默认不做浏览器实测」） |
 
 三条命令分工不重叠：`pnpm build` 只跑 `vite build`，抓的是 rollup 层错误（模块路径、资源引用、
@@ -31,7 +31,7 @@
 按 skill《两轮自检》执行。本项目第二轮**额外**确认这几项：
 
 - 改到行为 / 契约：对应的 `docs/` 是否同步，入口 `AGENTS.md` 是否仍只有硬约束与索引，没有该拆未拆的段落；
-- 动到 `agent/` 或 `scripts/vite/*`：`pnpm test` 是否跟着跑过；
+- 动到 `agent/`、`scripts/vite/`、`scripts/server/` 或 `vite.config.ts`：`pnpm test` 是否跟着跑过；
 - 动到交互与布局（命中区、hover 与延迟、层叠与定位、键位归属）：按 `best-ui-interactions` 过一遍，
   静态检查兜不住、又不做浏览器实测的那部分只能靠这一遍；
 - 新增静态底色 / 定位规则（固定列、玻璃层、选中底）：先做静态层叠核对——列出它命中哪些既有选择器、
@@ -86,7 +86,7 @@
 
 ## 7. 改共享包（eslint-config / tsconfig）
 
-本项目依赖的是**发布版本**（`^1.x`，registry 为 `npm.pkg.github.com`），改共享包源码对本地
+本项目依赖的是**发布版本**（版本见 `package.json`，registry 为 `npm.pkg.github.com`），改共享包源码对本地
 lint 无效。要让规则真的生效，按顺序做完这一组：
 
 1. 在共享包仓库改源码 + 补测试（`pnpm test`）；

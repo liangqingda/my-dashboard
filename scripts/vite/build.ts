@@ -16,8 +16,8 @@ import type { Plugin } from 'vite';
 
 import type { BuildOutcome } from '../../src/contracts/services.ts';
 
-import { bothServers, isSameOrigin } from './middleware-host.ts';
-import type { MiddlewareHost } from './middleware-host.ts';
+import { bothServers, isSameOrigin } from '../server/shared/middleware-host.ts';
+import type { MiddlewareHost } from '../server/shared/middleware-host.ts';
 
 /** 构建端点：服务页触发一次生产构建 */
 const BUILD_ROUTE = '/api/build';

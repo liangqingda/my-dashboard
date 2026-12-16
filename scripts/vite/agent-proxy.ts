@@ -2,7 +2,7 @@ import http from 'node:http';
 
 import type { Plugin } from 'vite';
 
-import type { MiddlewareHost } from './middleware-host.ts';
+import type { MiddlewareHost } from '../server/shared/middleware-host.ts';
 
 /** 本机 agent 的监听地址：与 dev server 的 `server.proxy` 目标保持同一个 */
 const AGENT_HOST = '127.0.0.1';

@@ -25,7 +25,7 @@ import type {
   DbTarget,
 } from '../types';
 
-/** 端点前缀：与 `scripts/vite/db.ts` 的挂载路径同一份 */
+/** 端点前缀：与 `scripts/server/databases/db.ts` 的挂载路径同一份 */
 const DB_PREFIX = '/api/db';
 
 /** 回包外层形状校验：`kind` 说明这个键应当是对象还是数组 */

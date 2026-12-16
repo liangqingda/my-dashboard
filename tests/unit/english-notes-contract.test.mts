@@ -9,9 +9,9 @@ import {
   assertContract,
   staleContractMessage,
   staleProcessIssue,
-} from '../../scripts/vite/english-notes-contract.ts';
+} from '../../scripts/server/english/english-notes-contract.ts';
 
-import type { RepoExpectation } from '../../scripts/vite/english-notes-contract.ts';
+import type { RepoExpectation } from '../../scripts/server/english/english-notes-contract.ts';
 
 /** 与本项目实现逐项对齐的契约：校验应直接通过 */
 const CONTRACT = {

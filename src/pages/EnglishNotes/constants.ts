@@ -3,7 +3,7 @@
  *
  * 分类的键、中文标题与列顺序**不在这里定义**：唯一来源是记录仓库的
  * `learning-record-notes/categories.json`，由 Vite 中间件随笔记一起读出来
- * （见 `docs/local-repo-data.md`）。记录仓库加一个分类，页面自动多一列，
+ * （见 `docs/local-english.md`）。记录仓库加一个分类，页面自动多一列，
  * 本项目不需要改代码。
  */
 
@@ -40,14 +40,14 @@ export const EMPTY_CELL = '—';
 
 /**
  * 笔记目录名，相对 learn-english 仓库根目录。
- * 与 `scripts/vite/english-notes-store.ts` 的 `NOTES_DIR` 是同一个值：
+ * 与 `scripts/server/english/english-notes-store.ts` 的 `NOTES_DIR` 是同一个值：
  * 前端只在「复制相对路径」时拼接它，不参与读盘，改目录时两处一起改。
  */
 export const NOTES_DIR = 'learning-record-notes';
 
 /**
  * 归档目录名（相对笔记目录）：`learning-record-notes/archived/`。
- * 与 `scripts/vite/english-notes-store.ts` 的 `MASTERED_DIR` 是同一个值，同样只在展示路径时用。
+ * 与 `scripts/server/english/english-notes-store.ts` 的 `MASTERED_DIR` 是同一个值，同样只在展示路径时用。
  */
 export const MASTERED_DIR = 'archived';
 

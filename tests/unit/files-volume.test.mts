@@ -9,13 +9,13 @@ import {
   openTrackedStream,
   countStreamsUnder,
   releaseStreamsUnder,
-} from '../../scripts/vite/files-handles.ts';
+} from '../../scripts/server/files/files-handles.ts';
 import {
   parseLsofPids,
   parseProcessRows,
   processBaseName,
   unkillableReason,
-} from '../../scripts/vite/files-volume.ts';
+} from '../../scripts/server/files/files-volume.ts';
 
 describe('files-volume 的纯函数', () => {
   it('lsof 分段输出里取 PID：同一进程多行只算一次，丢掉 1 号进程', () => {

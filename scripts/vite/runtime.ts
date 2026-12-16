@@ -16,8 +16,8 @@ import type { Plugin } from 'vite';
 
 import type { RuntimeInfo } from '../../src/contracts/services.ts';
 
-import { bothServers } from './middleware-host.ts';
-import type { MiddlewareHost } from './middleware-host.ts';
+import { bothServers } from '../server/shared/middleware-host.ts';
+import type { MiddlewareHost } from '../server/shared/middleware-host.ts';
 
 /** 运行时端点：服务页读宿主与入口层状态 */
 const RUNTIME_ROUTE = '/api/runtime';

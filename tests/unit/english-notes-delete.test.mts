@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import {
   DELETE_SCRIPT,
   deleteNote,
-} from '../../scripts/vite/english-notes-delete.ts';
+} from '../../scripts/server/english/english-notes-delete.ts';
 
 /**
  * 造一个临时「记录仓库」，里面放一份假的删除脚本。

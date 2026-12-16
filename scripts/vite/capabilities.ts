@@ -1,6 +1,6 @@
 import type { Plugin } from 'vite';
 
-import type { MiddlewareHost } from './middleware-host.ts';
+import type { MiddlewareHost } from '../server/shared/middleware-host.ts';
 
 /** 能力端点：前端 `@/utils/app-mode` 探测它来判断宿主带不带本机中间件 */
 const CAPABILITIES_ROUTE = '/api/capabilities';

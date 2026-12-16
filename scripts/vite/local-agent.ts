@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import type { Plugin } from 'vite';
 
-import { bothServers, isSameOrigin } from './middleware-host.ts';
+import { bothServers, isSameOrigin } from '../server/shared/middleware-host.ts';
 
 /** Vite 提供启动入口，即使 agent 离线也可以接收请求。 */
 export const localAgent = (root: string, port = 8787): Plugin => {

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   declaresVideoPlayback,
   isListableVideoApp,
-} from '../../scripts/vite/files-video-apps.ts';
+} from '../../scripts/server/files/files-video-apps.ts';
 
 describe('files-video-apps', () => {
   it('声明了视频统一类型标识的应用算能播视频', () => {

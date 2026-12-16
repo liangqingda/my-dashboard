@@ -54,37 +54,10 @@
 | 折叠 / 展开 | `Collapse`、`Accordion` |
 | 面板右边缘收起 / 展开对切 | `PanelCollapseHandle`（外观 / 键位 / a11y 在组件，收起状态与存储归调用方） |
 | 布局排布 | `Stack`、`Group`、`Box`、`AppShell` 等布局组件，不堆自定义 flex 容器 |
-| 徽标 / 状态标记 | `Badge`（variant 与语义色板见下文「Badge 选用」；默认圆角 `sm` = 4px、左右内边距 4px，配置在 `main.tsx` 的 theme） |
+| 徽标 / 状态标记 | `Badge`（variant 与语义色板见 [徽标规范](badge.md)；默认圆角 `sm` = 4px、左右内边距 4px，配置在 `main.tsx` 的 theme） |
 | 进度 | `Progress`、`RingProgress` |
 
-## Badge 选用：variant 先行，再定颜色
-
-先选 `variant`，再按语义选 `color`；外观默认（圆角 `sm` = 4px、左右内边距 4px）在 `main.tsx` 的 theme 统一给，业务不传 `radius` / 自定义 padding。
-
-**variant 什么时候用**
-
-| variant | 外观 | 什么时候用 |
-| --- | --- | --- |
-| `light` | 浅底深字 | **默认档**：一切静态状态 / 类型 / 分类标记，绝大多数 tag 用它 |
-| `default` | 中性浅灰底深灰字 | 纯分类 / 无状态的对象名（表类型、扩展名、条目分类），不染色、不参与语义色 |
-| `outline` | 透明底 + 同色描边 + 同色字 | 辅助数值 / 计量（如分数），弱于状态色块、不抢主标记 |
-| `filled` | 浓底白字 | 仅强强调（当前激活 / 选中 / 重点）；静态清单里不用 |
-| `subtle` / `transparent` / `white` / `gradient` | — | 本项目不用：静态 tag 不需要透明染字、白底或渐变；要更弱就降颜色或换 `default` |
-
-**语义色板（`light` 档下的 `color`）**
-
-| 语义 | color | 例子 |
-| --- | --- | --- |
-| 成功 / 完成 / 已掌握 / 已归档 | `teal` | 已掌握、已归档 |
-| 危险 / 错误 / 不可逆 | `red` | 错题 |
-| 注意 / 结构性变更 | `orange` | DDL 结构语句 |
-| 信息 / 标识 | `blue` | 知识点、熟悉、写语句、主键 |
-| 中性 / 次要 / 进行中 | `gray` | 练习记录、学习中、读语句、运行时 |
-
-- 一个颜色只表一类语义，不跨页复用成第二义；`teal` 不兼表 DB「唯一」这类库内属性。
-- 库内多分类色（SQL 语句运维 `violet`、DB 主键 / 唯一这组约束标识）由各自 `constants.ts` 定，要求彼此可区分、不抢上面五个语义色。
-- 纯分类对象名用 `default`、不传 `color`，别让它落回主色 `teal`。
-- 尺寸：表格行内 `xs`；头部横幅 / 成组罗列（对象类型、扩展名）用 `sm`。
+## 分组段头与弹窗
 
 **分组段头只有一颗**：任何视图（表格分组行、网格分组段、列表分段）的段头都从 `GroupHeader` 取，
 段名后的条数传 `count`，不收 / 展都靠它自带的箭头与整行点击。收起集合在
@@ -171,7 +144,7 @@
   底下空结构隐约可见而不抢注意力；不另起一套底色或投影，与全站浮层玻璃同一配方。
 - **加载态从打开第一帧就挂上遮罩，不另造开窗时序**：遮罩→正文是整块摘除，对齐只能降低落差；
   靠「等正文就位再起动画」换来的只是两趟身份切换，观感更差。遮罩与正文都在同一趟开窗动画内完成，
-  开窗动画本身归 `FreeModal`（见 `docs/dock.md` 的「第一次打开」）。
+  开窗动画本身归 `FreeModal`（见 `docs/dock-visuals.md` 的「第一次打开」）。
 - 纯等待指示（转圈、进度环）用于「内容形态还没就位」的等待；弹窗正文这类等待用遮罩 + 转圈，
   不再铺与正文同构的骨架条。
 
@@ -281,41 +254,7 @@
 
 ## 公共件契约索引
 
-组件的「锁了什么 / 不管什么 / props」写在各自目录的 `README.md`——判据：只有改它的人才需要读
-→ 跟代码走。本文件只维护选型表与分层判据，不复制组件规格。「层」一列按命名判据标：
-`Free` 是全站唯一入口，能力件只是某个动作的现成实现。
-
-| 组件 | 层 | 契约 |
-| --- | --- | --- |
-| `FreeTable` | `Free` | `src/components/tables/FreeTable/README.md` |
-| `FreeSelectField` | `Free` | `src/components/fields/FreeSelectField/README.md` |
-| `FreeCheckList` | `Free` | `src/components/fields/FreeCheckList/README.md` |
-| `FreePanelBody` | `Free` | `src/components/panels/FreePanelBody/README.md` |
-| `FreePanelFooter` | `Free` | `src/components/panels/FreePanelFooter/README.md` |
-| `FreePanelGroup` | `Free` | `src/components/panels/FreePanelGroup/README.md` |
-| `FreePanelField` | `Free` | `src/components/panels/FreePanelField/README.md` |
-| `MarkdownPreviewFilterPanel` | 能力件 | `src/components/panels/MarkdownPreviewFilterPanel/README.md` |
-| `FreeShortcutList` | `Free` | `src/components/panels/FreeShortcutList/README.md` |
-| `PanelCollapseHandle` | 能力件 | `src/components/panels/PanelCollapseHandle/README.md` |
-| `GroupHeader` | 能力件 | `src/components/panels/GroupHeader/README.md` |
-| `TileVeil` | 能力件 | `src/components/feedback/TileVeil/README.md` |
-| `AppErrorBoundary` | 能力件 | `src/components/feedback/AppErrorBoundary/README.md` |
-| `BuildUpdateNotice` | 能力件 | `src/components/feedback/BuildUpdateNotice/README.md` |
-| `FreeModal` | `Free` | `src/components/modals/FreeModal/README.md` |
-| `FreeTruncatedText` | `Free` | `src/components/texts/FreeTruncatedText/README.md` |
-| `FreeIconAction` | `Free` | `src/components/buttons/FreeIconAction/README.md` |
-| `GroupDivider` | 能力件 | `src/components/buttons/GroupDivider/README.md` |
-| `FreeSearchInput` | `Free` | `src/components/fields/FreeSearchInput/README.md` |
-| `FreeInput` | `Free` | `src/components/fields/FreeInput/README.md` |
-| `FreeVideo` | `Free` | `src/components/file-preview/FreeVideo/README.md` |
-| `FreeImage` | `Free` | `src/components/file-preview/FreeImage/README.md` |
-| `FreeImageSelection` | `Free` | `src/components/file-preview/FreeImageSelection/README.md` |
-| `FreeMarkdown` | `Free` | `src/components/file-preview/FreeMarkdown/README.md` |
-| `FreeEmpty` | `Free` | `src/components/feedback/FreeEmpty/README.md` |
-| `PreviewItemList` | 能力件 | `src/components/panels/PreviewItemList/README.md` |
-| `PreviewSwitch` | `Free` | `src/components/panels/PreviewSwitch/README.md` |
-| `VideoPreviewModal` | 能力件 | `src/components/modals/VideoPreviewModal/README.md` |
-| `ImagePreviewModal` | 能力件 | `src/components/modals/ImagePreviewModal/README.md` |
+按上方选型表确定组件后，查 [组件目录](../src/components/) 下对应分类的 `<组件>/README.md`。公共组件新增或改名时同步所在目录的说明，结构检查负责核对说明文件是否存在。
 
 ## 交互键位归外壳
 

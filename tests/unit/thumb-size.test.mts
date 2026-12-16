@@ -5,7 +5,7 @@ import { thumbSizeFor, THUMB_SIZE_TIERS } from '../../src/utils/thumb-size.ts';
 import {
   normalizeThumbSize,
   THUMB_SIZE_TIERS as SERVER_THUMB_SIZE_TIERS,
-} from '../../scripts/vite/files-thumbs.ts';
+} from '../../scripts/server/files/files-thumbs.ts';
 
 describe('缩略图档位：前端选档与后端出图同一份名单', () => {
   it('两处档位同值', () => {

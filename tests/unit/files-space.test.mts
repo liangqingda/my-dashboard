@@ -6,7 +6,7 @@ import {
   isExternalMount,
   parseDfOutput,
   readDirSpace,
-} from '../../scripts/vite/files-space.ts';
+} from '../../scripts/server/files/files-space.ts';
 
 describe('files-space', () => {
   it('解析 df -kP：跳过表头，可用块数按 1024 字节换算，取到挂载点', () => {
