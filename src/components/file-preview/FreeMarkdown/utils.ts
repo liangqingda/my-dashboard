@@ -18,11 +18,12 @@ import { defaultUrlTransform, type UrlTransform } from 'react-markdown';
 export const NOTE_LINK_SCHEME = 'note://';
 
 /**
- * 双链：`分类:slug`（字符集与记录仓库的 `ID_RE` 同一口径），`|` 后面是给读者看的原文。
+ * 双链：`分类:slug`（字符集与记录仓库的 `ID_RE` 同一口径，slug 可以带 `/` 分子目录，
+ * 例如 `database:explain/toast-storage`），`|` 后面是给读者看的原文。
  * 表格单元格里分隔符写作 `\|`，markdown 表格解析后竖线前会留下反斜杠，这里一并吞掉。
  */
 const WIKILINK_RE =
-  /\[\[([a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*)(?:\\?\|([^[\]\n]+))?\]\]/g;
+  /\[\[([a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*)(?:\\?\|([^[\]\n]+))?\]\]/g;
 
 /** mdast 节点的最小形状：只够拆双链，其余字段不碰 */
 type MdastNode = {
@@ -122,7 +123,7 @@ const mapNode = (node: MdastNode): MdastNode => {
  */
 export const normalizeWikilinkBackticks = (markdown: string): string =>
   markdown.replace(
-    /\[\[([a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*)\\?\|`([^`]+)`\]\]/g,
+    /\[\[([a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*)\\?\|`([^`]+)`\]\]/g,
     '[[$1|$2]]',
   );
 
