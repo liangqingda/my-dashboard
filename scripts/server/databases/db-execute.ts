@@ -198,6 +198,9 @@ export const executeSql = async (
 
   try {
     const readOnly = mode === 'browse' || (plan.statements.length === 1 && plan.kind === 'read');
+    if (plan.bare && plan.statements.length !== 1) {
+      throw withCode('不能把必须单独执行的语句与其它语句放在同一批次', 'EINVAL');
+    }
     const withClient = readOnly ? withReadOnlyClient : plan.bare ? withBareClient : withWriteClient;
     const collected = await withClient(database, async (client) => {
       const names = await typeNamesFor(database, client);

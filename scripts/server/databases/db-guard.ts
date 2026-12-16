@@ -209,7 +209,7 @@ const normalize = (sql: string): string => {
  * @returns 去空白后的语句列表
  */
 export const splitStatements = (sql: string): string[] => {
-  const chars = [...sql];
+  const chars = sql;
   const statements: string[] = [];
   let buffer = '';
   let index = 0;
@@ -316,7 +316,15 @@ const lastSegment = (raw: string): string => {
 };
 
 /** 判断是否带顶层 WHERE：抹掉字符串后按词边界找 */
-const hasWhere = (normalized: string): boolean => /\bwhere\b/u.test(normalized);
+const hasTopLevelWhere = (normalized: string): boolean => {
+  let depth = 0;
+  for (const token of normalized.matchAll(/[()]|\bwhere\b/gu)) {
+    if (token[0] === '(') depth += 1;
+    else if (token[0] === ')') depth = Math.max(0, depth - 1);
+    else if (depth === 0) return true;
+  }
+  return false;
+};
 
 /** 危险点与确认短语：按语句类型逐档判 */
 const judgeDanger = (
@@ -370,7 +378,7 @@ const judgeDanger = (
   }
 
   if (head === 'update' || head === 'delete') {
-    if (!hasWhere(normalized)) {
+    if (!hasTopLevelWhere(normalized)) {
       danger.push(head === 'update' ? '没有 WHERE 的更新（改全表）' : '没有 WHERE 的删除（清空全表）');
     }
 
@@ -436,10 +444,8 @@ export const classifyStatement = (raw: string): DbClassifiedStatement => {
 
     return {
       bare: false,
-      confirmPhrase: '',
-      danger: hasWhere(normalized)
-        ? []
-        : ['CTE 里没有 WHERE 的写操作（改全表）'],
+      danger: ['CTE 写操作需要人工确认'],
+      confirmPhrase: '确认 CTE 写操作',
       kind: 'write',
       text,
     };

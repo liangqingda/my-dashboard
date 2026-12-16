@@ -155,7 +155,7 @@ const FreeTruncatedText = ({
       source: text as string,
       truncated: isMiddle ? displayText !== text : measure(measureKind),
     });
-  }, [displayText, isMiddle, measure, measureKind, rich, text]);
+  }, [displayText, isMiddle, lineCount, measure, measureKind, rich, text]);
 
   const [active, hoverHandlers] = useHoverIntent(checkTruncation);
 
