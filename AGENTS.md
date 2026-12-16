@@ -19,9 +19,10 @@
 | 改全站设置（毛玻璃浓度、网站背景、收坞按钮口径、预览续读 / 续播）、动顶栏设置入口 | `src/settings/README.md` / `src/layouts/SystemSettings/README.md` |
 | 想抽公共 / 判一段 UI 与逻辑各自该不该提、提到哪一层（整块、只提 UI 壳、只提逻辑），或判两段「看着像」的东西该不该合成一个 | `docs/reuse-boundaries.md` |
 | 新建或改造任何 Markdown / 文档预览，动弹窗排版 / 标题导航 / 全屏 / header 操作 | `src/components/modals/MarkdownPreviewModal/README.md` |
-| 新建或改造某类文档的编辑器、改块解析与回写、跑 `pnpm check:md` | `docs/markdown-editing.md` |
+| 新建或改造某类文档的编辑器、改块解析与回写、跑 `pnpm check:md` | `best-markdown-editing` / `docs/markdown-editing.md` |
 | 新建或修改规范、记经验、判断规则归属 | `best-docs` / `docs/doc-writing.md` |
 | 新增或调整服务端模块、接口挂载、数据写入、能力判定、dev / preview 或构建快照 | `best-nodejs-code` / `docs/code-splitting.md` / `docs/local-capability.md` |
+| 编写、修改或审查 PostgreSQL 查询、表结构、索引、迁移、权限、事务或数据库访问，诊断数据库性能 | `best-postgres-practices` |
 | 新增或修改目标仓库能力、跨仓读写、自动提交、笔记数据修源头 | `docs/local-repo-data.md` |
 | 英语笔记与知识库、技术笔记、公考数据，按涉及的业务选读 | `docs/local-english.md` / `docs/local-tech-notes.md` / `docs/local-gov-job.md` |
 | 新增或修改本机目录浏览、文件操作、媒体接口与磁盘管理 | `docs/local-files.md` |
@@ -29,6 +30,9 @@
 | 自审 / 开发中遇到工具兜不住、容易返工的常见小坑，对照已积累条目修复并补记 | `docs/lessons.md` |
 
 ## 硬约束速览
+
+上表中以 Skill 名称引用的规则须在对应场景开始前加载。优先使用宿主发现的 Skill；
+宿主未发现时，从 `/Users/lqd/projects/ai-skills/<skill-name>/SKILL.md` 读取，并按其目录解析引用文件。
 
 1. 页面只做数据拼装和状态编排。代码按五维就近拆分，真正跨页面复用的才上提。一个 `index.tsx` 只放一个组件，不嵌套 `components/`。
 2. 同类逻辑与 UI 只保留一份实现。新增前查公共入口，发现重复先合并再修。
