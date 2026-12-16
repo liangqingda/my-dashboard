@@ -55,8 +55,10 @@ export const WRITE_STATEMENT_TIMEOUT_MS = 120_000;
 /** 按数据库缓存的连接池：一个库一个，最多两条连接 */
 const pools = new Map<string, Pool>();
 
-/** 按数据库缓存的类型名表：`pg_type.oid → typname`，进程内不失效（类型很少变） */
-const typeNames = new Map<string, Map<number, string>>();
+/** 类型名缓存最多保留一分钟，限制库名数量以免长期运行时持续增长。 */
+const TYPE_NAMES_TTL_MS = 60_000;
+const TYPE_NAMES_MAX_DATABASES = 64;
+const typeNames = new Map<string, { expires: number; names: Map<number, string> }>();
 
 /**
  * 取（或建）某个数据库的连接池。
@@ -152,6 +154,7 @@ export const withWriteClient = async <Result>(
     const result = await run(client);
 
     await client.query('COMMIT');
+    typeNames.delete(database);
     invalidatePages(database);
 
     return result;
@@ -188,6 +191,7 @@ export const withBareClient = async <Result>(
     return await run(client);
   } finally {
     try {
+      typeNames.clear();
       invalidatePages();
       await client.query('RESET statement_timeout');
     } catch {
@@ -255,8 +259,8 @@ export const typeNamesFor = async (
 ): Promise<Map<number, string>> => {
   const cached = typeNames.get(database);
 
-  if (cached) {
-    return cached;
+  if (cached && cached.expires > Date.now()) {
+    return cached.names;
   }
 
   const result = await client.query<{ oid: number; typname: string }>(
@@ -268,7 +272,17 @@ export const typeNamesFor = async (
     map.set(Number(row.oid), row.typname);
   }
 
-  typeNames.set(database, map);
+  typeNames.delete(database);
+
+  if (typeNames.size >= TYPE_NAMES_MAX_DATABASES) {
+    const oldest = typeNames.keys().next();
+
+    if (!oldest.done) {
+      typeNames.delete(oldest.value);
+    }
+  }
+
+  typeNames.set(database, { expires: Date.now() + TYPE_NAMES_TTL_MS, names: map });
 
   return map;
 };

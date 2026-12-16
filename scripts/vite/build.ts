@@ -25,6 +25,9 @@ const BUILD_ROUTE = '/api/build';
 /** 构建上限：正常一次 3 秒上下，给足冷启动与依赖预打包的余量 */
 const BUILD_TIMEOUT_MS = 180_000;
 
+/** 进程收到终止信号后仍未退出时的强制终止等待时间。 */
+const BUILD_KILL_GRACE_MS = 5_000;
+
 /** 输出只留尾部：失败时够定位就行，不把整段日志搬进内存 */
 const OUTPUT_TAIL_CHARS = 4000;
 
@@ -74,15 +77,28 @@ const runBuild = (root: string): Promise<BuildOutcome> =>
     child.stdout?.on('data', collect);
     child.stderr?.on('data', collect);
 
-    const timer = setTimeout(() => child.kill('SIGTERM'), BUILD_TIMEOUT_MS);
+    let timedOut = false;
+    let killTimer: ReturnType<typeof setTimeout> | undefined;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGTERM');
+      killTimer = setTimeout(() => child.kill('SIGKILL'), BUILD_KILL_GRACE_MS);
+    }, BUILD_TIMEOUT_MS);
 
     const finish = (ok: boolean, message = '') => {
       clearTimeout(timer);
+      if (killTimer !== undefined) clearTimeout(killTimer);
       resolve({ ok, durationMs: Date.now() - startedAt, message });
     };
 
     child.once('error', (error) => finish(false, error.message));
     child.once('close', (code) => {
+      if (timedOut) {
+        finish(false, '构建超时，进程已终止');
+
+        return;
+      }
+
       if (code === 0) {
         finish(true);
 

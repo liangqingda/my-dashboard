@@ -46,7 +46,8 @@
   只会互相覆盖成一个坏产物。
 - 只校验同源（`isSameOrigin()`），不要 agent 令牌：这条接口不归 agent，agent 离线也能构建。
 - 构建只换 `dist/`，宿主进程与插件不动，刷新页面即生效；不需要也不应该重启 preview。
-- 超时 180 秒（`BUILD_TIMEOUT_MS`），超时杀掉子进程按失败处理；输出只留尾部 4KB。
+- 超时 180 秒（`BUILD_TIMEOUT_MS`）先发 `SIGTERM`，5 秒后仍未退出则发 `SIGKILL`，
+  子进程关闭后返回超时失败；输出只留尾部 4KB。
 
 ## 失败回包：`{ message, code? }`
 
