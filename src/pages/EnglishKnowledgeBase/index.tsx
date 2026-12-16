@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Group, Skeleton, Stack, Text } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
+import { useTableSort } from '@/hooks/useTableSort';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import {
   ALL_CATEGORIES,
+  DEFAULT_KNOWLEDGE_SORT,
   DEFAULT_STATUS_FILTER,
+  KNOWLEDGE_SORT_DEFAULTS,
   LIST_LIMIT,
   SKELETON_ROWS,
 } from './constants';
@@ -23,15 +26,15 @@ import {
   buildCategoryLabels,
   categoryLabel,
   filterRecords,
-  orderByNextReview,
   searchRecords,
+  sortRecords,
 } from './utils/records';
 
 import styles from './index.scss';
 
 /**
  * 知识库：把 learn-english 的 learning-records / mastered-learning-records 合并成一张表。
- * 搜索与筛选作用于全库，展示时按下次复习时间就近排序、只截前 `LIST_LIMIT` 条；
+ * 搜索与筛选作用于全库，展示时按表头排序（默认下次复习就近）、只截前 `LIST_LIMIT` 条；
  * 点开看详情、右侧图标删除，取数与删除都走 Vite 中间件。
  */
 const Review = () => {
@@ -46,6 +49,12 @@ const Review = () => {
   const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
   /** 关键词：只在列表已有的摘要字段里过滤，敲一个字符就即时生效 */
   const [keyword, setKeyword] = useState('');
+
+  /** 表格排序：默认下次复习就近；点同列反转、换列用该列自然默认 */
+  const { sort, sortBy } = useTableSort(
+    DEFAULT_KNOWLEDGE_SORT,
+    KNOWLEDGE_SORT_DEFAULTS,
+  );
 
   // 页面标题栏的「刷新当前页面」：重新读取两个记录目录
   useEffect(() => onPageRefresh(reload), [reload]);
@@ -89,10 +98,10 @@ const Review = () => {
     [categoryFilter, searchedRecords, statusFilter],
   );
 
-  /** 展示的记录：按下次复习就近排序，只留前 `LIST_LIMIT` 条 */
+  /** 展示的记录：按表头排序，只留前 `LIST_LIMIT` 条 */
   const visibleRecords = useMemo(
-    () => orderByNextReview(filteredRecords).slice(0, LIST_LIMIT),
-    [filteredRecords],
+    () => sortRecords(filteredRecords, sort).slice(0, LIST_LIMIT),
+    [filteredRecords, sort],
   );
 
   /** 首屏骨架 / 空态 / 列表三种形态先算好，JSX 里不再叠三元 */
@@ -184,7 +193,9 @@ const Review = () => {
             categoryLabels={categoryLabels}
             onDelete={deletion.requestDelete}
             onOpen={detail.openRecord}
+            onSort={sortBy}
             records={visibleRecords}
+            sort={sort}
             totalCount={filteredRecords.length}
             viewportRef={viewportRef}
           />

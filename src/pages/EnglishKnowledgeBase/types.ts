@@ -4,6 +4,8 @@
  * 由 Vite 中间件合并、按更新时间倒序后下发（见 `docs/local-english.md`）。
  */
 
+import type { SortState } from '@/hooks/useTableSort';
+
 /** 记录状态：学习中的两级 + 已掌握 */
 export type RecordStatus = 'familiar' | 'learning' | 'mastered';
 
@@ -36,6 +38,12 @@ export type RecordSummary = {
   /** 下次复习时间；已掌握或未排期为 null */
   nextReviewAt: string | null;
 };
+
+/** 表格可排序的列：下次复习就近、最近更新先后 */
+export type KnowledgeSortKey = 'nextReview' | 'updated';
+
+/** 表格当前的排序状态 */
+export type KnowledgeSort = SortState<KnowledgeSortKey>;
 
 /** 一条逐次复习记录 */
 export type ReviewHistoryEntry = {

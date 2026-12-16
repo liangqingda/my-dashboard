@@ -5,6 +5,7 @@ import { IconTrash } from '@tabler/icons-react';
 import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeTable from '@/components/tables/FreeTable';
+import SortableTh from '@/components/tables/SortableTh';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { formatDateTime } from '@/utils/format';
 
@@ -25,12 +26,15 @@ const formatNextReview = (value: string | null): string =>
  * 两个按钮自己吞掉点击，不会顺带打开详情。
  * 表头计数在命中数超过展示上限时写成「展示 / 命中」。
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
+ * 「下次复习」「最近更新」两列标题可点切换排序（切换规则见 `useTableSort`）。
  */
 const RecordsTable = memo(
   ({
     records,
     totalCount,
     categoryLabels,
+    sort,
+    onSort,
     onOpen,
     onDelete,
     viewportRef,
@@ -55,12 +59,20 @@ const RecordsTable = memo(
           <FreeTable.Th className={styles.streakWidth} scope="col">
             连续满分
           </FreeTable.Th>
-          <FreeTable.Th className={styles.timeWidth} scope="col">
-            下次复习
-          </FreeTable.Th>
-          <FreeTable.Th className={styles.timeWidth} scope="col">
-            最近更新
-          </FreeTable.Th>
+          <SortableTh
+            className={styles.timeWidth}
+            label="下次复习"
+            onSort={onSort}
+            sort={sort}
+            sortKey="nextReview"
+          />
+          <SortableTh
+            className={styles.timeWidth}
+            label="最近更新"
+            onSort={onSort}
+            sort={sort}
+            sortKey="updated"
+          />
           <FreeTable.ActionTh className={styles.actionWidth} scope="col">
             操作
           </FreeTable.ActionTh>

@@ -6,6 +6,7 @@
 import { EMPTY_CELL } from '../constants';
 import type { StatusFilter } from '../constants';
 import type {
+  KnowledgeSort,
   RecordCategory,
   RecordCommit,
   RecordStatus,
@@ -72,64 +73,60 @@ export const searchRecords = (
   );
 };
 
-/**
- * 下次复习时间的毫秒值；没有排期（已掌握 / 还没排）或时间解析不出来时返回 null。
- * 这类记录不参与「按复习先后」的比较，会统一排到最后。
- */
-const nextReviewMs = (record: RecordSummary): number | null => {
-  if (record.nextReviewAt === null) {
+/** 时间串（ISO 8601）的毫秒值；空串或解析不出来返回 null（排序里沉到最后） */
+const timeMs = (iso: string | null): number | null => {
+  if (iso === null || iso === '') {
     return null;
   }
 
-  const ms = Date.parse(record.nextReviewAt);
+  const ms = Date.parse(iso);
 
   return Number.isNaN(ms) ? null : ms;
 };
 
-/** 最近更新时间倒序：没有时间的排最后，同一时间按 ID，保证顺序稳定 */
-const compareByUpdatedDesc = (a: RecordSummary, b: RecordSummary): number => {
-  const aMs = Date.parse(a.updatedAt);
-  const bMs = Date.parse(b.updatedAt);
-  const aValid = !Number.isNaN(aMs);
-  const bValid = !Number.isNaN(bMs);
-
-  if (aValid && bValid && aMs !== bMs) {
-    return bMs - aMs;
+/**
+ * 缺值的比较：两边都有值才比大小并取方向，缺值的一方两个方向都沉到最后——
+ * 没排期 / 读不出时间就没有可比的位置，不该因为反转方向跑到最前。
+ */
+const compareOptional = (
+  a: number | null,
+  b: number | null,
+  factor: number,
+): number => {
+  if (a === null || b === null) {
+    return (a === null ? 1 : 0) - (b === null ? 1 : 0);
   }
 
-  if (aValid !== bValid) {
-    return aValid ? -1 : 1;
-  }
-
-  return a.id.localeCompare(b.id);
+  return (a - b) * factor;
 };
 
 /**
- * 列表展示顺序：下次复习时间最近的在前（已过期的最靠前），
- * 没排期的（已掌握 / 未排）排最后；同一时刻按最近更新倒序、再按 ID，保证顺序稳定。
+ * 列表展示顺序：按当前排序列与方向排。「下次复习」比复习时间、「最近更新」比更新时间，
+ * 缺值一律沉到最后；主键相同时按最近更新倒序、再按 ID 升序，保证同一份数据每次排出来一样。
  * 排序作用于全部筛选结果，页面只在此基础上截前 `LIST_LIMIT` 条。
  */
-export const orderByNextReview = (
+export const sortRecords = (
   records: RecordSummary[],
-): RecordSummary[] =>
-  records.toSorted((a, b) => {
-    const aMs = nextReviewMs(a);
-    const bMs = nextReviewMs(b);
+  sort: KnowledgeSort,
+): RecordSummary[] => {
+  const factor = sort.direction === 'asc' ? 1 : -1;
 
-    if (aMs === null && bMs === null) {
-      return compareByUpdatedDesc(a, b);
+  return records.toSorted((a, b) => {
+    const primary =
+      sort.key === 'nextReview'
+        ? compareOptional(timeMs(a.nextReviewAt), timeMs(b.nextReviewAt), factor)
+        : compareOptional(timeMs(a.updatedAt), timeMs(b.updatedAt), factor);
+
+    if (primary !== 0) {
+      return primary;
     }
 
-    if (aMs === null) {
-      return 1;
-    }
-
-    if (bMs === null) {
-      return -1;
-    }
-
-    return aMs - bMs || compareByUpdatedDesc(a, b);
+    return (
+      (timeMs(b.updatedAt) ?? 0) - (timeMs(a.updatedAt) ?? 0) ||
+      a.id.localeCompare(b.id)
+    );
   });
+};
 
 /** 掌握分展示：未评过分为占位，其余保留一位小数 */
 export const formatScore = (score: number | null): string =>

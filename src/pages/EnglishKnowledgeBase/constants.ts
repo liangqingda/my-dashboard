@@ -5,7 +5,9 @@
 
 import type { MantineColor } from '@mantine/core';
 
-import type { RecordStatus } from './types';
+import type { SortDirection } from '@/hooks/useTableSort';
+
+import type { KnowledgeSort, KnowledgeSortKey, RecordStatus } from './types';
 
 /** 字段缺失时的占位，避免出现空单元格 */
 export const EMPTY_CELL = '—';
@@ -41,8 +43,20 @@ export const STATUS_FILTERS: Array<{
 /** 分类下拉里「不按分类筛选」的选项，值为空串 */
 export const ALL_CATEGORIES = '';
 
-/** 默认筛选：先看全部，按更新时间倒序 */
+/** 默认筛选：先看全部，按下次复习就近排序 */
 export const DEFAULT_STATUS_FILTER: StatusFilter = 'all';
+
+/** 表格默认排序：下次复习最近的在前（已过期的最靠前），没排期的沉到最后 */
+export const DEFAULT_KNOWLEDGE_SORT: KnowledgeSort = {
+  direction: 'asc',
+  key: 'nextReview',
+};
+
+/** 各列的自然默认方向：下次复习最近的在前、最近更新新的在前 */
+export const KNOWLEDGE_SORT_DEFAULTS: Record<KnowledgeSortKey, SortDirection> = {
+  nextReview: 'asc',
+  updated: 'desc',
+};
 
 /** 关键词搜索框的占位文案：说明能搜哪几类字段 */
 export const SEARCH_PLACEHOLDER = '搜索标题 / 分类 / ID';
