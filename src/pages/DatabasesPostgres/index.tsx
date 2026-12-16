@@ -58,7 +58,8 @@ const DatabasesPostgres = () => {
   const [sqlRun, setSqlRun] = useState<(() => void) | null>(null);
   const [sqlBusy, setSqlBusy] = useState(false);
   const handleSqlBusy = useCallback((busy: boolean) => setSqlBusy(busy), []);
-  const handleSqlRun = useCallback((run: (() => void) | null) => setSqlRun(run), []);
+  // React 会把函数参数当作状态更新器，包一层才能保存执行入口本身。
+  const handleSqlRun = useCallback((run: (() => void) | null) => setSqlRun(() => run), []);
 
   const database = useMemo(() => {
     if (!overview) {
