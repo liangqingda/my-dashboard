@@ -5,11 +5,11 @@
 
 ## 宿主契约：`GET /api/capabilities`
 
-- 带本机中间件的宿主（dev server、`vite preview`、以后的桌面外壳）必须实现它，回 `{ "local": true }`。
+- 带本机中间件的宿主（独立 Express 服务、以后的桌面外壳）必须实现它，回 `{ "local": true }`。
 - 纯静态托管没有这个端点，返回 404 或超时即视为「不支持」。
 - 只认明确的 `{ local: true }`；其它任何形状都按不支持处理，不做宽松推断。
 
-提供者是 `scripts/vite/capabilities.ts`，dev 与 preview 两套钩子都挂。
+提供者是 `scripts/server/runtime.ts`。
 
 ## 运行时契约：`GET /api/runtime`
 
@@ -31,8 +31,7 @@
   下两个文件是否都在（生成方式见 `scripts/install-port-forward.sh`）。
 - 探测失败不许编状态：接口报错时前端显示「读不到运行时信息」，不回落成「就绪」。
 
-提供者是 `scripts/vite/runtime.ts`，同样两套钩子都挂；它必须排在 `agentProxy` 之前，
-否则 `/api/runtime` 会被转给 agent 拿到 404。
+提供者是 `scripts/server/runtime.ts`，在 agent 代理之前注册。
 
 ## 构建契约：`POST /api/build`
 
@@ -77,14 +76,12 @@
 
 ## 服务端挂载
 
-- 中间件逻辑写成接受 `MiddlewareHost`（`ViteDevServer | PreviewServer`）的函数，用
-  `bothServers()` 同时挂到 `configureServer` 与 `configurePreviewServer`，不为生产模式抄第二份。
-- `/api` 到本机 agent 的转发**只在 preview 侧补**（`scripts/vite/agent-proxy.ts`），dev 继续用
-  `server.proxy`；两者不叠加，避免同一请求转两次。
-- 转发插件必须排在插件数组最后：前面的 `/api/files`、`/api/english/*`、`/api/db/*`、
-  `/api/capabilities`、`/api/runtime`、`/api/build` 先各自应答，剩下的才轮到 agent。
-- 写接口的来源校验统一用 `isSameOrigin()`（`scripts/server/shared/middleware-host.ts`）：比 `Origin`
-  与请求主机的主机名，不写死协议，并且兼顾 HTTP/2 的 `:authority` 伪头（h2 下没有 `headers.host`）。
+- `scripts/server/app.ts` 按业务注册 Express Router，`scripts/server/index.ts` 创建 HTTP 或 HTTPS 服务。
+- 开发时 Vite 仅将 `/api` 代理到 `127.0.0.1:4174`，保留原始 Host。生产服务在 4173 托管 `dist/` 与 API。
+- `scripts/server/shared/agent-proxy.ts` 最后接管剩余的 `/api` 请求并转发给 8787 的 agent。
+- 静态资源 `/assets/` 使用一年不可变缓存，缺失回 404。其它构建文件使用重新验证缓存。
+- 构建快照仍由 Vite 的 build 插件生成，供静态托管按需读取。
+- 写接口的来源校验统一用 `isSameOrigin()`（`scripts/server/shared/middleware-host.ts`）：比 `Origin` 的协议、主机与端口和请求实际连接，兼顾 HTTP/2 的 `:authority` 伪头。
   别在各自中间件里另写一份 `http://${headers.host}` 判断——换到 https 后会让所有 POST 静默 403。
 - 数据库接口（`scripts/server/databases/`，挂 `/api/db/*`，页面是 `DatabasesPostgres`）直接连本机
   PostgreSQL：默认走 `/tmp` 的 unix socket、当前系统用户，靠本地 trust 认证，不读密码文件；
@@ -94,10 +91,7 @@
   无事务连接。危险语句要 `confirm` 手打短语（`ECONFIRM`），DDL 前自动 `pg_dump -Fc` 快照，
   每次写记进 `~/.config/my-dashboard/db-log.jsonl`。完整的接口表与分类规则见
   `src/pages/DatabasesPostgres/README.md`。
-- preview 进程不热更新插件 / 中间件源码：改 `scripts/vite/` 或 `scripts/server/` 或新增 `/api` 路由后，正在跑的
-  preview 仍挂着改前的路由表，要重启宿主进程才生效（launchd 托管：
-  `launchctl kickstart -k gui/<uid>/com.mydashboard.preview`，KeepAlive 自动拉起）。
-  前端 `dist/` 改动刷新页面即可，与中间件源码改动不是一条重启口径。
+- 修改生产服务端源码后需重启 `com.mydashboard.preview` 的 launchd 进程。前端构建产物更新后刷新即可生效。
 
 ## 本机数据写入
 
@@ -111,16 +105,10 @@
 ## 用法
 
 ```bash
-pnpm build && pnpm preview   # 生产构建 + 带全套本机接口的预览服务
-pnpm dev                     # 开发（有 HMR，内存更高）
+pnpm build && pnpm preview   # Express 托管构建产物与 API
+pnpm dev                     # 同时启动 Vite 和独立 API
+pnpm server:dev              # 单独启动开发 API（4174）
+pnpm server                  # 独立生产服务（4173）
 ```
 
-`preview` 下没有 HMR 与 sourcemap，前端是 production 构建；本机接口、笔记读写、程序坞能力与 dev 一致。
-以后套桌面外壳时，外壳只需在启动时托管同一批中间件并实现 `/api/capabilities`，前端不用改。
-
-## 自检
-
-```bash
-grep -rn "import.meta.env.DEV" src        # 应当只剩 app-mode 的说明性注释
-grep -rn "configureServer(server)" scripts/vite scripts/server   # 应当没有：一律走 bothServers
-```
+生产服务不需要 Vite 运行时。静态托管仍可使用同一份 dist 的只读数据。

@@ -1,10 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { Plugin } from 'vite';
+import { Router } from 'express';
 
 import { isObject } from '../shared/is-object.ts';
-import { bothServers } from '../shared/middleware-host.ts';
 import { readJsonBody } from '../shared/read-json-body.ts';
 
 import { setTechRecordMastery } from './tech-notes-mastery.ts';
@@ -38,7 +37,7 @@ type TechIndex = {
  *   `PATCH /api/tech/notes` 归档 / 取消归档一条记录（只改记录标记、重建索引，必要时提交记录仓库）。
  * - 构建：索引与正文各落成静态文件，供纯静态托管回退。
  */
-export const techNotes = (root: string): Plugin => {
+export const techNotes = (root: string): Router => {
   const repoDir =
     process.env.TECH_REPO_DIR ?? path.resolve(root, '..', 'learn-tech');
 
@@ -53,126 +52,84 @@ export const techNotes = (root: string): Plugin => {
     value.endsWith('.md') &&
     !value.includes('..');
 
-  let isBuild = false;
+  const router = Router();
 
-  return {
-    name: 'tech-notes',
-    configResolved(config) {
-      isBuild = config.command === 'build';
-    },
-    async buildStart() {
-      if (!isBuild) {
-        return;
-      }
+  router.use('/api/tech/notes', async (req, res) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
 
-      // 构建产物整份来自记录仓库：索引缺失就停下，别把空快照发布出去
-      const index = await readIndex();
+    const url = new URL(req.url ?? '/', 'http://localhost');
 
-      this.emitFile({
-        type: 'asset',
-        fileName: INDEX_FILE,
-        source: JSON.stringify(index),
-      });
+    // 归档 / 取消归档：改记录里的标记，再让记录仓库自己重建索引
+    if (req.method === 'PATCH') {
+      try {
+        const payload = await readJsonBody(req);
 
-      for (const record of index.records ?? []) {
-        const note = record.note;
-
-        if (!note || !isNotePath(note)) {
-          continue;
+        if (!isObject(payload)) {
+          throw new Error('请求体格式不正确');
         }
 
-        try {
-          this.emitFile({
-            type: 'asset',
-            fileName: `${BODY_DIR}/${path.basename(note)}`,
-            source: await readFile(path.join(repoDir, note), 'utf-8'),
-          });
-        } catch {
-          // 单篇缺失不拦整次构建：索引里 exists=false 已经能看出来
+        const id = payload.id;
+        const mastered = payload.mastered;
+
+        if (typeof id !== 'string' || !RECORD_ID_RE.test(id)) {
+          throw new Error('缺少记录 id');
         }
+
+        // 两个方向都要显式声明：缺省就猜方向，等于替用户改状态
+        if (typeof mastered !== 'boolean') {
+          throw new Error('缺少归档状态');
+        }
+
+        res.end(
+          JSON.stringify(await setTechRecordMastery(repoDir, id, mastered)),
+        );
+      } catch (error) {
+        res.statusCode = 400;
+        res.end(
+          JSON.stringify({
+            code: 'EINVAL',
+            message:
+              error instanceof Error ? error.message : '归档这条记录失败',
+          }),
+        );
       }
-    },
-    ...bothServers(async (server) => {
-      // 读入口：索引 + 单篇正文
-      server.middlewares.use('/api/tech/notes', async (req, res) => {
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-store');
 
-        const url = new URL(req.url ?? '/', 'http://localhost');
+      return;
+    }
 
-        // 归档 / 取消归档：改记录里的标记，再让记录仓库自己重建索引
-        if (req.method === 'PATCH') {
-          try {
-            const payload = await readJsonBody(req);
+    const name = url.searchParams.get('name');
 
-            if (!isObject(payload)) {
-              throw new Error('请求体格式不正确');
-            }
-
-            const id = payload.id;
-            const mastered = payload.mastered;
-
-            if (typeof id !== 'string' || !RECORD_ID_RE.test(id)) {
-              throw new Error('缺少记录 id');
-            }
-
-            // 两个方向都要显式声明：缺省就猜方向，等于替用户改状态
-            if (typeof mastered !== 'boolean') {
-              throw new Error('缺少归档状态');
-            }
-
-            res.end(
-              JSON.stringify(
-                await setTechRecordMastery(repoDir, id, mastered),
-              ),
-            );
-          } catch (error) {
-            res.statusCode = 400;
-            res.end(
-              JSON.stringify({
-                code: 'EINVAL',
-                message:
-                  error instanceof Error ? error.message : '归档这条记录失败',
-              }),
-            );
-          }
+    try {
+      if (name !== null) {
+        if (!isNotePath(name)) {
+          res.statusCode = 400;
+          res.end(
+            JSON.stringify({ code: 'EINVAL', message: '不允许的文件名' }),
+          );
 
           return;
         }
 
-        const name = url.searchParams.get('name');
+        const content = await readFile(path.join(repoDir, name), 'utf-8');
 
-        try {
-          if (name !== null) {
-            if (!isNotePath(name)) {
-              res.statusCode = 400;
-              res.end(
-                JSON.stringify({ code: 'EINVAL', message: '不允许的文件名' }),
-              );
+        res.end(JSON.stringify({ content, name }));
 
-              return;
-            }
+        return;
+      }
 
-            const content = await readFile(path.join(repoDir, name), 'utf-8');
-
-            res.end(JSON.stringify({ content, name }));
-
-            return;
-          }
-
-          res.end(JSON.stringify(await readIndex()));
-        } catch (error) {
-          res.statusCode = 500;
-          res.end(
-            JSON.stringify({
-              code: 'EIO',
-              message: `读取 learn-tech 索引失败：${
-                error instanceof Error ? error.message : '未知原因'
-              }。请先在 learn-tech 仓库执行 python3 scripts/export_index.py`,
-            }),
-          );
-        }
-      });
-    }),
-  };
+      res.end(JSON.stringify(await readIndex()));
+    } catch (error) {
+      res.statusCode = 500;
+      res.end(
+        JSON.stringify({
+          code: 'EIO',
+          message: `读取 learn-tech 索引失败：${
+            error instanceof Error ? error.message : '未知原因'
+          }。请先在 learn-tech 仓库执行 python3 scripts/export_index.py`,
+        }),
+      );
+    }
+  });
+  return router;
 };

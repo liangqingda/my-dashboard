@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 安装 dashboard.com 的本地入口（系统级守护进程，开机自启、崩溃自恢复）：
-# - 443：TCP 转发到 vite preview 的 127.0.0.1:4173（preview 侧终止 TLS）
+# - 443：TCP 转发到 Express 服务 的 127.0.0.1:4173（preview 侧终止 TLS）
 # - 80：301 到 https，浏览器敲裸域名也能落进安全上下文
 # 只需执行一次，之后由 launchd 托管；重复执行等于覆盖重装。
 set -euo pipefail

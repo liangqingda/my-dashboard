@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,35 +6,16 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, normalizePath } from 'vite';
 import type { Plugin } from 'vite';
 
-import { databases } from './scripts/server/databases/db.ts';
-import { englishNotes } from './scripts/server/english/english-notes.ts';
-import { englishRecords } from './scripts/server/english/english-records.ts';
-import { files } from './scripts/server/files/files.ts';
-import { govJobNotes } from './scripts/server/gov-job/gov-job-notes.ts';
-import { techNotes } from './scripts/server/tech-notes/tech-notes.ts';
-import { agentProxy } from './scripts/vite/agent-proxy.ts';
+import { englishNotesSnapshot } from './scripts/vite/snapshots/english-notes-snapshot.ts';
+import { englishRecordsSnapshot } from './scripts/vite/snapshots/english-records-snapshot.ts';
+import { govJobNotesSnapshot } from './scripts/vite/snapshots/gov-job-notes-snapshot.ts';
+import { techNotesSnapshot } from './scripts/vite/snapshots/tech-notes-snapshot.ts';
 import { assets } from './scripts/vite/assets.ts';
 import { buildVersion } from './scripts/vite/build-version.ts';
-import { build } from './scripts/vite/build.ts';
-import { capabilities } from './scripts/vite/capabilities.ts';
-import { localAgent } from './scripts/vite/local-agent.ts';
-import { runtime } from './scripts/vite/runtime.ts';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const srcDir = normalizePath(path.resolve(rootDir, 'src'));
 
-/*
- * preview 的 HTTPS：证书放 `.certs/`（不入库），由 `scripts/install-port-forward.sh`
- * 的说明生成。必须走 https——http 打开自定义域名不算安全上下文，`crypto.randomUUID`、
- * `navigator.clipboard` 这类 API 直接缺失；dev 的 localhost 恰好安全，所以只在
- * dashboard.com 上暴露。证书缺失时退回 http，保证 clone 下来能直接跑。
- */
-const certKeyPath = path.join(rootDir, '.certs', 'dashboard.com-key.pem');
-const certPath = path.join(rootDir, '.certs', 'dashboard.com.pem');
-const previewHttps =
-  existsSync(certKeyPath) && existsSync(certPath)
-    ? { key: readFileSync(certKeyPath), cert: readFileSync(certPath) }
-    : undefined;
 const scssExtension = '.scss';
 const scssModuleExtension = '.module.scss';
 const scssModuleQuery = 'implicit-scss-module';
@@ -135,23 +115,14 @@ export default defineConfig({
     },
   },
   plugins: [
-    capabilities(),
-    runtime(rootDir),
-    build(rootDir),
-    // 构建标识 / 版本端点，以及产物托管口径（404 + 长缓存 + 过期清理）
+    englishNotesSnapshot(rootDir),
+    englishRecordsSnapshot(rootDir),
+    govJobNotesSnapshot(rootDir),
+    techNotesSnapshot(rootDir),
     buildVersion(),
     assets(),
-    englishNotes(rootDir),
-    englishRecords(rootDir),
-    govJobNotes(rootDir),
-    techNotes(rootDir),
-    localAgent(rootDir),
-    files(),
-    databases(),
     implicitScssModules(),
     react(),
-    // 放最后：前面几个插件先应答自己的 /api 路径，剩下的才转发给本机 agent
-    agentProxy(),
   ],
   resolve: {
     alias: {
@@ -161,25 +132,13 @@ export default defineConfig({
   server: {
     port: 3000,
     strictPort: true,
-    // 本机服务 agent（agent/server.mjs，默认 8787）
+    // 独立 Node.js API 服务
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8787',
-        changeOrigin: true,
+        target: 'http://127.0.0.1:4174',
+        changeOrigin: false,
       },
     },
   },
-  preview: {
-    port: 4173,
-    strictPort: true,
-    // 显式绑 IPv4：默认的 localhost 会解析成 ::1，与 /etc/hosts 里的 127.0.0.1 对不上
-    host: '127.0.0.1',
-    https: previewHttps,
-    /*
-     * 本机自定义域名：/etc/hosts 里把 dashboard.com 指向 127.0.0.1，443 由
-     * scripts/port-forward.mjs 转到 4173，80 直接 301 到 https。Vite 默认拦截
-     * 非 localhost 的 Host，必须显式放行。
-     */
-    allowedHosts: ['dashboard.com'],
-  },
+
 });

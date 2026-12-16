@@ -61,9 +61,9 @@ pnpm start      # 后台起 agent + dev，一条命令起全套
 pnpm stop       # 停止 agent 与 dev
 ```
 
-也可以只跑 `pnpm dev` 前台起前端；需要 agent 时补一条 `pnpm start`，已在运行的
+也可以跑 `pnpm dev` 前台启动前端与 API；需要 agent 时补一条 `pnpm start`，已在运行的
 进程不会重复起。前端需要时还会通过 `/api/agent/start` 中间件自动拉起 agent，所以只跑
-前端也能用服务页。这套中间件在 `pnpm preview` 下同样生效（见「生产构建」）。
+前端也能用服务页。独立 API 在 `pnpm preview` 下同样生效（见「生产构建」）。
 `pnpm start` / `pnpm stop` 不要写成 `pnpm up`——`up` 是 pnpm 的内置 `update` 别名。
 
 服务清单在 `agent/services.json` 登记（名称、工作目录、端口、启停命令、
@@ -100,7 +100,7 @@ PostgreSQL、Redis 等服务通过 `executable` 配置指定绝对可执行文�
 服务清单顶部另有三条「运行时」条目，展示页面自身依赖的宿主而不是登记服务：页面宿主
 （dev 3000 / preview 4173，以及这次的访问来源）、本机 agent（8787 在线状态）、入口层
 （443 转发 / 80 跳转 / `.certs` 证书）。数据来自宿主的 `GET /api/runtime`
-（`scripts/vite/runtime.ts`，不经过 agent，agent 离线时宿主与入口层照样显示），
+（`scripts/server/runtime.ts`，不经过 agent，agent 离线时宿主与入口层照样显示），
 进页面取一次，标题栏刷新时与服务状态一起重取；没有本机接口的静态托管下显示「不可用」。
 这三条没有启停：宿主停掉页面就没了，入口层由 launchd 托管。能做的操作各自挂在那一行右侧——
 「页面宿主」的「构建」调 `POST /api/build` 跑一次生产构建（同一时刻只跑一个，成功后刷新
@@ -231,9 +231,10 @@ header 里的返回箭头，退出后关闭才恢复。
 带本机中间件的宿主回 `{ local: true }`，纯静态托管探测失败即按只读处理。
 同一份 dist 因此在 dev、preview、静态托管三种宿主下都自洽。
 
-dev 与 preview 共用同一批中间件（通过 `scripts/server/shared/middleware-host.ts` 的 `bothServers` 挂载）；
-preview 没有 `server.proxy`，由 `scripts/vite/agent-proxy.ts` 把 `/api` 转发给本机 agent，
-它排在插件数组最后，只接手前面几个插件没应答的路径。契约与落点见 `docs/local-capability.md`。
+开发时 Vite 将 `/api` 代理到独立的 Express 服务（4174）。生产模式由 Node.js 服务在 4173
+托管 `dist/` 与 API，启动入口为 `scripts/server/index.ts`。业务 Router 在
+`scripts/server/app.ts` 注册，agent 请求最后转发到 8787。独立启动生产服务可用
+`pnpm server`，开发 API 可用 `pnpm server:dev`。详见 `docs/local-capability.md`。
 
 ### 自定义域名（dashboard.com）
 
@@ -250,18 +251,18 @@ preview 没有 `server.proxy`，由 `scripts/vite/agent-proxy.ts` 把 `/api` 转
 3. `pnpm build && pnpm serve`：重启本机 agent 让它读到新的来源白名单，再起 preview。
 4. 打开 `https://dashboard.com`。
 
-`vite.config.ts` 的 `preview.https` 读 `.certs/` 下的证书；文件缺失时自动退回 http（clone 下来能直接跑）。
+独立服务读取 `.certs/` 下的证书；文件缺失时自动退回 http（clone 下来能直接跑）。
 
 四处必须显式放行，否则会被拦或走错地方：
 
 | 环节 | 配置 | 不过会怎样 |
 | --- | --- | --- |
-| Vite 预览的 Host 校验 | `vite.config.ts` 的 `preview.allowedHosts` | `Blocked request. This host (...) is not allowed` |
+| 生产服务 Host 校验 | `scripts/server/index.ts` | 接口回 403 |
 | agent 的来源白名单 | `scripts/serve.sh` / plist 里的 `AGENT_ALLOWED_ORIGINS` | 接口回 403 |
 | 域名解析 | ClashX Pro 配置里的 `hosts` | 解析成公网 IP，打开的是真的 dashboard.com |
 | 证书信任 | 用户钥匙串 | 浏览器证书警告（点「继续」后仍是安全上下文） |
 
-`preview.host` 固定为 `127.0.0.1`：默认的 `localhost` 会绑到 IPv6 的 `::1`，与 `/etc/hosts` 的 IPv4 记录对不上。
+生产服务监听地址固定为 `127.0.0.1`：默认的 `localhost` 会绑到 IPv6 的 `::1`，与 `/etc/hosts` 的 IPv4 记录对不上。
 `AGENT_ALLOWED_ORIGINS` 是整体替代默认白名单而不是追加，所以脚本里把默认的 3000 / 4173 一并写了。
 
 本机开着 ClashX Pro（TUN + fake-ip），`/etc/hosts` 会被它绕过，真正生效的是 Clash 配置里的
@@ -290,8 +291,8 @@ LaunchAgent 只在用户登录后才运行，没开自动登录时需要先登�
 .husky/               # git 提交钩子（pre-commit 跑 lint + typecheck）
 agent/                # 本机服务 agent（server.mjs、services.json、logs/）
 scripts/              # 工程脚本（结构检查、组件脚手架）
-  vite/               # 宿主能力、构建、资源托管和 agent 代理
-  server/             # 按业务域组织的本机接口与共享基础设施
+  vite/               # 前端构建插件
+  server/             # 独立 Express 服务、业务 Router 与构建快照
 src/
   contracts/          # 前后端共用的传输类型
   layouts/            # 布局（BasicLayout / Header / Sidebar / MenuContentLayout）

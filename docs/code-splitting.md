@@ -11,10 +11,10 @@
 
 ## 本机服务端
 
-- 只与宿主有关的插件放在 `scripts/vite/`。由 `vite.config.ts` 统一注册插件，挂载顺序与运行时能力见 [本机能力](local-capability.md)。
+- Express 应用在 `scripts/server/app.ts` 注册业务 Router，由 `scripts/server/index.ts` 独立启动。Vite 插件仅负责前端构建。见 [本机能力](local-capability.md)。
 - 各业务的路由、构建快照和数据访问就近放在 `scripts/server/<业务域>/`。路由负责解析请求、调用业务操作、组装响应。读写实现留在本域，避免跨域引用内部文件。
 - 多个业务域或宿主共用的请求处理、错误和 Git 操作放在 `scripts/server/shared/`。共享层不依赖具体业务。
-- 本机进程管理仍归 `agent/`。增加业务接口无需启动额外服务。
+- 本机进程管理归 `agent/`，由 Express 转发对应请求。
 - 服务端相对导入显式写 `.ts`，让 Node 原生测试与 Vite 解析同一份源码。
 - 数据库 SQL 词法处理放 `db-sql-lex.ts`，语句分类与危险判定放 `db-guard.ts`，
   档位、确认和事务执行放 `db-execute.ts`。预检与执行共用批次约束，裸执行语句必须单独提交。

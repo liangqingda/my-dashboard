@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { resolveBuildFailure } from '../../scripts/vite/build.ts';
+import { resolveBuildFailure } from '../../scripts/server/build.ts';
 
 describe('构建失败的提示文案', () => {
   it('输出里有 error 行时优先取它，而不是最后一行', () => {

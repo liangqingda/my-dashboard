@@ -11,7 +11,7 @@ import {
   pruneExpiredAssets,
   resolveAssetContentType,
   resolveAssetFilePath,
-} from '../../scripts/vite/assets.ts';
+} from '../../scripts/server/shared/assets.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

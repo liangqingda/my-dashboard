@@ -2,7 +2,7 @@
 /*
  * dashboard.com 的本地入口（两个特权端口，需要 root 运行）：
  *
- * - 443：纯 TCP 转发到 vite preview（默认 127.0.0.1:4173，TLS 在 preview 侧终止）。
+ * - 443：纯 TCP 转发到 Express 服务（默认 127.0.0.1:4173，TLS 在 preview 侧终止）。
  *   必须是 https——http 打开自定义域名不算安全上下文，`crypto.randomUUID`、
  *   `navigator.clipboard` 这类 API 会直接缺失（dev 的 localhost 恰好安全，所以
  *   只在构建产物上暴露）。

@@ -12,12 +12,11 @@ import { spawn } from 'node:child_process';
 import type { ServerResponse } from 'node:http';
 import path from 'node:path';
 
-import type { Plugin } from 'vite';
+import { Router } from 'express';
 
 import type { BuildOutcome } from '../../src/contracts/services.ts';
 
-import { bothServers, isSameOrigin } from '../server/shared/middleware-host.ts';
-import type { MiddlewareHost } from '../server/shared/middleware-host.ts';
+import { isSameOrigin } from './shared/middleware-host.ts';
 
 /** 构建端点：服务页触发一次生产构建 */
 const BUILD_ROUTE = '/api/build';
@@ -122,45 +121,37 @@ const sendJson = (res: ServerResponse, status: number, body: unknown): void => {
  *
  * 写接口同样只校验来源：构建不改任何源文件，产出的 `dist/` 本来就是可重新生成的。
  */
-const attachBuild =
-  (root: string) =>
-  (server: MiddlewareHost): void => {
-    server.middlewares.use(BUILD_ROUTE, (req, res) => {
-      if (req.method !== 'POST') {
-        sendJson(res, 405, { message: '不支持的请求方法' });
+export const build = (root: string): Router => {
+  const router = Router();
 
-        return;
-      }
+  router.use(BUILD_ROUTE, (req, res) => {
+    if (req.method !== 'POST') {
+      sendJson(res, 405, { message: '不支持的请求方法' });
 
-      if (!isSameOrigin(req)) {
-        sendJson(res, 403, { message: '来源不可信' });
+      return;
+    }
 
-        return;
-      }
+    if (!isSameOrigin(req)) {
+      sendJson(res, 403, { message: '来源不可信' });
 
-      if (building) {
-        sendJson(res, 409, { message: '正在构建，请稍候' });
+      return;
+    }
 
-        return;
-      }
+    if (building) {
+      sendJson(res, 409, { message: '正在构建，请稍候' });
 
-      building = true;
-      void runBuild(root)
-        .then((result) => {
-          sendJson(res, result.ok ? 200 : 500, result);
-        })
-        .finally(() => {
-          building = false;
-        });
-    });
-  };
+      return;
+    }
 
-/**
- * 构建插件：dev 与 preview 都挂，谁在跑就由谁构建（避免打开两个页面各建一次）。
- *
- * @param root 仓库根目录，构建命令在这里执行
- */
-export const build = (root: string): Plugin => ({
-  name: 'app-build',
-  ...bothServers(attachBuild(root)),
-});
+    building = true;
+    void runBuild(root)
+      .then((result) => {
+        sendJson(res, result.ok ? 200 : 500, result);
+      })
+      .finally(() => {
+        building = false;
+      });
+  });
+
+  return router;
+};

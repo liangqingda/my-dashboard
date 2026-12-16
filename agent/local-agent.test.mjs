@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { once } from 'node:events';
 import test from 'node:test';
-import { localAgent } from '../scripts/vite/local-agent.ts';
+
+import express from 'express';
+import { localAgent } from '../scripts/server/shared/local-agent.ts';
 
 async function listen(server) {
   server.listen(0, '127.0.0.1');
@@ -48,21 +50,13 @@ for (const scenario of [
       json({}, 404);
     });
     const port = await listen(backend);
-    let middleware;
-    localAgent('/unused-fixture', port).configureServer({
-      middlewares: {
-        use(pathname, handler) {
-          assert.equal(pathname, '/api/agent/start');
-          middleware = handler;
-        },
-      },
-    });
-    const frontend = http.createServer(
-      (req, res) => void middleware(req, res, () => res.writeHead(404).end()),
-    );
+    const app = express();
+    app.use(localAgent('/unused-fixture', port));
+    const frontend = http.createServer(app);
     const frontendPort = await listen(frontend);
-    const base = `http://127.0.0.1:${frontendPort}`;
-    const headers = { Origin: base, 'X-Dashboard-Request': '1' };
+    const origin = `http://127.0.0.1:${frontendPort}`;
+    const base = `${origin}/api/agent/start`;
+    const headers = { Origin: origin, 'X-Dashboard-Request': '1' };
     try {
       assert.equal(
         (

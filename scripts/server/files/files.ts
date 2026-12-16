@@ -38,17 +38,21 @@
 import { stat } from 'node:fs/promises';
 import { pipeline } from 'node:stream';
 import type { ReadStream } from 'node:fs';
-import type { Plugin } from 'vite';
+import { Router } from 'express';
 
 import type { DirListing } from '../../../src/contracts/files.ts';
 
-import { bothServers, isSameOrigin } from '../shared/middleware-host.ts';
+import { isSameOrigin } from '../shared/middleware-host.ts';
 import { errorCode } from '../shared/http-error.ts';
 
 import { appIconPng } from './files-app-icons.ts';
 import { cropImageFile } from './files-crop.ts';
 import { fileThumb } from './files-thumbs.ts';
-import { launchAppBundle, scanAppResidues, uninstallAppBundle } from './files-apps.ts';
+import {
+  launchAppBundle,
+  scanAppResidues,
+  uninstallAppBundle,
+} from './files-apps.ts';
 import { openTrackedStream } from './files-handles.ts';
 import { browserImageFile } from './files-images.ts';
 import { readMarkdownFile } from './files-markdown.ts';
@@ -432,332 +436,42 @@ const serveAppIcon = async (
  * 目录浏览插件：读盘归类走 `files-store.ts`，视频流与截图走 `files-media.ts`，
  * 应用包与卸载走 `files-apps.ts`，这里只做请求解析、错误归类与响应收口。
  */
-export const files = (): Plugin => ({
-  name: 'files',
-  // dev 与 preview 共用同一段挂载：前端只认 /api/capabilities，不区分启动方式
-  ...bothServers((server) => {
-    /** 先把原生目录选择框编好，用户点按钮时不必再等编译 */
-    warmNativePicker();
-    /** 换墙纸的原生助手同理：编译一次就缓存，第一次点按钮不卡 */
-    warmWallpaperHelper();
+export const warmFileHelpers = (): void => {
+  warmNativePicker();
+  warmWallpaperHelper();
+};
 
-    server.middlewares.use('/api/files', async (req, res) => {
-      const pathname = (req.url ?? '').split('?')[0];
+export const files = (): Router => {
+  const router = Router();
 
-      if (pathname === '/content') {
-        await serveVideoContent(req, res);
+  router.use('/api/files', async (req, res) => {
+    const pathname = (req.url ?? '').split('?')[0];
 
-        return;
-      }
+    if (pathname === '/content') {
+      await serveVideoContent(req, res);
 
-      if (pathname === '/image') {
-        await serveImageContent(req, res);
+      return;
+    }
 
-        return;
-      }
+    if (pathname === '/image') {
+      await serveImageContent(req, res);
 
-      if (pathname === '/thumb') {
-        await serveThumb(req, res);
+      return;
+    }
 
-        return;
-      }
+    if (pathname === '/thumb') {
+      await serveThumb(req, res);
 
-      if (pathname === '/app-icon') {
-        await serveAppIcon(req, res);
+      return;
+    }
 
-        return;
-      }
+    if (pathname === '/app-icon') {
+      await serveAppIcon(req, res);
 
-      if (pathname === '/app-residue') {
-        if (req.method !== 'GET') {
-          res.statusCode = 405;
-          res.end(JSON.stringify({ message: '不支持的请求方法' }));
+      return;
+    }
 
-          return;
-        }
-
-        try {
-          const appPath = new URL(req.url ?? '', 'http://localhost').searchParams.get(
-            'path',
-          );
-          const report = await scanAppResidues(appPath ?? '');
-
-          res.end(JSON.stringify({ report }));
-        } catch (error) {
-          sendErrorResponse(res, error, '读取应用残留失败');
-        }
-
-        return;
-      }
-
-      res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-store');
-
-      /**
-       * 内置 Markdown 预览的正文：整篇读回给弹窗渲染。
-       * 只认绝对路径与 `.md` / `.markdown`，别的不读；超大文件让 VSCode 去开。
-       */
-      if (pathname === '/markdown') {
-        if (req.method !== 'GET') {
-          res.statusCode = 405;
-          res.end(JSON.stringify({ message: '不支持的请求方法' }));
-
-          return;
-        }
-
-        try {
-          const markdown = await readMarkdownFile(
-            new URL(req.url ?? '', 'http://localhost').searchParams.get('path') ?? '',
-          );
-
-          res.end(JSON.stringify({ markdown }));
-        } catch (error) {
-          sendErrorResponse(res, error, '读取 Markdown 失败');
-        }
-
-        return;
-      }
-
-      if (pathname === '/pick-dir') {
-        if (req.method !== 'POST') {
-          res.statusCode = 405;
-          res.end(JSON.stringify({ message: '不支持的请求方法' }));
-
-          return;
-        }
-
-        if (!isSameOrigin(req)) {
-          res.statusCode = 403;
-          res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
-
-          return;
-        }
-
-        try {
-          const body = await readJsonBody(req);
-          const defaultDir =
-            typeof body.dir === 'string' && body.dir.length > 0
-              ? body.dir
-              : undefined;
-          const picked = await pickDir(defaultDir);
-
-          res.end(JSON.stringify({ picked }));
-        } catch (error) {
-          sendErrorResponse(res, error, '选择目录失败');
-        }
-
-        return;
-      }
-
-      if (pathname === '/video-apps') {
-        if (req.method !== 'GET') {
-          res.statusCode = 405;
-          res.end(JSON.stringify({ message: '不支持的请求方法' }));
-
-          return;
-        }
-
-        try {
-          const apps = await listVideoApps();
-
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.end(JSON.stringify({ apps }));
-        } catch (error) {
-          sendErrorResponse(res, error, '读取播放器列表失败');
-        }
-
-        return;
-      }
-
-      if (pathname === '/open') {
-        if (req.method !== 'POST') {
-          res.statusCode = 405;
-          res.end(JSON.stringify({ message: '不支持的请求方法' }));
-
-          return;
-        }
-
-        if (!isSameOrigin(req)) {
-          res.statusCode = 403;
-          res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
-
-          return;
-        }
-
-        try {
-          const body = await readJsonBody(req);
-          const app = await openExternalFile(
-            bodyString(body, 'path'),
-            bodyString(body, 'app') || undefined,
-          );
-
-          res.end(JSON.stringify({ app }));
-        } catch (error) {
-          sendErrorResponse(res, error, '外部打开失败');
-        }
-
-        return;
-      }
-
-      if (pathname === '/open-editor') {
-        if (req.method !== 'POST') {
-          res.statusCode = 405;
-          res.end(JSON.stringify({ message: '不支持的请求方法' }));
-
-          return;
-        }
-
-        if (!isSameOrigin(req)) {
-          res.statusCode = 403;
-          res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
-
-          return;
-        }
-
-        try {
-          const body = await readJsonBody(req);
-          const target = bodyString(body, 'path');
-          const app =
-            bodyString(body, 'kind') === 'folder'
-              ? await openFolderInVSCode(target)
-              : await openFileInVSCode(target);
-
-          res.end(JSON.stringify({ app }));
-        } catch (error) {
-          sendErrorResponse(res, error, '用 VSCode 打开失败');
-        }
-
-        return;
-      }
-
-      if (pathname === '/open-folder') {
-        if (req.method !== 'POST') {
-          res.statusCode = 405;
-          res.end(JSON.stringify({ message: '不支持的请求方法' }));
-
-          return;
-        }
-
-        if (!isSameOrigin(req)) {
-          res.statusCode = 403;
-          res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
-
-          return;
-        }
-
-        try {
-          const body = await readJsonBody(req);
-          const app = await openFolderInFinder(bodyString(body, 'path'));
-
-          res.end(JSON.stringify({ app }));
-        } catch (error) {
-          sendErrorResponse(res, error, '在访达中打开失败');
-        }
-
-        return;
-      }
-
-      if (
-        pathname === '/new-folder' ||
-        pathname === '/rename' ||
-        pathname === '/move' ||
-        pathname === '/delete' ||
-        pathname === '/open-app' ||
-        pathname === '/uninstall-app' ||
-        pathname === '/eject' ||
-        pathname === '/capture' ||
-        pathname === '/crop' ||
-        pathname === '/wallpaper'
-      ) {
-        if (req.method !== 'POST') {
-          res.statusCode = 405;
-          res.end(JSON.stringify({ message: '不支持的请求方法' }));
-
-          return;
-        }
-
-        if (!isSameOrigin(req)) {
-          res.statusCode = 403;
-          res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
-
-          return;
-        }
-
-        try {
-          const body = await readJsonBody(
-            req,
-            pathname === '/capture'
-              ? CAPTURE_BODY_LIMIT
-              : pathname === '/crop'
-                ? CROP_BODY_LIMIT
-                : undefined,
-          );
-
-          if (pathname === '/capture') {
-            const capture = await saveCapture(
-              bodyString(body, 'dataUrl'),
-              bodyString(body, 'dir'),
-            );
-
-            res.end(JSON.stringify({ capture }));
-          } else if (pathname === '/crop') {
-            const crop = await cropImageFile(
-              bodyString(body, 'path'),
-              bodyString(body, 'dataUrl'),
-              bodyString(body, 'mode'),
-              bodyString(body, 'dir'),
-            );
-
-            res.end(JSON.stringify({ crop }));
-          } else if (pathname === '/new-folder') {
-            const entry = await createFolder(bodyString(body, 'dir'));
-
-            res.end(JSON.stringify({ entry }));
-          } else if (pathname === '/rename') {
-            const entry = await renameEntry(
-              bodyString(body, 'path'),
-              bodyString(body, 'name'),
-            );
-
-            res.end(JSON.stringify({ entry }));
-          } else if (pathname === '/move') {
-            await moveEntry(
-              bodyString(body, 'source'),
-              bodyString(body, 'targetDir'),
-            );
-
-            res.end(JSON.stringify({ ok: true }));
-          } else if (pathname === '/delete') {
-            await deleteEntry(bodyString(body, 'path'));
-
-            res.end(JSON.stringify({ ok: true }));
-          } else if (pathname === '/eject') {
-            const result = await ejectVolume(
-              bodyString(body, 'dir'),
-              bodyPids(body, 'killPids'),
-            );
-
-            res.end(JSON.stringify({ result }));
-          } else if (pathname === '/open-app') {
-            const launched = await launchAppBundle(bodyString(body, 'path'));
-
-            res.end(JSON.stringify({ launched }));
-          } else if (pathname === '/wallpaper') {
-            const wallpaper = await setDesktopWallpaper(bodyString(body, 'path'));
-
-            res.end(JSON.stringify({ wallpaper }));
-          } else {
-            const result = await uninstallAppBundle(bodyString(body, 'path'));
-
-            res.end(JSON.stringify({ result }));
-          }
-        } catch (error) {
-          sendErrorResponse(res, error, '操作失败');
-        }
-
-        return;
-      }
-
+    if (pathname === '/app-residue') {
       if (req.method !== 'GET') {
         res.statusCode = 405;
         res.end(JSON.stringify({ message: '不支持的请求方法' }));
@@ -765,20 +479,315 @@ export const files = (): Plugin => ({
         return;
       }
 
-      const dir = dirFromUrl(req.url) ?? homeDirectory();
+      try {
+        const appPath = new URL(
+          req.url ?? '',
+          'http://localhost',
+        ).searchParams.get('path');
+        const report = await scanAppResidues(appPath ?? '');
+
+        res.end(JSON.stringify({ report }));
+      } catch (error) {
+        sendErrorResponse(res, error, '读取应用残留失败');
+      }
+
+      return;
+    }
+
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+
+    /**
+     * 内置 Markdown 预览的正文：整篇读回给弹窗渲染。
+     * 只认绝对路径与 `.md` / `.markdown`，别的不读；超大文件让 VSCode 去开。
+     */
+    if (pathname === '/markdown') {
+      if (req.method !== 'GET') {
+        res.statusCode = 405;
+        res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+        return;
+      }
 
       try {
-        const listing = await listDirectory(dir);
-        // 空间与内存只是附加信息：读的是刚校验过的目录，读不到就是 null，不拖垮这次列表
-        const [space, memory] = await Promise.all([
-          readDirSpace(listing.path),
-          readMemorySpace(),
-        ]);
+        const markdown = await readMarkdownFile(
+          new URL(req.url ?? '', 'http://localhost').searchParams.get('path') ??
+            '',
+        );
 
-        res.end(JSON.stringify({ listing: { ...listing, space, memory } satisfies DirListing }));
+        res.end(JSON.stringify({ markdown }));
       } catch (error) {
-        sendErrorResponse(res, error, '读取目录失败');
+        sendErrorResponse(res, error, '读取 Markdown 失败');
       }
-    });
-  }),
-});
+
+      return;
+    }
+
+    if (pathname === '/pick-dir') {
+      if (req.method !== 'POST') {
+        res.statusCode = 405;
+        res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+        return;
+      }
+
+      if (!isSameOrigin(req)) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
+
+        return;
+      }
+
+      try {
+        const body = await readJsonBody(req);
+        const defaultDir =
+          typeof body.dir === 'string' && body.dir.length > 0
+            ? body.dir
+            : undefined;
+        const picked = await pickDir(defaultDir);
+
+        res.end(JSON.stringify({ picked }));
+      } catch (error) {
+        sendErrorResponse(res, error, '选择目录失败');
+      }
+
+      return;
+    }
+
+    if (pathname === '/video-apps') {
+      if (req.method !== 'GET') {
+        res.statusCode = 405;
+        res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+        return;
+      }
+
+      try {
+        const apps = await listVideoApps();
+
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ apps }));
+      } catch (error) {
+        sendErrorResponse(res, error, '读取播放器列表失败');
+      }
+
+      return;
+    }
+
+    if (pathname === '/open') {
+      if (req.method !== 'POST') {
+        res.statusCode = 405;
+        res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+        return;
+      }
+
+      if (!isSameOrigin(req)) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
+
+        return;
+      }
+
+      try {
+        const body = await readJsonBody(req);
+        const app = await openExternalFile(
+          bodyString(body, 'path'),
+          bodyString(body, 'app') || undefined,
+        );
+
+        res.end(JSON.stringify({ app }));
+      } catch (error) {
+        sendErrorResponse(res, error, '外部打开失败');
+      }
+
+      return;
+    }
+
+    if (pathname === '/open-editor') {
+      if (req.method !== 'POST') {
+        res.statusCode = 405;
+        res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+        return;
+      }
+
+      if (!isSameOrigin(req)) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
+
+        return;
+      }
+
+      try {
+        const body = await readJsonBody(req);
+        const target = bodyString(body, 'path');
+        const app =
+          bodyString(body, 'kind') === 'folder'
+            ? await openFolderInVSCode(target)
+            : await openFileInVSCode(target);
+
+        res.end(JSON.stringify({ app }));
+      } catch (error) {
+        sendErrorResponse(res, error, '用 VSCode 打开失败');
+      }
+
+      return;
+    }
+
+    if (pathname === '/open-folder') {
+      if (req.method !== 'POST') {
+        res.statusCode = 405;
+        res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+        return;
+      }
+
+      if (!isSameOrigin(req)) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
+
+        return;
+      }
+
+      try {
+        const body = await readJsonBody(req);
+        const app = await openFolderInFinder(bodyString(body, 'path'));
+
+        res.end(JSON.stringify({ app }));
+      } catch (error) {
+        sendErrorResponse(res, error, '在访达中打开失败');
+      }
+
+      return;
+    }
+
+    if (
+      pathname === '/new-folder' ||
+      pathname === '/rename' ||
+      pathname === '/move' ||
+      pathname === '/delete' ||
+      pathname === '/open-app' ||
+      pathname === '/uninstall-app' ||
+      pathname === '/eject' ||
+      pathname === '/capture' ||
+      pathname === '/crop' ||
+      pathname === '/wallpaper'
+    ) {
+      if (req.method !== 'POST') {
+        res.statusCode = 405;
+        res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+        return;
+      }
+
+      if (!isSameOrigin(req)) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
+
+        return;
+      }
+
+      try {
+        const body = await readJsonBody(
+          req,
+          pathname === '/capture'
+            ? CAPTURE_BODY_LIMIT
+            : pathname === '/crop'
+              ? CROP_BODY_LIMIT
+              : undefined,
+        );
+
+        if (pathname === '/capture') {
+          const capture = await saveCapture(
+            bodyString(body, 'dataUrl'),
+            bodyString(body, 'dir'),
+          );
+
+          res.end(JSON.stringify({ capture }));
+        } else if (pathname === '/crop') {
+          const crop = await cropImageFile(
+            bodyString(body, 'path'),
+            bodyString(body, 'dataUrl'),
+            bodyString(body, 'mode'),
+            bodyString(body, 'dir'),
+          );
+
+          res.end(JSON.stringify({ crop }));
+        } else if (pathname === '/new-folder') {
+          const entry = await createFolder(bodyString(body, 'dir'));
+
+          res.end(JSON.stringify({ entry }));
+        } else if (pathname === '/rename') {
+          const entry = await renameEntry(
+            bodyString(body, 'path'),
+            bodyString(body, 'name'),
+          );
+
+          res.end(JSON.stringify({ entry }));
+        } else if (pathname === '/move') {
+          await moveEntry(
+            bodyString(body, 'source'),
+            bodyString(body, 'targetDir'),
+          );
+
+          res.end(JSON.stringify({ ok: true }));
+        } else if (pathname === '/delete') {
+          await deleteEntry(bodyString(body, 'path'));
+
+          res.end(JSON.stringify({ ok: true }));
+        } else if (pathname === '/eject') {
+          const result = await ejectVolume(
+            bodyString(body, 'dir'),
+            bodyPids(body, 'killPids'),
+          );
+
+          res.end(JSON.stringify({ result }));
+        } else if (pathname === '/open-app') {
+          const launched = await launchAppBundle(bodyString(body, 'path'));
+
+          res.end(JSON.stringify({ launched }));
+        } else if (pathname === '/wallpaper') {
+          const wallpaper = await setDesktopWallpaper(bodyString(body, 'path'));
+
+          res.end(JSON.stringify({ wallpaper }));
+        } else {
+          const result = await uninstallAppBundle(bodyString(body, 'path'));
+
+          res.end(JSON.stringify({ result }));
+        }
+      } catch (error) {
+        sendErrorResponse(res, error, '操作失败');
+      }
+
+      return;
+    }
+
+    if (req.method !== 'GET') {
+      res.statusCode = 405;
+      res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+      return;
+    }
+
+    const dir = dirFromUrl(req.url) ?? homeDirectory();
+
+    try {
+      const listing = await listDirectory(dir);
+      // 空间与内存只是附加信息：读的是刚校验过的目录，读不到就是 null，不拖垮这次列表
+      const [space, memory] = await Promise.all([
+        readDirSpace(listing.path),
+        readMemorySpace(),
+      ]);
+
+      res.end(
+        JSON.stringify({
+          listing: { ...listing, space, memory } satisfies DirListing,
+        }),
+      );
+    } catch (error) {
+      sendErrorResponse(res, error, '读取目录失败');
+    }
+  });
+  return router;
+};

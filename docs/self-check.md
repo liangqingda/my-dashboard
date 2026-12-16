@@ -17,7 +17,7 @@
 三条命令分工不重叠：`pnpm build` 只跑 `vite build`，抓的是 rollup 层错误（模块路径、资源引用、
 动态 import）；类型检查由同批的 `pnpm typecheck` 负责——`build` 里不再重复跑 `tsc`。
 
-**`pnpm build` 不是可选项，且要放在改动最后一步**：站点由 `vite preview` 托管 `dist`
+**`pnpm build` 不是可选项，且要放在改动最后一步**：站点由独立 Express 服务托管 `dist`
 （`https://dashboard.com` → `127.0.0.1:4173`），只改源码不 build，用户看到的还是旧包——
 哪怕提交、推送都完成了也一样。每次改动收尾、回复用户前都要跑一次，跑完再报结果。
 

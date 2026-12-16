@@ -10,7 +10,7 @@ export type BuildOutcome = {
 
 /**
  * 运行时信息：页面宿主与入口层的状态。
- * 由宿主的 `GET /api/runtime` 返回（`scripts/vite/runtime.ts`），服务页据此展示
+ * 由宿主的 `GET /api/runtime` 返回（`scripts/server/runtime.ts`），服务页据此展示
  * 「页面宿主 / 本机 agent / 入口」三条运行时条目；与 agent 的接口是两条独立链路。
  */
 export type RuntimeInfo = {

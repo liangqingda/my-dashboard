@@ -1,6 +1,6 @@
 # 构建产物、懒加载与版本
 
-站点由 `vite preview` 托管 `dist`（`https://dashboard.com` → `127.0.0.1:4173`）。「改一个页面 →
+站点由独立 Express 服务托管 `dist`（`https://dashboard.com` → `127.0.0.1:4173`）。「改一个页面 →
 `pnpm build` → 打开页面」这条链路上有两个时刻会出问题：构建换掉了文件名，而页面还是旧的。
 本文件只讲这两个时刻的契约；命令与自检流程见 `docs/self-check.md`。
 
@@ -25,7 +25,7 @@
 - **只认加载失败文案**：语法错、被引入模块自身的运行时报错也会从 `import` 传出来，那些重载多少遍
   都一样，必须原样交给兜底层，不能当成「产物过期」处理。
 
-## 产物托管口径（`scripts/vite/assets.ts`）
+## 产物托管口径（`scripts/server/shared/assets.ts`）
 
 | 项 | 口径 |
 | --- | --- |
@@ -34,8 +34,7 @@
 | 缺失资源 | `/assets/*` 找不到时回 `404 text/plain`，**不回 `index.html`**——SPA 回落会把 HTML 当模块发出去，报错指向 HTML，根本看不出是产物缺文件 |
 | 缓存头 | `/assets/*`（带内容 hash）→ `immutable` 一年；`index.html` / `/version.json` → `no-cache` |
 
-`vite preview` 自带的静态托管对所有文件都写 `no-cache`，所以带 hash 的资源由这个插件直接发，
-不交给它。
+Express 使用共享的资源处理逻辑发出带 hash 的文件。Vite 构建插件负责过期清理。
 
 ## 版本端点（`scripts/vite/build-version.ts`）
 

@@ -30,4 +30,4 @@ if ! nc -z -w 1 127.0.0.1 80 >/dev/null 2>&1; then
 fi
 
 # 4) 预览服务（127.0.0.1:4173，见 vite.config.ts 的 preview 段）
-exec pnpm exec vite preview
+exec node scripts/server/index.ts

@@ -1,12 +1,11 @@
 import { fork } from 'node:child_process';
 import path from 'node:path';
 
-import type { Plugin } from 'vite';
+import { Router } from 'express';
 
-import { bothServers, isSameOrigin } from '../server/shared/middleware-host.ts';
+import { isSameOrigin } from './middleware-host.ts';
 
-/** Vite 提供启动入口，即使 agent 离线也可以接收请求。 */
-export const localAgent = (root: string, port = 8787): Plugin => {
+export const localAgent = (root: string, port = 8787): Router => {
   const base = `http://127.0.0.1:${port}`;
   let starting: Promise<void> | undefined;
   const start = async () => {
@@ -133,42 +132,38 @@ export const localAgent = (root: string, port = 8787): Plugin => {
     });
   };
 
-  return {
-    name: 'local-agent',
-    // dev 与 preview 共用同一段挂载：构建产物同样要能拉起本机 agent
-    ...bothServers((server) => {
-      server.middlewares.use('/api/agent/start', async (req, res, next) => {
-        if (req.method !== 'POST' || (req.url !== '/' && req.url !== '')) {
-          return next();
-        }
+  const router = Router();
 
-        // 只允许当前页面发起本机进程操作。
-        if (
-          !isSameOrigin(req) ||
-          req.headers['x-dashboard-request'] !== '1' ||
-          req.headers['sec-fetch-site'] === 'cross-site'
-        ) {
-          res.writeHead(403).end();
-          return;
-        }
+  router.use('/api/agent/start', async (req, res, next) => {
+    if (req.method !== 'POST' || (req.url !== '/' && req.url !== '')) {
+      return next();
+    }
 
-        res.setHeader('Content-Type', 'application/json');
-        try {
-          starting ??= start().finally(() => {
-            starting = undefined;
-          });
-          await starting;
-          res.end(JSON.stringify({ started: true }));
-        } catch (error) {
-          res.statusCode = 503;
-          res.end(
-            JSON.stringify({
-              message:
-                error instanceof Error ? error.message : 'agent 启动失败',
-            }),
-          );
-        }
+    // 只允许当前页面发起本机进程操作。
+    if (
+      !isSameOrigin(req) ||
+      req.headers['x-dashboard-request'] !== '1' ||
+      req.headers['sec-fetch-site'] === 'cross-site'
+    ) {
+      res.writeHead(403).end();
+      return;
+    }
+
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      starting ??= start().finally(() => {
+        starting = undefined;
       });
-    }),
-  };
+      await starting;
+      res.end(JSON.stringify({ started: true }));
+    } catch (error) {
+      res.statusCode = 503;
+      res.end(
+        JSON.stringify({
+          message: error instanceof Error ? error.message : 'agent 启动失败',
+        }),
+      );
+    }
+  });
+  return router;
 };

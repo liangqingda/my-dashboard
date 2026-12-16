@@ -1,7 +1,7 @@
 /**
  * 懒加载 chunk 的失效兜底。
  *
- * 站点由 `vite preview` 托管构建产物：每次构建按内容重算文件名，`index.html` 换一批新名单，
+ * 站点由 独立 Express 服务 托管构建产物：每次构建按内容重算文件名，`index.html` 换一批新名单，
  * 而已经打开的标签页手里还是上一份名单——切页 / 开程序坞窗口时请求的那个 chunk 已经不在
  * 磁盘上。浏览器报 `Failed to fetch dynamically imported module`，`React.lazy` 的 promise
  * 直接 reject，没有兜底就是整页白屏。

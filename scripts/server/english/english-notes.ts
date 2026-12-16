@@ -1,12 +1,15 @@
-import type { Plugin } from 'vite';
+import { Router } from 'express';
 
 import { errorCode } from '../shared/http-error.ts';
 import { isObject } from '../shared/is-object.ts';
-import { bothServers } from '../shared/middleware-host.ts';
 import { readJsonBody } from '../shared/read-json-body.ts';
 
 import { contractIssue, repoDirOf } from './english-contract.ts';
-import { commitNote, commitNoteDeletion, commitNoteMastery } from './english-notes-commit.ts';
+import {
+  commitNote,
+  commitNoteDeletion,
+  commitNoteMastery,
+} from './english-notes-commit.ts';
 import { deleteNote } from './english-notes-delete.ts';
 import type { DeleteNoteMode } from './english-notes-delete.ts';
 import { setNoteMastery } from './english-notes-mastery.ts';
@@ -94,300 +97,253 @@ const deleteModeFromUrl = (url: string | undefined): DeleteNoteMode => {
  * 可用环境变量 `ENGLISH_RECORDS_DIR` 指定其它路径。读盘 / 写盘前先比一遍记录仓库的
  * `contract.json`：两边契约（版本、笔记目录、分类清单、写删命令）对不上就如实报出来。
  */
-export const englishNotes = (root: string): Plugin => {
+export const englishNotes = (root: string): Router => {
   const repoDir = repoDirOf(root);
 
-  /** 是否处于构建：`emitFile` 只在构建期可用，开发期由中间件实时读盘 */
-  let isBuild = false;
+  const router = Router();
 
-  return {
-    name: 'english-notes',
-    configResolved(config) {
-      isBuild = config.command === 'build';
-    },
-    async buildStart() {
-      if (!isBuild) {
-        return;
-      }
+  void (async () => {
+    const issue = await contractIssue(repoDir);
 
-      // 构建产物整份来自记录仓库：契约对不上就把构建停下来，
-      // 别把「读空了 / 读歪了」的快照发布出去
-      const issue = await contractIssue(repoDir);
+    if (issue !== null) {
+      // 不拦整台工作台：服务页等其它页面照常可用，只在英语接口上如实报原因
+      console.warn(`[english-notes] ${issue}`);
+    }
 
-      if (issue !== null) {
-        throw new Error(issue);
-      }
+    // 该中间件先于 /api 代理执行，因此不会落到本机 agent 上。
+  })().catch((error: unknown) => console.warn(error));
 
-      const summaries = await collectNoteSummaries(repoDir);
+  router.use('/api/english/notes', async (req, res, next) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
 
-      // 首屏只读索引：分类清单 + 每篇摘要，不含正文
-      this.emitFile({
-        type: 'asset',
-        fileName: NOTES_INDEX_FILE,
-        source: JSON.stringify({
-          categories: await readCategoryConfig(repoDir),
-          notes: summaries,
-        }),
-      });
+    // 契约对不上时，读盘会「正常但为空」、写盘会跑错命令：先把原因说清再谈数据
+    const currentIssue = await contractIssue(repoDir);
 
-      // 正文按篇落成独立静态文件，打开哪篇取哪篇，不再整包下发
-      for (const summary of summaries) {
-        const note = await readNote(repoDir, summary.name);
+    if (currentIssue !== null) {
+      res.statusCode = 500;
+      res.end(
+        JSON.stringify({ code: 'CONTRACT_MISMATCH', message: currentIssue }),
+      );
 
-        if (!note) {
-          continue;
+      return;
+    }
+
+    if (req.method === 'GET') {
+      const name = nameFromUrl(req.url);
+
+      try {
+        if (name) {
+          const note = await readNote(repoDir, name);
+
+          if (!note) {
+            res.statusCode = 404;
+            res.end(
+              JSON.stringify({ code: 'ENOENT', message: '这篇笔记不存在' }),
+            );
+
+            return;
+          }
+
+          // 单篇接口回「摘要 + 正文」：保存后分类、知识点、时间可能一起变，
+          // 页面拿到这一份就能原地更新列表里的那条，不用整页重拉。
+          res.end(JSON.stringify({ note: toNoteDetail(note) }));
+
+          return;
         }
 
-        this.emitFile({
-          type: 'asset',
-          fileName: `${NOTES_BODY_DIR}/${summary.name}`,
-          source: note.content,
+        res.end(
+          JSON.stringify({
+            categories: await readCategoryConfig(repoDir),
+            notes: await collectNoteSummaries(repoDir),
+          }),
+        );
+      } catch (error) {
+        res.statusCode = 500;
+        res.end(
+          JSON.stringify({
+            code: errorCode(error) || 'EIO',
+            message:
+              error instanceof Error ? error.message : '读取英语笔记失败',
+          }),
+        );
+      }
+
+      return;
+    }
+
+    // 把编辑后的 Markdown 写回源文件，再提交记录仓库。
+    if (req.method === 'PUT') {
+      try {
+        const payload = await readJsonBody(req);
+
+        if (!isObject(payload)) {
+          throw new Error('请求体格式不正确');
+        }
+
+        const name = payload.name;
+        const content = payload.content;
+
+        if (typeof name !== 'string') {
+          throw new Error('缺少文件名');
+        }
+
+        if (typeof content !== 'string') {
+          throw new Error('正文必须是字符串');
+        }
+
+        // 名字先按本项目的笔记路径规则过一遍：脚本也会校验，但那要起进程，
+        // 明显不合法的请求没必要跑一趟
+        if (!isNoteName(name)) {
+          throw new Error('这个文件不允许写入');
+        }
+
+        // 整篇正文交给记录仓库的笔记脚本写：它在锁内落盘并校验，
+        // 校验不过就回滚并把问题行带回来，本项目不自己检查 md 格式
+        await writeNoteFile(
+          repoDir,
+          `${NOTES_DIR}/${name}`,
+          content,
+          typeof payload.expectedSha256 === 'string'
+            ? payload.expectedSha256
+            : '',
+        );
+
+        const saved = await readNote(repoDir, name);
+
+        if (!saved) {
+          throw new Error('写入后读不到这篇笔记');
+        }
+
+        const commit = await commitNote(repoDir, name);
+
+        res.end(JSON.stringify({ commit, name, updatedAt: saved.updatedAt }));
+      } catch (error) {
+        res.statusCode = errorCode(error) === 'ECONFLICT' ? 409 : 400;
+        res.end(
+          JSON.stringify({
+            code: errorCode(error) || 'EINVAL',
+            message:
+              error instanceof Error ? error.message : '写入英语笔记失败',
+          }),
+        );
+      }
+
+      return;
+    }
+
+    // 归档 / 取消归档：只挪文件、不改正文，挪完提交记录仓库。
+    if (req.method === 'PATCH') {
+      try {
+        const payload = await readJsonBody(req);
+
+        if (!isObject(payload)) {
+          throw new Error('请求体格式不正确');
+        }
+
+        const name = payload.name;
+        const mastered = payload.mastered;
+
+        if (typeof name !== 'string') {
+          throw new Error('缺少文件名');
+        }
+
+        // 两个方向都要显式声明：布尔值缺省就猜方向，等于替用户挪文件
+        if (typeof mastered !== 'boolean') {
+          throw new Error('缺少归档状态');
+        }
+
+        if (!isNoteName(name)) {
+          throw new Error('这个文件不允许归档');
+        }
+
+        // 挪动交给记录仓库的脚本：锁内完成、目标位置已有同名文件就拒绝；
+        // 已经是要的那个状态时返回 moved: false，重复点不算失败。
+        // 已经到位就不用跑脚本，直接按「没挪」回执。
+        const alreadyThere = isMasteredNoteName(name) === mastered;
+        const moved = alreadyThere
+          ? { mastered, moved: false, name }
+          : await setNoteMastery(repoDir, name, mastered);
+
+        const commit = await commitNoteMastery(
+          repoDir,
+          name,
+          moved.name,
+          mastered,
+        );
+
+        res.end(
+          JSON.stringify({
+            commit,
+            mastered,
+            moved: moved.moved,
+            name: moved.name,
+          }),
+        );
+      } catch (error) {
+        res.statusCode = 400;
+        res.end(
+          JSON.stringify({
+            code: errorCode(error) || 'EINVAL',
+            message:
+              error instanceof Error ? error.message : '归档这篇笔记失败',
+          }),
+        );
+      }
+
+      return;
+    }
+
+    // 删除一篇笔记：md 与它的学习记录一起删，删完提交并推送。
+    if (req.method === 'DELETE') {
+      try {
+        const name = nameFromUrl(req.url);
+
+        if (!name) {
+          throw new Error('缺少文件名');
+        }
+
+        // 名字先在本项目按笔记路径规则过一遍：脚本也会再校验，但那一步
+        // 要起进程才能拿到结果，明显不合法的请求没必要跑一趟
+        if (!isNoteName(name)) {
+          throw new Error('这个文件不允许删除');
+        }
+
+        // md 与它的记录都由记录仓库的脚本删：这里只负责让它跑起来、
+        // 再把「这边删没删 / 那边留没留」原样带回页面，不自己碰记录 JSON。
+        // `mode=markdown|record` 各留一边，没带就是两边都删。
+        const mode = deleteModeFromUrl(req.url);
+        const { noteDeleted, record, recordError, recordKept } =
+          await deleteNote(repoDir, `${NOTES_DIR}/${name}`, { mode });
+
+        const commit = await commitNoteDeletion(repoDir, name, record?.file, {
+          noteDeleted,
         });
+
+        res.end(
+          JSON.stringify({
+            commit,
+            name,
+            noteDeleted,
+            record,
+            recordError,
+            recordKept,
+          }),
+        );
+      } catch (error) {
+        res.statusCode = 400;
+        res.end(
+          JSON.stringify({
+            code: errorCode(error) || 'EIO',
+            message: deleteFailureMessage(error),
+          }),
+        );
       }
-    },
-    // dev 与 preview 共用同一段挂载：构建产物同样要能读写笔记
-    ...bothServers(async (server) => {
-      const issue = await contractIssue(repoDir);
 
-      if (issue !== null) {
-        // 不拦整台工作台：服务页等其它页面照常可用，只在英语接口上如实报原因
-        server.config.logger.warn(`[english-notes] ${issue}`);
-      }
+      return;
+    }
 
-      // 该中间件先于 /api 代理执行，因此不会落到本机 agent 上。
-      server.middlewares.use('/api/english/notes', async (req, res, next) => {
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-store');
-
-        // 契约对不上时，读盘会「正常但为空」、写盘会跑错命令：先把原因说清再谈数据
-        const currentIssue = await contractIssue(repoDir);
-
-        if (currentIssue !== null) {
-          res.statusCode = 500;
-          res.end(
-            JSON.stringify({ code: 'CONTRACT_MISMATCH', message: currentIssue }),
-          );
-
-          return;
-        }
-
-        if (req.method === 'GET') {
-          const name = nameFromUrl(req.url);
-
-          try {
-            if (name) {
-              const note = await readNote(repoDir, name);
-
-              if (!note) {
-                res.statusCode = 404;
-                res.end(JSON.stringify({ code: 'ENOENT', message: '这篇笔记不存在' }));
-
-                return;
-              }
-
-              // 单篇接口回「摘要 + 正文」：保存后分类、知识点、时间可能一起变，
-              // 页面拿到这一份就能原地更新列表里的那条，不用整页重拉。
-              res.end(JSON.stringify({ note: toNoteDetail(note) }));
-
-              return;
-            }
-
-            res.end(
-              JSON.stringify({
-                categories: await readCategoryConfig(repoDir),
-                notes: await collectNoteSummaries(repoDir),
-              }),
-            );
-          } catch (error) {
-            res.statusCode = 500;
-            res.end(
-              JSON.stringify({
-                code: errorCode(error) || 'EIO',
-                message:
-                  error instanceof Error ? error.message : '读取英语笔记失败',
-              }),
-            );
-          }
-
-          return;
-        }
-
-        // 把编辑后的 Markdown 写回源文件，再提交记录仓库。
-        if (req.method === 'PUT') {
-          try {
-            const payload = await readJsonBody(req);
-
-            if (!isObject(payload)) {
-              throw new Error('请求体格式不正确');
-            }
-
-            const name = payload.name;
-            const content = payload.content;
-
-            if (typeof name !== 'string') {
-              throw new Error('缺少文件名');
-            }
-
-            if (typeof content !== 'string') {
-              throw new Error('正文必须是字符串');
-            }
-
-            // 名字先按本项目的笔记路径规则过一遍：脚本也会校验，但那要起进程，
-            // 明显不合法的请求没必要跑一趟
-            if (!isNoteName(name)) {
-              throw new Error('这个文件不允许写入');
-            }
-
-            // 整篇正文交给记录仓库的笔记脚本写：它在锁内落盘并校验，
-            // 校验不过就回滚并把问题行带回来，本项目不自己检查 md 格式
-            await writeNoteFile(
-              repoDir,
-              `${NOTES_DIR}/${name}`,
-              content,
-              typeof payload.expectedSha256 === 'string' ? payload.expectedSha256 : '',
-            );
-
-            const saved = await readNote(repoDir, name);
-
-            if (!saved) {
-              throw new Error('写入后读不到这篇笔记');
-            }
-
-            const commit = await commitNote(repoDir, name);
-
-            res.end(
-              JSON.stringify({ commit, name, updatedAt: saved.updatedAt }),
-            );
-          } catch (error) {
-            res.statusCode = errorCode(error) === 'ECONFLICT' ? 409 : 400;
-            res.end(
-              JSON.stringify({
-                code: errorCode(error) || 'EINVAL',
-                message:
-                  error instanceof Error ? error.message : '写入英语笔记失败',
-              }),
-            );
-          }
-
-          return;
-        }
-
-        // 归档 / 取消归档：只挪文件、不改正文，挪完提交记录仓库。
-        if (req.method === 'PATCH') {
-          try {
-            const payload = await readJsonBody(req);
-
-            if (!isObject(payload)) {
-              throw new Error('请求体格式不正确');
-            }
-
-            const name = payload.name;
-            const mastered = payload.mastered;
-
-            if (typeof name !== 'string') {
-              throw new Error('缺少文件名');
-            }
-
-            // 两个方向都要显式声明：布尔值缺省就猜方向，等于替用户挪文件
-            if (typeof mastered !== 'boolean') {
-              throw new Error('缺少归档状态');
-            }
-
-            if (!isNoteName(name)) {
-              throw new Error('这个文件不允许归档');
-            }
-
-            // 挪动交给记录仓库的脚本：锁内完成、目标位置已有同名文件就拒绝；
-            // 已经是要的那个状态时返回 moved: false，重复点不算失败。
-            // 已经到位就不用跑脚本，直接按「没挪」回执。
-            const alreadyThere = isMasteredNoteName(name) === mastered;
-            const moved = alreadyThere
-              ? { mastered, moved: false, name }
-              : await setNoteMastery(repoDir, name, mastered);
-
-            const commit = await commitNoteMastery(
-              repoDir,
-              name,
-              moved.name,
-              mastered,
-            );
-
-            res.end(
-              JSON.stringify({
-                commit,
-                mastered,
-                moved: moved.moved,
-                name: moved.name,
-              }),
-            );
-          } catch (error) {
-            res.statusCode = 400;
-            res.end(
-              JSON.stringify({
-                code: errorCode(error) || 'EINVAL',
-                message:
-                  error instanceof Error ? error.message : '归档这篇笔记失败',
-              }),
-            );
-          }
-
-          return;
-        }
-
-        // 删除一篇笔记：md 与它的学习记录一起删，删完提交并推送。
-        if (req.method === 'DELETE') {
-          try {
-            const name = nameFromUrl(req.url);
-
-            if (!name) {
-              throw new Error('缺少文件名');
-            }
-
-            // 名字先在本项目按笔记路径规则过一遍：脚本也会再校验，但那一步
-            // 要起进程才能拿到结果，明显不合法的请求没必要跑一趟
-            if (!isNoteName(name)) {
-              throw new Error('这个文件不允许删除');
-            }
-
-            // md 与它的记录都由记录仓库的脚本删：这里只负责让它跑起来、
-            // 再把「这边删没删 / 那边留没留」原样带回页面，不自己碰记录 JSON。
-            // `mode=markdown|record` 各留一边，没带就是两边都删。
-            const mode = deleteModeFromUrl(req.url);
-            const { noteDeleted, record, recordError, recordKept } =
-              await deleteNote(repoDir, `${NOTES_DIR}/${name}`, { mode });
-
-            const commit = await commitNoteDeletion(
-              repoDir,
-              name,
-              record?.file,
-              { noteDeleted },
-            );
-
-            res.end(
-              JSON.stringify({
-                commit,
-                name,
-                noteDeleted,
-                record,
-                recordError,
-                recordKept,
-              }),
-            );
-          } catch (error) {
-            res.statusCode = 400;
-            res.end(
-              JSON.stringify({
-                code: errorCode(error) || 'EIO',
-                message: deleteFailureMessage(error),
-              }),
-            );
-          }
-
-          return;
-        }
-
-        next();
-      });
-    }),
-  };
+    next();
+  });
+  return router;
 };

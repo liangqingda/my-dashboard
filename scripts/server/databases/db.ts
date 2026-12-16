@@ -23,7 +23,7 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-import type { Plugin } from 'vite';
+import { Router } from 'express';
 
 import type {
   DbFilterOperator,
@@ -32,9 +32,13 @@ import type {
 } from '../../../src/contracts/databases.ts';
 
 import { errorCode, withCode } from '../shared/http-error.ts';
-import { bothServers } from '../shared/middleware-host.ts';
 
-import { readCatalog, readOverview, readSessions, readTable } from './db-catalog.ts';
+import {
+  readCatalog,
+  readOverview,
+  readSessions,
+  readTable,
+} from './db-catalog.ts';
 import { closeDbPools, dbFailureMessage } from './db-pool.ts';
 import { readRows } from './db-rows.ts';
 import {
@@ -328,16 +332,14 @@ const handleRequest = async (
  * preview 进程不热更插件源码：改了这里（含 `db-*.ts`）要重启宿主才生效，
  * 重启方式见 `docs/local-capability.md`。
  */
-export const databases = (): Plugin => ({
-  name: 'databases',
-  ...bothServers((server) => {
-    server.middlewares.use(ROUTE, (req, res) => {
-      void handleRequest(req, res);
-    });
+export const databases = (): Router => {
+  const router = Router();
 
-    // 宿主退出时把连接池收掉，别在 postgres 那边留着几条 idle 连接
-    server.httpServer?.once('close', () => {
-      void closeDbPools();
-    });
-  }),
-});
+  router.use(ROUTE, (req, res) => {
+    void handleRequest(req, res);
+  });
+
+  return router;
+};
+
+export { closeDbPools };
