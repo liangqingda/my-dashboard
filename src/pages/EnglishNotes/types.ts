@@ -90,7 +90,7 @@ export type NoteRow = {
 /**
  * 分组显示时表格的一段：段标题 + 段内按当前排序排好的行。
  *
- * 段的顺序与看板列同源（记录仓库的分类清单），已归档固定成最后一段；
+ * 段序跟随表头当前排序（默认按组内最新更新时间倒序），已归档固定成最后一段；
  * 段内的顺序仍按表头当前排序走，不另排一套。
  */
 export type NoteRowGroup = {
@@ -362,7 +362,7 @@ export type UseNotesPageStateResult = {
   visibleColumns: NoteColumn[];
   /** 表格视图的行（按当前排序排好） */
   rows: NoteRow[];
-  /** 分组显示时表格的分段（分类段按清单顺序、已归档固定最后）；分组关闭时为 null */
+  /** 分组显示时表格的分段（段序跟随当前表头排序、已归档固定最后）；分组关闭时为 null */
   groups: NoteRowGroup[] | null;
   /** 已收起的段键（会话内状态）：收起的段不渲染行，也不参与翻篇 */
   collapsedGroups: ReadonlySet<string>;

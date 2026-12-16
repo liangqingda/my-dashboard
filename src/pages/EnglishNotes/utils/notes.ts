@@ -12,6 +12,7 @@ import type {
   NoteColumn,
   NoteRow,
   NoteRowGroup,
+  NoteSortKey,
   NoteSummary,
   NotesSort,
 } from '../types';
@@ -225,8 +226,65 @@ export const sortNoteRows = (
 };
 
 /**
- * 表格分组显示：把已排好序的行按分类切成段，段的顺序跟看板的列同源
- * （记录仓库的分类清单顺序），归档的笔记收成最后一段「已归档」。
+ * 一组在当前排序列上的代表值：
+ * 「更新时间」取组内最新的一篇，「下次复习」取组内最近要复习的一篇；
+ * 整组都没排期 / 时间读不出返回 0，分组比较时沉到最后。
+ */
+const groupAggregate = (rows: NoteRow[], sortKey: NoteSortKey): number => {
+  if (sortKey === 'updated') {
+    return rows.reduce((max, row) => Math.max(max, row.updatedAt), 0);
+  }
+
+  if (sortKey === 'nextReview') {
+    return rows.reduce((min, row) => {
+      if (row.nextReviewAt === 0) {
+        return min;
+      }
+
+      return min === 0 ? row.nextReviewAt : Math.min(min, row.nextReviewAt);
+    }, 0);
+  }
+
+  return 0;
+};
+
+/**
+ * 分组段之间的比较：跟随表头当前排序列与方向——更新时间比组内最新，
+ * 下次复习比组内最近，分类按清单顺序；缺值两个方向都沉到最后。
+ * 主键相同回落分类清单顺序，再按段标题排，保证同一份数据顺序稳定。
+ */
+const compareGroups = (
+  a: NoteRowGroup,
+  b: NoteRowGroup,
+  sort: NotesSort,
+  plan: NoteCategoryPlan,
+): number => {
+  if (sort.key !== 'category') {
+    const factor = sort.direction === 'asc' ? 1 : -1;
+    const aValue = groupAggregate(a.rows, sort.key);
+    const bValue = groupAggregate(b.rows, sort.key);
+
+    if (aValue === 0 || bValue === 0) {
+      const missed = (value: number) => (value === 0 ? 1 : 0);
+      const missing = missed(aValue) - missed(bValue);
+
+      if (missing !== 0) {
+        return missing;
+      }
+    } else if (aValue !== bValue) {
+      return (aValue - bValue) * factor;
+    }
+  }
+
+  const orderOf = (key: string): number =>
+    plan.orders.get(key) ?? plan.columns.length;
+
+  return orderOf(a.key) - orderOf(b.key) || a.label.localeCompare(b.label, 'zh');
+};
+
+/**
+ * 表格分组显示：把已排好序的行按分类切成段，段序跟随当前表头排序——
+ * 默认按组内最新更新时间倒序（最近动过的分类浮在上面），归档的笔记收成最后一段「已归档」。
  *
  * 段内不再重排：行序就是当前表头排序的结果，切段只决定「哪一段先出现」。
  * 空分类不产生段（表格里一段标题配零行没有意义）；没有行时返回空数组。
@@ -234,6 +292,7 @@ export const sortNoteRows = (
 export const groupNoteRows = (
   rows: NoteRow[],
   plan: NoteCategoryPlan,
+  sort: NotesSort,
 ): NoteRowGroup[] => {
   const byGroup = new Map<string, NoteRow[]>();
 
@@ -245,11 +304,13 @@ export const groupNoteRows = (
     byGroup.set(key, bucket);
   }
 
-  const groups = plan.columns.flatMap(({ key, label }) => {
-    const bucket = byGroup.get(key);
+  const groups = plan.columns
+    .flatMap(({ key, label }) => {
+      const bucket = byGroup.get(key);
 
-    return bucket === undefined ? [] : [{ key, label, rows: bucket }];
-  });
+      return bucket === undefined ? [] : [{ key, label, rows: bucket }];
+    })
+    .toSorted((a, b) => compareGroups(a, b, sort, plan));
   const mastered = byGroup.get(MASTERED_GROUP_KEY);
 
   return mastered === undefined

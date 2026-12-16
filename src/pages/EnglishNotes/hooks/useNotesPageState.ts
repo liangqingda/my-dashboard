@@ -173,12 +173,12 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   );
 
   /**
-   * 分组显示时的表格分段：段序跟分类清单，已归档固定最后；段内沿用上面的排序。
-   * 关掉分组就是 null，表格按平铺渲染。
+   * 分组显示时的表格分段：段序跟随当前表头排序（默认按组内最新更新时间倒序），
+   * 已归档固定最后；段内沿用上面的排序。关掉分组就是 null，表格按平铺渲染。
    */
   const groups = useMemo(
-    () => (grouped.grouped ? groupNoteRows(rows, plan) : null),
-    [grouped.grouped, plan, rows],
+    () => (grouped.grouped ? groupNoteRows(rows, plan, sort) : null),
+    [grouped.grouped, plan, rows, sort],
   );
 
   /**
