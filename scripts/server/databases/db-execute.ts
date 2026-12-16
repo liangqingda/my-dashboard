@@ -61,6 +61,13 @@ const modeHint = (kind: DbStatementKind): string =>
     ? '这是写数据的语句，先把档位切到「编辑」'
     : '这条语句会改结构或动实例，先把档位切到「管理」';
 
+/** 裸执行无法参与批次事务，预检与执行都拒绝混批。 */
+const assertExecutableBatch = (plan: ReturnType<typeof classifySql>): void => {
+  if (plan.bare && plan.statements.length !== 1) {
+    throw withCode('不能把必须单独执行的语句与其它语句放在同一批次', 'EINVAL');
+  }
+};
+
 /** 单条语句的预计影响行数：`EXPLAIN` 取顶层 Plan Rows，取不到就返回 null */
 const estimateOf = async (
   database: string,
@@ -98,6 +105,7 @@ export const previewSql = async (
   mode: DbMode,
 ): Promise<DbPreview> => {
   const plan = classifySql(sql);
+  assertExecutableBatch(plan);
   const allowed = plan.statements.every((statement) =>
     MODE_KINDS[mode].includes(statement.kind),
   );
@@ -165,6 +173,7 @@ export const executeSql = async (
   options: { confirm?: string; snapshot?: boolean } = {},
 ): Promise<DbExecution> => {
   const plan = classifySql(sql);
+  assertExecutableBatch(plan);
   const blocked = plan.statements.find(
     (statement) => !MODE_KINDS[mode].includes(statement.kind),
   );
@@ -198,9 +207,6 @@ export const executeSql = async (
 
   try {
     const readOnly = mode === 'browse' || (plan.statements.length === 1 && plan.kind === 'read');
-    if (plan.bare && plan.statements.length !== 1) {
-      throw withCode('不能把必须单独执行的语句与其它语句放在同一批次', 'EINVAL');
-    }
     const withClient = readOnly ? withReadOnlyClient : plan.bare ? withBareClient : withWriteClient;
     const collected = await withClient(database, async (client) => {
       const names = await typeNamesFor(database, client);

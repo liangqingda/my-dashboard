@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { classifySql, splitStatements } from '../../scripts/server/databases/db-guard.ts';
+import { classifySql } from '../../scripts/server/databases/db-guard.ts';
+import { splitStatements } from '../../scripts/server/databases/db-sql-lex.ts';
 
 it('检测全表 UPDATE 时忽略子查询中的 WHERE', () => {
   const plan = classifySql('UPDATE users SET score = (SELECT max(score) FROM scores WHERE active)');
@@ -25,4 +26,9 @@ it('美元引号前有 emoji 时仍按顶层分号切分', () => {
     'SELECT 😀, $tag$x;y$tag$',
     'SELECT 2',
   ]);
+});
+
+it('美元引号前有 emoji 时分类忽略引号内的关键字', () => {
+  const plan = classifySql('SELECT 😀, $tag$DELETE FROM users$tag$');
+  assert.equal(plan.kind, 'read');
 });
