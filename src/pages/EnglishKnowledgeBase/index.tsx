@@ -34,7 +34,7 @@ import styles from './index.scss';
 
 /**
  * 知识库：把 learn-english 的 learning-records / mastered-learning-records 合并成一张表。
- * 搜索与筛选作用于全库，展示时按表头排序（默认下次复习就近）、只截前 `LIST_LIMIT` 条；
+ * 搜索与筛选作用于全库，展示时按表头排序（默认最近更新新的在前）、只截前 `LIST_LIMIT` 条；
  * 点开看详情、右侧图标删除，取数与删除都走 Vite 中间件。
  */
 const Review = () => {
@@ -50,7 +50,7 @@ const Review = () => {
   /** 关键词：只在列表已有的摘要字段里过滤，敲一个字符就即时生效 */
   const [keyword, setKeyword] = useState('');
 
-  /** 表格排序：默认下次复习就近；点同列反转、换列用该列自然默认 */
+  /** 表格排序：默认最近更新倒序；点同列反转、换列用该列自然默认 */
   const { sort, sortBy } = useTableSort(
     DEFAULT_KNOWLEDGE_SORT,
     KNOWLEDGE_SORT_DEFAULTS,

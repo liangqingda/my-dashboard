@@ -43,13 +43,13 @@ export const STATUS_FILTERS: Array<{
 /** 分类下拉里「不按分类筛选」的选项，值为空串 */
 export const ALL_CATEGORIES = '';
 
-/** 默认筛选：先看全部，按下次复习就近排序 */
+/** 默认筛选：先看全部，按最近更新倒序 */
 export const DEFAULT_STATUS_FILTER: StatusFilter = 'all';
 
-/** 表格默认排序：下次复习最近的在前（已过期的最靠前），没排期的沉到最后 */
+/** 表格默认排序：最近更新新的在前，没更新时间的沉到最后 */
 export const DEFAULT_KNOWLEDGE_SORT: KnowledgeSort = {
-  direction: 'asc',
-  key: 'nextReview',
+  direction: 'desc',
+  key: 'updated',
 };
 
 /** 各列的自然默认方向：下次复习最近的在前、最近更新新的在前 */
