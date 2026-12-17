@@ -22,7 +22,7 @@ import type {
 const notesEndpoint = (): string =>
   isLocalCapable() ? '/api/gov-job/notes' : '/gov-job-notes.index.json';
 
-/** 构建产物里每篇正文的目录，与 `scripts/server/gov-job/gov-job-notes.ts` 的 `GOV_JOB_BODY_DIR` 一致 */
+/** 构建产物里每篇正文的目录，与 `server/gov-job/gov-job-notes.ts` 的 `GOV_JOB_BODY_DIR` 一致 */
 const BODY_DIR = 'gov-job-notes';
 
 /**

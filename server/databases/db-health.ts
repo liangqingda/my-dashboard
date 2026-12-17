@@ -5,7 +5,7 @@
  * 「哪个表在疯扫」「哪条索引白建了」「谁在等锁」这类本机调优最常问的三件事。
  */
 
-import type { DbHealth } from '../../../src/contracts/databases.ts';
+import type { DbHealth } from '../../src/contracts/databases.ts';
 
 import { queryRows } from './db-pool.ts';
 

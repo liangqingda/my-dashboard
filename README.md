@@ -100,7 +100,7 @@ PostgreSQL、Redis 等服务通过 `executable` 配置指定绝对可执行文�
 服务清单顶部另有三条「运行时」条目，展示页面自身依赖的宿主而不是登记服务：页面宿主
 （dev 3000 / preview 4173，以及这次的访问来源）、本机 agent（8787 在线状态）、入口层
 （443 转发 / 80 跳转 / `.certs` 证书）。数据来自宿主的 `GET /api/runtime`
-（`scripts/server/runtime.ts`，不经过 agent，agent 离线时宿主与入口层照样显示），
+（`server/runtime.ts`，不经过 agent，agent 离线时宿主与入口层照样显示），
 进页面取一次，标题栏刷新时与服务状态一起重取；没有本机接口的静态托管下显示「不可用」。
 这三条没有启停：宿主停掉页面就没了，入口层由 launchd 托管。能做的操作各自挂在那一行右侧——
 「页面宿主」的「构建」调 `POST /api/build` 跑一次生产构建（同一时刻只跑一个，成功后刷新
@@ -170,7 +170,7 @@ Markdown 笔记（目录名与文件名前缀一致）：分列看板，一列�
 记录仓库加一个分类，这里自动多一列，不需要改代码；笔记里出现、但清单没声明的分类按键名追加成列，
 不会被静默丢掉。
 
-数据不经过本机 agent，由 Vite 插件 `scripts/server/english/english-notes.ts` 直接读盘：
+数据不经过本机 agent，由 Express 路由 `server/english/english-notes.ts` 直接读盘：
 
 - 带本机接口时：`GET /api/english/notes` 每次请求实时读取各分类子目录里的 `*.md`（不读目录根下的
   `categories.json` / `README.md`），返回**列表摘要**（相对路径 + 分类键 + 目标知识点 + 笔记更新时间）与
@@ -232,8 +232,8 @@ header 里的返回箭头，退出后关闭才恢复。
 同一份 dist 因此在 dev、preview、静态托管三种宿主下都自洽。
 
 开发时 Vite 将 `/api` 代理到独立的 Express 服务（4174）。生产模式由 Node.js 服务在 4173
-托管 `dist/` 与 API，启动入口为 `scripts/server/index.ts`。业务 Router 在
-`scripts/server/app.ts` 注册，agent 请求最后转发到 8787。独立启动生产服务可用
+托管 `dist/` 与 API，启动入口为 `server/index.ts`。业务 Router 在
+`server/app.ts` 注册，agent 请求最后转发到 8787。独立启动生产服务可用
 `pnpm server`，开发 API 可用 `pnpm server:dev`。详见 `docs/local-capability.md`。
 
 ### 自定义域名（dashboard.com）
@@ -257,7 +257,7 @@ header 里的返回箭头，退出后关闭才恢复。
 
 | 环节 | 配置 | 不过会怎样 |
 | --- | --- | --- |
-| 生产服务 Host 校验 | `scripts/server/index.ts` | 接口回 403 |
+| 生产服务 Host 校验 | `server/index.ts` | 接口回 403 |
 | agent 的来源白名单 | `scripts/serve.sh` / plist 里的 `AGENT_ALLOWED_ORIGINS` | 接口回 403 |
 | 域名解析 | ClashX Pro 配置里的 `hosts` | 解析成公网 IP，打开的是真的 dashboard.com |
 | 证书信任 | 用户钥匙串 | 浏览器证书警告（点「继续」后仍是安全上下文） |
@@ -292,7 +292,7 @@ LaunchAgent 只在用户登录后才运行，没开自动登录时需要先登�
 agent/                # 本机服务 agent（server.mjs、services.json、logs/）
 scripts/              # 工程脚本（结构检查、组件脚手架）
   vite/               # 前端构建插件
-  server/             # 独立 Express 服务、业务 Router 与构建快照
+server/               # 独立 Express 服务与业务 Router
 src/
   contracts/          # 前后端共用的传输类型
   layouts/            # 布局（BasicLayout / Header / Sidebar / MenuContentLayout）

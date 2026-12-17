@@ -14,6 +14,7 @@ export default [
       '.prettierrc.js',
       'agent/**',
       'scripts/**',
+      'server/**',
       'tests/**',
       'playwright.config.mjs',
     ],

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
-import { CROP_DIR_SUFFIX, cropImageFile } from '../../scripts/server/files/files-crop.ts';
+import { CROP_DIR_SUFFIX, cropImageFile } from '../../server/files/files-crop.ts';
 
 /** 把一个字符串包成 PNG 的 data URL：测试只关心字节落到了哪，不解码图片 */
 const pngDataUrl = (value: string): string =>

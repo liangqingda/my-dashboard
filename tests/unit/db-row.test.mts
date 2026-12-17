@@ -3,10 +3,10 @@ import { it } from 'node:test';
 
 import type { PoolClient, Query } from 'pg';
 
-import { cachedPageValue, invalidatePages } from '../../scripts/server/databases/db-cache.ts';
-import { assertSingleRow, whereClause } from '../../scripts/server/databases/db-mutate.ts';
-import { clip, queryDisplay } from '../../scripts/server/databases/db-pool.ts';
-import { rowOrder } from '../../scripts/server/databases/db-rows.ts';
+import { cachedPageValue, invalidatePages } from '../../server/databases/db-cache.ts';
+import { assertSingleRow, whereClause } from '../../server/databases/db-mutate.ts';
+import { clip, queryDisplay } from '../../server/databases/db-pool.ts';
+import { rowOrder } from '../../server/databases/db-rows.ts';
 import { deletionOf } from '../../src/pages/DatabasesPostgres/DataTab/utils.ts';
 import { collectValues } from '../../src/pages/DatabasesPostgres/RowEditor/utils.ts';
 

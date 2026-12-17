@@ -11,9 +11,9 @@
 
 ## 本机服务端
 
-- Express 应用在 `scripts/server/app.ts` 注册业务 Router，由 `scripts/server/index.ts` 独立启动。Vite 插件仅负责前端构建。见 [本机能力](local-capability.md)。
-- 各业务的路由、构建快照和数据访问就近放在 `scripts/server/<业务域>/`。路由负责解析请求、调用业务操作、组装响应。读写实现留在本域，避免跨域引用内部文件。
-- 多个业务域或宿主共用的请求处理、错误和 Git 操作放在 `scripts/server/shared/`。共享层不依赖具体业务。
+- Express 应用在 `server/app.ts` 注册业务 Router，由 `server/index.ts` 独立启动。Vite 插件仅负责前端构建。见 [本机能力](local-capability.md)。
+- 各业务的路由和数据访问就近放在 `server/<业务域>/`。路由负责解析请求、调用业务操作、组装响应。读写实现留在本域，避免跨域引用内部文件。
+- 多个业务域或宿主共用的请求处理、错误和 Git 操作放在 `server/shared/`。共享层不依赖具体业务。
 - 本机进程管理归 `agent/`，由 Express 转发对应请求。
 - 服务端相对导入显式写 `.ts`，让 Node 原生测试与 Vite 解析同一份源码。
 - 数据库 SQL 词法处理放 `db-sql-lex.ts`，语句分类与危险判定放 `db-guard.ts`，
@@ -21,7 +21,7 @@
 
 ## 前后端共享契约
 
-- Vite 接口与页面共用的传输类型放在 `src/contracts/<业务域>.ts`，两端只用类型导入，不引入运行时依赖。
+- 服务端接口与页面共用的传输类型放在 `src/contracts/<业务域>.ts`，两端只用类型导入，不引入运行时依赖。
 - 页面可从自己的 `types.ts` 转出共享类型。交互状态留在页面，数据库内部行结构和文件扫描过程的中间值留在服务端。
 
 ## 本项目五维落点

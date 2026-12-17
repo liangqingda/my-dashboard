@@ -121,7 +121,7 @@ for (const file of files) checkFile(file);
 function checkDependencies() {
   const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const dependencyNames = Object.keys(pkg.dependencies ?? {});
-  const scriptFiles = collectFiles(path.join(ROOT, 'scripts'));
+  const scriptFiles = [...collectFiles(path.join(ROOT, 'scripts')), ...collectFiles(path.join(ROOT, 'server'))];
   const agentFiles = readdirSync(path.join(ROOT, 'agent'))
     .filter((name) => name.endsWith('.mjs'))
     .map((name) => path.join(ROOT, 'agent', name));

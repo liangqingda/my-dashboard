@@ -4,7 +4,7 @@ import http from 'node:http';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { createApi } from '../scripts/server/app.ts';
+import { createApi } from '../server/app.ts';
 
 test('Express registers local routes before the agent proxy', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url));

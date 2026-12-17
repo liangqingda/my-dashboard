@@ -6,21 +6,21 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `scripts/server/english/english-notes.ts` | 路由壳：只做请求解析与响应 |
-| `scripts/server/english/english-notes-store.ts` | 只读侧：读盘、解析摘要、文件名合法性、读分类清单 |
-| `scripts/server/english/english-notes-write.ts` | 保存一篇笔记：跑记录仓库的 `note.py write`，把「写没写进去 / 校验问题」收敛成页面要的形状 |
-| `scripts/server/english/english-notes-delete.ts` | 删除一篇笔记：跑记录仓库的 `learning_records.py delete-note`，把它的结果收敛成页面要的形状 |
-| `scripts/server/english/english-notes-mastery.ts` | 归档 / 取消归档一篇笔记：跑 `note.py master` / `restore` 把 md 在分类目录与 `archived/` 之间挪一次，核对脚本回显的新路径 |
-| `scripts/server/english/english-records.ts` | 知识库路由壳：`GET /api/english/records`（列表 / 按 ID 详情）、`DELETE`（删除记录），构建期产出记录快照 |
-| `scripts/server/english/english-records-store.ts` | 记录库只读侧：合并学习 / 已掌握两个目录、按更新时间倒序、ID 与详情路径校验 |
-| `scripts/server/english/english-records-delete.ts` | 删除一条记录：跑 `learning_records.py delete-record`，只删记录、笔记不动 |
-| `scripts/server/english/english-contract.ts` | 契约期望值的唯一来源：`repoDirOf`、`REPO_EXPECTATION`、`contractIssue`（笔记与记录共用） |
-| `scripts/server/english/english-notes-commit.ts` | 英语仓库的提交口径：保存 / 归档 / 删除各提交哪些路径、标题怎么写 |
+| `server/english/english-notes.ts` | 路由壳：只做请求解析与响应 |
+| `server/english/english-notes-store.ts` | 只读侧：读盘、解析摘要、文件名合法性、读分类清单 |
+| `server/english/english-notes-write.ts` | 保存一篇笔记：跑记录仓库的 `note.py write`，把「写没写进去 / 校验问题」收敛成页面要的形状 |
+| `server/english/english-notes-delete.ts` | 删除一篇笔记：跑记录仓库的 `learning_records.py delete-note`，把它的结果收敛成页面要的形状 |
+| `server/english/english-notes-mastery.ts` | 归档 / 取消归档一篇笔记：跑 `note.py master` / `restore` 把 md 在分类目录与 `archived/` 之间挪一次，核对脚本回显的新路径 |
+| `server/english/english-records.ts` | 知识库路由壳：`GET /api/english/records`（列表 / 按 ID 详情）、`DELETE`（删除记录），构建期产出记录快照 |
+| `server/english/english-records-store.ts` | 记录库只读侧：合并学习 / 已掌握两个目录、按更新时间倒序、ID 与详情路径校验 |
+| `server/english/english-records-delete.ts` | 删除一条记录：跑 `learning_records.py delete-record`，只删记录、笔记不动 |
+| `server/english/english-contract.ts` | 契约期望值的唯一来源：`repoDirOf`、`REPO_EXPECTATION`、`contractIssue`（笔记与记录共用） |
+| `server/english/english-notes-commit.ts` | 英语仓库的提交口径：保存 / 归档 / 删除各提交哪些路径、标题怎么写 |
 
 ## 契约文件：记录仓库声明，本项目核对
 
 本机仓库的数据不能照着印象读：`../learn-english/contract.json` 由记录仓库自己声明本工作台依赖的
-那几件事，`scripts/server/english/english-notes-contract.ts` 逐项核对，对不上就把差异说出来，而不是让页面
+那几件事，`server/english/english-notes-contract.ts` 逐项核对，对不上就把差异说出来，而不是让页面
 「正常但为空」。
 
 | 字段 | 本项目对应的来源 |

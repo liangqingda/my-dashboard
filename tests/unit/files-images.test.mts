@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
-import { openImageFile } from '../../scripts/server/files/files-images.ts';
+import { openImageFile } from '../../server/files/files-images.ts';
 
 describe('files-images 的路径校验与 MIME', () => {
   let root: string;
@@ -47,7 +47,7 @@ describe('files-images 的路径校验与 MIME', () => {
 
   it('已落地的本地文件不触发下载，占位识别按块占用判定', async () => {
     const { isCloudPlaceholder } = await import(
-      '../../scripts/server/files/files-cloud.ts'
+      '../../server/files/files-cloud.ts'
     );
 
     assert.equal(await isCloudPlaceholder(join(root, 'poster.PNG')), false);

@@ -9,7 +9,7 @@
 - 纯静态托管没有这个端点，返回 404 或超时即视为「不支持」。
 - 只认明确的 `{ local: true }`；其它任何形状都按不支持处理，不做宽松推断。
 
-提供者是 `scripts/server/runtime.ts`。
+提供者是 `server/runtime.ts`。
 
 ## 运行时契约：`GET /api/runtime`
 
@@ -25,13 +25,13 @@
 }
 ```
 
-- `host.mode` 按挂载对象区分：dev server 带文件监听器（`watcher`），preview 没有。
+- `host.mode` 由服务启动参数决定，开发模式为 dev，生产模式为 preview。
 - `host.origin` 取这次请求的 `:authority` / `host` 与 socket 是否加密，不在服务端写死。
 - `entry` 的三项由宿主探测：`443` / `80` 用一次本机 TCP 连接判断，证书查 `.certs/`
   下两个文件是否都在（生成方式见 `scripts/install-port-forward.sh`）。
 - 探测失败不许编状态：接口报错时前端显示「读不到运行时信息」，不回落成「就绪」。
 
-提供者是 `scripts/server/runtime.ts`，在 agent 代理之前注册。
+提供者是 `server/runtime.ts`，在 agent 代理之前注册。
 
 ## 构建契约：`POST /api/build`
 
@@ -57,7 +57,7 @@
 - 读盘 / 调系统失败的错误码沿用系统语义：`ENOENT`（不存在）、`EACCES` / `EPERM`（没权限）、
   `EEXIST`（重名）、`EINVAL`（请求不合法）、`EFBIG`（太大）、`EIO`（其它）。
 - 自造的业务码只有契约类：`CONTRACT_MISMATCH`（记录仓库 `contract.json` 与代码对不上）。
-- 造错误用 `scripts/server/shared/http-error.ts` 的 `withCode(message, code)`，取码用 `errorCode(error)`；
+- 造错误用 `server/shared/http-error.ts` 的 `withCode(message, code)`，取码用 `errorCode(error)`；
   不要在各自模块再抄一份。路由壳用 `files.ts` 的 `sendErrorResponse(res, error, 兜底文案)` 统一收口，
   它会按 `statusForReadError` 归类状态码并把 `code` 写进回包。
 
@@ -76,14 +76,14 @@
 
 ## 服务端挂载
 
-- `scripts/server/app.ts` 按业务注册 Express Router，`scripts/server/index.ts` 创建 HTTP 或 HTTPS 服务。
+- `server/app.ts` 按业务注册 Express Router，`server/index.ts` 创建 HTTP 或 HTTPS 服务。
 - 开发时 Vite 仅将 `/api` 代理到 `127.0.0.1:4174`，保留原始 Host。生产服务在 4173 托管 `dist/` 与 API。
-- `scripts/server/shared/agent-proxy.ts` 最后接管剩余的 `/api` 请求并转发给 8787 的 agent。
+- `server/shared/agent-proxy.ts` 最后接管剩余的 `/api` 请求并转发给 8787 的 agent。
 - 静态资源 `/assets/` 使用一年不可变缓存，缺失回 404。其它构建文件使用重新验证缓存。
 - 构建快照仍由 Vite 的 build 插件生成，供静态托管按需读取。
-- 写接口的来源校验统一用 `isSameOrigin()`（`scripts/server/shared/middleware-host.ts`）：比 `Origin` 的协议、主机与端口和请求实际连接，兼顾 HTTP/2 的 `:authority` 伪头。
+- 写接口的来源校验统一用 `isSameOrigin()`（`server/shared/middleware-host.ts`）：比 `Origin` 的协议、主机与端口和请求实际连接，兼顾 HTTP/2 的 `:authority` 伪头。
   别在各自中间件里另写一份 `http://${headers.host}` 判断——换到 https 后会让所有 POST 静默 403。
-- 数据库接口（`scripts/server/databases/`，挂 `/api/db/*`，页面是 `DatabasesPostgres`）直接连本机
+- 数据库接口（`server/databases/`，挂 `/api/db/*`，页面是 `DatabasesPostgres`）直接连本机
   PostgreSQL：默认走 `/tmp` 的 unix socket、当前系统用户，靠本地 trust 认证，不读密码文件；
   需要换实例时用 `DASHBOARD_PG_HOST` / `PORT` / `USER` / `PASSWORD`；`DASHBOARD_PG_DUMP`
   可换 `pg_dump` 路径。读走只读事务；写由 `db-execute.ts` 按档位（`browse` / `edit` / `admin`）

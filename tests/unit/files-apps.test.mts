@@ -9,7 +9,7 @@ import {
   launchAppBundle,
   scanAppResidues,
   uninstallAppBundle,
-} from '../../scripts/server/files/files-apps.ts';
+} from '../../server/files/files-apps.ts';
 
 /** 最小可用的 Info.plist：只要 bundle id 与显示名 */
 const INFO_PLIST = `<?xml version="1.0" encoding="UTF-8"?>

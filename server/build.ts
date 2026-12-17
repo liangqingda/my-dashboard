@@ -14,7 +14,7 @@ import path from 'node:path';
 
 import { Router } from 'express';
 
-import type { BuildOutcome } from '../../src/contracts/services.ts';
+import type { BuildOutcome } from '../src/contracts/services.ts';
 
 import { isSameOrigin } from './shared/middleware-host.ts';
 

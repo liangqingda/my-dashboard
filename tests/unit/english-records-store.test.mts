@@ -14,7 +14,7 @@ import {
   recordCategory,
   recordDetailPath,
   toRecordSummary,
-} from '../../scripts/server/english/english-records-store.ts';
+} from '../../server/english/english-records-store.ts';
 
 /** 学习中的记录文件：根节点带 records 映射，ID 是映射键 */
 const LEARNING_GRAMMAR = {

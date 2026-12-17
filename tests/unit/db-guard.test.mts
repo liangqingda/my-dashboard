@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { classifySql } from '../../scripts/server/databases/db-guard.ts';
-import { splitStatements } from '../../scripts/server/databases/db-sql-lex.ts';
+import { classifySql } from '../../server/databases/db-guard.ts';
+import { splitStatements } from '../../server/databases/db-sql-lex.ts';
 
 it('检测全表 UPDATE 时忽略子查询中的 WHERE', () => {
   const plan = classifySql('UPDATE users SET score = (SELECT max(score) FROM scores WHERE active)');

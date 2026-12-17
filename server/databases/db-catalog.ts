@@ -12,7 +12,7 @@ import type {
   DbSchema,
   DbSession,
   DbTable,
-} from '../../../src/contracts/databases.ts';
+} from '../../src/contracts/databases.ts';
 
 import { queryRows, withReadOnlyClient } from './db-pool.ts';
 

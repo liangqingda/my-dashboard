@@ -6,9 +6,9 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `scripts/server/gov-job/gov-job-notes.ts` | 公考：`GET /api/gov-job/notes`（列表 / 按路径取正文），构建期产出 `gov-job-notes.index.json` 与正文快照 |
-| `scripts/server/gov-job/gov-job-notes-store.ts` | 公考只读侧：合并笔记 / 错题索引与磁盘上的 md，派生条目类型（知识点 / 错题 / 练习记录）与复习字段 |
-| `scripts/server/gov-job/gov-job-contract.ts` | 公考契约：仓库定位（默认 `../learn-gov-job`）、`CONTRACT_VERSION` 与五项路径核对 |
+| `server/gov-job/gov-job-notes.ts` | 公考：`GET /api/gov-job/notes`（列表 / 按路径取正文），构建期产出 `gov-job-notes.index.json` 与正文快照 |
+| `server/gov-job/gov-job-notes-store.ts` | 公考只读侧：合并笔记 / 错题索引与磁盘上的 md，派生条目类型（知识点 / 错题 / 练习记录）与复习字段 |
+| `server/gov-job/gov-job-contract.ts` | 公考契约：仓库定位（默认 `../learn-gov-job`）、`CONTRACT_VERSION` 与五项路径核对 |
 
 ## 公考页：知识点 / 错题 / 练习记录同页只读
 

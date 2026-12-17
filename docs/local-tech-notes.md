@@ -6,8 +6,8 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `scripts/server/tech-notes/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`PATCH /api/tech/notes`（归档 / 取消归档），构建期产出 `tech-notes.index.json` 与正文快照 |
-| `scripts/server/tech-notes/tech-notes-mastery.ts` | 技术笔记归档：跑 `note.py master\|restore` 改记录标记 → `export_index.py` 重建索引 → 两个文件本来就干净时提交 |
+| `server/tech-notes/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`PATCH /api/tech/notes`（归档 / 取消归档），构建期产出 `tech-notes.index.json` 与正文快照 |
+| `server/tech-notes/tech-notes-mastery.ts` | 技术笔记归档：跑 `note.py master\|restore` 改记录标记 → `export_index.py` 重建索引 → 两个文件本来就干净时提交 |
 
 ## 技术笔记页：列表按表头排序（默认学习顺序升序）
 

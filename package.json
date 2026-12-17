@@ -12,7 +12,7 @@
     "lint": "eslint . && node scripts/check-structure.mjs && liangqingda-check-scss src && node scripts/check-imports.mjs && pnpm check:md",
     "check:md": "node --experimental-strip-types scripts/md-roundtrip.mts",
     "component:new": "node scripts/new-component.mjs",
-    "preview": "node scripts/server/index.ts",
+    "preview": "node server/index.ts",
     "serve": "bash scripts/serve.sh",
     "prepare": "husky",
     "test": "node --test agent/*.test.mjs && node --experimental-strip-types --experimental-loader ./tests/unit/alias-loader.mjs --test tests/unit/*.test.mts",
@@ -20,8 +20,8 @@
     "check:structure": "node scripts/check-structure.mjs",
     "check:scss": "liangqingda-check-scss src",
     "check:imports": "node scripts/check-imports.mjs",
-    "server": "node scripts/server/index.ts",
-    "server:dev": "node scripts/server/index.ts --dev"
+    "server": "node server/index.ts",
+    "server:dev": "node server/index.ts --dev"
   },
   "dependencies": {
     "@mantine/core": "^9.4.1",

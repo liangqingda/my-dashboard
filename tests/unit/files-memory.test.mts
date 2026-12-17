@@ -7,7 +7,7 @@ import {
   parseVmStatCompressedBytes,
   parseVmStatPageSize,
   readMemorySpace,
-} from '../../scripts/server/files/files-memory.ts';
+} from '../../server/files/files-memory.ts';
 
 const VM_STAT_SAMPLE = [
   'Mach Virtual Memory Statistics: (page size of 16384 bytes)',

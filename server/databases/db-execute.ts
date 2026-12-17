@@ -21,7 +21,7 @@ import type {
   DbSnapshot,
   DbStatementKind,
   DbStatementOutcome,
-} from '../../../src/contracts/databases.ts';
+} from '../../src/contracts/databases.ts';
 
 import { errorCode, withCode } from '../shared/http-error.ts';
 

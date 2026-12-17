@@ -26,7 +26,7 @@ const recordsEndpoint = (): string =>
   isLocalCapable() ? '/api/english/records' : '/english-records.index.json';
 
 /**
- * 构建产物里每条详情所在的目录，与 `scripts/server/english/english-records.ts` 的
+ * 构建产物里每条详情所在的目录，与 `server/english/english-records.ts` 的
  * `RECORDS_DETAIL_DIR`、存档模块的 `recordDetailPath` 是同一个口径；改目录时三处一起改。
  */
 const DETAIL_DIR = 'english-records';

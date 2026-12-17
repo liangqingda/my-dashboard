@@ -9,7 +9,7 @@
  * 不让一条没认出来的写语句从浏览档混过去。
  */
 
-import type { DbClassifiedStatement, DbStatementKind } from '../../../src/contracts/databases.ts';
+import type { DbClassifiedStatement, DbStatementKind } from '../../src/contracts/databases.ts';
 
 import { withCode } from '../shared/http-error.ts';
 

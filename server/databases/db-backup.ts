@@ -15,7 +15,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
-import type { DbLogEntry, DbSnapshot } from '../../../src/contracts/databases.ts';
+import type { DbLogEntry, DbSnapshot } from '../../src/contracts/databases.ts';
 
 import { DB_CONNECTION } from './db-pool.ts';
 

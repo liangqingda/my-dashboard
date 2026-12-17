@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import {
   resolveOpenableFile,
   resolveOpenableFolder,
-} from '../../scripts/server/files/files-open.ts';
+} from '../../server/files/files-open.ts';
 
 test('外部打开：绝对路径的常规文件通过，相对路径 / 缺失 / 目录都拒收', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'files-open-'));

@@ -11,7 +11,7 @@ import { closeDbPools } from './databases/db.ts';
 import { warmFileHelpers } from './files/files.ts';
 import { serveAsset } from './shared/assets.ts';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('..', import.meta.url));
 const dev = process.argv.includes('--dev');
 const port = Number(process.env.DASHBOARD_PORT ?? (dev ? 4174 : 4173));
 const cert = path.join(root, '.certs', 'dashboard.com.pem');

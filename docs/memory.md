@@ -21,7 +21,7 @@
 1. **缩略图一律走 `@/hooks/useThumbImage`**：进视口才申请槽位，离屏 3 秒后连 `src` 一起撤掉。
    不要为了省事在瓦片里直接写 `<img src={fileThumbUrl(...)}>`——那样滚过一遍大目录，整册解码位图都留在 DOM 上。
 2. **缩略图按档位请求**：`fileThumbUrl(path, thumbSizeFor(tileWidth))`，服务端只认
-   128 / 256 / 384 / 512 四档（`src/utils/thumb-size.ts` 与 `scripts/server/files/files-thumbs.ts` 两份表同值，
+   128 / 256 / 384 / 512 四档（`src/utils/thumb-size.ts` 与 `server/files/files-thumbs.ts` 两份表同值，
    由 `tests/unit/thumb-size.test.mts` 锁住）。小瓦片不要按 512 取图。
 3. **逐条渲染的元素不挂 `backdrop-filter` / `filter`**：瓦片 veil 与右上角操作条只用半透明底 +
    高光边 / 描边；操作条要压住图标就用 `--app-glass-chip-media` 的固定半透明深底 + `tipDark` 浅图标

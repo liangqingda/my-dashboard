@@ -1,12 +1,12 @@
 import type { Plugin } from 'vite';
 
-import { contractIssue, repoDirOf } from '../../server/english/english-contract.ts';
-import { NOTES_BODY_DIR, NOTES_INDEX_FILE } from '../../server/english/english-notes.ts';
+import { contractIssue, repoDirOf } from '../../../server/english/english-contract.ts';
+import { NOTES_BODY_DIR, NOTES_INDEX_FILE } from '../../../server/english/english-notes.ts';
 import {
   collectNoteSummaries,
   readCategoryConfig,
   readNote,
-} from '../../server/english/english-notes-store.ts';
+} from '../../../server/english/english-notes-store.ts';
 
 export const englishNotesSnapshot = (root: string): Plugin => {
   const repoDir = repoDirOf(root);

@@ -10,7 +10,7 @@ import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
-import type { DirSpace, VolumeSpace } from '../../../src/contracts/files.ts';
+import type { DirSpace, VolumeSpace } from '../../src/contracts/files.ts';
 
 const execFileAsync = promisify(execFile);
 

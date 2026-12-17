@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { Router } from 'express';
 
-import type { RuntimeInfo } from '../../src/contracts/services.ts';
+import type { RuntimeInfo } from '../src/contracts/services.ts';
 
 const isPortOpen = (port: number): Promise<boolean> =>
   new Promise((resolve) => {

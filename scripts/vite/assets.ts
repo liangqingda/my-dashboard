@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import type { Plugin, ResolvedConfig } from 'vite';
 
-import { pruneExpiredAssets } from '../server/shared/assets.ts';
+import { pruneExpiredAssets } from '../../server/shared/assets.ts';
 
 /**
  * 构建产物清理插件。

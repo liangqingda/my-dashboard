@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import test from 'node:test';
 
 import express from 'express';
-import { localAgent } from '../scripts/server/shared/local-agent.ts';
+import { localAgent } from '../server/shared/local-agent.ts';
 
 async function listen(server) {
   server.listen(0, '127.0.0.1');

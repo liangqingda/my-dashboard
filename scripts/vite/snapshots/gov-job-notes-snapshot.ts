@@ -7,9 +7,9 @@ import {
   contractIssue,
   govJobRepoDir,
   readGovJobContract,
-} from '../../server/gov-job/gov-job-contract.ts';
-import { GOV_JOB_BODY_DIR, GOV_JOB_INDEX_FILE } from '../../server/gov-job/gov-job-notes.ts';
-import { collectSnapshot } from '../../server/gov-job/gov-job-notes-store.ts';
+} from '../../../server/gov-job/gov-job-contract.ts';
+import { GOV_JOB_BODY_DIR, GOV_JOB_INDEX_FILE } from '../../../server/gov-job/gov-job-notes.ts';
+import { collectSnapshot } from '../../../server/gov-job/gov-job-notes-store.ts';
 
 export const govJobNotesSnapshot = (root: string): Plugin => {
   const repoDir = govJobRepoDir(root);

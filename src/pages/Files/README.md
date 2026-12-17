@@ -23,7 +23,7 @@
 | 压力 | 低 / 中 / 高 | 可用占比分档（≥40% 低、≥15% 中） | 始终有 |
 | 外接盘 … | 该卷剩余 | 当前目录所在的外接卷 | 不在外接卷上时不出现 |
 
-取数由中间件 `scripts/server/files/files-memory.ts` 收口（`vm_stat` 的可用页 / 压缩页 + `sysctl -n vm.swapusage`），
+取数由中间件 `server/files/files-memory.ts` 收口（`vm_stat` 的可用页 / 压缩页 + `sysctl -n vm.swapusage`），
 页面只消费归一化后的 `MemorySpace`。**「交换」不等于「硬盘内存 / 硬盘当内存」**：这是最容易认错的一条，
 解释挂在「交换」标签的悬停提示上，改口径时别把这句删掉。
 

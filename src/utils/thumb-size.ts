@@ -1,7 +1,7 @@
 /**
  * 缩略图请求尺寸：按「瓦片宽度 × 设备像素比」向上取一档，别让十几片小瓦片都按最大档取图。
  *
- * 档位必须与 `scripts/server/files/files-thumbs.ts` 的 `THUMB_SIZE_TIERS` 同值——服务端只认这几档，
+ * 档位必须与 `server/files/files-thumbs.ts` 的 `THUMB_SIZE_TIERS` 同值——服务端只认这几档，
  * 传别的值按缺省档出图；两处由 `tests/unit/thumb-size.test.mts` 锁住，改一处要一起改。
  */
 

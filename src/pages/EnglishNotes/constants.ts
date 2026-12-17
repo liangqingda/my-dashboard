@@ -40,14 +40,14 @@ export const EMPTY_CELL = '—';
 
 /**
  * 笔记目录名，相对 learn-english 仓库根目录。
- * 与 `scripts/server/english/english-notes-store.ts` 的 `NOTES_DIR` 是同一个值：
+ * 与 `server/english/english-notes-store.ts` 的 `NOTES_DIR` 是同一个值：
  * 前端只在「复制相对路径」时拼接它，不参与读盘，改目录时两处一起改。
  */
 export const NOTES_DIR = 'learning-record-notes';
 
 /**
  * 归档目录名（相对笔记目录）：`learning-record-notes/archived/`。
- * 与 `scripts/server/english/english-notes-store.ts` 的 `MASTERED_DIR` 是同一个值，同样只在展示路径时用。
+ * 与 `server/english/english-notes-store.ts` 的 `MASTERED_DIR` 是同一个值，同样只在展示路径时用。
  */
 export const MASTERED_DIR = 'archived';
 

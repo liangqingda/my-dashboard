@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
-import type { AppEntry } from '../../scripts/server/files/files-apps.ts';
+import type { AppEntry } from '../../server/files/files-apps.ts';
 
 import {
   buildPickerScript,
@@ -26,7 +26,7 @@ import {
   moveEntry,
   mergeAppEntries,
   renameEntry,
-} from '../../scripts/server/files/files-store.ts';
+} from '../../server/files/files-store.ts';
 
 describe('files-store', () => {
   let root = '';

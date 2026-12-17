@@ -19,7 +19,7 @@ import { execFile } from 'node:child_process';
 import { freemem, totalmem } from 'node:os';
 import { promisify } from 'node:util';
 
-import type { MemorySpace } from '../../../src/contracts/files.ts';
+import type { MemorySpace } from '../../src/contracts/files.ts';
 
 const execFileAsync = promisify(execFile);
 

@@ -15,7 +15,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
-import type { AppEntry } from '../../../src/contracts/files.ts';
+import type { AppEntry } from '../../src/contracts/files.ts';
 
 import { errorCode, withCode } from '../shared/http-error.ts';
 

@@ -8,7 +8,7 @@
 
 import type { IncomingMessage } from 'node:http';
 
-import type { DbMode } from '../../../src/contracts/databases.ts';
+import type { DbMode } from '../../src/contracts/databases.ts';
 
 import { isObject } from '../shared/is-object.ts';
 import { isSameOrigin } from '../shared/middleware-host.ts';

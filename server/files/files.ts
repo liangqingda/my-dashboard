@@ -40,7 +40,7 @@ import { pipeline } from 'node:stream';
 import type { ReadStream } from 'node:fs';
 import { Router } from 'express';
 
-import type { DirListing } from '../../../src/contracts/files.ts';
+import type { DirListing } from '../../src/contracts/files.ts';
 
 import { isSameOrigin } from '../shared/middleware-host.ts';
 import { errorCode } from '../shared/http-error.ts';

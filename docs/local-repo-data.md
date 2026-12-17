@@ -8,8 +8,8 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `scripts/server/shared/repo-commit.ts` | 提交实现（两条仓库共用）：只 stage 本次路径、判空、失败回滚；`hasDirtyPaths` 给写侧判断「仓库本来就有别人的改动」 |
-| `scripts/server/shared/read-json-body.ts` | 读 JSON 请求体（上限 1,000,000 个字符）：写接口共用 |
+| `server/shared/repo-commit.ts` | 提交实现（两条仓库共用）：只 stage 本次路径、判空、失败回滚；`hasDirtyPaths` 给写侧判断「仓库本来就有别人的改动」 |
+| `server/shared/read-json-body.ts` | 读 JSON 请求体（上限 1,000,000 个字符）：写接口共用 |
 
 ## 要动别的仓库：能力放目标仓库，本项目只调用
 

@@ -28,7 +28,7 @@ const notesEndpoint = (): string =>
   isLocalCapable() ? '/api/english/notes' : '/english-notes.index.json';
 
 /**
- * 构建产物里每篇正文所在的目录，与 `scripts/server/english/english-notes.ts` 的
+ * 构建产物里每篇正文所在的目录，与 `server/english/english-notes.ts` 的
  * `NOTES_BODY_DIR` 是同一个值；改目录时两处一起改。
  * 正文按文件名直接取（文件名口径已在写入侧校验，见 plugins 的 `isNoteName`）。
  */

@@ -8,7 +8,7 @@ import {
   NOTE_SCRIPT,
   describeIssues,
   writeNoteFile,
-} from '../../scripts/server/english/english-notes-write.ts';
+} from '../../server/english/english-notes-write.ts';
 
 /**
  * 造一个临时「记录仓库」，里面放一份假的 `note.py`。

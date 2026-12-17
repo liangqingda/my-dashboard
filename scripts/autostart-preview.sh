@@ -9,4 +9,4 @@ cd "$(dirname "$0")/.." || exit 1
 export PATH="/Users/lqd/.nvm/versions/node/v26.1.0/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 export AGENT_ALLOWED_ORIGINS="http://localhost:3000,http://127.0.0.1:3000,http://[::1]:3000,http://localhost:4173,http://127.0.0.1:4173,https://dashboard.com,http://dashboard.com"
 
-exec node scripts/server/index.ts
+exec node server/index.ts

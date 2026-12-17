@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { isAgentAbsent } from '../../scripts/server/files/files-wallpaper.ts';
+import { isAgentAbsent } from '../../server/files/files-wallpaper.ts';
 
 describe('files-wallpaper 的桌面进程判断', () => {
   it('桌面进程没在跑不算失败，下次启动会读新配置', () => {

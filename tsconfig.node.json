@@ -1,4 +1,4 @@
-// 用于 vite 配置
+// 用于 Node 服务与 Vite 配置
 {
   "extends": "@liangqingda/tsconfig/node.json",
   "compilerOptions": {
@@ -6,5 +6,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "server/**/*.ts"]
 }

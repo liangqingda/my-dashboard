@@ -2,7 +2,7 @@
  * 视频的两条接口：本机能播放视频的应用列表（设置里的「外部应用」下拉）、
  * 把某个视频交给外部播放器打开。
  *
- * 扫描与判断都在 Vite 中间件（`scripts/server/files/files-video-apps.ts`、`files-open.ts`），
+ * 扫描与判断都在 Vite 中间件（`server/files/files-video-apps.ts`、`files-open.ts`），
  * 这里只发请求、把回执收窄；静态构建下这些接口不存在，直接给出可读的错。
  */
 

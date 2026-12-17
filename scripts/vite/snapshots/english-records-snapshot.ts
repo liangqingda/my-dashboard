@@ -1,13 +1,13 @@
 import type { Plugin } from 'vite';
 
-import { contractIssue, repoDirOf } from '../../server/english/english-contract.ts';
-import { readCategoryConfig } from '../../server/english/english-notes-store.ts';
-import { RECORDS_DETAIL_DIR, RECORDS_INDEX_FILE } from '../../server/english/english-records.ts';
+import { contractIssue, repoDirOf } from '../../../server/english/english-contract.ts';
+import { readCategoryConfig } from '../../../server/english/english-notes-store.ts';
+import { RECORDS_DETAIL_DIR, RECORDS_INDEX_FILE } from '../../../server/english/english-records.ts';
 import {
   collectRecordDetails,
   recordDetailPath,
   toRecordSummary,
-} from '../../server/english/english-records-store.ts';
+} from '../../../server/english/english-records-store.ts';
 
 export const englishRecordsSnapshot = (root: string): Plugin => {
   const repoDir = repoDirOf(root);

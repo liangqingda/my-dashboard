@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { appNameFromCommand, appNameFromEnv } from '../../scripts/server/files/server-app.ts';
+import { appNameFromCommand, appNameFromEnv } from '../../server/files/server-app.ts';
 
 describe('server-app', () => {
   it('从 .app 包路径里认出应用名，取最外层那一个', () => {

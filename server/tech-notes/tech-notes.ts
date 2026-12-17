@@ -11,9 +11,6 @@ import { setTechRecordMastery } from './tech-notes-mastery.ts';
 /** 构建产物里的索引文件名，与 learn-tech 的 export_index.py 输出同名 */
 const INDEX_FILE = 'tech-notes.index.json';
 
-/** 构建产物里每篇正文的目录：一篇一个静态文件，打开时按名取 */
-const BODY_DIR = 'tech-notes';
-
 /** 记录 id 的形状（与 learn-tech `note.py` 的 `ID_RE` 一致）：`分类:短横线小写` */
 const RECORD_ID_RE = /^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*$/;
 

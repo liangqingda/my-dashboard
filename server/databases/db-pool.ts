@@ -12,7 +12,7 @@
 import { Pool } from 'pg';
 import type { PoolClient } from 'pg';
 
-import type { DbCell, DbQueryResult } from '../../../src/contracts/databases.ts';
+import type { DbCell, DbQueryResult } from '../../src/contracts/databases.ts';
 
 import { errorCode } from '../shared/http-error.ts';
 

@@ -7,7 +7,7 @@
  * 总数短期复用，超时退回估算。翻页依据额外读取的一行。
  */
 
-import type { DbRowsOptions, DbRowSort, DbRowsPage } from '../../../src/contracts/databases.ts';
+import type { DbRowsOptions, DbRowSort, DbRowsPage } from '../../src/contracts/databases.ts';
 
 import { withCode } from '../shared/http-error.ts';
 

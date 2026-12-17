@@ -9,7 +9,7 @@
 
 import type { PoolClient } from 'pg';
 
-import type { DbMode, DbMutation } from '../../../src/contracts/databases.ts';
+import type { DbMode, DbMutation } from '../../src/contracts/databases.ts';
 
 import { isObject } from '../shared/is-object.ts';
 import { withCode } from '../shared/http-error.ts';

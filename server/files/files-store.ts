@@ -14,7 +14,7 @@ import { getSystemErrorName, promisify } from 'node:util';
 
 import type { Dirent } from 'node:fs';
 
-import type { AppEntry, DirListing, FileCategory, FileEntry, FolderEntry } from '../../../src/contracts/files.ts';
+import type { AppEntry, DirListing, FileCategory, FileEntry, FolderEntry } from '../../src/contracts/files.ts';
 
 import { errorCode } from '../shared/http-error.ts';
 

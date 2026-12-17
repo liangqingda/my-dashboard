@@ -7,7 +7,7 @@ import path from 'node:path';
 
 import type { Dirent } from 'node:fs';
 
-import type { NoteSummary } from '../../../src/contracts/english-notes.ts';
+import type { NoteSummary } from '../../src/contracts/english-notes.ts';
 
 import { isObject } from '../shared/is-object.ts';
 
