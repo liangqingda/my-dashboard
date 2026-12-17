@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 
-import { DOCK_ARROW_HEIGHT, DOCK_ARROW_WIDTH, DOCK_WINDOW_Z_INDEX } from '../constants';
+import { DOCK_ARROW_HEIGHT, DOCK_ARROW_WIDTH, DOCK_NESTED_MODAL_Z_INDEX } from '../constants';
 
 import { useDockArrowAnchor } from './use-dock-arrow-anchor';
 
@@ -18,7 +19,7 @@ const DockArrow = ({ enabled, surfaceId }: DockArrowProps) => {
     return null;
   }
 
-  return (
+  return createPortal(
     <div
       aria-hidden="true"
       className={styles.arrow}
@@ -26,7 +27,7 @@ const DockArrow = ({ enabled, surfaceId }: DockArrowProps) => {
         '--arrow-bottom': `${anchor.bottom}px`,
         '--arrow-surface': anchor.surface,
         '--arrow-x': `${anchor.x}px`,
-        zIndex: DOCK_WINDOW_Z_INDEX,
+        zIndex: DOCK_NESTED_MODAL_Z_INDEX,
       } as CSSProperties}
     >
       <svg height={DOCK_ARROW_HEIGHT} viewBox="0 0 36 14" width={DOCK_ARROW_WIDTH}>
@@ -36,7 +37,8 @@ const DockArrow = ({ enabled, surfaceId }: DockArrowProps) => {
           stroke="var(--app-line-strong)"
         />
       </svg>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
