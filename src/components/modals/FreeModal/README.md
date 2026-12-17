@@ -29,14 +29,9 @@
   只有它多画一枚指着图标的箭头。
 - **坞窗底下那枚指着图标的箭头**：只有**从图标打开的**坞窗画（`dock.origin === 'dock'` 且
   `useDockWindowFromIcon`；页面里点开接管的那一扇不占任何图标的位，没有可指的格），全屏铺满时也不画。
-  不加 DOM：给内层定位容器（`.inner`，全屏固定层）挂 `.innerDockArrow`，
-  用 `::before / ::after` 两个 `clip-path` 三角形叠出 1px 边线——外层取框体边线色、内层取框体底色
-  （`--dock-arrow-surface`：媒体窗黑舞台、阅读窗画布纸），顶边压在框体下边框上盖掉那 1px，往下收成一个尖。
-  位置由 `hooks/useDockArrowAnchor` 量：纵向取框体的布局值（`offsetParent` 矩形 +
-  `offsetTop / offsetHeight`，避开开合动画的 transform），横向取激活图标 `getBoundingClientRect()`
-  的中心、再按 `DOCK_ARROW_EDGE_INSET` 压回框体内（窄窗配靠边的图标时不被截在框体边上）。
-  框体正在播动画（开窗 / 收起 / 坞内滑窗）时先收掉箭头，等 `animation.finished` 再量——
-  否则箭头会留在原地看窗自己飞。
+  箭头由 `src/dock/dock-arrow` 在应用级统一渲染，换窗时沿用同一枚箭头并过渡到新位置。
+  框体通过 `--dock-arrow-surface` 提供底色，媒体窗用黑色，阅读窗用画布色。
+  锚点纵向取框体布局值，横向取激活图标中心并限制在框体内。
 - **配色分两层**（与页面外壳 `BasicLayout` 同一条口径，两个变量都在 `.content` 上打包下发）：
   header 与侧栏（业务侧的目录列）共用软底 `--preview-chrome`（`--app-surface-subtle`），
   正文区是画布纸 `--preview-paper`（`--app-bg`）；两层之间靠一条 `--app-line` 细线分界，

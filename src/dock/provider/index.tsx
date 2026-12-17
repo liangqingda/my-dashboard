@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { useStoredState } from '@/hooks/useStoredState';
 import { FLAG_CODEC } from '@/utils/local-storage';
 
+import DockArrow from '../dock-arrow';
 import DockBar from '../dock-bar';
 import DockWindowHost from '../dock-window';
 import { DOCK_ENTRIES_STORAGE_KEY, DOCK_OPEN_STORAGE_KEY } from '../constants';
@@ -411,6 +412,17 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
           slot={slot}
         />
       ))}
+      <DockArrow
+        enabled={
+          iconOwned &&
+          windowSlot.phase === 'opening' &&
+          dockOpen &&
+          entries.length > 0 &&
+          !windowFullscreen &&
+          !nativeFullscreen
+        }
+        surfaceId={windowSlot?.entry.id}
+      />
     </DockContext.Provider>
   );
 };

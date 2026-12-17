@@ -1,0 +1,35 @@
+.arrow {
+  position: fixed;
+  bottom: calc(var(--arrow-bottom) - 13px);
+  left: var(--arrow-x);
+  width: 36px;
+  height: 14px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition:
+    left 240ms var(--app-ease-standard),
+    bottom 240ms var(--app-ease-standard);
+  animation: appear 180ms var(--app-ease-standard) both;
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    animation: none;
+    transition: none;
+  }
+}

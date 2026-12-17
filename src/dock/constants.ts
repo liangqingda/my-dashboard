@@ -62,9 +62,9 @@ export const DOCK_BAR_HEIGHT = DOCK_ITEM_SIZE + DOCK_BAR_PADDING_Y * 2 + 2;
 export const DOCK_BAR_TOP = DOCK_EDGE_GAP + DOCK_BAR_HEIGHT;
 
 /** 坞窗底下那枚指向图标的箭头：宽、高与箭尖到坞条顶边的距离（px）——小小一枚就够指路 */
-export const DOCK_ARROW_WIDTH = 20;
+export const DOCK_ARROW_WIDTH = 36;
 
-export const DOCK_ARROW_HEIGHT = 10;
+export const DOCK_ARROW_HEIGHT = 14;
 
 export const DOCK_ARROW_GAP = 6;
 

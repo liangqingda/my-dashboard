@@ -6,8 +6,7 @@
  * `offsetTop + offsetHeight`（相对内层定位容器），横向反过来取图标的
  * `getBoundingClientRect()` 中心——指针放大只改图标的 transform，中心不跟着动。
  *
- * 量不到就先不画：图标（坞条收着、那一格还在虚位里）、框体（还没挂出来）任缺一头都返回
- * `null`；框体是组件库在挂载后的 effect 里才装进 DOM 的，所以要等几帧。
+ * 换窗期间保留上一位置，直接过渡到新位置；首次挂载时等待框体出现。
  */
 
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -20,6 +19,7 @@ import { findDockItem, findDockSurface } from '@/dock/utils/dock-motion';
 export type DockArrowAnchor = {
   x: number;
   bottom: number;
+  surface: string;
 };
 
 type UseDockArrowAnchorOptions = {
@@ -59,38 +59,6 @@ export const useDockArrowAnchor = ({
     let retries = 0;
     let observer: ResizeObserver | null = null;
 
-    const hide = () => {
-      if (anchorRef.current === null) {
-        return;
-      }
-
-      anchorRef.current = null;
-      setAnchor(null);
-    };
-
-    /**
-     * 框体脚下正在播动画（开窗长大 / 收起缩小 / 坞内滑动换窗）：先把箭头收掉，
-     * 等它落地再量。不收的话箭头留在原地看窗自己飞，像两件不相干的东西。
-     */
-    const settleFirst = (content: HTMLElement): boolean => {
-      const running = content
-        .getAnimations()
-        .filter((animation) => animation.playState === 'running');
-
-      if (running.length === 0) {
-        return false;
-      }
-
-      hide();
-      void Promise.all(
-        running.map((animation) => animation.finished.catch(() => undefined)),
-      ).then(() => {
-        attempt();
-      });
-
-      return true;
-    };
-
     const measure = (): boolean => {
       if (disposed) {
         return false;
@@ -108,10 +76,6 @@ export const useDockArrowAnchor = ({
         return false;
       }
 
-      if (settleFirst(content)) {
-        return true;
-      }
-
       const containerRect = container.getBoundingClientRect();
       const left = containerRect.left + content.offsetLeft;
       const width = content.offsetWidth;
@@ -125,11 +89,14 @@ export const useDockArrowAnchor = ({
         Math.min(Math.max(iconCenter, left + inset), left + width - inset),
       );
       const bottom = Math.round(containerRect.bottom - bottomEdge);
+      const surface =
+        getComputedStyle(content).getPropertyValue('--dock-arrow-surface').trim() ||
+        'var(--app-bg)';
       const last = anchorRef.current;
 
-      if (last === null || last.x !== x || last.bottom !== bottom) {
-        anchorRef.current = { bottom, x };
-        setAnchor({ bottom, x });
+      if (last === null || last.x !== x || last.bottom !== bottom || last.surface !== surface) {
+        anchorRef.current = { bottom, surface, x };
+        setAnchor({ bottom, surface, x });
       }
 
       if (observer === null) {
