@@ -7,20 +7,17 @@
  * 本项目不需要改代码。
  */
 
-import type { MarkdownPreviewRemove } from '@/components/modals/MarkdownPreviewModal';
 import type { SortDirection } from '@/hooks/useTableSort';
 import { createChoiceCodec } from '@/utils/local-storage';
 import type { StoredCodec } from '@/utils/local-storage';
 import { scopedStorageKey } from '@/utils/page-storage';
 
 import type {
-  NoteDeleteMode,
   NoteFilterScope,
   NoteSortKey,
   NotesSort,
   NotesTimeRange,
 } from './types';
-import { describeNoteDelete, runNoteDelete } from './utils/delete-note';
 
 /** 表格视图的默认排序：按「笔记更新时间」倒序，新的在最上面 */
 export const DEFAULT_NOTE_SORT: NotesSort = {
@@ -144,43 +141,6 @@ export const READONLY_NOTE_ROW_LABELS: readonly string[] = [
   '题量与错题数',
   '主观题得分',
 ];
-
-/**
- * 删除确认层左下角的两个勾选项：勾谁删谁，两个都勾就是两边一起删。
- *
- * 默认只勾 Markdown——「删掉这篇笔记」是常见意图，Record 要删得自己再勾一下；
- * 两项都不勾时确认层没有可删的内容，删除按钮不可点。
- */
-export const NOTE_DELETE_CHOICES = [
-  {
-    defaultChecked: true,
-    hint: '原文：讲解、例句和历次复习笔记；路径可复制，粘贴给复习就是一轮练习',
-    key: 'markdown',
-    label: 'Markdown',
-  },
-  {
-    hint: '学习状态：复习次数、下次复习、是否掌握，不含原文',
-    key: 'record',
-    label: 'Record',
-  },
-];
-
-/**
- * 交给预览弹窗的删除能力：勾选项、说明文案与删除范围在这里装配。
- *
- * 页面只判断「现在能不能删」（开发模式 + 正文已到），确认层说什么、勾上之后删什么
- * 都由这份契约决定；`confirm` 收的是勾中的 key，这里再翻成删除范围（见 `useActiveNote.remove`）。
- *
- * @param run 用户确认后真正执行删除（参数是删除范围）
- * @returns 预览弹窗的 `remove` 入参
- */
-export const createNoteRemove = (
-  run: (mode: NoteDeleteMode) => Promise<void>,
-): MarkdownPreviewRemove => ({
-  choices: NOTE_DELETE_CHOICES,
-  confirm: (checkedKeys) => runNoteDelete(checkedKeys, run),
-  description: describeNoteDelete,
-});
 
 /**
  * 预览筛选的存储键：范围与关键词分两个键存。

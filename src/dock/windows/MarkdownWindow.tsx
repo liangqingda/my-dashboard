@@ -27,10 +27,10 @@ import {
   NOTE_MASTERED_HINTS,
   NOTE_MASTER_CONFIRM,
   NOTE_RESTORE_CONFIRM,
-  createNoteRemove,
 } from '@/pages/EnglishNotes/constants';
 import { useNotePreviewFilter } from '@/pages/EnglishNotes/hooks/useNotePreviewFilter';
 import type { NoteDeleteMode } from '@/pages/EnglishNotes/types';
+import { createNoteRemove } from '@/pages/EnglishNotes/utils/delete-note';
 import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
 import { NOTES_STORAGE_SCOPE as GOV_JOB_NOTES_SCOPE } from '@/pages/GovJobNotes/constants';
 import { usePreviewFilter as useGovJobPreviewFilter } from '@/pages/GovJobNotes/hooks/usePreviewFilter';
@@ -199,6 +199,8 @@ const EnglishMarkdownFallbackBody = ({
   const noteReady = note.active !== null;
   const { mastery, remove: removeNote } = note;
   const mastered = note.active?.mastered === true;
+  /** 这一篇有没有关联记录：没有就只删原文，确认层不给「删哪一边」的勾选 */
+  const hasRecord = (note.active?.recordId ?? '') !== '';
 
   const remove = useMemo(
     () =>
@@ -206,9 +208,9 @@ const EnglishMarkdownFallbackBody = ({
         ? createNoteRemove(async (mode: NoteDeleteMode) => {
             await removeNote(mode);
             onRequestClose();
-          })
+          }, hasRecord)
         : undefined,
-    [canWrite, noteReady, onRequestClose, removeNote],
+    [canWrite, hasRecord, noteReady, onRequestClose, removeNote],
   );
 
   /**

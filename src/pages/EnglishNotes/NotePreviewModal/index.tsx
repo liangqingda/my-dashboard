@@ -18,9 +18,9 @@ import {
   NOTE_MASTERED_HINTS,
   NOTE_MASTER_CONFIRM,
   NOTE_RESTORE_CONFIRM,
-  createNoteRemove,
 } from '../constants';
 import NoteEditor from '../NoteEditor';
+import { createNoteRemove } from '../utils/delete-note';
 import { getNoteFileName, getNoteRelativePath } from '../utils/notes';
 import { NOTE_SECTION_FOCUS } from '../utils/section-focus';
 
@@ -73,12 +73,19 @@ const NotePreviewModal = ({
   standalone = false,
   back,
 }: NotePreviewModalProps) => {
+  /** 这一篇有没有关联记录：没有就只删原文，确认层不给「删哪一边」的勾选 */
+  const hasRecord = active !== null && active.recordId !== '';
+
+  /**
+   * 删除：有没有关联记录决定确认层给不给勾选项——只有原文的过程记录（如
+   * `notes/daily-english-output/`）只删原文，不出现一个勾了也没作用的 Record。
+   */
   const removeNote = useMemo(
     () =>
       remove === undefined || standalone
         ? undefined
-        : createNoteRemove(remove),
-    [remove, standalone],
+        : createNoteRemove(remove, hasRecord),
+    [hasRecord, remove, standalone],
   );
   /**
    * 归档：勾选态来自这一篇的摘要（`mastered` 由读盘侧给出），只有正在挪时不可点——
