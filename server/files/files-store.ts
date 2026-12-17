@@ -785,6 +785,10 @@ export const moveEntry = async (
  * 只允许删文件夹或常规文件，不存在的路径按 404 收口。
  */
 export const deleteEntry = async (entryPath: string): Promise<void> => {
+  if (!entryPath.trim() || !path.isAbsolute(entryPath)) {
+    throw new Error('删除路径必须是非空绝对路径');
+  }
+
   const source = path.resolve(entryPath);
 
   let sourceInfo;

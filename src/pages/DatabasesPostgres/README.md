@@ -55,7 +55,8 @@
 - SQL 台：`preview`（分类 + 每档放行 + 单条 `EXPLAIN` 估算行数）→ 危险语句弹窗手打非空短语 →
   `execute`。预检与执行共用批次校验；多语句共用一条事务。`VACUUM` 这类不进事务的语句
   必须单独提交，与其它语句混批时返回 `EINVAL`。
-- DDL 执行前自动 `pg_dump -Fc` 快照（`snapshot: false` 可关），失败只记 note 不挡执行。
+- 包含 DDL 的批次执行前自动 `pg_dump -Fc` 快照（`snapshot: false` 可关），失败只记 note 不挡执行。
+- 数据库连接池最多保留 64 个，优先关闭最久未使用的空闲池；全部繁忙时拒绝创建新池。
 - 每次写都记 `~/.config/my-dashboard/db-log.jsonl`（超过 2MB 裁到最近 500 行），
   在「运维」页签读最近 50 条。
 

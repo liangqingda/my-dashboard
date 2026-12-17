@@ -28,6 +28,12 @@ import {
   renameEntry,
 } from '../../server/files/files-store.ts';
 
+it('删除拒绝空路径与相对路径', async () => {
+  for (const target of ['', ' ', '.', 'relative-file']) {
+    await assert.rejects(deleteEntry(target), /非空绝对路径/u);
+  }
+});
+
 describe('files-store', () => {
   let root = '';
 

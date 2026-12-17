@@ -95,6 +95,12 @@ const SIDE_EFFECT_FUNCTIONS = [
   'dblink_exec',
 ];
 
+/** 函数调用允许在名称与括号间有空白，也允许带 schema 和引号。 */
+const hasSideEffectFunction = (normalized: string): boolean =>
+  SIDE_EFFECT_FUNCTIONS.some((name) =>
+    new RegExp(`(?:^|[^a-z0-9_$])"?${name}"?\\s*\\(`, 'u').test(normalized),
+  );
+
 /** 事务控制由页面统一管：手写 BEGIN / COMMIT 会和外壳包的那一层打架 */
 const TRANSACTION_HEADS = new Set([
   'begin',
@@ -135,7 +141,8 @@ const lastSegment = (raw: string): string => {
 /** 判断是否带顶层 WHERE：抹掉字符串后按词边界找 */
 const hasTopLevelWhere = (normalized: string): boolean => {
   let depth = 0;
-  for (const token of normalized.matchAll(/[()]|\bwhere\b/gu)) {
+  const structure = normalized.replace(/"(?:[^"]|"")*"/gu, '""');
+  for (const token of structure.matchAll(/[()]|\bwhere\b/gu)) {
     if (token[0] === '(') depth += 1;
     else if (token[0] === ')') depth = Math.max(0, depth - 1);
     else if (depth === 0) return true;
@@ -239,14 +246,17 @@ export const classifyStatement = (raw: string): DbClassifiedStatement => {
 
   // EXPLAIN 不执行语句；EXPLAIN ANALYZE 会真的跑，所以按内层语句分类
   if (head === 'explain') {
-    const analyzed = /\banalyze\b/u.test(normalized);
+    const options = normalized.match(/^explain\s*\(([^)]*)\)/u)?.[1];
+    const analyzed = options !== undefined
+      ? /(?:^|,)\s*analyze(?:\s+(?:true|on|1))?\s*(?:,|$)/u.test(options)
+      : /^explain\s+analyze\b/u.test(normalized);
 
     if (!analyzed) {
       return { bare: false, confirmPhrase: '', danger: [], kind: 'read', text };
     }
 
     const inner = classifyStatement(
-      normalized.replace(/^explain\s*(\([^)]*\)\s*)?/u, ''),
+      normalized.replace(/^explain\s*(?:\([^)]*\)\s*|analyze\s*(?:verbose\s*)?|verbose\s*(?:analyze\s*)?)/u, ''),
     );
 
     return { ...inner, bare: false, text };
@@ -254,16 +264,17 @@ export const classifyStatement = (raw: string): DbClassifiedStatement => {
 
   if (head === 'with') {
     const writes = /\b(insert|update|delete|merge)\b/u.test(normalized);
+    const sideEffects = hasSideEffectFunction(normalized);
 
     if (!writes) {
-      return { bare: false, confirmPhrase: '', danger: [], kind: 'read', text };
+      return { bare: false, confirmPhrase: '', danger: [], kind: sideEffects ? 'admin' : 'read', text };
     }
 
     return {
       bare: false,
       danger: ['CTE 写操作需要人工确认'],
       confirmPhrase: '确认 CTE 写操作',
-      kind: 'write',
+      kind: sideEffects ? 'admin' : 'write',
       text,
     };
   }
@@ -271,7 +282,7 @@ export const classifyStatement = (raw: string): DbClassifiedStatement => {
   let kind: DbStatementKind = 'admin';
 
   if (READ_HEADS.has(head)) {
-    kind = SIDE_EFFECT_FUNCTIONS.some((name) => normalized.includes(`${name}(`))
+    kind = hasSideEffectFunction(normalized)
       ? 'admin'
       : 'read';
   } else if (WRITE_HEADS.has(head)) {

@@ -14,7 +14,7 @@ import type { PoolClient } from 'pg';
 
 import type { DbCell, DbQueryResult } from '../../src/contracts/databases.ts';
 
-import { errorCode } from '../shared/http-error.ts';
+import { errorCode, withCode } from '../shared/http-error.ts';
 
 import { invalidatePages } from './db-cache.ts';
 import { streamRows } from './db-stream.ts';
@@ -55,6 +55,9 @@ export const WRITE_STATEMENT_TIMEOUT_MS = 120_000;
 /** 按数据库缓存的连接池：一个库一个，最多两条连接 */
 const pools = new Map<string, Pool>();
 
+/** 限制长期运行时保留的数据库连接池数量。 */
+const MAX_DATABASE_POOLS = 64;
+
 /** 类型名缓存最多保留一分钟，限制库名数量以免长期运行时持续增长。 */
 const TYPE_NAMES_TTL_MS = 60_000;
 const TYPE_NAMES_MAX_DATABASES = 64;
@@ -70,7 +73,25 @@ const poolFor = (database: string): Pool => {
   const existing = pools.get(database);
 
   if (existing) {
+    pools.delete(database);
+    pools.set(database, existing);
+
     return existing;
+  }
+
+  if (pools.size >= MAX_DATABASE_POOLS) {
+    const idle = [...pools].find(([, pool]) =>
+      pool.totalCount === pool.idleCount && pool.waitingCount === 0,
+    );
+
+    if (!idle) {
+      throw withCode('数据库连接池已满，请稍后重试', 'EBUSY');
+    }
+
+    pools.delete(idle[0]);
+    void idle[1].end().catch((error: unknown) => {
+      console.warn('[db] 关闭闲置连接池失败', error);
+    });
   }
 
   const pool = new Pool({

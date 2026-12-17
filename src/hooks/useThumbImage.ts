@@ -15,7 +15,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { takeThumbSlot } from '../utils/thumb-slots';
+import { takeThumbSlot } from '@/utils/thumb-slots';
 
 /** 离屏多久后撤掉图源（毫秒）：来回扫视时先留着，停稳了才回收 */
 const OFFSCREEN_UNLOAD_DELAY_MS = 3000;

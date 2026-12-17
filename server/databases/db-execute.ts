@@ -192,7 +192,7 @@ export const executeSql = async (
   let snapshot: DbSnapshot | null = null;
   let note = '';
 
-  if (plan.kind === 'ddl' && options.snapshot !== false) {
+  if (plan.statements.some((statement) => statement.kind === 'ddl') && options.snapshot !== false) {
     try {
       snapshot = await createSnapshot(database);
     } catch (error) {
