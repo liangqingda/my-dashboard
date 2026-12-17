@@ -87,7 +87,7 @@ const BackgroundPickerModal = ({
   /** 选中一张图：落到设置里、给一句提示，然后收窗（不留在原地继续翻） */
   const selectImage = (path: string) => {
     onChange(path);
-    notify({ message: '已设置网站背景' });
+    notify({ message: '已设为网站背景（仅适用于暗色主题）' });
     onClose();
   };
 
