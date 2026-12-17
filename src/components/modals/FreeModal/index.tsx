@@ -413,7 +413,6 @@ const FreeModal = ({
         /* 非全屏的上下留白与可用高度（见 `index.scss` 的 `.root`）；全屏两档读不到 */
         '--modal-gap-bottom': `${gapBottom}px`,
         '--modal-gap-top': `${gapTop}px`,
-        '--dock-arrow-surface': overlayTone === 'dark' ? '#000' : 'var(--app-bg)',
       }}
       styles={{ content: contentStyle }}
       title={

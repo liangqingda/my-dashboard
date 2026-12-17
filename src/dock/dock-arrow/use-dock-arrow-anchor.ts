@@ -20,6 +20,7 @@ export type DockArrowAnchor = {
   x: number;
   bottom: number;
   surface: string;
+  border: string;
 };
 
 type UseDockArrowAnchorOptions = {
@@ -58,6 +59,9 @@ export const useDockArrowAnchor = ({
     let frame = 0;
     let retries = 0;
     let observer: ResizeObserver | null = null;
+    const themeObserver = new MutationObserver(() => {
+      measure();
+    });
 
     const measure = (): boolean => {
       if (disposed) {
@@ -89,14 +93,14 @@ export const useDockArrowAnchor = ({
         Math.min(Math.max(iconCenter, left + inset), left + width - inset),
       );
       const bottom = Math.round(containerRect.bottom - bottomEdge);
-      const surface =
-        getComputedStyle(content).getPropertyValue('--dock-arrow-surface').trim() ||
-        'var(--app-bg)';
+      const contentStyle = getComputedStyle(content);
+      const surface = contentStyle.backgroundColor;
+      const border = contentStyle.borderBottomColor;
       const last = anchorRef.current;
 
-      if (last === null || last.x !== x || last.bottom !== bottom || last.surface !== surface) {
-        anchorRef.current = { bottom, surface, x };
-        setAnchor({ bottom, surface, x });
+      if (last === null || last.x !== x || last.bottom !== bottom || last.surface !== surface || last.border !== border) {
+        anchorRef.current = { border, bottom, surface, x };
+        setAnchor({ border, bottom, surface, x });
       }
 
       if (observer === null) {
@@ -105,6 +109,7 @@ export const useDockArrowAnchor = ({
         });
         /* 框体尺寸会变（窗口缩放、正文换篇）：跟着重量一次 */
         observer.observe(content);
+        themeObserver.observe(content, { attributeFilter: ['class', 'style'] });
       }
 
       return true;
@@ -119,6 +124,8 @@ export const useDockArrowAnchor = ({
       frame = requestAnimationFrame(attempt);
     };
 
+    themeObserver.observe(document.documentElement, { attributes: true });
+    themeObserver.observe(document.body, { attributes: true });
     attempt();
     window.addEventListener('resize', attempt);
 
@@ -126,6 +133,7 @@ export const useDockArrowAnchor = ({
       disposed = true;
       cancelAnimationFrame(frame);
       observer?.disconnect();
+      themeObserver.disconnect();
       window.removeEventListener('resize', attempt);
     };
   }, [active, entries, entryId, surfaceId]);
