@@ -62,7 +62,7 @@ export const useEntryActions = ({
 
   /** 拖拽移动：同名冲突 / 移入自身后代由后端拒绝，失败不改动原位置；成功返回 true */
   const moveEntryTo = useCallback(
-    async (source: string, targetDir: string): Promise<boolean> => {
+    async (source: string, targetDir: string, deferReload = false): Promise<boolean> => {
       if (!source || source === targetDir) {
         clearDrag();
 
@@ -71,7 +71,10 @@ export const useEntryActions = ({
 
       try {
         await moveEntry(source, targetDir);
-        await reload();
+
+        if (!deferReload) {
+          await reload();
+        }
 
         /*
          * 这里不弹「已移动」通知：一批会调用好几次，逐条弹会糊一屏。

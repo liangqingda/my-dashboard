@@ -154,6 +154,7 @@ export const useFilesPageState = () => {
   /** 列表拖拽的总接线：按设置分叉到「弹窗挑目标」与「直接拖到文件夹」两套 */
   const drag = useFilesDrag({
     entryActions,
+    reload,
     files: allFiles,
     folders,
     currentDir: listing?.path ?? '',

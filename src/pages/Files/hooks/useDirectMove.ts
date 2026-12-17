@@ -11,6 +11,9 @@
 import { useCallback, useRef, useState } from 'react';
 import type { DragEvent } from 'react';
 
+import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
+
 import type { DirectMoveOptions, DraggableEntry, DragTileImage } from '../types';
 import { captureTileImage } from '../utils/drag-tile-image';
 
@@ -32,7 +35,7 @@ const waitAtLeast = async (startedAt: number): Promise<void> => {
 };
 
 /** 直接拖拽移动的状态与动作 */
-export const useDirectMove = ({ moveEntry, onMoved }: DirectMoveOptions) => {
+export const useDirectMove = ({ moveEntry, onMoved, reload }: DirectMoveOptions) => {
   /** 正在被拖的条目；null 表示没在拖 */
   const [dragging, setDragging] = useState<DraggableEntry[] | null>(null);
   /** 指针正压在哪一格文件夹（亮成放置目标）；null 表示没有 */
@@ -124,11 +127,21 @@ export const useDirectMove = ({ moveEntry, onMoved }: DirectMoveOptions) => {
           movable.filter((entry) => succeeded.includes(entry.path)),
           targetDir,
         );
+
+        if (succeeded.length > 0) {
+          await reload().catch((error: unknown) => {
+            notify({
+              title: '刷新失败',
+              message: getErrorMessage(error, '请稍后重试'),
+              color: 'red',
+            });
+          });
+        }
       } finally {
         busyRef.current = false;
       }
     },
-    [dragging, end, moveEntry, onMoved],
+    [dragging, end, moveEntry, onMoved, reload],
   );
 
   return {

@@ -31,6 +31,7 @@ export type UseFilesDragOptions = {
   moveMode: MoveMode;
   /** 当前目录：直接拖模式下拖到空白处＝搬进这一层 */
   currentDir: string;
+  reload: () => Promise<void>;
 };
 
 /** 列表拖拽的统一入口 */
@@ -41,13 +42,15 @@ export const useFilesDrag = ({
   files,
   moveMode,
   currentDir,
+  reload,
 }: UseFilesDragOptions) => {
   /**
    * 直接拖拽移动：列表里拖起条目不开弹窗，目标就是列表里的文件夹瓦片；
    * 搬完把搬走的条目从待拖拽区摘掉。
    */
   const direct = useDirectMove({
-    moveEntry: entryActions.moveEntryTo,
+    moveEntry: (source, targetDir) => entryActions.moveEntryTo(source, targetDir, true),
+    reload,
     onMoved: (movedEntries) =>
       pending.removePaths(movedEntries.map((entry) => entry.path)),
   });

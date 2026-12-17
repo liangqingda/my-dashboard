@@ -188,6 +188,8 @@ export type DragTileImage = { height: number; html: string; width: number };
 export type DirectMoveOptions = {
   /** 执行移动；成功返回 true（失败原因由它自己弹通知） */
   moveEntry: (source: string, targetDir: string) => Promise<boolean>;
+  /** 进度结束后重新读取列表，更新修改时间排序 */
+  reload: () => Promise<void>;
   /** 这批搬完了：把真搬走的条目与落点回给页面 */
   onMoved: (entries: DraggableEntry[], targetDir: string) => void;
 };
