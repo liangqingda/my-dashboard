@@ -18,6 +18,7 @@ import {
 
 /** 合法的笔记路径：`<category>/<category>-<slug>.md`，目录与文件名前缀一致，slug 只用小写 ASCII */
 const LEGAL = [
+  'daily-english-output/2026-12-17-0930-work-from-home.md',
   'errors/errors-wait-missing-preposition-for.md',
   'vocabulary/vocabulary-headquarters.md',
   'phrases/phrases-dish-out.md',
@@ -55,6 +56,11 @@ describe('笔记文件名校验', () => {
     for (const name of LEGAL) {
       assert.equal(isNoteName(name), true, name);
     }
+  });
+
+  it('接受独立输出练习目录中符合日期与主题格式的 Markdown', () => {
+    assert.equal(isNoteName('daily-english-output/2026-12-17-0930-work-from-home.md'), true);
+    assert.equal(isNoteName('daily-english-output/not-a-session.md'), false);
   });
 
   it('拒绝中文 slug，避免预览层放行源仓库已拒收的文件名', () => {
@@ -119,6 +125,7 @@ describe('从正文解析分类键', () => {
 
   it('文件名兜底按第一个连字符切', () => {
     assert.equal(categoryKeyFromName('errors-foo-bar.md'), 'errors');
+    assert.equal(categoryKeyFromName('daily-english-output/2026-12-17-0930-work-from-home.md'), 'daily-english-output');
     assert.equal(categoryKeyFromName('caret.md'), '');
   });
 
@@ -192,7 +199,7 @@ const noteText = (id: string, topic: string, updatedAt: string) =>
 describe('列表摘要', () => {
   it('只回摘要：不带正文，分类 / 知识点 / 更新时间已解析，按时间倒序', async () => {
     const repo = await mkdtemp(path.join(tmpdir(), 'my-dashboard-notes-'));
-    const notesDir = path.join(repo, 'learning-record-notes');
+    const notesDir = path.join(repo, 'notes');
 
     await mkdir(path.join(notesDir, 'errors'), { recursive: true });
     await mkdir(path.join(notesDir, 'usage'), { recursive: true });
@@ -240,7 +247,7 @@ describe('列表摘要', () => {
 
   it('基础信息表在文件头之外时回落整读，摘要照样正确', async () => {
     const repo = await mkdtemp(path.join(tmpdir(), 'my-dashboard-notes-'));
-    const notesDir = path.join(repo, 'learning-record-notes');
+    const notesDir = path.join(repo, 'notes');
 
     await mkdir(path.join(notesDir, 'paper'), { recursive: true });
     // 20KB 的单行前导把基础信息表顶到文件头之外：只读文件头会连一个字段都取不到
@@ -272,7 +279,7 @@ describe('列表摘要', () => {
 
   it('归档的笔记也进列表，带 mastered 与原名前缀的分类', async () => {
     const repo = await mkdtemp(path.join(tmpdir(), 'my-dashboard-notes-'));
-    const notesDir = path.join(repo, 'learning-record-notes');
+    const notesDir = path.join(repo, 'notes');
 
     await mkdir(path.join(notesDir, 'archived'), { recursive: true });
     await writeFile(
@@ -299,7 +306,7 @@ describe('列表摘要', () => {
 
   it('文件头被截断但信息表完整落在里面时，直接用文件头解析', async () => {
     const repo = await mkdtemp(path.join(tmpdir(), 'my-dashboard-notes-'));
-    const notesDir = path.join(repo, 'learning-record-notes');
+    const notesDir = path.join(repo, 'notes');
 
     await mkdir(path.join(notesDir, 'grammar'), { recursive: true });
     // 信息表在最前面，正文主体把文件顶过 16KB：截断的是正文，不是摘要字段

@@ -1,5 +1,5 @@
 /**
- * 归档 / 取消归档一篇笔记：在记录仓库的 `learning-record-notes/archived/` 与分类目录之间挪 md。
+ * 归档 / 取消归档一篇笔记：在记录仓库的 `notes/archived/` 与分类目录之间挪 md。
  *
  * 为什么不让中间件自己 `rename`：挪动是记录仓库自己的规则（锁、目标位置是否已有一份、
  * 文件名与分类前缀的对应），由 `skills/take-english-study-notes/scripts/note.py master|restore`

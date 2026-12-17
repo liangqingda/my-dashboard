@@ -130,7 +130,7 @@ const scriptError = (error: unknown, payload: unknown): string => {
  * 让记录仓库的笔记脚本整篇写入这篇笔记。
  *
  * @param repoDir 记录仓库根目录
- * @param note 笔记相对仓库根目录的路径，如 `learning-record-notes/errors/errors-a.md`
+ * @param note 笔记相对仓库根目录的路径，如 `notes/errors/errors-a.md`
  * @param content 整篇 Markdown 正文
  * @param expectedSha256 进入编辑时原文的 SHA-256
  * @returns 脚本是否落盘、校验状态

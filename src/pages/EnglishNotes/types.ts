@@ -1,6 +1,6 @@
 /**
  * 英语笔记模块的类型定义。
- * 笔记来源为 learn-english 仓库的 learning-record-notes/*.md。
+ * 笔记来源为 learn-english 仓库的 notes/*.md。
  */
 
 import type { MarkdownSave } from '@/components/modals/MarkdownPreviewModal';
@@ -172,7 +172,7 @@ export type UseEnglishNotesResult = {
 };
 
 /**
- * 归档 / 取消归档：把当前这一篇在 `learning-record-notes/archived/` 与分类目录之间挪
+ * 归档 / 取消归档：把当前这一篇在 `notes/archived/` 与分类目录之间挪
  * （见 `hooks/useActiveNote.ts`）。
  *
  * 只挪位置、不改名，所以记录 ID、复习索引与按路径引用的东西都不变；

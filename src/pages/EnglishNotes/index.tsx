@@ -17,7 +17,7 @@ import { useNotesPageState } from './hooks/useNotesPageState';
 
 import styles from './index.scss';
 
-/** 英语笔记页：把 learning-record-notes 下的笔记按分类分列展示，整页不滚动。 */
+/** 英语笔记页：把 notes 下的笔记按分类分列展示，整页不滚动。 */
 const English = () => {
   const state = useNotesPageState();
   const {

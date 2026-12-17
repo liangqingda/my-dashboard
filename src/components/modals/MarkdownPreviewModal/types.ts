@@ -82,7 +82,7 @@ export type MarkdownPreviewModalProps = {
   position?: { index: number; total: number };
   /**
    * 文档的相对路径（相对它所在记录仓库的根目录，如
-   * `learning-record-notes/errors-back-west-spacing.md`）。
+   * `notes/errors-back-west-spacing.md`）。
    * 提供后 header 右侧才出现复制图标按钮，点一下把这串路径写进剪贴板；
    * 组件不知道文件落在哪里，路径由调用方给。
    */

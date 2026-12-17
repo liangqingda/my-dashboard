@@ -17,7 +17,7 @@ export type NoteSummary = {
   /** 笔记更新时间（ISO 串）；正文里的「笔记更新时间」优先，缺失时回落文件 mtime */
   updatedAt: string;
   /**
-   * 是否已归档（文件在 `learning-record-notes/archived/` 里）。
+   * 是否已归档（文件在 `notes/archived/` 里）。
    * 归档只挪位置、不改名，分类键仍是文件名里那个前缀，所以分组显示时靠这个字段把它挑出来。
    */
   mastered: boolean;

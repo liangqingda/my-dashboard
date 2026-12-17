@@ -17,10 +17,10 @@ import type { RepoExpectation } from '../../server/english/english-notes-contrac
 const CONTRACT = {
   contractVersion: CONTRACT_VERSION,
   python: 'python3',
-  notesDir: 'learning-record-notes',
+  notesDir: 'notes',
   recordsDir: 'learning-records',
   masteredRecordsDir: 'mastered-learning-records',
-  categoriesFile: 'learning-record-notes/categories.json',
+  categoriesFile: 'notes/categories.json',
   commands: {
     writeNote: {
       script: 'skills/take-english-study-notes/scripts/note.py',
@@ -152,7 +152,7 @@ describe('记录仓库契约', () => {
   it('目录或分类清单不一致时指名是哪个字段', async () => {
     const categories = await checkWith({
       ...CONTRACT,
-      categoriesFile: 'learning-record-notes/categories.yaml',
+      categoriesFile: 'notes/categories.yaml',
     });
     const masteredDir = await checkWith({
       ...CONTRACT,

@@ -21,10 +21,10 @@ const entry = (
 describe('删除源头时摘条目', () => {
   it('删笔记带走整篇预览与它的子区块', () => {
     const entries = [
-      entry('markdown-preview:english-notes:learning-record-notes/a.md', 'markdown-preview', {
+      entry('markdown-preview:english-notes:notes/a.md', 'markdown-preview', {
         title: 'a.md',
         storageScope: 'english-notes',
-        relativePath: 'learning-record-notes/a.md',
+        relativePath: 'notes/a.md',
       }),
       entry('markdown-section:anchor:english-notes:a.md:h1', 'markdown-section', {
         noteTitle: 'a.md',
@@ -34,10 +34,10 @@ describe('删除源头时摘条目', () => {
         scope: 'all',
         sectionTitle: '标题',
       }),
-      entry('markdown-preview:english-notes:learning-record-notes/b.md', 'markdown-preview', {
+      entry('markdown-preview:english-notes:notes/b.md', 'markdown-preview', {
         title: 'b.md',
         storageScope: 'english-notes',
-        relativePath: 'learning-record-notes/b.md',
+        relativePath: 'notes/b.md',
       }),
       entry('record-detail:r-1', 'record-detail', { recordId: 'r-1', title: '记录' }),
     ];
@@ -45,7 +45,7 @@ describe('删除源头时摘条目', () => {
     assert.deepEqual(
       dockEntryIdsOfDeletedContent(entries, { kind: 'note', noteTitle: 'a.md' }),
       [
-        'markdown-preview:english-notes:learning-record-notes/a.md',
+        'markdown-preview:english-notes:notes/a.md',
         'markdown-section:anchor:english-notes:a.md:h1',
       ],
     );

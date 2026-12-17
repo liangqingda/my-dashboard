@@ -24,7 +24,7 @@ import {
 
 /**
  * 笔记在 learn-english 仓库里的相对路径，如
- * `learning-record-notes/errors/errors-back-west-spacing.md`。
+ * `notes/errors/errors-back-west-spacing.md`。
  *
  * 表格的「操作」列与预览弹窗 header 复制出去的就是这一串：相对于记录仓库根目录，
  * 粘进终端、编辑器或另一个 agent 都能直接定位到文件，不依赖本机绝对路径。

@@ -158,15 +158,15 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/Ma
 
 ## 英语页
 
-「英语」页只展示同级目录 `../learn-english` 仓库 `learning-record-notes/<category>/` 下的
+「英语」页只展示同级目录 `../learn-english` 仓库 `notes/<category>/` 下的
 Markdown 笔记（目录名与文件名前缀一致）：分列看板，一列一类，列有哪些、列标题与列顺序都由记录仓库的分类清单决定（见下），
 整页不滚动、每列各自纵向滚动，列内按「笔记更新时间」倒序；列表只露出文件名，点文件名在弹窗里看全文。
 右上角图标可切到表格平铺（按分类 / 更新时间排序），每行末尾的「操作」列有一个复制图标，
-点一下复制这一篇的相对路径（`learning-record-notes/<category>/<文件名>`，相对记录仓库根目录）。
+点一下复制这一篇的相对路径（`notes/<category>/<文件名>`，相对记录仓库根目录）。
 
 **分类不由本项目定义**：每篇的分类键取自正文基础信息表里的「记录 ID / 试卷 ID」前缀
 （`errors:foo` → `errors`；正文没有这一行时回落成文件名第一个 `-` 之前的部分）。分类的中文标题、
-列顺序与「是否展示」（`hidden`，套题就是 hidden）来自记录仓库的 `learning-record-notes/categories.json`。
+列顺序与「是否展示」（`hidden`，套题就是 hidden）来自记录仓库的 `notes/categories.json`。
 记录仓库加一个分类，这里自动多一列，不需要改代码；笔记里出现、但清单没声明的分类按键名追加成列，
 不会被静默丢掉。
 

@@ -122,7 +122,7 @@ const normalize = (payload: RawNotesPayload): EnglishNotesSnapshot => ({
 });
 
 /**
- * 读取 learning-record-notes 下的全部笔记摘要。
+ * 读取 notes 下的全部笔记摘要。
  * 每次调用都会重新取数，仓库更新后刷新即可看到最新内容。
  */
 export const fetchEnglishNotes = async (
@@ -237,7 +237,7 @@ export const saveEnglishNote = async (
 const MASTER_RESULT_ERROR = '归档结果读不出来，请刷新列表确认挪没挪';
 
 /**
- * 归档 / 取消归档一篇笔记：由插件在 `learning-record-notes/archived/` 与分类目录之间
+ * 归档 / 取消归档一篇笔记：由插件在 `notes/archived/` 与分类目录之间
  * 挪 md 并自动提交（需要本机能力）。
  *
  * 只挪位置、不改名，所以返回的是新路径而不是新的记录；已经是要的那个状态时重复请求

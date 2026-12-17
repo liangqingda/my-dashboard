@@ -80,7 +80,7 @@ const deleteModeFromUrl = (url: string | undefined): DeleteNoteMode => {
 };
 
 /**
- * 英语笔记插件：把 learn-english 仓库 learning-record-notes 下的 Markdown
+ * 英语笔记插件：把 learn-english 仓库 notes 下的 Markdown
  * 暴露给前端，并把弹窗里的编辑写回源文件、提交记录仓库。
  *
  * - 本机宿主：

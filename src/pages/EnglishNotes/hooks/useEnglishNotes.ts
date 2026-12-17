@@ -13,7 +13,7 @@ const EMPTY_NOTES: NoteSummary[] = [];
 const EMPTY_CATEGORIES: NoteCategory[] = [];
 
 /**
- * 读取 learn-english 仓库 learning-record-notes 下的全部笔记摘要（不含正文）。
+ * 读取 learn-english 仓库 notes 下的全部笔记摘要（不含正文）。
  * 首次进入页面时自动读取；refresh 手动同步（显示 loading），
  * reload 静默同步，供侧边栏刷新。
  */

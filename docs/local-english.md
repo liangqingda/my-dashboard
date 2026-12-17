@@ -50,7 +50,7 @@
 ## 分类清单不在本项目
 
 笔记的分类键、中文标题、看板列顺序与「是否展示」只有一份来源：记录仓库的
-`learning-record-notes/categories.json`。`english-notes-store.ts` 把它和笔记一起读出来，
+`notes/categories.json`。`english-notes-store.ts` 把它和笔记一起读出来，
 随 `{ categories, notes }` 一起返回（本机接口与构建索引都带），前端只消费、不维护分类表。
 
 - **不要在 `src/pages/EnglishNotes/constants.ts` 里再写一份分类数组**：那样记录仓库加分类，
@@ -61,7 +61,7 @@
 
 ## 笔记按分类分目录，归档在 `archived/`
 
-记录仓库的笔记放在 `learning-record-notes/<category>/<category>-<slug>.md`，目录名与文件名前缀
+记录仓库的笔记放在 `notes/<category>/<category>-<slug>.md`，目录名与文件名前缀
 必须一致（`errors/errors-back-west-spacing.md`），目录根只放 `categories.json` 与 `README.md`。
 **唯一的例外是归档目录 `archived/`**：`archived/<category>-<slug>.md` 保留原分类前缀
 （只挪位置、不改名，所以记录 ID、复习索引与按路径引用都不变），它是归档而不是分类，
@@ -169,10 +169,10 @@
    slug 只用小写 ASCII 字母 / 数字 / 连字符。中文 slug 在源仓库写入时
    就被拒收，这里不再放行，否则预览层会比数据源头更宽容，等于替源仓库藏缺陷；
 3. **正文交给记录仓库的笔记脚本落盘与校验**（`python3 skills/take-english-study-notes/scripts/note.py write
-   --file learning-record-notes/<name> --content-file <临时草稿> --expected-sha256 <原文哈希>`，cwd 是记录仓库根目录）：
+   --file notes/<name> --content-file <临时草稿> --expected-sha256 <原文哈希>`，cwd 是记录仓库根目录）：
    前端对进入编辑时的原文按 UTF-8 计算 SHA-256，PUT 必传 `expectedSha256`。脚本在锁内发现文件
    已变化或消失时以 3 退出并返回 `ECONFLICT`，接口回 409，保留草稿且不提交。
-   脚本在 `learning-record-notes/.notes.lock` 排他锁内先原子写入候选正文、再跑 `check_note.py`，
+   脚本在 `notes/.notes.lock` 排他锁内先原子写入候选正文、再跑 `check_note.py`，
    **校验不过立刻回滚成保存前的正文**并把 `check.issues` 返回（退出码 1）——本项目只把问题行拼成一句
    `笔记校验未通过，已撤销保存。第 N 行：…` 回给页面，**不自己写 md、也不自己判断格式**。
    校验器不可用时脚本照写并回 `note_status: unverified`；
@@ -188,7 +188,7 @@
 Markdown）就是这三条路的入口，一项都没勾时删除按钮不可点。
 
 md 与它的学习记录两半都在记录仓库里，所以**删除动作交给记录仓库自己的脚本**
-（`python3 skills/learn-from-english/scripts/learning_records.py delete-note --note learning-record-notes/<name>`，
+（`python3 skills/learn-from-english/scripts/learning_records.py delete-note --note notes/<name>`，
 cwd 是记录仓库根目录；`mode=markdown` 加 `--keep-record`、`mode=record` 加 `--keep-note`，两个开关
 一起写等于什么都不删、脚本直接报错）。本项目不实现删除，只做三件事：
 
@@ -226,7 +226,7 @@ cwd 是记录仓库根目录；`mode=markdown` 加 `--keep-record`、`mode=recor
 | 步骤 | 谁做 | 失败时 |
 | --- | --- | --- |
 | 1 | 路由先按笔记路径规则校验 `name`（`isNoteName`）与布尔 `mastered`；已经是要的那个状态的直接回 `moved: false`，不跑脚本 | 抛错给前端，400 + 中文原因 |
-| 2 | `english-notes-mastery.ts` 跑 `note.py master`（归档）或 `note.py restore`（取消归档），`--file learning-record-notes/<name>`（cwd 是记录仓库根目录，上限 15s），解析 stdout 的 JSON 并核对回显路径：归档应是 `learning-record-notes/archived/<同名文件>`，取消应是 `learning-record-notes/<原分类目录>/<同名文件>` | 抛错；脚本的英文原因经 `masteryFailureMessage` 按方向翻成中文 |
+| 2 | `english-notes-mastery.ts` 跑 `note.py master`（归档）或 `note.py restore`（取消归档），`--file notes/<name>`（cwd 是记录仓库根目录，上限 15s），解析 stdout 的 JSON 并核对回显路径：归档应是 `notes/archived/<同名文件>`，取消应是 `notes/<原分类目录>/<同名文件>` | 抛错；脚本的英文原因经 `masteryFailureMessage` 按方向翻成中文 |
 | 3 | `english-notes-commit.ts` 的 `commitNoteMastery(…, mastered)`：`git add` 旧路径 + 新路径 → `docs(notes): 归档 <文件名去扩展名>` / `docs(notes): 取消归档 <文件名去扩展名>` → 取短 hash | 提交失败不阻断挪动，原因回传页面（提示走橙色） |
 
 - **挪文件归记录仓库的脚本**：`note_store.set_mastered` 在 `.notes.lock` 内 `os.replace` 并 fsync 两个目录，

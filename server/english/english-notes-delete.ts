@@ -151,7 +151,7 @@ export type DeleteNoteOptions = {
  * 让记录仓库的脚本删掉这篇笔记与它的记录。
  *
  * @param repoDir 记录仓库根目录
- * @param note 笔记相对仓库根目录的路径，如 `learning-record-notes/errors/errors-a.md`
+ * @param note 笔记相对仓库根目录的路径，如 `notes/errors/errors-a.md`
  * @param options `mode` 决定删哪一边（脚本的 `--keep-record` / `--keep-note`）
  * @returns 这一边 / 那一边删没删、留下没留下的结果
  * @throws 路径不合法、笔记不存在、脚本不可用、超时：这类失败发生在删文件之前，md 还在；

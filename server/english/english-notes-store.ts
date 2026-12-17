@@ -12,7 +12,7 @@ import type { NoteSummary } from '../../src/contracts/english-notes.ts';
 import { isObject } from '../shared/is-object.ts';
 
 /** 笔记目录（相对记录仓库根目录） */
-export const NOTES_DIR = 'learning-record-notes';
+export const NOTES_DIR = 'notes';
 
 /** 只收集 Markdown 文件 */
 export const NOTE_EXTENSION = '.md';
@@ -34,9 +34,15 @@ export const MASTERED_DIR = 'archived';
  */
 const NOTE_PATH_PATTERN =
   /^(archived|[a-z]+)\/([a-z]+)-([a-z0-9][a-z0-9-]*)\.md$/;
+const OUTPUT_SESSION_PATH_PATTERN =
+  /^daily-english-output\/\d{4}-\d{2}-\d{2}-\d{4}-[a-z0-9-]+\.md$/;
 
 /** 笔记是否是合法路径：分类目录必须与文件名前缀一致，归档目录例外 */
 export const isNoteName = (name: string): boolean => {
+  if (OUTPUT_SESSION_PATH_PATTERN.test(name)) {
+    return true;
+  }
+
   const match = NOTE_PATH_PATTERN.exec(name);
 
   if (match === null) {
@@ -115,7 +121,7 @@ export const readNote = async (
 
 /**
  * 目录下全部笔记的相对路径（`<category>/<name>.md`，已排除说明文件）。
- * 只扫一层分类目录：`learning-record-notes/` 根下只放 `categories.json`、`README.md`
+ * 只扫一层分类目录：`notes/` 根下只放 `categories.json`、`README.md`
  * 与归档目录 `archived/`，归档里的笔记也照常收进来。
  */
 const listNoteNames = async (repoDir: string): Promise<string[]> => {
@@ -137,6 +143,17 @@ const listNoteNames = async (repoDir: string): Promise<string[]> => {
     }
 
     const category = entry.name;
+
+    if (category === 'daily-english-output') {
+      let files: Dirent[] = [];
+      try { files = await readdir(path.join(dir, category), { withFileTypes: true }); } catch { continue; }
+      for (const file of files) {
+        if (file.isFile() && isNoteName(`${category}/${file.name}`)) {
+          names[names.length] = `${category}/${file.name}`;
+        }
+      }
+      continue;
+    }
 
     if (!/^[a-z]+$/.test(category)) {
       continue;
@@ -199,6 +216,7 @@ const readCell = (pattern: RegExp, content: string): string =>
  * 取相对路径的最后一段，分类目录本身不参与解析。
  */
 export const categoryKeyFromName = (name: string): string => {
+  if (name.startsWith('daily-english-output/')) return 'daily-english-output';
   const fileName = name.slice(name.lastIndexOf('/') + 1);
   const separator = fileName.indexOf('-');
 
@@ -466,7 +484,7 @@ const normalizeCategoryEntry = (raw: unknown): CategoryConfigEntry | null => {
 };
 
 /**
- * 读取记录仓库的分类清单：`learning-record-notes/categories.json`。
+ * 读取记录仓库的分类清单：`notes/categories.json`。
  *
  * 文件缺失、不是合法 JSON 或结构不对时都按「没有清单」返回空数组，
  * 页面据此回落成「按笔记里出现的分类键自动分列、标题直接用键名」，不因此白屏。
@@ -509,6 +527,10 @@ export const readCategoryConfig = async (
 
     seen.add(entry.key);
     entries[entries.length] = entry;
+  }
+
+  if (!seen.has('daily-english-output')) {
+    entries.push({ key: 'daily-english-output', label: '输出练习', hidden: false });
   }
 
   return entries;

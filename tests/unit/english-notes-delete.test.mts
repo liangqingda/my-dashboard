@@ -28,11 +28,11 @@ const makeRepo = async (body: string): Promise<string> => {
 };
 
 /** 一次删除的入参：仓库相对笔记路径（笔记目录 + 分类 + 文件名） */
-const NOTE = 'learning-record-notes/errors/errors-a.md';
+const NOTE = 'notes/errors/errors-a.md';
 
 /** 一份正常的脚本输出 */
 const scriptPayload = (record: unknown, extra: object = {}): object => ({
-  note: 'learning-record-notes/errors/errors-a.md',
+  note: 'notes/errors/errors-a.md',
   note_deleted: true,
   record: record,
   record_error: null,
@@ -127,7 +127,7 @@ describe('删除笔记：调用记录仓库的脚本', () => {
     const expected = [
       'delete-note',
       '--note',
-      'learning-record-notes/errors/errors-a.md',
+      'notes/errors/errors-a.md',
     ];
     // 假脚本自己核对参数：拼错了就退出 2，测试里会看到那条说明
     const expectedArgv = literal(expected);
@@ -159,7 +159,7 @@ describe('删除笔记：调用记录仓库的脚本', () => {
     const expected = [
       'delete-note',
       '--note',
-      'learning-record-notes/errors/errors-a.md',
+      'notes/errors/errors-a.md',
       '--keep-record',
     ];
     const expectedArgv = literal(expected);
@@ -195,7 +195,7 @@ describe('删除笔记：调用记录仓库的脚本', () => {
     const expected = [
       'delete-note',
       '--note',
-      'learning-record-notes/errors/errors-a.md',
+      'notes/errors/errors-a.md',
       '--keep-note',
     ];
     const expectedArgv = literal(expected);
@@ -274,7 +274,7 @@ describe('删除笔记：调用记录仓库的脚本', () => {
   it('脚本回显的路径与请求不一致时不当成成功', async () => {
     const repo = await makeRepo(
       printing(
-        scriptPayload(null, { note: 'learning-record-notes/errors/errors-b.md' }),
+        scriptPayload(null, { note: 'notes/errors/errors-b.md' }),
       ),
     );
 

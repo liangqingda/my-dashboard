@@ -169,7 +169,7 @@ header 文档操作组里的「文档内交互方式」图标按钮（`Interacti
 分组的凭据是区块的 `linkGroup`：指向这一块的**第一条锚点**所在的上级标题行号（`-1` 表示在第一个
 标题之前），同一处目录里的锚点同值；找不到当前块的 `linkGroup` 时退回全文，不让计数变成 0。
 示例：`## 讲解` 里列了两轮复习的锚点，选 `section` 时计数只有 2，只能在这两个里切换
-（测试文档 `learning-record-notes/phrases-a-price-to-pay.md`：讲解 → 两块「本轮习题」、
+（测试文档 `notes/phrases-a-price-to-pay.md`：讲解 → 两块「本轮习题」、
 练习 → 两块「练习…」）。
 
 - 拦截方式是在 `<article>` 上挂 `onClick`、用 `event.target.closest('a')` 判定，**不用
@@ -193,7 +193,7 @@ header 文档操作组里的「文档内交互方式」图标按钮（`Interacti
 #### 折叠块（`<details>`）
 
 笔记里的「场景对话原文 1」「故事原文」都是 `<details>` + `<summary>标题</summary>` + 正文
-（来自 `learn-english` 的 `learning-record-notes/**`），渲染栈给的是浏览器默认行为——默认收着、点标题原地展开。
+（来自 `learn-english` 的 `notes/**`），渲染栈给的是浏览器默认行为——默认收着、点标题原地展开。
 「文档内交互方式」弹层里的「点标题之后」把它改成可配置：
 
 | 行为 | 点了折叠块标题 |
@@ -381,7 +381,7 @@ header 文档操作组的**第一颗**图标（`IconFiles`，排在复制路径�
 
 header 右侧的复制图标按钮（排在刷新之前、只在预览态出现），**调用方传 `relativePath` 才出现**：
 
-- 点一下把这串相对路径（相对文档所在记录仓库根目录，如 `learning-record-notes/x.md`）写进剪贴板，
+- 点一下把这串相对路径（相对文档所在记录仓库根目录，如 `notes/x.md`）写进剪贴板，
   图标 1.5 秒内变成对勾；尺寸与同排图标同档（15px / sm），**编辑态与草稿预览不显示**；
 - 路径由调用方拼，组件不假设文件落在哪里（按钮本体是公共的 `src/components/buttons/CopyIconButton`）。
 

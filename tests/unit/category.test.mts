@@ -11,7 +11,7 @@ const summary = (name: string, categoryKey: string) => ({
   updatedAt: '2026-11-10T00:00:00.000Z',
 });
 
-/** 记录仓库的默认分类清单（与 learning-record-notes/categories.json 一致） */
+/** 记录仓库的默认分类清单（与 notes/categories.json 一致） */
 const CONFIG = [
   { key: 'errors', label: '错题' },
   { key: 'phrases', label: '短语' },

@@ -2,7 +2,7 @@
  * 英语笔记模块的常量。
  *
  * 分类的键、中文标题与列顺序**不在这里定义**：唯一来源是记录仓库的
- * `learning-record-notes/categories.json`，由 Vite 中间件随笔记一起读出来
+ * `notes/categories.json`，由 Vite 中间件随笔记一起读出来
  * （见 `docs/local-english.md`）。记录仓库加一个分类，页面自动多一列，
  * 本项目不需要改代码。
  */
@@ -43,10 +43,10 @@ export const EMPTY_CELL = '—';
  * 与 `server/english/english-notes-store.ts` 的 `NOTES_DIR` 是同一个值：
  * 前端只在「复制相对路径」时拼接它，不参与读盘，改目录时两处一起改。
  */
-export const NOTES_DIR = 'learning-record-notes';
+export const NOTES_DIR = 'notes';
 
 /**
- * 归档目录名（相对笔记目录）：`learning-record-notes/archived/`。
+ * 归档目录名（相对笔记目录）：`notes/archived/`。
  * 与 `server/english/english-notes-store.ts` 的 `MASTERED_DIR` 是同一个值，同样只在展示路径时用。
  */
 export const MASTERED_DIR = 'archived';
@@ -66,14 +66,14 @@ export const MASTERED_GROUP_LABEL = '已归档';
  * 已归档与未归档各一句——勾上之后再点一次就是取消，所以两边都要说清会挪去哪。
  */
 export const NOTE_MASTERED_HINTS = {
-  done: '已归档：文件在 learning-record-notes/archived/ 里，取消勾选就挪回原分类目录',
+  done: '已归档：文件在 notes/archived/ 里，取消勾选就挪回原分类目录',
   pending:
-    '归档后把这一篇挪进 learning-record-notes/archived/；只挪位置、不改名，记录与复习索引都不变',
+    '归档后把这一篇挪进 notes/archived/；只挪位置、不改名，记录与复习索引都不变',
 } as const;
 
 /** 归档的二次确认层文案：标题与说明都由这一份给，确认后做什么在 `hooks/useActiveNote.ts` */
 export const NOTE_MASTER_CONFIRM = {
-  description: '该笔记将挪入 learning-record-notes/archived 归档，之后可取消归档。',
+  description: '该笔记将挪入 notes/archived 归档，之后可取消归档。',
   label: '归档',
   title: '把这篇笔记归档？',
 } as const;

@@ -49,7 +49,7 @@ const echoing = (payload: unknown, exitCode = 0): string =>
 /** 一份正常写入的脚本输出 */
 const accepted = (extra: object = {}): object => ({
   ok: true,
-  file: 'learning-record-notes/errors/errors-a.md',
+  file: 'notes/errors/errors-a.md',
   note_status: 'valid',
   written: true,
   ...extra,
@@ -58,14 +58,14 @@ const accepted = (extra: object = {}): object => ({
 /** 一份被拒的脚本输出 */
 const rejected = (issues: object[]): object => ({
   check: { issues: issues, ok: false },
-  file: 'learning-record-notes/errors/errors-a.md',
+  file: 'notes/errors/errors-a.md',
   note_status: 'invalid',
   ok: false,
   written: false,
 });
 
 const VERSION = 'a'.repeat(64);
-const NOTE = 'learning-record-notes/errors/errors-a.md';
+const NOTE = 'notes/errors/errors-a.md';
 
 const cleanup = async (repo: string): Promise<void> => {
   await rm(repo, { force: true, recursive: true });
@@ -155,7 +155,7 @@ describe('保存笔记：调用记录仓库的笔记脚本', () => {
       [
         'import json',
         'import sys',
-        `error = ${JSON.stringify('note path must live under learning-record-notes/<category>/')}`,
+        `error = ${JSON.stringify('note path must live under notes/<category>/')}`,
         'print(json.dumps({"error": error, "ok": False}), file=sys.stderr)',
         'sys.exit(1)',
         '',
@@ -165,7 +165,7 @@ describe('保存笔记：调用记录仓库的笔记脚本', () => {
     try {
       await assert.rejects(
         writeNoteFile(repo, 'README.md', '# 正文\n', VERSION),
-        /note path must live under learning-record-notes/u,
+        /note path must live under notes/u,
       );
     } finally {
       await cleanup(repo);
