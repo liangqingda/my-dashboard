@@ -1,5 +1,5 @@
 /*
- * 组间竖线的两端渐隐，中心保留可辨认的细线。
+ * 组间竖线的两端渐隐，中心沿用页面边框线色。
  * 居中排在按钮之间，两侧各留 4px，叠上行内 gap 后与按钮保持距离。
  */
 .root {
@@ -11,8 +11,8 @@
   background: linear-gradient(
     to bottom,
     transparent,
-    var(--app-line-strong) 25%,
-    var(--app-line-strong) 75%,
+    var(--app-line) 25%,
+    var(--app-line) 75%,
     transparent
   );
 }
