@@ -20,6 +20,7 @@ import { errorCode } from '../shared/http-error.ts';
 
 import { describeAppEntry, isAppBundleName } from './files-apps.ts';
 import { isCloudPlaceholder } from './files-cloud.ts';
+import { moveAcrossDevices } from './files-move.ts';
 import { pickNativeDirectory } from './files-picker.ts';
 
 const execFileAsync = promisify(execFile);
@@ -777,7 +778,15 @@ export const moveEntry = async (
     throw new Error('不能把文件夹移动到它自身或其子文件夹内');
   }
 
-  await renameExclusive(source, target);
+  try {
+    await renameExclusive(source, target);
+  } catch (error) {
+    if (errorCode(error) !== 'EXDEV') {
+      throw error;
+    }
+
+    await moveAcrossDevices(source, target, renameExclusive);
+  }
 };
 
 /**
