@@ -148,10 +148,10 @@ const PendingTray = ({
           拖拽全部
         </Button>
         <div className={styles.footRow}>
-          <Button flex={1} onClick={onSelectAll} size="xs" variant="default">
+          <Button flex={1} onClick={onSelectAll} px="xs" size="xs" variant="default">
             选择全部
           </Button>
-          <Button flex={1} onClick={onClear} size="xs" variant="subtle">
+          <Button flex={1} onClick={onClear} px="xs" size="xs" variant="subtle">
             取消
           </Button>
         </div>
