@@ -51,7 +51,9 @@ const FilesModals = ({
       loading={volumeEject.ejecting}
       onCancel={volumeEject.cancel}
       onConfirm={() => void volumeEject.confirm()}
+      onSelect={volumeEject.selectVolume}
       volume={volumeEject.busy === null ? volumeEject.target : null}
+      volumes={volumeEject.externalVolumes}
     />
 
     <VolumeBusyConfirm

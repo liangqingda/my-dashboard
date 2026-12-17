@@ -39,7 +39,13 @@ export const normalizeSpace = (raw: unknown): DirSpace | null => {
 
   return system === null
     ? null
-    : { external: normalizeVolume(raw.external), system };
+    : {
+        external: normalizeVolume(raw.external),
+        externalVolumes: Array.isArray(raw.externalVolumes)
+          ? raw.externalVolumes.map(normalizeVolume).filter((volume): volume is VolumeSpace => volume !== null)
+          : [],
+        system,
+      };
 };
 
 /** 可选的字节数：缺失 / 负数 / 非数一律按读不到返回 null */

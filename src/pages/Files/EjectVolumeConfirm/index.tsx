@@ -1,4 +1,4 @@
-import { Text } from '@mantine/core';
+import { Select, Text } from '@mantine/core';
 
 import ConfirmModal from '@/components/modals/ConfirmModal';
 
@@ -13,6 +13,8 @@ import styles from './index.scss';
  */
 const EjectVolumeConfirm = ({
   volume,
+  volumes,
+  onSelect,
   loading,
   onCancel,
   onConfirm,
@@ -22,6 +24,20 @@ const EjectVolumeConfirm = ({
     danger
     description={
       <>
+        {volumes.length > 1 && volume !== null ? (
+          <Select
+            data={volumes.map(({ mountPoint, name }) => ({ value: mountPoint, label: name ?? mountPoint }))}
+            disabled={loading}
+            label="选择外接盘"
+            mb="sm"
+            onChange={(value) => {
+              if (value !== null) {
+                onSelect(value);
+              }
+            }}
+            value={volume.mountPoint}
+          />
+        ) : null}
         <Text size="sm">
           要退出「
           <Text component="span" fw={600}>

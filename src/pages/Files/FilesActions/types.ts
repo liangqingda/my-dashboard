@@ -41,7 +41,7 @@ export type FilesActionsProps = {
   onPickDir: () => void;
   /** 目录选择框正在等待用户选择 */
   picking: boolean;
-  /** 当前目录在外接盘上：显示「推出外接盘」按钮 */
+  /** 有外接卷挂载时显示「推出外接盘」按钮 */
   canEject: boolean;
   /** 推出请求进行中 */
   ejecting: boolean;

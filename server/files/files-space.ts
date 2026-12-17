@@ -7,6 +7,7 @@
  */
 
 import { execFile } from 'node:child_process';
+import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
@@ -73,6 +74,26 @@ export const readMountPoint = async (target: string): Promise<string | null> =>
 const volumeNameOf = (mountPoint: string): string | null =>
   mountPoint === '/' ? null : path.basename(mountPoint) || null;
 
+/** 只列出实际挂载的外接卷，忽略普通目录和指向启动卷的链接。 */
+const readExternalVolumes = async (systemMountPoint: string): Promise<VolumeSpace[]> => {
+  if (process.platform !== 'darwin') {
+    return [];
+  }
+
+  const names = await readdir('/Volumes').catch(() => [] as string[]);
+  const volumes = await Promise.all(names.map(async (name) => {
+    const target = path.join('/Volumes', name);
+    const volume = await readVolume(target);
+
+    return volume !== null && volume.mountPoint === target &&
+      isExternalMount(volume.mountPoint, systemMountPoint)
+      ? { ...volume, name: volumeNameOf(volume.mountPoint) }
+      : null;
+  }));
+
+  return volumes.filter((volume): volume is VolumeSpace => volume !== null);
+};
+
 /**
  * 读目录所在卷的空间，并在它是外接卷时一并带上启动卷的可用空间。
  * 启动卷读不到时整份返回 null；外接卷读不到只是不带那一卷。
@@ -103,5 +124,7 @@ export const readDirSpace = async (dir: string): Promise<DirSpace | null> => {
         }
       : null;
 
-  return { external, system };
+  const externalVolumes = await readExternalVolumes(systemVolume.mountPoint);
+
+  return { external, externalVolumes, system };
 };

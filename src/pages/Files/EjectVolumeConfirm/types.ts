@@ -3,9 +3,12 @@
  */
 
 import type { EjectingVolume } from '../hooks/useVolumeEject';
+import type { VolumeSpace } from '../types';
 
 /** 弹窗的入参 */
 export type EjectVolumeConfirmProps = {
+  volumes: VolumeSpace[];
+  onSelect: (mountPoint: string) => void;
   /** 等待确认的外接卷；null 表示弹窗关闭 */
   volume: EjectingVolume | null;
   /** 推出请求进行中：按钮转圈并禁用 */

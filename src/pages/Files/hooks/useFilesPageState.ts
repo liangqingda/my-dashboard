@@ -170,6 +170,23 @@ export const useFilesPageState = () => {
   // 页面标题栏的「刷新当前页面」：静默重读当前目录，失败由订阅方弹提示
   useEffect(() => onPageRefresh(reload), [reload]);
 
+  // 切回页面时重新读取挂载状态，及时显示新接入的外接盘。
+  useEffect(() => {
+    const refreshIfVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void reload().catch(() => undefined);
+      }
+    };
+
+    document.addEventListener('visibilitychange', refreshIfVisible);
+    window.addEventListener('focus', refreshIfVisible);
+
+    return () => {
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+      window.removeEventListener('focus', refreshIfVisible);
+    };
+  }, [reload]);
+
   /** 当前目录作为收藏条目；还没选目录时为 null，收藏按钮禁用 */
   const currentEntry = listing ? { path: listing.path, name: listing.name } : null;
 
@@ -222,10 +239,10 @@ export const useFilesPageState = () => {
       ],
     });
 
-  /** 推出外接盘：按钮只在当前目录确实落在外接卷上时出现；成功后回默认目录 */
+  /** 推出已挂载的外接盘；当前目录位于被推出的卷时回默认目录。 */
   const volumeEject = useVolumeEject({
     currentDir,
-    external: listing?.space?.external ?? null,
+    externalVolumes: listing?.space?.externalVolumes ?? [],
     fallbackDir: defaultFavoriteDir,
     onBeforeEject: () => {
       closeVideo();
@@ -233,6 +250,7 @@ export const useFilesPageState = () => {
       closeMarkdown();
     },
     onNavigate: goToDir,
+    onRefresh: () => void reload(),
   });
 
   /** 只勾 App 自动切到系统应用目录；多选切单选时收敛成全部 */

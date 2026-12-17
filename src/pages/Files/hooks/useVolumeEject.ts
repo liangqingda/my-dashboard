@@ -1,5 +1,5 @@
 /**
- * 推出外接盘：只有当前目录确实落在外接卷上才允许发起。
+ * 推出已挂载的外接盘，支持选择当前目录以外的卷。
  *
  * 点按钮先弹第一次确认；确认后中间件先释放本站打开的读流、再安全卸载。
  * 若还有别的程序占着这块盘，就带着占用清单弹第二次确认——用户同意后再结束这些进程重试，
@@ -37,12 +37,14 @@ export type VolumeBusyState = {
 export type UseVolumeEjectOptions = {
   /** 当前目录；null 表示还没选目录 */
   currentDir: string | null;
-  /** 当前目录所在的外接卷；null 表示不在外接盘上 */
-  external: VolumeSpace | null;
+  /** 已挂载的外接卷 */
+  externalVolumes: VolumeSpace[];
   /** 推出成功后要切到的目录；空串表示回落主目录 */
   fallbackDir: string | null;
   /** 切目录（页面统一清临时状态的那个入口） */
   onNavigate: (dir: string) => void;
+  /** 推出其它卷后刷新挂载列表 */
+  onRefresh: () => void;
   /** 动手前先关掉预览：还开着的视频会继续请求盘上的字节，刚放掉的句柄立刻又被拿回去 */
   onBeforeEject: () => void;
 };
@@ -56,10 +58,11 @@ const toBusyState = (result: Extract<EjectVolumeResult, { status: 'busy' }>): Vo
 
 export const useVolumeEject = ({
   currentDir,
-  external,
+  externalVolumes,
   fallbackDir,
   onBeforeEject,
   onNavigate,
+  onRefresh,
 }: UseVolumeEjectOptions) => {
   /** 等待确认的卷；null 表示确认弹窗关闭 */
   const [target, setTarget] = useState<EjectingVolume | null>(null);
@@ -68,20 +71,32 @@ export const useVolumeEject = ({
   const [ejecting, setEjecting] = useState(false);
   const mounted = useMounted();
 
-  const canEject = currentDir !== null && external !== null;
+  const canEject = externalVolumes.length > 0;
 
-  /** 点图标按钮：只记录当前这一卷，确认前不调系统 */
+  /** 优先选择当前目录所在卷，其他情况选择列表中的第一卷。 */
   const requestEject = () => {
-    if (currentDir === null || external === null) {
+    const volume = externalVolumes.find(({ mountPoint }) =>
+      currentDir !== null && (currentDir === mountPoint || currentDir.startsWith(`${mountPoint}/`)),
+    ) ?? externalVolumes.at(0);
+
+    if (!volume) {
       return;
     }
 
     setBusy(null);
     setTarget({
-      dir: currentDir,
-      mountPoint: external.mountPoint,
-      name: external.name,
+      dir: volume.mountPoint,
+      mountPoint: volume.mountPoint,
+      name: volume.name,
     });
+  };
+
+  const selectVolume = (mountPoint: string) => {
+    const volume = externalVolumes.find((item) => item.mountPoint === mountPoint);
+
+    if (volume && !ejecting) {
+      setTarget({ dir: volume.mountPoint, mountPoint: volume.mountPoint, name: volume.name });
+    }
   };
 
   const closeAll = () => {
@@ -115,7 +130,12 @@ export const useVolumeEject = ({
       (fallbackDir === volume.mountPoint ||
         fallbackDir.startsWith(`${volume.mountPoint}/`));
 
-    onNavigate(fallbackDir !== null && !fallbackOnVolume ? fallbackDir : '');
+    if (currentDir !== null &&
+      (currentDir === volume.mountPoint || currentDir.startsWith(`${volume.mountPoint}/`))) {
+      onNavigate(fallbackDir !== null && !fallbackOnVolume ? fallbackDir : '');
+    } else {
+      onRefresh();
+    }
   };
 
   /** 调一次推出：已卸载就收尾，还占着就落到第二次确认 */
@@ -182,7 +202,9 @@ export const useVolumeEject = ({
     confirm,
     confirmKill,
     ejecting,
+    externalVolumes,
     requestEject,
+    selectVolume,
     target,
   };
 };

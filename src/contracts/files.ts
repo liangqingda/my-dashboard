@@ -99,6 +99,8 @@ export type VolumeSpace = {
 
 /** 目录所在的卷空间：启动卷恒有，目录在外接卷时再带那一卷 */
 export type DirSpace = {
+  /** 已挂载的外接卷，与当前目录无关 */
+  externalVolumes: VolumeSpace[];
   /** 本机启动卷的剩余可用空间 */
   system: VolumeSpace;
   /** 当前目录所在的外接卷；目录不在外接卷上时为 null */
