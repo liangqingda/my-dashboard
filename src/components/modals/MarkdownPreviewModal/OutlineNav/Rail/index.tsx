@@ -2,7 +2,7 @@
  * 标题目录收起后的图标轨：一列 32px 见方的图标块，点一下跳到那一节标题。
  *
  * 与页面主导航的窄轨同一套口径——收起不是归零，留一列只露图标的窄轨（48px）。
- * 只列**最外层的父级标题**（子标题不进轨，要看得展开那一列），每项只露图标：
+ * 单根文档同时列出根标题及其直接子标题；其余文档只列**最外层的父级标题**（子标题不进轨，要看得展开那一列），每项只露图标：
  * 图标取标题行首的 emoji（英语笔记的标题都以 emoji 打头），没有才回退到默认的标题图标。
  * 轨里没有文字，所以悬停浮层要补两件事：这一颗是哪一节（父级一行），
  * 以及这一组里还有哪些子标题（引导线下缩进列出，点哪一行都跳到那一节）；
@@ -50,15 +50,26 @@ const OutlineNavRail = ({
   nodes,
   onSelect,
 }: OutlineNavRailProps) => {
+  /** 单一文档标题下的章节也需要独立入口。 */
+  const railNodes = useMemo(() => {
+    if (nodes.length !== 1 || nodes[0].children.length === 0) {
+      return nodes;
+    }
+
+    const [root] = nodes;
+
+    return [{ ...root, children: [] }, ...root.children];
+  }, [nodes]);
+
   /**
    * 点亮哪一颗：轨里只有父级标题，当前小节可能更靠里，所以取它的根节点。
    * 与主导航窄轨同一条口径——窄轨里子项不可见，父项才跟着点亮。
    */
   const activeRootKey = useMemo(() => {
-    const path = findOutlineKeyPath(nodes, activeIndex);
+    const path = findOutlineKeyPath(railNodes, activeIndex);
 
     return path.length > 0 ? path[0] : null;
-  }, [activeIndex, nodes]);
+  }, [activeIndex, railNodes]);
   const activeRef = useRef<HTMLButtonElement | null>(null);
   /**
    * 浮层的版本号：`HoverCard` 自己管开合，没有「现在关掉」的入口，
@@ -81,7 +92,7 @@ const OutlineNavRail = ({
 
   return (
     <div className={cx(styles.rail, collapsed && styles.railOpen)}>
-      {nodes.map((node) => {
+      {railNodes.map((node) => {
         const active = node.heading.key === activeRootKey;
         const icon = leadingHeadingIcon(node.heading.text);
         const rows = listSubtreeRows(node.children);
