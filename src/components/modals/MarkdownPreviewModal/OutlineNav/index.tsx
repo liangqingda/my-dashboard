@@ -3,7 +3,8 @@
  * 滚动正文时反过来高亮当前所在的那一节。
  * 目录自己占一列、自身滚动，不跟正文一起滚走，也不需要外部拿正文高度来封顶。
  * 有子标题的节点在标题右侧带折叠图标：常规只展开第一个节点和它下面的第一个子级，
- * 全屏预览时默认全部展开（列也放宽）；点标题只会「展开」不会「收起」，收起只能由右侧图标触发。
+ * 全屏预览时默认全部展开（列也放宽）；有子标题的整行就是一个开关——点行内任意位置都只展开 / 收起、
+ * 不跳转正文，只有没有子标题的叶子条目点击才滚动定位。
  * 列宽固定（常规 184px、全屏 232px）；点右边缘的按钮在展开 / 收起之间对切，收起不归零——
  * 收成一列 48px 的图标轨：单根文档列根标题和直接子标题，其余文档只列最外层标题，每项露标题行首的 emoji（没有才用默认图标），
  * 标题全文挂在悬停浮层里（见 `Rail` 与 `hooks/useOutlineCollapse`）。
@@ -172,14 +173,7 @@ const OutlineNav = ({
     });
   };
 
-  /** 只在已收起时展开；点标题用这个，不会把已展开的节点收起来 */
-  const expand = (key: string) => {
-    if (!expanded.has(key)) {
-      setOverride(key, true);
-    }
-  };
-
-  /** 图标按钮用这个：展开 / 收起都行 */
+  /** 有子标题的整行开关：展开 / 收起都行 */
   const toggle = (key: string) => setOverride(key, !expanded.has(key));
 
   return (
@@ -200,7 +194,6 @@ const OutlineNav = ({
           disabled={disabled}
           expanded={expanded}
           nodes={tree}
-          onExpand={expand}
           onSelect={onSelect}
           onToggle={toggle}
         />
