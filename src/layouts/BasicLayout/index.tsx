@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppShell, useComputedColorScheme } from '@mantine/core';
+import { AppShell } from '@mantine/core';
 import { useLocation } from 'react-router';
 
 import AppErrorBoundary from '@/components/feedback/AppErrorBoundary';
@@ -28,12 +28,10 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
   /** 当前路由：内容区兜底页按它重挂，换页即清掉上一页的错误状态 */
   const { pathname } = useLocation();
   const dock = useDock();
-  /** 网站背景：设了且当前是暗色，就把整站换成玻璃面（顶栏 / 侧栏 / 内容区从同一张图后面透出来） */
+  /** 网站背景：设了就把整站换成玻璃面（顶栏 / 侧栏 / 内容区从同一张图后面透出来） */
   const { settings } = useSettings();
   const { wallpaper } = settings;
-  /** 亮色主题不铺背景：回主题默认底色，存的路径保留，切回暗色再生效 */
-  const isDark = useComputedColorScheme('light') === 'dark';
-  const wallpaperActive = wallpaper !== null && isDark;
+  const wallpaperActive = wallpaper !== null;
   const dockRef = useRef(dock);
   /** AppShell 根节点：侧栏宽度的两个 CSS 变量挂在它身上 */
   const shellRef = useRef<HTMLDivElement>(null);

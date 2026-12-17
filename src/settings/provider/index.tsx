@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
+import { useMantineColorScheme } from '@mantine/core';
 
 import { useStoredState } from '@/hooks/useStoredState';
 
@@ -31,8 +31,6 @@ const SettingsProvider = ({ children }: { children: ReactNode }) => {
    * 首帧的初始值由 `main.tsx` 传给它，这里只负责之后的每次改动。
    */
   const { setColorScheme } = useMantineColorScheme();
-  /** 背景图只在暗色主题铺：亮色切回默认底色，存的路径保留，切回暗色再生效 */
-  const isDark = useComputedColorScheme('light') === 'dark';
 
   /**
    * 同一轮里连改两项（如「设背景 + 关面板」）时，`settings` 还是上一次渲染的值，
@@ -67,13 +65,13 @@ const SettingsProvider = ({ children }: { children: ReactNode }) => {
     );
   }, [settings.glassStrength]);
 
-  /** 设了背景且当前是暗色时给根节点打标记：表头等跨 portal 的面从 `[data-wallpaper]` 换口径 */
+  /** 设了背景时给根节点打标记：表头等跨 portal 的面从 `[data-wallpaper]` 换口径 */
   useEffect(() => {
     document.documentElement.toggleAttribute(
       'data-wallpaper',
-      settings.wallpaper !== null && isDark,
+      settings.wallpaper !== null,
     );
-  }, [settings.wallpaper, isDark]);
+  }, [settings.wallpaper]);
 
   return (
     <SettingsContext.Provider value={{ settings, update }}>

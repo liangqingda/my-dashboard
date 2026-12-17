@@ -347,7 +347,7 @@ html[data-mantine-color-scheme='dark'] {
   --app-panel-control-bg: var(--app-surface-subtle);
   /* 控件选中抬亮：比凹槽面再亮一档，选中块在凹槽上能浮起来 */
   --app-panel-control-fill: var(--app-panel-row-hover);
-  /* 暗色版网站背景的两道面：画布雾面与顶栏 / 侧栏的浅着色，与浅色块同一份口径 */
+  /* 暗色主题的画布雾面与顶栏 / 侧栏浅着色 */
   --app-bg-veil: color-mix(
     in srgb,
     rgb(23 25 24 / 72%) var(--app-glass-strength),
@@ -435,7 +435,13 @@ html[data-mantine-color-scheme='dark'] {
   --app-code-color: var(--app-ink);
 }
 
-/* 背景透出时实色描线容易在亮画面上形成黑杠，统一降低描线的不透明度。 */
+/* 背景透出时降低描线的不透明度。 */
+:root[data-wallpaper] {
+  --app-line: color-mix(in srgb, var(--app-ink-soft) 40%, transparent);
+  --app-line-strong: color-mix(in srgb, var(--app-ink-soft) 50%, transparent);
+  --app-table-head-line: color-mix(in srgb, var(--app-ink-soft) 34%, transparent);
+}
+
 html[data-wallpaper][data-mantine-color-scheme='dark'] {
   --app-line: rgb(55 58 57 / 40%);
   --app-line-strong: rgb(74 77 76 / 50%);
