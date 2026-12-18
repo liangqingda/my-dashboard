@@ -1,0 +1,34 @@
+/**
+ * 技术笔记页（`/tech/study`）的常量。
+ * 分类的键与中文标题不在这里：学习笔记的分类就是 `study/` 的一级目录，由接口随数据下发。
+ */
+
+import type { SortDirection } from '@/hooks/useTableSort';
+
+import type { StudySort, StudySortKey } from './types';
+
+/** 表格里字段缺失时的占位，避免出现空单元格 */
+export const EMPTY_CELL = '—';
+
+/** 表格默认排序：更新时间新的在前——学习笔记按「最近写了哪篇」看得最多 */
+export const DEFAULT_STUDY_SORT: StudySort = {
+  direction: 'desc',
+  key: 'updated',
+};
+
+/** 各列的自然默认方向：标题按拼音升序，更新时间新的在前 */
+export const STUDY_SORT_DEFAULTS: Record<StudySortKey, SortDirection> = {
+  title: 'asc',
+  updated: 'desc',
+};
+
+/**
+ * 这一页在 localStorage 里的页面标识：对应路由 `/tech/study`
+ * （拼法见 `@/utils/page-storage`）。
+ */
+export const STUDY_STORAGE_SCOPE = 'tech-study';
+
+/** 筛选面板的宽度与最大高度：只有关键词一行 + 分类清单，比方案页窄一点 */
+export const FILTER_PANEL_WIDTH = 264;
+
+export const FILTER_PANEL_MAX_HEIGHT = 'min(68vh, 560px)';

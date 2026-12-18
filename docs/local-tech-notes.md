@@ -49,3 +49,22 @@
   把「仓库里还有其它改动」这一句带回页面提示——不把别的会话的改动捎进这次提交；
 - 归档不改笔记正文、不改分类与列表顺序，所以勾完留在原行；平铺时分类列补一颗「已掌握」徽标，
   分组时分类列整列收起（徽标随之隐藏，与英语笔记页同一口径）。
+
+## 学习笔记页（`/tech/study`）：按目录现扫，只读
+
+`study/` 是记录仓库的另一个根：这里放「概念 / 机制 / 演示 / 练习」的学习笔记，
+不进 `records/tech.json`、不进 `tech-notes.index.json`，也不归 `note.py check` 管，
+所以索引没有缓存文件可读——每次现扫目录。
+
+| 文件 | 职责 |
+| --- | --- |
+| `server/tech-notes/study-notes-index.ts` | 递归扫 `study/` 下的 `.md`（跳过 `assets`、隐藏目录、软链），拼索引：分类 = 一级目录，标题取正文第一个 H1 并去掉结尾「学习笔记」，`updatedAt` 取文件 mtime，按更新时间倒序 |
+| `server/tech-notes/study-notes.ts` | `GET /api/tech/study` 返回索引，`GET /api/tech/study?name=study/database/表.md` 返回 `{ path, content }`；只放行 `study/` 下、`.md` 结尾、不含 `..` 的路径，只读 |
+| `scripts/vite/snapshots/study-notes-snapshot.ts` | 构建期写 `study.index.json`，并按 `study/...` 原路径把正文落进 `dist/` |
+
+- 静态托管没有 API 时前端回退读 `study.index.json`，正文按相对路径取（逐段 URL 编码）；
+- 分类取自 `study/` 的一级目录：**目录在、还没有笔记的领域也出现在筛选面板里**（`count` 为 0），
+  否则空库时面板没有可选分类；六个默认领域有中文名映射，自开目录直接显示目录名；
+- 页面只读：不提供归档、删除、编辑——学习笔记的写入归记录仓库的 `skills/study-notes`
+  （显式调用，参数 `<领域>:<主题>`），本项目不复制那条路径；
+- 预览弹窗不提供「收起到程序坞」：坞窗恢复时没有正文可取，给按钮只会点开一个空壳。

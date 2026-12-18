@@ -1,0 +1,36 @@
+/* 学习笔记表格：边框、表头、行 hover、圆角外框与滚动由 FreeTable 统一负责，这里只补业务样式 */
+
+/* 标题列吃掉剩余宽度：表格三列里只有它是长文案，窄屏才尾部省略 */
+.nameWidth {
+  width: 60%;
+}
+
+/* 分类列放领域短名，固定宽度，窗口再宽也不跟着拉长 */
+.categoryWidth {
+  width: 8rem;
+}
+
+/* 「更新时间」放 2026/12/10 20:52 这种定长文案，与方案页同一档宽度 */
+.timeWidth {
+  width: 9.5rem;
+}
+
+/* 标题是整行的主信息：常规墨色；分类与时间降一档，不跟标题争亮度 */
+.name {
+  display: block;
+  color: var(--app-ink);
+}
+
+.category {
+  display: block;
+  color: var(--app-ink-soft);
+}
+
+/* 首屏取数时占住一行，别让空态文案在加载完成前闪一下 */
+.loading {
+  display: block;
+  padding: 18px 0;
+  color: var(--app-ink-faint);
+  font-size: 0.805rem;
+  text-align: center;
+}

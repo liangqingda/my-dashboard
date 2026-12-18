@@ -1,0 +1,24 @@
+/*
+ * 面板整体：纵向铺满弹层高度。内容区到顶就在内部滚动，底部「重置」一行始终沉在面板底部、
+ * 不跟着内容滚走；弹层没到限高时（内容很少）面板高度由内容撑开，footer 自然落在最后一行。
+ * 与方案页筛选面板同一套骨架，只是这里没有日历那一档。
+ */
+.shell {
+  flex-direction: column;
+  max-height: inherit;
+  overflow-y: hidden;
+}
+
+/* 可滚动的内容区：关键词与分类清单都走这里，滑块贴住弹层右缘不压文字 */
+.scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* 底部收尾行：不随内容收缩，固定在面板底部 */
+.footer {
+  flex: 0 0 auto;
+}

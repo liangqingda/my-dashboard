@@ -193,7 +193,7 @@ const TechNotes = () => {
         }
         fill
         onToggleFilter={() => setNotesFilterOpen(!notesFilterOpen)}
-        title="技术笔记"
+        title="技术方案"
       >
         <Stack className={styles.shell} gap="sm">
           {error !== null ? (

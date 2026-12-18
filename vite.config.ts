@@ -9,6 +9,7 @@ import type { Plugin } from 'vite';
 import { englishNotesSnapshot } from './scripts/vite/snapshots/english-notes-snapshot.ts';
 import { englishRecordsSnapshot } from './scripts/vite/snapshots/english-records-snapshot.ts';
 import { govJobNotesSnapshot } from './scripts/vite/snapshots/gov-job-notes-snapshot.ts';
+import { studyNotesSnapshot } from './scripts/vite/snapshots/study-notes-snapshot.ts';
 import { techNotesSnapshot } from './scripts/vite/snapshots/tech-notes-snapshot.ts';
 import { assets } from './scripts/vite/assets.ts';
 import { buildVersion } from './scripts/vite/build-version.ts';
@@ -119,6 +120,7 @@ export default defineConfig({
     englishRecordsSnapshot(rootDir),
     govJobNotesSnapshot(rootDir),
     techNotesSnapshot(rootDir),
+    studyNotesSnapshot(rootDir),
     buildVersion(),
     assets(),
     implicitScssModules(),

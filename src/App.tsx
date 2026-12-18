@@ -25,6 +25,7 @@ const DatabasesPostgres = lazy(() =>
   loadChunk(() => import('@/pages/DatabasesPostgres')),
 );
 const TechNotes = lazy(() => loadChunk(() => import('@/pages/TechNotes')));
+const TechStudy = lazy(() => loadChunk(() => import('@/pages/TechStudy')));
 const GovJobNotes = lazy(() => loadChunk(() => import('@/pages/GovJobNotes')));
 
 const App = () => (
@@ -43,6 +44,7 @@ const App = () => (
                   path="/databases/postgres"
                 />
                 <Route element={<TechNotes />} path="/tech/notes" />
+                <Route element={<TechStudy />} path="/tech/study" />
                 <Route element={<GovJobNotes />} path="/gov-job/notes" />
                 <Route element={<EnglishNotes />} path="/english/notes" />
                 <Route

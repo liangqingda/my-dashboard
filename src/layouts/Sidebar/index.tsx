@@ -51,7 +51,15 @@ const navItems: NavItem[] = [
       },
     ],
   },
-  { key: 'tech-notes', label: '技术', to: '/tech/notes', icon: IconBulb },
+  {
+    key: 'tech',
+    label: '技术',
+    icon: IconBulb,
+    children: [
+      { key: 'tech-notes', label: '方案', to: '/tech/notes', icon: IconBulb },
+      { key: 'tech-study', label: '笔记', to: '/tech/study', icon: IconNotes },
+    ],
+  },
   { key: 'gov-job-notes', label: '公考', to: '/gov-job/notes', icon: IconSchool },
   {
     key: 'english',
