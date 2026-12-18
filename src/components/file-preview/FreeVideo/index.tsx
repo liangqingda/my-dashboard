@@ -86,6 +86,7 @@ const FreeVideo = ({
   resume,
   src,
   tipDark = false,
+  title,
   videoRef,
 }: FreeVideoProps) => {
   const ownRef = useRef<HTMLVideoElement | null>(null);
@@ -417,6 +418,7 @@ const FreeVideo = ({
           previewWidth={previewSize.width}
           requestFrame={requestFrame}
           tipDark={tipDark}
+          title={title}
         />
       </div>
 

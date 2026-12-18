@@ -30,6 +30,11 @@ export type SeekPreviewOptions = {
 
 /** 控制栏入参 */
 export type VideoControlsProps = {
+  /**
+   * 当前文件名（标题）：只在画面铺开（整屏 / 网页全屏）时排在时间右侧，
+   * 普通尺寸下 header 已有标题，控制栏不再重复展示。不传则不显示。
+   */
+  title?: string;
   /** 当前播放时间（秒） */
   currentTime: number;
   /** 视频总时长（秒）；还没解出元数据时为 0 */

@@ -51,7 +51,7 @@
   批量只从列表瓦片攒，预览里不动那一批。
   **整屏全屏与其它弹窗同一套位置与图标**——外壳那颗 `FreeIconAction`（`IconMaximize` / 进入后
   `IconMinimize`，`F` 同一档），与收坞按钮同一组、排在它左边；控制栏不再另画一颗。
-  整屏全屏或网页全屏时给 `FreeVideo` 传 `expanded`：播放键与前后箭头的图标放大一档，按钮盒子与间距不变；
+  整屏全屏或网页全屏时给 `FreeVideo` 传 `expanded`：播放键与前后箭头的图标放大一档，按钮盒子与间距不变，时间右侧补一行文件名；
   画面仍完整显示、**不裁**：全屏时屏幕比例由设备定，16:9 的片子放在 16:10 的屏幕上 `contain`
   会上下留空带，那两条空带是纯黑（`FreeVideo` 不铺模糊延展底）。
 - **编辑 / 删除只报请求**：`onRequestEdit(id, name)` 打开的是页面已有的重命名弹窗（`RenameEntryModal`），
@@ -215,7 +215,7 @@
 ## 实现约束
 
 - `FreeVideo` 只认 `src` / `videoRef` / `nav` / `previewScale` / `actions` / `resume` / `onProgress` /
-  `onHoverFrameGrabberReady` / `detached` / `tipDark` / `className`；视频元素引用交给弹窗复用（截图、空格播放、
+  `onHoverFrameGrabberReady` / `detached` / `tipDark` / `className` / `title`；视频元素引用交给弹窗复用（截图、空格播放、
   静音与方向键快进都读它），悬停帧的抓取函数由 `useFrameCapture` 收着，截图时先试它、拿不到再退回视频元素当前画面。
   续播点与进度回报由 `useVideoResume` 接进播放器：播放期间只更新内存快照，弹窗关窗 / 收坞时
   才用 `useSaveProgressOnClose` 落盘一次，弹窗本身不碰存储细节；读 / 写是否放行由「续播开关 + 作用范围」

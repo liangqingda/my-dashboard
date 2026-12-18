@@ -19,6 +19,7 @@ import { type PointerEvent as ReactPointerEvent } from 'react';
 import { Slider } from '@mantine/core';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { formatDuration } from '@/utils/format';
 
 import PlayerPauseIcon from '../PlayerIcons/PlayerPauseIcon';
@@ -64,6 +65,7 @@ const VideoControls = ({
   previewWidth,
   requestFrame,
   tipDark = false,
+  title,
 }: VideoControlsProps) => {
   /** 铺成全屏（整屏 / 网页全屏）时图标放大一档：盒子仍是 CONTROL_BUTTON_SIZE，只有图形变大 */
   const playIconSize = expanded ? PLAY_ICON_SIZE_EXPANDED : PLAY_ICON_SIZE;
@@ -214,6 +216,17 @@ const VideoControls = ({
           <span className={styles.time}>
             {formatDuration(currentTime)} / {formatDuration(duration)}
           </span>
+
+          {/* 铺开全屏后时间右侧补一行文件名：普通尺寸下 header 已有标题，这里不重复 */}
+          {expanded && title ? (
+            <FreeTruncatedText
+              className={styles.title}
+              ellipsis="end"
+              inline
+              text={title}
+              tipDark={tipDark}
+            />
+          ) : null}
         </div>
 
         <div className={styles.right}>{actions}</div>

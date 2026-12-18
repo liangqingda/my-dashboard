@@ -456,6 +456,7 @@ const VideoPreviewModal = ({
                 resume={anchorResume.resume}
                 src={anchorItem.src}
                 tipDark
+                title={anchorItem.name}
                 videoRef={anchor.visible ? videoRef : undefined}
               />
             </div>
@@ -486,6 +487,7 @@ const VideoPreviewModal = ({
                 resume={resume}
                 src={activeItem.src}
                 tipDark
+                title={activeItem.name}
                 videoRef={videoRef}
               />
             </div>
