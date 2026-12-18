@@ -147,6 +147,8 @@
   min-width: 0;
   padding: 0;
   background: transparent;
+  /* 显式基准墨色：不继承行 hover 的主色，悬停右侧开合空白时标题不会跟着变绿 */
+  color: var(--app-ink);
   /* 与 `.parent` 同一档：字号显式落在分组行的根节点，label 从这里继承，和顶层入口等大 */
   font-size: 0.85rem;
 }
@@ -156,9 +158,10 @@
   font-size: 0.85rem;
 }
 
-/* 内层 NavLink 的组件库灰底 hover 压掉：整行底色由外层 `.row` 统一给 */
+/* 标题链接 hover：只把标题自己的文字 / 图标提到主色，不带动整行 */
 .row .groupLink:hover {
   background: transparent;
+  color: var(--app-accent);
 }
 
 /*
