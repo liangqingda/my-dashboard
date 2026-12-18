@@ -10,6 +10,7 @@
 
 import dayjs from 'dayjs';
 
+import { pathMatchesQuery } from '@/utils/path-search';
 import type { TechRecord } from '@/utils/tech-notes';
 
 import type { NotesFilterCondition, NotesTimeRange } from '../types';
@@ -83,9 +84,9 @@ export const filterRecords = (
 
   return records.filter((record) => {
     if (filteringByKeyword) {
+      const pathHit = pathMatchesQuery(record.note, query);
       const haystack = [
         record.id,
-        record.note,
         record.title,
         record.summary,
         categoryLabel(categoryLabels, record.category),
@@ -94,7 +95,7 @@ export const filterRecords = (
         .join(' ')
         .toLowerCase();
 
-      if (!haystack.includes(query)) {
+      if (!pathHit && !haystack.includes(query)) {
         return false;
       }
     }

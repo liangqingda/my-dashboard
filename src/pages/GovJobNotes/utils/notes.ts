@@ -6,6 +6,7 @@
 import dayjs from 'dayjs';
 
 import { formatDateTime } from '@/utils/format';
+import { pathMatchesQuery } from '@/utils/path-search';
 
 import type {
   GovJobCategory,
@@ -125,14 +126,18 @@ const keywordMatch = (
     return true;
   }
 
-  return [
-    item.name,
-    item.id,
-    item.title,
-    item.summary,
-    item.tags.join(' '),
-    categoryLabel(maps, item.categoryKey),
-  ].some((text) => text.toLowerCase().includes(needle));
+  const pathHit = pathMatchesQuery(item.name, needle);
+
+  return (
+    pathHit ||
+    [
+      item.id,
+      item.title,
+      item.summary,
+      item.tags.join(' '),
+      categoryLabel(maps, item.categoryKey),
+    ].some((text) => text.toLowerCase().includes(needle))
+  );
 };
 
 /** 复习状态过滤：已过期 / 今天到期 / 7 天内到期 / 未排期 */

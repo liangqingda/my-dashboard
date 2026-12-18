@@ -10,6 +10,8 @@
 
 import dayjs from 'dayjs';
 
+import { pathMatchesQuery } from '@/utils/path-search';
+
 import type {
   NoteSummary,
   NotesFilterCondition,
@@ -52,11 +54,16 @@ const buildWindow = (
   return { start: dayjs(now).subtract(1, range).valueOf(), end: now };
 };
 
-/** 关键词是否命中一条摘要：路径、记录 ID、文件名与目标知识点任一包含即算，大小写不敏感 */
-const matchesKeyword = (note: NoteSummary, query: string): boolean =>
-  note.name.toLowerCase().includes(query) ||
-  note.recordId.toLowerCase().includes(query) ||
-  note.topic.toLowerCase().includes(query);
+/** 关键词是否命中一条摘要：路径（剥 `notes/` 前缀后归一）、记录 ID、目标知识点任一命中即算，大小写不敏感 */
+const matchesKeyword = (note: NoteSummary, query: string): boolean => {
+  const pathHit = pathMatchesQuery(note.name, query);
+
+  return (
+    pathHit ||
+    note.recordId.toLowerCase().includes(query) ||
+    note.topic.toLowerCase().includes(query)
+  );
+};
 
 /** 有没有条件真的生效：决定 header 筛选图标高亮与「没筛到」的文案 */
 export const isNotesFilterActive = (
