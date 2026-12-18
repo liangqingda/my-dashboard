@@ -326,7 +326,7 @@ export type NotesTimeRange = 'all' | 'hour' | 'day' | 'week' | 'month' | 'date';
 
 /** 列表筛选条件：关键词 + 时间范围 + 指定日期 + 分类 */
 export type NotesFilterCondition = {
-  /** 关键词；空串表示不按关键词筛，匹配文件名与目标知识点 */
+  /** 关键词；空串表示不按关键词筛，匹配 md 相对路径、记录 ID、文件名与目标知识点 */
   keyword: string;
   /** 时间范围 */
   range: NotesTimeRange;

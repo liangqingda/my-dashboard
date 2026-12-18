@@ -113,7 +113,7 @@ export const updatedLabel = (iso: string): string => {
   return ms === null ? '' : formatDateTime(ms);
 };
 
-/** 关键词是否命中：标题、摘要、标签与分类名 */
+/** 关键词是否命中：路径、记录 ID、标题、摘要、标签与分类名 */
 const keywordMatch = (
   item: GovJobItem,
   keyword: string,
@@ -126,6 +126,8 @@ const keywordMatch = (
   }
 
   return [
+    item.name,
+    item.id,
     item.title,
     item.summary,
     item.tags.join(' '),

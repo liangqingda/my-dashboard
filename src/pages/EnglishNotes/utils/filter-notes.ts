@@ -1,11 +1,11 @@
 /**
  * 列表筛选的纯函数：按关键词、「笔记更新时间」与分类过滤摘要。
  *
- * 关键词只在已取到本页的摘要字段里做大小写不敏感子串匹配（文件名 + 目标知识点），
- * 不回服务端重查、也不拉正文；时间口径都用笔记更新时间（`NoteSummary.updatedAt`，
- * 由读盘侧解析好）：最近 N 小时 / 天 / 周 / 月按日历单位回退，指定日期按那一天
- * 00:00–23:59 取整。时间未知（解析不出来）的笔记在时间档位下一律不出现——
- * 没法证明它在范围内，宁可少给也不要给错的；各维度之间是「与」的关系。
+ * 关键词只在已取到本页的摘要字段里做大小写不敏感子串匹配（md 相对路径、记录 ID、
+ * 文件名、目标知识点），不回服务端重查、也不拉正文；时间口径都用笔记更新时间
+ * （`NoteSummary.updatedAt`，由读盘侧解析好）：最近 N 小时 / 天 / 周 / 月按日历单位
+ * 回退，指定日期按那一天 00:00–23:59 取整。时间未知（解析不出来）的笔记在时间档位下
+ * 一律不出现——没法证明它在范围内，宁可少给也不要给错的；各维度之间是「与」的关系。
  */
 
 import dayjs from 'dayjs';
@@ -52,9 +52,10 @@ const buildWindow = (
   return { start: dayjs(now).subtract(1, range).valueOf(), end: now };
 };
 
-/** 关键词是否命中一条摘要：文件名与目标知识点任一包含即算，大小写不敏感 */
+/** 关键词是否命中一条摘要：路径、记录 ID、文件名与目标知识点任一包含即算，大小写不敏感 */
 const matchesKeyword = (note: NoteSummary, query: string): boolean =>
   note.name.toLowerCase().includes(query) ||
+  note.recordId.toLowerCase().includes(query) ||
   note.topic.toLowerCase().includes(query);
 
 /** 有没有条件真的生效：决定 header 筛选图标高亮与「没筛到」的文案 */

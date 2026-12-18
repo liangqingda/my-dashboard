@@ -80,7 +80,7 @@ const NotesFilter = ({
             clearLabel="清空关键词"
             label="关键词"
             onChange={onKeywordChange}
-            placeholder="文件名、知识点里搜"
+            placeholder="路径、记录 ID、文件名、知识点里搜"
             styles={PANEL_FIELD_STYLES}
             value={keyword}
           />
