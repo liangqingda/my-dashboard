@@ -6,6 +6,8 @@
  */
 
 .row {
+  display: flex;
+  align-items: center;
   color: var(--app-ink-soft);
   font-family: var(--app-serif);
   font-size: calc(0.85rem + 2px - var(--outline-shrink, 0px));
@@ -13,51 +15,31 @@
 }
 
 /*
- * 整行按钮：撑满这一行的宽度，标题与折叠图标在内部按「标题 1fr + 图标 14px」两格排。
- * 两格都落在按钮里，行内任意位置（含图标与缝隙）都是同一个点击区。
- * 叶子条目也走这一层，右侧那格空着——有没有图标都不会让同一层的标题错位。
+ * 展开 / 收起热区：标题之后直到行尾的整段都是它，高度铺满整行——
+ * 点标题右后方任意一处都算，不再只有那颗 14px 图标能点。
+ * 标题被挤到省略时热区仍有这一段最小宽度，图标始终贴在最右侧。
  */
-.rowButton {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 14px;
+.toggle {
+  display: flex;
+  flex: 1 1 auto;
+  align-self: stretch;
   align-items: center;
-  gap: 2px;
-  width: 100%;
+  justify-content: flex-end;
+  min-width: 24px;
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  text-align: left;
+  color: var(--app-ink-faint);
   cursor: pointer;
 }
 
-/* hover 只把文字与图标一起染主色，口径与叶子条目一致 */
-.rowButton:not(:disabled):hover,
-.rowButton:not(:disabled):hover .item,
-.rowButton:not(:disabled):hover .slot {
+.toggle:not(:disabled):hover {
   color: var(--app-accent);
 }
 
-/* disabled 的整行按钮不响应 hover，指针不要留在 pointer 上 */
-.rowButton:disabled,
-.rowButton:disabled .item,
-.rowButton:disabled .item:hover {
-  color: inherit;
+/* disabled 的折叠按钮不响应 hover，指针不要留在 pointer 上 */
+.toggle:disabled {
   cursor: default;
-}
-
-/* 折叠图标的格子：始终贴在这一行的最右侧（它是整行按钮里的一格，不再是独立按钮） */
-.slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 18px;
-  border-radius: 2px;
-  color: var(--app-ink-faint);
 }
 
 /* 展开时朝下、收起时朝右；只用 transform，不换图标 */
@@ -76,6 +58,8 @@
 }
 
 .item {
+  /* 叶子条目占满整行：点行内哪儿都跳到正文 */
+  flex: 1 1 auto;
   padding: 3px 5px;
   border: 0;
   border-radius: var(--app-nav-row-radius);
@@ -105,6 +89,15 @@
 /* disabled 的按钮不响应 hover，指针不要留在 pointer 上 */
 .item:disabled {
   cursor: default;
+}
+
+/*
+ * 有子标题时标题按文字宽度收，把行尾整段让给展开 / 收起热区。
+ * 宽度要压过 FreeTruncatedText 内层那条 `width: 100%`，所以写成两类的组合选择器。
+ */
+.item.itemBranch {
+  flex: 0 1 auto;
+  width: auto;
 }
 
 /* 一级：最深色 + 字号最大，作为整篇的骨架（字重只到 500，再粗就闷） */

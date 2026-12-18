@@ -660,9 +660,9 @@ export type OutlineNavListProps = {
   disabled: boolean;
   /** 已展开的节点 key 集合 */
   expanded: ReadonlySet<string>;
-  /** 点击叶子标题跳转；参数是标题在正文里的下标（有子标题的条目整行是开关，不走这条） */
+  /** 点标题文字跳转；参数是标题在正文里的下标 */
   onSelect: (index: number) => void;
-  /** 点有子标题的那一行（整行任意位置）时展开 / 收起它的子标题 */
+  /** 点标题右侧那一段热区时展开 / 收起某个节点的子标题 */
   onToggle: (key: string) => void;
   /** 缩进深度，顶层为 1；每深一层多一段缩进和一条左侧引导线 */
   depth?: number;
@@ -676,15 +676,15 @@ export type OutlineNavItemProps = {
   active: boolean;
   /** 编辑态下禁用跳转 */
   disabled: boolean;
-  /** 有子标题：整行成为展开 / 收起开关，标题右侧显示折叠图标 */
+  /** 有子标题：标题右侧显示折叠图标，并把标题之后直到行尾的整段作为展开 / 收起热区 */
   hasChildren: boolean;
   /** 子标题当前是否展开 */
   expanded: boolean;
   /** 标题层级 1–4，决定字号 / 字重 / 颜色（缩进由 List 的引导线表示） */
   level: MarkdownOutlineHeading['level'];
-  /** 没有子标题时点击这一条跳转正文（有子标题时用 onToggle，不跳转） */
+  /** 点击标题文字跳转正文（有子标题的条目也照样跳，不展开） */
   onSelect: () => void;
-  /** 有子标题时点击整行任意位置：展开 / 收起子标题 */
+  /** 有子标题时点标题右侧热区：展开 / 收起子标题 */
   onToggle: () => void;
   /** 标题纯文本；被省略号截断时用 tip 展示完整内容 */
   text: string;

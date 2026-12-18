@@ -36,7 +36,7 @@ const OutlineNavList = ({
             expanded={isExpanded}
             hasChildren={hasChildren}
             level={node.heading.level}
-            /* 只有叶子条目会用到它：有子标题的整行是开关，点它不跳转 */
+            /* 点标题文字只跳到正文；展开 / 收起归右侧那一段热区 */
             onSelect={() => onSelect(node.index)}
             onToggle={() => onToggle(node.heading.key)}
             text={node.heading.text}
