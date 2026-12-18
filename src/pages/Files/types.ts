@@ -39,6 +39,9 @@ export type VideoAppOption = {
   path: string;
 };
 
+/** 一部视频的时长（秒）：中间件读不出来时为 null，瓦片不显示这一项 */
+export type VideoDuration = number | null;
+
 /** 视频点击后的去向：弹窗预览 / 交给外部应用 */
 export type VideoOpenMode = 'preview' | 'external';
 

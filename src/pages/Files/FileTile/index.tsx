@@ -8,7 +8,7 @@ import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { useHoverIntent } from '@/hooks/useHoverIntent';
 import { useThumbImage } from '@/hooks/useThumbImage';
 import { cx } from '@/utils/cx';
-import { formatBytes } from '@/utils/format';
+import { formatBytes, formatDuration } from '@/utils/format';
 import { fileThumbUrl, videoAppIconUrl } from '@/utils/media-urls';
 import { DEFAULT_THUMB_SIZE } from '@/utils/thumb-size';
 
@@ -29,15 +29,15 @@ import styles from './index.scss';
  * 封面按设置面板的「视频封面」「图片封面」走：视频可摆视频帧、所选播放器的图标，
  * 或默认的视频图标；图片可摆缩略图或默认的图片图标（摆分类图标时不请求缩略图）。
  * 只摆分类图标时图源位收成与图标等大的方盒（不占 16:10 画面高盒），省下的纵向空间让文件名多排行；
- * 视频不是「应用图标」那一档时，播放器图标缩到体积右侧，点它绕开弹窗直接交给外部应用；
- * 视频帧 / 默认图标都照此保留识别入口。取不到图源回落分类图标。
+ * 体积这一行是「体积 →（视频有值时）一道竖线 + 时长 → iCloud 下载徽标 / 图片分类徽标」，
+ * 时长由调用方整层问好再传 `durationSeconds`（瓦片自己不请求），`null` 时整段不画。
+ * 「用外部播放器打开」那颗按钮归 `EntryTileActions`，不挂在体积旁。取不到图源回落分类图标。
  * hover 时右上角浮出重命名 / 删除按钮（图片另有一颗「设为桌面墙纸」，图片 / 视频另有
  * 「加入程序坞」，另有一颗「加入 / 移出待拖拽区」），同时盖一层暗色遮罩：缩略图与视频帧都偏亮，
  * 不压一层按钮和文字都看不清。遮罩盖住图源、文字与按钮浮在它上面。
  * 视频 / 图片 / Markdown（调用方传了 `onOpen`）整块可点，交给对应的预览弹窗；
  * 文本类文件（传了 `onOpenInEditor`）整块可点，交给 VSCode，hover 时补一句「点击通过 VSCode 打开」；
  * 其余文件仍只是展示。
- * 体积旁的播放器小图标可单独点（`onOpenExternal`），绕开弹窗直接交给外部应用。
  * 名称最多两行，超出做尾部省略：瓦片宽度会在静止状态下变（设置面板调），尾部省略按当下宽度现量，
  * 宽度调小后不会涨成三、四行；hover 时给全量。
  * 指针停到视频瓦片上时先悄悄预取文件头，点开时首帧不必再等一次往返。
@@ -48,6 +48,7 @@ const FileTile = memo(
   ({
     docked = false,
     dragging = false,
+    durationSeconds = null,
     file,
     hideActions = false,
     imageThumbStyle = 'thumb',
@@ -76,8 +77,8 @@ const FileTile = memo(
     /** 视频封面选了播放器图标：大图位摆所选应用 / 默认播放器的图标 */
     const usesAppIcon = isVideo && videoThumbStyle === 'app-icon';
     /**
-     * 封面选了「默认」：大图位摆分类图标、不请求缩略图。视频仍把播放器图标缩在体积右侧，
-     * 那是「用外部应用打开」的入口；图片摆分类图标后不必再补类型徽标。
+     * 封面选了「默认」：大图位摆分类图标、不请求缩略图；图片摆分类图标后不必再补类型徽标。
+     * 「用外部播放器打开」那颗按钮不在这里，归 `EntryTileActions` 的操作组。
      */
     const usesCategoryIcon =
       (isVideo && videoThumbStyle === 'icon') ||
@@ -133,6 +134,15 @@ const FileTile = memo(
      */
     const showsImageBadge = file.category === 'image' && thumbSrc !== null;
 
+    /**
+     * 视频时长文案：只有视频有，读不到（null）就是 null，体积旁整段不画——
+     * 不留一条两边空着的竖线。`1:58:20` 这类格式由 `formatDuration` 统一排。
+     */
+    const durationLabel =
+      isVideo && durationSeconds !== null && durationSeconds > 0
+        ? formatDuration(durationSeconds)
+        : null;
+
     const content = (
       <>
         {showsCategoryIcon ? (
@@ -171,6 +181,12 @@ const FileTile = memo(
           />
           <span className={styles.meta}>
             {formatBytes(file.size)}
+            {durationLabel === null ? null : (
+              <>
+                <span aria-hidden="true" className={styles.metaDivider} />
+                <span>{durationLabel}</span>
+              </>
+            )}
             {cloudPlaceholder ? (
               <Tooltip label="iCloud 云端文件，预览时下载到本机" withArrow>
                 <IconCloudDownload

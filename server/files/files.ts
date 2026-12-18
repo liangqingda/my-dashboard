@@ -26,6 +26,8 @@
  *   （`<文件名> - N.<扩展名>` 递增），返回落盘路径；
  * - `POST /api/files/wallpaper`：body `{ path }` 把一张本机图片设为桌面墙纸（所有屏幕与空间）；
  * - `GET /api/files/video-apps`：列出能播放视频的本机应用（`open -a` 用应用名），供设置里选外部播放器；
+ * - `POST /api/files/video-durations`：body `{ paths: string[] }` 一批视频的时长（秒，读不出来为 null），
+ *   供网格瓦片在体积旁显示「1:58:20」；
  * - `GET /api/files/markdown?path=<绝对路径>`：读一篇 Markdown 的正文，供文件页的内置预览；
  * - `POST /api/files/open`：body `{ path, app? }` 用外部播放器打开（`app` 优先，其次 IINA，再回落系统默认），返回 `{ app }`；
  * - `POST /api/files/open-editor`：body `{ path, kind? }` 用 VSCode 打开一个文本文件或文件夹（`kind: 'folder'`），
@@ -47,6 +49,7 @@ import { errorCode } from '../shared/http-error.ts';
 
 import { appIconPng } from './files-app-icons.ts';
 import { cropImageFile } from './files-crop.ts';
+import { probeVideoDurations, warmDurationHelper } from './files-durations.ts';
 import { fileThumb } from './files-thumbs.ts';
 import {
   launchAppBundle,
@@ -128,6 +131,12 @@ const sendErrorResponse = (
  */
 const FILE_CACHE_CONTROL = 'private, max-age=600';
 
+/** 时长查询的请求体上限：一条路径最长也就一两百字节，64KB 够一层目录的整批视频 */
+const DURATION_BODY_LIMIT = 64 * 1024;
+
+/** 一次最多问多少条：一层目录的视频量远不到这个数，拦住恶意拼出来的一整屏路径 */
+const DURATION_PATH_LIMIT = 400;
+
 /** 从 `?dir=` 取目录路径；没带参数返回 null（回落主目录） */
 const dirFromUrl = (url: string | undefined): string | null => {
   const query = url?.split('?')[1] ?? '';
@@ -193,6 +202,21 @@ const bodyPids = (body: Record<string, unknown>, key: string): number[] => {
   return raw.filter(
     (item): item is number => Number.isInteger(item) && (item as number) > 1,
   );
+};
+
+/** 从 body 取路径数组：只留非空字符串、去重，并在上限处截断（路径校验在视频那一层） */
+const bodyPaths = (body: Record<string, unknown>, key: string): string[] => {
+  const raw = body[key];
+
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+
+  const paths = raw.filter(
+    (item): item is string => typeof item === 'string' && item.length > 0,
+  );
+
+  return [...new Set(paths)].slice(0, DURATION_PATH_LIMIT);
 };
 
 /**
@@ -439,6 +463,7 @@ const serveAppIcon = async (
 export const warmFileHelpers = (): void => {
   warmNativePicker();
   warmWallpaperHelper();
+  warmDurationHelper();
 };
 
 export const files = (): Router => {
@@ -569,6 +594,37 @@ export const files = (): Router => {
         res.end(JSON.stringify({ apps }));
       } catch (error) {
         sendErrorResponse(res, error, '读取播放器列表失败');
+      }
+
+      return;
+    }
+
+    /**
+     * 一批视频的时长：网格瓦片在体积旁边显示「1:58:20」。
+     * 只收视频路径，别的类型与不存在的一律记 null（瓦片不显示这一项，不算错误）。
+     */
+    if (pathname === '/video-durations') {
+      if (req.method !== 'POST') {
+        res.statusCode = 405;
+        res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+        return;
+      }
+
+      if (!isSameOrigin(req)) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
+
+        return;
+      }
+
+      try {
+        const body = await readJsonBody(req, DURATION_BODY_LIMIT);
+        const durations = await probeVideoDurations(bodyPaths(body, 'paths'));
+
+        res.end(JSON.stringify({ durations }));
+      } catch (error) {
+        sendErrorResponse(res, error, '读取视频时长失败');
       }
 
       return;

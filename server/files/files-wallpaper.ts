@@ -16,27 +16,19 @@
  */
 
 import { execFile } from 'node:child_process';
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
-import path from 'node:path';
 import { promisify } from 'node:util';
 
 // 显式 `.ts`：单测用 Node 原生类型剥离直接跑这一层，不经过 Vite 的 `.js → .ts` 解析
 
 import { withCode } from '../shared/http-error.ts';
+import { swiftHelper } from '../shared/swift-helper.ts';
 
 import { openImageFile } from './files-images.ts';
 
 const execFileAsync = promisify(execFile);
 
-/** 缓存目录与二进制路径：与目录选择框共用同一处，不进版本库也不污染项目根 */
-const CACHE_DIR = path.join(
-  process.cwd(),
-  'node_modules',
-  '.cache',
-  'my-dashboard-files',
-);
-const BINARY_PATH = path.join(CACHE_DIR, 'set-wallpaper');
-const SOURCE_PATH = path.join(CACHE_DIR, 'set-wallpaper.swift');
+/** 助手名：缓存里的可执行文件与源码都按它起名 */
+const HELPER_NAME = 'set-wallpaper';
 
 /** 等桌面进程回来的节奏：launchd 通常 1–2 秒内拉起，最多等 3 秒 */
 const RESTART_POLL_INTERVAL_MS = 200;
@@ -159,7 +151,7 @@ do {
 print(updated)
 `;
 
-/** 编译只跑一次：并发点击共用同一个 Promise，失败记成 null，之后不再重试 */
+/** 编译只跑一次：并发点击共用同一个 Promise */
 let buildTask: Promise<string | null> | null = null;
 
 /** 取命令错误的 stdout / stderr / message，拼成一段用于归类文案的文本 */
@@ -173,69 +165,21 @@ const errorText = (error: unknown): string => {
   return `${record.message ?? ''} ${record.stderr ?? ''}`;
 };
 
-/** 读缓存状态：源码没变、二进制比源码新就直接用 */
-const readReadyBinary = async (): Promise<string | null> => {
-  try {
-    const [binaryInfo, sourceInfo] = await Promise.all([
-      stat(BINARY_PATH),
-      stat(SOURCE_PATH),
-    ]);
+/** `killall` 报「没有这个进程」：桌面进程此刻没在跑，不当作失败 */
+export const isAgentAbsent = (error: unknown): boolean =>
+  /No matching processes/i.test(errorText(error));
 
-    return binaryInfo.mtimeMs >= sourceInfo.mtimeMs ? BINARY_PATH : null;
-  } catch {
-    return null;
-  }
-};
+/** 取（并按需编译）墙纸助手；编译器缺失或失败返回 null */
+const wallpaperBinary = (): Promise<string | null> => {
+  buildTask ??= swiftHelper(HELPER_NAME, SWIFT_SOURCE);
 
-/** 把源码写进缓存；内容没变就不重复写，避免无谓改动二进制时间戳 */
-const writeSource = async (): Promise<void> => {
-  try {
-    const current = await readFile(SOURCE_PATH, 'utf8');
-
-    if (current === SWIFT_SOURCE) {
-      return;
-    }
-  } catch {
-    /* 没有旧源码就照常写 */
-  }
-
-  await mkdir(CACHE_DIR, { recursive: true });
-  await writeFile(SOURCE_PATH, SWIFT_SOURCE, 'utf8');
-};
-
-/** 编译助手；只在 macOS 上尝试，编译器缺失或失败返回 null */
-const buildBinary = async (): Promise<string | null> => {
-  if (process.platform !== 'darwin') {
-    return null;
-  }
-
-  const ready = await readReadyBinary();
-
-  if (ready !== null) {
-    return ready;
-  }
-
-  try {
-    await writeSource();
-    await execFileAsync('swiftc', ['-O', SOURCE_PATH, '-o', BINARY_PATH], {
-      timeout: 60_000,
-    });
-
-    return BINARY_PATH;
-  } catch {
-    return null;
-  }
+  return buildTask;
 };
 
 /** 预编译：本机宿主起来就在后台准备，第一次点按钮时通常已经就绪 */
 export const warmWallpaperHelper = (): void => {
-  buildTask ??= buildBinary();
-  void buildTask.catch(() => null);
+  void wallpaperBinary();
 };
-
-/** `killall` 报「没有这个进程」：桌面进程此刻没在跑，不当作失败 */
-export const isAgentAbsent = (error: unknown): boolean =>
-  /No matching processes/i.test(errorText(error));
 
 /** 等一拍再查进程有没有回来，避免刚 kill 就判定没起来 */
 const sleep = (ms: number): Promise<void> =>
@@ -294,12 +238,9 @@ export const setDesktopWallpaper = async (
 
   warmWallpaperHelper();
 
-  const binary = await (buildTask ?? buildBinary());
+  const binary = await wallpaperBinary();
 
   if (binary === null) {
-    /** 编译失败不记死：用户装好命令行工具后，下一次点击再试一次 */
-    buildTask = null;
-
     throw withCode(
       '换墙纸需要一个原生助手：装好 Xcode 命令行工具（xcode-select --install）后再试',
       'EINVAL',

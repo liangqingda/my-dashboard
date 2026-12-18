@@ -24,6 +24,7 @@
 | 发 HTTP 请求、解回包 | `@/utils/http` 的 `fetchResponse(url, options)`（要 `Response` 自己读）/ `fetchJson(url, options)`（JSON + `parse` 形状校验）/ `readJson(response, label)`；失败一律抛 `HttpError`（带 `status` / `code`）。不要在页面里直接 `fetch`，也不要在调用方手拼「读取失败（HTTP x）」 |
 | 判断一个值是不是普通对象 | `@/utils/is-object` 的 `isObject(value)`（数组与 `null` 都不算） |
 | 时间格式化 | `@/utils/format` 的 `formatClock` / `formatTime` / `formatDateTime` / `formatDate`（不要在调用方就地 `new Intl.DateTimeFormat`） |
+| 时长（一段秒数）转 `mm:ss` / `h:mm:ss` | `@/utils/format` 的 `formatDuration(seconds)`（播放器控制栏与文件瓦片的时长共用，别再写第二份） |
 | 字节数转可读体积 | `@/utils/format` 的 `formatBytes(bytes)`（B / KB / MB / GB / TB，别在页面里再写一份） |
 | 多 class 拼接 | `@/utils/cx` 的 `cx(...)`（不要手写模板串拼 class） |
 | 键盘事件落点是不是输入框 / 可编辑区 | `@/utils/typing-target` 的 `isTypingTarget(target)`（全局快捷键先问它） |

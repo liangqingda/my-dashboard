@@ -24,6 +24,7 @@
 | `server/files/files-open.ts` | 外部打开：按「指定应用 → IINA → 系统默认」逐级回落，`open -a <app>` 成功即返回实际用上的应用名；只认 VSCode 的 `openFileInVSCode` / `openFolderInVSCode`（正式版 → Insiders，都找不到就报错，不回落播放器 / 系统默认），以及把文件夹交给系统 `open` 落到访达的 `openFolderInFinder`；三者的路径校验（绝对路径、存在、文件 / 文件夹类型对得上）走同一份 `resolveOpenablePath` |
 | `server/files/files-markdown.ts` | 内置 Markdown 预览的取数：只收绝对路径的 `.md` / `.markdown` 常规文件，超过 8 MB 按 `EFBIG` 拒收（413，提示改用编辑器）；iCloud 占位先触发下载再整篇读回 |
 | `server/files/files-media.ts` | 媒体侧只读 / 写盘：视频路径校验与 MIME、`Range` 解析、读流，以及把 PNG 截图写进指定目录（缺省桌面；文件名取本地时间，重名追加序号） |
+| `server/files/files-durations.ts` | 视频时长：只用编译一次的 AVFoundation 助手批量读（路径从 stdin 按 NUL 喂、按序号回毫秒），助手编不出来回落 `mdls` 的 Spotlight 时长，都读不到记 null；按「路径 + 体积 + 修改时间」缓存在进程内，供网格瓦片显示 `1:58:20` |
 | `server/files/files-space.ts` | 卷空间只读侧：解析 `df -kP` 的挂载点与可用块数、按 `/Volumes/` 前缀判定外接卷、拼出 `DirSpace` |
 | `server/files/files-volume.ts` | 推出外接盘：释放本进程读流 + `sync` → `diskutil eject`（**从不带 `force`**）；失败时用 `lsof +D` 列占用者，按请求里的 `killPids` 结束同用户、非系统关键进程后重试，系统进程与别的用户进程只列不杀 |
 
@@ -126,8 +127,17 @@
   `GET /api/files/app-icon?app=<应用名>`（应用名由 `files-video-apps.ts` 的
   `videoAppBundlePath` 映射成包路径，名字为空回落 IINA），默认档只摆视频分类图标、不请求缩略图；
   图片是 `image-thumb-style` 两档——缩略图走同一个缩略图接口，默认档只摆图片分类图标。
-  视频不摆大号应用图标时，播放器图标缩成 22px 小徽标排在体积右侧、与文字垂直居中，不画分割线；
-  取不到图标就只留体积。表格视图（`FilesTable`）仍是小号分类图标，不参与缩略图。
+  视频的「用外部播放器打开」不再挂在体积旁：它就是操作组里的 `VideoOpenButton`（图标取所选播放器，
+  网格 hover / 表格操作列同一颗，取不到图标就不画），体积这一行只放体积与时长。
+  表格视图（`FilesTable`）仍是小号分类图标，不参与缩略图。
+- **视频时长**：网格里视频瓦片在体积右边补一道竖线（`.metaDivider`，1px × 10px、跟副文案同色降透明）
+  与时长文案（`1:58:20`，由 `@/utils/format` 的 `formatDuration` 排：不满一小时是 `58:20`）。
+  时长由 `POST /api/files/video-durations`（body `{ paths }`，一次最多 400 条）整层问一遍，
+  结果按路径缓存在页面层（`useVideoDurations` → `fetchVideoDurations`，模块缓存，切回看过的目录
+  不再发请求）；读不出来（容器解不出、iCloud 占位、非视频）就是 `null`，瓦片整段不画、不留空竖线，
+  也不弹错。中间件按「原生 AVFoundation 助手（`files-durations.ts`，编译一次、批量读）→
+  Spotlight 的 `mdls`」两级取时长，按「路径 + 体积 + 修改时间」缓存在进程内。
+  表格视图不显示时长。
 - **可用空间**：`GET /api/files` 的 `listing.space` 同时下发启动卷 `/` 的剩余空间，以及当前目录
   所在的那一卷（只在它被判定为外接卷时给，`external` 为 `null` 表示目录就在启动卷上）。
   判定口径是「挂载点在 `/Volumes/` 下、且不等于启动卷的挂载点」，启动卷的 APFS 数据卷

@@ -5,6 +5,7 @@
 import type {
   FileEntry,
   ImageThumbStyle,
+  VideoDuration,
   VideoThumbStyle,
 } from '../types';
 
@@ -12,6 +13,11 @@ import type {
 export type FileTileProps = {
   /** 文件摘要 */
   file: FileEntry;
+  /**
+   * 视频时长（秒）：有值时在体积右边补一道竖线与 `1:58:20`；
+   * `null` 表示还没读到或读不出来，这一项整段不画。非视频传了也不显示。
+   */
+  durationSeconds?: VideoDuration;
   /** 当前正在被拖拽 */
   dragging?: boolean;
   /** 已在待拖拽区里：画一圈选中框，再点一下是移除 */

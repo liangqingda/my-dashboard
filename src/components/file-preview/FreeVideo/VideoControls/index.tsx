@@ -19,13 +19,13 @@ import { type PointerEvent as ReactPointerEvent } from 'react';
 import { Slider } from '@mantine/core';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import { formatDuration } from '@/utils/format';
 
 import PlayerPauseIcon from '../PlayerIcons/PlayerPauseIcon';
 import PlayerPlayIcon from '../PlayerIcons/PlayerPlayIcon';
 import PlayerStepBackwardIcon from '../PlayerIcons/PlayerStepBackwardIcon';
 import PlayerStepForwardIcon from '../PlayerIcons/PlayerStepForwardIcon';
 import { useSeekPreview } from '../hooks/use-seek-preview';
-import { formatDuration } from '../utils/format-duration';
 
 import SeekPreview from './SeekPreview';
 import type { VideoControlsProps } from './types';

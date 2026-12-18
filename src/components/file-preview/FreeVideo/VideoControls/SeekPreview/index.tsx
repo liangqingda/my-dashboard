@@ -9,7 +9,7 @@
 
 import { Loader } from '@mantine/core';
 
-import { formatDuration } from '../../utils/format-duration';
+import { formatDuration } from '@/utils/format';
 
 import type { SeekPreviewProps } from './types';
 

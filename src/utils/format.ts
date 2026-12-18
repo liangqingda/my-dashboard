@@ -88,3 +88,24 @@ export const formatDate = (value: string | number | Date): string => {
 
   return date === null ? '' : DATE_FORMATTER.format(date);
 };
+
+/**
+ * 一段时长（秒）摊成 `mm:ss`，满一小时补上小时位，如 `1:58:20`。
+ * 与上面几个「时刻」不是一回事：那些按本地钟点格式化一个时间点，这里只排时:分:秒。
+ * 非法值（NaN、负数）按 0 处理，避免出现 `NaN:NaN`。
+ */
+export const formatDuration = (value: number): string => {
+  if (!Number.isFinite(value) || value < 0) {
+    return '00:00';
+  }
+
+  const total = Math.floor(value);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const pad = (part: number) => String(part).padStart(2, '0');
+
+  return hours > 0
+    ? `${hours}:${pad(minutes)}:${pad(seconds)}`
+    : `${pad(minutes)}:${pad(seconds)}`;
+};
