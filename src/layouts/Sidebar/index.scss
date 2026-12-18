@@ -129,7 +129,8 @@
 }
 
 /*
- * 分组行拆成两段：主区（图标 + 组名，点入第一个子页）与右侧开合箭头。
+ * 分组行拆成两段：左侧标题（图标 + 组名，点入第一个子页）只占内容宽度；
+ * 右侧开合按钮占满标题之外的整段空白（箭头靠右），整段空白都是开合热区。
  * 行底色由外层 `.row` 统一给，内层 NavLink 不再自带底色与内边距。
  */
 .groupRow {
@@ -140,7 +141,7 @@
 }
 
 .row .groupLink {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   padding: 0;
   background: transparent;
@@ -166,16 +167,23 @@
   color: var(--app-accent);
 }
 
-/* 开合箭头：独立按钮，常态淡色，只在提示「这一组能收起来」 */
+/*
+ * 开合按钮：占满标题右侧的整段空白作为热区（箭头仍靠右、常态淡色），
+ * 常态只提示「这一组能收起来」；按钮自身 hover 才把箭头提到主色。
+ */
 .groupToggle {
   display: flex;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  align-self: stretch;
   align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
+  justify-content: flex-end;
+  min-width: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
   border-radius: var(--app-nav-row-radius);
   color: var(--app-ink-faint);
+  cursor: pointer;
 }
 
 .groupToggle svg {

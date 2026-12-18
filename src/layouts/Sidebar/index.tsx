@@ -223,8 +223,8 @@ const Sidebar = ({
   };
 
   /**
-   * 分组：主区点入第一个子页，右侧箭头单独管开合（两个可点区域分开，
-   * 所以不是一个带子级的 NavLink——那样整行只会被当成开合开关）。
+   * 分组：标题（图标 + 组名）点入第一个子页；标题右侧整段空白（含箭头）都管开合。
+   * 两个可点区域分开，所以不是一个带子级的 NavLink——那样整行只会被当成开合开关。
    */
   const renderGroup = (item: NavGroupItem) => {
     const { key, label, icon: Icon, children } = item;
