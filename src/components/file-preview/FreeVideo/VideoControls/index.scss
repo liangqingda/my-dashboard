@@ -186,10 +186,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 全屏控制栏时间右侧的文件名：与时间同档浅字，省略与截断 tip 交给 FreeTruncatedText */
+/* 全屏控制栏时间右侧的文件名：比时间弱一档（faint），省略与截断 tip 交给 FreeTruncatedText */
 .title {
   margin-left: 10px;
-  color: var(--app-glass-on-ink-soft);
+  color: var(--app-glass-on-ink-faint);
   font-size: 0.72rem;
   min-width: 0;
 }
