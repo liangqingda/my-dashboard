@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
 import type {
+  MarkdownPreviewDockReference,
   MarkdownPreviewDocuments,
   MarkdownPreviewFilter,
   MarkdownPreviewMastered,
@@ -22,6 +23,7 @@ import {
 import NoteEditor from '../NoteEditor';
 import { createNoteRemove } from '../utils/delete-note';
 import { getNoteFileName, getNoteRelativePath } from '../utils/notes';
+import { createNoteLink } from '../utils/note-link';
 import { NOTE_SECTION_FOCUS } from '../utils/section-focus';
 
 type NotePreviewModalProps = {
@@ -50,6 +52,8 @@ type NotePreviewModalProps = {
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
   back?: FreeModalBack;
+  /** 引用层的去处：收在程序坞里时交坞窗自己画（见 `MarkdownPreviewDockReference`） */
+  reference?: MarkdownPreviewDockReference;
 };
 
 const NotePreviewModal = ({
@@ -72,6 +76,7 @@ const NotePreviewModal = ({
   mastery,
   standalone = false,
   back,
+  reference,
 }: NotePreviewModalProps) => {
   /** 这一篇有没有关联记录：没有就只删原文，确认层不给「删哪一边」的勾选 */
   const hasRecord = active !== null && active.recordId !== '';
@@ -151,17 +156,10 @@ const NotePreviewModal = ({
   /**
    * 正文双链：与文件列表同一份可见摘要，按记录 id 命中后换篇打开。
    * 未命中不动作——可见范围之外的笔记不在这份列表里。
+   * 引用层里传 `onOpenNote`（页面那份引用层动作），再点双链仍在这一层里替换。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink | undefined>(
-    () => ({
-      onOpen: (target) => {
-        const targetNote = notes.find((note) => note.recordId === target);
-
-        if (targetNote !== undefined) {
-          (onOpenNote ?? onOpen)(targetNote.name);
-        }
-      },
-    }),
+    () => createNoteLink(notes, onOpenNote ?? onOpen),
     [notes, onOpen, onOpenNote],
   );
 
@@ -184,6 +182,7 @@ const NotePreviewModal = ({
       onSave={standalone ? undefined : onSave}
       opened={opened}
       position={position}
+      reference={standalone ? undefined : reference}
       relativePath={active ? getNoteRelativePath(active.name) : undefined}
       remove={removeNote}
       sectionFocus={standalone ? undefined : NOTE_SECTION_FOCUS}

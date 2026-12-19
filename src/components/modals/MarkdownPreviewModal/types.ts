@@ -154,6 +154,11 @@ export type MarkdownPreviewModalProps = {
    */
   noteLink?: MarkdownPreviewNoteLink;
   /**
+   * 引用层交给程序坞窗口渲染：这扇页面弹窗收在坞里（页面自己不再渲染引用层）时，
+   * 点正文双链仍在坞窗上叠一层可返回的引用层；只由主层传，引用层不传。
+   */
+  reference?: MarkdownPreviewDockReference;
+  /**
    * header 最左的「返回上一层」：叠在另一扇预览弹窗之上的那一层（如正文双链点开的引用笔记）
    * 传，动作与行尾 X 同一口径——只收掉这一层，底下那一篇还留着。
    */
@@ -163,6 +168,11 @@ export type MarkdownPreviewModalProps = {
    * 自动让位（与二次确认层同一套判据），一次按键只关最上面那层。引用笔记叠层传 true。
    */
   topLayer?: boolean;
+  /**
+   * 本窗的全局层级：默认走组件库的弹窗档。叠在程序坞窗口上、必须压过它时由调用方显式抬高
+   * （坞窗里画的引用层传 `DOCK_NESTED_MODAL_Z_INDEX`，与坞窗内二层弹窗同一档）。
+   */
+  zIndex?: number;
   /**
    * 这一窗是谁：页面打开的（默认）收起时要关掉页面状态；
    * 程序坞自己恢复出来的窗口传 `dock`，再收起只是回到图标、不关掉条目。
@@ -269,6 +279,35 @@ export type MarkdownPreviewDocumentItem = {
 export type MarkdownPreviewNoteLink = {
   /** 点内链：target 是双链记录 id 或学习笔记相对路径，页面解析并打开 */
   onOpen: (target: string) => void;
+};
+
+/**
+ * 引用层交给程序坞窗口渲染的那一份（页面弹窗收在坞里时用）。
+ *
+ * 页面弹窗收起只是隐藏、状态留着（见 `onMinimize`）：这时点正文双链，引用层若仍由
+ * 页面自己画，它会开在铺满的坞窗**后面**——用户看到的就是「点了没反应」。
+ * 所以页面把这一层的内容与返回动作登记给坞窗，由坞窗叠在自己身上画；
+ * 页面那扇弹窗不再渲染同一层（同一时刻同一层只画一次）。
+ */
+export type MarkdownPreviewDockReference = {
+  /** 引用层的正文 */
+  markdown: string | null;
+  /** 正文是否还在取 */
+  loading: boolean;
+  /** 引用层的标题（被引那一篇） */
+  title: string;
+  /** 引用层的相对路径：header 复制用 */
+  relativePath?: string;
+  /** 返回上一层：只收掉引用层，底下那一篇还留着 */
+  back: FreeModalBack;
+  /** 引用层里继续点双链：解析后仍替换这一层 */
+  noteLink?: MarkdownPreviewNoteLink;
+  /** 重取引用层正文 */
+  onRefresh?: (() => Promise<void> | void) | null;
+  /** 引用层读哪一套阅读偏好 */
+  storageScope: string;
+  /** 引用层的筛选槽：与页面那一层同一份（如英语笔记的范围 + 关键词） */
+  filter?: MarkdownPreviewFilter;
 };
 
 /**
@@ -822,6 +861,8 @@ export type MarkdownDockActions = {
   documents?: MarkdownPreviewDocuments;
   /** 正文双链内链：点 `[[id|原文]]` 打开指向的那篇笔记 */
   noteLink?: MarkdownPreviewNoteLink;
+  /** 引用层：页面收在坞里时点双链叠出来的那一层，由坞窗自己画 */
+  reference?: MarkdownPreviewDockReference;
   /** 页面偏好命名空间 */
   storageScope: string;
   /** 标题 */

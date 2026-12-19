@@ -8,12 +8,15 @@ import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
 import { cx } from '@/utils/cx';
 
+import { NOTES_STORAGE_SCOPE } from './constants';
 import NotesBoard from './NotesBoard';
 import NotesFilter from './NotesFilter';
 import NotesSettings from './NotesSettings';
 import NotesTable from './NotesTable';
 import NotePreviewModal from './NotePreviewModal';
 import { useNotesPageState } from './hooks/useNotesPageState';
+import { createNoteLink } from './utils/note-link';
+import { getNoteRelativePath } from './utils/notes';
 
 import styles from './index.scss';
 
@@ -164,10 +167,37 @@ const English = () => {
             ? { index: state.activeIndex + 1, total: scopeNotes.length }
             : undefined
         }
+        /*
+         * 引用层的去处：收进程序坞后页面这扇只是隐藏，引用层若仍开在页面上，
+         * 会被铺满的坞窗整个盖住（点了双链看起来没反应）。所以把它交给坞窗渲染。
+         */
+        reference={
+          state.referenceNote.active === null
+            ? undefined
+            : {
+                back: {
+                  label: '返回上一篇',
+                  onClick: state.referenceNote.close,
+                },
+                filter: previewFilter,
+                loading: state.referenceNote.loading,
+                markdown: state.referenceNote.content,
+                noteLink: createNoteLink(
+                  pageNotes,
+                  state.referenceNote.open,
+                ),
+                onRefresh: state.referenceNote.refresh,
+                relativePath: getNoteRelativePath(
+                  state.referenceNote.active.name,
+                ),
+                storageScope: NOTES_STORAGE_SCOPE,
+                title: state.referenceNote.active.name,
+              }
+        }
         remove={canEdit ? activeNote.remove : undefined}
       />
 
-      {/* 双链引用层：叠在主预览之上，返回箭头收起这一层，底下那篇保留 */}
+      {/* 双链引用层：页面自己显示时叠在主预览之上；收在坞里时由坞窗画同一层（见上面的 reference） */}
       <NotePreviewModal
         active={state.referenceNote.active}
         back={{ label: '返回上一篇', onClick: state.referenceNote.close }}
@@ -180,10 +210,11 @@ const English = () => {
         onMinimize={state.minimizePreview}
         onNext={null}
         onOpen={state.referenceNote.open}
+        onOpenNote={state.referenceNote.open}
         onPrevious={null}
         onRefresh={state.referenceNote.refresh}
         onSave={undefined}
-        opened={state.referenceNote.active !== null}
+        opened={state.referenceNote.active !== null && !previewMinimized}
         position={undefined}
         remove={undefined}
         standalone

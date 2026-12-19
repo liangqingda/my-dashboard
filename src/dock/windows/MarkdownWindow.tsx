@@ -11,7 +11,6 @@ import type { ComponentType } from 'react';
 
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
 import type {
-  MarkdownDockActions,
   MarkdownEditorProps,
   MarkdownPreviewFilter,
   MarkdownPreviewMastered,
@@ -47,6 +46,7 @@ import type { DockEntry, DockWindowProps } from '../types';
 import { useDockEnglishMarkdownNote } from './hooks/useDockEnglishMarkdownNote';
 import { useDockGovJobMarkdownNote } from './hooks/useDockGovJobMarkdownNote';
 import { useDockTechMarkdownNote } from './hooks/useDockTechMarkdownNote';
+import MarkdownLiveBody from './MarkdownLiveBody';
 import type { DockMarkdownNote } from './types';
 
 /** 收窄到 Markdown 条目：kind 判别后快照才是这一份 */
@@ -74,57 +74,6 @@ type FallbackShellProps = {
   onRefresh?: (() => Promise<void> | void) | null;
   onRequestClose: () => void;
 };
-
-/**
- * 这一窗该挂哪种「子区域聚焦」：技术侧没有；公考与英语各有各的口径，按快照的页面标识分派，
- * 不能给公考的窗套上英语那份判据。
- */
-const sectionFocusFor = (scope: string) => {
-  if (scope === TECH_NOTES_SCOPE) {
-    return undefined;
-  }
-
-  if (scope === GOV_JOB_NOTES_SCOPE) {
-    return GOV_JOB_SECTION_FOCUS;
-  }
-
-  return NOTE_SECTION_FOCUS;
-};
-
-/** 页面还挂载：登记的动作就是页面那一套，窗口只负责转发 */
-const MarkdownLiveBody = ({
-  actions,
-  entryId,
-  onRequestClose,
-}: {
-  actions: MarkdownDockActions;
-  entryId: string;
-  onRequestClose: () => void;
-}) => (
-  <MarkdownPreviewModal
-    Editor={actions.Editor}
-    dockId={entryId}
-    dockOrigin="dock"
-    documents={actions.documents}
-    filter={actions.filter}
-    loading={actions.loading ?? false}
-    markdown={actions.markdown}
-    mastered={actions.mastered}
-    noteLink={actions.noteLink}
-    onClose={onRequestClose}
-    onNext={actions.onNext ?? null}
-    onPrevious={actions.onPrevious ?? null}
-    onRefresh={actions.onRefresh ?? null}
-    onSave={actions.onSave}
-    opened
-    position={actions.position}
-    relativePath={actions.relativePath}
-    remove={actions.remove}
-    sectionFocus={sectionFocusFor(actions.storageScope)}
-    storageScope={actions.storageScope}
-    title={actions.title}
-  />
-);
 
 /** 后备窗共享弹窗：只吃归一后的阅读状态，写槽位由两侧 body 各自装好再传进来 */
 const FallbackMarkdownModal = ({

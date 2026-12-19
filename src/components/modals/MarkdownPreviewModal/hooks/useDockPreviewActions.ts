@@ -10,6 +10,7 @@ import { useProvideMarkdownDockActions } from '../DockActions/hooks/useProvideMa
 import type {
   MarkdownDockActions,
   MarkdownEditorProps,
+  MarkdownPreviewDockReference,
   MarkdownPreviewDocuments,
   MarkdownPreviewMastered,
   MarkdownPreviewNoteLink,
@@ -36,6 +37,7 @@ type UseDockPreviewActionsOptions = {
   documents?: MarkdownPreviewDocuments;
   mastered?: MarkdownPreviewMastered;
   noteLink?: MarkdownPreviewNoteLink;
+  reference?: MarkdownPreviewDockReference;
   remove?: MarkdownPreviewRemove;
   storageScope: string;
 };
@@ -56,6 +58,7 @@ export const useDockPreviewActions = ({
   onSave,
   position,
   relativePath,
+  reference,
   remove,
   storageScope,
   title,
@@ -83,6 +86,7 @@ export const useDockPreviewActions = ({
       relativePath,
       remove,
       noteLink,
+      reference,
       storageScope,
       title,
     }),
@@ -103,6 +107,7 @@ export const useDockPreviewActions = ({
       relativePath,
       remove,
       noteLink,
+      reference,
       storageScope,
       title,
     ],

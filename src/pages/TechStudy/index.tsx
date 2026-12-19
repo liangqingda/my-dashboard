@@ -126,6 +126,8 @@ const TechStudy = () => {
   );
 
   const activeNote = useActiveStudy(pageRecords);
+  /** 正文索引路径点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇 */
+  const referenceNote = useActiveStudy(pageRecords);
 
   /** 列表滚动容器的视口：换筛选后把滚动位置拉回顶部 */
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -213,10 +215,29 @@ const TechStudy = () => {
         onClose={activeNote.close}
         onNext={activeNote.next}
         onOpen={activeNote.open}
+        onOpenNote={referenceNote.open}
         onPrevious={activeNote.previous}
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={activeNote.position}
+      />
+
+      {/* 双链引用层：叠在主预览之上，返回箭头收起这一层，底下那篇保留 */}
+      <NotePreviewModal
+        active={referenceNote.active}
+        back={{ label: '返回上一篇', onClick: referenceNote.close }}
+        body={referenceNote.body}
+        loading={referenceNote.loading}
+        notes={pageRecords}
+        onClose={referenceNote.close}
+        onNext={null}
+        onOpen={referenceNote.open}
+        onOpenNote={referenceNote.open}
+        onPrevious={null}
+        onRefresh={referenceNote.refresh}
+        opened={referenceNote.active !== null}
+        position={undefined}
+        standalone
       />
     </>
   );

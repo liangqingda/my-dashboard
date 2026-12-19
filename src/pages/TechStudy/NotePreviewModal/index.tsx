@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
 import type { MarkdownPreviewDocuments, MarkdownPreviewNoteLink } from '@/components/modals/MarkdownPreviewModal';
+import type { FreeModalBack } from '@/components/modals/FreeModal/types';
 import type { StudyRecord } from '@/utils/study-notes';
 
 import { STUDY_STORAGE_SCOPE } from '../constants';
@@ -17,11 +18,17 @@ type NotePreviewModalProps = {
   onClose: () => void;
   onNext: (() => void) | null;
   onOpen: (record: StudyRecord) => void;
+  /** 正文索引路径点开另一篇：叠到引用层打开；不传就与 `onOpen` 同一条路 */
+  onOpenNote?: (record: StudyRecord) => void;
   onPrevious: (() => void) | null;
   /** 重取当前这一篇的正文：刷新只重读一次盘，不写库 */
   onRefresh: () => Promise<void>;
   opened: boolean;
   position: { index: number; total: number } | undefined;
+  /** 叠层引用笔记：不画文件列表，header 带返回箭头并作为最上层弹窗让位底下那扇 */
+  standalone?: boolean;
+  /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
+  back?: FreeModalBack;
 };
 
 const NotePreviewModal = ({
@@ -32,14 +39,17 @@ const NotePreviewModal = ({
   onClose,
   onNext,
   onOpen,
+  onOpenNote,
   onPrevious,
   onRefresh,
   opened,
   position,
+  standalone = false,
+  back,
 }: NotePreviewModalProps) => {
   /** 文件列表（header 的列表图标）：就是页面看得见的那份笔记，点过去仍走页面的 `onOpen` */
   const documents: MarkdownPreviewDocuments | undefined =
-    active === null
+    active === null || standalone
       ? undefined
       : {
           activeId: active.path,
@@ -55,7 +65,8 @@ const NotePreviewModal = ({
 
   /**
    * 正文里的索引路径：渲染层把 `study/…/xxx.md` 反引号路径转成内部链接，
-   * 按文件路径在当前可见列表里命中后走现有的 `onOpen`；未命中不动作。
+   * 按文件路径在当前可见列表里命中后打开；未命中不动作。
+   * 主预览传 `onOpenNote` 时叠一层引用层（与其它笔记页同一口径），不传就直接换篇。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink>(
     () => ({
@@ -63,15 +74,16 @@ const NotePreviewModal = ({
         const targetNote = notes.find((note) => note.path === target);
 
         if (targetNote !== undefined) {
-          onOpen(targetNote);
+          (onOpenNote ?? onOpen)(targetNote);
         }
       },
     }),
-    [notes, onOpen],
+    [notes, onOpen, onOpenNote],
   );
 
   return (
     <MarkdownPreviewModal
+      back={back}
       /*
        * 学习笔记没有坞窗后备：正文只由本页按 `study/` 路径取，收进程序坞恢复时读不到，
        * 所以这里不给「收起到程序坞」，不给一颗点进去就是空壳的按钮
@@ -90,6 +102,7 @@ const NotePreviewModal = ({
       relativePath={active?.path}
       storageScope={STUDY_STORAGE_SCOPE}
       title={active?.title ?? ''}
+      topLayer={standalone}
     />
   );
 };
