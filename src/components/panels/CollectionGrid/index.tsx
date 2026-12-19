@@ -6,11 +6,12 @@
  * 下钻状态归 `hooks/useCollectionTrail`；这里不判断分类归属，也不碰业务数据。
  */
 
-import { LoadingOverlay, ScrollArea } from '@mantine/core';
+import { ScrollArea, Skeleton } from '@mantine/core';
 import { IconFileText, IconFolderFilled, IconHome } from '@tabler/icons-react';
 
 import NoteRowActions from '@/components/buttons/NoteRowActions';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
+import LoadingMask from '@/components/feedback/LoadingMask';
 import GridTile from '@/components/panels/GridTile';
 import PathTrail from '@/components/panels/PathTrail';
 import TileActionBar from '@/components/panels/TileActionBar';
@@ -30,6 +31,9 @@ const ENTRY_ICON_SIZE = 72;
 
 /** 操作条里的图标尺寸：与文件页瓦片操作条同一档 */
 const ACTION_ICON_SIZE = 16;
+
+/** 首屏骨架瓦片：与文件页网格同一档（一屏铺得下的格数） */
+const SKELETON_TILES = [0, 1, 2, 3, 4, 5, 6, 7];
 
 const CollectionGrid = ({
   countUnit,
@@ -132,6 +136,15 @@ const CollectionGrid = ({
                 tag={entry.tag}
               />
             ))}
+            {/*
+             * 首屏还没有任何瓦片：按网格铺一屏骨架（与文件页同一档）；
+             * 有旧内容时改由下面的遮罩压住（判据见 `docs/loading-states.md`）。
+             */}
+            {loading && isEmpty
+              ? SKELETON_TILES.map((tile) => (
+                  <Skeleton height={112} key={tile} />
+                ))
+              : null}
             {isEmpty && !loading ? (
               <FreeEmpty
                 className={styles.empty}
@@ -142,17 +155,7 @@ const CollectionGrid = ({
           </div>
         </ScrollArea>
 
-        <LoadingOverlay
-          loaderProps={{ size: 'sm', type: 'oval' }}
-          /* 遮罩走全站毛玻璃的「加载」档：底色与虚化都在 `index.scss` 里，与文件页同一套令牌 */
-          overlayProps={{
-            backgroundOpacity: 0,
-            blur: 0,
-            className: styles.loadingGlass,
-          }}
-          visible={loading}
-          zIndex={2}
-        />
+        <LoadingMask visible={loading && !isEmpty} />
       </div>
     </div>
   );

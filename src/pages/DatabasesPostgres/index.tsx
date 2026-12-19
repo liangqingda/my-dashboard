@@ -14,7 +14,6 @@ import {
   Badge,
   Button,
   Group,
-  Loader,
   Menu,
   SegmentedControl,
   Text,
@@ -22,6 +21,7 @@ import {
 import { IconCheck, IconChevronDown, IconPlayerPlay } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import ContentLoader from '@/components/feedback/ContentLoader';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import type { MenuContentStat } from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
@@ -142,11 +142,7 @@ const DatabasesPostgres = () => {
   let content: ReactNode;
 
   if (!overview && loading) {
-    content = (
-      <div className={styles.center}>
-        <Loader size="sm" />
-      </div>
-    );
+    content = <ContentLoader label="正在读取数据库实例" />;
   } else if (!overview) {
     content = (
       <Alert color="red" title="连不上 PostgreSQL" variant="light">

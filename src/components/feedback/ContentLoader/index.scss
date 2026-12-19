@@ -1,0 +1,12 @@
+/*
+ * 内容区居中转圈：父级是纵向 flex 时撑满剩余高度，普通块级容器里退化成
+ * 「内边距 + 最小高度」的一档块，两种父级都居中，不再各页自己写 flex 居中。
+ */
+.loading {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  padding: var(--app-space-lg);
+}

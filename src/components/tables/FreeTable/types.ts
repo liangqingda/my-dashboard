@@ -18,4 +18,17 @@ export type FreeTableProps = TableProps & {
   stickyGroups?: boolean;
   /** 内部滚动视口的 ref：页面要主动重置滚动位置（如切筛选后回到顶部）时传 */
   viewportRef?: Ref<HTMLDivElement>;
+  /**
+   * 已有内容再取数：表格上盖一层全站加载遮罩（`LoadingMask`），旧行留在下面。
+   * 首屏还没有行时不要传它——那种情况在表体里铺 `FreeTable.SkeletonRows`。
+   */
+  loading?: boolean;
+};
+
+/** 首屏骨架行的入参：列数跟着表格当前列数走 */
+export type FreeTableSkeletonProps = {
+  /** 当前表格的列数（分组表给分组合并列之后的列数） */
+  columns: number;
+  /** 骨架行数：默认铺满一屏（6 行） */
+  rows?: number;
 };

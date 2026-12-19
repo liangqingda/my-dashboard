@@ -7,9 +7,10 @@
 
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Alert, Badge, Button, Group, Loader, ScrollArea, Text } from '@mantine/core';
+import { Alert, Badge, Button, Group, ScrollArea, Text } from '@mantine/core';
 import { IconDatabaseExport, IconRefresh } from '@tabler/icons-react';
 
+import ContentLoader from '@/components/feedback/ContentLoader';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { useMounted } from '@/hooks/useMounted';
@@ -211,11 +212,7 @@ const MaintenanceTab = ({ database, mode }: MaintenanceTabProps) => {
       </>
     );
   } else if (loading) {
-    body = (
-      <div className={styles.center}>
-        <Loader size="sm" />
-      </div>
-    );
+    body = <ContentLoader label="正在读取实例状态" />;
   } else {
     body = <FreeEmpty message="还没有读到实例状态" />;
   }

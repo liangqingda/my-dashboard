@@ -8,6 +8,7 @@
  * 页面右内边距上、贴着窗口右缘，表格右缘与标题栏右侧按钮对齐，不再被滚动条挤掉一截。
  */
 .frame {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   min-height: 0;

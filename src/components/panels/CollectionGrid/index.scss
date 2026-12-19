@@ -69,12 +69,3 @@
   grid-column: 1 / -1;
   padding-block: 40px;
 }
-
-/* 加载遮罩：毛玻璃的「加载」档，旧内容留在下面还要看得出轮廓（与文件页同一套令牌） */
-.loadingGlass.loadingGlass {
-  background: var(--app-glass-overlay-soft);
-  -webkit-backdrop-filter: blur(var(--app-glass-blur-soft))
-    saturate(var(--app-glass-saturate));
-  backdrop-filter: blur(var(--app-glass-blur-soft))
-    saturate(var(--app-glass-saturate));
-}

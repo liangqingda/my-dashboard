@@ -3,6 +3,8 @@
  * 页面弹窗与程序坞后备窗口共用这一份，状态由 `useCliCommands` 交上来。
  */
 
+import ContentLoader from '@/components/feedback/ContentLoader';
+
 import CommandGroupTable from '../CommandGroupTable';
 import type { CliCommandsState } from '../hooks/useCliCommands';
 
@@ -14,7 +16,7 @@ const CommandsBody = ({ agentOnline, loading, error, groups }: CliCommandsState)
   }
 
   if (loading) {
-    return <div className={styles.empty}>正在读取快捷命令…</div>;
+    return <ContentLoader label="正在读取快捷命令" />;
   }
 
   if (error) {

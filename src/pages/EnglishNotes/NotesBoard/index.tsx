@@ -1,11 +1,17 @@
 import { memo } from 'react';
+import type { ReactNode } from 'react';
+import { Skeleton } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
+import LoadingMask from '@/components/feedback/LoadingMask';
 
 import type { NotesBoardProps } from './types';
 import NoteItem from './NoteItem';
 
 import styles from './index.scss';
+
+/** 首屏骨架行：一屏能看到的条数，读到内容后整块换成真实列 */
+const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
 /**
  * 分列看板：一类一列，列内独立滚动，默认只露出文件名；
@@ -30,20 +36,32 @@ const NotesBoard = memo(({
 
   // 一列都没有时（分类清单和笔记都还读不到）也要给出加载 / 空态，否则整块区域是空白
   if (columns.length === 0) {
+    let content: ReactNode = null;
+
+    if (loading) {
+      content = (
+        <div className={styles.skeleton}>
+          {SKELETON_ROWS.map((row) => (
+            <Skeleton height={28} key={row} />
+          ))}
+        </div>
+      );
+    } else if (showEmpty) {
+      content = (
+        <FreeEmpty
+          icon={filtered ? 'searchOff' : 'inbox'}
+          message={
+            filtered
+              ? '没有符合当前筛选条件的笔记'
+              : '笔记目录里还没有 Markdown 文件'
+          }
+        />
+      );
+    }
+
     return (
       <div className={styles.board}>
-        <section className={styles.column}>
-          {showEmpty ? (
-            <FreeEmpty
-              icon={filtered ? 'searchOff' : 'inbox'}
-              message={
-                filtered
-                  ? '没有符合当前筛选条件的笔记'
-                  : '笔记目录里还没有 Markdown 文件'
-              }
-            />
-          ) : null}
-        </section>
+        <section className={styles.column}>{content}</section>
       </div>
     );
   }
@@ -86,6 +104,8 @@ const NotesBoard = memo(({
           </div>
         </section>
       ))}
+      {/* 已有旧列再取数：盖毛玻璃遮罩，列内容与滚动位置都留在下面 */}
+      <LoadingMask visible={loading && total > 0} />
     </div>
   );
 });

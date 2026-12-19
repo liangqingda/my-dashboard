@@ -49,7 +49,7 @@ hover 底色与图标放大一档）。
 | `empty` | 空态文案：页面按「筛过没有」与「这一层本来就没有」给不同说法 |
 | `onOpenFolder` / `onOpenEntry` | 进下一层 / 打开一条 |
 | `viewportRef` | 内部滚动视口，页面换筛选后回顶用 |
-| `loading` | 轻量毛玻璃遮罩，旧内容留在下面 |
+| `loading` | 首屏铺骨架瓦片；已有旧内容时改盖 `LoadingMask`（毛玻璃遮罩，旧内容留在下面） |
 
 ## 坑
 
@@ -59,4 +59,4 @@ hover 底色与图标放大一档）。
   底片与按钮外观归 `TileActionBar` + `NoteRowActions`（`tipDark` 档），这里只给定位与图标尺寸；
   显隐仍由 `GridTile` 的操作层统一管，别在页面里再给瓦片补绝对定位。
 - 名称与 `meta` 都走 `FreeTruncatedText`（`GridTile` 内部），别在样式里自己写 `text-overflow`（结构检查会拦）。
-- 空态只在 `!loading && 这一层为空` 时出现：首屏读取时先让遮罩盖住，别先闪一句「还没有笔记」。
+- 空态只在 `!loading && 这一层为空` 时出现：首屏读取时先铺骨架瓦片，别先闪一句「还没有笔记」；判据见 `docs/loading-states.md`。

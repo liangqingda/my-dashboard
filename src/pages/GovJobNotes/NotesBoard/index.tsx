@@ -1,11 +1,16 @@
 import { memo } from 'react';
+import { Skeleton } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
+import LoadingMask from '@/components/feedback/LoadingMask';
 
 import type { NotesBoardProps } from './types';
 import NoteItem from './NoteItem';
 
 import styles from './index.scss';
+
+/** 首屏骨架行：一屏能看到的条数，读到内容后整块换成真实列 */
+const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
 /**
  * 分列看板：一类一列，列内独立滚动；hover 到某一列时这一列变宽，
@@ -20,6 +25,21 @@ const NotesBoard = memo(
 
     /** 空态只在拿到结果后出：读取中 / 失败时不出「还没有笔记」的结论 */
     const showEmpty = !loading && error === null;
+
+    // 首屏还没读到任何列：先按行铺一屏骨架，别让整块区域空白
+    if (loading && columns.length === 0) {
+      return (
+        <div className={styles.board}>
+          <section className={styles.column}>
+            <div className={styles.skeleton}>
+              {SKELETON_ROWS.map((row) => (
+                <Skeleton height={28} key={row} />
+              ))}
+            </div>
+          </section>
+        </div>
+      );
+    }
 
     // 一条都没有时给一处总空态，不在每一列重复同一句话
     if (showEmpty && total === 0) {
@@ -69,6 +89,8 @@ const NotesBoard = memo(
             </div>
           </section>
         ))}
+        {/* 已有旧列再取数：盖毛玻璃遮罩，列内容与滚动位置都留在下面 */}
+        <LoadingMask visible={loading && total > 0} />
       </div>
     );
   },

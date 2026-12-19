@@ -8,7 +8,6 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Alert,
-  Loader,
   ScrollArea,
   Select,
   Text,
@@ -22,6 +21,7 @@ import {
 } from '@tabler/icons-react';
 
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
+import ContentLoader from '@/components/feedback/ContentLoader';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
@@ -153,11 +153,7 @@ const CatalogPanel = ({
   let listContent: ReactNode;
 
   if (loading && visibleSchemas.length === 0) {
-    listContent = (
-      <div className={styles.center}>
-        <Loader size="xs" />
-      </div>
-    );
+    listContent = <ContentLoader label="正在读取目录" />;
   } else if (visibleSchemas.length === 0) {
     listContent = (
       <FreeEmpty

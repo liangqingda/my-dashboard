@@ -52,7 +52,7 @@
 | 日期选择 | `@mantine/dates` 的 `DatePicker`（内联日历）/ `DatePickerInput`（带弹层的日期输入）；全站日历口径（中文、周一为第一天）由 `src/main.tsx` 的 `DatesProvider` 统一给，不要自己拼日历或改用原生 `type="date"` |
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
 | 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
-| 加载中 | `Loader`（占位骨架 `Skeleton`） |
+| 加载中 | 判据见 [数据加载态](loading-states.md)：表格首屏 `FreeTable.SkeletonRows`、已有内容再取数 `LoadingMask`（表格传 `FreeTable loading`）、整块单实体 `ContentLoader`、条目级就地 `Loader` |
 | 「没有数据」空态 | `FreeEmpty`（图标档位 + 主文案 + 可选补充 / 就近操作；表格空行、列表空列、网格空目录共用一套；加载中 / 读取失败不走它） |
 | 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示与 red 终态错误点整条即关，hover 给 pointer 与浅底；其余 `autoClose: false` 的常驻提示（等待态 / 带动作按钮）不接这一手，只走关闭按钮 |
 | 页面 / 整站崩了的兜底 | `AppErrorBoundary`（内容区一层 + 根一层，只换出错那一块；判据与挂载位置见 `docs/bundling.md`） |
@@ -165,6 +165,8 @@
 
 ## 弹窗加载态：遮罩 + 转圈，压住整块内容区
 
+这只是弹窗这一层的口径；页面首屏、内容区、条目级的加载形态见 [数据加载态](loading-states.md)。
+
 弹窗框体的开合动画从打开第一帧就开始跑；正文若在动画途中才异步到位，等待层被真实内容
 顶换时，框内布局 / 列宽 / 高度会在动画途中二次重排，看着就是闪。
 
@@ -232,7 +234,7 @@
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput`、`FreeCheckList` |
 | `panels` | 面板级排布件（内容壳、底栏、分组、字段、视图形态、边缘收起按钮、分组标题、快捷键清单、弹层条目列表、换块舞台、预览筛选面板、集合网格、网格瓦片、瓦片操作条、路径条） | `FreePanelBody`、`FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`ViewModeFields`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`PreviewItemList`、`PreviewSwitch`、`MarkdownPreviewFilterPanel`、`CollectionGrid`、`GridTile`、`TileActionBar`、`PathTrail` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
-| `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter`、`TileVeil`、`AppErrorBoundary`、`BuildUpdateNotice` |
+| `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`LoadingMask`、`ContentLoader`、`PreviewCounter`、`TileVeil`、`AppErrorBoundary`、`BuildUpdateNotice` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |
 
 - **分类目录一律小写**（`@liangqingda/eslint-config` 1.8.0 起放行 `components` 下一层的分类名单，

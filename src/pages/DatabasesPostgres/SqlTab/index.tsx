@@ -16,12 +16,12 @@ import {
   Badge,
   Button,
   Group,
-  Loader,
   ScrollArea,
   Text,
   Textarea,
 } from '@mantine/core';
 
+import ContentLoader from '@/components/feedback/ContentLoader';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 
@@ -176,11 +176,7 @@ const SqlTab = ({ database, mode, onBusyChange, onRegisterRun, onSqlChange, sql 
       />
     );
   } else if (loading) {
-    resultContent = (
-      <div className={styles.center}>
-        <Loader size="sm" />
-      </div>
-    );
+    resultContent = <ContentLoader label="正在读取结果" />;
   } else if (!error) {
     resultContent = (
       <FreeEmpty

@@ -111,30 +111,28 @@ const StudyTable = memo(
       );
     };
 
-    /** 表格主体：没行就给空态；分组时一段一个组体，否则平铺 */
+    /** 表格主体：没行时按加载档给骨架 / 空态；分组时一段一个组体，否则平铺 */
     const renderBody = () => {
       if (records.length === 0) {
+        if (loading) {
+          return <FreeTable.SkeletonRows columns={columnCount} />;
+        }
+
         return (
           <FreeTable.Tbody>
             <FreeTable.Tr>
               <FreeTable.Td colSpan={columnCount}>
-                {loading ? (
-                  <span className={styles.loading}>正在读取学习笔记…</span>
-                ) : (
-                  <FreeEmpty
-                    description={
-                      filtered
-                        ? undefined
-                        : '用 study-notes 写一篇（如 database:表）就会出现在这里'
-                    }
-                    icon={filtered ? 'searchOff' : 'inbox'}
-                    message={
-                      filtered
-                        ? '没有符合当前筛选条件的笔记'
-                        : '还没有学习笔记'
-                    }
-                  />
-                )}
+                <FreeEmpty
+                  description={
+                    filtered
+                      ? undefined
+                      : '用 study-notes 写一篇（如 database:表）就会出现在这里'
+                  }
+                  icon={filtered ? 'searchOff' : 'inbox'}
+                  message={
+                    filtered ? '没有符合当前筛选条件的笔记' : '还没有学习笔记'
+                  }
+                />
               </FreeTable.Td>
             </FreeTable.Tr>
           </FreeTable.Tbody>
@@ -154,6 +152,7 @@ const StudyTable = memo(
 
     return (
       <FreeTable
+        loading={loading && records.length > 0}
         stickyGroups={groups !== null}
         tabularNums
         viewportRef={viewportRef}

@@ -11,7 +11,6 @@ import {
   Alert,
   Button,
   Group,
-  Loader,
   Select,
   Text,
 } from '@mantine/core';
@@ -23,6 +22,7 @@ import {
 } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import ContentLoader from '@/components/feedback/ContentLoader';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { useMounted } from '@/hooks/useMounted';
@@ -195,11 +195,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
       />
     );
   } else if (loading) {
-    tableContent = (
-      <div className={styles.center}>
-        <Loader size="sm" />
-      </div>
-    );
+    tableContent = <ContentLoader label="正在读取表数据" />;
   }
 
   let footerText = '—';

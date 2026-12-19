@@ -7,8 +7,9 @@
  */
 
 import { useMemo } from 'react';
-import { LoadingOverlay, ScrollArea } from '@mantine/core';
+import { ScrollArea } from '@mantine/core';
 
+import LoadingMask from '@/components/feedback/LoadingMask';
 import { cx } from '@/utils/cx';
 
 import BlankMoveMask from '../BlankMoveMask';
@@ -231,21 +232,7 @@ const FilesEntries = ({
         />
       )}
 
-      <LoadingOverlay
-        loaderProps={{ size: 'sm', type: 'oval' }}
-        /*
-         * 遮罩走全站毛玻璃的「加载」档：组件库按 color + backgroundOpacity 拼底色，
-         * 这里把底色清掉、只留类名，底色与虚化都在 `index.scss` 的 `.loadingGlass` 里，
-         * 与弹窗遮罩同一套令牌。
-         */
-        overlayProps={{
-          backgroundOpacity: 0,
-          blur: 0,
-          className: styles.loadingGlass,
-        }}
-        visible={loading}
-        zIndex={2}
-      />
+      <LoadingMask visible={loading} />
     </div>
   );
 };

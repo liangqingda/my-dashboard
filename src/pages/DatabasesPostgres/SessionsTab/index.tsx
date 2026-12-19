@@ -7,10 +7,11 @@
 
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Alert, Button, Group, Loader, Text } from '@mantine/core';
+import { Alert, Button, Group, Text } from '@mantine/core';
 import { IconPlugX, IconRefresh } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import ContentLoader from '@/components/feedback/ContentLoader';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { useMounted } from '@/hooks/useMounted';
@@ -92,11 +93,7 @@ const SessionsTab = ({ mode }: SessionsTabProps) => {
   let tableContent: ReactNode;
 
   if (loading && sessions.length === 0) {
-    tableContent = (
-      <div className={styles.center}>
-        <Loader size="sm" />
-      </div>
-    );
+    tableContent = <ContentLoader label="正在读取会话" />;
   } else if (sessions.length === 0) {
     tableContent = (
       <FreeEmpty

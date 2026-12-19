@@ -23,45 +23,15 @@ const NotesTable = memo(
     /** 首次读取还没有行，先不报 0，避免「条目 (0)」这种误导 */
     const showCount = !(loading && rows.length === 0);
 
-    return (
-      <FreeTable tabularNums>
-        <FreeTable.Thead>
-          <FreeTable.Tr>
-            <FreeTable.Th className={styles.nameWidth} scope="col">
-              条目
-              {showCount ? <span className={styles.count}>({rows.length})</span> : null}
-            </FreeTable.Th>
-            <SortableTh
-              className={styles.categoryWidth}
-              label="分类"
-              onSort={onSort}
-              sort={sort}
-              sortKey="category"
-            />
-            <FreeTable.Th className={styles.kindWidth} scope="col">
-              类型
-            </FreeTable.Th>
-            <SortableTh
-              className={styles.dueWidth}
-              label="下次复习"
-              onSort={onSort}
-              sort={sort}
-              sortKey="nextReview"
-            />
-            <FreeTable.Th className={styles.reviewWidth} scope="col">
-              复习
-            </FreeTable.Th>
-            <SortableTh
-              className={styles.timeWidth}
-              label="更新时间"
-              onSort={onSort}
-              sort={sort}
-              sortKey="updated"
-            />
-          </FreeTable.Tr>
-        </FreeTable.Thead>
-        <FreeTable.Tbody>
-          {rows.length === 0 ? (
+    /** 表格主体：没行时按加载档给骨架 / 空态，否则平铺 */
+    const renderBody = () => {
+      if (rows.length === 0) {
+        if (loading) {
+          return <FreeTable.SkeletonRows columns={6} />;
+        }
+
+        return (
+          <FreeTable.Tbody>
             <FreeTable.Tr>
               <FreeTable.Td colSpan={6}>
                 <FreeEmpty
@@ -77,8 +47,14 @@ const NotesTable = memo(
                 />
               </FreeTable.Td>
             </FreeTable.Tr>
-          ) : (
-            rows.map(({ item, categoryLabel, kindLabel, nextReviewLabel, updatedLabel }) => (
+          </FreeTable.Tbody>
+        );
+      }
+
+      return (
+        <FreeTable.Tbody>
+          {rows.map(
+            ({ item, categoryLabel, kindLabel, nextReviewLabel, updatedLabel }) => (
               <FreeTable.Tr
                 className={styles.row}
                 data-content-anchor={item.name}
@@ -131,9 +107,50 @@ const NotesTable = memo(
                   <span className={styles.time}>{updatedLabel || EMPTY_CELL}</span>
                 </FreeTable.Td>
               </FreeTable.Tr>
-            ))
+            ),
           )}
         </FreeTable.Tbody>
+      );
+    };
+
+    return (
+      <FreeTable loading={loading && rows.length > 0} tabularNums>
+        <FreeTable.Thead>
+          <FreeTable.Tr>
+            <FreeTable.Th className={styles.nameWidth} scope="col">
+              条目
+              {showCount ? <span className={styles.count}>({rows.length})</span> : null}
+            </FreeTable.Th>
+            <SortableTh
+              className={styles.categoryWidth}
+              label="分类"
+              onSort={onSort}
+              sort={sort}
+              sortKey="category"
+            />
+            <FreeTable.Th className={styles.kindWidth} scope="col">
+              类型
+            </FreeTable.Th>
+            <SortableTh
+              className={styles.dueWidth}
+              label="下次复习"
+              onSort={onSort}
+              sort={sort}
+              sortKey="nextReview"
+            />
+            <FreeTable.Th className={styles.reviewWidth} scope="col">
+              复习
+            </FreeTable.Th>
+            <SortableTh
+              className={styles.timeWidth}
+              label="更新时间"
+              onSort={onSort}
+              sort={sort}
+              sortKey="updated"
+            />
+          </FreeTable.Tr>
+        </FreeTable.Thead>
+        {renderBody()}
       </FreeTable>
     );
   },

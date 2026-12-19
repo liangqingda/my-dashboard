@@ -86,12 +86,3 @@
 .nameCell[data-depth='4'] {
   padding-left: 104px;
 }
-
-/* 首屏取数时占住一行，别让空态文案在加载完成前闪一下 */
-.loading {
-  display: block;
-  padding: 18px 0;
-  color: var(--app-ink-faint);
-  font-size: 0.805rem;
-  text-align: center;
-}

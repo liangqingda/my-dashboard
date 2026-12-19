@@ -9,8 +9,9 @@
 
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { Alert, Button, Group, Loader, ScrollArea, Text } from '@mantine/core';
+import { Alert, Button, Group, ScrollArea, Text } from '@mantine/core';
 
+import ContentLoader from '@/components/feedback/ContentLoader';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import { copyText } from '@/utils/clipboard';
 import { notify } from '@/utils/notify';
@@ -74,11 +75,7 @@ const StructureTab = ({ error, loading, reload, table, target }: StructureTabPro
       </ScrollArea>
     );
   } else if (loading) {
-    content = (
-      <div className={styles.center}>
-        <Loader size="sm" />
-      </div>
-    );
+    content = <ContentLoader label="正在读取表结构" />;
   } else {
     content = <FreeEmpty message="还没有读到结构" />;
   }

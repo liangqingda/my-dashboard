@@ -27,13 +27,6 @@
   min-height: 0;
 }
 
-.center {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-}
-
 /* 历史只留一行，多了自己滚：它是顺手回点，不占正文 */
 .history {
   flex: 0 0 auto;

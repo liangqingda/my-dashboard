@@ -12,9 +12,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Loader, Text } from '@mantine/core';
+import { Text } from '@mantine/core';
 
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
+import LoadingMask from '@/components/feedback/LoadingMask';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { cx } from '@/utils/cx';
 import { extractMarkdownOutline } from '@/utils/markdown-outline';
@@ -233,11 +234,7 @@ const PreviewWorkspace = ({
        * 滑动换篇期间先不出：新正文没到时转圈会跟着旧块一起被切走，只闪一下；
        * 等这一趟滑完（`switching` 落回 false）还没到，再把 loading 补上。
        */}
-      {loading && !switching ? (
-        <div aria-busy="true" className={styles.loadingMask} role="status">
-          <Loader size="sm" type="oval" />
-        </div>
-      ) : null}
+      {loading && !switching ? <LoadingMask /> : null}
     </div>
   );
 };

@@ -6,6 +6,8 @@
   flex: 1 1 auto;
   margin-inline-end: calc(-1 * var(--app-scroll-rail));
   min-height: 0;
+  /* 刷新时的毛玻璃遮罩铺在这一层上（`LoadingMask` 按父级 inset 定位） */
+  position: relative;
 }
 
 .column {
@@ -70,6 +72,14 @@
   padding: 0;
   border-top: 1px solid var(--app-line);
   list-style: none;
+}
+
+/* 首屏骨架：列还没出来时先按行铺一屏，读到内容后整块换成真实列 */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
 }
 
 /* 窄屏：列不再挤成细条，改为固定宽 + 横向滚动，hover 也不再抢占份额 */

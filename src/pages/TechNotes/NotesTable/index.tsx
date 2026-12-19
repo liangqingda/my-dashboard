@@ -122,9 +122,13 @@ const NotesTable = memo(
       </FreeTable.Tr>
     );
 
-    /** 表格主体：没行就给空态；分组时一段一个组体，否则平铺 */
+    /** 表格主体：没行时按加载档给骨架 / 空态；分组时一段一个组体，否则平铺 */
     const renderBody = () => {
       if (rows.length === 0) {
+        if (loading) {
+          return <FreeTable.SkeletonRows columns={columnCount} />;
+        }
+
         return (
           <FreeTable.Tbody>
             <FreeTable.Tr>
@@ -179,7 +183,12 @@ const NotesTable = memo(
     };
 
     return (
-      <FreeTable stickyGroups={groups !== null} tabularNums viewportRef={viewportRef}>
+      <FreeTable
+        loading={loading && rows.length > 0}
+        stickyGroups={groups !== null}
+        tabularNums
+        viewportRef={viewportRef}
+      >
         <FreeTable.Thead>
           <FreeTable.Tr>
             <FreeTable.Th className={styles.nameWidth} scope="col">

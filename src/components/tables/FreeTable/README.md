@@ -17,6 +17,8 @@
 | 数字列 | 金额 / 计数这类要等宽对齐的列传 `tabularNums`，不要自己在 th 上写字族 |
 | 密排 | `compact`：编辑器网格用，只收紧内边距（2px 6px）并把垂直对齐改成居中，字号由所属编辑器自己定；外框 / 滚动另看 `embedded` |
 | 分段组件 | `FreeTable.Thead / Tbody / Tr / Th / Td / Tfoot / Caption` 从本组件取，业务别 import Mantine 的那几个 |
+| 首屏骨架 | 第一趟取数还没回来时，在表体位置放 `FreeTable.SkeletonRows`（`columns` 给当前列数、默认 6 行，每列一根等宽骨架条、列宽沿用表头）：表头照常显示，读完整块换成真实行，别先用 `FreeEmpty` / 文字顶一下 |
+| 再次取数 | 已有行、又在重新读取时传 `loading`：表格上盖一层 `LoadingMask`（毛玻璃遮罩 + 居中转圈），旧行留在下面；首屏还没有行时不要传它，走上面的骨架 |
 | 分组体 | 分组表格**一段一个 `FreeTable.GroupBody`**（它就是一个 `tbody`），段头行（`GroupHeader`）放组体第一行：悬浮段内任意一行，段头标题与箭头一起变主色，口径与网格 / 服务列表的整段 hover 一致。段头行 hover 底色与数据行同档（`--app-surface-hover`），不另铺一档；「这一组」只靠悬停时段头字色变主色表达。折叠时组体里只剩段头行，不硬做高度动画；非分组、空态这类平铺行仍用 `Tbody` |
 | 段头吸顶 | `stickyGroups`：分组表传 `true` 后，每个组体的段头滚动时停在表头下沿；**多级分组逐层往下叠**——业务侧按层级在段头单元格上给 `--free-table-group-shift`（层级 × 一行段头高，行高由组件量到 `--free-table-group-height`），二级段头就停在一级段头下沿，一级段头始终留在表头下方。表头高度由组件量到 `--free-table-head-height`（表头字号 / 缩放 / 行高变了跟着更新，滚动时顺带校正一次）。表头下沿由外框补一道分割线（上 1px 边线色、下 1px 表头底色），因为段头会盖掉表头自己的下边线、而那条边线是半透明的，滚过的行文字会从亚像素缝里透出来；段头之间与段头底部的线仍用内阴影画，因为 `border-collapse: collapse` 下吸顶单元格的边框不跟着走。不传则段头随内容一起滚走 |
 | 操作列 | 操作列统一走 `FreeTable.ActionTh`（表头居中）/ `FreeTable.ActionTd`（单元格居中）/ `FreeTable.ActionGroup`（按钮组 6px 横排居中、不换行，不带底片背景与描边）；按钮仍是 `FreeIconAction` / `CopyIconButton`，列宽由业务按颗数预留。**表头标题一律写「操作」**，不按列里那颗按钮的具体动作命名（不写「复制」「终止」「删除」「语句」），具体动作交给按钮自己的 `label` / tooltip。业务不要再自己写 `text-align: center` 或组内 `gap` |
@@ -35,3 +37,4 @@
 
 - 不要在业务里给 `td` 再写 `border-bottom`：行分隔线是这张表的口径，写第二份就会出现「有的表格有线、有的没有」。
 - 单元格默认 `vertical-align: middle`：列表行的行高常被图标按钮 / 徽标撑起来，贴顶会让文字偏上、行底留白；只有真正多行、需要贴顶的单元格，才在业务样式里局部覆盖 `top`，别在业务里重复写 `middle`。
+- 空态与加载态互斥：`rows` 为空时先判 `loading`（走 `SkeletonRows`），拿到结果再出 `FreeEmpty`；加载中不出「还没有…」。

@@ -3,6 +3,7 @@ import { Alert, Button, Group, Skeleton, Stack, Text } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
+import LoadingMask from '@/components/feedback/LoadingMask';
 import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
 import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import CollectionGrid from '@/components/panels/CollectionGrid';
@@ -426,6 +427,11 @@ const Review = () => {
             totalCount={filteredRecords.length}
             viewportRef={viewportRef}
           />
+        ) : null}
+
+        {/* 表格视图已有旧行再取数：盖遮罩；网格视图由 `CollectionGrid` 自己盖 */}
+        {!isGridView ? (
+          <LoadingMask visible={loading && records.length > 0} />
         ) : null}
       </Stack>
 

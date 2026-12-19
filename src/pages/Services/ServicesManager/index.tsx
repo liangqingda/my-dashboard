@@ -1,6 +1,7 @@
 import type { ReactNode, TransitionEvent } from 'react';
 import { Badge, Text } from '@mantine/core';
 
+import ContentLoader from '@/components/feedback/ContentLoader';
 import GroupHeader from '@/components/panels/GroupHeader';
 import { useGroupBodyAnimation } from '@/hooks/useGroupBodyAnimation';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
@@ -127,7 +128,7 @@ const ServicesManager = ({
     <div className={styles.manager}>
       <OfflineAlert />
       <div aria-busy={loading} className={styles.list}>
-        {loading && <Text className={styles.empty}>正在读取服务…</Text>}
+        {loading ? <ContentLoader label="正在读取服务" /> : null}
 
         {runtimeGroupVisible &&
           renderGroup(

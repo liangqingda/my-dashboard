@@ -20,13 +20,6 @@
   min-height: 0;
 }
 
-.center {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-}
-
 /* 终止确认里要列库与语句：竖向排，长语句自己断行 */
 .confirmBody {
   display: flex;

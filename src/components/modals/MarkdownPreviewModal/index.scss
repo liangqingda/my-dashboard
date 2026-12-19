@@ -36,21 +36,6 @@
   display: none;
 }
 
-/* 加载遮罩：盖在目录列与正文区之上，居中一枚转圈；正文未到之前挡住底层空内容 */
-.loadingMask {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--app-glass-overlay-soft);
-  -webkit-backdrop-filter: blur(var(--app-glass-blur-soft))
-    saturate(var(--app-glass-saturate));
-  backdrop-filter: blur(var(--app-glass-blur-soft))
-    saturate(var(--app-glass-saturate));
-}
-
 /* 筛选后一条都不剩：正文区居中给一句说明，不留一块空白 */
 .filterEmpty {
   display: flex;

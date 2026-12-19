@@ -13,21 +13,26 @@
  * 需要更紧的行高时再叠 `compact`。
  */
 
-import { Group, ScrollArea, Table } from '@mantine/core';
+import { Group, ScrollArea, Skeleton, Table } from '@mantine/core';
 import type { ComponentProps, ReactNode } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 
+import LoadingMask from '@/components/feedback/LoadingMask';
 import { cx } from '@/utils/cx';
 
-import type { FreeTableProps } from './types';
+import type { FreeTableProps, FreeTableSkeletonProps } from './types';
 
 import styles from './index.scss';
+
+/** 骨架行数：够铺满一屏即可，读完之后整块换成真实行 */
+const SKELETON_ROWS = 6;
 
 /** 表格本体：`compact` 收紧内边距、`embedded` 去掉外框与滚动，其余外观由样式统一给 */
 const FreeTableBase = ({
   className,
   compact = false,
   embedded = false,
+  loading = false,
   stickyGroups = false,
   stickyHeader = true,
   tabularNums = false,
@@ -168,6 +173,7 @@ const FreeTableBase = ({
 
   return (
     <div
+      aria-busy={loading}
       className={cx(
         styles.frame,
         stickyGroups && stickyHeader && styles.stickyFrame,
@@ -193,6 +199,7 @@ const FreeTableBase = ({
       >
         {table}
       </ScrollArea>
+      <LoadingMask visible={loading} />
     </div>
   );
 };
@@ -227,6 +234,28 @@ const ActionGroup = ({
 );
 
 /**
+ * 首屏骨架行：第一趟取数还没回来时铺在表体里，每列一根等宽骨架条。
+ * 列宽沿用表头声明（`table-layout: fixed`），和真实行落在同一套列上；
+ * 读到内容后整块换成真实行，不留「先空一屏再填」的缝。
+ */
+const SkeletonRows = ({
+  columns,
+  rows = SKELETON_ROWS,
+}: FreeTableSkeletonProps) => (
+  <Table.Tbody>
+    {Array.from({ length: rows }, (_, row) => (
+      <Table.Tr key={row}>
+        {Array.from({ length: columns }, (_, column) => (
+          <Table.Td key={column}>
+            <Skeleton height={14} />
+          </Table.Td>
+        ))}
+      </Table.Tr>
+    ))}
+  </Table.Tbody>
+);
+
+/**
  * 分组体的 tbody：一个分组段一个，段头行（`GroupHeader`）放在第一行。
  * 整组悬浮时段头标题与箭头跟着变主色——表格没有段容器，组体就是那个「段」，
  * 往上够到段头行全靠它；不按组拆 tbody 就做不出网格那种整段 hover（口径见 `README.md`）。
@@ -245,6 +274,7 @@ const FreeTable = Object.assign(FreeTableBase, {
   ActionTh,
   Caption: Table.Caption,
   GroupBody,
+  SkeletonRows,
   Tbody: Table.Tbody,
   Td: Table.Td,
   Th: Table.Th,
