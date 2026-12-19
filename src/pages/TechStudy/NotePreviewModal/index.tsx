@@ -2,7 +2,9 @@
 
 import { useMemo } from 'react';
 
-import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
+import MarkdownPreviewModal, {
+  createNoteLink,
+} from '@/components/modals/MarkdownPreviewModal';
 import type { MarkdownPreviewDocuments, MarkdownPreviewNoteLink } from '@/components/modals/MarkdownPreviewModal';
 import type { FreeModalBack } from '@/components/modals/FreeModal/types';
 import type { StudyRecord } from '@/utils/study-notes';
@@ -15,6 +17,8 @@ type NotePreviewModalProps = {
   loading: boolean;
   /** 页面看得见的那份列表：文件列表就列这几篇 */
   notes: StudyRecord[];
+  /** 双链的可命中范围：页面持有的全部学习笔记（筛掉的也要能点开），不传就与 `notes` 同一份 */
+  linkNotes?: StudyRecord[];
   onClose: () => void;
   onNext: (() => void) | null;
   onOpen: (record: StudyRecord) => void;
@@ -36,6 +40,7 @@ const NotePreviewModal = ({
   body,
   loading,
   notes,
+  linkNotes = notes,
   onClose,
   onNext,
   onOpen,
@@ -64,21 +69,19 @@ const NotePreviewModal = ({
         };
 
   /**
-   * 正文里的索引路径：渲染层把 `study/…/xxx.md` 反引号路径转成内部链接，
-   * 按文件路径在当前可见列表里命中后打开；未命中不动作。
-   * 主预览传 `onOpenNote` 时叠一层引用层（与其它笔记页同一口径），不传就直接换篇。
+   * 正文里的索引路径：渲染层把 `study/…/xxx.md` 反引号路径转成内部链接，按文件路径在
+   * **全部学习笔记**里命中后打开（列表筛选只决定展示哪些行，指向被筛掉那篇的路径照样要能点开）。
+   * 主预览传 `onOpenNote` 时叠一层引用层（与其它笔记页同一口径），不传就直接换篇；
+   * 真正找不到这一篇才不动作。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink>(
-    () => ({
-      onOpen: (target) => {
-        const targetNote = notes.find((note) => note.path === target);
-
-        if (targetNote !== undefined) {
-          (onOpenNote ?? onOpen)(targetNote);
-        }
-      },
-    }),
-    [notes, onOpen, onOpenNote],
+    () =>
+      createNoteLink(
+        linkNotes,
+        (note) => note.path,
+        (note) => (onOpenNote ?? onOpen)(note),
+      ),
+    [linkNotes, onOpen, onOpenNote],
   );
 
   return (

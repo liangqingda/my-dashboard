@@ -251,6 +251,7 @@ const GovJobNotes = () => {
         active={activeNote.active}
         body={activeNote.content}
         items={visibleItems}
+        linkItems={items}
         loading={activeNote.loading}
         onClose={activeNote.close}
         onNext={visibleItems.length > 1 ? () => activeNote.step(1) : null}
@@ -268,6 +269,7 @@ const GovJobNotes = () => {
         back={{ label: '返回上一篇', onClick: referenceNote.close }}
         body={referenceNote.content}
         items={visibleItems}
+        linkItems={items}
         loading={referenceNote.loading}
         onClose={referenceNote.close}
         onNext={null}

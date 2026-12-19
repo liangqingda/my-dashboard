@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { createNoteLink } from '@/components/modals/MarkdownPreviewModal';
 import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewNoteLink,
@@ -132,25 +133,21 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
   );
 
   /**
-   * 正文双链：与文件列表同一份摘要，按记录 id 命中后压栈打开目标篇；
-   * 引用层的翻篇 / 计数由返回值按 `referenceMode` 收掉，只留返回按钮。
+   * 正文双链：在本仓库全部摘要里按记录 id 命中后压栈打开目标篇（窗口没有列表筛选，
+   * 本来就是全量）；引用层的翻篇 / 计数由返回值按 `referenceMode` 收掉，只留返回按钮。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink | undefined>(
     () =>
       list.notes.length === 0
         ? undefined
-        : {
-            onOpen: (target) => {
-              const targetNote = list.notes.find(
-                (item) => item.recordId === target,
-              );
-
-              if (targetNote !== undefined) {
-                setReferenceStack((prev) => [...prev, activeName]);
-                void open(targetNote.name);
-              }
+        : createNoteLink(
+            list.notes,
+            (item) => item.recordId,
+            (item) => {
+              setReferenceStack((prev) => [...prev, activeName]);
+              void open(item.name);
             },
-          },
+          ),
     [activeName, list.notes, open],
   );
 

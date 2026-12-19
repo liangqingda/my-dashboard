@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { createNoteLink } from '@/components/modals/MarkdownPreviewModal';
 import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewNoteLink,
@@ -109,25 +110,21 @@ export const useDockGovJobMarkdownNote = ({ title, relativePath }: Params) => {
   );
 
   /**
-   * 正文双链：与文件列表同一份条目，按记录 id 命中后压栈打开目标篇；
-   * 引用层的翻篇 / 计数由返回值按 `referenceMode` 收掉，只留返回按钮。
+   * 正文双链：在本仓库全部条目里按记录 id 命中后压栈打开目标篇（窗口没有列表筛选，
+   * 本来就是全量）；引用层的翻篇 / 计数由返回值按 `referenceMode` 收掉，只留返回按钮。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink | undefined>(
     () =>
       list.items.length === 0
         ? undefined
-        : {
-            onOpen: (targetId) => {
-              const targetItem = list.items.find(
-                (item) => item.id === targetId,
-              );
-
-              if (targetItem !== undefined) {
-                setReferenceStack((prev) => [...prev, activeName]);
-                note.open(targetItem.name);
-              }
+        : createNoteLink(
+            list.items,
+            (item) => item.id,
+            (item) => {
+              setReferenceStack((prev) => [...prev, activeName]);
+              note.open(item.name);
             },
-          },
+          ),
     [activeName, list.items, note],
   );
 

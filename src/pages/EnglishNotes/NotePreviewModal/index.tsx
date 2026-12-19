@@ -2,7 +2,9 @@
 
 import { useMemo } from 'react';
 
-import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
+import MarkdownPreviewModal, {
+  createNoteLink,
+} from '@/components/modals/MarkdownPreviewModal';
 import type {
   MarkdownPreviewDockReference,
   MarkdownPreviewDocuments,
@@ -23,7 +25,6 @@ import {
 import NoteEditor from '../NoteEditor';
 import { createNoteRemove } from '../utils/delete-note';
 import { getNoteFileName, getNoteRelativePath } from '../utils/notes';
-import { createNoteLink } from '../utils/note-link';
 import { NOTE_SECTION_FOCUS } from '../utils/section-focus';
 
 type NotePreviewModalProps = {
@@ -33,6 +34,8 @@ type NotePreviewModalProps = {
   loading: boolean;
   /** 页面看得见的那份笔记列表（表格是行序、看板按列铺开）：文件列表就列这几篇 */
   notes: NoteSummary[];
+  /** 双链的可命中范围：页面持有的全部笔记摘要（筛掉的也要能点开），不传就与 `notes` 同一份 */
+  linkNotes?: NoteSummary[];
   /** 从文件列表点选另一篇：与看板点选走同一条路（取正文、更新翻篇计数） */
   onOpen: (name: string) => void;
   /** 正文双链点开另一篇：叠到引用层打开；不传就与 `onOpen` 同一条路 */
@@ -62,6 +65,7 @@ const NotePreviewModal = ({
   filter,
   loading,
   notes,
+  linkNotes = notes,
   onClose,
   onMinimize,
   onNext,
@@ -154,13 +158,18 @@ const NotePreviewModal = ({
   );
 
   /**
-   * 正文双链：与文件列表同一份可见摘要，按记录 id 命中后换篇打开。
-   * 未命中不动作——可见范围之外的笔记不在这份列表里。
-   * 引用层里传 `onOpenNote`（页面那份引用层动作），再点双链仍在这一层里替换。
+   * 正文双链：按记录 ID 在**全部笔记**里命中（列表筛选只决定展示哪些行，不改变仓库里有哪些笔记，
+   * 指向被筛掉那一篇的双链照样要能打开），交 `onOpenNote` 叠到引用层；引用层里再点仍在同一层替换。
+   * 真正找不到（记录已不存在）才不动作。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink | undefined>(
-    () => createNoteLink(notes, onOpenNote ?? onOpen),
-    [notes, onOpen, onOpenNote],
+    () =>
+      createNoteLink(
+        linkNotes,
+        (note) => note.recordId,
+        (note) => (onOpenNote ?? onOpen)(note.name),
+      ),
+    [linkNotes, onOpen, onOpenNote],
   );
 
   return (

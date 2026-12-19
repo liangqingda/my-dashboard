@@ -3,7 +3,9 @@
 import { useMemo } from 'react';
 
 import type { FreeModalBack } from '@/components/modals/FreeModal/types';
-import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
+import MarkdownPreviewModal, {
+  createNoteLink,
+} from '@/components/modals/MarkdownPreviewModal';
 import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewNoteLink,
@@ -20,6 +22,8 @@ type NotePreviewModalProps = {
   loading: boolean;
   /** 页面看得见的那份条目：文件列表与翻篇都用这一份顺序 */
   items: GovJobItem[];
+  /** 双链的可命中范围：页面持有的全部条目（筛掉的也要能点开），不传就与 `items` 同一份 */
+  linkItems?: GovJobItem[];
   onClose: () => void;
   onNext: (() => void) | null;
   /** 文件列表点选另一条：与列表点选走同一条路 */
@@ -49,6 +53,7 @@ const NotePreviewModal = ({
   back,
   body,
   items,
+  linkItems = items,
   loading,
   onClose,
   onNext,
@@ -73,20 +78,17 @@ const NotePreviewModal = ({
   const filter = usePreviewFilter(body ?? '', active?.kind ?? 'note');
 
   /**
-   * 正文双链：与文件列表同一份可见条目，按记录 id 命中后打开。
-   * 未命中不动作——可见范围之外的记录不在这份列表里。
+   * 正文双链：按记录 id 在**全部条目**里命中（筛选只决定展示哪些行，指向被筛掉那条的双链
+   * 照样要能打开），真正找不到这一条才不动作。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink>(
-    () => ({
-      onOpen: (target) => {
-        const targetItem = items.find((item) => item.id === target);
-
-        if (targetItem !== undefined) {
-          (onOpenNote ?? onOpen)(targetItem.name);
-        }
-      },
-    }),
-    [items, onOpen, onOpenNote],
+    () =>
+      createNoteLink(
+        linkItems,
+        (item) => item.id,
+        (item) => (onOpenNote ?? onOpen)(item.name),
+      ),
+    [linkItems, onOpen, onOpenNote],
   );
 
   return (

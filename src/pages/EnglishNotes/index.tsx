@@ -4,6 +4,7 @@ import { IconLayoutGrid, IconLayoutList } from '@tabler/icons-react';
 
 import FilterButton from '@/components/buttons/FilterButton';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import { createNoteLink } from '@/components/modals/MarkdownPreviewModal';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
 import { cx } from '@/utils/cx';
@@ -15,7 +16,6 @@ import NotesSettings from './NotesSettings';
 import NotesTable from './NotesTable';
 import NotePreviewModal from './NotePreviewModal';
 import { useNotesPageState } from './hooks/useNotesPageState';
-import { createNoteLink } from './utils/note-link';
 import { getNoteRelativePath } from './utils/notes';
 
 import styles from './index.scss';
@@ -150,6 +150,7 @@ const English = () => {
         active={activeNote.active}
         body={activeNote.content}
         filter={previewFilter}
+        linkNotes={state.notes}
         loading={activeNote.loading}
         mastery={activeNote.mastery}
         notes={pageNotes}
@@ -182,9 +183,11 @@ const English = () => {
                 filter: previewFilter,
                 loading: state.referenceNote.loading,
                 markdown: state.referenceNote.content,
+                /* 命中范围是全部笔记：筛选只决定展示哪些行，不改变能打开哪几篇 */
                 noteLink: createNoteLink(
-                  pageNotes,
-                  state.referenceNote.open,
+                  state.notes,
+                  (note) => note.recordId,
+                  (note) => state.referenceNote.open(note.name),
                 ),
                 onRefresh: state.referenceNote.refresh,
                 relativePath: getNoteRelativePath(
@@ -203,6 +206,7 @@ const English = () => {
         back={{ label: '返回上一篇', onClick: state.referenceNote.close }}
         body={state.referenceNote.content}
         filter={previewFilter}
+        linkNotes={state.notes}
         loading={state.referenceNote.loading}
         mastery={state.referenceNote.mastery}
         notes={pageNotes}

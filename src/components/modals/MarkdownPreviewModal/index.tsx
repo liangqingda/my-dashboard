@@ -51,6 +51,8 @@ export type {
 
 export type * from './types';
 
+export { createNoteLink } from './utils/note-link';
+
 const MarkdownPreviewModal = ({
   opened,
   title,

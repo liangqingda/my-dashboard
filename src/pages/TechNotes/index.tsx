@@ -228,6 +228,7 @@ const TechNotes = () => {
       <NotePreviewModal
         active={activeNote.active}
         body={activeNote.content}
+        linkNotes={records}
         loading={activeNote.loading}
         mastery={activeNote.mastery}
         notes={pageRecords}
@@ -246,6 +247,7 @@ const TechNotes = () => {
         active={referenceNote.active}
         back={{ label: '返回上一篇', onClick: referenceNote.close }}
         body={referenceNote.content}
+        linkNotes={records}
         loading={referenceNote.loading}
         mastery={referenceNote.mastery}
         notes={pageRecords}

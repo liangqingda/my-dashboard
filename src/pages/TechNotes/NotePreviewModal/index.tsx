@@ -2,7 +2,9 @@
 
 import { useMemo } from 'react';
 
-import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
+import MarkdownPreviewModal, {
+  createNoteLink,
+} from '@/components/modals/MarkdownPreviewModal';
 import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewMastered,
@@ -28,6 +30,8 @@ type NotePreviewModalProps = {
   mastery: UseNoteMasteryResult;
   /** 页面看得见的那份笔记列表：文件列表就列这几篇 */
   notes: TechRecord[];
+  /** 双链的可命中范围：页面持有的全部记录（筛掉的也要能点开），不传就与 `notes` 同一份 */
+  linkNotes?: TechRecord[];
   onClose: () => void;
   onNext: (() => void) | null;
   /** 文件列表点选另一篇：与列表行点选走同一条路，换篇打开主预览 */
@@ -51,6 +55,7 @@ const NotePreviewModal = ({
   loading,
   mastery,
   notes,
+  linkNotes = notes,
   onClose,
   onNext,
   onOpen,
@@ -63,20 +68,17 @@ const NotePreviewModal = ({
   back,
 }: NotePreviewModalProps) => {
   /**
-   * 正文双链：与文件列表同一份可见记录，按记录 id 命中后交引用层打开。
-   * 未命中不动作——可见范围之外的记录不在这份列表里。
+   * 正文双链：按记录 id 在**全部记录**里命中（列表筛选只决定展示哪些行，指向被筛掉那条的双链
+   * 照样要能打开），交引用层打开；真正找不到这一条才不动作。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink>(
-    () => ({
-      onOpen: (target) => {
-        const targetRecord = notes.find((record) => record.id === target);
-
-        if (targetRecord !== undefined) {
-          (onOpenNote ?? onOpen)(targetRecord);
-        }
-      },
-    }),
-    [notes, onOpen, onOpenNote],
+    () =>
+      createNoteLink(
+        linkNotes,
+        (record) => record.id,
+        (record) => (onOpenNote ?? onOpen)(record),
+      ),
+    [linkNotes, onOpen, onOpenNote],
   );
 
   /**
