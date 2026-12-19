@@ -1,6 +1,6 @@
 /**
  * 网格骨架的块数：瓦片宽度可配，一行几列却由容器宽度决定，
- * 所以量容器再按「两行零两块」折算块数——给一个「一格一格在加载」的形状就够，
+ * 所以量容器再按「一行零两块」折算块数——给一个「一格一格在加载」的形状就够，
  * 不铺满一屏（铺满是真数据的领地），也不按真实数据量给（见 `docs/loading-states.md`）。
  *
  * 量的是 `clientWidth`（布局宽度），不是 `getBoundingClientRect`：网格在滚动区里可能带视觉缩放，
@@ -13,12 +13,12 @@
 import type { RefObject } from 'react';
 import { useEffect, useState } from 'react';
 
-/** 骨架铺两行，再零出两块：不铺满，也不只剩一行 */
-const SKELETON_ROWS = 2;
+/** 骨架只铺一行，再零出两块：给一个「一整行在加载」的形状就够，不铺满 */
+const SKELETON_ROWS = 1;
 const SKELETON_SPILL = 2;
 
 /** 容器宽度还没量到（首帧 / 未挂载）时先给的块数，避免一盏骨架都不出 */
-const FALLBACK_COUNT = 8;
+const FALLBACK_COUNT = 6;
 
 type SkeletonTileCountOptions = {
   /** 网格容器：量它的 `clientWidth` 算一行几列 */

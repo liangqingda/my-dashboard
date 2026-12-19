@@ -38,7 +38,7 @@ const FilesStates = ({
   tableSkeleton,
   tileWidth,
 }: FilesStatesProps) => {
-  /** 骨架网格容器：块数按它的宽度折算（两行零两块），瓦片宽度跟随设置 */
+  /** 骨架网格容器：块数按它的宽度折算（一行零两块），瓦片宽度跟随设置 */
   const gridRef = useRef<HTMLDivElement>(null);
   const skeletonCount = useSkeletonTileCount({
     enabled: gridSkeleton,

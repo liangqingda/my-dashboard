@@ -47,7 +47,7 @@ const CollectionGrid = ({
 }: CollectionGridProps) => {
   /** 这一层既没有文件夹也没有条目：给出空态，而不是一片空白的凹槽 */
   const isEmpty = folders.length === 0 && entries.length === 0;
-  /** 网格容器：骨架按它的宽度折算块数（两行零两块），不铺满一屏 */
+  /** 网格容器：骨架按它的宽度折算块数（一行零两块），不铺满一屏 */
   const gridRef = useRef<HTMLDivElement>(null);
   const skeletonCount = useSkeletonTileCount({ targetRef: gridRef });
 
@@ -139,7 +139,7 @@ const CollectionGrid = ({
               />
             ))}
             {/*
-             * 首屏还没有任何瓦片：按容器列数铺「两行零两块」骨架（与文件页同一档）；
+             * 首屏还没有任何瓦片：按容器列数铺「一行零两块」骨架（与文件页同一档）；
              * 有旧内容时改由下面的遮罩压住（判据见 `docs/loading-states.md`）。
              */}
             {loading && isEmpty

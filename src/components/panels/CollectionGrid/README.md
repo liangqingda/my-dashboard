@@ -49,7 +49,7 @@ hover 底色与图标放大一档）。
 | `empty` | 空态文案：页面按「筛过没有」与「这一层本来就没有」给不同说法 |
 | `onOpenFolder` / `onOpenEntry` | 进下一层 / 打开一条 |
 | `viewportRef` | 内部滚动视口，页面换筛选后回顶用 |
-| `loading` | 首屏按容器列数铺「两行零两块」骨架瓦片（`hooks/useSkeletonTileCount`）；已有旧内容时改盖 `LoadingMask`（毛玻璃遮罩，旧内容留在下面） |
+| `loading` | 首屏按容器列数铺「一行零两块」骨架瓦片（`hooks/useSkeletonTileCount`）；已有旧内容时改盖 `LoadingMask`（毛玻璃遮罩，旧内容留在下面） |
 
 ## 坑
 
