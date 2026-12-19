@@ -260,19 +260,23 @@
    * 暗色下照搬浅底会变成一排白块，压回组件库的近黑又会和所在面糊在一起。
    * 两档都不许浓底反白、不许透明染字。`main.tsx` 的 Badge `vars` 按语义色取
    * `--app-tag-bg-<color>` / `--app-tag-ink-<color>`，口径见 `docs/badge.md`。
+   *
+   * 浅色档的深浅按 tag 实际落的三类面定：白卡 `--app-surface`、画布 / 表格行 `--app-bg`
+   * （#d9dfdb）、网格凹槽 `--app-content-well-bg`（#ccd4cf）。压到和画布 / 凹槽同亮度就
+   * 看不出是一枚标签，所以中性档比凹槽再深一档，语义色也比组件库的浅染再深一档。
    */
-  --app-tag-bg-gray: #d5dbd7;
-  --app-tag-ink-gray: #3d4a45;
-  --app-tag-bg-teal: #cfe9df;
-  --app-tag-ink-teal: #0b5745;
-  --app-tag-bg-blue: #d5e6f5;
-  --app-tag-ink-blue: #15476e;
-  --app-tag-bg-red: #f7dad7;
-  --app-tag-ink-red: #8b2c24;
-  --app-tag-bg-orange: #f7e3c9;
-  --app-tag-ink-orange: #7b4a10;
-  --app-tag-bg-violet: #e1dcf6;
-  --app-tag-ink-violet: #473570;
+  --app-tag-bg-gray: #bfc8c3;
+  --app-tag-ink-gray: #26332e;
+  --app-tag-bg-teal: #b5dbca;
+  --app-tag-ink-teal: #06483a;
+  --app-tag-bg-blue: #c1dbf1;
+  --app-tag-ink-blue: #0e3f66;
+  --app-tag-bg-red: #f1c7c3;
+  --app-tag-ink-red: #7b211a;
+  --app-tag-bg-orange: #f1d6b1;
+  --app-tag-ink-orange: #6c400a;
+  --app-tag-bg-violet: #d6cdef;
+  --app-tag-ink-violet: #3b2866;
   /* 自写 tag（不走 Badge）默认取中性档 */
   --app-tag-bg: var(--app-tag-bg-gray);
   --app-tag-ink: var(--app-tag-ink-gray);
