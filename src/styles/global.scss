@@ -255,11 +255,11 @@
   --app-status-muted-soft: #d4dbd7;
 
   /*
-   * tag 色板：浅底 + 深字，**两种主题同一档**，不跟随暗色反转。
-   * 组件库的 `light` 档在暗色下会把底压成近黑、`default` 档是深灰 + 白字，标签直接和
-   * 所在面糊在一起（瓦片角上几乎看不出边界）；这里统一给浅底，任何面上都看得出是一枚
-   * 标签。`main.tsx` 的 Badge `vars` 按语义色取 `--app-tag-bg-<color>` / `--app-tag-ink-<color>`，
-   * 口径见 `docs/badge.md`。
+   * tag 色板：**低饱和色块 + 与块拉开对比的字**，两套主题各给一档。
+   * 浅色主题是浅底深字；暗色主题是「比所在面亮一档的低饱和暗调 + 亮字」——
+   * 暗色下照搬浅底会变成一排白块，压回组件库的近黑又会和所在面糊在一起。
+   * 两档都不许浓底反白、不许透明染字。`main.tsx` 的 Badge `vars` 按语义色取
+   * `--app-tag-bg-<color>` / `--app-tag-ink-<color>`，口径见 `docs/badge.md`。
    */
   --app-tag-bg-gray: #d5dbd7;
   --app-tag-ink-gray: #3d4a45;
@@ -410,6 +410,22 @@ html[data-mantine-color-scheme='dark'] {
   --app-status-danger-fill-hover: #9c342d;
   --app-status-muted: #a2a6a5;
   --app-status-muted-soft: #1e2120;
+  /*
+   * tag 色板（暗色档）：比所在面（surface #222524）亮一档的低饱和暗调 + 亮字。
+   * 浅色主题那一档在 `:root` 里；两档都守「底与字拉开对比、底与所在面不糊」。
+   */
+  --app-tag-bg-gray: #464c49;
+  --app-tag-ink-gray: #e3e8e5;
+  --app-tag-bg-teal: #24493f;
+  --app-tag-ink-teal: #93e2c8;
+  --app-tag-bg-blue: #233f58;
+  --app-tag-ink-blue: #9dcbf0;
+  --app-tag-bg-red: #4a2725;
+  --app-tag-ink-red: #f0a9a2;
+  --app-tag-bg-orange: #4a3520;
+  --app-tag-ink-orange: #efc48c;
+  --app-tag-bg-violet: #362a52;
+  --app-tag-ink-violet: #c8b8f2;
 
   /*
    * 暗色玻璃：提饱和收一档，免得彩色内容溢出；遮罩底色跟着翻成深色。

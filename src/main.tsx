@@ -40,8 +40,8 @@ const theme = createTheme({
      *
      * light / default 两档的底色不走组件库 palette：暗色下它的 `light` 底会压成近黑、
      * `default` 底是深灰 + 白字，tag 直接和所在面糊在一起。改按语义取自己的 tag 色板
-     * （`--app-tag-bg-*` / `--app-tag-ink-*`，两种主题同一档浅底深字），色板在
-     * `src/styles/global.scss`。
+     * （`--app-tag-bg-*` / `--app-tag-ink-*`，浅色主题浅底深字、暗色主题面上暗调 + 亮字），
+     * 色板在 `src/styles/global.scss`。
      */
     Badge: {
       defaultProps: {
