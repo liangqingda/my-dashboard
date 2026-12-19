@@ -1,10 +1,9 @@
 import { memo } from 'react';
-import { Loader, Progress, UnstyledButton } from '@mantine/core';
+import { Loader, Progress } from '@mantine/core';
 import { IconFolderFilled } from '@tabler/icons-react';
 
-import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
-import { cx } from '@/utils/cx';
 import TileVeil from '@/components/feedback/TileVeil';
+import GridTile from '@/components/panels/GridTile';
 
 import EntryTileActions from '../EntryTileActions';
 import { DEFAULT_TILE_MEDIA_SIZE } from '../constants';
@@ -59,9 +58,8 @@ const renderFolderMeta = (
  * 网格里的一条子文件夹：蓝色文件夹图标居上，名称与直属条目数纵向排在图标下方并居中，
  * 点击进入下一层目录；hover 时盖上与文件瓦片同一份玻璃层，右上角浮出「用 VSCode 打开」
  * 「在访达中打开」、重命名、删除与「加入 / 移出待拖拽区」（批量状态下只留后者）。
- * 图标随瓦片宽度自适应，高度与缩略图对齐（样式里定比例），不比图片 / 视频的图源小一圈。
- * 同时可作为拖拽源，也可作为其它条目拖入的目标。
- * 点开后到新目录回来之前本条目不可再点，计数位置显示「正在打开…」；
+ * 瓦片外壳（图源盒比例、名称两行、hover 放大、玻璃层与操作组显隐、拖拽与落点的态样）走公共
+ * `GridTile`，这里只给图源、计数文案与页面自己的拖拽事件。
  * 计数只数直属条目，不递归子文件夹（与中间件口径一致）；
  * 名称最多两行，超出做尾部省略：瓦片宽度会在静止状态下变（设置面板调），尾部省略按当下宽度现量，
  * 宽度调小后不会涨成三、四行；hover 时给全量。
@@ -91,89 +89,82 @@ const FolderTile = memo(
     pending = false,
     tipOff = false,
   }: FolderTileProps) => (
-    <div
-      className={cx(
-        styles.wrapper,
-        dragging && styles.dragging,
-        dropActive && styles.dropActive,
-        dropBlocked && styles.dropBlocked,
-        pending && styles.pending,
-        progress !== null && styles.moving,
-      )}
-      data-entry-path={folder.path}
-      draggable
-      onDragEnd={onDragEnd}
-      onDragLeave={onDragLeave}
-      onDragOver={onDragOver}
-      onDragStart={(event) => {
-        writeDragPayload(event.dataTransfer, [folder.path]);
-        onDragStartEntry?.();
-      }}
-      onDrop={onDrop}
-    >
-      <TileVeil />
-      {dropActive ? <span className={styles.dropHint}>松开即移入</span> : null}
-      <UnstyledButton
-        aria-label={`打开文件夹 ${folder.name}`}
-        className={styles.tile}
-        disabled={loading}
-        onClick={() => onOpen(folder.path)}
-        type="button"
-      >
-        <span
-          className={cx(styles.media, iconSize !== undefined && styles.mediaFixed)}
-        >
-          <IconFolderFilled
-            aria-hidden="true"
-            className={styles.icon}
-            size={DEFAULT_TILE_MEDIA_SIZE}
-            stroke={1.2}
-            style={iconSize === undefined ? undefined : { height: iconSize, width: iconSize }}
-            viewBox={FOLDER_ICON_VIEWBOX}
-          />
-        </span>
-        <span className={styles.body}>
-          <FreeTruncatedText
-            className={styles.name}
-            disabled={tipOff}
-            ellipsis="end"
-            lines={2}
-            position="top"
-            text={folder.name}
-          />
-          <span className={styles.count}>
-            {dropBlocked ? HINT_BLOCKED : renderFolderMeta(folder, loading, progress, metaCount)}
-          </span>
-        </span>
-      </UnstyledButton>
-
-      {progress === null ? null : (
-        <Progress
-          aria-label="移动进度"
-          className={styles.moveBar}
-          radius="xl"
-          size={4}
-          striped
-          value={
-            progress.total === 0
-              ? 0
-              : Math.round((progress.done / progress.total) * 100)
-          }
+    <GridTile
+      actions={
+        <EntryTileActions
+          entry={folder}
+          onEdit={() => onEdit?.()}
+          onOpenFolderInEditor={onOpenInEditor}
+          onOpenFolderInFinder={onOpenInFinder}
+          onRequestDelete={() => onRequestDelete?.()}
+          onTogglePending={onTogglePending}
+          onlyPending={hideActions}
+          pending={pending}
         />
-      )}
-
-      <EntryTileActions
-        className={styles.actions}
-        entry={folder}
-        onEdit={() => onEdit?.()}
-        onOpenFolderInEditor={onOpenInEditor}
-        onOpenFolderInFinder={onOpenInFinder}
-        onRequestDelete={() => onRequestDelete?.()}
-        onTogglePending={onTogglePending}
-        onlyPending={hideActions}
-        pending={pending}
-      />
-    </div>
+      }
+      ariaLabel={`打开文件夹 ${folder.name}`}
+      containerProps={{
+        'data-entry-path': folder.path,
+        draggable: true,
+        onDragEnd,
+        onDragLeave,
+        onDragOver,
+        onDragStart: (event) => {
+          writeDragPayload(event.dataTransfer, [folder.path]);
+          onDragStartEntry?.();
+        },
+        onDrop,
+      }}
+      disabled={loading}
+      footer={
+        progress === null ? undefined : (
+          <Progress
+            aria-label="移动进度"
+            radius="xl"
+            size={4}
+            striped
+            value={
+              progress.total === 0
+                ? 0
+                : Math.round((progress.done / progress.total) * 100)
+            }
+          />
+        )
+      }
+      hint={dropActive ? '松开即移入' : undefined}
+      label={folder.name}
+      media={
+        <IconFolderFilled
+          aria-hidden="true"
+          className={styles.icon}
+          size={DEFAULT_TILE_MEDIA_SIZE}
+          stroke={1.2}
+          style={
+            iconSize === undefined
+              ? undefined
+              : { height: iconSize, width: iconSize }
+          }
+          viewBox={FOLDER_ICON_VIEWBOX}
+        />
+      }
+      mediaBox={iconSize === undefined ? 'fill' : 'compact'}
+      meta={
+        dropBlocked
+          ? HINT_BLOCKED
+          : renderFolderMeta(folder, loading, progress, metaCount)
+      }
+      metaTone="accent"
+      onOpen={() => onOpen(folder.path)}
+      overlay={<TileVeil />}
+      state={{
+        dragging,
+        dropActive,
+        dropBlocked,
+        moving: progress !== null,
+        pending,
+      }}
+      tipOff={tipOff}
+    />
   ),
 );
 

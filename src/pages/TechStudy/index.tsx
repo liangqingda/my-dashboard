@@ -2,30 +2,41 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
+import CollectionGrid from '@/components/panels/CollectionGrid';
+import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
+import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
+import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
+import { useGroupedPreference } from '@/hooks/useGroupedPreference';
+import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { onPageRefresh } from '@/utils/page-refresh';
+import type { StudyRecord } from '@/utils/study-notes';
 
 import {
   DEFAULT_STUDY_SORT,
+  STUDY_STORAGE_SCOPE,
   FILTER_PANEL_MAX_HEIGHT,
   FILTER_PANEL_WIDTH,
+  STUDY_GROUPED_STORAGE_KEY,
   STUDY_SORT_DEFAULTS,
+  VIEW_MODES,
+  VIEW_MODE_STORAGE_KEY,
 } from './constants';
 import NotePreviewModal from './NotePreviewModal';
 import StudyFilter from './StudyFilter';
 import StudySettings from './StudySettings';
 import StudyTable from './StudyTable';
 import { useActiveStudy } from './hooks/useActiveStudy';
-import { useStudyGrouping } from './hooks/useStudyGrouping';
 import { useStudyNotes } from './hooks/useStudyNotes';
+import { buildStudyGridTree } from './utils/grid';
 import {
   buildStudyGroups,
   visibleStudyGroups,
   visibleStudyRows,
 } from './utils/groups';
-import { matchesKeyword, sortRecords } from './utils/study';
+import { matchesKeyword, sortRecords, updatedAtLabel } from './utils/study';
 
 import styles from './index.scss';
 
@@ -52,8 +63,11 @@ const TechStudy = () => {
   const [keyword, setKeyword] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
 
-  /** 分组偏好：只记「是否分组」，默认平铺；打开后按分类 + 目录层级切段 */
-  const grouping = useStudyGrouping();
+  /** 分组偏好：只记「是否分组」，默认分组；打开后按分类 + 目录层级切段（段头吸顶） */
+  const grouping = useGroupedPreference(STUDY_GROUPED_STORAGE_KEY);
+  /** 展示形态：文件夹网格 / 表格，偏好记在 localStorage，默认网格 */
+  const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY, VIEW_MODES);
+  const isGridView = viewMode.view === 'grid';
   /** 段头折叠：会话内状态，分组时收起哪几段；收起祖先时整棵子树都不铺 */
   const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
   /** 列表设置弹层是否打开：由页面持有，关掉页面时不留一个悬着的弹层 */
@@ -112,12 +126,26 @@ const TechStudy = () => {
   );
 
   /**
-   * 屏幕上真正铺出来的行序：分组时按段铺开，收起祖先与自身都不算。
+   * 网格视图的文件夹树：根 → 领域 → 目录 → … → 笔记。
+   * 与分组切段各自算（网格要让 `表.md` 与 `表/` 并排），分类顺序仍跟同一份索引清单。
+   */
+  const gridTree = useMemo(
+    () => buildStudyGridTree(visibleRecords, categories),
+    [categories, visibleRecords],
+  );
+  /** 网格下钻状态：当前打开到哪一层，路径条与翻篇作用域都读它 */
+  const gridTrail = useCollectionTrail(gridTree);
+
+  /**
+   * 屏幕上真正铺出来的行序：表格分组时按段铺开，收起祖先与自身都不算；网格是当前文件夹里的笔记。
    * 翻篇、预览列表与详情都读这一份，才点得到看得见的条目。
    */
   const pageRecords = useMemo(
-    () => visibleStudyRows(visibleRecords, groups, collapsedGroups),
-    [collapsedGroups, groups, visibleRecords],
+    () =>
+      isGridView
+        ? gridTrail.node.entries
+        : visibleStudyRows(visibleRecords, groups, collapsedGroups),
+    [collapsedGroups, gridTrail.node.entries, groups, isGridView, visibleRecords],
   );
 
   const activeNote = useActiveStudy(pageRecords);
@@ -133,6 +161,79 @@ const TechStudy = () => {
   }, [allKeys]);
 
   const filterActive = keyword.trim() !== '' || categoryKeys.length < allKeys.length;
+
+  /** 列表 / 网格条目的程序坞能力：与预览窗 header 同一份判据（`useNoteDock`） */
+  const noteDock = useNoteDock(STUDY_STORAGE_SCOPE);
+  /** 当前打开的那篇与打开动作：拆开取名，回调的依赖才是稳定引用（memo 表格不被击穿） */
+  const { active: openedNote, open: openStudy } = activeNote;
+
+  /** 条目里只有记录：整篇预览按标题收，正文按笔记路径恢复 */
+  const toggleRecordDock = useCallback(
+    (record: StudyRecord, sourceEl: HTMLElement | null) => {
+      noteDock.toggleNoteDock(
+        { relativePath: record.path, title: record.title },
+        sourceEl,
+      );
+    },
+    [noteDock],
+  );
+
+  /** 打开一篇：这一篇已经收在程序坞里时不开第二扇，由程序坞把那一扇接回来 */
+  const openRecord = useCallback(
+    (record: StudyRecord) => {
+      if (
+        openedNote === null &&
+        noteDock.openIfDocked({
+          relativePath: record.path,
+          title: record.title,
+        })
+      ) {
+        return;
+      }
+
+      openStudy(record);
+    },
+    [noteDock, openStudy, openedNote],
+  );
+
+  /**
+   * 网格里这一层的条目：名称 + 更新时间，悬停可复制这篇的相对路径、收进 / 移出程序坞
+   * （`record.path` 就是 `study/<领域>/…md`，与预览弹窗那颗复制同一个值）。
+   */
+  const gridEntries = useMemo<CollectionEntry[]>(
+    () =>
+      gridTrail.node.entries.map((record) => ({
+        copy: { label: '复制相对路径', text: record.path },
+        dock: {
+          docked: noteDock.dockedNoteKeys.has(record.title),
+          onToggle: (sourceEl) => toggleRecordDock(record, sourceEl),
+        },
+        key: record.path,
+        meta: updatedAtLabel(record.updatedAt) || undefined,
+        title: record.title,
+      })),
+    [gridTrail.node.entries, noteDock.dockedNoteKeys, toggleRecordDock],
+  );
+
+  /** 网格里点开一篇：键 → 记录，再走与表格同一套打开逻辑（已在坞里就不开第二扇） */
+  const openGridRecord = useCallback(
+    (key: string) => {
+      const record = gridTrail.node.entries.find((item) => item.path === key);
+
+      if (record !== undefined) {
+        openRecord(record);
+      }
+    },
+    [gridTrail.node.entries, openRecord],
+  );
+
+  /** 网格空态：筛过没有与这一层本来就没有，说法分开 */
+  const gridEmpty = filterActive
+    ? {
+        description: '换个关键词或放宽分类条件再试',
+        message: '没有符合当前筛选条件的笔记',
+      }
+    : { message: '这里还没有笔记' };
 
   return (
     <>
@@ -157,16 +258,21 @@ const TechStudy = () => {
                 onReset={resetFilter}
               />
             </FilterButton>
-            {/* 列表设置：只有平铺 / 分组一档，与方案页那颗齿轮同一套弹层面板 */}
+            {/* 列表设置：视图形态与分组展示，与另外三个笔记页同一套面板 */}
             <StudySettings
               grouped={grouping.grouped}
               onGroupedChange={grouping.setGrouped}
               onOpenChange={setSettingsOpen}
+              onViewChange={viewMode.setView}
               opened={settingsOpen}
+              view={viewMode.view}
             />
           </>
         }
         fill
+        onNavigateParent={
+          isGridView && gridTrail.canGoUp ? gridTrail.goToParent : undefined
+        }
         onToggleFilter={() => setFilterOpen(!filterOpen)}
         title="技术笔记"
       >
@@ -182,19 +288,33 @@ const TechStudy = () => {
             </Alert>
           ) : null}
 
-          <StudyTable
-            collapsedGroups={collapsedGroups}
-            filtered={filterActive}
-            groups={tableGroups}
-            hideCategory={groups !== null}
-            loading={loading}
-            onOpen={activeNote.open}
-            onSort={sortBy}
-            onToggleGroup={toggleGroup}
-            records={visibleRecords}
-            sort={sort}
-            viewportRef={viewportRef}
-          />
+          {isGridView ? (
+            <CollectionGrid
+              countUnit="篇"
+              empty={gridEmpty}
+              entries={gridEntries}
+              folders={gridTrail.node.folders}
+              loading={loading}
+              onOpenEntry={openGridRecord}
+              onOpenFolder={gridTrail.openFolder}
+              trail={gridTrail.trail}
+              viewportRef={viewportRef}
+            />
+          ) : (
+            <StudyTable
+              collapsedGroups={collapsedGroups}
+              filtered={filterActive}
+              groups={tableGroups}
+              hideCategory={groups !== null}
+              loading={loading}
+              onOpen={openRecord}
+              onSort={sortBy}
+              onToggleGroup={toggleGroup}
+              records={visibleRecords}
+              sort={sort}
+              viewportRef={viewportRef}
+            />
+          )}
         </Stack>
       </MenuContentLayout>
 
@@ -206,7 +326,7 @@ const TechStudy = () => {
         notes={pageRecords}
         onClose={activeNote.close}
         onNext={activeNote.next}
-        onOpen={activeNote.open}
+        onOpen={openRecord}
         onOpenNote={referenceNote.open}
         onPrevious={activeNote.previous}
         onRefresh={activeNote.refresh}

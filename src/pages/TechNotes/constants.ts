@@ -103,11 +103,26 @@ export const CATEGORY_KEYS_CODEC: StoredCodec<string[]> = {
 
 /**
  * 分组显示的存储键：刷新页面后保持上次的选择。
- * 默认关闭——与改动前一样平铺，用户自己打开才按分类切段。
+ * 默认开启——表格一进来就按分类切段（网格里分类本身是文件夹，分组那一行自动收起）。
  */
 export const GROUPED_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,
   'grouped',
+);
+
+/**
+ * 展示形态：文件夹网格（默认）与表格。
+ * 第一项是默认档——没切过、存储被清掉的页面进来就是网格。
+ */
+export const VIEW_MODES = ['grid', 'table'] as const;
+
+/** 这一页可切的展示形态 */
+export type TechViewMode = (typeof VIEW_MODES)[number];
+
+/** 展示形态的存储键：刷新页面后保持上次切到的形态 */
+export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'view-mode',
 );
 
 /** 时间范围的编解码：只认六档，写坏的存储值回落「全部时间」 */

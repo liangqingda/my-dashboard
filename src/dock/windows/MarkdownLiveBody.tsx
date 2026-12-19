@@ -13,13 +13,14 @@ import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
 import { NOTES_STORAGE_SCOPE as GOV_JOB_NOTES_SCOPE } from '@/pages/GovJobNotes/constants';
 import { GOV_JOB_SECTION_FOCUS } from '@/pages/GovJobNotes/utils/section-focus';
 import { NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE } from '@/pages/TechNotes/constants';
+import { STUDY_STORAGE_SCOPE } from '@/pages/TechStudy/constants';
 
 /**
- * 这一窗该挂哪种「子区域聚焦」：技术侧没有；公考与英语各有各的口径，按快照的页面标识分派，
- * 不能给公考的窗套上英语那份判据。
+ * 这一窗该挂哪种「子区域聚焦」：两个技术页（方案 / 笔记）都没有；公考与英语各有各的口径，
+ * 按快照的页面标识分派，不能给公考的窗套上英语那份判据。
  */
 const sectionFocusFor = (scope: string) => {
-  if (scope === TECH_NOTES_SCOPE) {
+  if (scope === TECH_NOTES_SCOPE || scope === STUDY_STORAGE_SCOPE) {
     return undefined;
   }
 

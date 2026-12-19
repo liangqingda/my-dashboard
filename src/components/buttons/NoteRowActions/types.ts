@@ -1,18 +1,28 @@
 /**
- * 笔记行尾操作组的 props。
+ * 笔记操作组的 props。
  */
 
-/** 笔记行尾操作组（程序坞 + 复制）的入参 */
+/**
+ * 笔记操作组（程序坞 + 复制）的入参：两颗各自按「给不给」出现——
+ * 表格行 / 看板行两颗都给，笔记网格的条目按这一页的能力给。
+ */
 export type NoteRowActionsProps = {
-  /** 这一篇已经在程序坞里：程序坞那颗按钮换成「从程序坞移除」 */
-  docked: boolean;
-  /** 这一篇的相对路径：复制用 */
-  relativePath: string;
-  /** 加入 / 移出程序坞；`sourceEl` 是按钮本体，用作飞入动画的起点 */
-  onToggleDock: (sourceEl: HTMLElement | null) => void;
-  /** 图标像素尺寸：看板行 14、表格行 15，与各自行里的复制同一档 */
+  /** 这一篇已经在程序坞里：程序坞那颗按钮换成「从程序坞移除」；不传按未收录画 */
+  docked?: boolean;
+  /** 加入 / 移出程序坞；`sourceEl` 是按钮本体，用作飞入动画的起点。不传就不画这一颗 */
+  onToggleDock?: (sourceEl: HTMLElement | null) => void;
+  /**
+   * 要复制的原文（笔记的相对路径 / 记录 ID 这类）；不传就不画复制那一颗。
+   * 组件不知道这个值是什么，也不替调用方拼。
+   */
+  relativePath?: string;
+  /** 复制那颗的含义与默认 tooltip，默认「复制相对路径」 */
+  copyLabel?: string;
+  /** 图标像素尺寸：看板行 14、表格行 15、瓦片操作条 16 */
   iconSize?: number;
-  /** 表格形态：去掉自身 flex 壳与组内间距，间距交给外层操作列组 */
+  /** 压在瓦片操作条的深底片上：两颗按钮都取浅图标档（`tipDark`） */
+  tipDark?: boolean;
+  /** 表格形态：组内间距取 6px（贴 `FreeTable.ActionGroup` 的节奏） */
   bare?: boolean;
   /** 追加 class，由行外壳补显隐 / 居中排布 */
   className?: string;

@@ -4,13 +4,16 @@ import { IconTrash } from '@tabler/icons-react';
 
 import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import GroupHeader from '@/components/panels/GroupHeader';
 import FreeTable from '@/components/tables/FreeTable';
 import SortableTh from '@/components/tables/SortableTh';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { formatDateTime } from '@/utils/format';
 
 import { EMPTY_CELL, STATUS_COLORS, STATUS_LABELS } from '../constants';
-import { categoryLabel, formatTenStreak } from '../utils/records';
+import type { RecordSummary } from '../types';
+import type { RecordGroup } from '../utils/groups';
+import { checklistCategoryLabel, formatTenStreak } from '../utils/records';
 
 import type { RecordsTableProps } from './types';
 
@@ -20,6 +23,10 @@ import styles from './index.scss';
 const formatNextReview = (value: string | null): string =>
   value === null || value === '' ? EMPTY_CELL : formatDateTime(value);
 
+/** 平铺时 7 列；分组时「分类」列整列收起（段头已写着分类），少一列 */
+const FLAT_COLUMN_COUNT = 7;
+const GROUPED_COLUMN_COUNT = 6;
+
 /**
  * 记录表格：一行一条记录。整行是打开入口（键盘走标题那个按钮），
  * 操作列两个图标：复制记录 ID（复制给 learn-english 命令用）与删除，
@@ -27,9 +34,14 @@ const formatNextReview = (value: string | null): string =>
  * 表头计数在命中数超过展示上限时写成「展示 / 命中」。
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
  * 「下次复习」「最近更新」两列标题可点切换排序（切换规则见 `useTableSort`）。
+ *
+ * 分组显示时按分类切段：段头走公共 `GroupHeader`、整行可点折叠，
+ * 一段一个组体（`FreeTable.GroupBody`），段头在吸顶表头下逐段顶住。
  */
 const RecordsTable = memo(
   ({
+    collapsedGroups,
+    groups,
     records,
     totalCount,
     categoryLabels,
@@ -37,110 +49,148 @@ const RecordsTable = memo(
     onSort,
     onOpen,
     onDelete,
+    onToggleGroup,
     viewportRef,
-  }: RecordsTableProps) => (
-    <FreeTable tabularNums viewportRef={viewportRef}>
-      <FreeTable.Thead>
-        <FreeTable.Tr>
-          <FreeTable.Th scope="col">
-            知识点
-            <span className={styles.headerCount}>
-              {records.length === totalCount
-                ? `(${totalCount})`
-                : `(${records.length} / ${totalCount})`}
-            </span>
-          </FreeTable.Th>
-          <FreeTable.Th className={styles.categoryWidth} scope="col">
-            分类
-          </FreeTable.Th>
-          <FreeTable.Th className={styles.statusWidth} scope="col">
-            状态
-          </FreeTable.Th>
-          <FreeTable.Th className={styles.streakWidth} scope="col">
-            连续满分
-          </FreeTable.Th>
-          <SortableTh
-            className={styles.timeWidth}
-            label="下次复习"
-            onSort={onSort}
-            sort={sort}
-            sortKey="nextReview"
-          />
-          <SortableTh
-            className={styles.timeWidth}
-            label="最近更新"
-            onSort={onSort}
-            sort={sort}
-            sortKey="updated"
-          />
-          <FreeTable.ActionTh className={styles.actionWidth} scope="col">
-            操作
-          </FreeTable.ActionTh>
-        </FreeTable.Tr>
-      </FreeTable.Thead>
-      <FreeTable.Tbody>
-        {records.map((record) => (
-          <FreeTable.Tr
-            className={styles.row}
-            data-content-anchor={record.id}
-            key={record.id}
+  }: RecordsTableProps) => {
+    const grouped = groups !== null;
+    const columnCount = grouped ? GROUPED_COLUMN_COUNT : FLAT_COLUMN_COUNT;
+
+    const renderRow = (record: RecordSummary) => (
+      <FreeTable.Tr
+        className={styles.row}
+        data-content-anchor={record.id}
+        key={record.id}
+        onClick={() => onOpen(record)}
+      >
+        <FreeTable.Td>
+          <FreeTruncatedText
+            className={styles.title}
+            ellipsis="end"
             onClick={() => onOpen(record)}
+            text={record.title}
+          />
+        </FreeTable.Td>
+        {grouped ? null : (
+          <FreeTable.Td>
+            <FreeTruncatedText
+              className={styles.category}
+              ellipsis="end"
+              text={checklistCategoryLabel(categoryLabels, record.categoryKey)}
+            />
+          </FreeTable.Td>
+        )}
+        <FreeTable.Td>
+          <Badge color={STATUS_COLORS[record.status]} size="xs" variant="light">
+            {STATUS_LABELS[record.status]}
+          </Badge>
+        </FreeTable.Td>
+        <FreeTable.Td className={styles.streak}>
+          {formatTenStreak(record.masteredTenStreak)}
+        </FreeTable.Td>
+        <FreeTable.Td className={styles.time}>
+          {formatNextReview(record.nextReviewAt)}
+        </FreeTable.Td>
+        <FreeTable.Td className={styles.time}>
+          {record.updatedAt ? formatDateTime(record.updatedAt) : EMPTY_CELL}
+        </FreeTable.Td>
+        <FreeTable.ActionTd className={styles.actionWidth}>
+          <FreeTable.ActionGroup>
+            <CopyIconButton label="复制记录 ID" text={record.id} />
+            <FreeIconAction
+              label={`删除「${record.title}」`}
+              onClick={(event) => {
+                // 整行是打开入口：点删除只删，不打开详情
+                event.stopPropagation();
+                onDelete(record);
+              }}
+              tone="danger"
+              tooltipLabel="删除这条记录"
+            >
+              <IconTrash size={15} stroke={1.9} />
+            </FreeIconAction>
+          </FreeTable.ActionGroup>
+        </FreeTable.ActionTd>
+      </FreeTable.Tr>
+    );
+
+    /** 一段：段头行 + 段内记录；收起时只留段头 */
+    const renderGroup = (group: RecordGroup) => {
+      const collapsed = collapsedGroups.has(group.key);
+
+      return (
+        <FreeTable.GroupBody key={group.key}>
+          <FreeTable.Tr
+            className={styles.groupRow}
+            onClick={() => onToggleGroup(group.key)}
           >
-            <FreeTable.Td>
-              <FreeTruncatedText
-                className={styles.title}
-                ellipsis="end"
-                onClick={() => onOpen(record)}
-                text={record.title}
+            <FreeTable.Td colSpan={columnCount}>
+              <GroupHeader
+                collapsed={collapsed}
+                count={group.rows.length}
+                label={group.label}
+                onToggle={() => onToggleGroup(group.key)}
               />
             </FreeTable.Td>
-            <FreeTable.Td>
-              <FreeTruncatedText
-                className={styles.category}
-                ellipsis="end"
-                text={categoryLabel(categoryLabels, record.categoryKey)}
-              />
-            </FreeTable.Td>
-            <FreeTable.Td>
-              <Badge
-                color={STATUS_COLORS[record.status]}
-                size="xs"
-                variant="light"
-              >
-                {STATUS_LABELS[record.status]}
-              </Badge>
-            </FreeTable.Td>
-            <FreeTable.Td className={styles.streak}>
-              {formatTenStreak(record.masteredTenStreak)}
-            </FreeTable.Td>
-            <FreeTable.Td className={styles.time}>
-              {formatNextReview(record.nextReviewAt)}
-            </FreeTable.Td>
-            <FreeTable.Td className={styles.time}>
-              {record.updatedAt ? formatDateTime(record.updatedAt) : EMPTY_CELL}
-            </FreeTable.Td>
-            <FreeTable.ActionTd className={styles.actionWidth}>
-              <FreeTable.ActionGroup>
-                <CopyIconButton label="复制记录 ID" text={record.id} />
-                <FreeIconAction
-                  label={`删除「${record.title}」`}
-                  onClick={(event) => {
-                    // 整行是打开入口：点删除只删，不打开详情
-                    event.stopPropagation();
-                    onDelete(record);
-                  }}
-                  tone="danger"
-                  tooltipLabel="删除这条记录"
-                >
-                  <IconTrash size={15} stroke={1.9} />
-                </FreeIconAction>
-              </FreeTable.ActionGroup>
-            </FreeTable.ActionTd>
           </FreeTable.Tr>
-        ))}
-      </FreeTable.Tbody>
-    </FreeTable>
-  ),
+          {collapsed ? null : group.rows.map(renderRow)}
+        </FreeTable.GroupBody>
+      );
+    };
+
+    return (
+      <FreeTable
+        stickyGroups={grouped}
+        tabularNums
+        viewportRef={viewportRef}
+      >
+        <FreeTable.Thead>
+          <FreeTable.Tr>
+            <FreeTable.Th scope="col">
+              知识点
+              <span className={styles.headerCount}>
+                {records.length === totalCount
+                  ? `(${totalCount})`
+                  : `(${records.length} / ${totalCount})`}
+              </span>
+            </FreeTable.Th>
+            {grouped ? null : (
+              <FreeTable.Th className={styles.categoryWidth} scope="col">
+                分类
+              </FreeTable.Th>
+            )}
+            <FreeTable.Th className={styles.statusWidth} scope="col">
+              状态
+            </FreeTable.Th>
+            <FreeTable.Th className={styles.streakWidth} scope="col">
+              连续满分
+            </FreeTable.Th>
+            <SortableTh
+              className={styles.timeWidth}
+              label="下次复习"
+              onSort={onSort}
+              sort={sort}
+              sortKey="nextReview"
+            />
+            <SortableTh
+              className={styles.timeWidth}
+              label="最近更新"
+              onSort={onSort}
+              sort={sort}
+              sortKey="updated"
+            />
+            <FreeTable.ActionTh className={styles.actionWidth} scope="col">
+              操作
+            </FreeTable.ActionTh>
+          </FreeTable.Tr>
+        </FreeTable.Thead>
+        {groups === null ? (
+          <FreeTable.Tbody>{records.map(renderRow)}</FreeTable.Tbody>
+        ) : (
+          groups.map(renderGroup)
+        )}
+      </FreeTable>
+    );
+  },
 );
 
 export default RecordsTable;

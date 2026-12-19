@@ -29,13 +29,6 @@ export type StudyGroup = {
   parents: string[];
 };
 
-/** 分组偏好与开合（见 `hooks/useStudyGrouping.ts`） */
-export type UseStudyGroupingResult = {
-  /** 是否分组展示；关掉就是平铺 */
-  grouped: boolean;
-  setGrouped: (grouped: boolean) => void;
-};
-
 /** 表格入参：数据、排序与行交互都由页面给，表格只管列宽与内容 */
 export type StudyTableProps = {
   records: StudyRecord[];

@@ -33,8 +33,8 @@ export type FreeCheckListProps<T extends string = string> = {
   /** 「全部…」行的文案，如「全部分类」 */
   allLabel: string;
   /**
-   * 是否可折叠：长清单可收起成一行「『全部…』+ 已选摘要 + 箭头」，
-   * 默认展开，收起由用户点箭头触发；短清单不必开。
+   * 是否可折叠：收起成一行「『全部…』+ 已选摘要 + 箭头」，默认 true；
+   * 传 `false` 平铺不折叠。展开 / 收起只留会话内，不持久化。
    */
   collapsible?: boolean;
 };

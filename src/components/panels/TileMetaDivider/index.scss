@@ -1,0 +1,8 @@
+/* 瓦片末行两段信息之间的短竖线：跟着文字色走，随主题反转 */
+.divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 10px;
+  background: currentColor;
+  opacity: 0.35;
+}

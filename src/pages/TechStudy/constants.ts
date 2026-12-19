@@ -36,10 +36,24 @@ export const FILTER_PANEL_MAX_HEIGHT = 'min(68vh, 560px)';
 
 /**
  * 分组展示的存储键：刷新页面后保持上次的选择。
- * 默认关闭——与改动前一样平铺，用户自己打开才切段；
- * 打开后固定按分类 + 目录层级分组，不再有别的档可切。
+ * 默认开启——表格一进来就按分类 + 目录层级切段（网格里分类本身是文件夹，分组那一行自动收起）。
  */
 export const STUDY_GROUPED_STORAGE_KEY = scopedStorageKey(
   STUDY_STORAGE_SCOPE,
   'grouped',
+);
+
+/**
+ * 展示形态：文件夹网格（默认）与表格。
+ * 第一项是默认档——没切过、存储被清掉的页面进来就是网格。
+ */
+export const VIEW_MODES = ['grid', 'table'] as const;
+
+/** 这一页可切的展示形态 */
+export type StudyViewMode = (typeof VIEW_MODES)[number];
+
+/** 展示形态的存储键：刷新页面后保持上次切到的形态 */
+export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
+  STUDY_STORAGE_SCOPE,
+  'view-mode',
 );

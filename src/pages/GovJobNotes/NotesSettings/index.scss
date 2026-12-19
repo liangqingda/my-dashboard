@@ -1,0 +1,7 @@
+/*
+ * 本面板没有自己的样式：字段行与弹层留白都在公共件里
+ * （`ViewModeFields` / `IconPopoverButton` / `FreePanelBody`）。
+ *
+ * 保留这个空壳文件是因为 `pages/<Page>/` 下的组件目录要求 `index.tsx` + `index.scss` 成对
+ * （见 `docs/code-splitting.md`）；哪天这一页真要加增量样式，写在这里，别回头去改公共件。
+ */

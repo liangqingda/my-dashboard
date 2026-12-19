@@ -20,6 +20,7 @@ import {
   collectCheckKeys,
   selectionAfterToggle,
   selectionAfterToggleAll,
+  selectionAfterToggleGroup,
 } from './utils';
 
 import styles from './index.scss';
@@ -69,7 +70,7 @@ function FreeCheckList<T extends string>({
   selected,
   onChange,
   allLabel,
-  collapsible = false,
+  collapsible = true,
 }: FreeCheckListProps<T>) {
   const keys = useMemo(() => collectCheckKeys(entries), [entries]);
   /** 可折叠清单默认展开：收起由用户点箭头触发，状态只留会话内 */
@@ -80,19 +81,14 @@ function FreeCheckList<T extends string>({
 
   const emit = (next: T[]) => onChange(next);
 
-  /** 点某一项：勾 / 取消它 */
-  const pick = (key: T) => emit(selectionAfterToggle(selected, key));
+  /** 点某一项：全选态只留这一项，否则勾 / 取消它 */
+  const pick = (key: T) => emit(selectionAfterToggle(keys, selected, key));
 
-  /** 点父组：组内全勾就整组清空，否则把组内子项全部勾上 */
+  /** 点父组：全选态只留这一组子项，否则整组勾上 / 清空 */
   const pickGroup = (items: CheckListItem<T>[]) => {
     const childKeys = items.map((item) => item.key);
-    const allChecked = childKeys.every((key) => chosen.has(key));
 
-    emit(
-      allChecked
-        ? selected.filter((key) => !childKeys.includes(key))
-        : [...new Set([...selected, ...childKeys])],
-    );
+    emit(selectionAfterToggleGroup(keys, selected, childKeys));
   };
 
   /** 点「全部」：没勾满就全勾，已勾满就全部取消 */

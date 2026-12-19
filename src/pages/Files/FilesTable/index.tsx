@@ -392,7 +392,7 @@ const FilesTable = memo(
         {blank.blankOver ? (
           <span className={styles.blankHint}>松开即移入当前目录</span>
         ) : null}
-        <FreeTable layout="fixed">
+        <FreeTable layout="fixed" stickyGroups={grouped}>
           <FreeTable.Thead>
             <FreeTable.Tr>
               <FreeTable.Th scope="col">名称</FreeTable.Th>

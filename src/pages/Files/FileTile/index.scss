@@ -1,98 +1,9 @@
-/* 文件瓦片：与文件夹瓦片同版式，图标换成文件图标，副文案是文件体积 */
-
-.wrapper {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  align-self: start;
-  border-radius: 8px;
-  transition:
-    transform 180ms var(--app-ease-standard),
-    opacity 140ms var(--app-ease-standard),
-    background 120ms var(--app-ease-standard);
-
-  &:hover {
-    background: var(--app-surface-hover);
-  }
-}
-
-.tile {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 0 0 6px;
-}
-
-/* 可打开的视频瓦片：整块是按钮，补上小手与键盘可达的语义 */
-.tileOpenable {
-  cursor: pointer;
-}
-
-/* hover 时玻璃层与操作按钮一起浮出：玻璃层本体在 TileVeil，这里只挂显隐 */
-.wrapper:hover [data-tile-veil] {
-  opacity: 1;
-}
-
-/* 正在被拖拽的文件：整块缩一档、压暗、套一圈虚线，像被拎离了原位。
-   虚线圈走内阴影，口径同 FolderTile `.dropActive`：outline 不随圆角裁切，圆角处会断线 */
-.dragging {
-  z-index: 2;
-  opacity: 0.5;
-  box-shadow: inset 0 0 0 1px dashed var(--app-line-strong);
-  transform: scale(0.96);
-}
-
-/* hover 才浮出的操作按钮组：按钮组定位在 EntryTileActions，这里只挂 hover 显隐 */
-.wrapper:hover .actions {
-  opacity: 1;
-}
-
 /*
- * 图源盒：铺满瓦片宽度、16:10 裁切，圆角只在这里切一次。
- * hover 放大在盒内进行（`overflow: hidden`），图源长出去的部分被盒子裁掉——
- * 否则 6% 的放大每边会多出几像素，压到瓦片背景和相邻格上，像溢出了遮罩。
+ * 文件瓦片：外壳（图源盒、名称、hover、拖拽与待拖拽态、操作组显隐）全在公共 `GridTile`，
+ * 这里只剩图源本体（缩略图 / 分类图标）、体积行里的竖线与两枚小徽标。
  */
-.media {
-  display: flex;
-  flex: 0 0 auto;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 10px;
-}
 
-/* 播放器图标这类方形图源：盒子收成 96 的正方形，不占 16:10 的图源位 */
-.mediaSquare {
-  width: 96px;
-  aspect-ratio: 1;
-}
-
-/*
- * 分类图标档：盒子收成与图标等大的方盒（宽高由图标自身撑开），不占 16:10 的画面高盒——
- * 盒内上下不再空两截，省下的纵向空间留给文件名多排行。
- */
-.mediaCompact {
-  width: auto;
-  aspect-ratio: 1;
-}
-
-/*
- * hover 时图源放大一档：缩略图 / 播放器图标 / 分类图标共用同一条过渡，
- * 像访达里指针压上去那一格图源浮起来；拖拽态与落点态不受影响（放大只挂在 hover 上）。
- */
-.media > * {
-  transition: transform 180ms var(--app-ease-standard);
-}
-
-.wrapper:hover .media > * {
-  transform: scale(1.06);
-}
-
+/* 分类图标：颜色弱化；媒体类（视频 / 图片）单独上蓝，和文档类区分开 */
 .icon {
   flex: 0 0 auto;
   color: var(--app-ink-faint);
@@ -118,43 +29,6 @@
   object-fit: contain;
 }
 
-.body {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  padding-inline: 8px;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.name {
-  color: var(--app-ink);
-  font-size: 0.875rem;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--app-ink-faint);
-  font-size: 0.75rem;
-  line-height: 1.3;
-}
-
-/* 体积与时长之间的竖线：比操作组那道更短，颜色跟副文案同档、按主题自适应 */
-.metaDivider {
-  flex: 0 0 auto;
-  width: 1px;
-  height: 10px;
-  background: currentColor;
-  opacity: 0.35;
-}
-
 /* 体积旁的图片图标：缩略图看不出类型时补一枚分类图标，尺寸与播放器小图标同档 */
 .imageBadge {
   flex: 0 0 auto;
@@ -165,11 +39,4 @@
 .cloudBadge {
   flex: 0 0 auto;
   color: var(--app-ink-faint);
-}
-
-/* 已在待拖拽区里：与文件夹瓦片同一圈内描边，两种瓦片看起来是一批被选中的东西 */
-.pending {
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 2px var(--app-accent);
-  background: var(--app-accent-soft);
 }

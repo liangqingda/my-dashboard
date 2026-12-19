@@ -1,8 +1,7 @@
 import { memo } from 'react';
-import { UnstyledButton } from '@mantine/core';
 
-import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import TileVeil from '@/components/feedback/TileVeil';
+import GridTile from '@/components/panels/GridTile';
 
 import AppIcon from '../AppIcon';
 import EntryTileActions from '../EntryTileActions';
@@ -18,6 +17,7 @@ import styles from './index.scss';
  * 点瓦片本体交给系统 `open` 启动应用；启动请求进行中再点不重复拉起。
  * 应用不可拖拽、也不给改名——移动 .app 会让 Launchpad 与系统登记失效。
  * 系统自带应用（符号链接指向 `/System`）只展示与打开、不给卸载入口。
+ * 瓦片外壳走公共 `GridTile`（不套 16:10 图源盒：应用图标本身就带尺寸），这里只给图标、文案与打开动作。
  * 名称最多两行，超出做尾部省略：瓦片宽度会在静止状态下变（设置面板调），尾部省略按当下宽度现量，
  * 宽度调小后不会涨成三、四行。
  */
@@ -30,43 +30,24 @@ const describeMeta = (launching: boolean, system: boolean): string => {
 };
 
 const AppTile = memo(
-  ({
-    app,
-    launching,
-    onOpen,
-    onRequestUninstall,
-    tipOff = false,
-  }: AppTileProps) => (
-    <div className={styles.wrapper}>
-      <TileVeil />
-    <UnstyledButton
-      aria-label={`打开 ${app.name}`}
-      className={styles.tile}
-      disabled={launching}
-      onClick={onOpen}
-    >
-      <AppIcon app={app} className={styles.icon} size={tileIconSize()} />
-      <span className={styles.body}>
-        <FreeTruncatedText
-          className={styles.name}
-          disabled={tipOff}
-          ellipsis="end"
-          lines={2}
-          position="top"
-          text={app.name}
+  ({ app, launching, onOpen, onRequestUninstall, tipOff = false }: AppTileProps) => (
+    <GridTile
+      actions={
+        <EntryTileActions
+          entry={app}
+          onRequestDelete={onRequestUninstall}
         />
-        <span className={styles.meta}>
-          {describeMeta(launching, app.system)}
-        </span>
-      </span>
-    </UnstyledButton>
-
-    <EntryTileActions
-      className={styles.actions}
-      entry={app}
-      onRequestDelete={onRequestUninstall}
+      }
+      ariaLabel={`打开 ${app.name}`}
+      disabled={launching}
+      label={app.name}
+      media={<AppIcon app={app} className={styles.icon} size={tileIconSize()} />}
+      mediaBox="none"
+      meta={describeMeta(launching, app.system)}
+      onOpen={onOpen}
+      overlay={<TileVeil />}
+      tipOff={tipOff}
     />
-  </div>
   ),
 );
 

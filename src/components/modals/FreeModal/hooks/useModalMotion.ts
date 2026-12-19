@@ -56,6 +56,12 @@ export const useModalMotion = ({
   surfaceId,
 }: UseModalMotionOptions): UseModalMotionResult => {
   const originRef = useRef<PointerOrigin | null>(null);
+  /**
+   * 开窗那一下要不要做几何位移（全屏只淡入淡出）。
+   * **只作开窗时的判据读，不进 effect 依赖**：切进 / 切出全屏都会把它翻一次，
+   * 进了依赖，开窗动画就跟着整段重播——框体缩回 header 上那颗全屏按钮再长回来，就是那一下闪。
+   */
+  const geometryEnabledRef = useRef(geometryEnabled);
   const contentKeyRef = useRef(contentKey);
   /** 打开那一刻显示的是哪一条：没换过篇，落点就还按「点下去的那一点」 */
   const openedContentKeyRef = useRef(contentKey);
@@ -82,6 +88,13 @@ export const useModalMotion = ({
     contentKeyRef.current = contentKey;
   }, [contentKey]);
 
+  /*
+   * 几何位移的判据同样在开窗前同步好：切全屏不重播开窗动画，但下一次真的开窗要按当下的尺寸口径走。
+   */
+  useLayoutEffect(() => {
+    geometryEnabledRef.current = geometryEnabled;
+  }, [geometryEnabled]);
+
   useLayoutEffect(() => {
     if (!opened || !enabled) {
       return undefined;
@@ -91,7 +104,7 @@ export const useModalMotion = ({
     tokenRef.current += 1;
     closingRef.current = false;
 
-    const origin = geometryEnabled ? readPointerOrigin() : null;
+    const origin = geometryEnabledRef.current ? readPointerOrigin() : null;
 
     originRef.current = origin;
     // 走 ref 读：内容键不能进 effect 依赖，否则翻篇会把开窗动画重播一遍
@@ -115,7 +128,7 @@ export const useModalMotion = ({
       stopWatching();
       pending.current?.cancel();
     };
-  }, [enabled, geometryEnabled, opened, surfaceId]);
+  }, [enabled, opened, surfaceId]);
 
   const isClosing = useCallback(() => closingRef.current, []);
 

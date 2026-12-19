@@ -25,7 +25,7 @@ const VIEW_MODE_OPTIONS = [
   { label: '表格', value: 'table' },
 ];
 
-/** 分组展示的两档文案：平铺为默认，分组按类型切段 */
+/** 分组展示的两档文案：分组为默认，平铺则按「文件夹 → 应用 → 文件」一笔铺下来 */
 const GROUPED_OPTIONS = [
   { label: '平铺', value: 'off' },
   { label: '分组', value: 'on' },

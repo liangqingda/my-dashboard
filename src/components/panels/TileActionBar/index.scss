@@ -1,0 +1,51 @@
+/*
+ * 瓦片操作条的底片：只锁外观与排布，贴哪一角由调用方的 className 给（`top` / `left` / `right`）。
+ * 显隐由瓦片外壳（`GridTile`）那一层管，这里不设 `opacity`。
+ */
+
+.bar {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  /* 文件页最多五颗按钮（VSCode / 访达 / 待拖拽 / 改名 / 删除），
+     最窄档 120px 放不下一排时折成两排，避免底片伸出瓦片压到隔壁 */
+  max-width: calc(100% - 8px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--app-glass-edge);
+  border-radius: 8px;
+  /*
+   * 瓦片有几百片，这里**不挂 `backdrop-filter`**：每片一层合成层，条目越多层树越重。
+   * 底色取 `--app-glass-chip-media`：半透明深色、不随主题反转、也不乘毛玻璃浓度——
+   * 它是可读性底片，缩略图明暗不可控，深底 + `tipDark` 浅图标才能让按钮对任何照片都保持
+   * 同一份对比。但底片只需要压到「图标读得出来」，不到压一块黑：这一档压在亮照片上仍是
+   * 半透的灰玻璃，图面细节从底片下透出来。顶部一道极淡高光替代原来靠模糊做的玻璃感；
+   * 描边让底片有边，阴影只留很薄一层——原来的大阴影才是黑条的观感来源。
+   */
+  box-shadow: 0 1px 3px rgb(0 0 0 / 14%);
+  background:
+    linear-gradient(rgb(255 255 255 / 10%), rgb(255 255 255 / 0%) 60%),
+    var(--app-glass-chip-media);
+}
+
+/*
+ * 表格形态：底片只服务缩略图这种明暗不可控的背景，表格行内不需要。
+ * 去掉底片 / 描边 / 阴影 / 圆角 / 折行，按钮裸排在操作列里；
+ * 对齐由 `FreeTable` 的操作列组件给，组内 6px 间距留在本壳（本组件是操作列组的直接子，
+ * 外层组的 gap 落不到壳内按钮上）。
+ */
+.bare {
+  position: static;
+  z-index: auto;
+  max-width: none;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}

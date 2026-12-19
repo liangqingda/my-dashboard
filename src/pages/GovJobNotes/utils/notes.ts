@@ -187,13 +187,6 @@ export const filterItems = (
   );
 };
 
-/** 是不是到期：已过期 + 今天到期（与标题栏「到期」同一口径） */
-export const isDue = (item: GovJobItem): boolean => {
-  const diff = daysFromToday(item.nextReviewAt);
-
-  return diff !== null && diff <= 0;
-};
-
 /**
  * 缺值的比较：两边都有值才比大小并取方向，缺值的一方两个方向都沉到最后。
  * 没排期 / 读不出时间就没有可比的位置，不该因为反转方向跑到最前。
@@ -297,6 +290,3 @@ export const buildColumns = (
 
   return [...columns, ...extras];
 };
-
-/** 到期条数：已过期 + 今天到期，标题栏统计口径 */
-export const countDue = (items: GovJobItem[]): number => items.filter(isDue).length;

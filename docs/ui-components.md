@@ -17,6 +17,7 @@
 | 纯图标按钮 | `FreeIconAction`（尺寸档 / 语气 / tooltip 都在它里面，别直连 `ActionIcon` + `Tooltip`，也别用 `UnstyledButton` 当图标位） |
 | 操作组间竖线 | `GroupDivider`（标题栏 / 弹窗 header 一排图标里分两组的短线，几何与颜色全站一份；压在媒体画面上传 `isOnMedia`） |
 | 图标按钮 + 就近弹层 | `IconPopoverButton`（按钮本体是 `FreeIconAction`，别自己拼 `Popover` + `ActionIcon`；弹层开着时触发点保持悬停外观、箭头指向触发点，长面板的滚动在内层，别把 `overflow` 挂到弹层根节点上把箭头裁掉） |
+| 页面列表筛选入口（状态 / 分类 / 关键词收进筛选图标弹层） | `FilterButton`（`IconPopoverButton` 套筛选图标；弹层内容由页面给，归属与面板骨架见 `docs/pages.md` 的筛选入口条目） |
 | 长得像文字、或整行 / 整块可点的入口 | `UnstyledButton` |
 | 表格 | `FreeTable`（业务再包一层，见下文；列内文案统一单行省略 + hover tip，见「表格文本列口径」；首列左吸、末列右吸，见「表格固定列口径」） |
 | 表格里可点切换排序的列标题 | `SortableTh`（给整个表头单元格：标题按钮 + 排序图标 + `aria-sort`；排序状态与「点同列反转、换列取自然默认」归 `@/hooks/useTableSort`，别自己拼 `Th` + 图标按钮，也别各自推 `aria-sort`） |
@@ -40,6 +41,11 @@
 | 弹层内容区到内壁的四周留白 | `FreePanelBody`（内容壳；四向留白永远保留，高度随内容，不按场景开关） |
 | Markdown 预览弹窗里的正文筛选（关键词 + 范围、回车导航、重置） | `MarkdownPreviewFilterPanel`（范围档由页面给；英语笔记与公考共用，见其 README） |
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
+| 笔记页的视图形态设置（网格 / 表格分段，可带一组「分组展示」开关） | `ViewModeFields`（技术方案、技术笔记、英语笔记、知识库共用；切到网格时分组行自动收起，见其 README） |
+| 文件夹 + 条目 + 顶部路径条的网格浏览（像访达一样逐层点进去） | `CollectionGrid`（方案 / 学习笔记 / 英语笔记 / 知识库 / 公考的网格形态共用，与文件页网格同一档观感；树由页面自己拼，下钻状态走其 `hooks/useCollectionTrail`，见其 README） |
+| 网格里的一格（文件夹 / 文件 / 应用 / 笔记条目） | `GridTile`（16:10 / 方盒 / 随图标 / 不套盒四档图源，名称两行、末行补充信息 + 状态文字、hover 操作组、拖拽与落点态；文件页三种瓦片与 `CollectionGrid` 共用这一份，见其 README） |
+| 瓦片 hover 浮出的那组图标按钮压的底片 | `TileActionBar`（半透明深底 + 描边 + 软影、折行、裸排三档；贴哪一角归调用方，文件页与笔记网格的复制都贴右上，见其 README） |
+| 一行可回退的路径（当前目录 / 当前分类） | `PathTrail`（根 + 逐段可点、末段只展示、无路径给占位；文件页目录面包屑与 `CollectionGrid` 共用，根统一配「家」图标 `IconHome`，见其 README） |
 | 弹层设置面板里的字段（标题 + 控件，可带当前值、可整行、可紧凑随内容宽） | `FreePanelField` |
 | 弹层面板里的字段（标题 + 下拉） | `FreeSelectField` |
 | 弹层面板底部（重置行） | `FreePanelFooter`；上边框常态分隔，内容区可滚动时传 `scrolling` 换成软影，判定走 `useScrollEdge`（见「滚动边界」一节） |
@@ -57,6 +63,35 @@
 | 徽标 / 状态标记 | `Badge`（variant 与语义色板见 [徽标规范](badge.md)；默认圆角 `sm` = 4px、左右内边距 4px，配置在 `main.tsx` 的 theme） |
 | 进度 | `Progress`、`RingProgress` |
 
+## 网格浏览：文件夹 + 条目 + 路径条只许一套
+
+**以后凡是「展示本地文件 / 笔记、能按文件夹一层层点进去」的页面，一律用
+`components/panels/CollectionGrid`**，不再各页自拼瓦片网格。它给的是与文件页同一档观感：
+凹槽浅底、12px 等距留白、16:10 图源盒、文件夹图标 + 两行省略名称、顶部可回退的路径条。
+
+- 页面只给数据：`folders`（键 / 名称 / 子树计数）与 `entries`（键 / 名称 / 单行补充文案 / 状态文字 /
+  悬停操作）；树怎么拼、分类怎么排归页面自己的 `utils/grid.ts`，下钻状态用同目录的 `useCollectionTrail`。
+- 条目悬停只有两颗（同一份 `NoteRowActions`，与表格行、看板行同一档）：程序坞（`entries[].dock` 的
+  `{ docked, onToggle }`）与复制（`entries[].copy` 的 `{ label, text }`）。两者都按页面「给不给」出现，
+  复制的值与收坞的身份都由页面给：笔记页抄相对路径、按标题认篇，英语知识库抄记录 ID、按记录 ID 认条。
+  文件夹不给。这一组贴图源右上角，与文件页瓦片同一个角。
+- 状态是一句**状态文字**（`entries[].tag`）：排在末行 `meta` 之后、中间隔一条短竖线（`TileMetaDivider`，
+  与文件页「体积 ｜ 时长」同一根），不画胶囊 / 角标——图源上两个角都留给图本身与 hover 操作条。
+- 预览翻篇、计数、删除这类「作用域」按 `trail.node.entries` 算，保证和屏幕上看得见的那一份一致。
+- 网格里回上一层用 `⌘↑`，和能力一起由 `useCollectionTrail` 的 `canGoUp` / `goToParent` 给，页面挂到
+  `MenuContentLayout` 的 `onNavigateParent`；键位监听只在布局里，页面不自己监听 `keydown`。
+- 设置面板里的形态切换走 `ViewModeFields`；页面不一定都能切到网格，但能切到的必须是这一档。
+- 瓦片外壳只有 `GridTile`、路径条只有 `PathTrail`、hover 操作条的底片只有 `TileActionBar`：
+  `CollectionGrid` 与文件页的文件夹 / 文件 / 应用三种瓦片、目录面包屑都是同一份实现。
+  改圆角、16:10 图源盒、hover 放大、拖拽 / 落点态只改这两个公共件；底片与折行只改 `TileActionBar`
+  （文件页瓦片与笔记网格的悬停操作都贴右上，定位仍由调用方给）。
+  页面里只决定「摆什么图源、拼什么文案、给哪些按钮」，别复制 `.tile` / `.media` 样式。
+- 要新增瓦片能力（行操作、多选、拖拽、缩略图）：先加在 `GridTile` 或 `CollectionGrid`（及其钩子）上，
+  再让各页跟上。
+- 文件页（`src/pages/Files`）是这套观感的来源，保留自己的拖拽 / 多选 / 行内图标；
+  它的观感改动也先改公共件、再让它跟上，两边不要各漂一档。
+- 结构检查 7.8 兜底：`IconFolderFilled` 只许出现在 `CollectionGrid` 与 `src/pages/Files` 里。
+
 ## 分组段头与弹窗
 
 **分组段头只有一颗**：任何视图（表格分组行、网格分组段、列表分段）的段头都从 `GroupHeader` 取，
@@ -65,7 +100,8 @@
 有段体的视图（网格、列表面板）再加 `useGroupBodyAnimation` 做高度过渡——表格按组拆
 `FreeTable.GroupBody`（一段一个 `tbody`），段内悬浮时段头跟着变主色，但折叠不硬做动画，
 整段不渲染。分组模式下被段头说清楚的列（类别 / 分类）整列收起，
-不再逐行重复一遍。`scripts/check-structure.mjs` 扫「逐段铺行却不用 `GroupHeader`」，命中即失败；
+不再逐行重复一遍。**分组表格的段头默认吸顶**：业务按「分组是否为真」传 `FreeTable` 的
+`stickyGroups`，不必再等用户设置——段头滚到表头下沿就停住，直到下一段接替。`scripts/check-structure.mjs` 扫「逐段铺行却不用 `GroupHeader`」，命中即失败；
 例外只有程序坞按类别排开的那几段（不画段头、不可折叠），登记在脚本的
 `GROUP_SECTION_ALLOW_FILES` 里，理由同上必须是「本来就不是这一类」。
 
@@ -100,7 +136,7 @@
   `--app-glass-float`，虚化与饱和都取 `--app-glass-blur-*` / `--app-glass-saturate`；
 - 瓦片 veil 只做半透明底 + 高光边，**不挂 `backdrop-filter`**：它逐条渲染、数量随条目线性涨，
   每层都是一张合成层纹理，而背后就是这张缩略图（见 `docs/memory.md`）；
-- 同样逐条渲染的小底片（瓦片右上角操作条）用半透明深底 `--app-glass-chip-media` + `tipDark` 浅图标，
+- 同样逐条渲染的小底片（瓦片操作条）在 `TileActionBar`：半透明深底 `--app-glass-chip-media` + `tipDark` 浅图标，
   加描边 / 很薄一层阴影，**也不挂 `backdrop-filter`**；这一档是「可读性底」，**不乘毛玻璃浓度**：
   缩略图明暗不可控，深底浅字才让按钮对任何照片都有同一份对比。透明度只压到「浅图标在纯白照片
   上也读得出来」这一档——再深，底片在缩略图上就是一条黑条，图面细节全被盖掉；
@@ -194,7 +230,7 @@
 | `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton`、`GroupDivider`、`NoteRowActions` |
 | `tables` | 表格基线 | `FreeTable` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput`、`FreeCheckList` |
-| `panels` | 面板级排布件（内容壳、底栏、分组、字段、边缘收起按钮、分组标题、快捷键清单、弹层条目列表、换块舞台、预览筛选面板） | `FreePanelBody`、`FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`PreviewItemList`、`PreviewSwitch`、`MarkdownPreviewFilterPanel` |
+| `panels` | 面板级排布件（内容壳、底栏、分组、字段、视图形态、边缘收起按钮、分组标题、快捷键清单、弹层条目列表、换块舞台、预览筛选面板、集合网格、网格瓦片、瓦片操作条、路径条） | `FreePanelBody`、`FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`ViewModeFields`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`PreviewItemList`、`PreviewSwitch`、`MarkdownPreviewFilterPanel`、`CollectionGrid`、`GridTile`、`TileActionBar`、`PathTrail` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
 | `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`PreviewCounter`、`TileVeil`、`AppErrorBoundary`、`BuildUpdateNotice` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |

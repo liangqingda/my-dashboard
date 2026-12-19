@@ -1,6 +1,6 @@
 /** 程序坞应用级容器：条目存储、窗口控制器与弹窗登记栈；挂在 App 层，切页 / 刷新仍在 */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { useStoredState } from '@/hooks/useStoredState';
@@ -237,8 +237,11 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
    * 全屏期间用户手动开合（快捷键 `J`）以最后一次为准：`toggleDockOpen` 会把那个值写进恢复位，
    * 退出全屏不会再把它按回进全屏前的样子。
    * 全屏里关掉这一扇窗时恢复位已被 `handleWindowClosed` 改成「展开」，退出后坞条照样出来。
+   * **layout effect**：坞条显隐就是坞窗非全屏档位的判据（`useDockBarShown` → 铺满 / 居中）。
+   * 放到被动 effect 里，退出全屏会先画一帧「坞条还没回来、窗按居中旧档摆」，下一帧才跳成铺满档——
+   * 那一跳就是切换全屏时的那一下闪。这一趟要落在同一次绘制里。
    */
-  useEffect(() => {
+  useLayoutEffect(() => {
     const inside = windowFullscreen || fullscreenCount > 0 || nativeFullscreen;
 
     if (inside && !fullscreenRef.current) {

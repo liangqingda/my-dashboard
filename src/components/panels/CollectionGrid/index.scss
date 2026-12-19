@@ -1,0 +1,80 @@
+/* 集合网格：路径条固定在上，下面是凹槽与滚动区（与文件页网格同一档底色与留白） */
+
+.area {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  gap: 8px;
+}
+
+/* 凹槽：铺一档浅底把「这是一块浏览区」交代出来，圆角与页面卡片同档 */
+.frame {
+  --well-pad: 12px;
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: var(--mantine-radius-md);
+  background: var(--app-content-well-bg);
+}
+
+/* 滚动区比凹槽多伸出一道窄轨：滚动条落在凹槽外面，瓦片右缘仍与左缘对称 */
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-inline-end: calc(-1 * var(--app-scroll-rail));
+}
+
+/*
+ * 列数按容器宽度折；`min(基准宽度, 100%)` 兜住「容器比最宽档还窄」的窗口：
+ * 那时只排一列、让瓦片收成容器宽，而不是硬撑出横向滚动条。基准宽度与文件页默认档一致。
+ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  align-content: start;
+  min-height: 100%;
+}
+
+/* 文件夹图标：跟图源盒走（铺满盒子），颜色与文件页文件夹同一档 */
+.folderIcon {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 100%;
+  color: var(--mantine-color-blue-5);
+}
+
+/* 条目图标：文档图标比文件夹小一档，颜色弱化，不与文件夹抢眼 */
+.entryIcon {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 100%;
+  color: var(--app-ink-faint);
+}
+
+/*
+ * 条目的复制按钮：与文件页瓦片贴同一个角、同一档内缩（右上、4px）。
+ * 底片本身在公共 `TileActionBar`，这里只给自己的定位；显隐仍由 `GridTile` 的操作层管。
+ * 状态徽标因此让到图源左上角（`GridTile` 的 `.badge`），两样东西不抢同一个角。
+ */
+.entryAction {
+  top: 4px;
+  right: 4px;
+}
+
+/* 空态整行占满：网格是 auto-fill 多列，不占满会被挤成一列宽的一条 */
+.empty {
+  grid-column: 1 / -1;
+  padding-block: 40px;
+}
+
+/* 加载遮罩：毛玻璃的「加载」档，旧内容留在下面还要看得出轮廓（与文件页同一套令牌） */
+.loadingGlass.loadingGlass {
+  background: var(--app-glass-overlay-soft);
+  -webkit-backdrop-filter: blur(var(--app-glass-blur-soft))
+    saturate(var(--app-glass-saturate));
+  backdrop-filter: blur(var(--app-glass-blur-soft))
+    saturate(var(--app-glass-saturate));
+}

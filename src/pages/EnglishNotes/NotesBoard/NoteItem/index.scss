@@ -65,13 +65,15 @@
   transition: opacity 120ms var(--app-ease-standard);
 }
 
+/* 聚焦那一档只认键盘（`:focus-visible`）：鼠标点完一颗操作按钮，焦点留在那颗上，
+ * 用 `:focus-within` 会让操作组在指针移开后仍亮着，像卡住 */
 .row:hover .rowActions,
-.row:focus-within .rowActions {
+.row:has(:focus-visible) .rowActions {
   opacity: 1;
 }
 
 .row:hover .chevron,
-.row:focus-within .chevron {
+.row:has(:focus-visible) .chevron {
   color: var(--app-accent);
   opacity: 1;
   transform: translateX(2px);

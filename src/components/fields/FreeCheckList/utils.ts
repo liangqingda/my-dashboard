@@ -52,14 +52,60 @@ export const selectionAfterToggleAll = <T extends string>(
   return allSelected ? [] : keys;
 };
 
-/** 勾 / 取消一个键：在已选里就摘掉，不在就补上（保持原有顺序） */
+/**
+ * 点单项后的下一份选择：
+ * - 当前勾满（全选态）：点某项只留这一项，不再把它从全选里摘掉；
+ * - 只剩这一项时：点回它回到全选，不再把它摘掉（空选择只能由「全部」行触发）；
+ * - 其余照旧：在已选里就摘掉，不在就补上（保持原有顺序）。
+ */
 export const selectionAfterToggle = <T extends string>(
+  keys: T[],
   selected: T[],
   key: T,
-): T[] =>
-  selected.includes(key)
+): T[] => {
+  const { allSelected } = checkListState(keys, selected);
+
+  if (allSelected) {
+    return [key];
+  }
+
+  if (keys.length > 0 && selected.length === 1 && selected[0] === key) {
+    return [...keys];
+  }
+
+  return selected.includes(key)
     ? selected.filter((item) => item !== key)
     : [...selected, key];
+};
+
+/**
+ * 点父组行后的下一份选择：
+ * - 当前勾满（全选态）：点父组只留这一组的子项；
+ * - 组内全勾：整组清空；若清完整份选择变空（正是这一组被隔离出来的状态），回到全选；
+ * - 没勾满：整组勾上。
+ */
+export const selectionAfterToggleGroup = <T extends string>(
+  keys: T[],
+  selected: T[],
+  childKeys: T[],
+): T[] => {
+  const { allSelected } = checkListState(keys, selected);
+
+  if (allSelected) {
+    return [...childKeys];
+  }
+
+  const chosen = new Set(selected);
+  const allChecked = childKeys.every((key) => chosen.has(key));
+
+  if (!allChecked) {
+    return [...new Set([...selected, ...childKeys])];
+  }
+
+  const kept = selected.filter((item) => !childKeys.includes(item));
+
+  return kept.length > 0 ? kept : [...keys];
+};
 
 /**
  * 选择是否真的收窄了结果：勾满不算条件；一个都没勾也算条件（会筛成空列表）。

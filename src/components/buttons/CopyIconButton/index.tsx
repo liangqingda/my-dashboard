@@ -24,6 +24,7 @@ const CopyIconButton = ({
   label,
   size = 'sm',
   text,
+  tipDark = false,
 }: CopyIconButtonProps) => {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -59,6 +60,7 @@ const CopyIconButton = ({
       label={label}
       onClick={(event) => void handleCopy(event)}
       size={size}
+      tipDark={tipDark}
       tooltipLabel={copied ? copiedLabel : label}
     >
       {copied ? (

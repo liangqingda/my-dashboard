@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { UnstyledButton } from '@mantine/core';
-import { IconLayoutGrid, IconLayoutList } from '@tabler/icons-react';
 
 import FilterButton from '@/components/buttons/FilterButton';
-import FreeIconAction from '@/components/buttons/FreeIconAction';
+import CollectionGrid from '@/components/panels/CollectionGrid';
+import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
+import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
@@ -13,19 +14,26 @@ import { onPageRefresh } from '@/utils/page-refresh';
 import NotePreviewModal from './NotePreviewModal';
 import NotesBoard from './NotesBoard';
 import NotesFilter from './NotesFilter';
+import NotesSettings from './NotesSettings';
 import NotesTable from './NotesTable';
-import { DEFAULT_SORT, SORT_DEFAULTS, VIEW_MODE_STORAGE_KEY } from './constants';
+import {
+  DEFAULT_SORT,
+  SORT_DEFAULTS,
+  VIEW_MODES,
+  VIEW_MODE_STORAGE_KEY,
+} from './constants';
 import { useActiveNote } from './hooks/useActiveNote';
 import { useGovJobNotes } from './hooks/useGovJobNotes';
 import { useNotesFilter } from './hooks/useNotesFilter';
 import type { GovJobKind } from './types';
+import { buildGovJobGridTree } from './utils/grid';
 import {
   buildCategoryMaps,
   buildColumns,
   buildRows,
-  countDue,
-  isDue,
+  KIND_LABELS,
   sortItems,
+  updatedLabel,
 } from './utils/notes';
 
 import styles from './index.scss';
@@ -33,11 +41,10 @@ import styles from './index.scss';
 /**
  * 公考页：把 learn-gov-job 的知识点笔记、错题与练习记录放在同一页看。
  *
- * 看板按科目分列、表格平铺，两者共用同一份筛选与排序。筛选分两处：
- * 标题栏筛选按钮里是关键词、下次复习与分类（记 localStorage；类型不在这里）；
- * 标题右侧指标点「知识点 / 错题 / 练习记录」可多选、点「到期」只看已过期与今天到期，
- * 再点一次取消。两处条件叠加生效。预览只读——正文、复习排期与掌握状态都由数据仓库
- * 自己的脚本写，这一页不提供写入口。
+ * 看板按科目分列、表格平铺、网格按分类逐层翻，三档共用同一份筛选与排序。筛选分两处：
+ * 标题栏筛选按钮里是关键词、复习状态与分类（记 localStorage；类型不在这里）；
+ * 标题右侧指标点「知识点 / 错题 / 练习记录」可多选，再点一次取消。两处条件叠加生效。
+ * 预览只读——正文、复习排期与掌握状态都由数据仓库自己的脚本写，这一页不提供写入口。
  */
 const GovJobNotes = () => {
   const { items, categories, loading, error, refresh, reload } = useGovJobNotes();
@@ -54,26 +61,26 @@ const GovJobNotes = () => {
   /** 筛选动作本身是稳定的：单独取出来，避免筛选对象一变就整页重排 */
   const applyFilter = notesFilter.apply;
 
-  /** 标题栏指标当筛选：类型可多选（空 = 全部），到期是开关，两者可叠加 */
+  /** 标题栏指标当筛选：类型可多选，空 = 全部 */
   const [kindFilters, setKindFilters] = useState<GovJobKind[]>([]);
-  const [dueOnly, setDueOnly] = useState(false);
-  const filtering = notesFilter.active || kindFilters.length > 0 || dueOnly;
+  const filtering = notesFilter.active || kindFilters.length > 0;
 
-  /** 展示形式：看板 / 表格，偏好记在 localStorage */
-  const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY);
+  /** 展示形式：看板 / 表格 / 文件夹网格，偏好记在 localStorage */
+  const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY, VIEW_MODES);
+  const isGridView = viewMode.view === 'grid';
+  /** 列表设置弹层的开合 */
+  const [settingsOpen, setSettingsOpen] = useState(false);
   /** 表格排序：默认更新时间倒序；点同列反转、换列用该列自然默认 */
   const { sort, sortBy } = useTableSort(DEFAULT_SORT, SORT_DEFAULTS);
 
   /** 当前筛选后真正参与展示的条目：按表头排序，看板、表格与翻篇都用这一份 */
   const visibleItems = useMemo(() => {
     const kept = applyFilter(items).filter(
-      (item) =>
-        (kindFilters.length === 0 || kindFilters.includes(item.kind)) &&
-        (!dueOnly || isDue(item)),
+      (item) => kindFilters.length === 0 || kindFilters.includes(item.kind),
     );
 
     return sortItems(kept, sort, maps);
-  }, [applyFilter, dueOnly, items, kindFilters, maps, sort]);
+  }, [applyFilter, items, kindFilters, maps, sort]);
 
   /** 看板只留选中分类的那几列；面板没选分类就是全部列 */
   const boardCategories = useMemo(() => {
@@ -92,22 +99,33 @@ const GovJobNotes = () => {
   );
   const rows = useMemo(() => buildRows(visibleItems, maps), [maps, visibleItems]);
 
+  /**
+   * 网格视图的文件夹树：根 → 分类 → 条目。
+   * 文件夹与条目顺序直接用看板那一份 `columns`，同一个科目在两档里对得上。
+   */
+  const gridTree = useMemo(() => buildGovJobGridTree(columns), [columns]);
+  /** 网格下钻状态：当前打开到哪一层，路径条与翻篇作用域都读它 */
+  const gridTrail = useCollectionTrail(gridTree);
+
+  /** 预览翻篇与计数的范围：网格里只翻当前分类，看板 / 表格是整份筛选结果 */
+  const pageItems = isGridView ? gridTrail.node.entries : visibleItems;
+
   /** 打开的条目、正文与翻篇 */
-  const activeNote = useActiveNote(visibleItems);
+  const activeNote = useActiveNote(pageItems);
   /**
    * 正文双链点开的那一条：与英语 / 技术笔记同一套——单独一份取数状态，
    * 再叠一扇只读预览窗，底下那篇连同阅读位置都留着，返回只收掉这一层。
    */
-  const referenceNote = useActiveNote(visibleItems);
+  const referenceNote = useActiveNote(pageItems);
 
   const position =
     activeNote.active === null
       ? undefined
       : {
-          index: visibleItems.findIndex(
+          index: pageItems.findIndex(
             (item) => item.name === activeNote.active?.name,
           ) + 1,
-          total: visibleItems.length,
+          total: pageItems.length,
         };
 
   /** 类型筛选可多选：点一下加入、再点一次退出，全部退出即恢复不限 */
@@ -118,9 +136,38 @@ const GovJobNotes = () => {
         : [...current, kind],
     );
 
+  /** 网格里这一层的条目：名称 + 更新时间，末行跟着一句类型（知识点 / 错题 / 练习记录） */
+  const gridEntries = useMemo<CollectionEntry[]>(
+    () =>
+      gridTrail.node.entries.map((item) => ({
+        tag: KIND_LABELS[item.kind],
+        key: item.name,
+        meta: updatedLabel(item.updatedAt) || undefined,
+        title: item.title,
+      })),
+    [gridTrail.node.entries],
+  );
+
+  /** 网格里点开一条：键 → 条目，再走与看板 / 表格同一套打开逻辑 */
+  const openGridItem = (key: string) => {
+    const item = gridTrail.node.entries.find((entry) => entry.name === key);
+
+    if (item !== undefined) {
+      activeNote.open(item.name);
+    }
+  };
+
+  /** 网格空态：筛过没有与这一层本来就没有，说法分开 */
+  const gridEmpty = filtering
+    ? {
+        description: '换个关键词或放宽分类 / 类型条件再试',
+        message: '没有符合当前筛选条件的条目',
+      }
+    : { message: '这里还没有条目' };
+
   /**
    * 标题栏指标：条数与筛选无关（始终按全部数据算），点整条即切换筛选。
-   * 到期口径是已过期 + 今天到期，与列表里的「到期」一致。
+   * 只有三个类型——「到期」这种与复习排期相关的条件留在筛选面板的「复习状态」里，不在标题栏重复一遍。
    */
   const stats = useMemo(() => {
     const noteCount = items.filter((item) => item.kind === 'note').length;
@@ -128,7 +175,6 @@ const GovJobNotes = () => {
     const practiceCount = items.filter(
       (item) => item.kind === 'practice',
     ).length;
-    const due = countDue(items);
 
     return [
       {
@@ -153,15 +199,8 @@ const GovJobNotes = () => {
             },
           ]
         : []),
-      {
-        active: dueOnly,
-        label: '到期',
-        onToggle: () => setDueOnly((current) => !current),
-        tone: due > 0 ? ('danger' as const) : ('normal' as const),
-        value: `${due} 条`,
-      },
     ];
-  }, [dueOnly, items, kindFilters]);
+  }, [items, kindFilters]);
 
   return (
     <>
@@ -189,21 +228,19 @@ const GovJobNotes = () => {
                 onReset={notesFilter.reset}
               />
             </FilterButton>
-            <FreeIconAction
-              label={
-                viewMode.isBoardView ? '切换为表格形式' : '切换为分列看板'
-              }
-              onClick={viewMode.toggle}
-            >
-              {viewMode.isBoardView ? (
-                <IconLayoutGrid size={16} stroke={1.9} />
-              ) : (
-                <IconLayoutList size={16} stroke={1.9} />
-              )}
-            </FreeIconAction>
+            {/* 列表设置：视图形态（看板 / 表格 / 网格），与另外三个笔记页同一套面板 */}
+            <NotesSettings
+              onOpenChange={setSettingsOpen}
+              onViewChange={viewMode.setView}
+              opened={settingsOpen}
+              view={viewMode.view}
+            />
           </>
         }
         fill
+        onNavigateParent={
+          isGridView && gridTrail.canGoUp ? gridTrail.goToParent : undefined
+        }
         onToggleFilter={() => setNotesFilterOpen(!notesFilterOpen)}
         stats={stats}
         title="公考"
@@ -222,7 +259,12 @@ const GovJobNotes = () => {
         ) : null}
 
         {viewMode.mounted.board ? (
-          <div className={cx(styles.pane, !viewMode.isBoardView && styles.hiddenPane)}>
+          <div
+            className={cx(
+              styles.pane,
+              viewMode.view !== 'board' && styles.hiddenPane,
+            )}
+          >
             <NotesBoard
               columns={columns}
               error={error}
@@ -234,7 +276,12 @@ const GovJobNotes = () => {
         ) : null}
 
         {viewMode.mounted.table ? (
-          <div className={cx(styles.pane, viewMode.isBoardView && styles.hiddenPane)}>
+          <div
+            className={cx(
+              styles.pane,
+              viewMode.view !== 'table' && styles.hiddenPane,
+            )}
+          >
             <NotesTable
               filtered={filtering}
               loading={loading}
@@ -245,19 +292,36 @@ const GovJobNotes = () => {
             />
           </div>
         ) : null}
+
+        {viewMode.mounted.grid ? (
+          <div
+            className={cx(styles.pane, viewMode.view !== 'grid' && styles.hiddenPane)}
+          >
+            <CollectionGrid
+              countUnit="条"
+              empty={gridEmpty}
+              entries={gridEntries}
+              folders={gridTrail.node.folders}
+              loading={loading}
+              onOpenEntry={openGridItem}
+              onOpenFolder={gridTrail.openFolder}
+              trail={gridTrail.trail}
+            />
+          </div>
+        ) : null}
       </MenuContentLayout>
 
       <NotePreviewModal
         active={activeNote.active}
         body={activeNote.content}
-        items={visibleItems}
+        items={pageItems}
         linkItems={items}
         loading={activeNote.loading}
         onClose={activeNote.close}
-        onNext={visibleItems.length > 1 ? () => activeNote.step(1) : null}
+        onNext={pageItems.length > 1 ? () => activeNote.step(1) : null}
         onOpen={activeNote.open}
         onOpenNote={referenceNote.open}
-        onPrevious={visibleItems.length > 1 ? () => activeNote.step(-1) : null}
+        onPrevious={pageItems.length > 1 ? () => activeNote.step(-1) : null}
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={position}
@@ -268,7 +332,7 @@ const GovJobNotes = () => {
         active={referenceNote.active}
         back={{ label: '返回上一篇', onClick: referenceNote.close }}
         body={referenceNote.content}
-        items={visibleItems}
+        items={pageItems}
         linkItems={items}
         loading={referenceNote.loading}
         onClose={referenceNote.close}

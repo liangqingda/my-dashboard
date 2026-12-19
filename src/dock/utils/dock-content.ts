@@ -62,6 +62,24 @@ export const recordDockId = (recordId: string): string =>
   `record-detail:${recordId}`;
 
 /**
+ * 已经在程序坞里的记录 ID 集合：记录列表的条目据此把程序坞那颗换成「从程序坞移除」。
+ * 一条记录只可能有一个 id（不像笔记还有「只有标题」的老条目），直接比 `recordDockId`。
+ */
+export const collectDockedRecordIds = (
+  entries: readonly DockEntry[],
+): ReadonlySet<string> => {
+  const ids = new Set<string>();
+
+  for (const entry of entries) {
+    if (entry.kind === 'record-detail') {
+      ids.add(entry.snapshot.recordId);
+    }
+  }
+
+  return ids;
+};
+
+/**
  * 条目 id 里的内容键（末段）：`<kind>:<页面标识>:<键>` 与 `<kind>:<键>` 都只取 `<键>`，
  * 因此**键里不能再带 `:`**（现在喂的都是路径 / 相对路径 / 记录 id，都不会带）。
  * 页面在瓦片上标 `data-content-anchor` 用的是它——**瓦片只需自己那条的路径 / id**，

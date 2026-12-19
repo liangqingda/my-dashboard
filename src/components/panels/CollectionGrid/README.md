@@ -1,0 +1,63 @@
+# CollectionGrid
+
+（公共组件：本地文件 / 笔记的「文件夹 + 条目 + 路径条」浏览网格，全站唯一一套）
+
+顶部路径条 + 可下钻的文件夹 / 条目瓦片网格。技术方案、技术笔记、英语笔记、英语知识库、公考五页的
+「网格」视图都走这一份；观感对齐文件页网格（`--app-content-well-bg` 凹槽、12px 等距留白、16:10 图源位、
+hover 底色与图标放大一档）。
+
+**一格长什么样不在这里**：瓦片外壳走公共 `GridTile`，顶部路径条走公共 `PathTrail`，
+文件页的文件夹 / 文件 / 应用三种瓦片与它是同一份外壳——改圆角、间距、hover、拖拽态只改那两个公共件。
+
+## 什么时候用它
+
+**以后凡是「展示本地文件 / 笔记、能按文件夹一层层点进去」的页面，都用这一份**，不再在页面里自拼
+瓦片网格（结构检查 7.8 会拦 `IconFolderFilled` 出现在 `CollectionGrid` 与 `src/pages/Files` 之外）。
+要新增能力（行操作、多选、拖拽、缩略图）时先加在这里或其钩子 / `GridTile` 上，再让各页跟上。
+
+## 职责边界
+
+- **只排「这一层有什么」**：文件夹（键 / 名称 / 计数）与条目（键 / 名称 / 补充文案 / 状态文字）由页面算好，
+  组件不判断分类归属、不读业务数据、不排序。
+- **下钻状态不在组件里**：当前打开到哪一层归 `hooks/useCollectionTrail`（树由页面给，按当前键走一遍，
+  中途缺失就停在还能走到的上一层）。页面自己拿 `trail.node.entries` 当预览翻篇的作用域。
+- **回上一层（`⌘↑`）也走公共件**：钩子给 `canGoUp` / `goToParent`，页面把它挂到 `MenuContentLayout` 的
+  `onNavigateParent`（`onNavigateParent={isGridView && trail.canGoUp ? trail.goToParent : undefined}`）。
+  键位监听只在 `MenuContentLayout` 里，页面不自己监听 `keydown`；所有用 `CollectionGrid` 的网格都要挂，
+  别只在文件页挂一份。
+- **条目悬停操作只有两颗：加入 / 移出程序坞、复制**，都浮在图源盒右上角同一条操作条里，
+  走公共 `NoteRowActions`——与表格行、看板行同一份图标、文案与冒泡口径。两颗各自按页面给不给出现：
+  `entries[].copy` 给了就有复制（`text` 写进剪贴板，笔记页是相对路径、英语知识库是记录 ID），
+  `entries[].dock` 给了就有程序坞（`docked` 决定去画「加入」还是「从程序坞移除」，`onToggle` 收到的
+  是按钮本体，当飞入起点）。**两个值都由页面给**——组件不判这段文本是什么，也不替页面拼、
+  不自己调 `useNoteDock` / `useRecordDock`。文件夹没有路径也没有对应的坞条目，两颗都不给。
+  删除这类要确认的写操作仍留在表格与详情弹窗里。
+- **它跟文件页是同一条操作条**：底片走公共 `TileActionBar`（深底 + `tipDark` 浅图标 + 折行），
+  角位由这里自己的 `index.scss` 给（`top` / `right` 4px，与文件页同一个角），不抄底片配方。
+- **外观下沉**：文件夹 / 条目的图源与文案拼成 `GridTile` 的 `media` / `label` / `meta` / `badge`；
+  这里只留图标常量（文件夹 96 / 条目 72）、凹槽与滚动视口的布局。
+- 滚动只发生在凹槽内；路径条固定在上，换筛选后由页面通过 `viewportRef` 把滚动位置拉回顶部。
+
+## Props（`types.ts`）
+
+| prop | 作用 |
+| --- | --- |
+| `trail` | 路径条分段；最后一段是当前文件夹，不传 `onClick` 只展示（第一段自动配「家」图标 `IconHome`，与文件页面包屑的根同一颗） |
+| `folders` | 这一层的文件夹：排在条目之前，`count` 是这棵子树的条目数 |
+| `entries` | 这一层的条目：`meta` 一行补充文案、`tag` 末行状态文字（排在 `meta` 之后，中间隔一条短竖线）、`copy` 给悬停复制的文案与值（`{ label, text }`）、`dock` 给程序坞那颗的去向与动作（`{ docked, onToggle }`） |
+| `countUnit` | 文件夹计数单位（「篇」「条」） |
+| `empty` | 空态文案：页面按「筛过没有」与「这一层本来就没有」给不同说法 |
+| `onOpenFolder` / `onOpenEntry` | 进下一层 / 打开一条 |
+| `viewportRef` | 内部滚动视口，页面换筛选后回顶用 |
+| `loading` | 轻量毛玻璃遮罩，旧内容留在下面 |
+
+## 坑
+
+- 图源盒、名称行数与 hover 放大都由 `GridTile` 锁定，别在页面或这里给瓦片补 transform / 圆角。
+- 状态是一句**纯文字**（`entries[].tag` → `GridTile` 的 `tag`），排在末行补充信息之后、中间隔一条短竖线；
+  不要再在图源上压角标，也不要在页面里自己拼 `Badge` —— 一行只放得下这两段。
+- 操作条在**右上角**（`.entryAction`，`top` / `right` 4px），与文件页瓦片同一个角、同一档内缩：
+  底片与按钮外观归 `TileActionBar` + `NoteRowActions`（`tipDark` 档），这里只给定位与图标尺寸；
+  显隐仍由 `GridTile` 的操作层统一管，别在页面里再给瓦片补绝对定位。
+- 名称与 `meta` 都走 `FreeTruncatedText`（`GridTile` 内部），别在样式里自己写 `text-overflow`（结构检查会拦）。
+- 空态只在 `!loading && 这一层为空` 时出现：首屏读取时先让遮罩盖住，别先闪一句「还没有笔记」。

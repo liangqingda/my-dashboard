@@ -1,10 +1,11 @@
 import { memo, useRef, useState } from 'react';
-import { Tooltip, UnstyledButton } from '@mantine/core';
+import { Tooltip } from '@mantine/core';
 import { useInViewport } from '@mantine/hooks';
 import { IconCloudDownload } from '@tabler/icons-react';
 
 import TileVeil from '@/components/feedback/TileVeil';
-import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import GridTile from '@/components/panels/GridTile';
+import TileMetaDivider from '@/components/panels/TileMetaDivider';
 import { useHoverIntent } from '@/hooks/useHoverIntent';
 import { useThumbImage } from '@/hooks/useThumbImage';
 import { cx } from '@/utils/cx';
@@ -24,6 +25,8 @@ import styles from './index.scss';
 
 /**
  * 网格里的一条文件：图源居上居中，文件名与体积纵向排在下方并居中，可被拖拽移动。
+ * 瓦片外壳（图源盒比例、名称两行、hover 放大、玻璃层与操作组显隐、拖拽态）走公共 `GridTile`，
+ * 这里只决定图源摆什么、名称下那一行写什么。
  * 默认图源跟 Finder 一个观感：图片摆缩略图、视频摆中间一帧；图片摆的是缩略图时，
  * 体积旁补一枚分类图标（与表格模式同一枚），缩略图不说明它是图片类型；
  * 封面按设置面板的「视频封面」「图片封面」走：视频可摆视频帧、所选播放器的图标，
@@ -38,12 +41,24 @@ import styles from './index.scss';
  * 视频 / 图片 / Markdown（调用方传了 `onOpen`）整块可点，交给对应的预览弹窗；
  * 文本类文件（传了 `onOpenInEditor`）整块可点，交给 VSCode，hover 时补一句「点击通过 VSCode 打开」；
  * 其余文件仍只是展示。
- * 名称最多两行，超出做尾部省略：瓦片宽度会在静止状态下变（设置面板调），尾部省略按当下宽度现量，
- * 宽度调小后不会涨成三、四行；hover 时给全量。
+ * 名称最多两行（摆分类小图标时四行），超出做尾部省略：瓦片宽度会在静止状态下变（设置面板调），
+ * 尾部省略按当下宽度现量；hover 时给全量。
  * 指针停到视频瓦片上时先悄悄预取文件头，点开时首帧不必再等一次往返。
  * 缩略图请求按 `@/hooks/useThumbImage` 的限流排队（同时最多 2 条在途，且只排进了视口的瓦片），
  * 把其余连接留给视频这类大文件请求，别让一屏瓦片把本机接口的队列占满。
  */
+/** 图源盒三档的取舍：分类图标 → 随图标；播放器图标 → 方盒；缩略图 / 视频帧 → 16:10 */
+const pickMediaBox = (
+  showsCategoryIcon: boolean,
+  usesAppIcon: boolean,
+): 'compact' | 'square' | 'fill' => {
+  if (showsCategoryIcon) {
+    return 'compact';
+  }
+
+  return usesAppIcon ? 'square' : 'fill';
+};
+
 const FileTile = memo(
   ({
     docked = false,
@@ -110,6 +125,8 @@ const FileTile = memo(
 
     /** 大图位摆分类图标：图源盒收成与图标等大的方盒，不占 16:10 的画面位，垂直空间让给文件名 */
     const showsCategoryIcon = thumbSrc === null;
+    /** 图源盒档：只摆分类图标时盒随图标（名称放四行）；播放器图标走 96 方盒；其余铺 16:10 */
+    const mediaBox = pickMediaBox(showsCategoryIcon, usesAppIcon);
 
     /**
      * 图源走限流闸门：拿到槽位才真正发请求。缩略图是后端现转的（视频近一秒），
@@ -143,113 +160,109 @@ const FileTile = memo(
         ? formatDuration(durationSeconds)
         : null;
 
-    const content = (
-      <>
-        {showsCategoryIcon ? (
-          <span className={cx(styles.media, styles.mediaCompact)}>
-            <Icon
-              aria-hidden="true"
-              className={cx(styles.icon, isMedia && styles.iconMedia)}
-              size={tileIconSize()}
-              stroke={1.2}
-            />
-          </span>
-        ) : (
-          <span
-            className={cx(styles.media, usesAppIcon && styles.mediaSquare)}
-          >
-            <img
-              alt=""
-              className={cx(styles.thumb, usesAppIcon && styles.appIcon)}
-              decoding="async"
-              draggable={false}
-              onError={thumbOnError}
-              onLoad={thumbOnLoad}
-              ref={thumbRef}
-              src={thumbImageSrc}
-            />
-          </span>
-        )}
-        <span className={styles.body}>
-          <FreeTruncatedText
-            className={styles.name}
-            disabled={tipOff}
-            ellipsis="end"
-            lines={showsCategoryIcon ? 4 : 2}
-            position="top"
-            text={file.name}
-          />
-          <span className={styles.meta}>
-            {formatBytes(file.size)}
-            {durationLabel === null ? null : (
-              <>
-                <span aria-hidden="true" className={styles.metaDivider} />
-                <span>{durationLabel}</span>
-              </>
-            )}
-            {cloudPlaceholder ? (
-              <Tooltip label="iCloud 云端文件，预览时下载到本机" withArrow>
-                <IconCloudDownload
-                  aria-hidden="true"
-                  className={styles.cloudBadge}
-                  size={18}
-                  stroke={1.4}
-                />
-              </Tooltip>
-            ) : null}
-            {showsImageBadge ? (
-              <Icon
-                aria-hidden="true"
-                className={styles.imageBadge}
-                size={18}
-                stroke={1.2}
-              />
-            ) : null}
-          </span>
-        </span>
-      </>
-    );
+    /** 可点瓦片的按钮语义：交给 VSCode 与交给预览两种说法 */
+    const openAriaLabel = opensInEditor
+      ? `用 VSCode 打开 ${file.name}`
+      : `预览${FILE_CATEGORY_LABELS[file.category]} ${file.name}`;
 
     return (
-      <div
-        className={cx(
-          styles.wrapper,
-          dragging && styles.dragging,
-          pending && styles.pending,
-        )}
-        data-content-anchor={file.path}
-        data-entry-path={file.path}
-        draggable
-        onDragEnd={onDragEnd}
-        onDragStart={(event) => {
-          writeDragPayload(event.dataTransfer, [file.path]);
-          onDragStartEntry?.();
-        }}
-        onMouseEnter={() => {
-          if (file.category === 'video') {
-            prefetchVideoHead(file.path);
+      <>
+        <GridTile
+          actions={
+            <EntryTileActions
+              docked={docked}
+              entry={file}
+              externalApp={videoApp}
+              onEdit={onEdit}
+              onMinimizeToDock={onMinimizeToDock}
+              onOpenExternal={
+                onOpenExternal ? () => onOpenExternal(file.path) : undefined
+              }
+              onRemoveFromDock={onRemoveFromDock}
+              onRequestDelete={() => onRequestDelete?.()}
+              onSetSiteBackground={onSetSiteBackground}
+              onSetWallpaper={onSetWallpaper}
+              onTogglePending={onTogglePending}
+              onlyPending={hideActions}
+              pending={pending}
+            />
           }
-        }}
-      >
-        <TileVeil />
-        {openHandler ? (
-          <UnstyledButton
-            aria-label={
-              opensInEditor
-                ? `用 VSCode 打开 ${file.name}`
-                : `预览${FILE_CATEGORY_LABELS[file.category]} ${file.name}`
-            }
-            className={cx(styles.tile, styles.tileOpenable)}
-            onClick={openHandler}
-            ref={tileRef}
-            type="button"
-            {...(opensInEditor ? editorTipHandlers : {})}
-          >
-            {content}
-          </UnstyledButton>
-        ) : (
-          <div className={styles.tile}>{content}</div>
-        )}
+          ariaLabel={openAriaLabel}
+          buttonProps={opensInEditor ? editorTipHandlers : undefined}
+          buttonRef={tileRef}
+          containerProps={{
+            'data-content-anchor': file.path,
+            'data-entry-path': file.path,
+            draggable: true,
+            onDragEnd,
+            onDragStart: (event) => {
+              writeDragPayload(event.dataTransfer, [file.path]);
+              onDragStartEntry?.();
+            },
+            onMouseEnter: () => {
+              if (file.category === 'video') {
+                prefetchVideoHead(file.path);
+              }
+            },
+          }}
+          label={file.name}
+          labelLines={showsCategoryIcon ? 4 : 2}
+          media={
+            showsCategoryIcon ? (
+              <Icon
+                aria-hidden="true"
+                className={cx(styles.icon, isMedia && styles.iconMedia)}
+                size={tileIconSize()}
+                stroke={1.2}
+              />
+            ) : (
+              <img
+                alt=""
+                className={cx(styles.thumb, usesAppIcon && styles.appIcon)}
+                decoding="async"
+                draggable={false}
+                onError={thumbOnError}
+                onLoad={thumbOnLoad}
+                ref={thumbRef}
+                src={thumbImageSrc}
+              />
+            )
+          }
+          mediaBox={mediaBox}
+          meta={
+            <>
+              {formatBytes(file.size)}
+              {durationLabel === null ? null : (
+                <>
+                  <TileMetaDivider />
+                  <span>{durationLabel}</span>
+                </>
+              )}
+              {cloudPlaceholder ? (
+                <Tooltip label="iCloud 云端文件，预览时下载到本机" withArrow>
+                  <IconCloudDownload
+                    aria-hidden="true"
+                    className={styles.cloudBadge}
+                    size={18}
+                    stroke={1.4}
+                  />
+                </Tooltip>
+              ) : null}
+              {showsImageBadge ? (
+                <Icon
+                  aria-hidden="true"
+                  className={styles.imageBadge}
+                  size={18}
+                  stroke={1.2}
+                />
+              ) : null}
+            </>
+          }
+          onOpen={openHandler}
+          overlay={<TileVeil />}
+          state={{ dragging, pending }}
+          tipOff={tipOff}
+        />
 
         {opensInEditor && editorTipVisible ? (
           <Tooltip
@@ -260,26 +273,7 @@ const FileTile = memo(
             withArrow
           />
         ) : null}
-
-        <EntryTileActions
-          className={styles.actions}
-          docked={docked}
-          entry={file}
-          externalApp={videoApp}
-          onEdit={onEdit}
-          onMinimizeToDock={onMinimizeToDock}
-          onOpenExternal={
-            onOpenExternal ? () => onOpenExternal(file.path) : undefined
-          }
-          onRemoveFromDock={onRemoveFromDock}
-          onRequestDelete={() => onRequestDelete?.()}
-          onSetSiteBackground={onSetSiteBackground}
-          onSetWallpaper={onSetWallpaper}
-          onTogglePending={onTogglePending}
-          onlyPending={hideActions}
-          pending={pending}
-        />
-      </div>
+      </>
     );
   },
 );

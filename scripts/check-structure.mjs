@@ -20,6 +20,8 @@
  *  7.5 组件目录只放 UI 件：Context / Provider 能力桥不进 components，归 src/<域>/context.ts + provider/
  *  7.6 换块方向只许有一份状态：声明 SlideDirection 的 useState 只许出现在 PreviewSwitch 的共享 hook 里
  *  7.7 分组段头只许走 GroupHeader：逐段铺行的文件必须从它取段头（坞里那几段例外，理由写在 docs/）
+ *  7.8 文件夹浏览的网格只许有一套：文件夹图标（IconFolderFilled）只许出现在公共 CollectionGrid
+ *     与文件页那几块带拖拽 / 多选的文件操作件里，页面别再手拼文件夹瓦片
  *  8. 入口文档 AGENTS.md 只放硬约束与索引：行数不超上限，docs/ 下的细则与索引一一对应，
  *     索引里的文档路径（含跟代码走的组件 / hook README）必须真实存在；
  *     CLAUDE.md 只能是指向它的软链（两份内容会漂移）
@@ -832,6 +834,32 @@ function checkComponents() {
   }
 }
 
+/**
+ * 文件夹浏览的网格只有一处观感：文件夹 + 条目 + 路径条走公共 `CollectionGrid`。
+ * 机器只能认最硬的那个信号——文件夹图标；页面里再手拼一颗 `IconFolderFilled` + 图源盒，
+ * 就是又造一套文件夹瓦片。文件页那几块（目录网格、拖拽移动弹窗、表格名称列）带拖拽 / 多选 /
+ * 行内图标，是这套观感的来源与特例，登记在 ALLOW_FOLDER_ICON 里。
+ */
+const ALLOW_FOLDER_ICON = new Set([
+  path.join(SRC, 'components', 'panels', 'CollectionGrid'),
+  path.join(SRC, 'pages', 'Files'),
+]);
+
+function checkFolderTileIsOnlyEntry() {
+  for (const file of collectFiles(SRC, ['.tsx'], [])) {
+    const allowed = [...ALLOW_FOLDER_ICON].some((dir) =>
+      file.startsWith(`${dir}${path.sep}`),
+    );
+
+    if (allowed) continue;
+    if (!readFileSync(file, 'utf8').includes('IconFolderFilled')) continue;
+
+    errors.push(
+      `[结构] ${path.relative(ROOT, file)} 自己拼了文件夹图标：文件夹 / 条目 + 顶部路径条的浏览网格只许用 components/panels/CollectionGrid（文件页那几块带拖拽 / 多选的操作件除外）`,
+    );
+  }
+}
+
 checkNoFeatures();
 checkPages();
 checkComponents();
@@ -846,6 +874,7 @@ checkComponentReadmes();
 checkSingleLineEllipsis();
 checkGroupHeaderIsOnlyEntry();
 checkKeyboardListeners();
+checkFolderTileIsOnlyEntry();
 
 if (errors.length > 0) {
   console.error('[×] 结构检查未通过：');
@@ -854,5 +883,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / Checkbox / Radio / react-markdown）、提示唯一入口（notify）、换块方向唯一入口、分组段头唯一入口（GroupHeader）、单行省略归属、键位归属与入口文档索引符合约定',
+  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / Checkbox / Radio / react-markdown）、提示唯一入口（notify）、换块方向唯一入口、分组段头唯一入口（GroupHeader）、文件夹瓦片唯一入口（CollectionGrid）、单行省略归属、键位归属与入口文档索引符合约定',
 );

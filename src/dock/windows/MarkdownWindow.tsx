@@ -3,7 +3,8 @@
  * 页面已经卸载时由窗口自己按快照恢复正文与同一套动作，header 与翻篇不会因为换页少一块。
  *
  * 两条路只差数据源：页面路径用登记的 `MarkdownDockActions`；后备路径按快照 `storageScope`
- * 分派到英语 / 技术 / 公考各自的后备 adapter——英语可读写，技术与公考只读，三套仓库的身份口径不混用。
+ * 分派到英语 / 技术方案 / 技术笔记 / 公考各自的后备 adapter——英语可读写，其余只读，
+ * 四套仓库的身份口径不混用。
  */
 
 import { useMemo } from 'react';
@@ -40,11 +41,13 @@ import {
   TECH_MASTER_CONFIRM,
   TECH_RESTORE_CONFIRM,
 } from '@/pages/TechNotes/constants';
+import { STUDY_STORAGE_SCOPE } from '@/pages/TechStudy/constants';
 
 import type { DockEntry, DockWindowProps } from '../types';
 
 import { useDockEnglishMarkdownNote } from './hooks/useDockEnglishMarkdownNote';
 import { useDockGovJobMarkdownNote } from './hooks/useDockGovJobMarkdownNote';
+import { useDockStudyMarkdownNote } from './hooks/useDockStudyMarkdownNote';
 import { useDockTechMarkdownNote } from './hooks/useDockTechMarkdownNote';
 import MarkdownLiveBody from './MarkdownLiveBody';
 import type { DockMarkdownNote } from './types';
@@ -280,6 +283,40 @@ const TechMarkdownFallbackBody = ({
 };
 
 /**
+ * 技术笔记后备窗：只读——正文由记录仓库的 `study-notes` skill 写。
+ * 保留文件列表、刷新与内链引用栈；不挂编辑 / 保存 / 删除 / 归档 / 筛选 / 章节定位。
+ */
+const StudyMarkdownFallbackBody = ({
+  entry,
+  initialMarkdown,
+  initialRelativePath,
+  initialTitle,
+  onRequestClose,
+}: {
+  entry: MarkdownEntry;
+  initialMarkdown?: string;
+  initialRelativePath?: string;
+  initialTitle?: string;
+  onRequestClose: () => void;
+}) => {
+  const note = useDockStudyMarkdownNote({
+    title: initialTitle ?? entry.snapshot.title,
+    relativePath: entry.snapshot.relativePath,
+  });
+
+  return (
+    <FallbackMarkdownModal
+      entry={entry}
+      initialMarkdown={initialMarkdown}
+      initialRelativePath={initialRelativePath}
+      note={note}
+      onRefresh={note.active === null ? null : note.refresh}
+      onRequestClose={onRequestClose}
+    />
+  );
+};
+
+/**
  * 公考后备窗：只读——正文、复习排期与掌握状态都由数据仓库自己的脚本写。
  * 保留文件列表、筛选、刷新与双链引用栈；不挂编辑 / 保存 / 删除 / 归档。
  */
@@ -320,13 +357,17 @@ const GovJobMarkdownFallbackBody = ({
   );
 };
 
-/** 后备路径按仓库分派：技术快照走只读 adapter，公考只读，其余按英语可读写 adapter */
+/** 后备路径按仓库分派：技术方案 / 技术笔记 / 公考都走各自只读的 adapter，其余按英语可读写 adapter */
 const MarkdownFallbackBody = ({
   entry,
   ...rest
 }: Parameters<typeof EnglishMarkdownFallbackBody>[0]) => {
   if (entry.snapshot.storageScope === TECH_NOTES_SCOPE) {
     return <TechMarkdownFallbackBody entry={entry} {...rest} />;
+  }
+
+  if (entry.snapshot.storageScope === STUDY_STORAGE_SCOPE) {
+    return <StudyMarkdownFallbackBody entry={entry} {...rest} />;
   }
 
   if (entry.snapshot.storageScope === GOV_JOB_NOTES_SCOPE) {

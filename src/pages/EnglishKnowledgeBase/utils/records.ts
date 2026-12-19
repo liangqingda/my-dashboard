@@ -3,13 +3,12 @@
  * 都不依赖 React，列表与详情共用同一套展示口径。
  */
 
-import { EMPTY_CELL } from '../constants';
+import { EMPTY_CELL, UNCATEGORIZED_CATEGORY } from '../constants';
 import type { StatusFilter } from '../constants';
 import type {
   KnowledgeSort,
   RecordCategory,
   RecordCommit,
-  RecordStatus,
   RecordSummary,
 } from '../types';
 
@@ -25,28 +24,36 @@ export const categoryLabel = (
   key: string,
 ): string => labels.get(key) ?? key;
 
-/** 状态筛选值 → 状态本身；`all` 返回 null 表示不过滤 */
-const statusOfFilter = (filter: StatusFilter): RecordStatus | null =>
-  filter === 'all' ? null : filter;
+/** 未分类记录的段名 / 清单条目名 */
+export const UNCATEGORIZED_LABEL = '未分类';
 
-/** 按状态 + 分类筛选；分类为空串表示不按分类过滤 */
+/** 清单占位键 → 真实分类键：未分类占位换回空串，匹配时用 */
+const realCategoryKey = (key: string): string =>
+  key === UNCATEGORIZED_CATEGORY ? '' : key;
+
+/** 真实分类键 → 清单占位键：空串换未分类占位，勾选集合里用 */
+export const checklistCategoryKey = (key: string): string =>
+  key === '' ? UNCATEGORIZED_CATEGORY : key;
+
+/** 清单 / 分组条目名：空键用「未分类」，其余走清单（没声明回落键名） */
+export const checklistCategoryLabel = (
+  labels: Map<string, string>,
+  key: string,
+): string => (key === '' ? UNCATEGORIZED_LABEL : categoryLabel(labels, key));
+
+/** 按状态 + 多选分类筛选；分类集合为空表示一项都没勾，筛成空列表 */
 export const filterRecords = (
   records: RecordSummary[],
   status: StatusFilter,
-  categoryKey: string,
-): RecordSummary[] => {
-  const wantedStatus = statusOfFilter(status);
-
-  if (wantedStatus === null && categoryKey === '') {
-    return records;
-  }
-
-  return records.filter(
+  categoryKeys: string[],
+): RecordSummary[] =>
+  records.filter(
     (record) =>
-      (wantedStatus === null || record.status === wantedStatus) &&
-      (categoryKey === '' || record.categoryKey === categoryKey),
+      record.status === status &&
+      categoryKeys.some(
+        (key) => record.categoryKey === realCategoryKey(key),
+      ),
   );
-};
 
 /**
  * 关键词搜索：标题、分类中文标题、记录 ID 三处任一处包含即命中，忽略大小写与首尾空白。
@@ -67,7 +74,7 @@ export const searchRecords = (
     (record) =>
       record.title.toLowerCase().includes(needle) ||
       record.id.toLowerCase().includes(needle) ||
-      categoryLabel(categoryLabels, record.categoryKey)
+      checklistCategoryLabel(categoryLabels, record.categoryKey)
         .toLowerCase()
         .includes(needle),
   );
@@ -103,7 +110,7 @@ const compareOptional = (
 /**
  * 列表展示顺序：按当前排序列与方向排。「下次复习」比复习时间、「最近更新」比更新时间，
  * 缺值一律沉到最后；主键相同时按最近更新倒序、再按 ID 升序，保证同一份数据每次排出来一样。
- * 排序作用于全部筛选结果，页面只在此基础上截前 `LIST_LIMIT` 条。
+ * 排序作用于传入的这一份记录；截断口径由 `slicePerCategory` 按分类各自截，这里不负责条数上限。
  */
 export const sortRecords = (
   records: RecordSummary[],
@@ -126,6 +133,29 @@ export const sortRecords = (
       a.id.localeCompare(b.id)
     );
   });
+};
+
+/**
+ * 每个「状态 × 分类」组合各自截取前 `limit` 条：先在组合内按当前排序列排好、各留前几条，
+ * 再按组合首现顺序合并回一份。全局顺序由调用方在合并后再 `sortRecords` 排一遍，
+ * 这里只负责「每个状态下每个分类最多几条」的口径——避免一个大组合把其他组合挤出列表与文件夹。
+ */
+export const slicePerCategory = (
+  records: RecordSummary[],
+  sort: KnowledgeSort,
+  limit: number,
+): RecordSummary[] => {
+  const buckets = new Map<string, RecordSummary[]>();
+
+  for (const record of records) {
+    const bucketKey = `${record.status}\u001f${record.categoryKey}`;
+
+    buckets.set(bucketKey, [...(buckets.get(bucketKey) ?? []), record]);
+  }
+
+  return [...buckets.values()].flatMap((rows) =>
+    sortRecords(rows, sort).slice(0, limit),
+  );
 };
 
 /** 掌握分展示：未评过分为占位，其余保留一位小数 */

@@ -1,22 +1,27 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { UnstyledButton } from '@mantine/core';
-import { IconLayoutGrid, IconLayoutList } from '@tabler/icons-react';
 
 import FilterButton from '@/components/buttons/FilterButton';
-import FreeIconAction from '@/components/buttons/FreeIconAction';
 import { createNoteLink } from '@/components/modals/MarkdownPreviewModal';
+import CollectionGrid from '@/components/panels/CollectionGrid';
+import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
 import { cx } from '@/utils/cx';
+import { formatDateTime } from '@/utils/format';
 
-import { NOTES_STORAGE_SCOPE } from './constants';
+import { MASTERED_GROUP_KEY, NOTES_STORAGE_SCOPE } from './constants';
 import NotesBoard from './NotesBoard';
 import NotesFilter from './NotesFilter';
 import NotesSettings from './NotesSettings';
 import NotesTable from './NotesTable';
 import NotePreviewModal from './NotePreviewModal';
 import { useNotesPageState } from './hooks/useNotesPageState';
-import { getNoteRelativePath } from './utils/notes';
+import {
+  getNoteRelativePath,
+  splitNoteName,
+  stripCategoryPrefix,
+} from './utils/notes';
 
 import styles from './index.scss';
 
@@ -29,6 +34,7 @@ const English = () => {
     dockedNoteKeys,
     error,
     grouped,
+    gridTrail,
     groups,
     loading,
     notesFilter,
@@ -49,6 +55,42 @@ const English = () => {
   const canEdit = isLocalCapable() && activeNote.content !== null;
   /** 列表设置弹层是否打开：由页面持有，切视图时不留下一个悬着的弹层 */
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  /**
+   * 网格里这一层的条目：文件名（去掉重复的分类前缀）+ 更新时间；
+   * 不在「已归档」那一格时在末行补一句「已归档」——格名已经写着「已归档」的地方不再重复。
+   * 悬停可复制这篇的相对路径、收进 / 移出程序坞，与表格行尾、看板行尾那两颗同一份口径。
+   */
+  const gridEntries = useMemo<CollectionEntry[]>(
+    () =>
+      gridTrail.node.entries.map((note) => {
+        const { base, extension } = splitNoteName(note.name);
+
+        return {
+          tag:
+            note.mastered && gridTrail.node.key !== MASTERED_GROUP_KEY
+              ? '已归档'
+              : undefined,
+          copy: { label: '复制相对路径', text: getNoteRelativePath(note.name) },
+          dock: {
+            docked: dockedNoteKeys.has(note.name),
+            onToggle: (sourceEl) => toggleNoteDock(note.name, sourceEl),
+          },
+          key: note.name,
+          meta: formatDateTime(note.updatedAt) || undefined,
+          title: `${stripCategoryPrefix(base, note.categoryKey)}${extension}`,
+        };
+      }),
+    [dockedNoteKeys, gridTrail.node, toggleNoteDock],
+  );
+
+  /** 网格空态：筛过没有与这一层本来就没有，说法分开 */
+  const gridEmpty = notesFilter.active
+    ? {
+        description: '换个关键词或放宽时间 / 分类条件再试',
+        message: '没有符合当前筛选条件的笔记',
+      }
+    : { message: '这里还没有笔记' };
 
   return (
     <>
@@ -77,26 +119,23 @@ const English = () => {
                 range={notesFilter.range}
               />
             </FilterButton>
-            <FreeIconAction
-              label={viewMode.isBoardView ? '切换为表格形式' : '切换为分列看板'}
-              onClick={viewMode.toggle}
-            >
-              {viewMode.isBoardView ? (
-                <IconLayoutGrid size={16} stroke={1.9} />
-              ) : (
-                <IconLayoutList size={16} stroke={1.9} />
-              )}
-            </FreeIconAction>
-            {/* 列表设置：分组显示等列表现偏好，与文件页那颗齿轮同一套弹层面板 */}
+            {/* 列表设置：视图形态与分组展示，与另外三个笔记页同一套面板 */}
             <NotesSettings
               grouped={grouped.grouped}
               onGroupedChange={grouped.setGrouped}
               onOpenChange={setSettingsOpen}
+              onViewChange={viewMode.setView}
               opened={settingsOpen}
+              view={viewMode.view}
             />
           </>
         }
         fill
+        onNavigateParent={
+          viewMode.view === 'grid' && gridTrail.canGoUp
+            ? gridTrail.goToParent
+            : undefined
+        }
         onToggleFilter={() => state.setNotesFilterOpen(!notesFilterOpen)}
         title="英语笔记"
       >
@@ -114,7 +153,12 @@ const English = () => {
         ) : null}
 
         {viewMode.mounted.board ? (
-          <div className={cx(styles.pane, !viewMode.isBoardView && styles.hiddenPane)}>
+          <div
+            className={cx(
+              styles.pane,
+              viewMode.view !== 'board' && styles.hiddenPane,
+            )}
+          >
             <NotesBoard
               columns={visibleColumns}
               dockedNoteKeys={dockedNoteKeys}
@@ -128,7 +172,12 @@ const English = () => {
         ) : null}
 
         {viewMode.mounted.table ? (
-          <div className={cx(styles.pane, viewMode.isBoardView && styles.hiddenPane)}>
+          <div
+            className={cx(
+              styles.pane,
+              viewMode.view !== 'table' && styles.hiddenPane,
+            )}
+          >
             <NotesTable
               collapsedGroups={collapsedGroups}
               dockedNoteKeys={dockedNoteKeys}
@@ -141,6 +190,26 @@ const English = () => {
               onToggleGroup={toggleGroup}
               rows={rows}
               sort={sort}
+            />
+          </div>
+        ) : null}
+
+        {viewMode.mounted.grid ? (
+          <div
+            className={cx(
+              styles.pane,
+              viewMode.view !== 'grid' && styles.hiddenPane,
+            )}
+          >
+            <CollectionGrid
+              countUnit="篇"
+              empty={gridEmpty}
+              entries={gridEntries}
+              folders={gridTrail.node.folders}
+              loading={loading}
+              onOpenEntry={state.openPreview}
+              onOpenFolder={gridTrail.openFolder}
+              trail={gridTrail.trail}
             />
           </div>
         ) : null}

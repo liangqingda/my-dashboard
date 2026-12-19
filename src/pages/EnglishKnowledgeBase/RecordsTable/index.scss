@@ -64,3 +64,8 @@
 .row {
   cursor: pointer;
 }
+
+/* 段头整行可点折叠：外观、箭头与条数由 GroupHeader 给 */
+.groupRow {
+  cursor: pointer;
+}

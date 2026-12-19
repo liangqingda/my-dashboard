@@ -151,7 +151,6 @@ const NotesFilter = ({
             {/* 分类多选：全选行三态、父组三态与缩进都归公共清单；默认全选，全取消会筛成空 */}
             <FreeCheckList
               allLabel={ALL_CATEGORIES_LABEL}
-              collapsible
               entries={checkEntries}
               onChange={onCategoryKeysChange}
               selected={categoryKeys}

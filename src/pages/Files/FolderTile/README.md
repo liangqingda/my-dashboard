@@ -3,10 +3,12 @@
 网格里的一条**子文件夹**瓦片：图标在上、名称在下，可被拖起，也是拖拽的放置目标；
 hover 浮出的按钮里有「用 VSCode 打开」「在访达中打开」两颗外部入口。
 
+外壳（版式、圆角、hover、拖拽 / 落点 / 搬家的态样式、操作组显隐）走公共 `GridTile`，这里只给图标、计数文案、进度条与按钮组。
+
 ## 职责边界
 
 - 渲染文件夹外观与拖拽落点状态；打开哪一层、移动判定归 `DirectoryGrid` / 拖拽 hook。
-- 与 `FileTile` 共用遮罩、选中框、待拖拽态口径，但落点相关状态只文件夹有：`dropActive` / `progress` / `dropBlocked`。
+- 与 `FileTile` 共用外壳 `GridTile` 与遮罩、待拖拽态口径，但落点相关状态只文件夹有：`dropActive` / `progress` / `dropBlocked`（映射成 `state.dropActive` / `state.dropBlocked` / `state.moving`）。
 
 ## Props 要点
 
@@ -27,6 +29,6 @@ hover 浮出的按钮里有「用 VSCode 打开」「在访达中打开」两颗
 ## 坑
 
 - 名称最多两行，超出**尾部省略**、hover 给全量（走 `FreeTruncatedText` 的 `ellipsis="end"`）：瓦片宽度会在静止状态下变，尾部省略按当下宽度现量，调小后不会涨成三、四行。
-- hover 时文件夹图标在 16:10 图源盒内放大 6%，过渡 180ms，超出盒子的部分被裁掉；落点 / 搬家 / 拖拽态不额外放大（落点态整块已有 1.045 的浮起）。
+- hover 放大与「落点 / 搬家 / 拖拽态不额外放大」都由 `GridTile` 管，别在页面层再给图标加 transform。
 - `progress` 由直接拖模式复用瓦片当进度条，不再弹盖住全屏的进度窗；弹窗模式下不传。
 - 组件已 `memo`：回调需稳定引用，派生数组 / 对象需 `useMemo`，否则 memo 被新引用击穿。

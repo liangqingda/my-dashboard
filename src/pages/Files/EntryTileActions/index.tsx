@@ -11,8 +11,8 @@
  * - 文件：重命名 + 删除；图片另有墙纸 / 网站背景；图片与视频另有程序坞（一颗，按条目状态换去向）；
  * - 应用：只有卸载；系统自带应用整组不画（别给一颗删不掉的卸载）。
  *
- * 其余：图标按钮 `sm` 档 + 16px；瓦片形态坐在一层半透明深底片上（`--app-glass-chip-media` + `tipDark`），
- * 表格形态传 `bare` 裸排、常态可见、普通自适应色。点击各自吞掉冒泡，避免触发瓦片本体的打开行为。
+ * 其余：图标按钮 `sm` 档 + 16px；瓦片形态坐在公共 `TileActionBar` 的深底片上（按钮传 `tipDark`），
+ * 表格形态给 `bare` 裸排、常态可见、普通自适应色。点击各自吞掉冒泡，避免触发瓦片本体的打开行为。
  */
 
 import { memo } from 'react';
@@ -30,6 +30,7 @@ import {
 } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import TileActionBar from '@/components/panels/TileActionBar';
 import { cx } from '@/utils/cx';
 
 import { ENTRY_KIND_LABELS } from '../constants';
@@ -188,14 +189,14 @@ const EntryTileActions = memo(
         </FreeIconAction>
       );
 
-    /** 两种形态共用同一块底片：整组按钮，或待拖拽模式下只剩的这一颗；表格档去掉底片 */
+    /**
+     * 两种形态共用同一条操作条：整组按钮，或待拖拽模式下只剩的这一颗；表格档传 `bare` 去掉底片。
+     * 底片的外观 / 内缩 / 折行归公共 `TileActionBar`，这里只决定按钮与形态。
+     */
     const shell = (content: ReactNode) => (
-      <div
-        className={cx(styles.actions, bare && styles.bare, className)}
-        data-tile-actions="true"
-      >
+      <TileActionBar bare={bare} className={cx(styles.actions, className)}>
         {content}
-      </div>
+      </TileActionBar>
     );
 
     if (onlyPending) {

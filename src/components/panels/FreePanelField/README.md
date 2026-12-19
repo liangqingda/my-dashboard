@@ -12,6 +12,12 @@
 | props | `label`、`value`（可选，标题行右侧的当前值）、`wide`、`inline`、`compact`、`children` |
 | 不负责 | 控件是什么（分段控件 / 下拉 / 输入 / 滑块 / 路径行 / 开关由调用方给） |
 
+## 使用注意
+
+字段放进**纵向堆叠**（`Stack` / `.stack`）里时传 `compact`：默认 `.field` 的 `flex: 1 1 148px` 是给横向
+wrap 布局算的，纵向容器里 flex-grow 会把字段拉高、控件上方留出大块空白；`compact` 的 `flex: 0 1 auto`
+不参与拉伸。横向 `flex-wrap` 排多个字段时才用默认档 / `wide`。
+
 ## 它锁住什么
 
 「弹层设置里的字段」全站只有一种形态：标题的字号、颜色与控件之间的 6px 间距、

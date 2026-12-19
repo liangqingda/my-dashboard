@@ -1,6 +1,6 @@
 /**
  * 页面级操作快捷键：`r` 刷新当前页面、`f` 切换全屏；页面可选再挂 `s` 开合筛选面板、
- * `c` 开合收藏面板、`⌘↑` 回到上一级目录，以及 `Esc` / 空格 收掉页面自己的临时状态（不传就不接管）。
+ * `c` 开合收藏面板、`⌘↑` 回上一层，以及 `Esc` / 空格 收掉页面自己的临时状态（不传就不接管）。
  *
  * 放行口径与弹窗快捷键一致：带 ⌘ / Ctrl / Alt 的组合键归浏览器或系统（`⌘↑` 是唯一例外，
  * 由页面显式给了上级目录回调才接管）；正在输入（输入框、文本域、可编辑区）时字符属于
@@ -30,7 +30,7 @@ type PageActionShortcutOptions = {
   onRefresh: () => void;
   /** 切换全屏 */
   onToggleFullscreen: () => void;
-  /** 回到上一级目录；不传则 `⌘↑` 不动作 */
+  /** 回上一层（目录 / 分类文件夹）；不传则 `⌘↑` 不动作 */
   onNavigateParent?: () => void;
   /** 开合筛选面板；不传则 `S` 不动作 */
   onToggleFilter?: () => void;
@@ -81,7 +81,7 @@ export function usePageActionShortcuts({
       }
 
       if (event.metaKey || event.ctrlKey || event.altKey) {
-        // `⌘↑` 回上级目录是组合键里唯一留给页面动作的；其余组合键归浏览器 / 系统
+        // `⌘↑` 回上一层是组合键里唯一留给页面动作的；其余组合键归浏览器 / 系统
         if (
           event.metaKey &&
           !event.ctrlKey &&

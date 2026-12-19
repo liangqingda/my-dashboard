@@ -176,7 +176,7 @@ const NotesTable = memo(({
   };
 
   return (
-    <FreeTable tabularNums>
+    <FreeTable stickyGroups={groups !== null} tabularNums>
       <FreeTable.Thead>
         <FreeTable.Tr>
           <FreeTable.Th className={styles.nameWidth} scope="col">

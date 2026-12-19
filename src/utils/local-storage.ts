@@ -25,6 +25,15 @@ export const FLAG_CODEC: StoredCodec<boolean> = {
   encode: (value) => (value ? '1' : '0'),
 };
 
+/**
+ * 默认开启的开关：存 '1' / '0'，缺失（从没切过、存储被清掉、被手工改坏）即开，
+ * 只有显式存过 '0' 才算关——「默认打开、但用户手动关掉要记得住」的那类偏好用它。
+ */
+export const ON_FLAG_CODEC: StoredCodec<boolean> = {
+  decode: (raw) => raw !== '0',
+  encode: (value) => (value ? '1' : '0'),
+};
+
 /** 纯字符串编解码：存原文，没写过回落空串（如记住上次打开的目录路径） */
 export const STRING_CODEC: StoredCodec<string> = {
   decode: (raw) => raw ?? '',

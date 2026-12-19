@@ -13,6 +13,7 @@ import {
   createChoiceCodec,
   createRangedNumberCodec,
   FLAG_CODEC,
+  ON_FLAG_CODEC,
   STRING_CODEC,
 } from '@/utils/local-storage';
 import {
@@ -152,7 +153,7 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
   );
   const [grouped, setGrouped] = useStoredState(
     GROUPED_DISPLAY_STORAGE_KEY,
-    FLAG_CODEC,
+    ON_FLAG_CODEC,
   );
   const [lockEnabled, setLockEnabled] = useStoredState(
     LOCK_ENABLED_STORAGE_KEY,

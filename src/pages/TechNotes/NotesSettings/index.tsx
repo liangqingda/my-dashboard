@@ -1,65 +1,68 @@
 /**
  * 技术笔记页的列表设置：header 那颗齿轮图标 + 就近弹层。
  *
- * 目前只有「分组显示」一项：打开后表格按分类切段，段的顺序跟索引里的分类清单；
- * 关掉就回到平铺。偏好由页面持有并持久化（见 `hooks/useNotesGrouped.ts`），
- * 这里只排字段、只回调。
+ * 两行外观偏好：视图形态（网格 / 表格）与分组展示。
+ * 网格是文件夹式浏览（分类组 → 分类 → 记录），分组只作用在表格上——切到网格时那一行自动收起；
+ * 表格里打开分组就按分类切段、段序跟索引里的分类清单。
  *
- * 字段外观照英语笔记页与文件页设置面板那一套：`FreePanelGroup` / `FreePanelField` 装壳，
- * 「分组展示」用分段按钮的「平铺 / 分组」两档——两种布局一眼可切，而不是一个开关让人猜开的是哪一种。
+ * 偏好由页面持有并持久化（见 `@/hooks/useGroupedPreference` 与 `@/hooks/useNotesViewMode`），
+ * 这里只排字段、只回调；两行的外观与文案来自公共 `ViewModeFields`，与另外三个笔记页同一套。
  */
 
-import { SegmentedControl } from '@mantine/core';
 import { IconSettings } from '@tabler/icons-react';
 
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
 import FreePanelBody from '@/components/panels/FreePanelBody';
-import FreePanelField from '@/components/panels/FreePanelField';
-import FreePanelGroup from '@/components/panels/FreePanelGroup';
+import ViewModeFields from '@/components/panels/ViewModeFields';
+import type { ViewModeOption } from '@/components/panels/ViewModeFields/types';
+
+import type { TechViewMode } from '../constants';
 
 import type { NotesSettingsProps } from './types';
 
 const ICON_SIZE = 16;
 const ICON_STROKE = 1.9;
 
-/** 弹层宽度：一个字段一行，字段的标题与两档按钮排得开又不空荡 */
+/** 弹层宽度：两行字段，标题与分段按钮排得开又不空荡 */
 const PANEL_WIDTH = 288;
 
-/** 分组展示的两档文案：平铺为默认，分组按分类切段 */
-const GROUPED_OPTIONS = [
-  { label: '平铺', value: 'off' },
-  { label: '分组', value: 'on' },
+/** 视图形态的两档：网格在前，也是默认档（与文件页同一顺序） */
+const VIEW_OPTIONS: ViewModeOption<TechViewMode>[] = [
+  { label: '网格', value: 'grid' },
+  { label: '表格', value: 'table' },
 ];
 
 const NotesSettings = ({
   grouped,
   onGroupedChange,
   onOpenChange,
+  onViewChange,
   opened,
-}: NotesSettingsProps) => (
-  <IconPopoverButton
-    active={grouped}
-    hint={grouped ? '列表设置（已按分类分组）' : '列表设置'}
-    icon={<IconSettings size={ICON_SIZE} stroke={ICON_STROKE} />}
-    label="列表设置"
-    onChange={onOpenChange}
-    opened={opened}
-    width={PANEL_WIDTH}
-  >
-    <FreePanelBody>
-      <FreePanelGroup title="外观">
-        <FreePanelField label="分组展示">
-          <SegmentedControl
-            data={GROUPED_OPTIONS}
-            fullWidth
-            onChange={(value) => onGroupedChange(value === 'on')}
-            size="xs"
-            value={grouped ? 'on' : 'off'}
-          />
-        </FreePanelField>
-      </FreePanelGroup>
-    </FreePanelBody>
-  </IconPopoverButton>
-);
+  view,
+}: NotesSettingsProps) => {
+  /** 齿轮的「已设置」态只认会改变表格外观的分组：网格里这一档不生效，不该亮着 */
+  const groupedActive = grouped && view !== 'grid';
+
+  return (
+    <IconPopoverButton
+      active={groupedActive}
+      hint={groupedActive ? '列表设置（已按分类分组）' : '列表设置'}
+      icon={<IconSettings size={ICON_SIZE} stroke={ICON_STROKE} />}
+      label="列表设置"
+      onChange={onOpenChange}
+      opened={opened}
+      width={PANEL_WIDTH}
+    >
+      <FreePanelBody>
+        <ViewModeFields
+          grouped={{ onChange: onGroupedChange, value: grouped }}
+          onViewChange={onViewChange}
+          view={view}
+          viewOptions={VIEW_OPTIONS}
+        />
+      </FreePanelBody>
+    </IconPopoverButton>
+  );
+};
 
 export default NotesSettings;

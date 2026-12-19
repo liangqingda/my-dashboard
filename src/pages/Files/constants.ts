@@ -209,7 +209,7 @@ export const MOVE_MODE_STORAGE_KEY = scopedStorageKey(
   'move-mode',
 );
 
-/** 列表是否按类型分组成段展示（文件夹 / 应用 / 文件），在设置面板里切；没写过时平铺 */
+/** 列表是否按类型分组成段展示（文件夹 / 应用 / 文件），在设置面板里切；没写过时分组 */
 export const GROUPED_DISPLAY_STORAGE_KEY = scopedStorageKey(
   FILES_STORAGE_SCOPE,
   'grouped-display',

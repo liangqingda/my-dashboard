@@ -34,11 +34,20 @@ export const SORT_DEFAULTS: Record<GovJobSortKey, SortDirection> = {
  */
 export const NOTES_STORAGE_SCOPE = 'gov-job-notes';
 
-/** 展示形式（分列看板 / 表格）的存储键 */
+/** 展示形式（分列看板 / 表格 / 文件夹网格）的存储键 */
 export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,
   'view-mode',
 );
+
+/**
+ * 可切的展示形式：看板（默认，按科目分列）、表格平铺、文件夹网格。
+ * 网格与另外三个笔记页同一套（根 → 分类 → 条目），第一项是没切过时的默认值。
+ */
+export const VIEW_MODES = ['board', 'table', 'grid'] as const;
+
+/** 这一页可切的展示形式 */
+export type GovJobViewMode = (typeof VIEW_MODES)[number];
 
 /** 筛选面板的存储键：关键词、分类、复习状态分三个键存 */
 export const FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(

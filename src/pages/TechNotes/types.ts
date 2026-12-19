@@ -56,14 +56,6 @@ export type TechSortKey = 'order' | 'updated';
 /** 表格当前的排序状态：哪一列、什么方向（切换规则见 `@/hooks/useTableSort`） */
 export type TechSort = SortState<TechSortKey>;
 
-/** 分组显示偏好（见 `hooks/useNotesGrouped.ts`） */
-export type UseNotesGroupedResult = {
-  /** 是否按分类分组展示 */
-  grouped: boolean;
-  /** 开合分组显示（写回 localStorage） */
-  setGrouped: (grouped: boolean) => void;
-};
-
 /** 列表筛选 hook 暴露的状态与动作（见 `hooks/useNotesFilter.ts`） */
 export type UseNotesFilterResult = {
   /** 当前关键词；空串表示不按关键词筛 */

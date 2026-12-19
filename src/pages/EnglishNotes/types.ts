@@ -3,9 +3,14 @@
  * 笔记来源为 learn-english 仓库的 notes/*.md。
  */
 
+import type { UseCollectionTrailResult } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
 import type { MarkdownSave } from '@/components/modals/MarkdownPreviewModal';
 import type { MarkdownPreviewFilter } from '@/components/modals/MarkdownPreviewModal/types/filter';
-import type { UseNotesViewModeResult } from '@/hooks/useNotesViewMode';
+import type { UseGroupedPreferenceResult } from '@/hooks/useGroupedPreference';
+import type {
+  NotesViewMode,
+  UseNotesViewModeResult,
+} from '@/hooks/useNotesViewMode';
 import type { SortState } from '@/hooks/useTableSort';
 import type { NoteSummary } from '@/contracts/english-notes';
 
@@ -216,14 +221,6 @@ export type UseActiveNoteResult = {
   mastery: UseNoteMasteryResult;
 };
 
-/** 分组显示偏好（见 `hooks/useNotesGrouped.ts`） */
-export type UseNotesGroupedResult = {
-  /** 是否按分类分组展示（已归档自成一组、固定最后） */
-  grouped: boolean;
-  /** 开合分组显示 */
-  setGrouped: (grouped: boolean) => void;
-};
-
 /** 表格单元格 */
 export type MarkdownTableCell = {
   /** 稳定 id，编辑期间不随内容变化，用作 React key */
@@ -370,20 +367,22 @@ export type UseNotesPageStateResult = {
   toggleGroup: (key: string) => void;
   /** 表格行对应的笔记，按屏幕上的行序排列（分组时按分段铺开的顺序） */
   rowNotes: NoteSummary[];
-  /** 翻篇与计数的作用域：看板按本列、表格按整表行序 */
+  /** 翻篇与计数的作用域：看板按本列、表格按整表行序、网格按当前文件夹 */
   scopeNotes: NoteSummary[];
-  /** 预览 header 文件列表用的笔记：表格按行序、看板按可见列逐列铺开 */
+  /** 预览 header 文件列表用的笔记：表格按行序、看板按可见列逐列铺开、网格按当前文件夹 */
   pageNotes: NoteSummary[];
+  /** 网格视图的下钻状态：当前文件夹、顶部路径与进层动作 */
+  gridTrail: UseCollectionTrailResult<NoteSummary>;
   /** 当前打开的笔记在作用域里的下标；未打开为 -1 */
   activeIndex: number;
   /** 表格当前的排序状态 */
   sort: NotesSort;
   /** 点击表格列标题：同列反转方向，换一列走自然默认 */
   sortBy: (key: NoteSortKey) => void;
-  /** 展示形式 hook：看板 / 表格、挂载状态与切换 */
-  viewMode: UseNotesViewModeResult;
+  /** 展示形式 hook：看板 / 表格 / 网格、挂载状态与切换 */
+  viewMode: UseNotesViewModeResult<NotesViewMode>;
   /** 分组显示偏好：按分类分组，已归档固定最后 */
-  grouped: UseNotesGroupedResult;
+  grouped: UseGroupedPreferenceResult;
   /** 列表筛选条件与动作（关键词 + 时间范围 + 指定日期 + 分类） */
   notesFilter: UseNotesFilterResult;
   /** 列表筛选弹层是否打开 */

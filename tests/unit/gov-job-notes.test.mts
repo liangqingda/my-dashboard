@@ -6,9 +6,7 @@ import dayjs from 'dayjs';
 import {
   buildCategoryMaps,
   buildColumns,
-  countDue,
   filterItems,
-  isDue,
   nextReviewLabel,
   sortItems,
 } from '../../src/pages/GovJobNotes/utils/notes.ts';
@@ -116,15 +114,24 @@ describe('公考页的展示口径', () => {
     assert.equal(columns[2].name, 'essay');
   });
 
-  it('到期条数只算已过期与今天，与单条判定的口径一致', () => {
+  it('复习状态：已过期 / 今天 / 7 天内 / 未排期各档互不串', () => {
     const items = [
-      item({ nextReviewAt: dayjs().subtract(1, 'day').format(DAY) }),
-      item({ nextReviewAt: today }),
-      item({ nextReviewAt: dayjs().add(1, 'day').format(DAY) }),
-      item({ nextReviewAt: null }),
+      item({ id: 'overdue', nextReviewAt: dayjs().subtract(1, 'day').format(DAY) }),
+      item({ id: 'today', nextReviewAt: today }),
+      item({ id: 'week', nextReviewAt: dayjs().add(3, 'day').format(DAY) }),
+      item({ id: 'far', nextReviewAt: dayjs().add(10, 'day').format(DAY) }),
+      item({ id: 'none', nextReviewAt: null }),
     ];
+    const categoryKeys = CATEGORIES.map((category) => category.key);
+    const apply = (due) =>
+      filterItems(items, { categoryKeys, due, keyword: '' }, MAPS).map(
+        ({ id }) => id,
+      );
 
-    assert.equal(countDue(items), 2);
-    assert.deepEqual(items.map(isDue), [true, true, false, false]);
+    assert.deepEqual(apply('overdue'), ['overdue']);
+    assert.deepEqual(apply('today'), ['today']);
+    assert.deepEqual(apply('week'), ['today', 'week']);
+    assert.deepEqual(apply('unscheduled'), ['none']);
+    assert.equal(apply('all').length, 5);
   });
 });

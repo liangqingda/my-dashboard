@@ -1,0 +1,264 @@
+/*
+ * 网格瓦片：文件夹 / 文件 / 应用 / 笔记条目共用的一套外壳。
+ * 这里只放版式与状态——16:10 图源盒、名称两行、hover 底色与图源放大、
+ * 玻璃层与操作组的显隐、拖拽与落点态样；图源本体与文案由调用方给。
+ */
+
+.wrapper {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-self: start;
+  border-radius: 8px;
+  transition:
+    transform 180ms var(--app-ease-standard),
+    box-shadow 180ms var(--app-ease-standard),
+    opacity 140ms var(--app-ease-standard),
+    background 120ms var(--app-ease-standard);
+
+  &:hover {
+    background: var(--app-surface-hover);
+  }
+}
+
+/*
+ * 正在被拖拽：整块缩一档、压暗、套一圈虚线，像被拎离了原位。
+ * 虚线圈走内阴影：`outline` 不随圆角裁切，圆角处会断线。
+ */
+.dragging {
+  z-index: 2;
+  opacity: 0.5;
+  box-shadow: inset 0 0 0 1px dashed var(--app-line-strong);
+  transform: scale(0.96);
+}
+
+/* 拖拽悬停的目标：只铺一档悬停底色表示可接住，不画描边、不改图标 */
+.dropActive {
+  z-index: 3;
+  background: var(--app-surface-hover);
+}
+
+/* 禁用落点（这一格自己在待拖拽区里）：虚线圈 + 压暗 + 禁止指针 */
+.dropBlocked {
+  z-index: 2;
+  opacity: 0.6;
+  box-shadow: inset 0 0 0 2px dashed var(--app-line-strong);
+  cursor: not-allowed;
+}
+
+.dropBlocked .tile {
+  cursor: not-allowed;
+}
+
+/* 正往这一格里搬：保持悬停底色，底边压一条进度 */
+.moving {
+  z-index: 3;
+  background: var(--app-surface-hover);
+}
+
+/* 已在待拖拽区里：一圈强调色内描边，再点一下就是移除 */
+.pending {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--app-accent);
+  background: var(--app-accent-soft);
+}
+
+/* 落点提示：飘在瓦片上沿，从上方落下一点点 */
+.hint {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  z-index: 2;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--app-accent);
+  color: #fff;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: hint-in 180ms var(--app-ease-standard) both;
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* 瓦片底边的进度条这类：压在格子下沿，不参与排版 */
+.footer {
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  left: 8px;
+  pointer-events: none;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 0 6px;
+  color: inherit;
+  text-align: center;
+}
+
+/* 整格可点：补上小手与键盘可达的语义（按钮语义由 `UnstyledButton` 给） */
+.openable {
+  cursor: pointer;
+}
+
+/* 禁用（打开中这类）：指针给「进行中」，整块淡一档 */
+.tile:disabled,
+.tile[data-disabled] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* hover 时玻璃层一起浮出：玻璃层本体在 TileVeil，这里只挂显隐 */
+.wrapper:hover [data-tile-veil] {
+  opacity: 1;
+}
+
+/*
+ * 操作组层：铺满整格只负责显隐，具体按钮组的位置与排布由调用方那组自己定。
+ * 不 hover 时不吃指针，避免透明层压住整格的点击。
+ */
+.actions {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms var(--app-ease-standard);
+}
+
+.wrapper:hover .actions,
+.wrapper:has(:focus-visible) .actions {
+  opacity: 1;
+}
+
+/*
+ * 键盘 Tab 进整格时按钮组也要能接住焦点：否则看不见却可聚焦。
+ * 聚焦判据取 `:focus-visible` 而不是 `:focus-within`：鼠标点完一颗按钮，焦点会留在那颗上，
+ * `:focus-within` 会让整条操作条在指针移开后仍亮着（像卡住了）；`focus-visible` 只在键盘进格时为真，
+ * 点完就跟着 hover 一起收。
+ */
+.wrapper:hover .actions > *,
+.wrapper:has(:focus-visible) .actions > * {
+  pointer-events: auto;
+}
+
+/*
+ * 图源盒：铺满瓦片宽度、16:10 裁切，圆角只在这里切一次。
+ * hover 放大在盒内进行（`overflow: hidden`），图源长出去的部分被裁掉——
+ * 否则 6% 的放大每边会多出几像素，压到瓦片背景和相邻格上，像溢出了遮罩。
+ */
+.media {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+/* 不套盒子的图源（应用图标这类自带尺寸）：仍居中排、hover 同样放大一档 */
+.mediaBare {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 方形图源：收成 96 的正方形，不占 16:10 的图源位 */
+.mediaSquare {
+  width: 96px;
+  aspect-ratio: 1;
+}
+
+/* 小方盒档：宽高由图标自身撑开，盒内上下不再空两截，省出的纵向空间留给名称 */
+.mediaCompact {
+  width: auto;
+  aspect-ratio: 1;
+}
+
+/* hover 时图源放大一档：缩略图 / 图标共用同一条过渡 */
+.media > *,
+.mediaBare > * {
+  transition: transform 180ms var(--app-ease-standard);
+}
+
+.wrapper:hover .media > *,
+.wrapper:hover .mediaBare > * {
+  transform: scale(1.06);
+}
+
+.body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 8px;
+}
+
+.name {
+  color: var(--app-ink);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* 补充信息：体积 / 时长 / 更新时间这类，多段之间用 8px 间距（短竖线由 `TileMetaDivider` 插） */
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--app-ink-faint);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+/* 强调色调：文件夹的条目数这类，跟着主色走 */
+.metaAccent {
+  color: var(--mantine-color-blue-6);
+}
+
+/* 状态文字：与补充信息同一档弱化色，不跟强调色走（文件夹计数变蓝时状态仍是旁注） */
+.tag {
+  flex: 0 0 auto;
+  color: var(--app-ink-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapper,
+  .media > *,
+  .actions {
+    transition: none;
+  }
+
+  .wrapper:hover .media > *,
+  .wrapper:hover .mediaBare > * {
+    transform: none;
+  }
+}

@@ -48,7 +48,7 @@ export type MenuContentLayoutProps = {
   leadingInset?: boolean;
   /** 内容 */
   children: ReactNode;
-  /** `⌘↑` 回到上一级目录；不传则该组合键不动作 */
+  /** `⌘↑` 回上一层（目录 / 分类文件夹）；不传则该组合键不动作 */
   onNavigateParent?: () => void;
   /** `S` 开合页面自己的筛选面板；不传则该键不动作 */
   onToggleFilter?: () => void;

@@ -8,8 +8,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
+import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import { getErrorMessage } from '@/utils/error';
@@ -20,10 +22,12 @@ import { stepItem } from '@/utils/step-item';
 
 import {
   DEFAULT_NOTE_SORT,
+  GROUPED_STORAGE_KEY,
   MASTERED_GROUP_KEY,
   NOTES_STORAGE_SCOPE,
   NOTE_SORT_DEFAULTS,
   UNCATEGORIZED_CATEGORY,
+  VIEW_MODES,
   VIEW_MODE_STORAGE_KEY,
 } from '../constants';
 import type { NoteSummary, UseNotesPageStateResult } from '../types';
@@ -35,13 +39,13 @@ import {
   toNoteRows,
 } from '../utils/notes';
 import { buildCategoryPlan } from '../utils/category';
+import { buildEnglishGridTree } from '../utils/grid';
 import { clearNoteCache } from '../utils/note-cache';
 
 import { useActiveNote } from './useActiveNote';
 import { useEnglishNotes } from './useEnglishNotes';
 import { useNotePreviewFilter } from './useNotePreviewFilter';
 import { useNotesFilter } from './useNotesFilter';
-import { useNotesGrouped } from './useNotesGrouped';
 
 /** 稳定的空数组，避免每次渲染都换新引用 */
 const NO_NOTES: NoteSummary[] = [];
@@ -90,12 +94,12 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     onSummary: applySummary,
   });
 
-  /** 展示形式：分列看板 / 表格平铺，切换偏好记在 localStorage */
-  const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY);
+  /** 展示形式：分列看板 / 表格平铺 / 文件夹网格，切换偏好记在 localStorage */
+  const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY, VIEW_MODES);
   const { view } = viewMode;
 
   /** 分组显示偏好：按分类分组，归档的笔记自成一列 / 一段并固定最后 */
-  const grouped = useNotesGrouped();
+  const grouped = useGroupedPreference(GROUPED_STORAGE_KEY);
   /** 段头折叠：会话内状态，表格分组时收起哪几段；收起的段不参与翻篇 */
   const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
 
@@ -166,6 +170,16 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     );
   }, [columns, notesFilter.categoriesFiltered, notesFilter.categoryKeys]);
 
+  /**
+   * 网格视图的文件夹树：根 → 分类 → 笔记（列序与列内顺序沿用 `visibleColumns`）。
+   * 下钻状态挂在页面上：翻篇作用域与预览文件列表都要读「当前打开的这一格」。
+   */
+  const gridTree = useMemo(
+    () => buildEnglishGridTree(visibleColumns),
+    [visibleColumns],
+  );
+  const gridTrail = useCollectionTrail(gridTree);
+
   /** 表格视图的行：一行一篇，按当前排序状态排好 */
   const rows = useMemo(
     () => sortNoteRows(toNoteRows(filteredNotes, plan), sort, plan),
@@ -195,7 +209,8 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   /**
    * 翻页与计数只在「当前视图看得见的那一份」里进行：
    * 看板按本列走（计数是「本篇在本列第几 / 本列共几」，不跨分类跳），
-   * 表格按整表的更新时间倒序走（和屏幕上从上到下的顺序一致）。
+   * 表格按整表的更新时间倒序走（和屏幕上从上到下的顺序一致），
+   * 网格按当前打开的文件夹走（与格子里的顺序一致）。
    */
   const scopeNotes = useMemo(() => {
     if (!active) {
@@ -204,6 +219,10 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
 
     if (view === 'table') {
       return rowNotes;
+    }
+
+    if (view === 'grid') {
+      return gridTrail.node.entries;
     }
 
     /*
@@ -215,21 +234,25 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
         column.notes.some((note) => note.name === active.name),
       )?.notes ?? NO_NOTES
     );
-  }, [active, columns, rowNotes, view]);
+  }, [active, columns, gridTrail.node.entries, rowNotes, view]);
 
   /**
    * 预览 header 文件列表用的那几篇：页面上看得见的那份列表——
-   * 表格按当前排序的行序，看板按可见的几列逐列铺开（列内顺序与看板一致）；
-   * 分类筛选下看板只剩一列，也就只剩那一列。不分目录、不按分类分组。
+   * 表格按当前排序的行序，看板按可见的几列逐列铺开（列内顺序与看板一致），
+   * 网格按当前文件夹里的笔记。分类筛选下看板只剩一列，也就只剩那一列。
    * （翻篇 / 计数仍走 `scopeNotes`：看板只在本列里转，比这份窄。）
    */
-  const pageNotes = useMemo(
-    () =>
-      view === 'table'
-        ? rowNotes
-        : visibleColumns.flatMap((column) => column.notes),
-    [rowNotes, view, visibleColumns],
-  );
+  const pageNotes = useMemo(() => {
+    if (view === 'table') {
+      return rowNotes;
+    }
+
+    if (view === 'grid') {
+      return gridTrail.node.entries;
+    }
+
+    return visibleColumns.flatMap((column) => column.notes);
+  }, [gridTrail.node.entries, rowNotes, view, visibleColumns]);
 
   const activeIndex =
     active === null
@@ -339,6 +362,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     rowNotes,
     scopeNotes,
     pageNotes,
+    gridTrail,
     activeIndex,
     sort,
     sortBy,

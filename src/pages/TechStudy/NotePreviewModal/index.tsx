@@ -87,11 +87,8 @@ const NotePreviewModal = ({
   return (
     <MarkdownPreviewModal
       back={back}
-      /*
-       * 学习笔记没有坞窗后备：正文只由本页按 `study/` 路径取，收进程序坞恢复时读不到，
-       * 所以这里不给「收起到程序坞」，不给一颗点进去就是空壳的按钮
-       */
-      dockable={false}
+      /* 收坞由页面弹窗自己收（与另外三个笔记页同一档）；叠在主预览上的引用层再收一层没有意义 */
+      dockable={!standalone}
       documents={documents}
       loading={loading}
       markdown={body ?? ''}

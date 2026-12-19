@@ -9,8 +9,8 @@
 
 只有**阅读类窗口**接程序坞：整篇 Markdown 预览（`MarkdownPreviewModal`）、记录详情、图片 / 视频预览，
 以及 Markdown 子区块预览（锚点区块 / 折叠块正文）、全局快捷命令清单。它们都是「看内容」的窗，收起再打开仍是同一份内容。
-**文件页的 Markdown 内置预览是例外**：它读的是本机任意目录里的单篇正文，而坞里的 Markdown 窗只按
-英语笔记仓库取数，收进去恢复出来就是空壳；所以那一扇传 `dockable={false}`，不挂 dock 描述符。
+**文件页的 Markdown 内置预览是例外**：它读的是本机任意目录里的单篇正文，而坞里的 Markdown 窗按快照的
+页面标识只在四个笔记仓库里取数，收进去恢复出来就是空壳；所以那一扇传 `dockable={false}`，不挂 dock 描述符。
 
 确认 / 短表单类弹窗（`ConfirmModal`、删除确认等）不接：关掉即完成决定，没有「先收起来待会儿再点开」的状态；
 进行中的操作流（拖拽搬家这类手里攥着会话与进度、状态不可序列化的）也不接，收起等于中断操作、后备路径续不上。
@@ -130,9 +130,10 @@ X 在所有弹窗里固定在最右。Mantine 原生关闭按钮一律不画。
   图片 / 视频窗复用文件页同一套 `useEntryDelete` / `useWallpaper` / `useImageCropSave` /
   `useVideoCapture` / `useOpenExternal`，只把数据源换成快照列表并补一层窗口内确认层；
   Markdown 后备窗按快照 `storageScope` 分派：英语侧用页面同一个 `useActiveNote` +
-  `useEnglishNotes` 按笔记名恢复正文、翻篇、保存、刷新与删除；技术侧用技术 `useActiveNote` +
-  `useTechNotes` 按笔记路径恢复正文、翻篇与刷新正文；公考侧用公考 `useActiveNote` +
-  `useGovJobNotes` 按条目路径恢复正文、翻篇与刷新正文，同样只读；三套身份口径不混用。
+  `useEnglishNotes` 按笔记名恢复正文、翻篇、保存、刷新与删除；技术方案侧用技术 `useActiveNote` +
+  `useTechNotes` 按笔记路径恢复正文、翻篇与刷新正文；技术笔记侧用学习笔记 `useActiveStudy` +
+  `useStudyNotes` 按 `study/` 路径恢复正文、翻篇与刷新正文，同样只读；公考侧用公考 `useActiveNote` +
+  `useGovJobNotes` 按条目路径恢复正文、翻篇与刷新正文，同样只读；四套身份口径不混用。
   不再依赖已卸载页面的闭包；记录窗用页面同一个 `useRecordDelete` +
   `useRecordDetailNav` + `useReviewRecords` 按记录 ID 恢复删除与翻页。
   动作函数只有一份，各宿主只换数据源。不会因为换页少一排按钮。

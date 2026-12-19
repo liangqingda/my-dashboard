@@ -1,0 +1,68 @@
+/**
+ * 知识库的列表设置：header 那颗齿轮图标 + 就近弹层。
+ *
+ * 两行外观偏好：视图形态（网格 / 表格）与分组展示。
+ * 网格是文件夹式浏览（分类组 → 分类 → 记录），分组只作用在表格上——切到网格时那一行自动收起；
+ * 表格里打开分组就按分类切段、段序跟分类下拉同一套口径。
+ *
+ * 偏好由页面持有并持久化（见 `@/hooks/useNotesViewMode`），这里只排字段、只回调；
+ * 外观与文案来自公共 `ViewModeFields`，与技术方案、技术笔记、英语笔记同一套。
+ */
+
+import { IconSettings } from '@tabler/icons-react';
+
+import IconPopoverButton from '@/components/buttons/IconPopoverButton';
+import FreePanelBody from '@/components/panels/FreePanelBody';
+import ViewModeFields from '@/components/panels/ViewModeFields';
+import type { ViewModeOption } from '@/components/panels/ViewModeFields/types';
+
+import type { KnowledgeViewMode } from '../constants';
+
+import type { RecordsSettingsProps } from './types';
+
+const ICON_SIZE = 16;
+const ICON_STROKE = 1.9;
+
+/** 弹层宽度：两行字段，标题与分段按钮排得开又不空荡 */
+const PANEL_WIDTH = 288;
+
+/** 视图形态的两档：网格在前，也是默认档（与文件页同一顺序） */
+const VIEW_OPTIONS: ViewModeOption<KnowledgeViewMode>[] = [
+  { label: '网格', value: 'grid' },
+  { label: '表格', value: 'table' },
+];
+
+const RecordsSettings = ({
+  grouped,
+  onGroupedChange,
+  onOpenChange,
+  onViewChange,
+  opened,
+  view,
+}: RecordsSettingsProps) => {
+  /** 齿轮的「已设置」态只认会改变表格外观的分组：网格里这一档不生效，不该亮着 */
+  const groupedActive = grouped && view !== 'grid';
+
+  return (
+    <IconPopoverButton
+      active={groupedActive}
+      hint={groupedActive ? '列表设置（已按分类分组）' : '列表设置'}
+      icon={<IconSettings size={ICON_SIZE} stroke={ICON_STROKE} />}
+      label="列表设置"
+      onChange={onOpenChange}
+      opened={opened}
+      width={PANEL_WIDTH}
+    >
+      <FreePanelBody>
+        <ViewModeFields
+          grouped={{ onChange: onGroupedChange, value: grouped }}
+          onViewChange={onViewChange}
+          view={view}
+          viewOptions={VIEW_OPTIONS}
+        />
+      </FreePanelBody>
+    </IconPopoverButton>
+  );
+};
+
+export default RecordsSettings;

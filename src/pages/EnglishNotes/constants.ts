@@ -96,8 +96,17 @@ export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
 );
 
 /**
+ * 可切的展示形态：文件夹网格（默认）、分列看板与表格。
+ * 第一项是默认档——没切过、存储被清掉的页面进来就是网格。
+ */
+export const VIEW_MODES = ['grid', 'board', 'table'] as const;
+
+/** 这一页可切的展示形态 */
+export type NotesViewModeChoice = (typeof VIEW_MODES)[number];
+
+/**
  * 分组显示的存储键：刷新页面后保持上次的选择。
- * 默认关闭——与改动前一样是「平铺 / 平列」，用户自己打开才按分类切段。
+ * 默认开启——表格一进来就按分类切段（网格里分类本身是文件夹，分组那一行自动收起）。
  */
 export const GROUPED_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,

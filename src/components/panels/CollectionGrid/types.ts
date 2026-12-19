@@ -1,0 +1,93 @@
+/**
+ * 集合网格的入参：文件夹 / 条目两种瓦片 + 顶部路径条。
+ * 页面只给「这一层有哪些文件夹、哪些条目」与打开动作，瓦片外观、列宽与间距都由组件锁定，
+ * 各笔记页看到的才是同一套浏览形态（与文件页网格同一档观感）。
+ */
+
+import type { Ref } from 'react';
+
+/** 路径条上的一段：除最后一段（当前文件夹）外都可点回那一层 */
+export type CollectionTrailItem = {
+  /** 这一层文件夹的键：同一路径里唯一，用作渲染键 */
+  key: string;
+  /** 段名 */
+  label: string;
+  /** 点回这一层；最后一段不传，只展示 */
+  onClick?: () => void;
+};
+
+/** 网格里的一个文件夹（分类 / 目录 / 分组） */
+export type CollectionFolder = {
+  /** 同一父级内唯一的键 */
+  key: string;
+  /** 文件夹名：两行封顶，放不下时省略、悬停弹全文 */
+  label: string;
+  /** 计数：这棵子树里的条目数（没有子文件夹时就是直属条数） */
+  count: number;
+};
+
+/**
+ * 条目的悬停复制：值由页面按自己的口径给——笔记给相对路径，知识库给记录 ID。
+ * 组件只负责「浮一颗复制按钮、把 `text` 写进剪贴板」，不判值是什么。
+ */
+export type CollectionEntryCopy = {
+  /** 按钮含义与默认 tooltip，如「复制相对路径」「复制记录 ID」 */
+  label: string;
+  /** 点下去写进剪贴板的原文 */
+  text: string;
+};
+
+/**
+ * 条目的程序坞入口：在不在坞里、点下去做什么都由页面给
+ * （`onToggle` 收到的就是那颗按钮本体，当飞入动画的起点），组件只画这一颗。
+ */
+export type CollectionEntryDock = {
+  /** 这一篇已经在程序坞里：那颗按钮换成「从程序坞移除」 */
+  docked: boolean;
+  /** 加入 / 移出程序坞 */
+  onToggle: (sourceEl: HTMLElement | null) => void;
+};
+
+/** 网格里的一个条目（一篇笔记 / 一条记录） */
+export type CollectionEntry = {
+  /** 唯一条目键 */
+  key: string;
+  /** 名称：两行封顶，放不下时省略、悬停弹全文 */
+  title: string;
+  /** 名称下的补充信息（更新时间这类单行文字），不传就不占这一行 */
+  meta?: string;
+  /**
+   * 末行的状态文字（已掌握 / 已归档 / 学习状态 / 知识点类型）：排在 `meta` 之后，
+   * 两者都在时中间隔一条短竖线。纯文字、不画胶囊——文案由页面按自己的口径给，不传就没有。
+   */
+  tag?: string;
+  /** 悬停浮在右上角的复制按钮，不传就没有 */
+  copy?: CollectionEntryCopy;
+  /** 悬停浮在右上角的程序坞入口，不传就没有（与复制并排） */
+  dock?: CollectionEntryDock;
+};
+
+/** 集合网格的入参 */
+export type CollectionGridProps = {
+  /** 顶部路径：第一段是根，最后一段是当前文件夹 */
+  trail: CollectionTrailItem[];
+  /** 这一层的文件夹：排在条目之前 */
+  folders: CollectionFolder[];
+  /** 这一层的条目 */
+  entries: CollectionEntry[];
+  /** 文件夹计数的单位，如「篇」「条」 */
+  countUnit: string;
+  /** 空态：说明这一层为什么什么都没有 */
+  empty: {
+    message: string;
+    description?: string;
+  };
+  /** 进下一层 */
+  onOpenFolder: (key: string) => void;
+  /** 打开一个条目 */
+  onOpenEntry: (key: string) => void;
+  /** 内部滚动视口：换筛选后由页面把滚动位置拉回顶部 */
+  viewportRef?: Ref<HTMLDivElement>;
+  /** 正在读取：盖一层轻量遮罩，旧内容留在下面不清空闪烁 */
+  loading?: boolean;
+};

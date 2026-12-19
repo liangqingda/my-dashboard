@@ -54,6 +54,7 @@
 | 设置面板里的快捷键清单（动作在左、键帽在右，双列 / 单列） | `@/components/panels/FreeShortcutList`（顶栏设置面板传 `columns={1}`） |
 | 可折叠的分组标题（网格段 / 表格分组行 / 列表分组段） | `@/components/panels/GroupHeader`（文件页、服务页与两张笔记表格共用；段名旁的条数传 `count`，段容器与底色归调用方） |
 | 分组折叠状态（会话内收起集合，同页多视图共用） | `@/hooks/useGroupCollapse`（键类型由调用方给定，不持久化） |
+| 笔记页的「分组展示」开关（默认开、显式关过才记住关，存储键由页面给） | `@/hooks/useGroupedPreference(storageKey)`（技术方案、技术笔记、英语笔记、知识库共用；怎么分组归各页 `utils`） |
 | 分组视图里「屏幕上真正铺出来的行」（只铺未收起的段，翻篇 / 计数读这一份） | `@/utils/grouped-rows` 的 `visibleGroupRows(rows, groups, collapsedGroups)` |
 | 分组段收起 / 展开的高度过渡（按实测高度跑 `max-height`） | `@/hooks/useGroupBodyAnimation`（配 `GroupHeader` 用，收起即卸载条目的表格视图不接） |
 | 上一个 / 下一个是谁（越界折回另一端，围着一份列表循环翻篇） | `@/utils/step-item` 的 `stepItem(items, index, delta)`（`undefined` 表示没得可翻，调用方原地不动） |
@@ -61,7 +62,9 @@
 | 悬停 / 聚焦意图 | `@/hooks/useHoverIntent` |
 | 组件是否仍挂载（异步回调写状态前挡卸载后的迟到响应） | `@/hooks/useMounted` |
 | 单击 / 双击的区分（单击延后一个双击窗口，第二下到来就作废） | `@/hooks/useSingleOrDoubleClick` |
-| 界面状态的本地持久化（展开 / 收起、全屏、视图形态） | `@/hooks/useStoredState` + `@/utils/local-storage` 的 `FLAG_CODEC` / `STRING_CODEC` / `createChoiceCodec(choices, fallback)` / `createRangedNumberCodec(min, max, fallback)`（滑块这类固定档位，脏值与越界回落默认）；不在组件里直接读写 `localStorage`，也不自己 try/catch |
+| 界面状态的本地持久化（展开 / 收起、全屏、视图形态） | `@/hooks/useStoredState` + `@/utils/local-storage` 的 `FLAG_CODEC`（缺失即关）/ `ON_FLAG_CODEC`（缺失即开，只有显式 `0` 才算关）/ `STRING_CODEC` / `createChoiceCodec(choices, fallback)` / `createRangedNumberCodec(min, max, fallback)`（滑块这类固定档位，脏值与越界回落默认）；不在组件里直接读写 `localStorage`，也不自己 try/catch |
+| 笔记页的展示形态（看板 / 表格 / 网格，档位由页面给、第一档为默认） | `@/hooks/useNotesViewMode(storageKey, modes)`（技术方案、技术笔记、英语笔记、知识库、公考共用；`mounted` 留着切过的形态，来回切只切显隐） |
+| 网格浏览的下钻状态（当前打开到哪一层、顶部路径条、点回某一层） | `@/components/panels/CollectionGrid/hooks/useCollectionTrail(root)`（树由页面按自己的数据拼；某一层被筛掉后停在还能走到的上一层） |
 | 一个弹窗的整组偏好（同一次阅读的字号 / 目录收起 / 聚焦勾选…；全屏这类「这一次打开」的尺寸不记） | `@/hooks/useStoredField(key, field, codec)` + `FLAG_FIELD_CODEC` / `createChoiceFieldCodec(choices, fallback)` |
 | 「id → 一条带保存时刻的记录」的本地记忆（阅读位置、视频续播点：过期自动删、超条数丢最久没更新） | `@/utils/stored-table` 的 `createStoredTable({ storageKey, maxEntries, maxAgeMs, isValid })`（存 localStorage 的一个键；读写失败静默降级，过期项在读取时顺手删掉） |
 | 存储键的拼法（不知道键该怎么起名） | `@/utils/page-storage` 的 `pageStorageScope` / `pageStorageKey` / `scopedStorageKey`；细则见下面「存储键的命名」，不要手拼字符串 |

@@ -1,0 +1,50 @@
+/* 路径条：根与分段可点，末段是当前目录（文件页面包屑与笔记页分类路径共用一份） */
+
+.breadcrumb {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  min-height: 20px;
+  gap: 4px;
+  color: var(--app-ink-soft);
+  font-size: 0.8rem;
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.separator {
+  margin: 0 2px;
+  color: var(--app-ink-faint);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--app-ink-soft);
+  cursor: pointer;
+  /* UnstyledButton 根类自带 md 字号，这里钉回路径条统一字号，避免可点段比当前段偏大 */
+  font-size: 0.8rem;
+
+  &:hover {
+    color: var(--app-accent);
+  }
+}
+
+.current {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--app-ink);
+  font-weight: 500;
+}
+
+.placeholder {
+  color: var(--app-ink-faint);
+}

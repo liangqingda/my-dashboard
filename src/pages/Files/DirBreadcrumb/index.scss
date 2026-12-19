@@ -1,56 +1,7 @@
-/* 当前目录面包屑：根（本机）与分段可点，末段为当前目录 */
-
-.breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  min-width: 0;
-  min-height: 20px;
-  gap: 4px;
-  color: var(--app-ink-soft);
-  font-size: 0.8rem;
-}
-
-.root {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--app-ink-soft);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--app-accent);
-  }
-}
-
-.segment {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.separator {
-  margin: 0 2px;
-  color: var(--app-ink-faint);
-}
-
-.link {
-  color: var(--app-ink-soft);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--app-accent);
-  }
-}
-
-.current {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--app-ink);
-  font-weight: 500;
-}
-
-.placeholder {
-  color: var(--app-ink-faint);
-}
+/*
+ * 本组件没有自己的样式：路径条的字号、间距、分隔符与 hover 都在公共 `PathTrail`，
+ * 这里只把目录路径映射成段（根图标、末段不可点）。
+ *
+ * 保留这个空壳文件是因为 `pages/<Page>/` 下的组件目录要求 `index.tsx` + `index.scss` 成对
+ * （见 `docs/code-splitting.md`）；哪天这一页真要加增量样式，写在这里，别回头去改公共件。
+ */
