@@ -1,12 +1,13 @@
 /**
- * FreeMarkdown 渲染栈的插件：外链统一在浏览器新标签打开；双链（`[[id|原文]]`）解析成内部链接。
+ * FreeMarkdown 渲染栈的插件：外链统一在浏览器新标签打开；双链（`[[id|原文]]`）与
+ * 学习笔记索引里的 `study/…/xxx.md` 反引号路径都解析成内部链接。
  *
  * 外链这一件只做这一件，所以挂在渲染链上（`constants.ts` 的 `REHYPE_PLUGINS`），不换
  * `components={{ a }}`：换渲染器等于在 `FreeMarkdown` 之外再长一套链接行为，
  * 预览与其它渲染面就会漂。写在行内 HTML 里的 `target` 也一并覆盖——口径只有一条。
  *
- * 同文档锚点（`href` 以 `#` 开头）与双链内部链接跳过：锚点是弹窗里的跳转 / 子区域预览，
- * 双链由预览弹窗接管点击；补成新标签只会打开一张空页。没有 `href` 的 `<a>` 也不动。
+ * 同文档锚点（`href` 以 `#` 开头）与内部链接跳过：锚点是弹窗里的跳转 / 子区域预览，
+ * 内部链接由预览弹窗接管点击；补成新标签只会打开一张空页。没有 `href` 的 `<a>` 也不动。
  *
  * 改树的方式是「有变化才复制」：链接节点换一份带 `target` 的，其余节点原样返回，
  * 正文没链接时整棵树一个对象都不新建。
@@ -45,6 +46,9 @@ type HastNode = {
 /** 这些父节点里的文本不再拆双链：避免嵌进已有链接 / 代码块造成嵌套链接 */
 const SKIP_PARENT_TYPES = new Set(['link', 'inlineCode', 'code']);
 
+/** 学习笔记路径：`study/<领域>/<slug>.md`，目录与文件名允许中文、短横线、下划线 */
+const STUDY_PATH_RE = /^study\/[A-Za-z0-9_\u4e00-\u9fff/-]+\.md$/u;
+
 const textNode = (value: string): MdastNode => ({ type: 'text', value });
 
 const wikilinkNode = (target: string, label?: string): MdastNode => ({
@@ -52,6 +56,17 @@ const wikilinkNode = (target: string, label?: string): MdastNode => ({
   url: `${NOTE_LINK_SCHEME}${target}`,
   data: { hProperties: { className: 'noteLink' } },
   children: [textNode(label?.trim() || target)],
+});
+
+/**
+ * 学习笔记索引里的反引号路径：转成双链同款内部链接，target 直接用文件相对路径。
+ * 路径含中文，URL 先编码；点击侧 `getClickedNoteTarget` 解码还原。
+ */
+const studyPathNode = (path: string): MdastNode => ({
+  type: 'link',
+  url: `${NOTE_LINK_SCHEME}${encodeURIComponent(path)}`,
+  data: { hProperties: { className: 'noteLink' } },
+  children: [textNode(path)],
 });
 
 /** 一段拆出来的文本：`target` 非空就是双链段（`label` 是显示文字），否则是普通文本段 */
@@ -94,6 +109,14 @@ const mapNode = (node: MdastNode): MdastNode => {
   }
 
   const children = node.children.flatMap((child) => {
+    if (
+      child.type === 'inlineCode' &&
+      typeof child.value === 'string' &&
+      STUDY_PATH_RE.test(child.value)
+    ) {
+      return [studyPathNode(child.value)];
+    }
+
     if (
       child.type === 'text' &&
       !SKIP_PARENT_TYPES.has(node.type) &&

@@ -10,13 +10,13 @@ import { NOTE_LINK_SCHEME } from '@/components/file-preview/FreeMarkdown/utils';
 import { HEADING_SELECTOR } from '../constants';
 
 /**
- * 从一次点击里取出「双链内部链接」的目标 id。
+ * 从一次点击里取出「内部链接」的目标（双链记录 id 或学习笔记相对路径）。
  *
  * 只认 `href` 以 `note://` 开头的链接（见 FreeMarkdown 的 `remarkWikilinks`）：
  * 这类链接不是可访问 URL，点击由预览弹窗接管，不开新标签、不改地址栏。
  *
  * @param target 事件目标（`event.target`）
- * @returns 双链目标 id；不是双链链接时返回 null
+ * @returns 内部链接目标；不是内部链接时返回 null
  */
 export const getClickedNoteTarget = (
   target: EventTarget | null,

@@ -1,7 +1,9 @@
 /** 学习笔记的预览窗：把页面数据与弹窗 props 的拼装从页面主体里拆出来。 */
 
+import { useMemo } from 'react';
+
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
-import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
+import type { MarkdownPreviewDocuments, MarkdownPreviewNoteLink } from '@/components/modals/MarkdownPreviewModal';
 import type { StudyRecord } from '@/utils/study-notes';
 
 import { STUDY_STORAGE_SCOPE } from '../constants';
@@ -51,6 +53,23 @@ const NotePreviewModal = ({
           },
         };
 
+  /**
+   * 正文里的索引路径：渲染层把 `study/…/xxx.md` 反引号路径转成内部链接，
+   * 按文件路径在当前可见列表里命中后走现有的 `onOpen`；未命中不动作。
+   */
+  const noteLink = useMemo<MarkdownPreviewNoteLink>(
+    () => ({
+      onOpen: (target) => {
+        const targetNote = notes.find((note) => note.path === target);
+
+        if (targetNote !== undefined) {
+          onOpen(targetNote);
+        }
+      },
+    }),
+    [notes, onOpen],
+  );
+
   return (
     <MarkdownPreviewModal
       /*
@@ -61,6 +80,7 @@ const NotePreviewModal = ({
       documents={documents}
       loading={loading}
       markdown={body ?? ''}
+      noteLink={noteLink}
       onClose={onClose}
       onNext={onNext}
       onPrevious={onPrevious}
