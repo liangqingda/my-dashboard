@@ -5,6 +5,7 @@ import GroupHeader from '@/components/panels/GroupHeader';
 import FreeTable from '@/components/tables/FreeTable';
 import SortableTh from '@/components/tables/SortableTh';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import { cx } from '@/utils/cx';
 import type { StudyRecord } from '@/utils/study-notes';
 
 import { EMPTY_CELL } from '../constants';
@@ -43,13 +44,17 @@ const StudyTable = memo(
     /** 空态行的合并列数：跟着当前列数走，别让空态把表头撑出缺口 */
     const columnCount = hideCategory ? 2 : 3;
 
-    const renderRow = (record: StudyRecord) => (
+    const renderRow = (record: StudyRecord, depth = 0) => (
       <FreeTable.Tr
         data-content-anchor={record.path}
         key={record.path}
         onClick={() => onOpen(record)}
       >
-        <FreeTable.Td className={styles.nameWidth}>
+        {/* 行跟着所属段内缩：和段名对齐，一眼看出这一篇挂在哪一段下；平铺时 depth 为 0 不缩 */}
+        <FreeTable.Td
+          className={cx(styles.nameWidth, styles.nameCell)}
+          data-depth={Math.min(depth, MAX_GROUP_DEPTH)}
+        >
           <FreeTruncatedText
             className={styles.name}
             ellipsis="end"
@@ -99,7 +104,9 @@ const StudyTable = memo(
               />
             </FreeTable.Td>
           </FreeTable.Tr>
-          {collapsed ? null : group.rows.map(renderRow)}
+          {collapsed
+            ? null
+            : group.rows.map((record) => renderRow(record, group.depth))}
         </FreeTable.GroupBody>
       );
     };
@@ -135,7 +142,11 @@ const StudyTable = memo(
       }
 
       if (groups === null) {
-        return <FreeTable.Tbody>{records.map(renderRow)}</FreeTable.Tbody>;
+        return (
+          <FreeTable.Tbody>
+            {records.map((record) => renderRow(record))}
+          </FreeTable.Tbody>
+        );
       }
 
       return groups.map(renderGroup);

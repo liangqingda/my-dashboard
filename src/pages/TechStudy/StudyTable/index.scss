@@ -32,21 +32,40 @@
   cursor: pointer;
 }
 
-/* 嵌套段头：每深一层内缩一段，层级靠缩进与箭头读出来；超过四级按四级算（标记在 tsx 里夹过） */
+/* 嵌套段头：每深一层内缩一档。单元格本身的左内边距是 12px，这里按「12 + 18 × 层级」累加，
+   一级 30 / 二级 48 / 三级 66 / 四级 84；超过四级按四级算（标记在 tsx 里夹过） */
 .groupCell[data-depth='1'] {
-  padding-left: 18px;
+  padding-left: 30px;
 }
 
 .groupCell[data-depth='2'] {
-  padding-left: 36px;
+  padding-left: 48px;
 }
 
 .groupCell[data-depth='3'] {
-  padding-left: 54px;
+  padding-left: 66px;
 }
 
 .groupCell[data-depth='4'] {
-  padding-left: 72px;
+  padding-left: 84px;
+}
+
+/* 数据行跟着所属段一起缩：比段头再多出箭头 14px + 间距 6px，行首文字与段名对齐，
+   一眼看出这一篇挂在哪一段下；一级段（depth 0）与平铺时不缩 */
+.nameCell[data-depth='1'] {
+  padding-left: 50px;
+}
+
+.nameCell[data-depth='2'] {
+  padding-left: 68px;
+}
+
+.nameCell[data-depth='3'] {
+  padding-left: 86px;
+}
+
+.nameCell[data-depth='4'] {
+  padding-left: 104px;
 }
 
 /* 首屏取数时占住一行，别让空态文案在加载完成前闪一下 */
