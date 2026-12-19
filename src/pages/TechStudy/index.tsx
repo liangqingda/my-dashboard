@@ -36,8 +36,8 @@ import styles from './index.scss';
  * 这边按目录现扫，只读，不提供编辑与删除——学习笔记的写入归记录仓库的 `study-notes` skill。
  * 分类就是 `study/` 的一级目录，筛选面板的清单由接口下发，页面不写死。
  *
- * 列表设置里可切平铺 / 分组：分组默认按分类切段，还可按更新时间分月；
- * 按分类时能再按目录层级细分（`study/database/表.md` 与 `study/database/表/…md` 并成「表」一段）。
+ * 列表设置里可切平铺 / 分组：分组固定按分类切一级段，再按目录层级往下分
+ * （`study/database/表.md` 与 `study/database/表/…md` 并成「表」一段）。
  */
 const TechStudy = () => {
   const { categories, records, loading, error, refresh, reload } =
@@ -52,7 +52,7 @@ const TechStudy = () => {
   const [keyword, setKeyword] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
 
-  /** 分组偏好：记在 localStorage 里，默认平铺 / 按分类 / 不再细分 */
+  /** 分组偏好：只记「是否分组」，默认平铺；打开后按分类 + 目录层级切段 */
   const grouping = useStudyGrouping();
   /** 段头折叠：会话内状态，分组时收起哪几段；收起祖先时整棵子树都不铺 */
   const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
@@ -98,16 +98,11 @@ const TechStudy = () => {
     [categoryKeys, keyword, records, sort],
   );
 
-  /** 分组显示时的分段：按分类（可再按目录层级细分）或按月；关掉分组就是 null，表格平铺 */
+  /** 分组显示时的分段：按分类 + 目录层级；关掉分组就是 null，表格平铺 */
   const groups = useMemo(
     () =>
-      grouping.grouped
-        ? buildStudyGroups(visibleRecords, categories, {
-            basis: grouping.basis,
-            nested: grouping.nested,
-          })
-        : null,
-    [categories, grouping.basis, grouping.grouped, grouping.nested, visibleRecords],
+      grouping.grouped ? buildStudyGroups(visibleRecords, categories) : null,
+    [categories, grouping.grouped, visibleRecords],
   );
 
   /** 表格要铺的段：收起祖先下的子段整段摘掉，段头都不出现 */
@@ -162,14 +157,10 @@ const TechStudy = () => {
                 onReset={resetFilter}
               />
             </FilterButton>
-            {/* 列表设置：分组展示 / 分组依据 / 嵌套层级，与方案页那颗齿轮同一套弹层面板 */}
+            {/* 列表设置：只有平铺 / 分组一档，与方案页那颗齿轮同一套弹层面板 */}
             <StudySettings
-              basis={grouping.basis}
               grouped={grouping.grouped}
-              nested={grouping.nested}
-              onBasisChange={grouping.setBasis}
               onGroupedChange={grouping.setGrouped}
-              onNestedChange={grouping.setNested}
               onOpenChange={setSettingsOpen}
               opened={settingsOpen}
             />
@@ -195,7 +186,7 @@ const TechStudy = () => {
             collapsedGroups={collapsedGroups}
             filtered={filterActive}
             groups={tableGroups}
-            hideCategory={groups !== null && grouping.basis === 'category'}
+            hideCategory={groups !== null}
             loading={loading}
             onOpen={activeNote.open}
             onSort={sortBy}

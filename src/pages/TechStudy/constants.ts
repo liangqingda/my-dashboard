@@ -4,13 +4,9 @@
  */
 
 import type { SortDirection } from '@/hooks/useTableSort';
-import {
-  createChoiceCodec,
-  type StoredCodec,
-} from '@/utils/local-storage';
 import { scopedStorageKey } from '@/utils/page-storage';
 
-import type { StudyGroupBasis, StudySort, StudySortKey } from './types';
+import type { StudySort, StudySortKey } from './types';
 
 /** 表格里字段缺失时的占位，避免出现空单元格 */
 export const EMPTY_CELL = '—';
@@ -40,40 +36,10 @@ export const FILTER_PANEL_MAX_HEIGHT = 'min(68vh, 560px)';
 
 /**
  * 分组展示的存储键：刷新页面后保持上次的选择。
- * 默认关闭——与改动前一样平铺，用户自己打开才切段。
+ * 默认关闭——与改动前一样平铺，用户自己打开才切段；
+ * 打开后固定按分类 + 目录层级分组，不再有别的档可切。
  */
 export const STUDY_GROUPED_STORAGE_KEY = scopedStorageKey(
   STUDY_STORAGE_SCOPE,
   'grouped',
-);
-
-/** 分组依据的存储键：默认分类，写坏的存储值回落分类 */
-export const STUDY_GROUP_BASIS_STORAGE_KEY = scopedStorageKey(
-  STUDY_STORAGE_SCOPE,
-  'group-basis',
-);
-
-/**
- * 按分类分组时是否再按目录层级细分的存储键：默认打开。
- * `study/database/表.md` 与 `study/database/表/…md` 会并成「表」这一级段；
- * 分类下全挤在同一目录时，一级分组只剩空壳段，默认细分才有意义，要平的直接关掉这一档。
- */
-export const STUDY_GROUP_NESTED_STORAGE_KEY = scopedStorageKey(
-  STUDY_STORAGE_SCOPE,
-  'group-nested',
-);
-
-/**
- * 目录层级细分的编解码：只有明确存成 `'0'` 才算关，没写过按开。
- * 与 `FLAG_CODEC`（缺失即关）相反，这里「默认开」本身就是产品口径。
- */
-export const STUDY_GROUP_NESTED_CODEC: StoredCodec<boolean> = {
-  decode: (raw) => raw !== '0',
-  encode: (value) => (value ? '1' : '0'),
-};
-
-/** 分组依据的编解码：只认两档，写坏的存储值回落分类 */
-export const STUDY_GROUP_BASIS_CODEC = createChoiceCodec<StudyGroupBasis>(
-  ['category', 'updated'],
-  'category',
 );

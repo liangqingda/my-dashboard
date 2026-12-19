@@ -13,18 +13,15 @@ export type StudySortKey = 'title' | 'updated';
 /** 表格排序状态 */
 export type StudySort = SortState<StudySortKey>;
 
-/** 分组依据：分类（`study/` 的一级目录）/ 更新时间（按月） */
-export type StudyGroupBasis = 'category' | 'updated';
-
-/** 分组显示时的一段（按分类分组时可能是嵌套段中的一层） */
+/** 分组显示时的一段（可能是嵌套段中的一层） */
 export type StudyGroup = {
-  /** 段键：分类 / 目录路径（如 `study/database/表`）或月份（`2026-12`）；读不出时间是空串 */
+  /** 段键：分类 / 目录路径（如 `study/database/表`） */
   key: string;
-  /** 段标题：分类用索引里的中文名，目录细分用目录名，月份写成「2026年12月」 */
+  /** 段标题：分类用索引里的中文名，目录细分用目录名 */
   label: string;
-  /** 层级：0 是一级（分类 / 月份），目录细分每深一层加一 */
+  /** 层级：0 是一级分类段，目录再往下每深一层加一 */
   depth: number;
-  /** 这一段的条数：按分类的段含子树内全部笔记，按月的段就是本月的行数 */
+  /** 这一段的条数：含子树内全部笔记 */
   count: number;
   /** 段内直属的行；子段的行在子段里，不在这里重复 */
   rows: StudyRecord[];
@@ -32,24 +29,11 @@ export type StudyGroup = {
   parents: string[];
 };
 
-/** 分组切段的入参 */
-export type StudyGroupOptions = {
-  basis: StudyGroupBasis;
-  /** 只在按分类分组时生效：按 `study/<分类>/<目录>/…` 的层级再往下分段 */
-  nested: boolean;
-};
-
 /** 分组偏好与开合（见 `hooks/useStudyGrouping.ts`） */
 export type UseStudyGroupingResult = {
   /** 是否分组展示；关掉就是平铺 */
   grouped: boolean;
-  /** 分组依据，默认分类 */
-  basis: StudyGroupBasis;
-  /** 按分类分组时是否再按目录层级细分 */
-  nested: boolean;
   setGrouped: (grouped: boolean) => void;
-  setBasis: (basis: StudyGroupBasis) => void;
-  setNested: (nested: boolean) => void;
 };
 
 /** 表格入参：数据、排序与行交互都由页面给，表格只管列宽与内容 */

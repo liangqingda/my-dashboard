@@ -43,32 +43,28 @@ describe('学习笔记分组：按分类', () => {
         ...TABLE_NOTES,
       ],
       CATEGORIES,
-      { basis: 'category', nested: false },
     );
 
+    const firstLevel = groups.filter((group) => group.depth === 0);
+
     assert.deepEqual(
-      groups.map((group) => group.key),
+      firstLevel.map((group) => group.key),
       ['study/database', 'study/backend'],
     );
     assert.deepEqual(
-      groups.map((group) => group.label),
+      firstLevel.map((group) => group.label),
       ['数据库', '后端'],
     );
     assert.deepEqual(
-      groups[0]?.rows.map((row) => row.path),
-      TABLE_NOTES.map((row) => row.path),
-    );
-    assert.deepEqual(
-      groups.map((group) => group.count),
+      firstLevel.map((group) => group.count),
       [4, 1],
     );
   });
 
-  it('清单外的分类排在清单之后', () => {
+  it('清单外的分类排在清单之后，标题取记录自带的分类名', () => {
     const groups = buildStudyGroups(
       [note('study/other/x.md', 'other', '其他')],
       CATEGORIES,
-      { basis: 'category', nested: false },
     );
 
     assert.deepEqual(
@@ -78,19 +74,13 @@ describe('学习笔记分组：按分类', () => {
   });
 
   it('没有记录时返回空数组', () => {
-    assert.deepEqual(
-      buildStudyGroups([], CATEGORIES, { basis: 'category', nested: false }),
-      [],
-    );
+    assert.deepEqual(buildStudyGroups([], CATEGORIES), []);
   });
 });
 
-describe('学习笔记分组：按目录层级细分', () => {
+describe('学习笔记分组：按目录层级', () => {
   it('同名笔记并进同名子段，本段直属的行先铺、子段随后', () => {
-    const groups = buildStudyGroups(TABLE_NOTES, CATEGORIES, {
-      basis: 'category',
-      nested: true,
-    });
+    const groups = buildStudyGroups(TABLE_NOTES, CATEGORIES);
 
     assert.deepEqual(
       groups.map((group) => group.key),
@@ -126,7 +116,6 @@ describe('学习笔记分组：按目录层级细分', () => {
         note('study/database/索引.md'),
       ],
       CATEGORIES,
-      { basis: 'category', nested: true },
     );
 
     assert.deepEqual(
@@ -145,46 +134,8 @@ describe('学习笔记分组：按目录层级细分', () => {
   });
 });
 
-describe('学习笔记分组：按更新时间', () => {
-  it('新的月份在前，读不出时间的收成最后一段', () => {
-    const groups = buildStudyGroups(
-      [
-        note('study/database/a.md', 'database', '数据库', '2026-11-03T10:00:00+08:00'),
-        note('study/database/b.md', 'database', '数据库', ''),
-        note('study/database/c.md', 'database', '数据库', '2026-12-09T10:00:00+08:00'),
-      ],
-      CATEGORIES,
-      { basis: 'updated', nested: true },
-    );
-
-    assert.deepEqual(
-      groups.map((group) => [group.key, group.label, group.count]),
-      [
-        ['2026-12', '2026年12月', 1],
-        ['2026-11', '2026年11月', 1],
-        ['', '时间未知', 1],
-      ],
-    );
-    assert.deepEqual(
-      groups.map((group) => group.rows.map((row) => row.path)),
-      [
-        ['study/database/c.md'],
-        ['study/database/a.md'],
-        ['study/database/b.md'],
-      ],
-    );
-    assert.deepEqual(
-      groups.map((group) => group.depth),
-      [0, 0, 0],
-    );
-  });
-});
-
 describe('学习笔记分组：收起段', () => {
-  const groups = buildStudyGroups(TABLE_NOTES, CATEGORIES, {
-    basis: 'category',
-    nested: true,
-  });
+  const groups = buildStudyGroups(TABLE_NOTES, CATEGORIES);
 
   it('收起一级段时子树整棵不铺，行也一并消失（段头留着，好再展开）', () => {
     const collapsed = new Set(['study/database']);
