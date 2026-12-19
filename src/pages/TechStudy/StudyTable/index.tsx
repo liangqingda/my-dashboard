@@ -79,23 +79,24 @@ const StudyTable = memo(
       return (
         /* 一段一个组体：段头行放第一行，悬浮段内任意行段头都变主色 */
         <FreeTable.GroupBody key={group.key}>
-          {/* 段头行整行可点折叠：外观、箭头与条数由 GroupHeader 给，行容器与 hover 由表格给 */}
+          {/* 段头行整行可点折叠：外观、箭头与条数由 GroupHeader 给，行容器与 hover 由表格给。
+              段头必须直连 Td：FreeTable 的「悬浮段内任意行、段头变主色」认的是 `td > button`，
+              套一层 div 就只认不到了，一级二级段头都会不发亮 */}
           <FreeTable.Tr
             className={styles.groupRow}
             onClick={() => onToggleGroup(group.key)}
           >
-            <FreeTable.Td colSpan={columnCount}>
-              <div
-                className={styles.groupCell}
-                data-depth={Math.min(group.depth, MAX_GROUP_DEPTH)}
-              >
-                <GroupHeader
-                  collapsed={collapsed}
-                  count={group.count}
-                  label={group.label}
-                  onToggle={() => onToggleGroup(group.key)}
-                />
-              </div>
+            <FreeTable.Td
+              className={styles.groupCell}
+              colSpan={columnCount}
+              data-depth={Math.min(group.depth, MAX_GROUP_DEPTH)}
+            >
+              <GroupHeader
+                collapsed={collapsed}
+                count={group.count}
+                label={group.label}
+                onToggle={() => onToggleGroup(group.key)}
+              />
             </FreeTable.Td>
           </FreeTable.Tr>
           {collapsed ? null : group.rows.map(renderRow)}
