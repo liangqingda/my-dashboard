@@ -1,6 +1,6 @@
 /**
  * FreeMarkdown 渲染栈的插件：外链统一在浏览器新标签打开；双链（`[[id|原文]]`）与
- * 学习笔记索引里的 `study/…/xxx.md` 反引号路径都解析成内部链接。
+ * 学习笔记索引里的 `[标题](study/…/xxx.md)` 相对路径链接都解析成内部链接。
  *
  * 外链这一件只做这一件，所以挂在渲染链上（`constants.ts` 的 `REHYPE_PLUGINS`），不换
  * `components={{ a }}`：换渲染器等于在 `FreeMarkdown` 之外再长一套链接行为，
@@ -46,7 +46,7 @@ type HastNode = {
 /** 这些父节点里的文本不再拆双链：避免嵌进已有链接 / 代码块造成嵌套链接 */
 const SKIP_PARENT_TYPES = new Set(['link', 'inlineCode', 'code']);
 
-/** 学习笔记路径：`study/<领域>/<slug>.md`，目录与文件名允许中文、短横线、下划线 */
+/** 学习笔记相对路径：`study/<领域>/<slug>.md`，目录与文件名允许中文、短横线、下划线 */
 const STUDY_PATH_RE = /^study\/[A-Za-z0-9_\u4e00-\u9fff/-]+\.md$/u;
 
 const textNode = (value: string): MdastNode => ({ type: 'text', value });
@@ -59,14 +59,14 @@ const wikilinkNode = (target: string, label?: string): MdastNode => ({
 });
 
 /**
- * 学习笔记索引里的反引号路径：转成双链同款内部链接，target 直接用文件相对路径。
+ * 学习笔记索引链接：转成双链同款内部链接，target 直接用文件相对路径；链接文字（标题）原样保留。
  * 路径含中文，URL 先编码；点击侧 `getClickedNoteTarget` 解码还原。
  */
-const studyPathNode = (path: string): MdastNode => ({
+const studyLinkNode = (path: string, children?: MdastNode[]): MdastNode => ({
   type: 'link',
   url: `${NOTE_LINK_SCHEME}${encodeURIComponent(path)}`,
   data: { hProperties: { className: 'noteLink' } },
-  children: [textNode(path)],
+  children: children ?? [textNode(path)],
 });
 
 /** 一段拆出来的文本：`target` 非空就是双链段（`label` 是显示文字），否则是普通文本段 */
@@ -110,11 +110,11 @@ const mapNode = (node: MdastNode): MdastNode => {
 
   const children = node.children.flatMap((child) => {
     if (
-      child.type === 'inlineCode' &&
-      typeof child.value === 'string' &&
-      STUDY_PATH_RE.test(child.value)
+      child.type === 'link' &&
+      typeof child.url === 'string' &&
+      STUDY_PATH_RE.test(child.url)
     ) {
-      return [studyPathNode(child.value)];
+      return [studyLinkNode(child.url, child.children)];
     }
 
     if (
