@@ -101,9 +101,6 @@ export const TILE_ICON_SCALE = 0.62;
 /** 外部打开的默认应用：IINA（没装时中间件会回落到它名下，再不行才系统默认） */
 export const DEFAULT_VIDEO_APP = 'IINA';
 
-/** 首屏骨架块的数量：只为给一个「正在读」的形状，不假装有数据 */
-export const SKELETON_TILES: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7];
-
 /** 分类键 → 中文标签；键的集合与中间件 `FileCategory` 对齐 */
 export const FILE_CATEGORY_LABELS: Record<FileCategory, string> = {
   video: '视频',

@@ -6,6 +6,7 @@
  * 下钻状态归 `hooks/useCollectionTrail`；这里不判断分类归属，也不碰业务数据。
  */
 
+import { useRef } from 'react';
 import { ScrollArea, Skeleton } from '@mantine/core';
 import { IconFileText, IconFolderFilled, IconHome } from '@tabler/icons-react';
 
@@ -15,6 +16,7 @@ import LoadingMask from '@/components/feedback/LoadingMask';
 import GridTile from '@/components/panels/GridTile';
 import PathTrail from '@/components/panels/PathTrail';
 import TileActionBar from '@/components/panels/TileActionBar';
+import { useSkeletonTileCount } from '@/hooks/useSkeletonTileCount';
 
 import type { CollectionGridProps } from './types';
 
@@ -32,9 +34,6 @@ const ENTRY_ICON_SIZE = 72;
 /** 操作条里的图标尺寸：与文件页瓦片操作条同一档 */
 const ACTION_ICON_SIZE = 16;
 
-/** 首屏骨架瓦片：与文件页网格同一档（一屏铺得下的格数） */
-const SKELETON_TILES = [0, 1, 2, 3, 4, 5, 6, 7];
-
 const CollectionGrid = ({
   countUnit,
   empty,
@@ -48,6 +47,9 @@ const CollectionGrid = ({
 }: CollectionGridProps) => {
   /** 这一层既没有文件夹也没有条目：给出空态，而不是一片空白的凹槽 */
   const isEmpty = folders.length === 0 && entries.length === 0;
+  /** 网格容器：骨架按它的宽度折算块数（两行零两块），不铺满一屏 */
+  const gridRef = useRef<HTMLDivElement>(null);
+  const skeletonCount = useSkeletonTileCount({ targetRef: gridRef });
 
   return (
     <div className={styles.area}>
@@ -80,7 +82,7 @@ const CollectionGrid = ({
           type="auto"
           viewportRef={viewportRef}
         >
-          <div className={styles.grid}>
+          <div className={styles.grid} ref={gridRef}>
             {folders.map((folder) => (
               <GridTile
                 ariaLabel={`打开文件夹 ${folder.label}`}
@@ -137,11 +139,11 @@ const CollectionGrid = ({
               />
             ))}
             {/*
-             * 首屏还没有任何瓦片：按网格铺一屏骨架（与文件页同一档）；
+             * 首屏还没有任何瓦片：按容器列数铺「两行零两块」骨架（与文件页同一档）；
              * 有旧内容时改由下面的遮罩压住（判据见 `docs/loading-states.md`）。
              */}
             {loading && isEmpty
-              ? SKELETON_TILES.map((tile) => (
+              ? Array.from({ length: skeletonCount }, (_, tile) => (
                   <Skeleton height={112} key={tile} />
                 ))
               : null}

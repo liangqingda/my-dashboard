@@ -4,9 +4,10 @@
  */
 
 import type { CSSProperties } from 'react';
+import { useRef } from 'react';
 import { Alert, Button, Group, Skeleton, Text } from '@mantine/core';
 
-import { SKELETON_TILES } from '../constants';
+import { useSkeletonTileCount } from '@/hooks/useSkeletonTileCount';
 
 import styles from './index.scss';
 
@@ -36,38 +37,49 @@ const FilesStates = ({
   prompt,
   tableSkeleton,
   tileWidth,
-}: FilesStatesProps) => (
-  <>
-    {error !== null ? (
-      <Alert className={styles.error} color="red" title={errorTitle}>
-        <Group gap="sm" justify="space-between" wrap="nowrap">
-          <Text size="xs">{error}</Text>
-          <Button onClick={onRetry} size="xs" variant="light">
-            重试
-          </Button>
-        </Group>
-      </Alert>
-    ) : null}
+}: FilesStatesProps) => {
+  /** 骨架网格容器：块数按它的宽度折算（两行零两块），瓦片宽度跟随设置 */
+  const gridRef = useRef<HTMLDivElement>(null);
+  const skeletonCount = useSkeletonTileCount({
+    enabled: gridSkeleton,
+    minTileWidth: tileWidth,
+    targetRef: gridRef,
+  });
 
-    {gridSkeleton ? (
-      <div
-        className={styles.gridSkeleton}
-        style={{ '--tile-width': `${tileWidth}px` } as CSSProperties}
-      >
-        {SKELETON_TILES.map((tile) => (
-          <Skeleton height={112} key={tile} />
-        ))}
-      </div>
-    ) : null}
+  return (
+    <>
+      {error !== null ? (
+        <Alert className={styles.error} color="red" title={errorTitle}>
+          <Group gap="sm" justify="space-between" wrap="nowrap">
+            <Text size="xs">{error}</Text>
+            <Button onClick={onRetry} size="xs" variant="light">
+              重试
+            </Button>
+          </Group>
+        </Alert>
+      ) : null}
 
-    {tableSkeleton ? <Skeleton height={220} /> : null}
+      {gridSkeleton ? (
+        <div
+          className={styles.gridSkeleton}
+          ref={gridRef}
+          style={{ '--tile-width': `${tileWidth}px` } as CSSProperties}
+        >
+          {Array.from({ length: skeletonCount }, (_, tile) => (
+            <Skeleton height={112} key={tile} />
+          ))}
+        </div>
+      ) : null}
 
-    {prompt ? (
-      <Text className={styles.empty} size="sm">
-        点「打开」选择要浏览的本地目录，或从收藏目录进入
-      </Text>
-    ) : null}
-  </>
-);
+      {tableSkeleton ? <Skeleton height={220} /> : null}
+
+      {prompt ? (
+        <Text className={styles.empty} size="sm">
+          点「打开」选择要浏览的本地目录，或从收藏目录进入
+        </Text>
+      ) : null}
+    </>
+  );
+};
 
 export default FilesStates;
