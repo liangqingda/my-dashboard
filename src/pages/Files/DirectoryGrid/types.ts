@@ -10,6 +10,7 @@ import type {
   DraggableEntry,
   EntryGroupKey,
   FileEntry,
+  FilesRow,
   FolderEntry,
   ImageThumbStyle,
   VideoThumbStyle,
@@ -17,11 +18,12 @@ import type {
 
 /** 网格的入参 */
 export type DirectoryGridProps = {
-  /** 子文件夹 */
-  folders: FolderEntry[];
-  /** 直属应用包（已按显示名排序） */
-  apps: AppEntry[];
-  /** 直属文件（已按名称排序） */
+  /**
+   * 显示顺序：网格与表格共用同一条序列，所有条目按修改时间新的在前，
+   * 类型只决定用哪种瓦片 / 归哪一段。
+   */
+  rows: FilesRow[];
+  /** 直属文件：只用于取视频时长，顺序以 `rows` 为准 */
   files: FileEntry[];
   /** 预览已经在程序坞里的媒体路径：瓦片据此换成「从程序坞移除」 */
   dockedMediaPaths: ReadonlySet<string>;
@@ -65,7 +67,7 @@ export type DirectoryGridProps = {
   onTogglePending: (entry: FolderEntry | FileEntry, from?: DOMRect) => void;
   /**
    * `Shift` + 点击的连选：把锚点到这一条之间整段收进待拖拽区。
-   * `ordered` 是列表当前的显示顺序（文件夹在前、文件在后），锚点由 `useDragPending` 记着。
+   * `ordered` 是列表当前的显示顺序（按修改时间倒序、应用包不参与），锚点由 `useDragPending` 记着。
    */
   onSelectRange: (ordered: DraggableEntry[], path: string) => void;
   /** 连选用的显示顺序（由列表层按当前可见条目拼好，两个视图共用同一份） */

@@ -1,12 +1,12 @@
 /**
- * 目录表格：一行一个条目，三列「名称 / 类别 / 操作」，文件夹在前、应用其次、文件在后。
+ * 目录表格：一行一个条目，三列「名称 / 类别 / 操作」，所有条目按修改时间新的在前。
  * 行可拖拽（应用除外，移动 .app 会破坏系统登记），文件夹行是放置目标；
  * 操作列的按钮与网格瓦片同一套、同一份判定（都交给 `EntryTileActions` 按 `entry` 派生），
  * 应用只有卸载一项；视频「用 xx 打开」跟名称走（`VideoOpenBadge`），其余按钮站操作列。
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
  * 有打开去处的条目整行可点（与名称单元格同一份判定，见 `utils/entry-open`）：行内边距、
  * 类别格、操作列空白处点下去都算整行，不是只有名称那一截。
- * 分组模式下按「文件夹 → 应用 → 文件分类」切成纵向分段，段标题整行可点折叠，行内垂直居中、水平靠左。
+ * 分组模式下按类型切成纵向分段，段的先后按各段内最新修改时间倒序，段标题整行可点折叠，行内垂直居中、水平靠左。
  */
 
 import type { DragEvent, MouseEvent } from 'react';
@@ -29,7 +29,7 @@ import type { FileEntry, FilesRow, FolderEntry } from '../types';
 import { useBlankDrop } from '../hooks/useBlankDrop';
 import { entryCanOpen, entryClickIntent } from '../utils/entry-click';
 import { writeDragPayload } from '../utils/drag-image';
-import { entryOf, groupFilesRows } from '../utils/entries-view';
+import { entryOf, groupRowsByType } from '../utils/entries-view';
 import { rowOpenAction } from '../utils/entry-open';
 import { prefetchVideoHead } from '../utils/video-prefetch';
 
@@ -127,9 +127,9 @@ const FilesTable = memo(
       return map;
     }, [rows]);
 
-    /** 分组模式：把行按分组键归进固定顺序的分段，空组已丢掉 */
+    /** 分组模式：按类型归段，段的先后按各段最新修改时间倒序，空组已丢掉 */
     const groups = useMemo(
-      () => (grouped ? groupFilesRows(rows) : []),
+      () => (grouped ? groupRowsByType(rows) : []),
       [grouped, rows],
     );
 

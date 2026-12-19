@@ -15,13 +15,13 @@ import BlankMoveMask from '../BlankMoveMask';
 import DirectoryGrid from '../DirectoryGrid';
 import FilesTable from '../FilesTable';
 import { useBlankDrop } from '../hooks/useBlankDrop';
+import type { DraggableEntry } from '../types';
 
 import type { FilesEntriesProps } from './types';
 
 import styles from './index.scss';
 
 const FilesEntries = ({
-  apps,
   collapsedGroups,
   dockedMediaPaths,
   dragPaths,
@@ -79,8 +79,18 @@ const FilesEntries = ({
     folderProgress !== null &&
     folders.every((folder) => folder.path !== folderProgress.targetDir);
 
-  /** 连选用的显示顺序（文件夹在前、文件在后）：网格与表格共用这一份 */
-  const selectOrder = useMemo(() => [...folders, ...files], [folders, files]);
+  /** 连选用的显示顺序：与列表同一份（按修改时间倒序，应用包不参与），不另拼一遍 */
+  const selectOrder = useMemo(
+    () =>
+      rows.flatMap<DraggableEntry>((row) => {
+        if (row.kind === 'folder') {
+          return [row.folder];
+        }
+
+        return row.kind === 'file' ? [row.file] : [];
+      }),
+    [rows],
+  );
 
   /**
    * 空白处落手＝搬进当前这一层：挂在**外壳**上而不是网格 / 表格上。
@@ -127,7 +137,6 @@ const FilesEntries = ({
           type="auto"
         >
           <DirectoryGrid
-            apps={apps}
             collapsedGroups={collapsedGroups}
             dockedMediaPaths={dockedMediaPaths}
             dragPaths={dragPaths}
@@ -138,7 +147,6 @@ const FilesEntries = ({
             files={files}
             fixedColumns={fixedColumns}
             folderProgress={folderProgress}
-            folders={folders}
             grouped={grouped}
             imageThumbStyle={imageThumbStyle}
             launchingApp={launchingApp}
@@ -169,6 +177,7 @@ const FilesEntries = ({
             onTogglePending={onTogglePending}
             pendingActive={pendingActive}
             pendingPaths={pendingPaths}
+            rows={rows}
             selectOrder={selectOrder}
             tileWidth={tileWidth}
             tipsOff={tipsOff}

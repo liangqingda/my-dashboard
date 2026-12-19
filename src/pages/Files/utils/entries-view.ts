@@ -35,10 +35,9 @@ export const entryOf = (row: FilesRow): AppEntry | FileEntry | FolderEntry => {
   }
 };
 
-/** 一次筛选后的可见条目：三份列表 + 表格要的合并行 */
+/** 一次筛选后的可见条目：合并行（网格与表格共用的顺序）+ 两类仍要按类型单独用的列表 */
 export type VisibleEntries = {
   visibleFolders: FolderEntry[];
-  visibleApps: AppEntry[];
   visibleFiles: FileEntry[];
   rows: FilesRow[];
 };
@@ -53,17 +52,15 @@ export type EntryGroup<T> = {
 const fileGroupKey = (file: FileEntry): EntryGroupKey =>
   file.category === 'app' ? 'other' : file.category;
 
-/** 把文件按分类归段，顺序沿用分组档位；空组丢掉 */
-export const groupFilesByCategory = (
-  files: FileEntry[],
-): EntryGroup<FileEntry>[] =>
-  ENTRY_GROUP_KEYS.map((key) => ({
-    entries: files.filter((file) => fileGroupKey(file) === key),
-    key,
-  })).filter((group) => group.entries.length > 0);
+/** 一段里最新的修改时间：段与段之间按它倒序，不按分组键本身的先后 */
+const newestMsOf = (rows: FilesRow[]): number =>
+  rows.reduce((newest, row) => Math.max(newest, entryOf(row).updatedMs), 0);
 
-/** 把表格行按分组键归进固定顺序的分段；空组丢掉，顺序与平铺一致 */
-export const groupFilesRows = (rows: FilesRow[]): EntryGroup<FilesRow>[] => {
+/**
+ * 把表格行按类型归进分段：键集合固定，但段的先后按各段最新修改时间倒序，
+ * 段内沿用 `rows` 已排好的修改时间顺序；空组丢掉。
+ */
+export const groupRowsByType = (rows: FilesRow[]): EntryGroup<FilesRow>[] => {
   const buckets: Partial<Record<EntryGroupKey, FilesRow[]>> = {};
 
   for (const row of rows) {
@@ -76,7 +73,11 @@ export const groupFilesRows = (rows: FilesRow[]): EntryGroup<FilesRow>[] => {
   return ENTRY_GROUP_KEYS.map((key) => ({
     entries: buckets[key] ?? [],
     key,
-  })).filter((group) => group.entries.length > 0);
+  }))
+    .filter((group) => group.entries.length > 0)
+    .toSorted(
+      (left, right) => newestMsOf(right.entries) - newestMsOf(left.entries),
+    );
 };
 
 /** 按类型与关键词筛出这一页要展示的条目；还没拿到目录时全为空 */
@@ -100,7 +101,6 @@ export const selectVisibleEntries = (
 
   return {
     rows: toFilesRows(visibleFolders, visibleApps, visibleFiles),
-    visibleApps,
     visibleFiles,
     visibleFolders,
   };
@@ -172,10 +172,7 @@ export const describeFilesList = (input: {
       isGridView: input.isGridView,
       listing: input.listing,
       loading: input.loading,
-      visibleCount:
-        visible.visibleApps.length +
-        visible.visibleFiles.length +
-        visible.visibleFolders.length,
+      visibleCount: visible.rows.length,
     }),
   };
 };

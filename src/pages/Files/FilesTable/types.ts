@@ -16,7 +16,7 @@ import type {
 
 /** 表格的入参：数据与事件都与网格一致，只是换一种排布 */
 export type FilesTableProps = {
-  /** 筛选后的行：文件夹在前、应用其次、文件在后（见 `toFilesRows`） */
+  /** 筛选后的行：所有条目按修改时间倒序（见 `toFilesRows`） */
   rows: FilesRow[];
   /** 列表是否按类型分组成段展示 */
   grouped: boolean;

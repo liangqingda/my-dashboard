@@ -101,7 +101,7 @@ export type UseFilesViewModeResult = {
 /** 列表分组键：文件夹 / 应用 / 文件分类（应用包文件并入「其它」，不另成一段） */
 export type EntryGroupKey = 'folder' | 'app' | Exclude<FileCategory, 'app'>;
 
-/** 表格的一行：一个条目一行，文件夹在前、应用其次、文件在后（与网格同一顺序） */
+/** 一行一个条目：网格与表格共用同一条序列，按修改时间倒序（与 `toFilesRows` 一致） */
 export type FilesRow =
   | { kind: 'folder'; folder: FolderEntry }
   | { kind: 'app'; app: AppEntry }

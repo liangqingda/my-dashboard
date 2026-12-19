@@ -9,14 +9,15 @@
 | `server/tech-notes/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`PATCH /api/tech/notes`（归档 / 取消归档），构建期产出 `tech-notes.index.json` 与正文快照 |
 | `server/tech-notes/tech-notes-mastery.ts` | 技术笔记归档：跑 `note.py master\|restore` 改记录标记 → `export_index.py` 重建索引 → 两个文件本来就干净时提交 |
 
-## 技术笔记页：列表按表头排序（默认学习顺序升序）
+## 技术笔记页：列表按表头排序（默认最近更新倒序）
 
 索引里的分类与分组带 `icon`（记录仓库 `categories.json` 原样导出，固定自带的 emoji），
 筛选面板的分类清单与父组行直接用它；旧索引没有 `icon` 时只是纯文字，不在前端回填。
 `src/pages/TechNotes` 读 learn-tech 索引，展示顺序在页面定：按当前排序列与方向排
 （`utils/notes.ts` 的 `sortRecords`）。「学习顺序」比 `routeOrder` 的站号，「更新时间」比
 `updatedAt`（记录仓库写入的最近改动时间，ISO 8601）；两列标题可点切换方向，规则是「点同一列反转、
-换一列用该列的自然默认」（学习顺序升序、更新时间新的在前），默认学习顺序升序。
+换一列用该列的自然默认」（学习顺序升序、更新时间新的在前），默认最近更新倒序——
+与全站本地文件类页面的默认口径一致。
 缺值（没挂路线 / 时间解析不出来）两个方向都沉到最后；主键相同时按更新时间倒序、再按 ID 升序，
 保证顺序稳定。筛选只改保留哪些记录、不改这份顺序，预览翻篇也按同一份顺序；筛选的时间档仍按来源
 发布时间（`publishedAt`）算，见 `NotesFilter` 的规格。排序方向只留会话内，不写 localStorage。

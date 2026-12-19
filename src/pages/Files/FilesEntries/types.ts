@@ -18,8 +18,6 @@ import type {
 
 /** 列表区入参：网格与表格共用同一套数据与事件 */
 export type FilesEntriesProps = {
-  /** 筛完的应用包 */
-  apps: AppEntry[];
   /** 预览已经在程序坞里的媒体路径：网格瓦片据此换成「从程序坞移除」 */
   dockedMediaPaths: ReadonlySet<string>;
   /** 当前拖拽源条目路径；null 表示没在拖拽 */
@@ -54,7 +52,7 @@ export type FilesEntriesProps = {
   loading: boolean;
   /** 正在打开的文件夹路径：该瓦片 / 行显示进度 */
   loadingFolder: string | null;
-  /** 表格视图的行（文件夹 → 应用 → 文件） */
+  /** 网格与表格共用的行顺序（按修改时间倒序） */
   rows: FilesRow[];
   /** 待拖拽区里已攒的条目路径：网格据此画选中框 */
   pendingPaths: string[];

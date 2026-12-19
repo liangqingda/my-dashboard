@@ -140,7 +140,7 @@ export const FILES_SHORTCUTS: readonly FilesShortcut[] = [
   { action: '预览图片 / 视频里开合内容列表（图片列表 / 选集）', keys: ['L'] },
 ];
 
-/** 分组键的固定顺序：文件夹 → 应用 → 文件分类，与平铺顺序一致 */
+/** 分组键的固定集合：类型只决定归哪一段，段与段的先后按段内最新修改时间在渲染时排 */
 export const ENTRY_GROUP_KEYS: readonly EntryGroupKey[] = [
   'folder',
   'app',

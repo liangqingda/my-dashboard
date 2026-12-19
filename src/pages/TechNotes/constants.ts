@@ -12,10 +12,10 @@ import type { NotesTimeRange, TechSort, TechSortKey } from './types';
 /** 表格里字段缺失时的占位，避免出现空单元格 */
 export const EMPTY_CELL = '—';
 
-/** 表格默认排序：学习顺序升序——先看「这个领域第几站」，没挂路线的沉到最后 */
+/** 表格默认排序：最近更新新的在前——与全站列表口径一致；「学习顺序」仍可点表头切过去 */
 export const DEFAULT_TECH_SORT: TechSort = {
-  direction: 'asc',
-  key: 'order',
+  direction: 'desc',
+  key: 'updated',
 };
 
 /** 各列的自然默认方向：学习顺序从第 1 站往后读，更新时间新的在前 */

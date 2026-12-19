@@ -82,21 +82,11 @@ const FOLDER_CATEGORY_BUDGET = 2000;
 const FOLDER_CATEGORY_DEPTH = 6;
 
 /**
- * 列表排序：**先按类别、再按最后修改时间新的在前**，同类里同刻按名称兜底。
+ * 列表排序：**按最后修改时间新的在前**，同刻按名称兜底。
  *
- * 类别的先后沿用 `CATEGORY_ORDER`（与筛选面板里那排顺序一致），于是网格里
- * 「文件夹 → 应用 → 视频 → 图片 → PDF → Markdown → 其它」成段排开，同类才能连在一起。
- * 目录自己内部（子文件夹 / 应用包）没有类别之分，只按修改时间排。
+ * 文件夹、应用与各类文件都用这一条比较，类型不参与先后——类型只用来分段呈现，
+ * 不再让「视频 / 图片」这类分类压在更晚改过的条目前面。
  */
-export const compareFilesByCategoryThenUpdated = (
-  a: { category: FileCategory; updatedMs: number; name: string },
-  b: { category: FileCategory; updatedMs: number; name: string },
-): number =>
-  CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) ||
-  b.updatedMs - a.updatedMs ||
-  a.name.localeCompare(b.name);
-
-/** 同一组条目内按最后修改时间新的在前，同刻按名称 */
 export const compareByUpdatedDesc = (
   a: { updatedMs: number; name: string },
   b: { updatedMs: number; name: string },
@@ -579,11 +569,10 @@ export const listDirectory = async (input: string): Promise<Omit<DirListing, 'sp
     }),
   );
 
-  // 文件夹 / 应用各按修改时间新的在前；文件先按类别成段、再按修改时间。
-  // 表格与网格都按「文件夹 → 应用 → 文件」组装，所以同类条目自然连在一起
+  // 三份列表都按修改时间新的在前；前端把它们合并成一条序列再排一次，类型只用于分段
   folders.sort(compareByUpdatedDesc);
   apps.sort(compareByUpdatedDesc);
-  files.sort(compareFilesByCategoryThenUpdated);
+  files.sort(compareByUpdatedDesc);
 
   const parent = path.dirname(dir) === dir ? null : path.dirname(dir);
 

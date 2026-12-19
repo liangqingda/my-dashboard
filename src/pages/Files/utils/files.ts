@@ -255,13 +255,34 @@ export const filterAppsByKeyword = (
   return apps.filter((app) => app.name.toLowerCase().includes(query));
 };
 
-/** 把筛选后的文件夹、应用与文件拼成表格行：文件夹在前、应用其次、文件在后，与网格同一顺序 */
+/**
+ * 条目统一排序口径：最后修改时间新的在前，同刻按名称升序。
+ * 文件夹、应用与各类文件混在一起比，类型不参与先后（类型只在分组呈现时用来分段）。
+ */
+export const compareEntriesByUpdatedDesc = (
+  a: { name: string; updatedMs: number },
+  b: { name: string; updatedMs: number },
+): number => b.updatedMs - a.updatedMs || a.name.localeCompare(b.name);
+
+/** 一行对应的条目：三种形态共用名称与修改时间 */
+const entryOfRow = (row: FilesRow): FolderEntry | AppEntry | FileEntry => {
+  if (row.kind === 'folder') {
+    return row.folder;
+  }
+
+  return row.kind === 'app' ? row.app : row.file;
+};
+
+/** 把筛选后的文件夹、应用与文件拼成表格行：所有条目统一按修改时间倒序，与网格同一顺序 */
 export const toFilesRows = (
   folders: FolderEntry[],
   apps: AppEntry[],
   files: FileEntry[],
-): FilesRow[] => [
-  ...folders.map((folder) => ({ kind: 'folder' as const, folder })),
-  ...apps.map((app) => ({ kind: 'app' as const, app })),
-  ...files.map((file) => ({ kind: 'file' as const, file })),
-];
+): FilesRow[] =>
+  [
+    ...folders.map((folder) => ({ kind: 'folder' as const, folder })),
+    ...apps.map((app) => ({ kind: 'app' as const, app })),
+    ...files.map((file) => ({ kind: 'file' as const, file })),
+  ].toSorted((left, right) =>
+    compareEntriesByUpdatedDesc(entryOfRow(left), entryOfRow(right)),
+  );

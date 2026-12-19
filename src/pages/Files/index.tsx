@@ -295,7 +295,6 @@ const Files = () => {
             滚动条贴着窗口右缘，列表右缘与标题栏按钮对齐（见 `docs/pages.md`） */}
         {listing !== null && !list.showSkeleton ? (
           <FilesEntries
-            apps={list.visibleApps}
             collapsedGroups={collapsedGroups}
             dockedMediaPaths={dockedMediaPaths}
             dragPaths={drag.dragPaths}

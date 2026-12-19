@@ -18,7 +18,6 @@ import type { AppEntry } from '../../server/files/files-apps.ts';
 import {
   buildPickerScript,
   compareByUpdatedDesc,
-  compareFilesByCategoryThenUpdated,
   createFolder,
   EntryConflictError,
   deleteEntry,
@@ -60,12 +59,19 @@ describe('files-store', () => {
 
     /*
      * 修改时间写死：写文件都在毫秒级内发生，靠真实 mtime 断不出先后。
-     * 「other」两档里 script.js 更新、archive.zip 更旧；三个文件夹也各给一个时间。
+     * 顶层文件按「webm 最新 → zip 最旧」一字排开，断言顺序只依赖这些时间；
+     * 三个文件夹也各给一个时间。
      */
     const stamp = (iso: string) => new Date(iso);
+    const setTime = async (name: string, iso: string) =>
+      utimes(path.join(root, name), stamp(iso), stamp(iso));
 
-    await utimes(path.join(root, 'script.js'), stamp('2026-06-01'), stamp('2026-06-01'));
-    await utimes(path.join(root, 'archive.zip'), stamp('2026-01-01'), stamp('2026-01-01'));
+    await setTime('clip.webm', '2026-09-01');
+    await setTime('poster.png', '2026-08-01');
+    await setTime('guide.pdf', '2026-07-01');
+    await setTime('readme.md', '2026-06-15');
+    await setTime('script.js', '2026-06-01');
+    await setTime('archive.zip', '2026-01-01');
     await utimes(path.join(root, 'folder-a'), stamp('2026-07-01'), stamp('2026-07-01'));
     await utimes(path.join(root, 'folder-b'), stamp('2026-01-15'), stamp('2026-01-15'));
     await utimes(path.join(root, 'sub'), stamp('2026-03-01'), stamp('2026-03-01'));
@@ -163,14 +169,15 @@ describe('files-store', () => {
     await rm(dir, { force: true, recursive: true });
   });
 
-  it('列表先按类别分段、同类别内按修改时间新的在前', async () => {
+  it('列表所有条目都按修改时间新的在前，同刻按名称升序', async () => {
     const listing = await listDirectory(root);
 
     assert.ok(listing.folders.every((folder) => folder.updatedMs > 0));
     assert.ok(listing.files.every((file) => file.updatedMs > 0));
+    // 类型不参与先后：webm 与 png、md 混排，只比修改时间
     assert.deepEqual(
-      listing.files.map((file) => file.category),
-      ['video', 'image', 'pdf', 'markdown', 'other', 'other'],
+      listing.files.map((file) => file.name),
+      ['clip.webm', 'poster.png', 'guide.pdf', 'readme.md', 'script.js', 'archive.zip'],
     );
     assert.deepEqual(
       [...listing.folders]
@@ -179,16 +186,22 @@ describe('files-store', () => {
       listing.folders.map((folder) => folder.name),
     );
     assert.deepEqual(
+      [...listing.files]
+        .sort(compareByUpdatedDesc)
+        .map((file) => file.name),
+      listing.files.map((file) => file.name),
+    );
+    assert.deepEqual(
       [
-        { category: 'other', name: 'a', updatedMs: 5 },
-        { category: 'video', name: 'b', updatedMs: 1 },
-        { category: 'other', name: 'b', updatedMs: 2 },
-        { category: 'video', name: 'a', updatedMs: 5 },
-        { category: 'image', name: 'c', updatedMs: 9 },
+        { name: 'a', updatedMs: 5 },
+        { name: 'b', updatedMs: 1 },
+        { name: 'b', updatedMs: 2 },
+        { name: 'a', updatedMs: 5 },
+        { name: 'c', updatedMs: 9 },
       ]
-        .sort(compareFilesByCategoryThenUpdated)
-        .map((entry) => `${entry.category}:${entry.name}`),
-      ['video:a', 'video:b', 'image:c', 'other:a', 'other:b'],
+        .sort(compareByUpdatedDesc)
+        .map((entry) => entry.name),
+      ['c', 'a', 'a', 'b', 'b'],
     );
   });
 

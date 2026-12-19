@@ -51,7 +51,7 @@ export type DirListing = {
   folders: FolderEntry[];
   /** 直属应用包（按修改时间倒序，同刻按显示名） */
   apps: AppEntry[];
-  /** 直属文件（先按类别、同类别内按修改时间倒序） */
+  /** 直属文件（按修改时间倒序，同刻按名称升序；不再按类别分段） */
   files: FileEntry[];
   /** 启动卷 / 外接卷的剩余空间；读不到时为 null，页面不显示这条指标 */
   space: DirSpace | null;

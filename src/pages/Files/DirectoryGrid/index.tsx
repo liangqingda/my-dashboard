@@ -12,10 +12,16 @@ import { useGridEntryClick } from '../hooks/useGridEntryClick';
 import { useVideoDurations } from '../hooks/useVideoDurations';
 import AppTile from '../AppTile';
 import { ENTRY_GROUP_LABELS, TILE_GRID_GAP } from '../constants';
-import type { EntryGroupKey, FileEntry, FolderEntry } from '../types';
+import type {
+  AppEntry,
+  EntryGroupKey,
+  FileEntry,
+  FilesRow,
+  FolderEntry,
+} from '../types';
 import FileTile from '../FileTile';
 import FolderTile from '../FolderTile';
-import { groupFilesByCategory } from '../utils/entries-view';
+import { groupRowsByType } from '../utils/entries-view';
 import { filePreviewAction } from '../utils/entry-open';
 import { isAppFolder } from '../utils/files';
 import { tileIconSize } from '../utils/tile-metrics';
@@ -25,12 +31,13 @@ import type { DirectoryGridProps } from './types';
 import styles from './index.scss';
 
 /**
- * 目录网格：子文件夹排在前、应用其次、文件排在后，自适应列宽铺满内容区。
+ * 目录网格：所有条目按修改时间新的在前铺开（文件夹 / 应用 / 文件混在一起比），
+ * 自适应列宽铺满内容区。
  * 改名统一走弹窗，不改动网格位置；文件夹与文件可拖拽，文件夹是放置目标；
  * 应用可点击打开、也可卸载，不参与拖拽移动。拖拽落在空白处不触发移动，等同取消。
  * 条目数量已经整份在客户端，不做分页或虚拟滚动（见 `docs/pages.md`）。
  *
- * 分组模式下按「文件夹 → 应用 → 文件分类」切成纵向分段，每段带一条分组标题，
+ * 分组模式下按类型切成纵向分段，段的先后按各段最新修改时间倒序，每段带一条分组标题，
  * 点标题整行切换展开 / 收起（收起有高度过渡），段与段之间用分割线隔开；
  * 分组开关在设置面板里，默认分组。
  *
@@ -39,7 +46,6 @@ import styles from './index.scss';
  */
 
 const DirectoryGrid = ({
-  apps,
   collapsedGroups,
   dockedMediaPaths,
   dragPaths,
@@ -50,7 +56,6 @@ const DirectoryGrid = ({
   folderProgress,
   files,
   fixedColumns,
-  folders,
   grouped,
   loading,
   loadingFolder,
@@ -81,6 +86,7 @@ const DirectoryGrid = ({
   onTogglePending,
   pendingActive,
   pendingPaths,
+  rows,
   launchingApp,
   tileWidth,
   tipsOff,
@@ -98,16 +104,16 @@ const DirectoryGrid = ({
   const byPath = useMemo(() => {
     const map = new Map<string, FolderEntry | FileEntry>();
 
-    for (const folder of folders) {
-      map.set(folder.path, folder);
-    }
-
-    for (const file of files) {
-      map.set(file.path, file);
+    for (const row of rows) {
+      if (row.kind === 'folder') {
+        map.set(row.folder.path, row.folder);
+      } else if (row.kind === 'file') {
+        map.set(row.file.path, row.file);
+      }
     }
 
     return map;
-  }, [files, folders]);
+  }, [rows]);
 
   /** 分组段高度过渡：收起 / 展开按实测高度跑平滑动画，表格视图不走这里 */
   const groupBodyAnimation = useGroupBodyAnimation(collapsedGroups, onToggleGroup);
@@ -132,8 +138,8 @@ const DirectoryGrid = ({
   /** 空白处落手＝搬进当前这一层（与表格共用一套判定） */
   const blank = useBlankDrop(onDropBlank);
 
-  /** 文件按分类归段：分组模式下每一段一种分类 */
-  const fileGroups = useMemo(() => groupFilesByCategory(files), [files]);
+  /** 按类型归段：分组模式下每段一种类型，段的先后按段内最新修改时间倒序 */
+  const rowGroups = useMemo(() => groupRowsByType(rows), [rows]);
 
   /** 瓦片点击选中 / 连选 / 进出待拖拽区的捕获逻辑 */
   const handleClickCapture = useGridEntryClick(
@@ -144,49 +150,47 @@ const DirectoryGrid = ({
     onTogglePending,
   );
 
-  const renderFolders = () =>
-    folders.map((folder) => (
-      <FolderTile
-        dragging={dragPaths.includes(folder.path)}
-        dropActive={dropTarget === folder.path}
-        dropBlocked={dropBlockedPath === folder.path}
-        folder={folder}
-        hideActions={pendingActive}
-        iconSize={
-          fixedColumns || isAppFolder(folder) ? tileIconSize() : undefined
-        }
-        key={folder.path}
-        loading={loading && loadingFolder === folder.path}
-        onDragEnd={onDragEnd}
-        onDragLeave={() => onDragLeaveFolder(folder.path)}
-        onDragOver={(event) => onDragOverFolder(folder.path, event)}
-        onDragStartEntry={() => onDragStartEntry(folder)}
-        onDrop={() => onDropFolder(folder.path)}
-        onEdit={() => onEditEntry(folder)}
-        onOpen={onOpenFolder}
-        onOpenInEditor={() => onOpenInEditor(folder)}
-        onOpenInFinder={() => onOpenInFinder(folder)}
-        onRequestDelete={() => onRequestDeleteEntry(folder.path)}
-        onTogglePending={(sourceEl) =>
-          onTogglePending(folder, sourceEl?.getBoundingClientRect())
-        }
-        pending={pendingSet.has(folder.path)}
-        progress={moveProgressByDir.get(folder.path) ?? null}
-        tipOff={tipsOff}
-      />
-    ));
+  const renderFolderTile = (folder: FolderEntry) => (
+    <FolderTile
+      dragging={dragPaths.includes(folder.path)}
+      dropActive={dropTarget === folder.path}
+      dropBlocked={dropBlockedPath === folder.path}
+      folder={folder}
+      hideActions={pendingActive}
+      iconSize={
+        fixedColumns || isAppFolder(folder) ? tileIconSize() : undefined
+      }
+      key={folder.path}
+      loading={loading && loadingFolder === folder.path}
+      onDragEnd={onDragEnd}
+      onDragLeave={() => onDragLeaveFolder(folder.path)}
+      onDragOver={(event) => onDragOverFolder(folder.path, event)}
+      onDragStartEntry={() => onDragStartEntry(folder)}
+      onDrop={() => onDropFolder(folder.path)}
+      onEdit={() => onEditEntry(folder)}
+      onOpen={onOpenFolder}
+      onOpenInEditor={() => onOpenInEditor(folder)}
+      onOpenInFinder={() => onOpenInFinder(folder)}
+      onRequestDelete={() => onRequestDeleteEntry(folder.path)}
+      onTogglePending={(sourceEl) =>
+        onTogglePending(folder, sourceEl?.getBoundingClientRect())
+      }
+      pending={pendingSet.has(folder.path)}
+      progress={moveProgressByDir.get(folder.path) ?? null}
+      tipOff={tipsOff}
+    />
+  );
 
-  const renderApps = () =>
-    apps.map((app) => (
-      <AppTile
-        app={app}
-        key={app.path}
-        launching={launchingApp === app.path}
-        onOpen={() => onOpenApp(app)}
-        onRequestUninstall={() => onRequestUninstallApp(app)}
-        tipOff={tipsOff}
-      />
-    ));
+  const renderAppTile = (app: AppEntry) => (
+    <AppTile
+      app={app}
+      key={app.path}
+      launching={launchingApp === app.path}
+      onOpen={() => onOpenApp(app)}
+      onRequestUninstall={() => onRequestUninstallApp(app)}
+      tipOff={tipsOff}
+    />
+  );
 
   const renderFileTile = (file: FileEntry) => (
     <FileTile
@@ -224,6 +228,18 @@ const DirectoryGrid = ({
       videoThumbStyle={videoThumbStyle}
     />
   );
+
+  /** 一行对应一张瓦片：类型只决定用哪种瓦片，不参与先后 */
+  const renderRowTile = (row: FilesRow) => {
+    switch (row.kind) {
+      case 'folder':
+        return renderFolderTile(row.folder);
+      case 'app':
+        return renderAppTile(row.app);
+      case 'file':
+        return renderFileTile(row.file);
+    }
+  };
 
   /** 只认高度过渡结束，避免层内其它属性的 transitionend 误触发提交 */
   const handleBodyTransitionEnd =
@@ -267,19 +283,14 @@ const DirectoryGrid = ({
     );
   };
 
-  const renderGrouped = () => (
-    <>
-      {renderGroup('folder', renderFolders(), folders.length)}
-      {renderGroup('app', renderApps(), apps.length)}
-      {fileGroups.map((group) =>
-        renderGroup(
-          group.key,
-          group.entries.map(renderFileTile),
-          group.entries.length,
-        ),
-      )}
-    </>
-  );
+  const renderGrouped = () =>
+    rowGroups.map((group) =>
+      renderGroup(
+        group.key,
+        group.entries.map(renderRowTile),
+        group.entries.length,
+      ),
+    );
 
   /**
    * 瓦片宽度交给 CSS 变量：分组模式下根容器不是网格，内层每段网格靠继承拿到同一个值。
@@ -313,15 +324,7 @@ const DirectoryGrid = ({
       {blank.blankOver ? (
         <span className={styles.blankHint}>松开即移入当前目录</span>
       ) : null}
-      {grouped ? (
-        renderGrouped()
-      ) : (
-        <>
-          {renderFolders()}
-          {renderApps()}
-          {files.map(renderFileTile)}
-        </>
-      )}
+      {grouped ? renderGrouped() : rows.map(renderRowTile)}
     </div>
   );
 };
