@@ -11,6 +11,11 @@ export type FreeTableProps = TableProps & {
   compact?: boolean;
   /** 嵌入档：放在编辑器 / 详情正文里，不套圆角外框与内部滚动，表格跟着外层一起排 */
   embedded?: boolean;
+  /**
+   * 段头吸顶：分组表里每个 `GroupBody` 的第一行（段头行）滚动时停在表头下沿，
+   * 直到下一个组体的段头滚上来接替。只对分组表有意义，平铺表不用传。
+   */
+  stickyGroups?: boolean;
   /** 内部滚动视口的 ref：页面要主动重置滚动位置（如切筛选后回到顶部）时传 */
   viewportRef?: Ref<HTMLDivElement>;
 };

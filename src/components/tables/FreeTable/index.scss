@@ -177,3 +177,19 @@
 .groupBody:hover > tr:first-child > td > button {
   color: var(--app-accent);
 }
+
+/*
+ * 段头吸顶（`stickyGroups`）：滚动时每个组体的段头停在表头下沿，直到下一个组体的段头
+ * 滚上来接替。吸顶基准同样是内部滚动视口，下沿高度由组件量出来写在
+ * `--free-table-head-height` 上（表头字号 / 缩放变了跟着走，不在样式里写死数值）。
+ * 底色继承行底（`background: inherit`），行 hover / 组内悬浮跟着换；
+ * `border-collapse: collapse` 下吸顶单元格的边框会留在原地，段头的下边线改用内阴影画。
+ */
+.stickyGroups .groupBody > tr:first-child > td {
+  position: sticky;
+  z-index: 2;
+  top: var(--free-table-head-height, 38px);
+  border-bottom: 0;
+  background: inherit;
+  box-shadow: inset 0 -1px 0 var(--app-line);
+}

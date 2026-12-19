@@ -5,7 +5,8 @@
  *（`NotesTable`、`RecordsTable`、`FilesTable`）只补列宽、行交互与单元格内容样式，
  * 不再各自写 `<table>`、包 `ScrollArea` 或加 `overflow`。
  * 分段组件（`Thead` / `Tbody` / `Tr` / `Th` / `Td`）也从这里取，避免业务侧再 import
- * 一份 Mantine 的 `Table`、进而出现两套外观。分组表按组拆 `GroupBody`，整组悬浮点亮段头。
+ * 一份 Mantine 的 `Table`、进而出现两套外观。分组表按组拆 `GroupBody`，整组悬浮点亮段头，
+ * 需要段头跟着滚（`stickyGroups`）时停在表头下沿、由下一个段头接替。
  * 操作列另有 `ActionTh` / `ActionTd` / `ActionGroup` 一组：表头居中、单元格居中、
  * 按钮组 6px 横排且不挂底片背景，全站表格操作列只走这一套口径。
  * `embedded` 是嵌在编辑器 / 详情里的档：不套圆角外框与内部滚动，表格跟着外层一起排；
@@ -14,6 +15,7 @@
 
 import { Group, ScrollArea, Table } from '@mantine/core';
 import type { ComponentProps, ReactNode } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import { cx } from '@/utils/cx';
 
@@ -26,17 +28,60 @@ const FreeTableBase = ({
   className,
   compact = false,
   embedded = false,
+  stickyGroups = false,
   stickyHeader = true,
   tabularNums = false,
   viewportRef,
   ...rest
 }: FreeTableProps) => {
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  /**
+   * 段头吸顶要停在表头下沿：量一次表头高度写到外框的 CSS 变量上，
+   * 表头字号 / 浏览器缩放变了跟着更新。不在样式里写死高度，表头留白调整时不用回来改。
+   * 表头不吸顶（`stickyHeader={false}`）时它自己会滚走，锚点归零。
+   */
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+
+    if (!stickyGroups || embedded || frame === null) {
+      return undefined;
+    }
+
+    const thead = frame.querySelector('thead');
+
+    const syncAnchor = () => {
+      const height =
+        stickyHeader && thead !== null
+          ? thead.getBoundingClientRect().height
+          : 0;
+
+      frame.style.setProperty('--free-table-head-height', `${height}px`);
+    };
+
+    syncAnchor();
+
+    if (thead === null) {
+      return () => frame.style.removeProperty('--free-table-head-height');
+    }
+
+    const observer = new ResizeObserver(syncAnchor);
+
+    observer.observe(thead);
+
+    return () => {
+      observer.disconnect();
+      frame.style.removeProperty('--free-table-head-height');
+    };
+  }, [embedded, stickyGroups, stickyHeader]);
+
   const table = (
     <Table
       className={cx(
         styles.table,
         compact && styles.compact,
         embedded && styles.embedded,
+        stickyGroups && styles.stickyGroups,
         className,
       )}
       highlightOnHover
@@ -53,7 +98,7 @@ const FreeTableBase = ({
   }
 
   return (
-    <div className={styles.frame}>
+    <div className={styles.frame} ref={frameRef}>
       <ScrollArea
         className={styles.scroll}
         scrollbarSize={6}

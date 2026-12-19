@@ -153,7 +153,11 @@ const StudyTable = memo(
     };
 
     return (
-      <FreeTable tabularNums viewportRef={viewportRef}>
+      <FreeTable
+        stickyGroups={groups !== null}
+        tabularNums
+        viewportRef={viewportRef}
+      >
         <FreeTable.Thead>
           <FreeTable.Tr>
             <SortableTh
