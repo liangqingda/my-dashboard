@@ -145,7 +145,8 @@ const RecordDetailBody = ({
           >
             {STATUS_LABELS[detail.status]}
           </Badge>
-          <Badge size="xs" variant="outline">
+          {/* 辅助计量也走浅底深字：灰档 light，比状态色低一档又不脱底 */}
+          <Badge color="gray" size="xs" variant="light">
             {formatScore(detail.masteryScore)} 分
           </Badge>
         </Group>

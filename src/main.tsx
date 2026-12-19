@@ -28,10 +28,15 @@ const theme = createTheme({
      * Badge 默认圆角取 sm（4px）、左右内边距压到 4px：状态 / 分类小标签（主键、唯一、
      * 已掌握、状态档…）不要胶囊造型、也不松垮；个别自己写 scss 的浮标（PreviewCounter）
      * 以其自身样式为准。vars 在 size 档 resolver 之后合并，覆盖档位自带的 padding-x。
+     *
+     * variant 默认 light：所有 tag 恒为浅底深字（见 `docs/badge.md`）。组件库默认是
+     * filled（浓底白字），业务漏传 variant 就会冒出一枚反白标签，这里兜住；
+     * 纯分类显式传 `default`，不该用外观表达「强调 / 选中」的再另说。
      */
     Badge: {
       defaultProps: {
         radius: 'sm',
+        variant: 'light',
       },
       vars: () => ({
         root: {

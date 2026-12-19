@@ -67,13 +67,14 @@
   gap: 8px;
 }
 
-/* 标题右侧的 tag：与状态徽标、开机自启同档字号与行高，中英文混排高度才一致 */
+/* 标题右侧的 tag：与状态徽标、开机自启同档字号与行高，中英文混排高度才一致。
+   形态跟 `docs/badge.md` 一致：浅底深字、4px 圆角、不做胶囊，也不铺透明底染字 */
 .tag,
 .tagMissing {
   padding: 1px 7px;
-  border-radius: 999px;
-  border: 1px solid var(--app-line);
-  color: var(--app-ink-faint);
+  border-radius: 4px;
+  background: var(--app-status-muted-soft);
+  color: var(--app-status-muted);
   font-family: var(--mantine-font-family-monospace);
   font-size: 0.7rem;
   line-height: 1.4;
@@ -82,8 +83,7 @@
 
 /* 探测未通过才警示：正常端口与检查项保持同一档灰，不额外强调 */
 .tagMissing {
-  border-style: dashed;
-  border-color: var(--app-status-danger);
+  background: var(--app-status-danger-soft);
   color: var(--app-status-danger);
 }
 
