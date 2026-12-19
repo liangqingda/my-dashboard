@@ -1,9 +1,14 @@
-/* 常规加载占位：内容区里居中显示，不动外壳 */
+/* 常规加载占位：铺满内容区可视高度并居中，不动外壳。
+   不用 `height: 100%`：这里的父级 `.content` 没有确定高度，百分比会塌成一行、
+   贴在内容区顶部，看起来像凭空飘着一个转圈。按视口减去外壳偏移算实高——
+   与 `AppShell.Main` 的 `padding-top` 用同一批变量，外壳改了也不脱节。 */
 .loading {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  min-height: calc(
+    100dvh - var(--app-shell-header-offset, 0px) - 2 * var(--app-shell-padding, 0px)
+  );
   padding: var(--mantine-spacing-xl);
 }
 

@@ -10,7 +10,7 @@
 | 已有旧内容再取数（切目录、手动刷新、换库 / 换表）                  | 毛玻璃遮罩 + 居中转圈，旧内容留下面 | `LoadingMask`；表格直接传 `loading` 给 `FreeTable`                                             |
 | 条目行上的动作（打开中、保存中、解码中、日志读取）                 | 就地小转圈                          | 组件库 `Loader`：行内文字旁 10–11、图标位 14–16                                                |
 | 弹窗 / 程序坞窗正文                                                | 遮罩 + 转圈（不铺同构骨架）         | 见 `docs/ui-components.md` 的「弹窗加载态」                                                    |
-| 页面 chunk 还没下载到                                              | 整屏占位                            | `PageLoading`（路由层 `Suspense` fallback）                                                    |
+| 页面 chunk 还没下载到                                              | 内容区占位（铺满并居中）            | `PageLoading`（路由层 `Suspense` fallback）                                                    |
 
 判定细节：
 
@@ -43,7 +43,7 @@
 | 表格再次取数    | `FreeTable` 的 `loading`            | 有旧行时传，盖 `LoadingMask`；首屏没有行时不传，改用 `SkeletonRows` |
 | 内容遮罩        | `components/feedback/LoadingMask`   | 毛玻璃「加载」档 + 居中 `Loader`；父级要能定位                      |
 | 内容区居中等待  | `components/feedback/ContentLoader` | `role="status"`，撑满父级；整块单实体首屏用                         |
-| 页面 chunk 占位 | `components/feedback/PageLoading`   | 路由切换整屏占位，不管数据加载                                      |
+| 页面 chunk 占位 | `components/feedback/PageLoading`   | 路由切换时铺满内容区并居中，不管数据加载                            |
 | 网格骨架        | `CollectionGrid`                    | 首屏自动铺骨架瓦片，有旧内容时自动改盖遮罩，页面只传 `loading`      |
 | 骨架本体        | 组件库 `Skeleton`                   | 列表 / 自定义区块就地用，与终态同构                                 |
 
