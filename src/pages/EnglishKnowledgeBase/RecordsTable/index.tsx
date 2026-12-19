@@ -42,6 +42,7 @@ const RecordsTable = memo(
   ({
     collapsedGroups,
     groups,
+    loading,
     records,
     totalCount,
     categoryLabels,
@@ -54,6 +55,10 @@ const RecordsTable = memo(
   }: RecordsTableProps) => {
     const grouped = groups !== null;
     const columnCount = grouped ? GROUPED_COLUMN_COUNT : FLAT_COLUMN_COUNT;
+    /** 首屏还没有行：表体铺骨架行，表头照常留着 */
+    const showSkeleton = loading && records.length === 0;
+    /** 首次读取还没结果，先不报 0，避免「知识点 (0)」这种误导 */
+    const showCount = !(loading && totalCount === 0);
 
     const renderRow = (record: RecordSummary) => (
       <FreeTable.Tr
@@ -137,8 +142,22 @@ const RecordsTable = memo(
       );
     };
 
+    /** 表体三支：首屏骨架行 / 平铺行 / 分组段；空态在页面那边，不进表体 */
+    const renderBody = () => {
+      if (showSkeleton) {
+        return <FreeTable.SkeletonRows columns={columnCount} />;
+      }
+
+      if (groups === null) {
+        return <FreeTable.Tbody>{records.map(renderRow)}</FreeTable.Tbody>;
+      }
+
+      return groups.map(renderGroup);
+    };
+
     return (
       <FreeTable
+        loading={loading && records.length > 0}
         stickyGroups={grouped}
         tabularNums
         viewportRef={viewportRef}
@@ -147,11 +166,13 @@ const RecordsTable = memo(
           <FreeTable.Tr>
             <FreeTable.Th scope="col">
               知识点
-              <span className={styles.headerCount}>
-                {records.length === totalCount
-                  ? `(${totalCount})`
-                  : `(${records.length} / ${totalCount})`}
-              </span>
+              {showCount ? (
+                <span className={styles.headerCount}>
+                  {records.length === totalCount
+                    ? `(${totalCount})`
+                    : `(${records.length} / ${totalCount})`}
+                </span>
+              ) : null}
             </FreeTable.Th>
             {grouped ? null : (
               <FreeTable.Th className={styles.categoryWidth} scope="col">
@@ -183,11 +204,7 @@ const RecordsTable = memo(
             </FreeTable.ActionTh>
           </FreeTable.Tr>
         </FreeTable.Thead>
-        {groups === null ? (
-          <FreeTable.Tbody>{records.map(renderRow)}</FreeTable.Tbody>
-        ) : (
-          groups.map(renderGroup)
-        )}
+        {renderBody()}
       </FreeTable>
     );
   },

@@ -9,6 +9,8 @@ export type RecordsTableProps = {
   records: RecordSummary[];
   /** 当前筛选条件下命中的总条数（截断前）：表头用它说明「20 / 137」 */
   totalCount: number;
+  /** 取数中：首屏还没行时铺骨架行，已有旧行时改盖遮罩（判据见 `docs/loading-states.md`） */
+  loading: boolean;
   /** 按分类切好的段；null 表示不分组、平铺展示 */
   groups: RecordGroup[] | null;
   /** 已收起的段（段键 = 分类键），收起只留段头 */

@@ -100,9 +100,6 @@ export const SORT_LABELS: Record<KnowledgeSortKey, string> = {
 /** 关键词搜索框的占位文案：说明能搜哪几类字段 */
 export const SEARCH_PLACEHOLDER = '搜索标题 / 分类 / ID';
 
-/** 首屏骨架屏的行数：只为给一个「正在读」的形状，不假装有数据 */
-export const SKELETON_ROWS: readonly number[] = [0, 1, 2, 3, 4];
-
 /**
  * 每个分类最多展示的条数：搜索与筛选始终作用于全库，截断只发生在分类内，
  * 所以「没有符合筛选的结果」不会因为截条而误判。

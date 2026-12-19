@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Button, Group, Skeleton, Stack, Text } from '@mantine/core';
+import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
-import LoadingMask from '@/components/feedback/LoadingMask';
 import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
 import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import CollectionGrid from '@/components/panels/CollectionGrid';
@@ -26,7 +25,6 @@ import {
   GROUPED_STORAGE_KEY,
   KNOWLEDGE_SORT_DEFAULTS,
   LIST_LIMIT,
-  SKELETON_ROWS,
   SORT_LABELS,
   STATUS_COLORS,
   STATUS_LABELS,
@@ -153,10 +151,11 @@ const Review = () => {
     [perCategoryRecords, sort],
   );
 
-  /** 首屏骨架 / 空态 / 列表三种形态先算好，JSX 里不再叠三元 */
-  const showSkeleton = loading && records.length === 0;
-  const showEmpty = !showSkeleton && visibleRecords.length === 0;
-  const showList = !showSkeleton && !showEmpty;
+  /**
+   * 空态只在拿到结果后出：读取中 / 失败时不出「还没有记录」的结论。
+   * 网格视图不用它——空态与骨架都由 `CollectionGrid` 自己给。
+   */
+  const showEmpty = !loading && error === null && visibleRecords.length === 0;
 
   /** 展示形态：文件夹网格 / 表格，偏好记在 localStorage，默认网格 */
   const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY, VIEW_MODES);
@@ -291,7 +290,7 @@ const Review = () => {
 
   /**
    * 网格空态：库本身没有与筛过之后没有，说法分开。
-   * 列表整体空掉时页面已经铺整块空态，这里只在某一层恰好没条目时兜底。
+   * 网格视图的骨架、遮罩与空态都由 `CollectionGrid` 自己按 `loading` 判。
    */
   const gridEmpty =
     records.length === 0
@@ -380,26 +379,8 @@ const Review = () => {
           </Alert>
         ) : null}
 
-        {showSkeleton ? (
-          <Stack gap={6}>
-            {SKELETON_ROWS.map((row) => (
-              <Skeleton height={28} key={row} />
-            ))}
-          </Stack>
-        ) : null}
-
-        {showEmpty ? (
-          <FreeEmpty
-            icon={records.length === 0 ? 'inbox' : 'searchOff'}
-            message={
-              records.length === 0
-                ? '记录库里还没有条目'
-                : '没有符合当前筛选条件的记录'
-            }
-          />
-        ) : null}
-
-        {showList && isGridView ? (
+        {/* 网格：首屏骨架瓦片、已有旧内容盖遮罩都由 `CollectionGrid` 自己判 */}
+        {isGridView ? (
           <CollectionGrid
             countUnit="条"
             empty={gridEmpty}
@@ -413,11 +394,24 @@ const Review = () => {
           />
         ) : null}
 
-        {showList && !isGridView ? (
+        {!isGridView && showEmpty ? (
+          <FreeEmpty
+            icon={records.length === 0 ? 'inbox' : 'searchOff'}
+            message={
+              records.length === 0
+                ? '记录库里还没有条目'
+                : '没有符合当前筛选条件的记录'
+            }
+          />
+        ) : null}
+
+        {/* 表格：首屏铺骨架行、已有旧行盖遮罩都由 `RecordsTable` 自己判 */}
+        {!isGridView && !showEmpty ? (
           <RecordsTable
             categoryLabels={categoryLabels}
             collapsedGroups={collapsedGroups}
             groups={groups}
+            loading={loading}
             onDelete={deletion.requestDelete}
             onOpen={detail.openRecord}
             onSort={sortBy}
@@ -427,11 +421,6 @@ const Review = () => {
             totalCount={filteredRecords.length}
             viewportRef={viewportRef}
           />
-        ) : null}
-
-        {/* 表格视图已有旧行再取数：盖遮罩；网格视图由 `CollectionGrid` 自己盖 */}
-        {!isGridView ? (
-          <LoadingMask visible={loading && records.length > 0} />
         ) : null}
       </Stack>
 
