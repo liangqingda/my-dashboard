@@ -18,7 +18,7 @@
 | 密排 | `compact`：编辑器网格用，只收紧内边距（2px 6px）并把垂直对齐改成居中，字号由所属编辑器自己定；外框 / 滚动另看 `embedded` |
 | 分段组件 | `FreeTable.Thead / Tbody / Tr / Th / Td / Tfoot / Caption` 从本组件取，业务别 import Mantine 的那几个 |
 | 分组体 | 分组表格**一段一个 `FreeTable.GroupBody`**（它就是一个 `tbody`），段头行（`GroupHeader`）放组体第一行：悬浮段内任意一行，段头标题与箭头一起变主色，口径与网格 / 服务列表的整段 hover 一致。段头行 hover 底色与数据行同档（`--app-surface-hover`），不另铺一档；「这一组」只靠悬停时段头字色变主色表达。折叠时组体里只剩段头行，不硬做高度动画；非分组、空态这类平铺行仍用 `Tbody` |
-| 段头吸顶 | `stickyGroups`：分组表传 `true` 后，每个组体的段头滚动时停在表头下沿，直到下一个组体的段头滚上来接替。下沿高度由组件量出写在 `--free-table-head-height`（表头字号 / 缩放变了跟着更新）；段头下边线改内阴影画，因为 `border-collapse: collapse` 下吸顶单元格的边框不跟着走。不传则段头随内容一起滚走 |
+| 段头吸顶 | `stickyGroups`：分组表传 `true` 后，每个组体的段头滚动时停在表头下沿；**多级分组逐层往下叠**——业务侧按层级在段头单元格上给 `--free-table-group-shift`（层级 × 一行段头高，行高由组件量到 `--free-table-group-height`），二级段头就停在一级段头下沿，一级段头始终留在表头下方。表头高度由组件量到 `--free-table-head-height`（表头字号 / 缩放 / 行高变了跟着更新）；段头下边线改内阴影画，因为 `border-collapse: collapse` 下吸顶单元格的边框不跟着走。不传则段头随内容一起滚走 |
 | 操作列 | 操作列统一走 `FreeTable.ActionTh`（表头居中）/ `FreeTable.ActionTd`（单元格居中）/ `FreeTable.ActionGroup`（按钮组 6px 横排居中、不换行，不带底片背景与描边）；按钮仍是 `FreeIconAction` / `CopyIconButton`，列宽由业务按颗数预留。**表头标题一律写「操作」**，不按列里那颗按钮的具体动作命名（不写「复制」「终止」「删除」「语句」），具体动作交给按钮自己的 `label` / tooltip。业务不要再自己写 `text-align: center` 或组内 `gap` |
 | 文本列 | **表头标题（th）一律单行、不换行**，含 `embedded`：窄列（操作列 / 计数列）标题也不许折成两行，列宽按标题与按钮预留。数据单元格独立档单行，数字 / 日期列直接渲染也不换行；长文案由 `FreeTruncatedText` 尾部省略（`ellipsis="end"`，表格列宽会随窗口变，不用 middle），被截断时 hover / 键盘聚焦弹全量 tip。业务不手写 `nowrap` + 省略号 + `Tooltip`，也不把长描述折进标题单元格当副行；`embedded` 的数据单元格不参与单行口径（详情值列允许折行） |
 | 列宽 | 表格是 `table-layout: fixed`：列宽由第一行声明的 `width` 决定，没写宽度的列平分剩余空间，`min-width` 不生效。业务按 `docs/ui-components.md`「表格列宽口径」给增量：短内容列写固定 `rem`、正文列只让一列吃剩余宽度 |

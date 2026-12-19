@@ -6,7 +6,7 @@
  * 不再各自写 `<table>`、包 `ScrollArea` 或加 `overflow`。
  * 分段组件（`Thead` / `Tbody` / `Tr` / `Th` / `Td`）也从这里取，避免业务侧再 import
  * 一份 Mantine 的 `Table`、进而出现两套外观。分组表按组拆 `GroupBody`，整组悬浮点亮段头，
- * 需要段头跟着滚（`stickyGroups`）时停在表头下沿、由下一个段头接替。
+ * 需要段头跟着滚（`stickyGroups`）时停在表头下沿，多级段头按业务给的层距逐层往下叠。
  * 操作列另有 `ActionTh` / `ActionTd` / `ActionGroup` 一组：表头居中、单元格居中、
  * 按钮组 6px 横排且不挂底片背景，全站表格操作列只走这一套口径。
  * `embedded` 是嵌在编辑器 / 详情里的档：不套圆角外框与内部滚动，表格跟着外层一起排；
@@ -37,8 +37,9 @@ const FreeTableBase = ({
   const frameRef = useRef<HTMLDivElement>(null);
 
   /**
-   * 段头吸顶要停在表头下沿：量一次表头高度写到外框的 CSS 变量上，
-   * 表头字号 / 浏览器缩放变了跟着更新。不在样式里写死高度，表头留白调整时不用回来改。
+   * 段头吸顶要停在表头下沿，多级段头再逐层往下叠：量出表头高度和一行段头的高度
+   * 写到外框的 CSS 变量上，表头字号 / 浏览器缩放 / 行高变了跟着更新。
+   * 不在样式里写死高度，留白调整时不用回来改；层数怎么换算成下移量由业务侧给。
    * 表头不吸顶（`stickyHeader={false}`）时它自己会滚走，锚点归零。
    */
   useLayoutEffect(() => {
@@ -48,30 +49,47 @@ const FreeTableBase = ({
       return undefined;
     }
 
+    const table = frame.querySelector('table');
     const thead = frame.querySelector('thead');
 
     const syncAnchor = () => {
-      const height =
+      const headHeight =
         stickyHeader && thead !== null
           ? thead.getBoundingClientRect().height
           : 0;
+      /**
+       * 第一行组体首行就是段头：取它量一行段头的高度，多级叠加时按层级往上累加。
+       * 每次重算都重新找一行——第一次进来时数据可能还没到，表格里一行段头都没有。
+       */
+      const groupRow = table?.querySelector('tbody > tr') ?? null;
+      const groupHeight = groupRow?.getBoundingClientRect().height ?? 0;
 
-      frame.style.setProperty('--free-table-head-height', `${height}px`);
+      frame.style.setProperty('--free-table-head-height', `${headHeight}px`);
+      frame.style.setProperty('--free-table-group-height', `${groupHeight}px`);
     };
 
     syncAnchor();
 
-    if (thead === null) {
-      return () => frame.style.removeProperty('--free-table-head-height');
+    if (table === null) {
+      return () => {
+        frame.style.removeProperty('--free-table-head-height');
+        frame.style.removeProperty('--free-table-group-height');
+      };
     }
 
+    /* 观察整张表：行数变化（取数完成、折叠段）会改表格高度，段头行高跟着重算 */
     const observer = new ResizeObserver(syncAnchor);
 
-    observer.observe(thead);
+    observer.observe(table);
+
+    if (thead !== null) {
+      observer.observe(thead);
+    }
 
     return () => {
       observer.disconnect();
       frame.style.removeProperty('--free-table-head-height');
+      frame.style.removeProperty('--free-table-group-height');
     };
   }, [embedded, stickyGroups, stickyHeader]);
 

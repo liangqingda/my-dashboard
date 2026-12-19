@@ -50,6 +50,25 @@
   padding-left: 84px;
 }
 
+/* 段头吸顶逐层往下叠：一级贴在表头下沿，二级停在一级段头下沿，再深依此类推。
+   下移量 = 层级 × 一行段头高（行高由 `FreeTable` 量到 `--free-table-group-height`），
+   不写死数值，段头留白或字号改了跟着走；一级段（depth 0）不需要 shift，取默认 0 */
+.groupCell[data-depth='1'] {
+  --free-table-group-shift: var(--free-table-group-height, 0px);
+}
+
+.groupCell[data-depth='2'] {
+  --free-table-group-shift: calc(var(--free-table-group-height, 0px) * 2);
+}
+
+.groupCell[data-depth='3'] {
+  --free-table-group-shift: calc(var(--free-table-group-height, 0px) * 3);
+}
+
+.groupCell[data-depth='4'] {
+  --free-table-group-shift: calc(var(--free-table-group-height, 0px) * 4);
+}
+
 /* 数据行跟着所属段一起缩：比段头再多出箭头 14px + 间距 6px，行首文字与段名对齐，
    一眼看出这一篇挂在哪一段下；一级段（depth 0）与平铺时不缩 */
 .nameCell[data-depth='1'] {
