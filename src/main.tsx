@@ -4,7 +4,12 @@ import 'dayjs/locale/zh-cn';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createTheme, MantineProvider } from '@mantine/core';
+import {
+  createTheme,
+  MantineProvider,
+  type BadgeProps,
+  type MantineTheme,
+} from '@mantine/core';
 import { DatesProvider } from '@mantine/dates';
 import { Notifications } from '@mantine/notifications';
 
@@ -32,17 +37,38 @@ const theme = createTheme({
      * variant 默认 light：所有 tag 恒为浅底深字（见 `docs/badge.md`）。组件库默认是
      * filled（浓底白字），业务漏传 variant 就会冒出一枚反白标签，这里兜住；
      * 纯分类显式传 `default`，不该用外观表达「强调 / 选中」的再另说。
+     *
+     * light / default 两档的底色不走组件库 palette：暗色下它的 `light` 底会压成近黑、
+     * `default` 底是深灰 + 白字，tag 直接和所在面糊在一起。改按语义取自己的 tag 色板
+     * （`--app-tag-bg-*` / `--app-tag-ink-*`，两种主题同一档浅底深字），色板在
+     * `src/styles/global.scss`。
      */
     Badge: {
       defaultProps: {
         radius: 'sm',
         variant: 'light',
       },
-      vars: () => ({
-        root: {
-          '--badge-padding-x': '4px',
-        },
-      }),
+      vars: (theme: MantineTheme, props: BadgeProps) => {
+        /** light / default 两档都算 tag；filled / outline 等留给明确要另一种外观的场合 */
+        const isTag =
+          props.variant === undefined ||
+          props.variant === 'light' ||
+          props.variant === 'default';
+        const color = props.color ?? theme.primaryColor;
+
+        return {
+          root: {
+            '--badge-padding-x': '4px',
+            ...(isTag
+              ? {
+                  '--badge-bg': `var(--app-tag-bg-${color}, var(--app-tag-bg-gray))`,
+                  '--badge-color': `var(--app-tag-ink-${color}, var(--app-tag-ink-gray))`,
+                  '--badge-bd': 'none',
+                }
+              : {}),
+          },
+        };
+      },
     },
     Tooltip: {
       defaultProps: {

@@ -255,12 +255,27 @@
   --app-status-muted-soft: #d4dbd7;
 
   /*
-   * 中性 tag（端口 / 检查项、灰档状态这类无色相标签）的底与字：浅色下是浅灰底 + 深灰字。
-   * 暗色下不能直接沿用 status muted 那档——它比所在面还暗，压在瓦片 / 卡片上像浓底标签；
-   * 口径见 `docs/badge.md`「所有 tag 恒为浅色底 + 深色字」。
+   * tag 色板：浅底 + 深字，**两种主题同一档**，不跟随暗色反转。
+   * 组件库的 `light` 档在暗色下会把底压成近黑、`default` 档是深灰 + 白字，标签直接和
+   * 所在面糊在一起（瓦片角上几乎看不出边界）；这里统一给浅底，任何面上都看得出是一枚
+   * 标签。`main.tsx` 的 Badge `vars` 按语义色取 `--app-tag-bg-<color>` / `--app-tag-ink-<color>`，
+   * 口径见 `docs/badge.md`。
    */
-  --app-tag-bg: #d4dbd7;
-  --app-tag-ink: #4f5f5a;
+  --app-tag-bg-gray: #d5dbd7;
+  --app-tag-ink-gray: #3d4a45;
+  --app-tag-bg-teal: #cfe9df;
+  --app-tag-ink-teal: #0b5745;
+  --app-tag-bg-blue: #d5e6f5;
+  --app-tag-ink-blue: #15476e;
+  --app-tag-bg-red: #f7dad7;
+  --app-tag-ink-red: #8b2c24;
+  --app-tag-bg-orange: #f7e3c9;
+  --app-tag-ink-orange: #7b4a10;
+  --app-tag-bg-violet: #e1dcf6;
+  --app-tag-ink-violet: #473570;
+  /* 自写 tag（不走 Badge）默认取中性档 */
+  --app-tag-bg: var(--app-tag-bg-gray);
+  --app-tag-ink: var(--app-tag-ink-gray);
 
   /*
    * tip：固定深底浅字的提示（媒体预览这类 tip 压在画面上，不跟着主题反转）。
@@ -395,12 +410,6 @@ html[data-mantine-color-scheme='dark'] {
   --app-status-danger-fill-hover: #9c342d;
   --app-status-muted: #a2a6a5;
   --app-status-muted-soft: #1e2120;
-  /*
-   * 中性 tag：暗色下底必须压在所在面之上（surface #222524 → 这档 #2e3130），
-   * 不能沿用上面 muted-soft 的 #1e2120——那比面还暗，压上去读成浓底标签。
-   */
-  --app-tag-bg: #2e3130;
-  --app-tag-ink: #c5c8c7;
 
   /*
    * 暗色玻璃：提饱和收一档，免得彩色内容溢出；遮罩底色跟着翻成深色。
@@ -447,19 +456,6 @@ html[data-mantine-color-scheme='dark'] {
      代码靠等宽字体 + 芯片底色与标题区分，不会被读成小标题 */
   --app-code-bg: var(--app-surface-subtle);
   --app-code-color: var(--app-ink);
-}
-
-/*
- * 中性档 tag 的底：组件库运行时把 `--mantine-color-gray-light` 压成近黑 rgb(17 19 21)，
- * 比内容面还暗，灰档 Badge 压上去读成浓底标签。换成暗色中性 tag 的面上一档（见
- * `--app-tag-bg`）；语义色（teal / blue …）的 light 底本身带色相，能读出「这是我的颜色」。
- * 选择器多带一个 `:root`：要压过组件库注入的 `:root[data-mantine-color-scheme='dark']`，
- * 只写 `html[data-...]` 会被它盖回近黑。
- */
-html:root[data-mantine-color-scheme='dark'] {
-  --mantine-color-gray-light: var(--app-tag-bg);
-  --mantine-color-gray-light-color: var(--app-tag-ink);
-  --mantine-color-gray-light-hover: var(--app-panel-row-hover);
 }
 
 /* 背景透出时实色描线容易在亮画面上形成黑杠，统一降低描线的不透明度。 */

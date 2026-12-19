@@ -83,8 +83,8 @@
 
 /* 探测未通过才警示：正常端口与检查项保持同一档灰，不额外强调 */
 .tagMissing {
-  background: var(--app-status-danger-soft);
-  color: var(--app-status-danger);
+  background: var(--app-tag-bg-red);
+  color: var(--app-tag-ink-red);
 }
 
 /* 组间竖线：状态徽标 / 端口 / 检查项三组的分隔 */
