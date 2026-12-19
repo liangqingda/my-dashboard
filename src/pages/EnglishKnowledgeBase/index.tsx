@@ -27,6 +27,7 @@ import {
   LIST_LIMIT,
   SKELETON_ROWS,
   SORT_LABELS,
+  STATUS_COLORS,
   STATUS_LABELS,
   VIEW_MODES,
   VIEW_MODE_STORAGE_KEY,
@@ -255,7 +256,10 @@ const Review = () => {
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
       gridTrail.node.entries.map((record) => ({
-        tag: STATUS_LABELS[record.status],
+        tag: {
+          label: STATUS_LABELS[record.status],
+          color: STATUS_COLORS[record.status],
+        },
         copy: { label: '复制记录 ID', text: record.id },
         dock: {
           docked: dockedRecordIds.has(record.id),

@@ -244,10 +244,9 @@
   color: var(--mantine-color-blue-6);
 }
 
-/* 状态文字：与补充信息同一档弱化色，不跟强调色走（文件夹计数变蓝时状态仍是旁注） */
+/* 状态徽标：外壳统一渲染成 Badge，颜色 / 字色由 tag 色板接管；这里只锁不收缩、不换行 */
 .tag {
   flex: 0 0 auto;
-  color: var(--app-ink-faint);
 }
 
 @media (prefers-reduced-motion: reduce) {

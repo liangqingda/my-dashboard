@@ -5,6 +5,7 @@
  * 拖拽 / 落点 / 待拖拽 / 搬家的态样），图源与文案由调用方按自己的数据给。
  */
 
+import type { MantineColor } from '@mantine/core';
 import type {
   ButtonHTMLAttributes,
   ComponentPropsWithoutRef,
@@ -38,6 +39,17 @@ export type GridTileMediaBox = 'fill' | 'square' | 'compact' | 'none';
 /** 名称下一行补充信息的色调：文件夹计数用强调色，其余用弱化色 */
 export type GridTileMetaTone = 'muted' | 'accent';
 
+/**
+ * 末行状态徽标：文案 + 语义色。颜色取 `docs/badge.md` 的 tag 色板，不传走默认中性灰；
+ * 组件内部统一渲染成 `Badge`，调用方只给文案与语义，不自己拼胶囊。
+ */
+export type GridTileTag = {
+  /** 徽标文案（已归档 / 已掌握 / 学习中 这类） */
+  label: string;
+  /** 语义色；不传走默认中性 `gray` */
+  color?: MantineColor;
+};
+
 /** 网格瓦片的入参 */
 export type GridTileProps = {
   /** 名称：两行封顶（图源收成小方盒时可放宽），放不下尾部省略、悬停给全文 */
@@ -53,10 +65,10 @@ export type GridTileProps = {
   /** 补充信息的色调，默认弱化 */
   metaTone?: GridTileMetaTone;
   /**
-   * 末行的状态文字（已归档 / 已掌握 / 学习中 这类）：**排在 `meta` 之后**，两者都在时中间隔一条
-   * 短竖线（`TileMetaDivider`）。纯文字，不画底片 / 胶囊——一格一条状态，多了会挤掉名称那一行的注意力。
+   * 末行的状态徽标（已归档 / 已掌握 / 学习中 这类）：**排在 `meta` 之后**，两者都在时中间隔一条
+   * 短竖线（`TileMetaDivider`）。传文案与语义色，外壳统一渲染成 `Badge`；不传就没有。
    */
-  tag?: string;
+  tag?: GridTileTag;
   /** 盖在整格上的层（玻璃遮罩这类），由调用方给本体 */
   overlay?: ReactNode;
   /** 落点提示这类浮在瓦片上沿的一句文案 */

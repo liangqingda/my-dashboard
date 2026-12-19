@@ -182,7 +182,7 @@ const TechNotes = () => {
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
       gridTrail.node.entries.map((record) => ({
-        tag: record.mastered ? '已掌握' : undefined,
+        tag: record.mastered ? { label: '已掌握', color: 'teal' } : undefined,
         copy: { label: '复制相对路径', text: record.note },
         dock: {
           docked: noteDock.dockedNoteKeys.has(record.title),

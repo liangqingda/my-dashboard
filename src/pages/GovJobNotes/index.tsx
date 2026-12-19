@@ -31,6 +31,7 @@ import {
   buildCategoryMaps,
   buildColumns,
   buildRows,
+  KIND_BADGE_COLORS,
   KIND_LABELS,
   sortItems,
   updatedLabel,
@@ -140,7 +141,10 @@ const GovJobNotes = () => {
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
       gridTrail.node.entries.map((item) => ({
-        tag: KIND_LABELS[item.kind],
+        tag: {
+          label: KIND_LABELS[item.kind],
+          color: KIND_BADGE_COLORS[item.kind],
+        },
         key: item.name,
         meta: updatedLabel(item.updatedAt) || undefined,
         title: item.title,

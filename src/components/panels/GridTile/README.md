@@ -10,7 +10,7 @@
 
 - **只管一格长什么样**：`fill`（16:10 图源盒）、`square`（96 正方）、`compact`（随图标尺寸）、
   `none`（不套盒子，应用图标这类）四种图源形态；名称两行（`compact` 档可放到四行）；
-  末行一段补充信息 + 可选的一句状态文字。
+  末行一段补充信息 + 可选的一枚状态徽标。
 - **交互态是入参**：拖拽中、拖拽落点、禁止落点、正在搬家、在待拖拽区里，由调用方按状态传 `state`，
   样式映射只在这里改一次。
 - **不碰业务**：不判断文件类型、不拼体积 / 时间、不决定能不能拖；`onOpen` 不给就是不可点的展示格。
@@ -27,7 +27,7 @@
 | `label` / `labelLines` / `tipOff` | 名称与行数（默认 2）；`tipOff` 关掉截断后的全文提示 |
 | `media` / `mediaBox` | 图源与盒子形态（`fill` / `square` / `compact` / `none`） |
 | `meta` / `metaTone` | 名称下一行补充信息；文件夹计数用 `accent` |
-| `tag` | 末行的状态文字（已归档 / 已掌握 / 学习中 这类），排在 `meta` 之后、中间隔一条 `TileMetaDivider`；纯文字不画胶囊 |
+| `tag` | 末行的状态徽标（已归档 / 已掌握 / 学习中 这类），排在 `meta` 之后、中间隔一条 `TileMetaDivider`；传 `{ label, color }`，外壳统一渲染成 `xs` light `Badge` |
 | `overlay` / `hint` / `footer` / `actions` | 玻璃层、落点提示、下沿进度条、hover 操作组 |
 | `onOpen` / `ariaLabel` / `disabled` | 整格打开动作；不给就是展示格 |
 | `buttonRef` / `buttonProps` | 打开按钮的 ref（Tooltip 目标）与额外事件（悬停意图） |

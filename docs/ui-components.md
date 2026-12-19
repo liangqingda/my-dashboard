@@ -43,7 +43,7 @@
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
 | 笔记页的视图形态设置（网格 / 表格分段，可带一组「分组展示」开关） | `ViewModeFields`（技术方案、技术笔记、英语笔记、知识库共用；切到网格时分组行自动收起，见其 README） |
 | 文件夹 + 条目 + 顶部路径条的网格浏览（像访达一样逐层点进去） | `CollectionGrid`（方案 / 学习笔记 / 英语笔记 / 知识库 / 公考的网格形态共用，与文件页网格同一档观感；树由页面自己拼，下钻状态走其 `hooks/useCollectionTrail`，见其 README） |
-| 网格里的一格（文件夹 / 文件 / 应用 / 笔记条目） | `GridTile`（16:10 / 方盒 / 随图标 / 不套盒四档图源，名称两行、末行补充信息 + 状态文字、hover 操作组、拖拽与落点态；文件页三种瓦片与 `CollectionGrid` 共用这一份，见其 README） |
+| 网格里的一格（文件夹 / 文件 / 应用 / 笔记条目） | `GridTile`（16:10 / 方盒 / 随图标 / 不套盒四档图源，名称两行、末行补充信息 + 状态徽标、hover 操作组、拖拽与落点态；文件页三种瓦片与 `CollectionGrid` 共用这一份，见其 README） |
 | 瓦片 hover 浮出的那组图标按钮压的底片 | `TileActionBar`（半透明深底 + 描边 + 软影、折行、裸排三档；贴哪一角归调用方，文件页与笔记网格的复制都贴右上，见其 README） |
 | 一行可回退的路径（当前目录 / 当前分类） | `PathTrail`（根 + 逐段可点、末段只展示、无路径给占位；文件页目录面包屑与 `CollectionGrid` 共用，根统一配「家」图标 `IconHome`，见其 README） |
 | 弹层设置面板里的字段（标题 + 控件，可带当前值、可整行、可紧凑随内容宽） | `FreePanelField` |
@@ -69,14 +69,14 @@
 `components/panels/CollectionGrid`**，不再各页自拼瓦片网格。它给的是与文件页同一档观感：
 凹槽浅底、12px 等距留白、16:10 图源盒、文件夹图标 + 两行省略名称、顶部可回退的路径条。
 
-- 页面只给数据：`folders`（键 / 名称 / 子树计数）与 `entries`（键 / 名称 / 单行补充文案 / 状态文字 /
+- 页面只给数据：`folders`（键 / 名称 / 子树计数）与 `entries`（键 / 名称 / 单行补充文案 / 状态徽标 `{ label, color }` /
   悬停操作）；树怎么拼、分类怎么排归页面自己的 `utils/grid.ts`，下钻状态用同目录的 `useCollectionTrail`。
 - 条目悬停只有两颗（同一份 `NoteRowActions`，与表格行、看板行同一档）：程序坞（`entries[].dock` 的
   `{ docked, onToggle }`）与复制（`entries[].copy` 的 `{ label, text }`）。两者都按页面「给不给」出现，
   复制的值与收坞的身份都由页面给：笔记页抄相对路径、按标题认篇，英语知识库抄记录 ID、按记录 ID 认条。
   文件夹不给。这一组贴图源右上角，与文件页瓦片同一个角。
-- 状态是一句**状态文字**（`entries[].tag`）：排在末行 `meta` 之后、中间隔一条短竖线（`TileMetaDivider`，
-  与文件页「体积 ｜ 时长」同一根），不画胶囊 / 角标——图源上两个角都留给图本身与 hover 操作条。
+- 状态徽标（`entries[].tag`）排在末行 `meta` 之后、中间隔一条短竖线（`TileMetaDivider`，
+  与文件页「体积 ｜ 时长」同一根）；外壳统一渲染成 `xs` light `Badge`，页面只给文案与语义色，不在页面里自己拼胶囊。
 - 预览翻篇、计数、删除这类「作用域」按 `trail.node.entries` 算，保证和屏幕上看得见的那一份一致。
 - 网格里回上一层用 `⌘↑`，和能力一起由 `useCollectionTrail` 的 `canGoUp` / `goToParent` 给，页面挂到
   `MenuContentLayout` 的 `onNavigateParent`；键位监听只在布局里，页面不自己监听 `keydown`。

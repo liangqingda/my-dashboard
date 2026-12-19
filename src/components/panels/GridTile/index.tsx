@@ -6,7 +6,7 @@
  * 新页面要「像访达那样一格」直接用这个组件，不再复制瓦片样式。
  */
 
-import { UnstyledButton } from '@mantine/core';
+import { Badge, UnstyledButton } from '@mantine/core';
 
 import TileMetaDivider from '@/components/panels/TileMetaDivider';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
@@ -70,7 +70,7 @@ const GridTile = ({
           text={label}
         />
         {/*
-          * 末行：补充信息与状态文字（已归档 / 学习中 这类）并排，两者都在时中间隔一条短竖线。
+          * 末行：补充信息与状态徽标（已归档 / 学习中 这类）并排，两者都在时中间隔一条短竖线。
           * 只有一段就不画竖线——单段前面的竖线看起来像缺了半句。
           */}
         {meta === undefined && tag === undefined ? null : (
@@ -85,7 +85,14 @@ const GridTile = ({
               <TileMetaDivider />
             ) : null}
             {tag === undefined ? null : (
-              <span className={styles.tag}>{tag}</span>
+              <Badge
+                className={styles.tag}
+                color={tag.color}
+                size="xs"
+                variant="light"
+              >
+                {tag.label}
+              </Badge>
             )}
           </span>
         )}

@@ -6,6 +6,8 @@
 
 import type { Ref } from 'react';
 
+import type { GridTileTag } from '@/components/panels/GridTile/types';
+
 /** 路径条上的一段：除最后一段（当前文件夹）外都可点回那一层 */
 export type CollectionTrailItem = {
   /** 这一层文件夹的键：同一路径里唯一，用作渲染键 */
@@ -57,10 +59,10 @@ export type CollectionEntry = {
   /** 名称下的补充信息（更新时间这类单行文字），不传就不占这一行 */
   meta?: string;
   /**
-   * 末行的状态文字（已掌握 / 已归档 / 学习状态 / 知识点类型）：排在 `meta` 之后，
-   * 两者都在时中间隔一条短竖线。纯文字、不画胶囊——文案由页面按自己的口径给，不传就没有。
+   * 末行的状态徽标（已掌握 / 已归档 / 学习状态 / 知识点类型）：排在 `meta` 之后，
+   * 两者都在时中间隔一条短竖线。传文案与语义色，外壳统一渲染成 Badge；不传就没有。
    */
-  tag?: string;
+  tag?: GridTileTag;
   /** 悬停浮在右上角的复制按钮，不传就没有 */
   copy?: CollectionEntryCopy;
   /** 悬停浮在右上角的程序坞入口，不传就没有（与复制并排） */

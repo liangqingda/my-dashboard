@@ -69,7 +69,7 @@ const English = () => {
         return {
           tag:
             note.mastered && gridTrail.node.key !== MASTERED_GROUP_KEY
-              ? '已归档'
+              ? { label: '已归档', color: 'teal' }
               : undefined,
           copy: { label: '复制相对路径', text: getNoteRelativePath(note.name) },
           dock: {
