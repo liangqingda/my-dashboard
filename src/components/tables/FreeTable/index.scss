@@ -179,6 +179,34 @@
 }
 
 /*
+ * 表头下沿的分割线：段头吸顶后会盖住表头自己的下边线（`border-collapse` 下这条线有一半
+ * 落在表头盒外，正好被段头的底色压掉），看起来线就“没了”；表头这条边线本身是半透明的，
+ * 滚过去的行文字会从那一个像素里透出来，看着像表头和段头之间开了条缝。
+ * 这里由外框在表头下沿补一道：上 1px 画边线色（压在段头之上），下 1px 铺表头底色，
+ * 把段头没盖住的亚像素缝填掉；位置跟着 `--free-table-head-height` 走，滚动与缩放都不用重算，
+ * 也不挡点击（段头整行可点折叠）。
+ */
+.stickyFrame {
+  position: relative;
+}
+
+.stickyFrame::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--free-table-head-height, 0px) - 1px);
+  right: var(--app-scroll-rail);
+  left: 0;
+  height: 2px;
+  background-color: var(--app-table-head-bg);
+  background-image: linear-gradient(
+    var(--app-table-head-line) 0 50%,
+    transparent 50%
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/*
  * 段头吸顶（`stickyGroups`）：滚动时段头停在表头下沿；多级分组时业务侧按层级给
  * `--free-table-group-shift`（层级 × 一行段头高），二级段头就停在一级段头下沿、逐层往下叠。
  * 表头高度与段头行高由组件量出来写在 `--free-table-head-height` / `--free-table-group-height`

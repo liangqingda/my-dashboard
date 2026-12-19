@@ -52,6 +52,10 @@ const FreeTableBase = ({
     const table = frame.querySelector('table');
     const thead = frame.querySelector('thead');
 
+    /* 上一次写进外框的值：滚动里反复校正时只在真的变了才改样式，不白触发重算 */
+    let lastHead = -1;
+    let lastGroup = -1;
+
     const syncAnchor = () => {
       const headHeight =
         stickyHeader && thead !== null
@@ -64,8 +68,18 @@ const FreeTableBase = ({
       const groupRow = table?.querySelector('tbody > tr') ?? null;
       const groupHeight = groupRow?.getBoundingClientRect().height ?? 0;
 
-      frame.style.setProperty('--free-table-head-height', `${headHeight}px`);
-      frame.style.setProperty('--free-table-group-height', `${groupHeight}px`);
+      if (headHeight !== lastHead) {
+        lastHead = headHeight;
+        frame.style.setProperty('--free-table-head-height', `${headHeight}px`);
+      }
+
+      if (groupHeight !== lastGroup) {
+        lastGroup = groupHeight;
+        frame.style.setProperty(
+          '--free-table-group-height',
+          `${groupHeight}px`,
+        );
+      }
     };
 
     syncAnchor();
@@ -86,8 +100,45 @@ const FreeTableBase = ({
       observer.observe(thead);
     }
 
+    /**
+     * 表头高度偶尔会落后于实际（字体替换、页面缩放、窗口尺寸变化前后的时机差），
+     * 差一点就在表头与吸顶段头之间露出一条缝。滚动时顺带校一次，代价只是一帧一次读表头。
+     */
+    let scrollParent = table.parentElement;
+
+    while (scrollParent !== null) {
+      const { overflowY } = getComputedStyle(scrollParent);
+
+      if (overflowY === 'auto' || overflowY === 'scroll') {
+        break;
+      }
+
+      scrollParent = scrollParent.parentElement;
+    }
+
+    let pending = 0;
+
+    const onScroll = () => {
+      if (pending !== 0) {
+        return;
+      }
+
+      pending = requestAnimationFrame(() => {
+        pending = 0;
+        syncAnchor();
+      });
+    };
+
+    scrollParent?.addEventListener('scroll', onScroll, { passive: true });
+
     return () => {
       observer.disconnect();
+
+      if (pending !== 0) {
+        cancelAnimationFrame(pending);
+      }
+
+      scrollParent?.removeEventListener('scroll', onScroll);
       frame.style.removeProperty('--free-table-head-height');
       frame.style.removeProperty('--free-table-group-height');
     };
@@ -116,7 +167,13 @@ const FreeTableBase = ({
   }
 
   return (
-    <div className={styles.frame} ref={frameRef}>
+    <div
+      className={cx(
+        styles.frame,
+        stickyGroups && stickyHeader && styles.stickyFrame,
+      )}
+      ref={frameRef}
+    >
       <ScrollArea
         className={styles.scroll}
         scrollbarSize={6}
