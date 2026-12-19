@@ -4,8 +4,10 @@
  */
 
 import type { SortDirection } from '@/hooks/useTableSort';
+import { createChoiceCodec } from '@/utils/local-storage';
+import { scopedStorageKey } from '@/utils/page-storage';
 
-import type { StudySort, StudySortKey } from './types';
+import type { StudyGroupBasis, StudySort, StudySortKey } from './types';
 
 /** 表格里字段缺失时的占位，避免出现空单元格 */
 export const EMPTY_CELL = '—';
@@ -32,3 +34,33 @@ export const STUDY_STORAGE_SCOPE = 'tech-study';
 export const FILTER_PANEL_WIDTH = 264;
 
 export const FILTER_PANEL_MAX_HEIGHT = 'min(68vh, 560px)';
+
+/**
+ * 分组展示的存储键：刷新页面后保持上次的选择。
+ * 默认关闭——与改动前一样平铺，用户自己打开才切段。
+ */
+export const STUDY_GROUPED_STORAGE_KEY = scopedStorageKey(
+  STUDY_STORAGE_SCOPE,
+  'grouped',
+);
+
+/** 分组依据的存储键：默认分类，写坏的存储值回落分类 */
+export const STUDY_GROUP_BASIS_STORAGE_KEY = scopedStorageKey(
+  STUDY_STORAGE_SCOPE,
+  'group-basis',
+);
+
+/**
+ * 按分类分组时是否再按目录层级细分的存储键：默认关闭。
+ * 打开后 `study/database/表.md` 与 `study/database/表/…md` 并成「表」这一级段。
+ */
+export const STUDY_GROUP_NESTED_STORAGE_KEY = scopedStorageKey(
+  STUDY_STORAGE_SCOPE,
+  'group-nested',
+);
+
+/** 分组依据的编解码：只认两档，写坏的存储值回落分类 */
+export const STUDY_GROUP_BASIS_CODEC = createChoiceCodec<StudyGroupBasis>(
+  ['category', 'updated'],
+  'category',
+);

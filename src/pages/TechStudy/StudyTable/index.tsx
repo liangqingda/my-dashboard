@@ -1,34 +1,48 @@
 import { memo } from 'react';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
+import GroupHeader from '@/components/panels/GroupHeader';
 import FreeTable from '@/components/tables/FreeTable';
 import SortableTh from '@/components/tables/SortableTh';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import type { StudyRecord } from '@/utils/study-notes';
 
 import { EMPTY_CELL } from '../constants';
-import type { StudyTableProps } from '../types';
+import type { StudyGroup, StudyTableProps } from '../types';
 import { updatedAtLabel } from '../utils/study';
 
 import styles from './index.scss';
+
+/** 段头缩进的层级上限：再深的目录按这一档算，别把段名一路挤到右边 */
+const MAX_GROUP_DEPTH = 4;
 
 /**
  * 学习笔记表格：一行一篇，标题、分类、更新时间都是纯文字，点行打开预览。
  * 标题与更新时间两列可排序（默认更新时间新的在前，切换规则见 `useTableSort`）；
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只补列宽与内容。
- * 没有分类列的分组形态：学习笔记按领域分目录，但同一页里按时间看比按目录看更常用，
- * 分类只作为一个可筛选的短列。
+ *
+ * 分组显示时多一层段头行：按分类切段时「分类」列整列收起（段头已写着分类），
+ * 按目录层级细分时子段按 `depth` 逐层内缩，收起祖先段时整棵子树都不铺。
+ * 段头一律走公共 `GroupHeader`（与方案页 / 文件页同一颗），整行可点折叠；
+ * 一段一个组体（`FreeTable.GroupBody`），悬浮段内任意行时段头跟着变主色。
  */
 const StudyTable = memo(
   ({
-    records,
-    loading,
+    collapsedGroups,
     filtered,
-    sort,
-    onSort,
+    groups,
+    hideCategory,
+    loading,
     onOpen,
+    onSort,
+    onToggleGroup,
+    records,
+    sort,
     viewportRef,
   }: StudyTableProps) => {
+    /** 空态行的合并列数：跟着当前列数走，别让空态把表头撑出缺口 */
+    const columnCount = hideCategory ? 2 : 3;
+
     const renderRow = (record: StudyRecord) => (
       <FreeTable.Tr
         data-content-anchor={record.path}
@@ -43,46 +57,59 @@ const StudyTable = memo(
             text={record.title}
           />
         </FreeTable.Td>
-        <FreeTable.Td className={styles.categoryWidth}>
-          <FreeTruncatedText
-            className={styles.category}
-            ellipsis="end"
-            text={record.categoryLabel || record.category || EMPTY_CELL}
-          />
-        </FreeTable.Td>
+        {hideCategory ? null : (
+          <FreeTable.Td className={styles.categoryWidth}>
+            <FreeTruncatedText
+              className={styles.category}
+              ellipsis="end"
+              text={record.categoryLabel || record.category || EMPTY_CELL}
+            />
+          </FreeTable.Td>
+        )}
         <FreeTable.Td className={styles.timeWidth}>
           {updatedAtLabel(record.updatedAt) || EMPTY_CELL}
         </FreeTable.Td>
       </FreeTable.Tr>
     );
 
-    return (
-      <FreeTable tabularNums viewportRef={viewportRef}>
-        <FreeTable.Thead>
-          <FreeTable.Tr>
-            <SortableTh
-              className={styles.nameWidth}
-              label="标题"
-              onSort={onSort}
-              sort={sort}
-              sortKey="title"
-            />
-            <FreeTable.Th className={styles.categoryWidth} scope="col">
-              分类
-            </FreeTable.Th>
-            <SortableTh
-              className={styles.timeWidth}
-              label="更新时间"
-              onSort={onSort}
-              sort={sort}
-              sortKey="updated"
-            />
+    /** 一段：段头行 + 段内直属的行；收起时只留段头，子段由页面先滤掉 */
+    const renderGroup = (group: StudyGroup) => {
+      const collapsed = collapsedGroups.has(group.key);
+
+      return (
+        /* 一段一个组体：段头行放第一行，悬浮段内任意行段头都变主色 */
+        <FreeTable.GroupBody key={group.key}>
+          {/* 段头行整行可点折叠：外观、箭头与条数由 GroupHeader 给，行容器与 hover 由表格给 */}
+          <FreeTable.Tr
+            className={styles.groupRow}
+            onClick={() => onToggleGroup(group.key)}
+          >
+            <FreeTable.Td colSpan={columnCount}>
+              <div
+                className={styles.groupCell}
+                data-depth={Math.min(group.depth, MAX_GROUP_DEPTH)}
+              >
+                <GroupHeader
+                  collapsed={collapsed}
+                  count={group.count}
+                  label={group.label}
+                  onToggle={() => onToggleGroup(group.key)}
+                />
+              </div>
+            </FreeTable.Td>
           </FreeTable.Tr>
-        </FreeTable.Thead>
-        {records.length === 0 ? (
+          {collapsed ? null : group.rows.map(renderRow)}
+        </FreeTable.GroupBody>
+      );
+    };
+
+    /** 表格主体：没行就给空态；分组时一段一个组体，否则平铺 */
+    const renderBody = () => {
+      if (records.length === 0) {
+        return (
           <FreeTable.Tbody>
             <FreeTable.Tr>
-              <FreeTable.Td colSpan={3}>
+              <FreeTable.Td colSpan={columnCount}>
                 {loading ? (
                   <span className={styles.loading}>正在读取学习笔记…</span>
                 ) : (
@@ -103,9 +130,42 @@ const StudyTable = memo(
               </FreeTable.Td>
             </FreeTable.Tr>
           </FreeTable.Tbody>
-        ) : (
-          <FreeTable.Tbody>{records.map(renderRow)}</FreeTable.Tbody>
-        )}
+        );
+      }
+
+      if (groups === null) {
+        return <FreeTable.Tbody>{records.map(renderRow)}</FreeTable.Tbody>;
+      }
+
+      return groups.map(renderGroup);
+    };
+
+    return (
+      <FreeTable tabularNums viewportRef={viewportRef}>
+        <FreeTable.Thead>
+          <FreeTable.Tr>
+            <SortableTh
+              className={styles.nameWidth}
+              label="标题"
+              onSort={onSort}
+              sort={sort}
+              sortKey="title"
+            />
+            {hideCategory ? null : (
+              <FreeTable.Th className={styles.categoryWidth} scope="col">
+                分类
+              </FreeTable.Th>
+            )}
+            <SortableTh
+              className={styles.timeWidth}
+              label="更新时间"
+              onSort={onSort}
+              sort={sort}
+              sortKey="updated"
+            />
+          </FreeTable.Tr>
+        </FreeTable.Thead>
+        {renderBody()}
       </FreeTable>
     );
   },

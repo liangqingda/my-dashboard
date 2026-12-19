@@ -26,6 +26,29 @@
   color: var(--app-ink-soft);
 }
 
+/* 分组段头行：整行可点折叠；标题、箭头与条数走 `@/components/panels/GroupHeader`，
+   行 hover 浅底与「整组悬浮点亮段头」由 `FreeTable` 的组体统一给，这里不另写 */
+.groupRow {
+  cursor: pointer;
+}
+
+/* 嵌套段头：每深一层内缩一段，层级靠缩进与箭头读出来；超过四级按四级算（标记在 tsx 里夹过） */
+.groupCell[data-depth='1'] {
+  padding-left: 18px;
+}
+
+.groupCell[data-depth='2'] {
+  padding-left: 36px;
+}
+
+.groupCell[data-depth='3'] {
+  padding-left: 54px;
+}
+
+.groupCell[data-depth='4'] {
+  padding-left: 72px;
+}
+
 /* 首屏取数时占住一行，别让空态文案在加载完成前闪一下 */
 .loading {
   display: block;
