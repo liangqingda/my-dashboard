@@ -1,5 +1,5 @@
 /**
- * 设置面板的入参：视频去向 / 视频与图片封面 / 瓦片尺寸 / 筛选用多选还是单选 / 页面安全锁，
+ * 设置面板的入参：视频去向 / 视频与图片封面 / 瓦片尺寸 / 页面安全锁，
  * 值都由页面持有并持久化，面板只负责改。
  * 「截图后是否收进程序坞」不在这里：那是视频预览弹窗自己设置面板里的一项。
  */
@@ -8,7 +8,6 @@ import type {
   FilesViewMode,
   ImageThumbStyle,
   MoveMode,
-  TypeFilterMode,
   VideoOpenMode,
   VideoThumbStyle,
 } from '../../types';
@@ -31,16 +30,10 @@ export type SettingsPanelProps = {
   onVideoOpenModeChange: (mode: VideoOpenMode) => void;
   /** 改外部打开的应用 */
   onVideoAppChange: (app: string) => void;
-  /** hover 玻璃层透明度（0–100） */
-  /** 改 hover 玻璃层透明度 */
   /** 网格瓦片宽度（px） */
   tileWidth: number;
   /** 改网格瓦片宽度 */
   onTileWidthChange: (width: number) => void;
-  /** 类型筛选：多选 / 单选 */
-  filterMode: TypeFilterMode;
-  /** 改类型筛选的操作方式 */
-  onFilterModeChange: (mode: TypeFilterMode) => void;
   /** 列表是否按类型分组成段展示 */
   grouped: boolean;
   /** 改分组展示开关 */

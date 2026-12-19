@@ -233,13 +233,11 @@ const Files = () => {
             }
           }}
           onTogglePinnedFavorite={togglePinnedFavorite}
-          onTypeFilterModeChange={filterActions.changeFilterMode}
           onViewModeChange={state.setView}
           openPanel={openPanel}
           picking={picking}
           selectedCategories={selectedCategories}
           settings={settings}
-          typeFilterMode={settings.filterMode}
           view={view}
         />
       }

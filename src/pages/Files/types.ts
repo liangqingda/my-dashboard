@@ -8,9 +8,6 @@ import type { AppEntry, DirListing, FileCategory, FileEntry, FolderEntry } from 
 
 export type * from '@/contracts/files';
 
-/** 类型筛选的操作方式：多选（可勾多类）/ 单选（一次一类），在设置面板里切 */
-export type TypeFilterMode = 'multi' | 'single';
-
 /**
  * 一条快捷键：动作用一句话说清，键位按「先修饰键、后本体」排成一个个键帽。
  * 列表页与拖拽弹窗里认的键位都收在 `constants.ts` 的 `FILES_SHORTCUTS`（设置面板直接读那一份）。

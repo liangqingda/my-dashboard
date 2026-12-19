@@ -253,13 +253,12 @@ export const useFilesPageState = () => {
     onRefresh: () => void reload(),
   });
 
-  /** 只勾 App 自动切到系统应用目录；多选切单选时收敛成全部 */
-  const { changeFilterMode, changeSelectedCategories } = useFilesFilterActions({
+  /** 只勾 App 自动切到系统应用目录 */
+  const { changeSelectedCategories } = useFilesFilterActions({
     currentPath: listing?.path ?? null,
     onSelectedCategoriesChange,
     openDir: goToDir,
     selectedCategories,
-    setFilterMode: settings.setFilterMode,
   });
 
   /** 空态文案：筛过条件与真的空目录给不同一句话；不是空态就是 null */
@@ -289,7 +288,7 @@ export const useFilesPageState = () => {
     errorTitle,
     favorites,
     favoritesHook,
-    filterActions: { changeFilterMode, changeSelectedCategories },
+    filterActions: { changeSelectedCategories },
     fixedColumns,
     goToDir,
     handlePickDir,

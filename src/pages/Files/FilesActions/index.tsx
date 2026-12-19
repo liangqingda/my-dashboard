@@ -37,14 +37,12 @@ const FilesActions = ({
   ejecting,
   onEject,
   selectedCategories,
-  typeFilterMode,
   favoriteDisabled,
   favorites,
   isFavorite,
   keyword,
   loading,
   onSelectedCategoriesChange,
-  onTypeFilterModeChange,
   onCreateFolder,
   onKeywordChange,
   onMoveFavorite,
@@ -139,7 +137,6 @@ const FilesActions = ({
       >
         <TypeFilterPanel
           keyword={keyword}
-          mode={typeFilterMode}
           onChange={onSelectedCategoriesChange}
           onKeywordChange={onKeywordChange}
           onReset={() => {
@@ -161,13 +158,11 @@ const FilesActions = ({
         width="min(560px, calc(100vw - 24px))"
       >
         <SettingsPanel
-          filterMode={typeFilterMode}
           grouped={settings.grouped}
           imageThumbStyle={settings.imageThumbStyle}
           lockEnabled={settings.lockEnabled}
           lockPassword={settings.lockPassword}
           moveMode={settings.moveMode}
-          onFilterModeChange={onTypeFilterModeChange}
           onGroupedChange={settings.setGrouped}
           onImageThumbStyleChange={settings.setImageThumbStyle}
           onLockEnabledChange={settings.setLockEnabled}

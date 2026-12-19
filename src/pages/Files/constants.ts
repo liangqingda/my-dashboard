@@ -188,16 +188,10 @@ export const FILE_CATEGORY_OPTIONS = FILE_CATEGORY_VALUES.map((value) => ({
   value,
 }));
 
-/** 当前勾选的分类（多选是若干项，单选是一或全部）；刷新后保留，没写过时全选 */
+/** 当前勾选的分类（若干项）；刷新后保留，没写过时全选 */
 export const TYPE_FILTER_STORAGE_KEY = scopedStorageKey(
   FILES_STORAGE_SCOPE,
   'type-filter-selected',
-);
-
-/** 类型筛选的操作方式（多选 / 单选），在设置面板里切；没写过时多选 */
-export const TYPE_FILTER_MODE_STORAGE_KEY = scopedStorageKey(
-  FILES_STORAGE_SCOPE,
-  'type-filter-mode',
 );
 
 /**

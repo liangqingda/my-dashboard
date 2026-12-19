@@ -1,6 +1,6 @@
 /**
  * 文件页的设置项（持久化到 localStorage）：视频点击后去哪儿（弹窗预览 / 外部应用）、
- * 视频 / 图片瓦片封面摆什么、hover 玻璃层透明度、类型筛选用多选还是单选。
+ * 视频 / 图片瓦片封面摆什么、hover 玻璃层透明度。
  *
  * 「截图后是否收进程序坞」不在本页：它属于视频预览弹窗自己的设置面板（`useVideoSettings`），
  * 这里不另存一份、也不各自解释默认值。
@@ -31,7 +31,6 @@ import {
   LOCK_PASSWORD_STORAGE_KEY,
   MOVE_MODE_STORAGE_KEY,
   TILE_WIDTH_STORAGE_KEY,
-  TYPE_FILTER_MODE_STORAGE_KEY,
   VIDEO_APP_STORAGE_KEY,
   VIDEO_OPEN_MODE_STORAGE_KEY,
   VIDEO_THUMB_STYLE_STORAGE_KEY,
@@ -39,15 +38,9 @@ import {
 import type {
   ImageThumbStyle,
   MoveMode,
-  TypeFilterMode,
   VideoOpenMode,
   VideoThumbStyle,
 } from '../types';
-
-const FILTER_MODE_CODEC = createChoiceCodec<TypeFilterMode>(
-  ['multi', 'single'],
-  'multi',
-);
 
 /** 视频瓦片封面：视频帧 / 播放器图标 / 默认视频图标，脏值回落视频帧 */
 const VIDEO_THUMB_STYLE_CODEC = createChoiceCodec<VideoThumbStyle>(
@@ -99,10 +92,6 @@ export type UseFilesSettingsResult = {
   tileWidth: number;
   /** 改网格瓦片宽度 */
   setTileWidth: (width: number) => void;
-  /** 类型筛选：多选 / 单选 */
-  filterMode: TypeFilterMode;
-  /** 改类型筛选的操作方式 */
-  setFilterMode: (mode: TypeFilterMode) => void;
   /** 拖拽移动走弹窗还是直接拖到列表里的文件夹 */
   moveMode: MoveMode;
   /** 改拖拽移动的走法 */
@@ -143,10 +132,6 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
     TILE_WIDTH_STORAGE_KEY,
     TILE_WIDTH_CODEC,
   );
-  const [filterMode, setFilterMode] = useStoredState(
-    TYPE_FILTER_MODE_STORAGE_KEY,
-    FILTER_MODE_CODEC,
-  );
   const [moveMode, setMoveMode] = useStoredState(
     MOVE_MODE_STORAGE_KEY,
     MOVE_MODE_CODEC,
@@ -168,13 +153,11 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
   const tileWidth = snapTileWidth(storedTileWidth);
 
   return {
-    filterMode,
     grouped,
     imageThumbStyle,
     lockEnabled,
     lockPassword,
     moveMode,
-    setFilterMode,
     setGrouped,
     setImageThumbStyle,
     setLockEnabled,

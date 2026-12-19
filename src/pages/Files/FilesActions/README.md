@@ -12,7 +12,7 @@
 
 - 取数 / 禁用态：`loading`、`createDisabled`、`favoriteDisabled`、`picking`、`ejecting`。
 - 收藏：`favorites`、`isFavorite`、`onOpenFavorite`、`onToggleFavorite`、`onMoveFavorite`、`onRemoveFavorite`、`onTogglePinnedFavorite`。
-- 筛选：`keyword`、`onKeywordChange`、`selectedCategories`、`onSelectedCategoriesChange`、`typeFilterMode`、`onTypeFilterModeChange`。
+- 筛选：`keyword`、`onKeywordChange`、`selectedCategories`、`onSelectedCategoriesChange`。
 - 动作：`onCreateFolder`、`onPickDir`、`onEject`、`onViewModeChange`、`onPanelChange`。
 - 设置整组：`settings`（透传给 `SettingsPanel`）。
 
