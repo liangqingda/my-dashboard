@@ -10,6 +10,7 @@
 | 浅底深字：`light` 语义色档、`default` 中性灰档、自写 scss 的 `*-soft` 底 + ink / 语义色字 | ✅ 唯一形态 |
 | 浓底白字（`filled`） | ❌ 禁用。强调不换造型：留在 `light` 档提色阶 |
 | 透明底 / 白底 / 渐变底染字（`outline`、`subtle`、`transparent`、`white`、`gradient`） | ❌ 禁用。要弱化就降颜色，不脱底 |
+| 暗色下底比所在面还暗、又没有色相的近黑块（组件库 `gray` 的 `light` 默认值就是） | ❌ 禁用。会读成浓底标签，见下节 |
 
 落地点：
 
@@ -17,6 +18,16 @@
 2. 颜色只有一套语义板（见下节）；纯分类显式传 `variant="default"`，别落回主色。
 3. 「当前 / 选中 / 重点」仍在 `light` 档内换颜色表达，不引入第二套外观。
 4. 不走 `Badge` 的自写标签（服务行的端口 / 检查项）按「自写 tag」一节，同样浅底深字。
+
+## 暗色口径：底永远压在所在面之上
+
+「浅底深字」在暗色下的等价写法是 **比所在面亮一档的低饱和面 + 亮字**，不是把字翻成黑的：
+
+- 底不能比所在面更暗。暗一档又无色相，就是一枚压在面上的黑块，看着跟 `filled` 没区别。
+- 组件库的坑：暗色下 `--mantine-color-gray-light` 是近黑 `rgb(17 19 21)`，比内容面还暗。
+  `global.scss` 已把它换成中性 tag 的 `--app-tag-bg`（并用 `html:root[data-...]` 压过组件库注入的
+  `:root[data-...]`，否则会被盖回近黑）；语义色的 `light` 底本身带色相，能读出「这是我的颜色」，不动。
+- 换主题不改口径：只有一套 token 在两种主题下自动翻，不写 `background: dark; color: white` 这种实底。
 
 ## 语义色板（`light` 档下的 `color`）
 
@@ -39,11 +50,11 @@
 
 | 部位 | 取哪一档 | 不许 |
 | --- | --- | --- |
-| 底 | 与画布拉开一档的低饱和面：中性 `--app-status-muted-soft`，语义色 `--app-status-*-soft` | 透明底；`--app-accent` 这类实色主色当底 |
-| 字 | 该语义的深字档：中性 `--app-status-muted`，语义 `--app-status-ok` / `-warn` / `-danger` | `--app-ink-faint` 当 tag 字色（那是弱化说明文字，不是标签字） |
+| 底 | 中性 `--app-tag-bg`（暗色下已抬到所在面之上），语义色 `--app-status-*-soft` | 透明底；`--app-accent` 这类实色主色当底；暗色下比所在面还暗的 `--app-status-muted-soft` |
+| 字 | 中性 `--app-tag-ink`，语义色深字档 `--app-status-ok` / `-warn` / `-danger` | `--app-ink-faint` 当 tag 字色（那是弱化说明文字，不是标签字） |
 | 形 | 圆角 4px、左右 padding 4–7px、`line-height: 1.4`，与 Badge 同档 | 胶囊 `999px`、松垮 padding |
 
-- 暗色不反转：上面这组 token 在暗色下自动换成深色 soft 底 + 亮字，仍是「底弱于字」；不要手写「深底 + 白字」的实底 tag。
+- 中性这组（`--app-tag-bg` / `--app-tag-ink`）两套主题各给一档：浅色是浅灰底 + 深灰字，暗色是面上一档 + 亮字，底永远不塌到面以下。
 
 ## 外观与尺寸
 

@@ -73,8 +73,8 @@
 .tagMissing {
   padding: 1px 7px;
   border-radius: 4px;
-  background: var(--app-status-muted-soft);
-  color: var(--app-status-muted);
+  background: var(--app-tag-bg);
+  color: var(--app-tag-ink);
   font-family: var(--mantine-font-family-monospace);
   font-size: 0.7rem;
   line-height: 1.4;
