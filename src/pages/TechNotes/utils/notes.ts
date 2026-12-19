@@ -5,6 +5,7 @@
  */
 
 import { formatDateTime } from '@/utils/format';
+import { newestMsIn, sortGroupsByRecency } from '@/utils/group-recency';
 import type { TechCategory, TechNotesIndex, TechRecord } from '@/utils/tech-notes';
 
 import type { RecordGroup, TechSort } from '../types';
@@ -106,11 +107,11 @@ const fallbackLabel = (key: string, record: TechRecord): string => {
 };
 
 /**
- * 表格分组显示：把已排好序的行按分类切成段，段序跟索引里的分类清单
- * （`categories.json` 的顺序，也是页面「分类」筛选里的顺序）。
+ * 表格分组显示：把已排好序的行按分类切成段，段的先后按各段里最新一条的更新时间倒序
+ * （最近动过的分类排最前，与全站默认排序同一口径）。
  *
  * 段内不再重排：行序就是平铺时的排序结果，切段只决定「哪一段先出现」。
- * 清单里没声明的分类与没有分类的记录排在清单之后，彼此按段标题排，保证顺序稳定；
+ * 清单里没声明的分类与没有分类的记录同场比较时间，时间相同保持清单顺序；
  * 空分类不产生段（一段标题配零行没有意义），没有行时返回空数组。
  */
 export const groupByCategory = (
@@ -144,5 +145,8 @@ export const groupByCategory = (
     }))
     .toSorted((a, b) => a.label.localeCompare(b.label, 'zh'));
 
-  return [...groups, ...extras];
+  return sortGroupsByRecency(
+    [...groups, ...extras],
+    (group) => newestMsIn(group.rows, (row) => timeMs(row.updatedAt) ?? 0),
+  );
 };

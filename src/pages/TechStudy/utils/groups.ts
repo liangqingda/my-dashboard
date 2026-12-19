@@ -1,11 +1,12 @@
 /**
  * 学习笔记的分组切段：一级段按分类，往下按 `study/<分类>/<目录>/…` 的层级逐层分段。
  *
- * 与「技术方案」页的 `groupByCategory` 不共用：那边只把行按分类切一层、段序跟索引清单；
+ * 与「技术方案」页的 `groupByCategory` 不共用：那边只把行按分类切一层、段按组内最新时间倒序；
  * 这里还要读目录层级、把同名笔记并进同名子段，段键与段序的规则都不同，
  * 合成一份就得到处判断「现在是哪种分组」。
  */
 
+import { isoMs, newestMsIn, sortGroupsByRecency } from '@/utils/group-recency';
 import type { StudyCategory, StudyRecord } from '@/utils/study-notes';
 
 import type { StudyGroup } from '../types';
@@ -139,8 +140,10 @@ const nestedCategoryGroups = (
 /**
  * 分组切段。
  *
- * - 分类段序跟索引里的分类清单，清单外的分类排在后面、彼此按段标题排；
- * - 每个分类再按目录层级往下分：本段的直属行先铺，子段按标题排、每深一层 `depth` 加一；
+ * - 一级分类段按「分类里最新一条的更新时间」倒序，最近写过的分类排最前，与全站默认排序同一口径；
+ *   时间相同保持清单顺序，清单外的分类彼此按段标题排；
+ * - 每个分类内部再按目录层级往下分：本段的直属行先铺，子段按标题排、每深一层 `depth` 加一
+ *   （目录是导航层级，不参与时间排序）；
  * - 段内不再重排，行序就是表格当前的排序结果。
  */
 export const buildStudyGroups = (
@@ -166,12 +169,15 @@ export const buildStudyGroups = (
       ),
     );
 
-  const orderedKeys = [
-    ...categories
-      .map((item) => item.key)
-      .filter((key) => buckets.has(key)),
-    ...extraKeys,
-  ];
+  const orderedKeys = sortGroupsByRecency(
+    [
+      ...categories
+        .map((item) => item.key)
+        .filter((key) => buckets.has(key)),
+      ...extraKeys,
+    ],
+    (key) => newestMsIn(buckets.get(key) ?? [], (record) => isoMs(record.updatedAt)),
+  );
 
   return orderedKeys.flatMap((key) =>
     nestedCategoryGroups(

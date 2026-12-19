@@ -3,6 +3,8 @@
  * 两块纯计算从页面里挪出来，页面只接结果。
  */
 
+import { newestMsIn, sortGroupsByRecency } from '@/utils/group-recency';
+
 import { ENTRY_GROUP_KEYS } from '../constants';
 import type {
   AppEntry,
@@ -52,10 +54,6 @@ export type EntryGroup<T> = {
 const fileGroupKey = (file: FileEntry): EntryGroupKey =>
   file.category === 'app' ? 'other' : file.category;
 
-/** 一段里最新的修改时间：段与段之间按它倒序，不按分组键本身的先后 */
-const newestMsOf = (rows: FilesRow[]): number =>
-  rows.reduce((newest, row) => Math.max(newest, entryOf(row).updatedMs), 0);
-
 /**
  * 把表格行按类型归进分段：键集合固定，但段的先后按各段最新修改时间倒序，
  * 段内沿用 `rows` 已排好的修改时间顺序；空组丢掉。
@@ -70,14 +68,13 @@ export const groupRowsByType = (rows: FilesRow[]): EntryGroup<FilesRow>[] => {
     buckets[key] = [...(buckets[key] ?? []), row];
   }
 
-  return ENTRY_GROUP_KEYS.map((key) => ({
-    entries: buckets[key] ?? [],
-    key,
-  }))
-    .filter((group) => group.entries.length > 0)
-    .toSorted(
-      (left, right) => newestMsOf(right.entries) - newestMsOf(left.entries),
-    );
+  return sortGroupsByRecency(
+    ENTRY_GROUP_KEYS.map((key) => ({
+      entries: buckets[key] ?? [],
+      key,
+    })).filter((group) => group.entries.length > 0),
+    (group) => newestMsIn(group.entries, (row) => entryOf(row).updatedMs),
+  );
 };
 
 /** 按类型与关键词筛出这一页要展示的条目；还没拿到目录时全为空 */

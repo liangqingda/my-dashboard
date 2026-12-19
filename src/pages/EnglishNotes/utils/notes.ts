@@ -6,6 +6,7 @@
  */
 
 import { formatDateTime } from '@/utils/format';
+import { newestMsIn, sortGroupsByRecency } from '@/utils/group-recency';
 
 import type {
   NoteCategoryPlan,
@@ -95,7 +96,8 @@ const sortColumnNotes = (notes: NoteSummary[]): NoteSummary[] => {
  * 把笔记按类分列。
  *
  * 列的顺序与标题来自 `plan`（记录仓库的分类清单），本函数不维护分类表；
- * 空列也返回（笔记为空），由看板自己决定「这一列为空」还是「整目录为空」。
+ * 铺出来的列按「列里最新更新的一篇」倒序——最近动过的分类排最前，与全站默认排序同一口径；
+ * 空列沉到最后但照样返回（笔记为空），由看板自己决定「这一列为空」还是「整目录为空」。
  *
  * `grouped` 打开时，归档的笔记从原分类列挪到最后一列「已归档」——
  * 归档只是「这一篇学完了」，不再挤在分类列里占位置；关掉分组就回到原分类列，
@@ -120,11 +122,14 @@ export const groupNotesByCategory = (
     byCategory.set(key, bucket);
   }
 
-  const columns: NoteColumn[] = plan.columns.map(({ key, label }) => ({
-    key,
-    label,
-    notes: sortColumnNotes(byCategory.get(key) ?? []),
-  }));
+  const columns = sortGroupsByRecency(
+    plan.columns.map(({ key, label }) => ({
+      key,
+      label,
+      notes: sortColumnNotes(byCategory.get(key) ?? []),
+    })),
+    (column) => newestMsIn(column.notes, (note) => toNoteTimestamp(note.updatedAt)),
+  );
   const mastered = byCategory.get(MASTERED_GROUP_KEY);
 
   if (mastered === undefined) {

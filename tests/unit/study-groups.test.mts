@@ -21,7 +21,7 @@ const note = (
   updatedAt,
 });
 
-/** 索引里的分类清单（顺序即一级段序） */
+/** 索引里的分类清单（只兜底同刻的先后，不再决定一级段序） */
 const CATEGORIES = [
   { count: 0, key: 'database', label: '数据库' },
   { count: 0, key: 'backend', label: '后端' },
@@ -36,10 +36,10 @@ const TABLE_NOTES = [
 ];
 
 describe('学习笔记分组：按分类', () => {
-  it('一级段序跟分类清单，段内保持传入顺序，空分类不出段', () => {
+  it('一级段按组内最新更新时间倒序，段内保持传入顺序，空分类不出段', () => {
     const groups = buildStudyGroups(
       [
-        note('study/backend/连接池.md', 'backend', '后端'),
+        note('study/backend/连接池.md', 'backend', '后端', '2026-12-05T10:00:00+08:00'),
         ...TABLE_NOTES,
       ],
       CATEGORIES,
@@ -49,15 +49,15 @@ describe('学习笔记分组：按分类', () => {
 
     assert.deepEqual(
       firstLevel.map((group) => group.key),
-      ['study/database', 'study/backend'],
+      ['study/backend', 'study/database'],
     );
     assert.deepEqual(
       firstLevel.map((group) => group.label),
-      ['数据库', '后端'],
+      ['后端', '数据库'],
     );
     assert.deepEqual(
       firstLevel.map((group) => group.count),
-      [4, 1],
+      [1, 4],
     );
   });
 

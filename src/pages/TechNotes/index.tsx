@@ -93,7 +93,7 @@ const TechNotes = () => {
     [notesFilter, records, sort],
   );
 
-  /** 分组显示时的表格分段：段序跟分类清单；关掉分组就是 null，表格按平铺渲染 */
+  /** 分组显示时的表格分段：段按组内最新更新时间倒序；关掉分组就是 null，表格按平铺渲染 */
   const groups = useMemo(
     () => (grouped.grouped ? groupByCategory(visibleRecords, categories) : null),
     [categories, grouped.grouped, visibleRecords],

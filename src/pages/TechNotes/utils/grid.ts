@@ -1,10 +1,13 @@
 /**
  * 网格视图的文件夹树：根 → 分类组（父组，如「面试」）→ 分类 → 记录。
  *
- * 与表格分组（`utils/notes.ts` 的 `groupByCategory`）不是一套：那边只切一层段、段序跟分类清单；
- * 这里要按索引里的父组多一层可下钻的文件夹。空分类不产生文件夹——与「不产生零行的段」同一口径。
+ * 与表格分组（`utils/notes.ts` 的 `groupByCategory`）不是一套：那边只切一层段；
+ * 这里要按索引里的父组多一层可下钻的文件夹。两边的段序同一口径：
+ * 按段内最新更新时间倒序，最近动过的分类 / 父组排最前。空分类不产生文件夹——
+ * 与「不产生零行的段」同一口径。
  */
 
+import { isoMs, newestMsIn, sortGroupsByRecency } from '@/utils/group-recency';
 import type { CollectionNode } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
 import type {
   TechCategory,
@@ -112,10 +115,24 @@ export const buildTechGridTree = (
       return node === undefined ? [] : [node];
     });
 
+  /** 一个文件夹最新的时间：自己的记录与所有子文件夹一起比，父组才排得准 */
+  const recencyOf = (node: TechNode): number => {
+    let newest = newestMsIn(node.entries, (record) => isoMs(record.updatedAt));
+
+    for (const child of node.folders) {
+      newest = Math.max(newest, recencyOf(child));
+    }
+
+    return newest;
+  };
+
   return {
     count: records.length,
     entries: [],
-    folders: [...groupNodes, ...topCategories],
+    folders: [
+      ...sortGroupsByRecency(groupNodes, recencyOf),
+      ...sortGroupsByRecency(topCategories, recencyOf),
+    ],
     key: 'root',
     label: '全部',
   };

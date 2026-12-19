@@ -8,7 +8,7 @@ import type { RecordGroup, TechSort, TechSortKey } from '../types';
 export type NotesTableProps = {
   /** 当前要展示的笔记摘要（已按 `sort` 排好序） */
   rows: TechRecord[];
-  /** 分组显示时的分段（段序跟分类清单，清单外的分类与未分类排在后面）；不分组时为 null，按 `rows` 平铺 */
+  /** 分组显示时的分段（段按组内最新更新时间倒序，清单外的分类与未分类照常参与）；不分组时为 null，按 `rows` 平铺 */
   groups: RecordGroup[] | null;
   /** 已收起的段键（会话内状态，归页面持有）：段头据此换箭头，段内行不渲染 */
   collapsedGroups: ReadonlySet<string>;
