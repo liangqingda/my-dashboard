@@ -292,19 +292,21 @@
   font-size: 0.9em;
 }
 
+/* 代码块的字面只在这里定：字号 / 行距 / tab 宽度。外框、行号、复制与折叠条归 `ProseCode`。
+   字号必须落在 `pre` 上而不是 `code` 上：行号槽与代码共用这一个字号，行高才对得齐，
+   `ProseCode` 折叠时用的 `lh` 也只跟 `pre` 自己的行高挂钩。 */
 .prose pre {
-  overflow-x: auto;
-  margin: 0 0 14px;
-  padding: 12px 14px;
-  border: 1px solid var(--app-line);
-  background: var(--app-code-bg);
   color: var(--app-code-color);
+  font-size: 0.9em;
+  line-height: 1.55;
+  tab-size: 2;
 }
 
 .prose pre code {
   padding: 0;
   border: 0;
   background: none;
+  font-size: 1em;
 }
 
 .prose details {

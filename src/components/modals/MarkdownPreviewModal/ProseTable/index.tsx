@@ -14,6 +14,8 @@ import { Children, isValidElement } from 'react';
 import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 
+import { readNodeText } from '../utils/node-text';
+
 import styles from './index.scss';
 
 /** 单元格：富内容档单行不换行，超出尾部省略，截断才弹 tip；宽度随列现量，走 end 档 */
@@ -36,27 +38,6 @@ const ProseTh = ({ children }: ComponentProps<'th'>) => (
 /** 基础信息表里「记录 ID / 试卷 ID」行的标签原文：值格后面挂复制按钮，标签对不上的行原样放过 */
 const RECORD_ID_LABEL = '记录 ID / 试卷 ID';
 
-/** 递归拼出节点里的纯文本：字符串 / 数字拼接，元素往下钻，数组摊平；标签 / 值的提取来源 */
-const plainText = (node: ReactNode): string => {
-  if (node === null || node === undefined || typeof node === 'boolean') {
-    return '';
-  }
-
-  if (typeof node === 'string' || typeof node === 'number') {
-    return String(node);
-  }
-
-  if (Array.isArray(node)) {
-    return node.map(plainText).join('');
-  }
-
-  if (isValidElement(node)) {
-    return plainText((node.props as { children?: ReactNode }).children);
-  }
-
-  return '';
-};
-
 /**
  * 记录 ID 行：标签格原样渲染，值格把原文 children 与复制按钮排一行——复制动作归公共
  * `CopyIconButton`，这里只认这一行、不另写剪贴板逻辑；值为空时不挂按钮。
@@ -69,14 +50,14 @@ const ProseTr = ({ children }: ComponentProps<'tr'>) => {
     return <tr>{children}</tr>;
   }
 
-  const label = plainText((labelCell.props as { children?: ReactNode }).children).trim();
+  const label = readNodeText((labelCell.props as { children?: ReactNode }).children).trim();
 
   if (label !== RECORD_ID_LABEL) {
     return <tr>{children}</tr>;
   }
 
   const valueProps = valueCell.props as { children?: ReactNode };
-  const value = plainText(valueProps.children).trim();
+  const value = readNodeText(valueProps.children).trim();
 
   return (
     <tr>
@@ -102,7 +83,7 @@ const ProseTr = ({ children }: ComponentProps<'tr'>) => {
 const MIN_SHARE = 0.12;
 
 /** 递归统计节点里的文字长度：纯文本拼好再取长度，只当列宽权重 */
-const textLength = (node: ReactNode): number => plainText(node).length;
+const textLength = (node: ReactNode): number => readNodeText(node).length;
 
 /**
  * 列宽权重：把 thead / tbody 每一行的单元格文字长度按列累加。跨列的空态 / 段头

@@ -860,6 +860,27 @@ function checkFolderTileIsOnlyEntry() {
   }
 }
 
+/**
+ * 全局样式只有一个入口：`src/styles` 只放 `global.scss` 与第三方 `vendor.css`。
+ * `vite.config.ts` 的隐式 CSS Module 会把 src 下其余 `.scss` 的类名哈希掉，
+ * 而第三方（highlight.js、Mantine 的 `data-*` 属性）用的是固定类名——写进那些文件
+ * 构建照常通过、页面却一点效果都没有，只能靠肉眼发现。新开一个全局样式文件就是踩这条。
+ */
+const GLOBAL_STYLE_DIR = path.join(SRC, 'styles');
+const GLOBAL_STYLE_FILES = new Set(['global.scss', 'vendor.css']);
+
+function checkGlobalStylesHaveOneEntry() {
+  if (!existsSync(GLOBAL_STYLE_DIR)) return;
+
+  for (const entry of readdirSync(GLOBAL_STYLE_DIR)) {
+    if (GLOBAL_STYLE_FILES.has(entry)) continue;
+
+    errors.push(
+      `[结构] src/styles/${entry} 不是全局样式入口：src/ 下除 global.scss 的 .scss 都会被隐式 CSS Module 哈希，对接第三方固定类名 / data-* 属性的全局选择器写进 src/styles/global.scss`,
+    );
+  }
+}
+
 checkNoFeatures();
 checkPages();
 checkComponents();
@@ -875,6 +896,7 @@ checkSingleLineEllipsis();
 checkGroupHeaderIsOnlyEntry();
 checkKeyboardListeners();
 checkFolderTileIsOnlyEntry();
+checkGlobalStylesHaveOneEntry();
 
 if (errors.length > 0) {
   console.error('[×] 结构检查未通过：');
@@ -883,5 +905,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / Checkbox / Radio / react-markdown）、提示唯一入口（notify）、换块方向唯一入口、分组段头唯一入口（GroupHeader）、文件夹瓦片唯一入口（CollectionGrid）、单行省略归属、键位归属与入口文档索引符合约定',
+  '[✓] 结构检查通过：pages 目录组织、公共组件分类目录与 README、菜单页布局、Free 层唯一入口（Modal / Table / TextInput / ActionIcon / Checkbox / Radio / react-markdown）、提示唯一入口（notify）、换块方向唯一入口、分组段头唯一入口（GroupHeader）、文件夹瓦片唯一入口（CollectionGrid）、全局样式单入口（global.scss）、单行省略归属、键位归属与入口文档索引符合约定',
 );

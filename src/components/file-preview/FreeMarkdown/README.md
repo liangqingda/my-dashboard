@@ -5,8 +5,9 @@
 
 ## 它锁了什么
 
-- **渲染栈**：`react-markdown` + `remark-gfm`（表格、任务列表、删除线）+ `rehype-raw`（行内 HTML），
-  插件表在 `constants.ts` 里固定一份引用，别处不再各自配一套；
+- **渲染栈**：`react-markdown` + `remark-gfm`（表格、任务列表、删除线）+ `rehype-raw`（行内 HTML）
+  + 自己的代码着色步骤（`utils/syntax-highlight.ts`，引擎用 `lowlight`），插件表在 `constants.ts` 里
+  固定一份引用，别处不再各自配一套；
 - **只按内容重解析**：组件吃 `markdown` 一个字符串并 `memo`，同一份内容重复渲染直接复用上次结果
   （长文档整篇解析要几十毫秒）；调用方不必再包 `useMemo`，也不要为了「优化」把原文切成段分别渲染。
 
@@ -39,6 +40,22 @@
 跳过的链接：`href` 以 `#` 开头的同文档锚点（弹窗里的跳转 / 子区域预览，开新标签只会得到一张空页）、
 `note://` 双链内部链接、没有 `href` 的 `<a id|name>` 锚点定义。
 
+## 代码块着色
+
+围栏带语言（`language-ts` 这类）的代码块由 `utils/syntax-highlight.ts` 拆成 highlight.js 的 token 类名
+（`hljs-keyword`、`hljs-string`…）。颜色不在渲染层：`src/styles/global.scss` 按类名取
+`--app-code-*` 令牌，浅暗两套同源。
+
+- **引擎用 `lowlight`，不用 `rehype-highlight`**：后者把 highlight.js 的 `common`（37 门语言）静态打进
+  产物，传 `languages` 只在运行时换注册表，`common` 照旧进包——预览弹窗那个 chunk 会被顶过 500 kB
+  的告警线。自己挂 lowlight 后，产物里只有 `utils/syntax-highlight.ts` 列出的那十几门。
+- **只认登记过的语言**：没写语言、或写了 `go` / `lua` 这类没登记的，原样输出，不开自动识别——纯文本块
+  不该被猜成某门语言整块染色。加一门语言：import 它的 grammar，按规范名加进 `CODE_LANGUAGES`，
+  `js` / `ts` / `sh` / `yml` 这些短写由 grammar 自带的 aliases 认。
+- **认不认识只暴露一个判断**：`isCodeLanguageRegistered(token)`。渲染层要显示「未支持着色」这类提示时问它，
+  不自己列一份语言名单——名单只在这里有一份。
+- 行内 HTML 手写的代码块同样要写 `class="language-…"` 才着色。
+
 ## props
 
 见 `index.tsx` 的 `FreeMarkdownProps`：
@@ -46,7 +63,7 @@
 | prop | 说明 |
 | --- | --- |
 | `markdown` | 原文（唯一必传） |
-| `components?` | 调用方补的节点覆盖（表格排版这类渲染之外的排版增量）；渲染栈（插件表）仍锁在本组件。覆盖对象要在模块级定义成常量：`memo` 浅比较 props，内联对象每次都是新身份，会冲掉缓存 |
+| `components?` | 调用方补的节点覆盖（表格排版、代码块框体这类渲染之外的排版增量）；渲染栈（插件表）仍锁在本组件。覆盖对象要在模块级定义成常量：`memo` 浅比较 props，内联对象每次都是新身份，会冲掉缓存（本项目的合成点在 `MarkdownPreviewModal/utils/prose-components.ts`） |
 
 ## 边界
 

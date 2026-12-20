@@ -1,0 +1,86 @@
+/* 代码块：head（语言角标 + 复制）、行号槽与代码本体、超长时的折叠条。
+   外框（描边 / 8px 圆角 / chrome 底）只在这里给一次；`.prose pre` 那份只管字号、行距与
+   `tab-size`，两处都不许再拼第二套形状。行号槽留在 `pre` 里，与代码同吃一份字体度量，
+   行高才对得齐；横向滚动时它 sticky 在左侧，编号不会被长行推走。 */
+
+.block {
+  margin: 0 0 14px;
+  border: 1px solid var(--app-line);
+  border-radius: 8px;
+  background: var(--app-code-bg);
+  overflow: hidden;
+}
+
+.head {
+  height: 28px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--app-line);
+  color: var(--app-code-chrome-ink);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+/* 角标文案按代码口径用等宽字：语言名本身就是个技术标识，与正文的说法分开 */
+.language {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mantine-font-family-monospace);
+}
+
+/* 未登记的提示不走等宽字、也不另配颜色：读起来是一句说明，不是第二个角标 */
+.unsupported {
+  font-family: var(--mantine-font-family);
+}
+
+.body {
+  position: relative;
+}
+
+.block pre {
+  display: flex;
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+/* 行号槽：字号跟着 `code` 走（见父层的 `.prose pre code`），否则两列的行高对不齐。
+   `margin-right` 给竖线右边留一口气：贴着实线起排的代码读起来像被框住了；这段留白由
+   `box-shadow` 垫同底色——它是 sticky 定位、盖在代码之上，横向滚动时文字才不会从缝里透出来 */
+.gutter {
+  position: sticky;
+  left: 0;
+  flex: none;
+  margin-right: 14px;
+  padding-right: 12px;
+  border-right: 1px solid var(--app-line);
+  background: var(--app-code-bg);
+  box-shadow: 14px 0 0 var(--app-code-bg);
+  color: var(--app-code-chrome-ink);
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+}
+
+/* 折叠态要连纵向一起裁：`pre` 平时是 `overflow-x: auto`，只压 max-height 会换来一条竖向滚动条 */
+.block .collapsed {
+  overflow: hidden;
+}
+
+/* 折起处的渐隐：贴住裁切边，提示下面还有内容 */
+.fade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 48px;
+  background: linear-gradient(to bottom, transparent, var(--app-code-bg));
+  pointer-events: none;
+}
+
+/* 折叠条：与外框同宽的一整条，上缘一道细线把它和代码分开 */
+.toggle {
+  border-top: 1px solid var(--app-line);
+  border-radius: 0;
+  font-weight: 400;
+}

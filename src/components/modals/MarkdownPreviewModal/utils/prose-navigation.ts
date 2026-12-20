@@ -5,7 +5,7 @@
  * 各自再写一遍就等于养两个版本的滚动口径。
  */
 
-import { NOTE_LINK_SCHEME } from '@/components/file-preview/FreeMarkdown/utils';
+import { NOTE_LINK_SCHEME } from '@/components/file-preview/FreeMarkdown/utils/links';
 
 import { HEADING_SELECTOR } from '../constants';
 

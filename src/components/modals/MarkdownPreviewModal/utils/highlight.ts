@@ -13,8 +13,12 @@
 /** 高亮标记上的属性：清理时按它定位，不碰页面上别处可能出现的 `mark` */
 const HIGHLIGHT_ATTR = 'data-keyword-highlight';
 
-/** 代码相关容器：里面的文本不参与高亮 */
-const CODE_SELECTOR = 'pre, code';
+/**
+ * 代码相关容器：里面的文本不参与高亮。
+ * `[data-code-chrome]` 是代码块的框体部件（语言角标、行号槽）——它们不是正文，命中关键词时
+ * 也不该被打标，否则角标或行号会被包上 `mark` 打断排版。
+ */
+const CODE_SELECTOR = 'pre, code, [data-code-chrome]';
 
 /** 转义正则元字符：关键词是用户输入，不能直接拼进 `new RegExp` */
 const escapeRegExp = (text: string): string =>

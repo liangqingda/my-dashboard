@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { remarkWikilinks } from '../../src/components/file-preview/FreeMarkdown/utils.ts';
+import { remarkWikilinks } from '../../src/components/file-preview/FreeMarkdown/utils/links.ts';
 
 type Node = {
   type: string;

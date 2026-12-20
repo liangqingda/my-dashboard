@@ -63,6 +63,32 @@
 浅色下 chrome 比画布纸（`--app-bg`）略沉一档，芯片靠 `--app-line` 细边与纸面分开。
 新的 Markdown 渲染面复用这组令牌，不要在页面里另挑代码配色。
 
+**代码块外形**：整块是「head 条 + 代码 + 折叠条」的一只框，外框与表格同一档 8px 圆角、`1px --app-line`
+细边、底色同样是 chrome 档；行距收紧到 1.55（正文 1.85 按行读太松）、`tab-size: 2`；行内代码保持
+2px 小圆角 + chip 底，不进这只框。不要把它改回直角方框，也不要在别处再拼一套框。
+
+**代码块框体**（`ProseCode/`，经 `utils/prose-components.ts` 覆盖 `pre`）：`FreeMarkdown` 只渲染节点，
+这里接管 `pre` 之后才能拿到原文与行数——
+
+- **head 一条**：左边语言角标（`TypeScript` / `SQL` / `纯文本`），右边公共 `CopyIconButton` 复制整段代码；
+  没写语言的块只留复制按钮，角标不虚空位；角标文案表在 `ProseCode/constants.ts`，查不到就退回 token 本身。
+- **未登记语言**：角标仍显示作者写的 token（`go`），后面跟一句「未支持着色」——认不认识只问
+  `FreeMarkdown/utils/syntax-highlight.ts` 的 `isCodeLanguageRegistered`，与着色同一条判断，不另列名单。
+- **行号**：两行起才给（单行块旁边挂个「1」只是噪音）；行号槽在 `pre` 里，与代码同吃一份字号行高，
+  横向滚动时 sticky 在左侧，编号不被长行推走。字号因此落在 `pre` 上、`code` 归 `1em`，改回
+  `code` 自带字号会让两列错行。
+- **超长折叠**：超过 24 行（`COLLAPSE_LINE_LIMIT`）默认折起，底部渐隐 + 「展开全部（共 N 行）」，
+  展开后同一处变「收起」；折叠高度按 `pre` 自己的行高算（`calc(24lh + 24px)`），裁切走 `overflow: hidden`，
+  否则 `overflow-x: auto` 会换来一条竖向滚动条。
+- **head 与行号槽挂 `data-code-chrome`**：正文关键词打标跳过它们（`utils/highlight.ts` 的 `CODE_SELECTOR`），
+  否则筛关键词会把角标或行号包上 `mark` 打断排版。
+
+**代码语法着色**：围栏写了语言（如 `ts` / `sql`）就按 highlight.js 的类名上色（着色步骤在
+`FreeMarkdown/utils/syntax-highlight.ts`），四档语义色 `--app-code-keyword` / `-entity` / `-string` / `-number`
+与 `--app-code-comment` 都在 `src/styles/global.scss`，类名映射在同一文件末尾的「代码块语法着色」段；
+框体说明字（角标 / 行号）取 `--app-code-chrome-ink`，比注释再弱一档但仍过 4.5:1。
+没写语言的块、以及不认识的 `language-*` 原样输出（不开自动识别），`txt` 这类纯文本块不该被猜成某门语言。
+
 **引用块（blockquote）**：底色同样取 chrome 档 `--app-surface-subtle`，不抬成纯白卡片
 （`--app-surface`）——纯白压在画布纸上晃眼、像贴了一块白纸，与代码块同一条理由；左侧 2px
 主色竖线是它唯一的强调，底色只做衬托，不再另描细边。

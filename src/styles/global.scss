@@ -306,6 +306,27 @@
   --app-code-bg: var(--app-surface-subtle);
   --app-code-color: var(--app-ink);
 
+  /*
+   * code 语法着色：只给代码块里的 token 上色，底色与字色仍走上面那组。
+   * 四档语义色 + 代码本体墨色，够分清「关键字 / 实体 / 字符串 / 数字 / 注释」，
+   * 不照搬 highlight.js 那套高饱和彩虹——正文靠墨色深浅分主次，代码是嵌在纸面上的批注，
+   * 颜色越多越抢正文。关键色直接复用主色 `--app-accent-strong`，与全站同源；
+   * 其余四档各自定值，都压在 chrome 底（`--app-surface-subtle` #ccd4cf）上量过对比度 ≥ 4.5:1。
+   * 暗色块里换成同色相抬亮的一档（见下面暗色块）。类名映射见本文件末尾的「代码块语法着色」，
+   * 新的 Markdown 渲染面复用这组令牌，不要再另挑代码配色。
+   */
+  --app-code-keyword: var(--app-accent-strong);
+  --app-code-entity: #2f5773;
+  --app-code-string: #6a5312;
+  --app-code-number: #8d3f24;
+  /* 注释比 --app-ink-faint 再深一档：faint 落在 chrome 底上只有 3.6:1，代码字号小，读不动 */
+  --app-code-comment: #4d5c56;
+  /*
+   * 代码块框体里的说明字：语言角标与行号。它们是框体的一部分、不是正文，所以要弱于代码本体，
+   * 又不能弱到读不出——`--app-ink-faint` 在 chrome 底上只有 3.6:1，单独定一档（4.9:1）。
+   */
+  --app-code-chrome-ink: #4a5952;
+
   /* spacing */
   --app-space-sm: 0.5rem;
   --app-space-md: 1rem;
@@ -476,6 +497,16 @@ html[data-mantine-color-scheme='dark'] {
      代码靠等宽字体 + 芯片底色与标题区分，不会被读成小标题 */
   --app-code-bg: var(--app-surface-subtle);
   --app-code-color: var(--app-ink);
+
+  /* 暗色语法着色：与浅色同一份色相，只是抬亮到 chrome 底（#282b2a）上读得清；
+     关键字仍跟主色走，其余三档与浅色一一对应，注释直接用 `--app-ink-faint`（对底 5.8:1） */
+  --app-code-keyword: var(--app-accent-strong);
+  --app-code-entity: #93b8d8;
+  --app-code-string: #d9b978;
+  --app-code-number: #e59a6f;
+  --app-code-comment: var(--app-ink-faint);
+  /* 框体说明字（语言角标 / 行号）：比注释再暗一档，压在 #282b2a 上 4.7:1，够读又不抢代码 */
+  --app-code-chrome-ink: #8f9493;
 }
 
 /* 背景透出时实色描线容易在亮画面上形成黑杠，统一降低描线的不透明度。 */
@@ -781,6 +812,63 @@ html::-webkit-scrollbar-thumb {
  */
 [data-menu-dropdown] {
   box-shadow: var(--app-float-shadow-popover);
+}
+
+/*
+ * 代码块语法着色（highlight.js 的类名，由 `FreeMarkdown/utils/syntax-highlight.ts` 产出）。
+ *
+ * 只能写在本文件：`src/` 下其余 `.scss` 都会被隐式 CSS Module 哈希（见 `vite.config.ts`
+ * 的 `implicitScssModules`），而 highlight.js 产出的是固定类名 `.hljs-*`，哈希后对不上，
+ * 表现是「代码块拆出了 token 但一点颜色都没有」。同理，任何对接第三方固定类名 /
+ * `data-*` 属性的全局选择器都归这里。
+ *
+ * 全站只有这一份：Markdown 预览弹窗、子区域预览、文件页的内置预览都走 `FreeMarkdown`，
+ * token 类名一样，配色不该随调用方变。颜色一律取 `--app-code-*` 令牌，不写死色值。
+ *
+ * 只覆盖「需要和墨色正文拉开」的几类 token：关键字、实体（函数 / 类型 / 标签）、字符串、数字。
+ * 变量、运算符、属性、标点保持代码块本体字色（`--app-code-color`），不给它们另挑颜色：
+ * 代码是嵌在纸面上的一块批注，颜色越多越抢正文，区分度也越靠噪。
+ */
+.hljs-comment,
+.hljs-quote {
+  color: var(--app-code-comment);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-doctag,
+.hljs-meta,
+.hljs-selector-tag,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-selector-pseudo,
+.hljs-template-tag {
+  color: var(--app-code-keyword);
+}
+
+/* 实体档：函数名、类名、类型、标签名。比关键字低一档色相偏移，读者能一眼分出「这是谁」 */
+.hljs-title,
+.hljs-built_in,
+.hljs-type,
+.hljs-section,
+.hljs-tag,
+.hljs-name {
+  color: var(--app-code-entity);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-link,
+.hljs-addition {
+  color: var(--app-code-string);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-deletion {
+  color: var(--app-code-number);
 }
 
 @media (prefers-reduced-motion: reduce) {
