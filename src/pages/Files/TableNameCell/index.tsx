@@ -93,7 +93,7 @@ const TableNameCell = ({
         className={styles.name}
         disabled={tipsOff}
         ellipsis="middle"
-        lines={1}
+        lines={2}
         text={entry.name}
       />
       {cloudPlaceholder ? (

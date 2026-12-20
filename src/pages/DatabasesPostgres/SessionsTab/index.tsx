@@ -152,6 +152,7 @@ const SessionsTab = ({ mode }: SessionsTabProps) => {
               <FreeTable.Td>
                 <FreeTruncatedText
                   ellipsis="end"
+                  lines={2}
                   text={waitTextOf(session.waitType, session.waitEvent)}
                 />
               </FreeTable.Td>
@@ -162,7 +163,7 @@ const SessionsTab = ({ mode }: SessionsTabProps) => {
               </FreeTable.Td>
               <FreeTable.Td>
                 {session.query ? (
-                  <FreeTruncatedText ellipsis="end" text={session.query} />
+                  <FreeTruncatedText ellipsis="end" lines={2} text={session.query} />
                 ) : (
                   <Text c="dimmed" size="sm">
                     —

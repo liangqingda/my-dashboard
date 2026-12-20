@@ -51,6 +51,7 @@ const CollectionFolderRow = ({
           <FreeTruncatedText
             className={styles.label}
             ellipsis="end"
+            lines={2}
             text={folder.label}
           />
         </UnstyledButton>

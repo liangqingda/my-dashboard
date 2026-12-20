@@ -328,6 +328,7 @@ const FilesTable = memo(
               <FreeTruncatedText
                 className={styles.kind}
                 ellipsis="end"
+                lines={2}
                 text={categoryText}
               />
             </FreeTable.Td>

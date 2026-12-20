@@ -96,6 +96,7 @@ const NotesTable = memo(({
           <FreeTruncatedText
             className={styles.name}
             ellipsis="end"
+            lines={2}
             onClick={open}
             text={row.note.name}
           />
@@ -104,6 +105,7 @@ const NotesTable = memo(({
           <FreeTruncatedText
             className={styles.topic}
             ellipsis="end"
+            lines={2}
             text={row.topicLabel || EMPTY_CELL}
           />
         </FreeTable.Td>
@@ -113,6 +115,7 @@ const NotesTable = memo(({
               <FreeTruncatedText
                 className={styles.category}
                 ellipsis="end"
+                lines={2}
                 text={row.categoryLabel}
               />
               {masteredLabel}

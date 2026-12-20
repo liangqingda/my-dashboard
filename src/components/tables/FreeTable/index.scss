@@ -59,16 +59,48 @@
 
 /*
  * 表头标题一律单行：窄列（操作列 / 计数列）标题也不许折成两行，列宽按标题与按钮预留；
- * 业务不用在列样式里各写一份 nowrap。数据单元格独立档单行：长文案交内层 FreeTruncatedText
- * 尾部省略 + hover tip，数字 / 日期列直接渲染也不把行高撑开；embedded 跟着外层排
- * （编辑器输入框、详情表的值列允许折行）不参与。
+ * 业务不用在列样式里各写一份 nowrap。数据单元格独立档最多两行：超出的部分由 `.cell`
+ * 用 line-clamp 收掉，长文案仍由内层 FreeTruncatedText 尾部省略 + hover tip 出全量；
+ * embedded 跟着外层排（编辑器输入框、详情表的值列允许折行）不参与。
  */
 .table th {
   white-space: nowrap;
 }
 
 .table:not(.embedded) td {
-  white-space: nowrap;
+  white-space: normal;
+}
+
+/* embedded 与编辑器网格里 `.cell` 不生成盒子，DOM 里多包的一层不影响原有排版 */
+.cell {
+  display: contents;
+}
+
+/*
+ * 独立档的数据单元格最多两行：`td` 本身是 table-cell，不能直接 line-clamp，
+ * 由 `FreeTable.Td` 包进来的 `.cell` 收口。两行以内正常排版，第三行起截掉。
+ */
+.table:not(.embedded) td > .cell {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/*
+ * clamp 容器里的子项按内容收缩（`-webkit-box` 的 item 不像 block 子元素那样自动占满），
+ * 长标题会先撑出单元格再被裁掉、内层也量不出截断。限一道最大宽度让它回到列宽内折行，
+ * 两行的省略号与 tip 才落在正确的位置。
+ */
+.table:not(.embedded) td > .cell > * {
+  max-width: 100%;
+}
+
+/* 首屏骨架：两根条对齐两行数据行，第二根短一截，读完后换真实行不跳高度 */
+.skeletonCell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 /*

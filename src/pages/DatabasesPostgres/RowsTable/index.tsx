@@ -42,7 +42,7 @@ const renderCell = (cell: DbCell) => {
     return <span className={styles.null}>NULL</span>;
   }
 
-  return <FreeTruncatedText ellipsis="end" text={cellText(cell)} />;
+  return <FreeTruncatedText ellipsis="end" lines={2} text={cellText(cell)} />;
 };
 
 const RowsTable = ({

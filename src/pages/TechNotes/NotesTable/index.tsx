@@ -87,6 +87,7 @@ const NotesTable = memo(
           <FreeTruncatedText
             className={styles.name}
             ellipsis="end"
+            lines={2}
             onClick={() => onOpen(record)}
             text={record.title}
           />
@@ -95,6 +96,7 @@ const NotesTable = memo(
           <FreeTruncatedText
             className={styles.summary}
             ellipsis="end"
+            lines={2}
             text={record.summary || EMPTY_CELL}
           />
         </FreeTable.Td>
@@ -104,6 +106,7 @@ const NotesTable = memo(
               <FreeTruncatedText
                 className={styles.category}
                 ellipsis="end"
+                lines={2}
                 text={categoryLabel(categoryLabels, record.category)}
               />
               {record.mastered ? (
@@ -123,6 +126,7 @@ const NotesTable = memo(
           <FreeTruncatedText
             className={styles.order}
             ellipsis="end"
+            lines={2}
             text={record.routeOrder || EMPTY_CELL}
           />
         </FreeTable.Td>

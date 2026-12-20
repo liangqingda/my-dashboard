@@ -19,7 +19,7 @@
 | 图标按钮 + 就近弹层 | `IconPopoverButton`（按钮本体是 `FreeIconAction`，别自己拼 `Popover` + `ActionIcon`；弹层开着时触发点保持悬停外观、箭头指向触发点，长面板的滚动在内层，别把 `overflow` 挂到弹层根节点上把箭头裁掉） |
 | 页面列表筛选入口（状态 / 分类 / 关键词收进筛选图标弹层） | `FilterButton`（`IconPopoverButton` 套筛选图标；弹层内容由页面给，归属与面板骨架见 `docs/pages.md` 的筛选入口条目） |
 | 长得像文字、或整行 / 整块可点的入口 | `UnstyledButton` |
-| 表格 | `FreeTable`（业务再包一层，见下文；列内文案统一单行省略 + hover tip，见「表格文本列口径」；首列左吸、末列右吸，见「表格固定列口径」） |
+| 表格 | `FreeTable`（业务再包一层，见下文；独立表格列内文案最多两行 + hover tip，见「表格文本列口径」；首列左吸、末列右吸，见「表格固定列口径」） |
 | 表格里可点切换排序的列标题 | `SortableTh`（给整个表头单元格：标题按钮 + 排序图标 + `aria-sort`；排序状态与「点同列反转、换列取自然默认」归 `@/hooks/useTableSort`，别自己拼 `Th` + 图标按钮，也别各自推 `aria-sort`） |
 | 列表 / 表格 / 网格的分组段头 | `GroupHeader`（段名 + 可选条数；折叠箭头与整行可点在它里面。收起集合用 `@/hooks/useGroupCollapse`，网格这类有段体的视图再套 `GroupSections`（内部走 `useGroupBodyAnimation` 做高度过渡）；段 / 行的容器与底色归调用方） |
 | 阅读类弹窗（文档预览 / 条目详情） | `FreeModal`（业务弹窗基于它封装，见下文） |
@@ -378,13 +378,14 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 
 ## 表格文本列口径
 
-所有表格（含以后新增的）每一列的文案一律**单行、不换行**，超出省略、hover / 键盘聚焦弹全量：
+所有表格（含以后新增的）每一列的文案**最多两行**，超出省略、hover / 键盘聚焦弹全量：
 
-- 文本单元格走 `FreeTruncatedText`，表格列宽会随窗口 / 分栏变，统一传 `ellipsis="end"`（尾部省略，按当下宽度现量）；`lines` 不换行保持默认 1。
-- 长描述单独成一列，不折进标题单元格当副行；标题本身也不允许多行折行撑高行高。
+- 独立表格（非 `embedded`）的数据单元格两行以内自然排版，第三行起由 `FreeTable.Td` 内层 `.cell` 的 `line-clamp` 收掉；表头标题（th）仍一律单行，窄列标题也不许折成两行。
+- 文本单元格走 `FreeTruncatedText`，表格列宽会随窗口 / 分栏变，统一传 `ellipsis="end"`（尾部省略，按当下宽度现量）并传 `lines={2}`（两行后截断，按高度判断是否被截断）。
+- 长描述单独成一列，不折进标题单元格当副行；标题列同样吃两行上限，不允许多于两行撑高行高。
 - 业务不手写 `white-space: nowrap` + `text-overflow: ellipsis` + `Tooltip` 的组合，也不自己给每条常驻 tooltip——截断判断与「指到才挂 tip」都归 `FreeTruncatedText`。
-- 数字 / 日期列只保证等宽对齐，不需要省略 tip 时可直接渲染文本；单行不换行由 `FreeTable` 基础表给：表头标题（th）一律 `nowrap`（含 embedded，窄列标题不许折行），数据单元格独立档 `nowrap`、embedded 详情值列允许折行，业务列样式不另写 `nowrap`。
-- 富内容单元格（行内代码 / 链接混排，如预览弹窗的 GFM 表格）走 `FreeTruncatedText` 的 `children` 档：同样单行尾部省略、`ellipsis="end"`，display 与 tip 都是原样节点，不做 middle 拼法、不比对原文。`lines={2}` 的两行 clamp 只留给非表格的网格 / 卡片条目（如 Files 的 FolderTile），表格不启用。
+- 数字 / 日期列只保证等宽对齐，宽度按「整条装下」给，不靠省点号收；它们本身是短值，仍只会显示一行。`embedded` 详情值列允许折行、编辑器网格不参与两行口径。
+- 富内容单元格（行内代码 / 链接混排，如预览弹窗的 GFM 表格）走 `FreeTruncatedText` 的 `children` 档：弹窗里的 embedded 表格仍是单行尾部省略，display 与 tip 都是原样节点，不做 middle 拼法、不比对原文；`lines={2}` 的两行 clamp 用于独立表格的富内容列。
 - `td` 上只挂宽度 / 对齐 / 结构类；文字颜色、字号、`display` 这类外观类挂内层 `FreeTruncatedText`（或单元格内的包裹元素）。把 `display: block` 带到 `td` 上会把它从 table-cell 布局里挤出去，底边与同行其他单元格错位，行分隔线看起来断成几截。
 - 表格名称列字号全站同一档：主标题 / 名称 `0.8rem`，描述 / 分类 `0.76–0.78rem`，日期 / 序号等弱参照列 `0.74rem`；新增表格不得在名称列另起一档 `0.82rem` 或直接吃组件库默认 `0.875rem`。
 - 单元格内跟随前文的徽标（`Badge`）走表格 tag 口径：包裹层 flex / `Group`，间距 **8px**、`align-items: center`，徽标 `flex: none`；细则与色板见 [徽标规范](badge.md) 的「表格里的 tag」。

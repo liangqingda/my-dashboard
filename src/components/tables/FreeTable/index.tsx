@@ -277,6 +277,21 @@ const FreeTableBase = ({
   );
 };
 
+/**
+ * 数据单元格：独立档的内容最多两行，超出由 `.cell` 收掉；长文案仍由内层
+ * `FreeTruncatedText` 尾部省略 + hover tip 出全量。跨列铺满的行（空态、分组段头）
+ * 不包一层——段头那颗按钮要靠 `td > button` 认，包起来就够不着了。
+ */
+const Td = ({ children, colSpan, ...rest }: ComponentProps<typeof Table.Td>) => (
+  <Table.Td colSpan={colSpan} {...rest}>
+    {colSpan !== undefined && colSpan > 1 ? (
+      children
+    ) : (
+      <div className={styles.cell}>{children}</div>
+    )}
+  </Table.Td>
+);
+
 /** 操作列表头：与普通表头同一外观，水平居中 */
 const ActionTh = ({
   className,
@@ -307,9 +322,9 @@ const ActionGroup = ({
 );
 
 /**
- * 首屏骨架行：第一趟取数还没回来时铺在表体里，每列一根等宽骨架条。
- * 列宽沿用表头声明（`table-layout: fixed`），和真实行落在同一套列上；
- * 读到内容后整块换成真实行，不留「先空一屏再填」的缝。
+ * 首屏骨架行：第一趟取数还没回来时铺在表体里，每列两根等宽骨架条（第二根短一截），
+ * 高度对齐真实的两行数据行，读到内容后整块换掉时不跳。列宽沿用表头声明
+ * （`table-layout: fixed`），和真实行落在同一套列上。
  */
 const SkeletonRows = ({
   columns,
@@ -320,7 +335,10 @@ const SkeletonRows = ({
       <Table.Tr key={row}>
         {Array.from({ length: columns }, (_, column) => (
           <Table.Td key={column}>
-            <Skeleton height={14} />
+            <div className={styles.skeletonCell}>
+              <Skeleton height={14} />
+              <Skeleton height={14} width="60%" />
+            </div>
           </Table.Td>
         ))}
       </Table.Tr>
@@ -349,7 +367,7 @@ const FreeTable = Object.assign(FreeTableBase, {
   GroupBody,
   SkeletonRows,
   Tbody: Table.Tbody,
-  Td: Table.Td,
+  Td,
   Th: Table.Th,
   Thead: Table.Thead,
   Tfoot: Table.Tfoot,

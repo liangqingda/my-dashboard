@@ -72,6 +72,7 @@ const StudyTable = memo(
             <FreeTruncatedText
               className={styles.name}
               ellipsis="end"
+              lines={2}
               onClick={() => onOpen(record)}
               text={record.title}
             />
@@ -92,6 +93,7 @@ const StudyTable = memo(
             <FreeTruncatedText
               className={styles.category}
               ellipsis="end"
+              lines={2}
               text={record.categoryLabel || record.category || EMPTY_CELL}
             />
           </FreeTable.Td>

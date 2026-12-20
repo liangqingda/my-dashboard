@@ -89,6 +89,7 @@ const RecordsTable = memo(
           <FreeTruncatedText
             className={styles.title}
             ellipsis="end"
+            lines={2}
             onClick={() => onOpen(record)}
             text={record.title}
           />
@@ -98,6 +99,7 @@ const RecordsTable = memo(
             <FreeTruncatedText
               className={styles.category}
               ellipsis="end"
+              lines={2}
               text={checklistCategoryLabel(categoryLabels, record.categoryKey)}
             />
           </FreeTable.Td>
