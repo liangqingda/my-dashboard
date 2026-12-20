@@ -253,10 +253,11 @@ const Sidebar = ({
 
     const groupActive = isGroupActive(item, pathname);
     /**
-     * 父级只在窄轨上跟着点亮：轨道里子项不可见，不标父图标就看不出当前在哪一组；
-     * 展开态子项直接可见，选中归命中的子项，父行不再叠一层高亮；浮层同理。
+     * 子项不可见时父级跟着点亮：窄轨整列没有子项，分组被收起时命中的子项也藏在折叠里，
+     * 两种情况不标父行就都看不出当前落在哪一组。子项可见时选中归命中的子项，
+     * 父行不再叠一层高亮；悬停浮层同理，只点亮命中的子项。
      */
-    const parentActive = groupActive && rail;
+    const parentActive = groupActive && (rail || !opened);
 
     const trigger = (
       <div
@@ -269,7 +270,8 @@ const Sidebar = ({
       >
         <NavLink
           active={parentActive}
-          aria-current={parentActive ? 'page' : undefined}
+          /* 父行点亮可能来自别的子项，落点本身就是当前页时才报 `aria-current` */
+          aria-current={first.to === pathname ? 'page' : undefined}
           aria-label={label}
           className={styles.groupLink}
           classNames={LINK_CLASS_NAMES}
