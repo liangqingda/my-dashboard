@@ -155,20 +155,23 @@ const Sidebar = ({
   const { pathname } = useLocation();
   /** 图标轨态：已收起，只露顶层图标 */
   const rail = collapsed;
-  /** 分组开合状态：默认全部展开；点箭头可单独收起，不做持久化 */
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  /**
+   * 用户手动收起的分组：记成「在哪一页收起的」而不是一个布尔。
+   * 走进某个分组的子页时父级必须展开（收着的分组把子项藏起来，看不出当前落在哪一组），
+   * 所以收起只对这一页有效；换到另一页再进来就重新展开，同一页里仍能随手收起再看一眼。
+   * 不持久化，刷新后回到默认全展开。
+   */
+  const [closedGroups, setClosedGroups] = useState<string[]>([]);
+
+  const groupClosed = (key: string) => closedGroups.includes(`${pathname}::${key}`);
 
   const toggleGroup = (key: string) => {
-    setOpenGroups((prev) => ({ ...prev, [key]: prev[key] === false }));
-  };
+    const id = `${pathname}::${key}`;
 
-  /**
-   * 命中子项的分组：父级要保持展开——点进某个子页后，所属父级不能是收起态，
-   * 否则子项藏在折叠块里、看不出当前落在哪一组。当前路由落在它任一子项上的分组，
-   * 开合口径按「展开」走，不读用户手动收起的覆写；用户只对当前没命中的分组手动收起。
-   */
-  const groupOpened = (item: NavGroupItem): boolean =>
-    isGroupActive(item, pathname) || openGroups[item.key] !== false;
+    setClosedGroups((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
 
   /** 浮层里的子项链接：与导航行同一套行样式，点了照常跳转 */
   const renderFlyoutLink = (item: NavLinkItem, nested: boolean) => {
@@ -244,7 +247,7 @@ const Sidebar = ({
    */
   const renderGroup = (item: NavGroupItem) => {
     const { key, label, icon: Icon, children } = item;
-    const opened = groupOpened(item);
+    const opened = !groupClosed(key);
     /** 分组的落点：第一个子页，数据契约要求分组至少有一条子项 */
     const [first] = children;
 
