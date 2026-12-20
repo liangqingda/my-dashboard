@@ -24,6 +24,7 @@ import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import ContentLoader from '@/components/feedback/ContentLoader';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
+import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { cx } from '@/utils/cx';
 import { onPageRefresh } from '@/utils/page-refresh';
@@ -137,13 +138,14 @@ const CatalogPanel = ({
         className={cx(styles.object, selected && styles.objectActive)}
         key={`${schema}.${object.name}`}
         onClick={() => onSelect(target)}
-        title={object.comment ?? object.name}
       >
         <Icon className={styles.kindIcon} size={14} stroke={1.8} />
-        <Text className={styles.objectName} size="sm">
-          {object.name}
-        </Text>
-        <Text c="dimmed" size="xs">
+        <FreeTruncatedText
+          className={styles.objectName}
+          ellipsis="end"
+          text={object.name}
+        />
+        <Text c="dimmed" className={styles.objectSize} size="xs">
           {object.sizePretty}
         </Text>
       </UnstyledButton>

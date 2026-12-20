@@ -60,6 +60,12 @@
 .objectName {
   flex: 1 1 auto;
   min-width: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.objectSize {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .foot {
