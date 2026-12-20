@@ -124,6 +124,11 @@ export const useGovJobNotes = ({
   }, [apply, fail]);
 
   useEffect(() => {
+    /** 坞窗命中缓存：状态已在首帧铺好，这里不再发请求。 */
+    if (cached !== undefined) {
+      return undefined;
+    }
+
     const current = requestId.current + 1;
 
     requestId.current = current;
@@ -143,7 +148,7 @@ export const useGovJobNotes = ({
     return () => {
       requestId.current += 1;
     };
-  }, [apply, fail]);
+  }, [apply, cached, fail]);
 
   return { categories, error, items, loading, refresh, reload };
 };
