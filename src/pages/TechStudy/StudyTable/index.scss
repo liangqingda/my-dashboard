@@ -29,8 +29,15 @@
   min-width: 0;
 }
 
+/* 标题按内容宽收缩：徽标紧跟标题文字，不被撑到单元格右缘；标题过长才尾部省略 */
 .nameCellInner .name {
-  flex: 1;
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.nameCellInner .badge {
+  flex: none;
 }
 
 .category {

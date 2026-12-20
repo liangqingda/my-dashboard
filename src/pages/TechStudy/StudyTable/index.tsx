@@ -64,7 +64,12 @@ const StudyTable = memo(
               text={record.title}
             />
             {isDirectoryNote(record) ? (
-              <Badge color="blue" size="xs" variant="light">
+              <Badge
+                className={styles.badge}
+                color="blue"
+                size="xs"
+                variant="light"
+              >
                 {DIRECTORY_TAG_LABEL}
               </Badge>
             ) : null}

@@ -70,6 +70,13 @@
   min-width: 0;
 }
 
+/* 分类名按内容宽收缩：徽标紧跟分类名，不被撑到单元格右缘；过长才尾部省略 */
+.categoryCell .category {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
 /* 归档徽标：不被分类名挤压，整段完整留在分类名后面 */
 .masteredBadge {
   flex: none;

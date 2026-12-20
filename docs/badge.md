@@ -108,5 +108,5 @@
 
 - **间距 8px**：徽标与前文内容、徽标与徽标之间隔 8px；包裹层用 flex / `Group`，`gap: 8px`（`Group gap={8}`），不写 4 / 6px 这类分散档位。
 - **垂直居中**：包裹层 `align-items: center`；单元格本身由 `FreeTable` 基础表给 `vertical-align: middle`，业务不在 `td` 上另写对齐。
-- 徽标不被长文案挤压：前文 `FreeTruncatedText` / 文本吃剩余宽度（`flex: 1`），徽标 `flex: none` 保持完整留在后面。
+- **紧跟前文、不被撑到格尾**：前文文本按内容宽收缩（`flex: 0 1 auto; width: auto; min-width: 0`），不写 `flex: 1` 把整格填满；徽标 `flex: none` 紧跟文本后面，只有文本本身过长时才尾部省略。
 - 独立成列的状态徽标（整列只有一颗徽标，如知识库状态列）不跟前文，落在自己列里居中排，不套这条间距。
