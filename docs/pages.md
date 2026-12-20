@@ -206,6 +206,8 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
       编解码收口在 `@/utils/route-query`；记录键由各 active hook 传 `urlParam` 自行同步，双链引用层不写地址栏。
     - 集合页分类层级下钻走默认 `push`（浏览器后退可逐层回退）；文件页目录、弹窗开合只 `replace` 不压历史栈。
       URL 缺参数时回落本地记住的偏好 / 根目录；筛选、关键词、视图形态这类展示偏好仍留 localStorage，不进 URL。
+    - `setSearchParams` 只接收 query 初始化值（对象 / `URLSearchParams` / 查询串），不能把带 pathname 的整段
+      href 传进去——前导路径会被当成裸参数键编码进 query；改目标参数用函数式更新，其余参数原样保留。
 
 ## 页面呈现
 

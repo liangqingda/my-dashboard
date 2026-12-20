@@ -7,13 +7,14 @@
  * 留 localStorage，不进 URL。
  *
  * 编码口径见 `utils/route-query`：键链用逗号分隔，整段编码；空段用 `-` 占位。
+ * 注意：`setSearchParams` 只接收 query 初始化值（对象 / URLSearchParams /
+ * 查询串），不能把带 pathname 的整段 href 传进去，否则前导路径会被当成裸参数键编码进去。
  */
 
 import { useCallback, useMemo } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 
 import {
-  buildQueryUrl,
   decodeTrailKeys,
   encodeTrailKeys,
 } from '../../../../utils/route-query';
@@ -27,7 +28,6 @@ export const useTrailWithUrl = <Entry>(
   root: CollectionNode<Entry>,
   param: string,
 ): ReturnType<typeof useCollectionTrail<Entry>> => {
-  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const keys = useMemo(
@@ -37,16 +37,20 @@ export const useTrailWithUrl = <Entry>(
 
   const onKeysChange = useCallback(
     (next: string[]) => {
-      setSearchParams(
-        buildQueryUrl(
-          location.pathname,
-          searchParams.toString(),
-          param,
-          encodeTrailKeys(next),
-        ),
-      );
+      setSearchParams((prev) => {
+        const params = new URLSearchParams(prev);
+        const encoded = encodeTrailKeys(next);
+
+        if (encoded === '') {
+          params.delete(param);
+        } else {
+          params.set(param, encoded);
+        }
+
+        return params;
+      });
     },
-    [location.pathname, param, searchParams, setSearchParams],
+    [param, setSearchParams],
   );
 
   return useCollectionTrail(root, keys, onKeysChange);
