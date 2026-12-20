@@ -37,6 +37,24 @@ export const CURRENT_DIR_STORAGE_KEY = scopedStorageKey(
   'current-dir',
 );
 
+/**
+ * 当前目录在地址栏里的参数名：值是绝对路径。
+ * 地址栏是目录的唯一来源——刷新、复制链接、后退逐层回退都靠它（与笔记页的 `path` 同一套口径）。
+ */
+export const DIR_QUERY_PARAM = 'dir';
+
+/**
+ * 主目录在地址栏里的占位值：主目录的真实路径要靠中间件解析，取数前写不出来，
+ * 先写它占一条历史，落定后换成真实路径（`~` 不是合法绝对路径，不会与真实目录撞名）。
+ */
+export const HOME_QUERY_VALUE = '~';
+
+/**
+ * 正在预览的文件在地址栏里的参数名：图片 / 视频 / Markdown 三扇预览共用一条，
+ * 值是文件的绝对路径（同一时刻只会开一扇）。
+ */
+export const PREVIEW_QUERY_PARAM = 'note';
+
 /** 收藏的目录列表（路径 + 名字，刷新后保留） */
 export const FAVORITES_STORAGE_KEY = scopedStorageKey(
   FILES_STORAGE_SCOPE,

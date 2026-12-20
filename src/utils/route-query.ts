@@ -45,6 +45,26 @@ export const encodeTrailKeys = (keys: readonly string[]): string => {
 };
 
 /**
+ * 在一份 query 上只改指定的一个参数：传空值把该参数摘掉，其余参数原样保留。
+ * 返回新的一份，调用方可以直接交给 `setSearchParams` 的函数式更新。
+ */
+export const withQueryParam = (
+  params: URLSearchParams,
+  param: string,
+  value: string,
+): URLSearchParams => {
+  const next = new URLSearchParams(params);
+
+  if (value === '') {
+    next.delete(param);
+  } else {
+    next.set(param, value);
+  }
+
+  return next;
+};
+
+/**
  * 按当前 query 组装下一次要写入的地址：只改指定的一个参数，其余参数保留。
  * 传空值时把该参数从 query 里摘掉（而不是写一个空串）。
  */
@@ -54,15 +74,7 @@ export const buildQueryUrl = (
   param: string,
   value: string,
 ): string => {
-  const params = new URLSearchParams(search);
-
-  if (value === '') {
-    params.delete(param);
-  } else {
-    params.set(param, value);
-  }
-
-  const query = params.toString();
+  const query = withQueryParam(new URLSearchParams(search), param, value).toString();
 
   return query === '' ? pathname : `${pathname}?${query}`;
 };

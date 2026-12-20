@@ -17,6 +17,7 @@ import { useSearchParams } from 'react-router';
 import {
   decodeTrailKeys,
   encodeTrailKeys,
+  withQueryParam,
 } from '../../../../utils/route-query';
 
 import {
@@ -37,18 +38,9 @@ export const useTrailWithUrl = <Entry>(
 
   const onKeysChange = useCallback(
     (next: string[]) => {
-      setSearchParams((prev) => {
-        const params = new URLSearchParams(prev);
-        const encoded = encodeTrailKeys(next);
-
-        if (encoded === '') {
-          params.delete(param);
-        } else {
-          params.set(param, encoded);
-        }
-
-        return params;
-      });
+      setSearchParams((prev) =>
+        withQueryParam(prev, param, encodeTrailKeys(next)),
+      );
     },
     [param, setSearchParams],
   );

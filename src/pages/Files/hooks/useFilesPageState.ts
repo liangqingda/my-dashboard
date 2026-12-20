@@ -30,16 +30,14 @@ import { useFilesDrag } from './useFilesDrag';
 import { useFilesFilterActions } from './useFilesFilterActions';
 import { useFilesLock } from './useFilesLock';
 import { useFilesNavigation } from './useFilesNavigation';
+import { useFilesPreviews } from './useFilesPreviews';
 import { useFilesSettings } from './useFilesSettings';
 import { useFilesViewMode } from './useFilesViewMode';
 import { useFavorites } from './useFavorites';
-import { useImagePreview } from './useImagePreview';
-import { useMarkdownPreview } from './useMarkdownPreview';
 import { useOpenInFinder } from './useOpenInFinder';
 import { useOpenInVSCode } from './useOpenInVSCode';
 import { useSiteBackground } from './useSiteBackground';
 import { useTypeFilter } from './useTypeFilter';
-import { useVideoPreview } from './useVideoPreview';
 import { useVolumeEject } from './useVolumeEject';
 import { useWallpaper } from './useWallpaper';
 
@@ -97,14 +95,11 @@ export const useFilesPageState = () => {
   const appUninstall = useAppUninstall(reload);
   const { launchApp, launchingPath } = useAppLaunch();
   /** 视频预览：点视频打开弹窗，翻篇 / 选集 / 截图都按当前目录的视频列表走；整个结果也给浮层层复用 */
-  const videoPreview = useVideoPreview(listing, settings);
-  const { closeVideo, openExternal: openVideoExternal, openVideo } = videoPreview;
-  /** 图片预览：与视频预览同形，但没有播放 / 截图那一套；裁剪另存后重读目录以露出新文件夹 */
-  const imagePreview = useImagePreview(listing, { onSaved: reload });
+  const { imagePreview, markdownPreview, videoPreview, restoring: restoringPreview } =
+    useFilesPreviews({ listing, reload, video: settings });
   const { closeImage, openImage } = imagePreview;
-  /** Markdown 内置预览：按当前目录的 Markdown 列表翻篇，正文单篇取 */
-  const markdownPreview = useMarkdownPreview(listing);
   const { closeMarkdown, openMarkdown } = markdownPreview;
+  const { closeVideo, openExternal: openVideoExternal, openVideo } = videoPreview;
   /** 文本类文件点一下、文件夹瓦片上那颗按钮：都交给 VSCode，结果给一条提示 */
   const openInVSCode = useOpenInVSCode();
   /** 文件夹瓦片 / 表格行上的「在访达中打开」 */
@@ -303,7 +298,8 @@ export const useFilesPageState = () => {
     launchingPath,
     list,
     listing,
-    loading,
+    // 地址栏恢复没落定前仍按首屏加载态：恢复那一帧弹窗与列表同时到
+    loading: loading || restoringPreview,
     loadingFolder: openingFolder,
     locked,
     markdownPreview,

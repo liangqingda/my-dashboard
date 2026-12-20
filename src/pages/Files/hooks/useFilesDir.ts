@@ -1,37 +1,53 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
+import { useSearchParams } from 'react-router';
 
 import { useStoredState } from '@/hooks/useStoredState';
 import { getErrorMessage } from '@/utils/error';
 import { STRING_CODEC } from '@/utils/local-storage';
 import { pickDirResult } from '@/utils/pick-dir';
-import { buildQueryUrl } from '@/utils/route-query';
+import { withQueryParam } from '@/utils/route-query';
 
-import { CURRENT_DIR_STORAGE_KEY } from '../constants';
+import {
+  CURRENT_DIR_STORAGE_KEY,
+  DIR_QUERY_PARAM,
+  HOME_QUERY_VALUE,
+} from '../constants';
 import type { DirListing, UseFilesDirResult } from '../types';
 import { fetchFileDir } from '../utils/files-api';
 
 /**
  * 读取本机目录的子文件夹与文件列表。
- * 当前目录以地址栏 `dir` 参数为准，缺参数时回落本地记住的目录、收藏第一条，最后回主目录；
- * 扫描成功后把落定的路径回写地址栏（主目录摘掉参数）。`openDir` 切换目录，
+ *
+ * 地址栏 `dir` 是当前目录的**唯一来源**：切目录先写地址栏（`push`，后退可逐层回退），
+ * 取数由目录变化驱动；前进 / 后退、手改地址栏同样跟着取数。地址栏没有 `dir` 时用首次
+ * 回落出来的目录（本地记住的目录 → 收藏第一条 → 主目录），落定后补写进地址栏；回主目录
+ * 在地址栏里写占位值 `~`，落定后换成真实路径。目录打不开（路径不在、盘已拔出）时地址栏
+ * 退回上一个能打开的目录，页面与链接不互相矛盾。
+ *
  * `refresh` 手动刷新（显示 loading），`reload` 静默同步，供页面标题栏的「刷新当前页面」。
  * 请求竞态由 requestId 收口：过期结果直接忽略。
  */
 export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  /** 上次停留的目录存本地兜底；地址栏 `dir` 优先——刷新 / 复制链接回到同一目录 */
+  const [searchParams, setSearchParams] = useSearchParams();
+  /** 上次停留的目录存本地兜底：地址栏没带 `dir` 时用它，落定后同样补写进地址栏 */
   const [storedDir, setStoredDir] = useStoredState(
     CURRENT_DIR_STORAGE_KEY,
     STRING_CODEC,
   );
-  const urlDir = searchParams.get('dir');
-  /** 地址栏有目录就用它；没有再回落本地记住的目录、收藏第一条，最后回主目录 */
-  const [currentDir, setCurrentDir] = useState(
-    urlDir !== null && urlDir !== '' ? urlDir : storedDir || fallbackDir || '',
-  );
+
+  const urlDir = searchParams.get(DIR_QUERY_PARAM) || null;
+  /** 地址栏没有目录时的回落目标：本地记住的目录 → 收藏第一条 → 主目录；只在挂载时定一次 */
+  const [fallbackTarget] = useState(() => storedDir || fallbackDir || '');
+  /** 要展示的目录：地址栏为准；主目录的占位值换成空串（取数时由中间件解析真实路径） */
+  const targetDir = urlDir === HOME_QUERY_VALUE ? '' : urlDir ?? fallbackTarget;
+
+  const [currentDir, setCurrentDir] = useState(targetDir);
   const [listing, setListing] = useState<DirListing | null>(null);
   /** 首次取数从 true 开始：硬刷新时先看到加载态，不是空列表或引导文案 */
   const [loading, setLoading] = useState(true);
@@ -40,36 +56,37 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
   const [errorTitle, setErrorTitle] = useState('读取目录失败');
   const [picking, setPicking] = useState(false);
   const requestId = useRef(0);
+  /**
+   * 已展示目录的最新值：失败回退与「点的是当前目录」的判断要读它，
+   * 但不该进取数 effect 的依赖（否则每次落定都重取一遍）。
+   */
+  const currentDirRef = useRef(currentDir);
 
-  /** 把请求结果落到状态上；请求已过期时直接忽略。当前目录以成功扫描到的路径为准并记住 */
+  /**
+   * 把请求结果落到状态上；请求已过期时直接忽略。当前目录以成功扫描到的路径为准并记住，
+   * 同时把地址栏对齐到这条路径（`replace`：落定不是一次用户导航，不该多出一条历史）。
+   * 只在 `apply` 里写地址栏，而不是放进依赖 `currentDir` 的 effect——否则用户刚 push
+   * 新目录、`currentDir` 还是旧目录时，会被这个 effect 立刻改回旧目录。
+   */
   const apply = useCallback(
     (snapshot: DirListing, current: number) => {
       if (requestId.current !== current) {
         return;
       }
 
+      currentDirRef.current = snapshot.path;
       setListing(snapshot);
       setCurrentDir(snapshot.path);
       setStoredDir(snapshot.path);
       setError(null);
       setLoading(false);
+      setSearchParams(
+        (prev) => withQueryParam(prev, DIR_QUERY_PARAM, snapshot.path),
+        { replace: true },
+      );
     },
-    [setStoredDir],
+    [setSearchParams, setStoredDir],
   );
-
-  /** 目录落定后回写地址栏 `dir`；主目录（空路径）摘掉该参数，只 replace 不压历史栈 */
-  useEffect(() => {
-    const next = buildQueryUrl(
-      location.pathname,
-      location.search,
-      'dir',
-      currentDir,
-    );
-
-    if (next !== `${location.pathname}${location.search}`) {
-      navigate(next, { replace: true });
-    }
-  }, [location.pathname, location.search, navigate, currentDir]);
 
   /** 记录这次请求失败；被主动取消的请求不算失败 */
   const fail = useCallback(
@@ -116,20 +133,64 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
   );
 
   /**
-   * 打开指定目录；空路径回到主目录。路径是否合法由中间件收口，失败不翻动当前目录。
-   * 失败原因已记进页面错误条，这里吞掉重抛，避免形成未处理的 Promise 拒绝。
+   * 取地址栏指向的目录：首次进入、切目录、前进后退都走这一条。
+   * 打不开时把地址栏退回上一个能打开的目录；首次进入还没有可退的目录就留在原处，
+   * 由错误条给「重试」。
+   */
+  const requestDir = useEffectEvent((dir: string, signal: AbortSignal) => {
+    const current = requestId.current + 1;
+
+    requestId.current = current;
+
+    void runFetch(dir || null, current, true, signal).catch(() => {
+      const previous = currentDirRef.current;
+
+      /* 被主动取消（已经切到别的目录）或已有更新的请求：都不该把地址栏改回去 */
+      if (requestId.current !== current || signal.aborted) {
+        return;
+      }
+
+      if (previous === '' || previous === dir) {
+        return;
+      }
+
+      setSearchParams(
+        (prev) => withQueryParam(prev, DIR_QUERY_PARAM, previous),
+        { replace: true },
+      );
+    });
+  });
+
+  /** 目录变化就取数：地址栏是唯一驱动源，前进 / 后退与手改地址栏都落在这一条上 */
+  useEffect(() => {
+    const controller = new AbortController();
+
+    requestDir(targetDir, controller.signal);
+
+    return () => {
+      controller.abort();
+      requestId.current += 1;
+    };
+  }, [targetDir]);
+
+  /**
+   * 切到指定目录；空路径回到主目录。地址栏先行（`push`，后退可逐层回退），取数由目录变化驱动——
+   * 路径是否合法由中间件收口，打不开时 `requestDir` 会把地址栏退回上一个目录。
+   * 与当前目录相同不动作：已经在这里，不该多出一条历史。
    */
   const openDir = useCallback(
     (dir: string) => {
-      const current = requestId.current + 1;
+      const target = dir.trim();
 
-      requestId.current = current;
+      if (target === currentDirRef.current) {
+        return;
+      }
 
-      void runFetch(dir.trim() || null, current, true).catch(() => {
-        /* fail 已把错误写进页面状态，这里不再向上抛 */
-      });
+      setSearchParams((prev) =>
+        withQueryParam(prev, DIR_QUERY_PARAM, target === '' ? HOME_QUERY_VALUE : target),
+      );
     },
-    [runFetch],
+    [setSearchParams],
   );
 
   /**
@@ -184,30 +245,6 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
       throw caught;
     }
   }, [currentDir, runFetch]);
-
-  // 首次进入：按记住的目录取一次；从没打开过就回落收藏里的第一个目录，再没有才取主目录
-  const [initialDir] = useState(currentDir || fallbackDir || '');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const current = requestId.current + 1;
-
-    requestId.current = current;
-
-    fetchFileDir(initialDir || null, controller.signal)
-      .then(
-        (snapshot) => apply(snapshot, current),
-        (caught: unknown) => fail(caught, current),
-      )
-      .catch(() => {
-        /* apply / fail 已处理状态，这里只兜住回调自身抛出的异常。 */
-      });
-
-    return () => {
-      controller.abort();
-      requestId.current += 1;
-    };
-  }, [apply, fail, initialDir]);
 
   return {
     currentDir,
