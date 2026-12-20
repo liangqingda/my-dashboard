@@ -92,7 +92,7 @@ export const KNOWLEDGE_SORT_DEFAULTS: Record<KnowledgeSortKey, SortDirection> = 
   updated: 'desc',
 };
 
-/** 排序键的中文文案：标题旁说明「按什么取前 20 条」用 */
+/** 排序键的中文文案：标题旁说明「按什么取前几条」用（条数取 `LIST_LIMIT`） */
 export const SORT_LABELS: Record<KnowledgeSortKey, string> = {
   nextReview: '下次复习',
   updated: '最近更新',
@@ -102,7 +102,7 @@ export const SORT_LABELS: Record<KnowledgeSortKey, string> = {
 export const SEARCH_PLACEHOLDER = '搜索标题 / 分类 / ID';
 
 /**
- * 每个分类最多展示的条数：搜索与筛选始终作用于全库，截断只发生在分类内，
+ * 每个「状态 × 分类」组合最多展示的条数：搜索与筛选始终作用于全库，截断只发生在组合内，
  * 所以「没有符合筛选的结果」不会因为截条而误判。
  */
-export const LIST_LIMIT = 20;
+export const LIST_LIMIT = 50;
