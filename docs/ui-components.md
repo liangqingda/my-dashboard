@@ -419,6 +419,14 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 
 这道总宽下限只在**承载它的容器能收缩**时才起作用：表格外面那条链通常全是横向 flex，每层 `min-width: auto` 的自动最小尺寸取内容宽，宽表会把 `.content` 一路撑到表格宽、滚动视口跟着变宽，于是永远没有横向溢出、超宽部分被页面 `overflow: hidden` 裁掉。判据是量视口 `clientWidth` 与 `scrollWidth` 是否相等——相等说明先被撑开的是容器，不是表格；修法是在链路最外层那个横向 flex item 上写 `min-width: 0`。
 
+## 滚动区滚动条口径
+
+滚动区（`ScrollArea`）里**只该有一条横向、一条纵向滚动条**，都由组件自绘（`.scrollbar` / `.thumb`，表格 6px），原生条一律不画：`global.scss` 在 `[data-scrollarea-viewport]` 上把 `scrollbar-width` 设成 `none`，并补一条 `::-webkit-scrollbar { display: none }` 给 WebKit。
+
+这一条必须写在项目的全局样式里，不能指望组件库自带：Mantine 自己的 `scrollbar-width: none` 落在 `@layer` 内，会被全局那条**无 layer** 的 `* { scrollbar-width: thin }` 整条压过（无 layer 优先于 layer，跟特异性无关）。一旦被压过，视口上就是「自绘条 + 原生 thin 条」两条并排、错开几像素——判据是量视口 `getComputedStyle` 的 `scrollbar-width`，应为 `none`，看到 `thin` 就是被压回来了。
+
+业务不要给滚动区单独写 `scrollbar-width` / `::-webkit-scrollbar`：要么退回原生条、与自绘条叠成两条，要么把自绘条挡掉。原生条那套细滚动条样式只服务整页滚动（`html`）与原生滚动容器。
+
 ## 表格固定列口径
 
 所有独立表格（非 `embedded`）首列左吸、操作列右吸，由 `FreeTable` 默认给出，业务不另写：左右滚动时首列与操作列钉在原地位，滑过去的内容从它底下走。

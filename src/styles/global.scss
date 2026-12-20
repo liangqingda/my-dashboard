@@ -633,6 +633,24 @@ body {
 }
 
 /*
+ * 滚动区（`ScrollArea`）上不画原生条：它的外观由组件自绘的 `.scrollbar` / `.thumb` 统一负责，
+ * 组件库也写了 `scrollbar-width: none` —— 但那几条落在 `@layer` 里，被上面那条无 layer 的
+ * `* { scrollbar-width: thin }` 整条压过（无 layer 优先于 layer，跟特异性无关）。
+ * 结果是滚动区同时出现「自绘条 + 原生 thin 条」，横向、纵向各两条、彼此错开几像素。
+ *
+ * 这里按属性选择器（同时也是项目取滚动视口的统一口径）把原生条关掉：`scrollbar-width: none`
+ * 一落，Chrome 就忽略 `::-webkit-scrollbar`，所以再补一条给 WebKit；自绘条照旧显示与拖拽。
+ * 只作用于滚动区，整页滚动与原生滚动容器仍走上面那套细滚动条。
+ */
+[data-scrollarea-viewport] {
+  scrollbar-width: none;
+}
+
+[data-scrollarea-viewport]::-webkit-scrollbar {
+  display: none;
+}
+
+/*
  * 整页滚动的窗口滚动条（服务页这类不传 `fill` 的页面）：滚动条在窗口右缘，
  * 页面本身已有 12px 内边距，轨道再让出 `--app-scroll-gap - 12px`（16-12=4），
  * 内容与滑块之间凑齐统一的 16px。只作用于 document 那一档，不动各页内部的滚动条。
