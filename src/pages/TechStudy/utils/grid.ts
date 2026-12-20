@@ -5,8 +5,8 @@
  * 让「表」这一级的索引笔记留在段头旁边；这里像访达一样「文件与同名文件夹并排」——
  * `表.md` 是领域这一层的条目，`表/` 是可以点进去的文件夹，两者互不挤占。
  *
- * 一级领域按「领域内最新一篇的更新时间」倒序，最近写过的领域排最前（与全站默认排序同一口径）；
- * 领域内的子目录按名称排（那是导航层级）；条目保持表格当前的排序。
+ * 每一层文件夹都按「这一层里最新一篇的更新时间」倒序，最近写过的领域 / 目录排最前
+ * （与全站默认排序同一口径）；同一时刻按名称排，位置才稳定。条目保持表格当前的排序。
  * 计数是整棵子树的笔记数，文件夹瓦片上一眼看到「点进去有多少篇」。
  */
 
@@ -31,13 +31,27 @@ type Builder = {
 
 const createBuilder = (): Builder => ({ entries: [], folders: new Map() });
 
-/** 中间层 → 只读节点：子文件夹按名称排，计数自底向上回填 */
+/** 一个文件夹最新的时间：自己的笔记与所有子目录一起比，父层才排得准 */
+const recencyOf = (node: StudyNode): number => {
+  let newest = newestMsIn(node.entries, (record) => isoMs(record.updatedAt));
+
+  for (const child of node.folders) {
+    newest = Math.max(newest, recencyOf(child));
+  }
+
+  return newest;
+};
+
+/** 中间层 → 只读节点：子文件夹按组内最新更新时间倒序（同刻按名称），计数自底向上回填 */
 const toNode = (builder: Builder, key: string, label: string): StudyNode => {
-  const folders = [...builder.folders.entries()]
-    .map(([name, child]) => toNode(child, `${key}/${name}`, name))
-    .toSorted((left, right) =>
-      left.label.localeCompare(right.label, 'zh-Hans-CN'),
-    );
+  const folders = sortGroupsByRecency(
+    [...builder.folders.entries()]
+      .map(([name, child]) => toNode(child, `${key}/${name}`, name))
+      .toSorted((left, right) =>
+        left.label.localeCompare(right.label, 'zh-Hans-CN'),
+      ),
+    recencyOf,
+  );
 
   return {
     count:
@@ -97,17 +111,6 @@ export const buildStudyGridTree = (
         'zh-Hans-CN',
       ),
     );
-
-  /** 一个领域文件夹最新的时间：自己的笔记与所有子目录一起比 */
-  const recencyOf = (node: StudyNode): number => {
-    let newest = newestMsIn(node.entries, (record) => isoMs(record.updatedAt));
-
-    for (const child of node.folders) {
-      newest = Math.max(newest, recencyOf(child));
-    }
-
-    return newest;
-  };
 
   const categoryNodes = [...declaredOrder, ...extraOrder].flatMap((key) => {
     const root = roots.get(key);

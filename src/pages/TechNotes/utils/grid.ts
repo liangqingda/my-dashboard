@@ -4,7 +4,8 @@
  * 网格与表格共用这一棵：两档都按这里下钻，分类组 / 分类在表格里排成文件夹行。
  * 分组（`@/utils/grouped-rows` 的 `groupRowsByTag`）只把这一层的条目按类型切成段，
  * 不参与树的层级；段序与这里的文件夹顺序同一口径：按段内最新更新时间倒序，
- * 最近动过的分类 / 父组排最前。空分类不产生文件夹——与「不产生零行的段」同一口径。
+ * 最近动过的分类 / 父组排最前，父组内子分类、父组与顶级分类都在同一层比时间
+ * （同刻先父组、再清单顺序）。空分类不产生文件夹——与「不产生零行的段」同一口径。
  */
 
 import { isoMs, newestMsIn, sortGroupsByRecency } from '@/utils/group-recency';
@@ -77,6 +78,20 @@ export const buildTechGridTree = (
       labelOf(left).localeCompare(labelOf(right), 'zh'),
     );
 
+  /**
+   * 一个文件夹最新的时间：自己的记录与所有子文件夹一起比，父组才排得准。
+   * 子目录已先建好，这里递归只看已排好的树，不改顺序。
+   */
+  const recencyOf = (node: TechNode): number => {
+    let newest = newestMsIn(node.entries, (record) => isoMs(record.updatedAt));
+
+    for (const child of node.folders) {
+      newest = Math.max(newest, recencyOf(child));
+    }
+
+    return newest;
+  };
+
   /** 已经挂进某个分类组的分类键：剩下的才是顶层分类文件夹 */
   const groupedKeys = new Set<string>();
   const groupNodes = groups.flatMap((group) => {
@@ -100,7 +115,8 @@ export const buildTechGridTree = (
       {
         count: children.reduce((total, child) => total + child.count, 0),
         entries: [],
-        folders: children,
+        /* 父组里的子分类与顶层同一口径：最近动过的排最前，同刻按清单顺序 */
+        folders: sortGroupsByRecency(children, recencyOf),
         key: `${GROUP_KEY_PREFIX}${group.key}`,
         label: group.name,
       } satisfies TechNode,
@@ -115,24 +131,14 @@ export const buildTechGridTree = (
       return node === undefined ? [] : [node];
     });
 
-  /** 一个文件夹最新的时间：自己的记录与所有子文件夹一起比，父组才排得准 */
-  const recencyOf = (node: TechNode): number => {
-    let newest = newestMsIn(node.entries, (record) => isoMs(record.updatedAt));
-
-    for (const child of node.folders) {
-      newest = Math.max(newest, recencyOf(child));
-    }
-
-    return newest;
-  };
-
   return {
     count: records.length,
     entries: [],
-    folders: [
-      ...sortGroupsByRecency(groupNodes, recencyOf),
-      ...sortGroupsByRecency(topCategories, recencyOf),
-    ],
+    /*
+     * 父组与顶级分类在同一层比时间：父组把自己和子孙一起比进来，
+     * 一个刚写完的顶级分类不会被一个很久没动的父组压在后面；同刻先父组、再清单顺序。
+     */
+    folders: sortGroupsByRecency([...groupNodes, ...topCategories], recencyOf),
     key: 'root',
     label: '全部',
   };
