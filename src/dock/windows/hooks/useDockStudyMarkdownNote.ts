@@ -148,7 +148,9 @@ export const useDockStudyMarkdownNote = ({
     noteLink,
     /** 索引读失败的原因：窗里据此区分「笔记没了」和「没读到」 */
     error: list.error,
-    loading: note.loading,
+    /** 索引还在读也算加载中：这扇窗要等索引到位才知道该开哪一篇 */
+    indexLoading: list.loading,
+    loading: note.loading || list.loading,
     /*
      * 引用层不跟索引列表走：翻篇箭头、计数都收掉，只留返回按钮；
      * 栈空（底层篇）才恢复列表口径的翻篇与位置。

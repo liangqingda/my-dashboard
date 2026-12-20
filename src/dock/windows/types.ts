@@ -18,10 +18,12 @@ export type DockMarkdownActive = {
  * 不进这份公共类型；英语壳层直接消费自己 adapter 返回的写动作。
  */
 export type DockMarkdownNote = {
-  /** 当前打开的摘要或记录；null 表示还没读到 */
+  /** 当前打开的摘要或记录；null 表示还没读到（索引在途或索引里匹配不到） */
   active: DockMarkdownActive | null;
   /** 正文；null 表示还在取 */
   content: string | null;
+  /** 索引是否还在取：索引回来之前，「匹配不到」只是暂时的，不能按「笔记已不在仓库」兜底 */
+  indexLoading: boolean;
   /** 文件列表（当前索引这几篇） */
   documents: MarkdownPreviewDocuments | undefined;
   /** 正文双链内链：按记录 id 打开指向的那篇；没有可用记录集时为 undefined */

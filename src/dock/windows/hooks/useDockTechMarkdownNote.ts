@@ -146,7 +146,9 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
     noteLink,
     /** 索引读失败的原因：窗里据此区分「笔记没了」和「没读到」 */
     error: list.error,
-    loading: note.loading,
+    /** 索引还在读也算加载中：这扇窗要等索引到位才知道该开哪一篇 */
+    indexLoading: list.loading,
+    loading: note.loading || list.loading,
     /** 归档状态：技术侧唯一的写动作，窗里按它画勾选框 */
     mastery: note.mastery,
     /*

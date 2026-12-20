@@ -96,11 +96,16 @@ const FallbackMarkdownModal = ({
   /*
    * 正文取不到时的说明按原因分开：读失败说读失败，仓库里确实没有才说没有——
    * 两种空态混成一句，用户会以为笔记被删了。
+   * 索引 / 正文还在取时不出「已不在仓库」：索引没到位前「匹配不到」只是暂时的，
+   * 那一下由弹窗的加载遮罩兜住，不能提前铺成删除空态。
    */
-  const unavailableMarkdown =
-    note.error === null
-      ? MISSING_NOTE_MARKDOWN
-      : `> 读取笔记失败：${note.error}`;
+  const unavailableMarkdown = note.error
+    ? `> 读取笔记失败：${note.error}`
+    : MISSING_NOTE_MARKDOWN;
+  const fallbackMarkdown =
+    note.loading && note.content === null
+      ? ''
+      : note.content ?? initialMarkdown ?? unavailableMarkdown;
 
   return (
     <MarkdownPreviewModal
@@ -111,7 +116,7 @@ const FallbackMarkdownModal = ({
       documents={note.documents}
       filter={filter}
       loading={note.loading}
-      markdown={note.content ?? initialMarkdown ?? unavailableMarkdown}
+      markdown={fallbackMarkdown}
       mastered={mastered}
       noteLink={note.noteLink}
       onClose={onRequestClose}

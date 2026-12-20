@@ -134,6 +134,9 @@ X 在所有弹窗里固定在最右。Mantine 原生关闭按钮一律不画。
   `useTechNotes` 按笔记路径恢复正文、翻篇与刷新正文；技术笔记侧用学习笔记 `useActiveStudy` +
   `useStudyNotes` 按 `study/` 路径恢复正文、翻篇与刷新正文，同样只读；公考侧用公考 `useActiveNote` +
   `useGovJobNotes` 按条目路径恢复正文、翻篇与刷新正文，同样只读；四套身份口径不混用。
+  后备窗的 `loading` 必须把索引态一并算上（`note.loading || list.loading`）：索引没回来之前
+  「匹配不到」只是暂时的，壳层只在索引到位、目标仍匹配不到且无报错时才出「笔记已不在仓库」占位；
+  加载中由弹窗遮罩兜住，不提前铺删除空态（英语侧一挂载就按快照名取正文，索引只服务翻篇范围，不进加载）。
   不再依赖已卸载页面的闭包；记录窗用页面同一个 `useRecordDelete` +
   `useRecordDetailNav` + `useReviewRecords` 按记录 ID 恢复删除与翻页。
   动作函数只有一份，各宿主只换数据源。不会因为换页少一排按钮。
