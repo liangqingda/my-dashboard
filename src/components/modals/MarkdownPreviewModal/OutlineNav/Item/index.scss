@@ -147,8 +147,9 @@
  * 行宽跟着 tip 内容体走（`.app-tip-body` 已留纵向滚动），每行可点跳到那一节。
  *
  * 字色不能继承目录行的 `--app-ink-*`：tip 是 portal 出去的深底浮层，目录行墨色压在深底上
- * 对比不足；这里显式取浮层浅字令牌 `--app-tip-color`（深底上白字，暗色主题自动反转），
- * hover 再染主色。
+ * 对比不足；这里显式取浮层浅字令牌 `--app-tip-color`（深底上白字，暗色主题自动反转）。
+ * hover 只铺一层比底稍亮的同族浅底（`--app-tip-row-hover-bg`），字色不动——主色是给浅纸底
+ * 配的，压在反转深底上对比不够，不能在这里染主色（口径同 `global.scss` 的 tip 行令牌注释）。
  */
 .tipChildren {
   display: flex;
@@ -175,10 +176,13 @@
 }
 
 .tipChildRow:hover {
-  color: var(--app-accent);
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  background: var(--app-tip-row-hover-bg);
 }
 
 .tipChildRow:disabled {
   cursor: default;
+}
+
+.tipChildRow:disabled:hover {
+  background: none;
 }
