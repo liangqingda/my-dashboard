@@ -16,6 +16,7 @@ import { useTableSort } from '@/hooks/useTableSort';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import type { MenuContentStat } from '@/layouts/MenuContentLayout';
 import { formatDateTime } from '@/utils/format';
+import { isoMs } from '@/utils/group-recency';
 import { visibleGroupRows } from '@/utils/grouped-rows';
 import { onPageRefresh } from '@/utils/page-refresh';
 
@@ -176,7 +177,7 @@ const Review = () => {
   /** 网格下钻状态：当前打开到哪一层，路径条与详情翻篇作用域都读它 */
   const gridTrail = useCollectionTrail(gridTree);
 
-  /** 分组开关：默认开启，只作用在表格（网格本身就是按分类分的文件夹） */
+  /** 分组开关：默认开启。表格按分类切段，网格按学习状态切段（分类是文件夹，仍平铺在段之上） */
   const grouping = useGroupedPreference(GROUPED_STORAGE_KEY);
   /** 各段折叠状态：会话内记，刷新后重新展开 */
   const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
@@ -252,10 +253,15 @@ const Review = () => {
    * 网格里这一层的条目：标题 + 更新时间，末行跟着一句复习状态；
    * 记录没有笔记路径可抄，悬停复制的是记录 ID（`<分类>:<键>`，详情弹窗认的那一个），
    * 旁边那颗与表格行同一份口径，把这条记录的详情收进 / 移出程序坞。
+   * 分组展示时按学习状态切段（学习中 / 熟悉 / 已掌握），段序按段内最新更新倒序。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
       gridTrail.node.entries.map((record) => ({
+        group: {
+          key: record.status,
+          label: STATUS_LABELS[record.status],
+        },
         tag: {
           label: STATUS_LABELS[record.status],
           color: STATUS_COLORS[record.status],
@@ -272,6 +278,7 @@ const Review = () => {
         key: record.id,
         meta: formatDateTime(record.updatedAt) || undefined,
         title: record.title,
+        updatedMs: isoMs(record.updatedAt),
       })),
     [dockedRecordIds, gridTrail.node.entries, toggleRecordDock],
   );
@@ -386,6 +393,7 @@ const Review = () => {
             empty={gridEmpty}
             entries={gridEntries}
             folders={gridTrail.node.folders}
+            grouped={grouping.grouped}
             loading={loading}
             onOpenEntry={openGridRecord}
             onOpenFolder={gridTrail.openFolder}

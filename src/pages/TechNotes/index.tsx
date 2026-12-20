@@ -11,6 +11,7 @@ import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
+import { isoMs } from '@/utils/group-recency';
 import { visibleGroupRows } from '@/utils/grouped-rows';
 import { onPageRefresh } from '@/utils/page-refresh';
 import type { TechRecord } from '@/utils/tech-notes';
@@ -178,10 +179,14 @@ const TechNotes = () => {
   /**
    * 网格里这一层的条目：文件名 + 更新时间，已掌握的末行补一句状态，悬停可复制这篇的相对路径、
    * 收进 / 移出程序坞——与表格行尾那两颗同一份口径（复制 `record.note`，收坞按标题认篇）。
+   * 分组展示时按「笔记 / 已掌握」切段（与末行徽标同一套词）：归档只改记录标记，这类条目仍留在原分类文件夹里。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
       gridTrail.node.entries.map((record) => ({
+        group: record.mastered
+          ? { key: 'archived', label: '已掌握' }
+          : { key: 'note', label: '笔记' },
         tag: record.mastered ? { label: '已掌握', color: 'teal' } : undefined,
         copy: { label: '复制相对路径', text: record.note },
         dock: {
@@ -191,6 +196,7 @@ const TechNotes = () => {
         key: record.id,
         meta: updatedAtLabel(record.updatedAt) || undefined,
         title: record.title,
+        updatedMs: isoMs(record.updatedAt),
       })),
     [gridTrail.node.entries, noteDock.dockedNoteKeys, toggleRecordDock],
   );
@@ -289,6 +295,7 @@ const TechNotes = () => {
               empty={gridEmpty}
               entries={gridEntries}
               folders={gridFolders}
+              grouped={grouped.grouped}
               loading={loading}
               onOpenEntry={openGridRecord}
               onOpenFolder={gridTrail.openFolder}

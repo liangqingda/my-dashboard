@@ -9,6 +9,7 @@ import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
 import { cx } from '@/utils/cx';
 import { formatDateTime } from '@/utils/format';
+import { isoMs } from '@/utils/group-recency';
 
 import { MASTERED_GROUP_KEY, NOTES_STORAGE_SCOPE } from './constants';
 import NotesBoard from './NotesBoard';
@@ -60,6 +61,7 @@ const English = () => {
    * 网格里这一层的条目：文件名（去掉重复的分类前缀）+ 更新时间；
    * 不在「已归档」那一格时在末行补一句「已归档」——格名已经写着「已归档」的地方不再重复。
    * 悬停可复制这篇的相对路径、收进 / 移出程序坞，与表格行尾、看板行尾那两颗同一份口径。
+   * 分组展示时按「笔记 / 已归档」切段，与「已归档」那一列同一套判据。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
@@ -67,6 +69,9 @@ const English = () => {
         const { base, extension } = splitNoteName(note.name);
 
         return {
+          group: note.mastered
+            ? { key: 'archived', label: '已归档' }
+            : { key: 'note', label: '笔记' },
           tag:
             note.mastered && gridTrail.node.key !== MASTERED_GROUP_KEY
               ? { label: '已归档', color: 'teal' }
@@ -79,6 +84,7 @@ const English = () => {
           key: note.name,
           meta: formatDateTime(note.updatedAt) || undefined,
           title: `${stripCategoryPrefix(base, note.categoryKey)}${extension}`,
+          updatedMs: isoMs(note.updatedAt),
         };
       }),
     [dockedNoteKeys, gridTrail.node, toggleNoteDock],
@@ -206,6 +212,7 @@ const English = () => {
               empty={gridEmpty}
               entries={gridEntries}
               folders={gridTrail.node.folders}
+              grouped={grouped.grouped}
               loading={loading}
               onOpenEntry={state.openPreview}
               onOpenFolder={gridTrail.openFolder}

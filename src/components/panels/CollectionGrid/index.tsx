@@ -4,9 +4,13 @@
  *
  * 组件只排「这一层有什么」：文件夹与条目由页面按自己的数据算好（含计数与展示文案），
  * 下钻状态归 `hooks/useCollectionTrail`；这里不判断分类归属，也不碰业务数据。
+ *
+ * 分组展示（`grouped`）按条目自带的类型段（`entries[].group`）切成可折叠段，段序按段内最新一条
+ * 的更新时间倒序；文件夹仍平铺在段之上——它们是分类入口，不属于任何类型段。
+ * 分组时段头已经说明类型，瓦片末行不再重复压同名徽标（`tag` 由这里收起）。
  */
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { ScrollArea, Skeleton } from '@mantine/core';
 import { IconFileText, IconFolderFilled, IconHome } from '@tabler/icons-react';
 
@@ -14,11 +18,15 @@ import NoteRowActions from '@/components/buttons/NoteRowActions';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import LoadingMask from '@/components/feedback/LoadingMask';
 import GridTile from '@/components/panels/GridTile';
+import GroupSections from '@/components/panels/GroupSections';
 import PathTrail from '@/components/panels/PathTrail';
 import TileActionBar from '@/components/panels/TileActionBar';
+import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useSkeletonTileCount } from '@/hooks/useSkeletonTileCount';
+import { cx } from '@/utils/cx';
 
-import type { CollectionGridProps } from './types';
+import type { CollectionEntry, CollectionFolder, CollectionGridProps } from './types';
+import { groupCollectionEntries } from './utils/group-entries';
 
 import styles from './index.scss';
 
@@ -39,6 +47,7 @@ const CollectionGrid = ({
   empty,
   entries,
   folders,
+  grouped = false,
   loading = false,
   onOpenEntry,
   onOpenFolder,
@@ -50,6 +59,87 @@ const CollectionGrid = ({
   /** 网格容器：骨架按它的宽度折算块数（一行零两块），不铺满一屏 */
   const gridRef = useRef<HTMLDivElement>(null);
   const skeletonCount = useSkeletonTileCount({ targetRef: gridRef });
+
+  /**
+   * 分组收起状态：只在会话内留着，下钻换层不清空——同一个类型段在每一层都保持同一档，
+   * 免得每进一个分类就重新展开一遍。
+   */
+  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
+
+  /** 分组时把这一层的条目按类型归段；平铺时不算，段序与段内顺序见 `utils/group-entries` */
+  const sections = useMemo(
+    () => (grouped ? groupCollectionEntries(entries) : []),
+    [entries, grouped],
+  );
+
+  const renderFolderTile = (folder: CollectionFolder) => (
+    <GridTile
+      ariaLabel={`打开文件夹 ${folder.label}`}
+      key={folder.key}
+      label={folder.label}
+      media={
+        <IconFolderFilled
+          aria-hidden="true"
+          className={styles.folderIcon}
+          size={FOLDER_ICON_SIZE}
+          stroke={1.2}
+          viewBox={FOLDER_ICON_VIEWBOX}
+        />
+      }
+      meta={`${folder.count} ${countUnit}`}
+      metaTone="accent"
+      onOpen={() => onOpenFolder(folder.key)}
+    />
+  );
+
+  /**
+   * 一个条目瓦片：操作条与文件页瓦片同一条、同一个角（底片走公共 `TileActionBar`，
+   * 里面那几颗走与表格行、看板行同一份 `NoteRowActions`）。
+   * 分组时段头已经写着类型，末行徽标由这里收起，不在每个瓦片里重复一遍。
+   */
+  const renderEntryTile = (entry: CollectionEntry) => (
+    <GridTile
+      actions={
+        entry.dock === undefined && entry.copy === undefined ? undefined : (
+          <TileActionBar className={styles.entryAction}>
+            <NoteRowActions
+              copyLabel={entry.copy?.label}
+              docked={entry.dock?.docked}
+              iconSize={ACTION_ICON_SIZE}
+              onToggleDock={entry.dock?.onToggle}
+              relativePath={entry.copy?.text}
+              tipDark
+            />
+          </TileActionBar>
+        )
+      }
+      ariaLabel={`打开 ${entry.title}`}
+      key={entry.key}
+      label={entry.title}
+      media={
+        <IconFileText
+          aria-hidden="true"
+          className={styles.entryIcon}
+          size={ENTRY_ICON_SIZE}
+          stroke={1.2}
+        />
+      }
+      meta={entry.meta}
+      onOpen={() => onOpenEntry(entry.key)}
+      tag={grouped ? undefined : entry.tag}
+    />
+  );
+
+  /**
+   * 首屏还没有任何瓦片：按容器列数铺「一行零两块」骨架（与文件页同一档）；
+   * 有旧内容时改由下面的遮罩压住（判据见 `docs/loading-states.md`）。
+   */
+  const skeletonTiles =
+    loading && isEmpty
+      ? Array.from({ length: skeletonCount }, (_, tile) => (
+          <Skeleton height={112} key={tile} />
+        ))
+      : null;
 
   return (
     <div className={styles.area}>
@@ -82,71 +172,44 @@ const CollectionGrid = ({
           type="auto"
           viewportRef={viewportRef}
         >
-          <div className={styles.grid} ref={gridRef}>
-            {folders.map((folder) => (
-              <GridTile
-                ariaLabel={`打开文件夹 ${folder.label}`}
-                key={folder.key}
-                label={folder.label}
-                media={
-                  <IconFolderFilled
-                    aria-hidden="true"
-                    className={styles.folderIcon}
-                    size={FOLDER_ICON_SIZE}
-                    stroke={1.2}
-                    viewBox={FOLDER_ICON_VIEWBOX}
-                  />
-                }
-                meta={`${folder.count} ${countUnit}`}
-                metaTone="accent"
-                onOpen={() => onOpenFolder(folder.key)}
-              />
-            ))}
-            {entries.map((entry) => (
-              <GridTile
-                actions={
-                  /*
-                   * 与文件页瓦片同一条操作条、同一个角：底片走公共 TileActionBar，
-                   * 里面那几颗（程序坞 / 复制）走与表格行、看板行同一份 NoteRowActions
-                   */
-                  entry.dock === undefined && entry.copy === undefined ? undefined : (
-                    <TileActionBar className={styles.entryAction}>
-                      <NoteRowActions
-                        copyLabel={entry.copy?.label}
-                        docked={entry.dock?.docked}
-                        iconSize={ACTION_ICON_SIZE}
-                        onToggleDock={entry.dock?.onToggle}
-                        relativePath={entry.copy?.text}
-                        tipDark
-                      />
-                    </TileActionBar>
-                  )
-                }
-                ariaLabel={`打开 ${entry.title}`}
-                key={entry.key}
-                label={entry.title}
-                media={
-                  <IconFileText
-                    aria-hidden="true"
-                    className={styles.entryIcon}
-                    size={ENTRY_ICON_SIZE}
-                    stroke={1.2}
-                  />
-                }
-                meta={entry.meta}
-                onOpen={() => onOpenEntry(entry.key)}
-                tag={entry.tag}
-              />
-            ))}
-            {/*
-             * 首屏还没有任何瓦片：按容器列数铺「一行零两块」骨架（与文件页同一档）；
-             * 有旧内容时改由下面的遮罩压住（判据见 `docs/loading-states.md`）。
-             */}
-            {loading && isEmpty
-              ? Array.from({ length: skeletonCount }, (_, tile) => (
-                  <Skeleton height={112} key={tile} />
-                ))
-              : null}
+          <div
+            className={cx(styles.grid, grouped && styles.grouped)}
+            ref={gridRef}
+          >
+            {grouped ? (
+              <>
+                {/* 文件夹是分类入口，仍按自己的网格平铺在段之上，不进任何类型段 */}
+                {folders.length === 0 ? null : (
+                  <div className={styles.tileGrid}>
+                    {folders.map(renderFolderTile)}
+                  </div>
+                )}
+                <GroupSections
+                  collapsedGroups={collapsedGroups}
+                  groups={sections.map((section) => ({
+                    content: (
+                      <div className={styles.tileGrid}>
+                        {section.entries.map(renderEntryTile)}
+                      </div>
+                    ),
+                    count: section.entries.length,
+                    key: section.key,
+                    label: section.label,
+                  }))}
+                  onToggleGroup={toggleGroup}
+                />
+                {skeletonTiles === null ? null : (
+                  <div className={styles.tileGrid}>{skeletonTiles}</div>
+                )}
+              </>
+            ) : (
+              <div className={styles.tileGrid}>
+                {folders.map(renderFolderTile)}
+                {entries.map(renderEntryTile)}
+                {skeletonTiles}
+              </div>
+            )}
+
             {isEmpty && !loading ? (
               <FreeEmpty
                 className={styles.empty}

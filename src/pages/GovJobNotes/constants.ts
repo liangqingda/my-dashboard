@@ -49,6 +49,15 @@ export const VIEW_MODES = ['board', 'table', 'grid'] as const;
 /** 这一页可切的展示形式 */
 export type GovJobViewMode = (typeof VIEW_MODES)[number];
 
+/**
+ * 网格是否按条目类型分组成段（知识点 / 错题 / 练习记录）：在列表设置里切。
+ * 只有网格有分段这回事——看板本来就按科目分列、表格平铺带类型列，所以这一档默认开启。
+ */
+export const GROUPED_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'grouped',
+);
+
 /** 筛选面板的存储键：关键词、分类、复习状态分三个键存 */
 export const FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,

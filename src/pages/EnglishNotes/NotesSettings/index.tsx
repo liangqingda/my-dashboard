@@ -2,8 +2,8 @@
  * 英语笔记页的列表设置：header 那颗齿轮图标 + 就近弹层。
  *
  * 两行外观偏好：视图形态（分列看板 / 表格 / 文件夹网格）与分组展示。
- * 分组只影响看板与表格——看板按分类成列、表格按分类切段，归档的笔记自成一列 / 一段并固定排最后；
- * 切到网格时那一行自动收起（分类就是文件夹，归档的笔记在「已归档」那一格里）。
+ * 分组对三档都生效：看板按分类成列、表格按分类切段（归档的笔记自成一列 / 一段并固定排最后），
+ * 网格里分类仍是文件夹、条目按类型切成「笔记 / 已归档」两段（分组时「已归档」自成一格）。
  *
  * 偏好由页面持有并持久化（见 `@/hooks/useGroupedPreference` 与 `@/hooks/useNotesViewMode`），
  * 这里只排字段、只回调；两行的外观与文案来自公共 `ViewModeFields`，与另外三个笔记页同一套。
@@ -40,13 +40,13 @@ const NotesSettings = ({
   opened,
   view,
 }: NotesSettingsProps) => {
-  /** 齿轮的「已设置」态只认会改变看板 / 表格外观的分组：网格里这一档不生效，不该亮着 */
-  const groupedActive = grouped && view !== 'grid';
+  /** 齿轮的「已设置」态认分组：网格按「笔记 / 已归档」切段、看板与表格按分类切段 */
+  const groupedActive = grouped;
 
   return (
     <IconPopoverButton
       active={groupedActive}
-      hint={groupedActive ? '列表设置（已按分类分组）' : '列表设置'}
+      hint={groupedActive ? '列表设置（已分组）' : '列表设置'}
       icon={<IconSettings size={ICON_SIZE} stroke={ICON_STROKE} />}
       label="列表设置"
       onChange={onOpenChange}

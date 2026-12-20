@@ -36,7 +36,7 @@ export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
 
 /**
  * 分组开关的存储键：默认开启，显式关过才记住关（见 `ON_FLAG_CODEC`）。
- * 只作用在表格上——网格本来就按分类分文件夹。
+ * 表格按分类切段；网格按学习状态（学习中 / 熟悉 / 已掌握）切段，分类仍是文件夹。
  */
 export const GROUPED_STORAGE_KEY = scopedStorageKey(
   KNOWLEDGE_STORAGE_SCOPE,

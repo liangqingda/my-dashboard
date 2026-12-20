@@ -11,6 +11,7 @@ import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
+import { isoMs } from '@/utils/group-recency';
 import { onPageRefresh } from '@/utils/page-refresh';
 import type { StudyRecord } from '@/utils/study-notes';
 
@@ -205,6 +206,7 @@ const TechStudy = () => {
   /**
    * 网格里这一层的条目：名称 + 更新时间，悬停可复制这篇的相对路径、收进 / 移出程序坞
    * （`record.path` 就是 `study/<领域>/…md`，与预览弹窗那颗复制同一个值）。
+   * 分组展示时按「目录 / 笔记」切段：拆分母篇压「目录」徽标，这两种条目在同一层是并排的。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
@@ -214,12 +216,16 @@ const TechStudy = () => {
           docked: noteDock.dockedNoteKeys.has(record.title),
           onToggle: (sourceEl) => toggleRecordDock(record, sourceEl),
         },
+        group: isDirectoryNote(record)
+          ? { key: 'directory', label: DIRECTORY_TAG_LABEL }
+          : { key: 'note', label: '笔记' },
         key: record.path,
         meta: updatedAtLabel(record.updatedAt) || undefined,
         tag: isDirectoryNote(record)
           ? { label: DIRECTORY_TAG_LABEL, color: 'blue' }
           : undefined,
         title: record.title,
+        updatedMs: isoMs(record.updatedAt),
       })),
     [gridTrail.node.entries, noteDock.dockedNoteKeys, toggleRecordDock],
   );
@@ -303,6 +309,7 @@ const TechStudy = () => {
               empty={gridEmpty}
               entries={gridEntries}
               folders={gridTrail.node.folders}
+              grouped={grouping.grouped}
               loading={loading}
               onOpenEntry={openGridRecord}
               onOpenFolder={gridTrail.openFolder}

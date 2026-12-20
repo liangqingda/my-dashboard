@@ -1,24 +1,17 @@
-import type { CSSProperties, ReactNode, TransitionEvent } from 'react';
+import type { CSSProperties } from 'react';
 import { useMemo } from 'react';
 
-import { useGroupBodyAnimation } from '@/hooks/useGroupBodyAnimation';
 import { cx } from '@/utils/cx';
 import { thumbSizeFor } from '@/utils/thumb-size';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
-import GroupHeader from '@/components/panels/GroupHeader';
+import GroupSections from '@/components/panels/GroupSections';
 
 import { useBlankDrop } from '../hooks/useBlankDrop';
 import { useGridEntryClick } from '../hooks/useGridEntryClick';
 import { useVideoDurations } from '../hooks/useVideoDurations';
 import AppTile from '../AppTile';
 import { ENTRY_GROUP_LABELS, TILE_GRID_GAP } from '../constants';
-import type {
-  AppEntry,
-  EntryGroupKey,
-  FileEntry,
-  FilesRow,
-  FolderEntry,
-} from '../types';
+import type { AppEntry, FileEntry, FilesRow, FolderEntry } from '../types';
 import FileTile from '../FileTile';
 import FolderTile from '../FolderTile';
 import { groupRowsByType } from '../utils/entries-view';
@@ -115,8 +108,8 @@ const DirectoryGrid = ({
     return map;
   }, [rows]);
 
-  /** 分组段高度过渡：收起 / 展开按实测高度跑平滑动画，表格视图不走这里 */
-  const groupBodyAnimation = useGroupBodyAnimation(collapsedGroups, onToggleGroup);
+  /** 按类型归段：分组模式下每段一种类型，段的先后按段内最新修改时间倒序 */
+  const rowGroups = useMemo(() => groupRowsByType(rows), [rows]);
 
   /**
    * 这次搬家落在哪一格：只给命中的那一格递 `{ done, total }`，
@@ -137,9 +130,6 @@ const DirectoryGrid = ({
 
   /** 空白处落手＝搬进当前这一层（与表格共用一套判定） */
   const blank = useBlankDrop(onDropBlank);
-
-  /** 按类型归段：分组模式下每段一种类型，段的先后按段内最新修改时间倒序 */
-  const rowGroups = useMemo(() => groupRowsByType(rows), [rows]);
 
   /** 瓦片点击选中 / 连选 / 进出待拖拽区的捕获逻辑 */
   const handleClickCapture = useGridEntryClick(
@@ -241,57 +231,6 @@ const DirectoryGrid = ({
     }
   };
 
-  /** 只认高度过渡结束，避免层内其它属性的 transitionend 误触发提交 */
-  const handleBodyTransitionEnd =
-    (key: EntryGroupKey) => (event: TransitionEvent<HTMLDivElement>) => {
-      if (event.propertyName === 'max-height') {
-        groupBodyAnimation.onBodyTransitionEnd(key);
-      }
-    };
-
-  /** 一个分组段：标题整行可折叠，段内瓦片走网格列宽规则 */
-  const renderGroup = (key: EntryGroupKey, tiles: ReactNode, count: number) => {
-    if (count === 0) {
-      return null;
-    }
-
-    const collapsed = collapsedGroups.has(key);
-
-    return (
-      <section
-        className={cx(styles.group, collapsed && styles.groupCollapsed)}
-        key={key}
-      >
-        <GroupHeader
-          collapsed={collapsed}
-          label={ENTRY_GROUP_LABELS[key]}
-          onToggle={() => groupBodyAnimation.onToggleGroup(key)}
-        />
-        <div
-          className={cx(styles.body, collapsed && styles.bodyCollapsed)}
-          onTransitionEnd={handleBodyTransitionEnd(key)}
-          ref={groupBodyAnimation.registerBody(key)}
-          style={groupBodyAnimation.bodyStyle(key)}
-        >
-          <div className={styles.bodyInner}>
-            <div className={cx(styles.grid, fixedColumns && styles.gridFixed)}>
-              {tiles}
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  };
-
-  const renderGrouped = () =>
-    rowGroups.map((group) =>
-      renderGroup(
-        group.key,
-        group.entries.map(renderRowTile),
-        group.entries.length,
-      ),
-    );
-
   /**
    * 瓦片宽度交给 CSS 变量：分组模式下根容器不是网格，内层每段网格靠继承拿到同一个值。
    * 它只是列宽基准，列数由 `repeat(auto-fill, minmax(...))` 按容器宽度自己折、
@@ -324,7 +263,26 @@ const DirectoryGrid = ({
       {blank.blankOver ? (
         <span className={styles.blankHint}>松开即移入当前目录</span>
       ) : null}
-      {grouped ? renderGrouped() : rows.map(renderRowTile)}
+      {grouped ? (
+        <GroupSections
+          collapsedGroups={collapsedGroups}
+          groups={rowGroups.map((rowGroup) => ({
+            content: (
+              <div
+                className={cx(styles.grid, fixedColumns && styles.gridFixed)}
+              >
+                {rowGroup.entries.map(renderRowTile)}
+              </div>
+            ),
+            count: rowGroup.entries.length,
+            key: rowGroup.key,
+            label: ENTRY_GROUP_LABELS[rowGroup.key],
+          }))}
+          onToggleGroup={onToggleGroup}
+        />
+      ) : (
+        rows.map(renderRowTile)
+      )}
     </div>
   );
 };

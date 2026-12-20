@@ -7,8 +7,8 @@
 | --- | --- |
 | 入参 | `opened` / `onOpenChange`（开合归页面）、`view` / `onViewChange`、`grouped` / `onGroupedChange`（偏好归页面） |
 | 视图形态 | 分段按钮「网格 / 表格」，默认网格；网格走公共 `CollectionGrid`，树是「全部 → 分类 → 记录」，树在页面 `utils/grid.ts` |
-| 分组展示 | 只作用在表格：打开后按分类切段（段头走公共 `GroupHeader`、默认吸顶、可折叠），分类顺序跟分类下拉同一份口径；切到网格时这一行自动收起 |
-| 齿轮「已设置」态 | 只认会改变表格外观的分组：`grouped && view !== 'grid'`，网格里不亮 |
+| 分组展示 | 网格与表格都生效：表格按分类切段（段头走公共 `GroupHeader`、默认吸顶、可折叠），分类顺序跟分类下拉同一份口径；网格按学习状态切成可折叠段（学习中 / 熟悉 / 已掌握），分类仍是文件夹、平铺在段之上 |
+| 齿轮「已设置」态 | 认分组：`grouped` 为真就亮（网格、表格两边都生效） |
 | 偏好存放 | 形态走 `@/hooks/useNotesViewMode`（`english-knowledge-base:view-mode`，默认网格）；分组走 `@/hooks/useGroupedPreference`（`english-knowledge-base:grouped`，默认开启，显式关过才记住关） |
 | 字段外观 | 由公共 `ViewModeFields` 排，与技术方案、技术笔记、英语笔记同一套 |
 

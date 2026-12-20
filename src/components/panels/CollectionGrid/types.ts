@@ -50,6 +50,14 @@ export type CollectionEntryDock = {
   onToggle: (sourceEl: HTMLElement | null) => void;
 };
 
+/** 条目所属的类型段：分组展示时按它切段（笔记 / 目录 / 错题 / 已归档 …） */
+export type CollectionEntryGroup = {
+  /** 段键：同一层内唯一，收起集合按它记 */
+  key: string;
+  /** 段名，画在段头上；同时也说明这一段的类型，瓦片里不再重复压同名徽标 */
+  label: string;
+};
+
 /** 网格里的一个条目（一篇笔记 / 一条记录） */
 export type CollectionEntry = {
   /** 唯一条目键 */
@@ -61,8 +69,19 @@ export type CollectionEntry = {
   /**
    * 末行的状态徽标（已掌握 / 已归档 / 学习状态 / 知识点类型）：排在 `meta` 之后，
    * 两者都在时中间隔一条短竖线。传文案与语义色，外壳统一渲染成 Badge；不传就没有。
+   * 分组展示时由外壳统一收起——段头已经写着这个类型，瓦片里不再重复一遍。
    */
   tag?: GridTileTag;
+  /**
+   * 这一条属于哪个类型段：网格打开分组时按它切成可折叠段，平铺时不生效。
+   * 每一条都要给（各页的类型就是自己的条目形态），别让某一条落不进任何段。
+   */
+  group: CollectionEntryGroup;
+  /**
+   * 最近更新时间（毫秒）：段与段之间按各段内最新一条倒序，与文件页分组同一口径。
+   * 不给就按 0 算（沉到最后），段内顺序不受影响。
+   */
+  updatedMs?: number;
   /** 悬停浮在右上角的复制按钮，不传就没有 */
   copy?: CollectionEntryCopy;
   /** 悬停浮在右上角的程序坞入口，不传就没有（与复制并排） */
@@ -88,6 +107,11 @@ export type CollectionGridProps = {
   onOpenFolder: (key: string) => void;
   /** 打开一个条目 */
   onOpenEntry: (key: string) => void;
+  /**
+   * 分组展示：条目按 `entries[].group` 切成可折叠段（段序按段内最新一条的更新时间倒序），
+   * 文件夹仍平铺在段之上。收起状态在会话内保留，不随下钻清空。
+   */
+  grouped?: boolean;
   /** 内部滚动视口：换筛选后由页面把滚动位置拉回顶部 */
   viewportRef?: Ref<HTMLDivElement>;
   /** 正在读取：盖一层轻量遮罩，旧内容留在下面不清空闪烁 */

@@ -21,7 +21,7 @@
 | 长得像文字、或整行 / 整块可点的入口 | `UnstyledButton` |
 | 表格 | `FreeTable`（业务再包一层，见下文；列内文案统一单行省略 + hover tip，见「表格文本列口径」；首列左吸、末列右吸，见「表格固定列口径」） |
 | 表格里可点切换排序的列标题 | `SortableTh`（给整个表头单元格：标题按钮 + 排序图标 + `aria-sort`；排序状态与「点同列反转、换列取自然默认」归 `@/hooks/useTableSort`，别自己拼 `Th` + 图标按钮，也别各自推 `aria-sort`） |
-| 列表 / 表格 / 网格的分组段头 | `GroupHeader`（段名 + 可选条数；折叠箭头与整行可点在它里面。收起集合用 `@/hooks/useGroupCollapse`，网格这类有段体的视图再加 `useGroupBodyAnimation` 做高度过渡；段 / 行的容器与底色归调用方） |
+| 列表 / 表格 / 网格的分组段头 | `GroupHeader`（段名 + 可选条数；折叠箭头与整行可点在它里面。收起集合用 `@/hooks/useGroupCollapse`，网格这类有段体的视图再套 `GroupSections`（内部走 `useGroupBodyAnimation` 做高度过渡）；段 / 行的容器与底色归调用方） |
 | 阅读类弹窗（文档预览 / 条目详情） | `FreeModal`（业务弹窗基于它封装，见下文） |
 | 普通弹窗（说明 / 短表单 / 快捷命令这类内容量确定的小窗） | `FreeModal` 传 `frame="fixed"`（宽度走 `size`、高度随内容、正文自己滚） |
 | 二次确认（删除 / 覆盖等不可逆操作） | `ConfirmModal`（基于 `FreeModal` 的通用业务组件：说明块 + 可选额外内容 + 取消 / 确认） |
@@ -41,7 +41,8 @@
 | 弹层内容区到内壁的四周留白 | `FreePanelBody`（内容壳；四向留白永远保留，高度随内容，不按场景开关） |
 | Markdown 预览弹窗里的正文筛选（关键词 + 范围、回车导航、重置） | `MarkdownPreviewFilterPanel`（范围档由页面给；英语笔记与公考共用，见其 README） |
 | 弹层设置面板里的一组设置（浅底色分组 + 组标题） | `FreePanelGroup`（组内字段配 `FreePanelField`） |
-| 笔记页的视图形态设置（网格 / 表格分段，可带一组「分组展示」开关） | `ViewModeFields`（技术方案、技术笔记、英语笔记、知识库共用；切到网格时分组行自动收起，见其 README） |
+| 笔记页的视图形态设置（网格 / 表格分段，可带一组「分组展示」开关） | `ViewModeFields`（技术方案、技术笔记、英语笔记、知识库、公考共用；分组对表格与网格都生效，给不给这一行由页面定，见其 README） |
+| 网格 / 列表的分组段外壳（段头 + 可折叠段体 + 分割线 + 高度过渡） | `GroupSections`（文件页目录网格与笔记页 `CollectionGrid` 共用；段体排布与收起集合归调用方，服务页卡片内那几段不用它，见其 README） |
 | 文件夹 + 条目 + 顶部路径条的网格浏览（像访达一样逐层点进去） | `CollectionGrid`（方案 / 学习笔记 / 英语笔记 / 知识库 / 公考的网格形态共用，与文件页网格同一档观感；树由页面自己拼，下钻状态走其 `hooks/useCollectionTrail`，见其 README） |
 | 网格里的一格（文件夹 / 文件 / 应用 / 笔记条目） | `GridTile`（16:10 / 方盒 / 随图标 / 不套盒四档图源，名称两行、末行补充信息 + 状态徽标、hover 操作组、拖拽与落点态；文件页三种瓦片与 `CollectionGrid` 共用这一份，见其 README） |
 | 瓦片 hover 浮出的那组图标按钮压的底片 | `TileActionBar`（半透明深底 + 描边 + 软影、折行、裸排三档；贴哪一角归调用方，文件页与笔记网格的复制都贴右上，见其 README） |
@@ -232,7 +233,7 @@
 | `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`FilterButton`、`IconPopoverButton`、`GroupDivider`、`NoteRowActions` |
 | `tables` | 表格基线 | `FreeTable` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput`、`FreeCheckList` |
-| `panels` | 面板级排布件（内容壳、底栏、分组、字段、视图形态、边缘收起按钮、分组标题、快捷键清单、弹层条目列表、换块舞台、预览筛选面板、集合网格、网格瓦片、瓦片操作条、路径条） | `FreePanelBody`、`FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`ViewModeFields`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`PreviewItemList`、`PreviewSwitch`、`MarkdownPreviewFilterPanel`、`CollectionGrid`、`GridTile`、`TileActionBar`、`PathTrail` |
+| `panels` | 面板级排布件（内容壳、底栏、分组、字段、视图形态、边缘收起按钮、分组标题、分组段外壳、快捷键清单、弹层条目列表、换块舞台、预览筛选面板、集合网格、网格瓦片、瓦片操作条、路径条） | `FreePanelBody`、`FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`ViewModeFields`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`GroupSections`、`PreviewItemList`、`PreviewSwitch`、`MarkdownPreviewFilterPanel`、`CollectionGrid`、`GridTile`、`TileActionBar`、`PathTrail` |
 | `texts` | 文本展示与截断 | `FreeTruncatedText` |
 | `feedback` | 加载、空态、提示这类状态呈现 | `PageLoading`、`LoadingMask`、`ContentLoader`、`PreviewCounter`、`TileVeil`、`AppErrorBoundary`、`BuildUpdateNotice` |
 | `file-preview` | 把文件内容渲染 / 播放出来的组件（视频、图片、Markdown 文档，后续 PDF） | `FreeVideo`、`FreeImage`、`FreeImageSelection`、`FreeMarkdown` |

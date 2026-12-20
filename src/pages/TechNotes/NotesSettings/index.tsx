@@ -2,8 +2,8 @@
  * 技术笔记页的列表设置：header 那颗齿轮图标 + 就近弹层。
  *
  * 两行外观偏好：视图形态（网格 / 表格）与分组展示。
- * 网格是文件夹式浏览（分类组 → 分类 → 记录），分组只作用在表格上——切到网格时那一行自动收起；
- * 表格里打开分组就按分类切段、段按组内最新更新时间倒序。
+ * 表格里打开分组就按分类切段、段按组内最新更新时间倒序；网格仍是文件夹式浏览（分类组 → 分类 → 记录），
+ * 分组时条目再按类型切成「笔记 / 已掌握」两段，文件夹照旧平铺在段之上。
  *
  * 偏好由页面持有并持久化（见 `@/hooks/useGroupedPreference` 与 `@/hooks/useNotesViewMode`），
  * 这里只排字段、只回调；两行的外观与文案来自公共 `ViewModeFields`，与另外三个笔记页同一套。
@@ -40,13 +40,13 @@ const NotesSettings = ({
   opened,
   view,
 }: NotesSettingsProps) => {
-  /** 齿轮的「已设置」态只认会改变表格外观的分组：网格里这一档不生效，不该亮着 */
-  const groupedActive = grouped && view !== 'grid';
+  /** 齿轮的「已设置」态认分组：网格按条目类型切段、表格按分类切段，两边都生效 */
+  const groupedActive = grouped;
 
   return (
     <IconPopoverButton
       active={groupedActive}
-      hint={groupedActive ? '列表设置（已按分类分组）' : '列表设置'}
+      hint={groupedActive ? '列表设置（已分组）' : '列表设置'}
       icon={<IconSettings size={ICON_SIZE} stroke={ICON_STROKE} />}
       label="列表设置"
       onChange={onOpenChange}

@@ -5,10 +5,12 @@ import FilterButton from '@/components/buttons/FilterButton';
 import CollectionGrid from '@/components/panels/CollectionGrid';
 import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
+import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { cx } from '@/utils/cx';
+import { isoMs } from '@/utils/group-recency';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import NotePreviewModal from './NotePreviewModal';
@@ -18,6 +20,7 @@ import NotesSettings from './NotesSettings';
 import NotesTable from './NotesTable';
 import {
   DEFAULT_SORT,
+  GROUPED_STORAGE_KEY,
   SORT_DEFAULTS,
   VIEW_MODES,
   VIEW_MODE_STORAGE_KEY,
@@ -69,6 +72,8 @@ const GovJobNotes = () => {
   /** 展示形式：看板 / 表格 / 文件夹网格，偏好记在 localStorage */
   const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY, VIEW_MODES);
   const isGridView = viewMode.view === 'grid';
+  /** 网格是否按条目类型分组成段：偏好记在 localStorage，默认分组（看板 / 表格不分段） */
+  const grouping = useGroupedPreference(GROUPED_STORAGE_KEY);
   /** 列表设置弹层的开合 */
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** 表格排序：默认更新时间倒序；点同列反转、换列用该列自然默认 */
@@ -137,10 +142,14 @@ const GovJobNotes = () => {
         : [...current, kind],
     );
 
-  /** 网格里这一层的条目：名称 + 更新时间，末行跟着一句类型（知识点 / 错题 / 练习记录） */
+  /**
+   * 网格里这一层的条目：名称 + 更新时间，末行跟着一句类型（知识点 / 错题 / 练习记录）；
+   * 分组展示时按类型切段，段序按段内最新更新倒序
+   */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
       gridTrail.node.entries.map((item) => ({
+        group: { key: item.kind, label: KIND_LABELS[item.kind] },
         tag: {
           label: KIND_LABELS[item.kind],
           color: KIND_BADGE_COLORS[item.kind],
@@ -148,6 +157,7 @@ const GovJobNotes = () => {
         key: item.name,
         meta: updatedLabel(item.updatedAt) || undefined,
         title: item.title,
+        updatedMs: isoMs(item.updatedAt),
       })),
     [gridTrail.node.entries],
   );
@@ -234,6 +244,8 @@ const GovJobNotes = () => {
             </FilterButton>
             {/* 列表设置：视图形态（看板 / 表格 / 网格），与另外三个笔记页同一套面板 */}
             <NotesSettings
+              grouped={grouping.grouped}
+              onGroupedChange={grouping.setGrouped}
               onOpenChange={setSettingsOpen}
               onViewChange={viewMode.setView}
               opened={settingsOpen}
@@ -306,6 +318,7 @@ const GovJobNotes = () => {
               empty={gridEmpty}
               entries={gridEntries}
               folders={gridTrail.node.folders}
+              grouped={grouping.grouped}
               loading={loading}
               onOpenEntry={openGridItem}
               onOpenFolder={gridTrail.openFolder}

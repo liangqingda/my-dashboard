@@ -39,62 +39,6 @@
   min-height: 100%;
 }
 
-/* 一个分组段：标题在上，瓦片网格在下 */
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* 段与段之间用分割线隔开（访达风格），只作用在非表格视图；线上线下各留 12px */
-.group + .group {
-  border-top: 1px solid var(--app-line);
-  margin-top: 12px;
-  padding-top: 12px;
-}
-
-/* 收起后段内不留标题与空主体之间的间隙，段间上下间距一致 */
-.groupCollapsed {
-  gap: 0;
-}
-
-/* 整段 hover：段内边距与间隙处悬停也变色；只认段首直接子级的标题按钮，不带起瓦片操作按钮 */
-.group:hover > button {
-  color: var(--app-accent);
-}
-
-/* 收起 / 展开动画：max-height 由 useGroupBodyAnimation 按实测高度钉住再过渡；
-   外层是分组段（flex 列）的子项，min-height 放开，裁掉溢出内容。
-   网格容器上直接写 height 在这套布局里不被采纳，改用 max-height 收口 */
-.body {
-  display: grid;
-  min-height: 0;
-  overflow: hidden;
-  transition: max-height 200ms var(--app-ease-exit);
-}
-
-.bodyCollapsed {
-  max-height: 0;
-}
-
-.bodyInner {
-  min-height: 0;
-
-  /*
-   * 收起时靠这里裁掉溢出的内容；但「接住」的瓦片会放大一档、还带一圈投影，
-   * 用 `hidden` 会把它贴在段边界的那一侧直接切掉（描边看起来断了一截）。
-   * 换成 `clip` + 留一段边距：只放行这一档放大需要的十几个像素，远处照旧裁掉。
-   */
-  overflow: clip;
-  overflow-clip-margin: 16px;
-}
-
-/* 收起状态下内层也裁成普通 hidden：clip 的 16px 边距会在零高度盒外漏出一条；
-   （`overflow-clip-margin: 0` 会被压缩器当成初始值删掉，所以直接换 overflow 档位） */
-.bodyCollapsed .bodyInner {
-  overflow: hidden;
-}
-
 /* 空目录 / 筛完什么都没有时的说明：占住这一块空白，顺带让那块空白仍是落点 */
 .emptyNote {
   /* 整行占满：网格是 auto-fill 多列，不占满会被挤成一列宽的一条 */

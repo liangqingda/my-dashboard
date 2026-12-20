@@ -54,7 +54,7 @@
 | 设置面板里的快捷键清单（动作在左、键帽在右，双列 / 单列） | `@/components/panels/FreeShortcutList`（顶栏设置面板传 `columns={1}`） |
 | 可折叠的分组标题（网格段 / 表格分组行 / 列表分组段） | `@/components/panels/GroupHeader`（文件页、服务页与两张笔记表格共用；段名旁的条数传 `count`，段容器与底色归调用方） |
 | 分组折叠状态（会话内收起集合，同页多视图共用） | `@/hooks/useGroupCollapse`（键类型由调用方给定，不持久化） |
-| 笔记页的「分组展示」开关（默认开、显式关过才记住关，存储键由页面给） | `@/hooks/useGroupedPreference(storageKey)`（技术方案、技术笔记、英语笔记、知识库共用；怎么分组归各页 `utils`） |
+| 笔记页的「分组展示」开关（默认开、显式关过才记住关，存储键由页面给） | `@/hooks/useGroupedPreference(storageKey)`（技术方案、技术笔记、英语笔记、知识库、公考共用；怎么分组归各页 `utils`） |
 | 分组视图里「屏幕上真正铺出来的行」（只铺未收起的段，翻篇 / 计数读这一份） | `@/utils/grouped-rows` 的 `visibleGroupRows(rows, groups, collapsedGroups)` |
 | 分组段收起 / 展开的高度过渡（按实测高度跑 `max-height`） | `@/hooks/useGroupBodyAnimation`（配 `GroupHeader` 用，收起即卸载条目的表格视图不接） |
 | 上一个 / 下一个是谁（越界折回另一端，围着一份列表循环翻篇） | `@/utils/step-item` 的 `stepItem(items, index, delta)`（`undefined` 表示没得可翻，调用方原地不动） |

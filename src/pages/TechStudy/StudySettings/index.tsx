@@ -3,8 +3,9 @@
  *
  * 两行外观偏好：视图形态（网格 / 表格）与分组展示。
  * 网格是文件夹式浏览（领域 → 目录 → … → 笔记），`表.md` 与 `表/` 并排、互不挤占；
- * 分组只作用在表格上——按分类切一级段、再按 `study/<分类>/<目录>/…` 的层级往下分
- * （`study/database/表.md` 与 `study/database/表/…md` 并成「表」这一级段），切到网格时那一行自动收起。
+ * 分组对网格与表格都生效：表格按分类切一级段、再按 `study/<分类>/<目录>/…` 的层级往下分
+ * （`study/database/表.md` 与 `study/database/表/…md` 并成「表」这一级段）；
+ * 网格里按条目类型切成「目录 / 笔记」两段（拆分母篇压「目录」徽标的那一批）。
  *
  * 偏好由页面持有并持久化（见 `@/hooks/useGroupedPreference` 与 `@/hooks/useNotesViewMode`），
  * 这里只排字段、只回调；两行的外观与文案来自公共 `ViewModeFields`，与另外三个笔记页同一套。
@@ -41,13 +42,13 @@ const StudySettings = ({
   opened,
   view,
 }: StudySettingsProps) => {
-  /** 齿轮的「已设置」态只认会改变表格外观的分组：网格里这一档不生效，不该亮着 */
-  const groupedActive = grouped && view !== 'grid';
+  /** 齿轮的「已设置」态认分组：网格按条目类型（目录 / 笔记）切段、表格按分类与目录层级切段 */
+  const groupedActive = grouped;
 
   return (
     <IconPopoverButton
       active={groupedActive}
-      hint={groupedActive ? '列表设置（已按分类分组）' : '列表设置'}
+      hint={groupedActive ? '列表设置（已分组）' : '列表设置'}
       icon={<IconSettings size={ICON_SIZE} stroke={ICON_STROKE} />}
       label="列表设置"
       onChange={onOpenChange}
