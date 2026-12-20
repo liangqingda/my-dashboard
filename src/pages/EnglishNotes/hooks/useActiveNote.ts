@@ -116,48 +116,22 @@ export const useActiveNote = ({
 
       openSeq.current += 1;
 
-      const seq = openSeq.current;
       const cached = readNoteCache(name);
 
       /*
-       * 命中缓存：正文与摘要直接上屏，不再铺骨架（这一篇刚在这一页里读过，重开不该再等一次往返）。
-       * 后台仍照常重取一次——仓库随时在改，缓存只负责「不等骨架」，不负责「永远最新」；
-       * 重取失败不打断阅读，已显示的就是这一篇的正文，刷新按钮 / 下次打开会再取。
+       * 命中缓存：正文与摘要直接上屏、不铺骨架，这一篇就算打开完了，**不再补后台请求**——
+       * 反复打开、切页回来重开、从程序坞再开一扇都不重复读盘。
+       * 想拿仓库里的最新改动，用弹窗 header 的刷新按钮（或缓存 10 分钟过期后自动重取）。
        */
       if (cached !== undefined) {
         setActive(cached.summary ?? summary);
         setContent(cached.content);
         setLoading(false);
 
-        void fetchEnglishNote(name)
-          .then((body) => {
-            if (!body || seq !== openSeq.current) {
-              return;
-            }
-
-            writeNoteCache(body);
-
-            startTransition(() => {
-              setContent(body.content);
-
-              if (body.summary) {
-                setActive(body.summary);
-              }
-            });
-
-            if (
-              body.summary &&
-              (summary === null || !isSameSummary(summary, body.summary))
-            ) {
-              onSummary(body.summary);
-            }
-          })
-          .catch(() => {
-            // 后台重取失败：缓存正文照常可读，不让「又没读到」把刚打开的窗关掉。
-          });
-
         return;
       }
+
+      const seq = openSeq.current;
 
       setActive(summary);
       setContent(null);

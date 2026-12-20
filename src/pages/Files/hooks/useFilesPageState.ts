@@ -18,6 +18,7 @@ import {
   isAppCatalogPath,
   isTypeFilterAllSelected,
 } from '../utils/files';
+import { dropMarkdownCache } from '../utils/markdown-cache';
 
 import { useAppLaunch } from './useAppLaunch';
 import { useAppUninstall } from './useAppUninstall';
@@ -147,6 +148,7 @@ export const useFilesPageState = () => {
       videoPreview.skipDeletedVideo(path);
       imagePreview.skipDeletedImage(path);
       markdownPreview.skipDeletedMarkdown(path);
+      dropMarkdownCache(path);
     },
   });
   const { deletingEntry, requestDelete, resetDelete } = entryDelete;

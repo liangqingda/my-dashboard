@@ -11,6 +11,7 @@ import { getErrorMessage } from '@/utils/error';
 import { stepItem } from '@/utils/step-item';
 
 import type { GovJobItem, UseActiveNoteResult } from '../types';
+import { readNoteCache, writeNoteCache } from '../utils/note-cache';
 import { fetchGovJobNote } from '../utils/notes-api';
 
 /** 取数失败时的兜底文案 */
@@ -45,6 +46,17 @@ export const useActiveNote = (
 
       openSeq.current += 1;
 
+      /* 命中缓存：正文直接上屏、不铺骨架，**不再补请求**——反复打开、切页回来重开都不重复读盘 */
+      const cached = readNoteCache(name);
+
+      if (cached !== undefined) {
+        setActive(item);
+        setContent(cached);
+        setLoading(false);
+
+        return;
+      }
+
       const seq = openSeq.current;
 
       setActive(item);
@@ -55,6 +67,10 @@ export const useActiveNote = (
         .then((body) => {
           if (seq !== openSeq.current) {
             return;
+          }
+
+          if (body !== null) {
+            writeNoteCache(name, body);
           }
 
           setContent(body ?? MISSING_BODY);
@@ -90,6 +106,10 @@ export const useActiveNote = (
 
     if (seq !== openSeq.current) {
       return;
+    }
+
+    if (body !== null) {
+      writeNoteCache(active.name, body);
     }
 
     setContent(body ?? MISSING_BODY);

@@ -13,6 +13,10 @@ import { notify } from '@/utils/notify';
 
 import type { DirListing, FileEntry } from '../types';
 import { fetchMarkdown } from '../utils/markdown-api';
+import {
+  readMarkdownCache,
+  writeMarkdownCache,
+} from '../utils/markdown-cache';
 
 import { usePreviewList } from './usePreviewList';
 
@@ -58,8 +62,8 @@ export const useMarkdownPreview = (
     activeId,
     close: closeMarkdown,
     items,
-    open: openMarkdown,
-    select: selectMarkdown,
+    open: openPreview,
+    select: selectPreview,
     skipDeleted: skipDeletedMarkdown,
   } = usePreviewList(listing, 'markdown');
 
@@ -72,8 +76,41 @@ export const useMarkdownPreview = (
     text: string;
   } | null>(null);
 
+  /**
+   * 打开 / 切篇前先看缓存：命中就在事件里把正文填好，effect 见到这一篇已有正文就不再取数，
+   * 反复打开、翻回来都不重复读盘（缓存只在这里读，effect 里不 setState）。
+   */
+  const fillFromCache = useCallback((id: string) => {
+    const cached = readMarkdownCache(id);
+
+    if (cached !== undefined) {
+      setContent({ id, text: cached });
+    }
+  }, []);
+
+  const openMarkdown = useCallback(
+    (file: FileEntry) => {
+      fillFromCache(file.path);
+      openPreview(file);
+    },
+    [fillFromCache, openPreview],
+  );
+
+  const selectMarkdown = useCallback(
+    (id: string) => {
+      fillFromCache(id);
+      selectPreview(id);
+    },
+    [fillFromCache, selectPreview],
+  );
+
   useEffect(() => {
     if (activeId === null) {
+      return undefined;
+    }
+
+    /* 这一篇的正文已经在（刚在打开动作里按缓存填好、或已经取回来），不再补请求 */
+    if (content !== null && content.id === activeId) {
       return undefined;
     }
 
@@ -85,6 +122,7 @@ export const useMarkdownPreview = (
           return;
         }
 
+        writeMarkdownCache(activeId, text);
         setContent({ id: activeId, text });
       })
       .catch((error: unknown) => {
@@ -101,7 +139,7 @@ export const useMarkdownPreview = (
       });
 
     return () => controller.abort();
-  }, [activeId, closeMarkdown]);
+  }, [activeId, closeMarkdown, content]);
 
   const refresh = useCallback(async () => {
     if (activeId === null) {
@@ -110,6 +148,7 @@ export const useMarkdownPreview = (
 
     const text = await fetchMarkdown(activeId);
 
+    writeMarkdownCache(activeId, text);
     setContent({ id: activeId, text });
   }, [activeId]);
 

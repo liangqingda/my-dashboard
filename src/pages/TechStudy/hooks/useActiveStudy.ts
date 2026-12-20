@@ -4,6 +4,8 @@ import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 import { fetchStudyNote, type StudyRecord } from '@/utils/study-notes';
 
+import { readStudyCache, writeStudyCache } from '../utils/note-cache';
+
 /** 当前打开的那一篇、正文与翻篇动作 */
 export type UseActiveStudyResult = {
   /** 当前打开的记录；没开就是 null */
@@ -23,7 +25,8 @@ export type UseActiveStudyResult = {
 /**
  * 预览的打开、取正文与翻篇。
  *
- * 正文按需取、不缓存：学习笔记在 learn-tech 里随时会被改，缓存只会让「刷新」按钮看起来没生效。
+ * 正文按「打开一次取一次」：命中缓存就不发请求（反复打开、切页回来重开都直接上屏），
+ * 没命中才取；想拿仓库里的最新改动用弹窗 header 的刷新按钮，缓存 10 分钟过期后自动重取。
  * 请求序号保证快速翻篇时先回来的旧响应不会盖住当前这篇。
  */
 export const useActiveStudy = (notes: StudyRecord[]): UseActiveStudyResult => {
@@ -46,6 +49,7 @@ export const useActiveStudy = (notes: StudyRecord[]): UseActiveStudyResult => {
         return;
       }
 
+      writeStudyCache(record.path, markdown);
       setBody(markdown);
     } catch (caught) {
       if (requestId.current !== current) {
@@ -65,7 +69,19 @@ export const useActiveStudy = (notes: StudyRecord[]): UseActiveStudyResult => {
 
   const open = useCallback(
     (record: StudyRecord) => {
+      /* 打开就作废在途的旧请求：命中缓存时不发请求，这一句是它唯一的作废点 */
+      requestId.current += 1;
       setActive(record);
+
+      const cached = readStudyCache(record.path);
+
+      if (cached !== undefined) {
+        setBody(cached);
+        setLoading(false);
+
+        return;
+      }
+
       void load(record);
     },
     [load],

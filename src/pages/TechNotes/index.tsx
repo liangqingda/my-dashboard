@@ -32,7 +32,6 @@ import NotesTable from './NotesTable';
 import { useActiveNote } from './hooks/useActiveNote';
 import { useNotesFilter } from './hooks/useNotesFilter';
 import { useTechNotes } from './hooks/useTechNotes';
-import { clearNoteCache } from './utils/note-cache';
 import { buildTechGridTree } from './utils/grid';
 import {
   buildCategoryLabels,
@@ -62,9 +61,6 @@ const TechNotes = () => {
 
   // 页面标题栏的「刷新当前页面」：重新读取索引
   useEffect(() => onPageRefresh(reload), [reload]);
-
-  // 离开页面清空正文缓存：切页回来重新读一次，免得与仓库里改过的内容对不上
-  useEffect(() => clearNoteCache, []);
 
   /** 分类键 → 中文标题：清单缺失或没声明的分类用键名兜底，不让它静默消失 */
   const categoryLabels = useMemo(

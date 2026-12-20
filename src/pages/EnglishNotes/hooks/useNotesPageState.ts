@@ -41,7 +41,6 @@ import {
 } from '../utils/notes';
 import { buildCategoryPlan } from '../utils/category';
 import { buildEnglishGridTree } from '../utils/grid';
-import { clearNoteCache } from '../utils/note-cache';
 
 import { useActiveNote } from './useActiveNote';
 import { useEnglishNotes } from './useEnglishNotes';
@@ -103,12 +102,6 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   const grouped = useGroupedPreference(GROUPED_STORAGE_KEY);
   /** 段头折叠：会话内状态，表格分组时收起哪几段；收起的段不参与翻篇 */
   const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
-
-  /**
-   * 正文缓存只在「停在这一页」期间有效：切到别的页面就丢掉，回来重新读一次，
-   * 免得与仓库里已经改过的内容对不上（刷新页面本来就跟进程一起清空）。
-   */
-  useEffect(() => () => clearNoteCache(), []);
 
   /** 预览窗是否只是收进了程序坞：保留 active 正文，恢复时同一套操作还能用 */
   const [previewMinimized, setPreviewMinimized] = useState(false);

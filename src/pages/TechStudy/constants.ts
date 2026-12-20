@@ -57,3 +57,11 @@ export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
   STUDY_STORAGE_SCOPE,
   'view-mode',
 );
+
+/**
+ * 正文缓存的范围：最多留这么多篇、最久认这么久。
+ * 命中缓存就不再重取，TTL 是正文唯一的时间兜底（过期按「没缓存」重取）。
+ */
+export const NOTE_CACHE_LIMIT = 20;
+
+export const NOTE_CACHE_TTL_MS = 10 * 60 * 1000;
