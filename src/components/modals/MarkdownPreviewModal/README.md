@@ -98,18 +98,16 @@
 `collapse` 下合并边框不参与圆角，外观会变成「外框直角、内线合并」的半成品；末行左右两个角还要单独给
 `border-radius`，否则末行 hover 底色会戳出外框的圆弧。子区域预览复用同一份 `.prose`，改一处两处都变。
 
-**表格排版**：`table-layout: fixed`；单元格单行不换行、超出尾部省略，被截断时
+**表格排版**：`table-layout: fixed`；单元格最多两行、超出尾部省略，被截断时
 hover / 键盘聚焦弹全量（行内代码 / 链接原样进 tip）。这套增量在 `ProseTable/`，经 `FreeMarkdown` 的
 `components` 覆盖 `table` / `tr` / `td` / `th` 挂上：`table` 包一层横向滚动槽、按各列文字长度比例用
 `colgroup` 分配列宽（0.9 次幂压缩、每列保底 12%，纯均分兜底），`tr` 只认基础信息表里的
 「记录 ID / 试卷 ID」行、给值格挂公共 `CopyIconButton`（复制这串 ID，复制动作与成功反馈都在按钮里），
 `td` / `th` 挂截断测量与 tip。
 GFM 表格不带列宽信息，列宽由 ProseTable 按内容量现算，不要求作者手写 `colgroup`；
-短列被挤竖排单字的问题由 fixed + 单行省略兜住。作者自带 `colgroup` 的 raw HTML 表（基础信息
+短列被挤竖排单字的问题由 fixed + 两行省略兜住。作者自带 `colgroup` 的 raw HTML 表（基础信息
 键值格）不注入权重 colgroup，按内容收窄、紧凑排，四边细线补齐网格。
-这类键值格的值**不跟单行截断**：它的值常是整句说明，被截成一行就只剩半句、tip 也救不回排版，
-`.prose table[style] td .text` 单独退回正文排版（`white-space: normal`、清掉省略号与宽度约束），
-表格其余单元格仍是单行省略。
+这类键值格的值**不按 GFM 列的省略宽度收**：它的值常是整句说明，按列宽收会只剩半行；`.prose table[style] td .text` 单独退回正文排版（`white-space: normal`、清掉省略号与列宽约束），长度仍由 `lines={2}` 收在两行内，表格其余单元格同样是两行上限。
 
 ### 筛选（内容由调用方定义）
 

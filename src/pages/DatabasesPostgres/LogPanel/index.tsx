@@ -89,7 +89,7 @@ const LogPanel = ({ entries }: LogPanelProps) => {
               </Text>
             </FreeTable.Td>
             <FreeTable.Td>
-              <FreeTruncatedText ellipsis="end" text={entry.sql} />
+              <FreeTruncatedText ellipsis="end" lines={2} text={entry.sql} />
             </FreeTable.Td>
           </FreeTable.Tr>
         ))}

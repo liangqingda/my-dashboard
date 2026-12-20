@@ -16,9 +16,11 @@
 
 import { Group, ScrollArea, Skeleton, Table } from '@mantine/core';
 import type { ComponentProps, ReactNode } from 'react';
-import { useLayoutEffect, useRef } from 'react';
+import { useContext, useLayoutEffect, useRef } from 'react';
 
 import LoadingMask from '@/components/feedback/LoadingMask';
+import { TableEditableContext } from '@/tables/context';
+import TableEditableProvider from '@/tables/provider';
 import { cx } from '@/utils/cx';
 
 import type { FreeTableProps, FreeTableSkeletonProps } from './types';
@@ -32,6 +34,7 @@ const SKELETON_ROWS = 6;
 const FreeTableBase = ({
   className,
   compact = false,
+  editable = false,
   embedded = false,
   loading = false,
   stickyGroups = false,
@@ -223,21 +226,23 @@ const FreeTableBase = ({
   }, [embedded]);
 
   const table = (
-    <Table
-      className={cx(
-        styles.table,
-        compact && styles.compact,
-        embedded && styles.embedded,
-        stickyGroups && styles.stickyGroups,
-        className,
-      )}
-      highlightOnHover
-      highlightOnHoverColor="var(--app-surface-hover)"
-      stickyHeader={stickyHeader}
-      tabularNums={tabularNums}
-      withRowBorders={false}
-      {...rest}
-    />
+    <TableEditableProvider editable={editable}>
+      <Table
+        className={cx(
+          styles.table,
+          compact && styles.compact,
+          embedded && styles.embedded,
+          stickyGroups && styles.stickyGroups,
+          className,
+        )}
+        highlightOnHover
+        highlightOnHoverColor="var(--app-surface-hover)"
+        stickyHeader={stickyHeader}
+        tabularNums={tabularNums}
+        withRowBorders={false}
+        {...rest}
+      />
+    </TableEditableProvider>
   );
 
   if (embedded) {
@@ -278,19 +283,21 @@ const FreeTableBase = ({
 };
 
 /**
- * 数据单元格：独立档的内容最多两行，超出由 `.cell` 收掉；长文案仍由内层
- * `FreeTruncatedText` 尾部省略 + hover tip 出全量。跨列铺满的行（空态、分组段头）
- * 不包一层——段头那颗按钮要靠 `td > button` 认，包起来就够不着了。
+ * 数据单元格：内容最多两行，超出由 `.cell` 收掉；长文案仍由内层
+ * `FreeTruncatedText` 尾部省略 + hover tip 出全量。编辑网格里不包这一层
+ *（输入框要按自己的宽度占满单元格）；跨列铺满的行（空态、分组段头）也不包——
+ * 段头那颗按钮要靠 `td > button` 认，包起来就够不着了。
  */
-const Td = ({ children, colSpan, ...rest }: ComponentProps<typeof Table.Td>) => (
-  <Table.Td colSpan={colSpan} {...rest}>
-    {colSpan !== undefined && colSpan > 1 ? (
-      children
-    ) : (
-      <div className={styles.cell}>{children}</div>
-    )}
-  </Table.Td>
-);
+const Td = ({ children, colSpan, ...rest }: ComponentProps<typeof Table.Td>) => {
+  const editable = useContext(TableEditableContext);
+  const spanned = colSpan !== undefined && colSpan > 1;
+
+  return (
+    <Table.Td colSpan={colSpan} {...rest}>
+      {editable || spanned ? children : <div className={styles.cell}>{children}</div>}
+    </Table.Td>
+  );
+};
 
 /** 操作列表头：与普通表头同一外观，水平居中 */
 const ActionTh = ({

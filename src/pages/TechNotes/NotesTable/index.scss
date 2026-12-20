@@ -34,7 +34,7 @@
   width: 5rem;
 }
 
-/* 各文本列单行省略：描述列不设宽、吃掉笔记列之外的剩余宽度，文案全部交给 FreeTruncatedText，超出才弹 tip */
+/* 各文本列最多两行：描述列不设宽、吃掉笔记列之外的剩余宽度，文案全部交给 FreeTruncatedText，超出才弹 tip */
 .summary {
   display: block;
   color: var(--app-ink-soft);

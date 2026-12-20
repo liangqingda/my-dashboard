@@ -1,11 +1,11 @@
 /**
- * 预览弹窗里 GFM 表格的排版增量：fixed 布局、单元格单行不换行、超出尾部省略，
+ * 预览弹窗里 GFM 表格的排版增量：fixed 布局、单元格最多两行、超出尾部省略，
  * 被截断时 hover / 键盘聚焦弹全量（行内代码 / 链接原样进 tip）。
  *
  * `FreeMarkdown` 只渲染节点、不管排版，这里通过它的 `components` 覆盖 `table` / `tr` / `td` / `th`：
  * `table` 包一层横向滚动槽并按各列文字长度比例分配列宽（colgroup），`tr` 只给基础信息表里的
  * 记录 ID 行的值格挂复制按钮，`td` / `th` 把单元格节点交给 `FreeTruncatedText` 的富内容档
- * （单行 end 省略、截断判断与 tip 都归它）。渲染栈（插件表）仍锁在 `FreeMarkdown`，这里不碰。
+ * （数据格两行 end 省略、表头单行，截断判断与 tip 都归它）。渲染栈（插件表）仍锁在 `FreeMarkdown`，这里不碰。
  */
 
 import type { ComponentProps, ComponentType, ReactNode } from 'react';
@@ -18,10 +18,10 @@ import { readNodeText } from '../utils/node-text';
 
 import styles from './index.scss';
 
-/** 单元格：富内容档单行不换行，超出尾部省略，截断才弹 tip；宽度随列现量，走 end 档 */
+/** 单元格：富内容档最多两行，超出尾部省略，截断才弹 tip；宽度随列现量，走 end 档 */
 const ProseTd = ({ children }: ComponentProps<'td'>) => (
   <td>
-    <FreeTruncatedText ellipsis="end" position="top">
+    <FreeTruncatedText ellipsis="end" lines={2} position="top">
       {children}
     </FreeTruncatedText>
   </td>

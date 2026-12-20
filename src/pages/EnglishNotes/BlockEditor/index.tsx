@@ -91,7 +91,7 @@ const MarkdownBlockEditor = ({ blocks, onChange }: MarkdownBlockEditorProps) => 
             data-block-index={blockIndex}
             key={block.id}
           >
-            <FreeTable className={styles.table} compact embedded>
+            <FreeTable className={styles.table} compact editable embedded>
               <FreeTable.Tbody>
                 {block.rows.map((row, rowIndex) => {
                   const readOnly = isRowReadOnly(block, rowIndex);

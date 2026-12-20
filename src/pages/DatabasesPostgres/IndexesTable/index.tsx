@@ -69,7 +69,7 @@ const IndexesTable = ({ onCopy, table }: IndexesTableProps) => (
                 </Group>
               </FreeTable.Td>
               <FreeTable.Td>
-                <FreeTruncatedText ellipsis="end" text={index.definition} />
+                <FreeTruncatedText ellipsis="end" lines={2} text={index.definition} />
               </FreeTable.Td>
               <FreeTable.Td>
                 <Text c="dimmed" size="sm">

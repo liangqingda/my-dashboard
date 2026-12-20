@@ -251,8 +251,8 @@
   border: 1px solid var(--app-line);
 }
 
-/* 信息格的值允许自然折行：td 被 ProseTd 套了富内容档（单行 nowrap + 省略），这里退回正文排版，
-   不按 GFM 列那套单行截断 */
+/* 信息格的值不按 GFM 列的省略宽度收：退回正文排版、最多两行，
+   不把整句说明挤成半行 */
 .prose table[style] td .text {
   width: auto;
   white-space: normal;

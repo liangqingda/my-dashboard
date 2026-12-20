@@ -70,12 +70,12 @@ const ColumnsTable = ({ table }: ColumnsTableProps) => (
                   —
                 </Text>
               ) : (
-                <FreeTruncatedText ellipsis="end" text={column.default} />
+                <FreeTruncatedText ellipsis="end" lines={2} text={column.default} />
               )}
             </FreeTable.Td>
             <FreeTable.Td>
               {column.comment ? (
-                <FreeTruncatedText ellipsis="end" text={column.comment} />
+                <FreeTruncatedText ellipsis="end" lines={2} text={column.comment} />
               ) : (
                 <Text c="dimmed" size="sm">
                   —

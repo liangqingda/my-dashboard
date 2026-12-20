@@ -59,28 +59,23 @@
 
 /*
  * 表头标题一律单行：窄列（操作列 / 计数列）标题也不许折成两行，列宽按标题与按钮预留；
- * 业务不用在列样式里各写一份 nowrap。数据单元格独立档最多两行：超出的部分由 `.cell`
- * 用 line-clamp 收掉，长文案仍由内层 FreeTruncatedText 尾部省略 + hover tip 出全量；
- * embedded 跟着外层排（编辑器输入框、详情表的值列允许折行）不参与。
+ * 业务不用在列样式里各写一份 nowrap。数据单元格最多两行：超出的部分由 `.cell`
+ * 用 line-clamp 收掉，长文案仍由内层 FreeTruncatedText 尾部省略 + hover tip 出全量。
+ * 编辑网格（`editable`）的单元格是输入框，不包 `.cell`，不受这条约束。
  */
 .table th {
   white-space: nowrap;
 }
 
-.table:not(.embedded) td {
+.table td {
   white-space: normal;
 }
 
-/* embedded 与编辑器网格里 `.cell` 不生成盒子，DOM 里多包的一层不影响原有排版 */
-.cell {
-  display: contents;
-}
-
 /*
- * 独立档的数据单元格最多两行：`td` 本身是 table-cell，不能直接 line-clamp，
+ * 数据单元格最多两行：`td` 本身是 table-cell，不能直接 line-clamp，
  * 由 `FreeTable.Td` 包进来的 `.cell` 收口。两行以内正常排版，第三行起截掉。
  */
-.table:not(.embedded) td > .cell {
+.table td > .cell {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -92,7 +87,7 @@
  * 长标题会先撑出单元格再被裁掉、内层也量不出截断。限一道最大宽度让它回到列宽内折行，
  * 两行的省略号与 tip 才落在正确的位置。
  */
-.table:not(.embedded) td > .cell > * {
+.table td > .cell > * {
   max-width: 100%;
 }
 

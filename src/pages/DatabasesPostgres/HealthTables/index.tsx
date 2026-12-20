@@ -67,7 +67,11 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
             {health.tables.map((table) => (
               <FreeTable.Tr key={`${table.schema}.${table.name}`}>
                 <FreeTable.Td>
-                  <FreeTruncatedText ellipsis="end" text={`${table.schema}.${table.name}`} />
+                  <FreeTruncatedText
+                    ellipsis="end"
+                    lines={2}
+                    text={`${table.schema}.${table.name}`}
+                  />
                 </FreeTable.Td>
                 <FreeTable.Td>
                   <Text size="sm">{table.liveTuples.toLocaleString('zh-CN')}</Text>
@@ -214,7 +218,11 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
                   </Text>
                 </FreeTable.Td>
                 <FreeTable.Td>
-                  <FreeTruncatedText ellipsis="end" text={lock.relation ?? lock.lockType} />
+                  <FreeTruncatedText
+                    ellipsis="end"
+                    lines={2}
+                    text={lock.relation ?? lock.lockType}
+                  />
                 </FreeTable.Td>
                 <FreeTable.Td>
                   <Text size="xs">{lock.mode}</Text>
@@ -226,7 +234,7 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
                 </FreeTable.Td>
                 <FreeTable.Td>
                   {lock.query ? (
-                    <FreeTruncatedText ellipsis="end" text={lock.query} />
+                    <FreeTruncatedText ellipsis="end" lines={2} text={lock.query} />
                   ) : (
                     <Text c="dimmed" size="sm">
                       —

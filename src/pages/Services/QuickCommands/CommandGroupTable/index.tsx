@@ -29,6 +29,7 @@ const CommandGroupTable = ({ group }: CommandGroupTableProps) => (
               <FreeTruncatedText
                 className={styles.commandText}
                 ellipsis="end"
+                lines={2}
                 text={item.name}
               />
             </FreeTable.Td>
@@ -36,6 +37,7 @@ const CommandGroupTable = ({ group }: CommandGroupTableProps) => (
               <FreeTruncatedText
                 className={styles.descText}
                 ellipsis="end"
+                lines={2}
                 text={item.desc}
               />
             </FreeTable.Td>
