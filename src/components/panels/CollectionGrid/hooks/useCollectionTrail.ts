@@ -4,11 +4,11 @@
  * 树由页面按自己的数据拼（分类 / 目录 / 分组），这里只管三件事：
  * 点开一层、点路径回到某一层、回上一层（`⌘↑` 的落点，页面把它挂到
  * `MenuContentLayout` 的 `onNavigateParent` 上，键位监听不归这里）。
- * 当前键每次渲染都按树走一遍——某一层被筛掉或数据刷新后不存在了，
- * 就停在还能走到的上一层，不把用户扔回根，也不会渲染一个已经没了的路径。
+ * 层级键链由外部持有（默认走 URL，见 `useTrailUrl`），本 hook 只按当前键解析路径；
+ * 某一层被筛掉或数据刷新后不存在了，就停在还能走到的上一层，不把用户扔回根。
  */
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import type { CollectionTrailItem } from '../types';
 
@@ -32,7 +32,7 @@ export type UseCollectionTrailResult<Entry> = {
   node: CollectionNode<Entry>;
   /** 顶部路径：第一段是根，最后一段是当前文件夹 */
   trail: CollectionTrailItem[];
-  /** 实际走到的层级键链（不含根）：中间层被筛掉时短于初始传入的键 */
+  /** 实际走到的层级键链（不含根）：中间层被筛掉时短于传入的键 */
   actualKeys: string[];
   /** 进下一层 */
   openFolder: (key: string) => void;
@@ -59,12 +59,16 @@ const resolvePath = <Entry,>(
     : [current, ...resolvePath(next, remaining)];
 };
 
+/**
+ * @param root 文件夹树根节点
+ * @param keys 当前层级键链（不含根），由外部状态持有
+ * @param onKeysChange 层级变更回调：把新的键链交回外部状态
+ */
 export const useCollectionTrail = <Entry>(
   root: CollectionNode<Entry>,
-  initialKeys: readonly string[] = [],
+  keys: readonly string[],
+  onKeysChange: (keys: string[]) => void,
 ): UseCollectionTrailResult<Entry> => {
-  const [keys, setKeys] = useState<string[]>([...initialKeys]);
-
   const path = useMemo(() => resolvePath(root, keys), [keys, root]);
 
   const node = path[path.length - 1] ?? root;
@@ -78,29 +82,29 @@ export const useCollectionTrail = <Entry>(
           index === path.length - 1
             ? undefined
             : () =>
-                setKeys(
+                onKeysChange(
                   path
                     .slice(1, index + 1)
                     .map((folder) => folder.key),
                 ),
       })),
-    [path],
+    [onKeysChange, path],
   );
 
   const openFolder = useCallback(
     (key: string) => {
-      setKeys([...path.slice(1).map((folder) => folder.key), key]);
+      onKeysChange([...path.slice(1).map((folder) => folder.key), key]);
     },
-    [path],
+    [onKeysChange, path],
   );
 
   /**
-   * 回上一层：按解析后的路径砍掉当前这段再写回键。
+   * 回上一层：按解析后的路径砍掉当前这段再交回外部状态。
    * 不能直接砍 `keys` 末尾——中间某段被筛掉时 `keys` 比实际路径长，砍一位会停在原地。
    */
   const goToParent = useCallback(() => {
-    setKeys(path.slice(1, -1).map((folder) => folder.key));
-  }, [path]);
+    onKeysChange(path.slice(1, -1).map((folder) => folder.key));
+  }, [onKeysChange, path]);
 
   const actualKeys = useMemo(
     () => path.slice(1).map((folder) => folder.key),

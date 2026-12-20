@@ -1,70 +1,53 @@
 /**
- * 集合网格下钻层级与 URL query 的双向同步，配合 `useCollectionTrail` 使用。
+ * 集合网格下钻层级与地址栏 query 的双向同步。
  *
- * 分成两步，避免下钻状态在两处各持一份：
- * - `useTrailUrlInitial`：挂载时从地址栏解析初始层级，缺参数时从根开始；
- * - `useTrailUrlSync`：层级落定后回写地址栏，树解析时中间层缺失会停在上一层，
- *   以实际走到的路径为准；回写只 replace，不压历史栈。
+ * 层级键链以 URL 为唯一持有处：初始挂载从 query 读层级，点开 / 回上一层 /
+ * 点路径跳层都回写 query（push 历史栈，浏览器后退可逐层回退），浏览器前进
+ * 后退时 query 变化又直接驱动层级重算。筛选、关键词、视图形态等展示偏好仍
+ * 留 localStorage，不进 URL。
  *
- * 只认中性的键链，不读业务页面的分类 / 组名词。
+ * 编码口径见 `utils/route-query`：键链用逗号分隔，整段编码；空段用 `-` 占位。
  */
 
-import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useCallback, useMemo } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
 
 import {
   buildQueryUrl,
   decodeTrailKeys,
   encodeTrailKeys,
-} from '@/utils/route-query';
+} from '../../../../utils/route-query';
 
-import { useCollectionTrail } from './useCollectionTrail';
-import type { CollectionNode } from './useCollectionTrail';
+import {
+  useCollectionTrail,
+  type CollectionNode,
+} from './useCollectionTrail';
 
-/** 挂载时从地址栏读初始层级键链 */
-export const useTrailUrlInitial = (param: string): string[] => {
-  const [searchParams] = useSearchParams();
-
-  return useState<string[]>(() =>
-    decodeTrailKeys(searchParams.get(param)),
-  )[0];
-};
-
-/**
- * 下钻状态 + URL 同步一体：等价于 `useCollectionTrail(root, useTrailUrlInitial(param))`，
- * 并把实际层级回写地址栏。页面只调这一个钩子即可。
- */
 export const useTrailWithUrl = <Entry>(
   root: CollectionNode<Entry>,
   param: string,
-) => {
-  const initialKeys = useTrailUrlInitial(param);
-  const trail = useCollectionTrail(root, initialKeys);
-
-  useTrailUrlSync(trail.actualKeys, param);
-
-  return trail;
-};
-
-/** 把实际走到的层级键链回写地址栏；空链时摘掉该参数 */
-export const useTrailUrlSync = (
-  actualKeys: readonly string[],
-  param: string,
-): void => {
+): ReturnType<typeof useCollectionTrail<Entry>> => {
   const location = useLocation();
-  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  useEffect(() => {
-    const encoded = encodeTrailKeys(actualKeys);
-    const next = buildQueryUrl(
-      location.pathname,
-      location.search,
-      param,
-      encoded,
-    );
+  const keys = useMemo(
+    () => decodeTrailKeys(searchParams.get(param)),
+    [searchParams, param],
+  );
 
-    if (next !== `${location.pathname}${location.search}`) {
-      navigate(next, { replace: true });
-    }
-  }, [location.pathname, location.search, navigate, actualKeys, param]);
+  const onKeysChange = useCallback(
+    (next: string[]) => {
+      setSearchParams(
+        buildQueryUrl(
+          location.pathname,
+          searchParams.toString(),
+          param,
+          encodeTrailKeys(next),
+        ),
+      );
+    },
+    [location.pathname, param, searchParams, setSearchParams],
+  );
+
+  return useCollectionTrail(root, keys, onKeysChange);
 };
