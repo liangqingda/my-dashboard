@@ -37,7 +37,7 @@ import type {
   DbSchema,
   DbTarget,
 } from '../types';
-import { targetKeyOf } from '../utils';
+import { isSystemSchema, targetKeyOf } from '../utils';
 
 import styles from './index.scss';
 
@@ -71,6 +71,10 @@ const CatalogPanel = ({
 }: CatalogPanelProps) => {
   const { error, loading, reload, schemas } = useDbCatalog(database);
   const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
+  /** 系统 schema 默认收起，这里只记用户手动展开过的，切回去再次收起 */
+  const [expandedSystemSchemas, setExpandedSystemSchemas] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
   const [keyword, setKeyword] = useState('');
 
   // 页面级刷新（顶栏刷新）也要把目录带上
@@ -78,25 +82,59 @@ const CatalogPanel = ({
 
   const activeKey = active ? targetKeyOf(active) : '';
 
-  /** 搜索时按对象名过滤；命中的 schema 强制展开，收起状态只在无关键词时生效 */
+  /**
+   * 搜索时按对象名过滤；命中的 schema 强制展开，收起状态只在无关键词时生效。
+   * 业务 schema 在前按名排列，系统 schema 置底，避免系统目录挤在业务表前面。
+   */
   const visibleSchemas = useMemo(() => {
     const text = keyword.trim().toLowerCase();
 
-    if (!text) {
-      return schemas;
-    }
-
-    return schemas
+    const filtered = schemas
       .map((schema) => ({
         ...schema,
-        objects: schema.objects.filter((object) =>
-          object.name.toLowerCase().includes(text),
-        ),
+        objects: text
+          ? schema.objects.filter((object) =>
+              object.name.toLowerCase().includes(text),
+            )
+          : schema.objects,
       }))
-      .filter((schema) => schema.objects.length > 0);
+      .filter((schema) => !text || schema.objects.length > 0);
+
+    return filtered.toSorted((a, b) => {
+      const aSystem = isSystemSchema(a.name);
+      const bSystem = isSystemSchema(b.name);
+
+      if (aSystem !== bSystem) {
+        return aSystem ? 1 : -1;
+      }
+
+      return a.name.localeCompare(b.name);
+    });
   }, [keyword, schemas]);
 
   const searching = keyword.trim().length > 0;
+
+  /** 业务 schema 走折叠集合；系统 schema 默认收起，翻转记到手动展开集合 */
+  const handleToggle = (name: string) => {
+    if (isSystemSchema(name)) {
+      setExpandedSystemSchemas((prev) => {
+        const next = new Set(prev);
+
+        if (next.has(name)) {
+          next.delete(name);
+        } else {
+          next.add(name);
+        }
+
+        return next;
+      });
+
+      return;
+    }
+
+    toggleGroup(name);
+  };
+
   const totalObjects = schemas.reduce(
     (sum, schema) => sum + schema.objects.length,
     0,
@@ -167,7 +205,10 @@ const CatalogPanel = ({
     );
   } else {
     listContent = visibleSchemas.map((schema) => {
-      const collapsed = !searching && collapsedGroups.has(schema.name);
+      // 系统 schema 默认收起，用户手动展开后以展开集合为准；业务 schema 走折叠集合
+      const collapsed = !searching && (isSystemSchema(schema.name)
+        ? !expandedSystemSchemas.has(schema.name)
+        : collapsedGroups.has(schema.name));
 
       return (
         <section className={styles.group} key={schema.name}>
@@ -175,7 +216,7 @@ const CatalogPanel = ({
             collapsed={collapsed}
             count={schema.objects.length}
             label={schema.name}
-            onToggle={() => toggleGroup(schema.name)}
+            onToggle={() => handleToggle(schema.name)}
           />
           {renderGroupBody(schema, collapsed)}
         </section>

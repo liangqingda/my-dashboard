@@ -61,6 +61,14 @@ export const identifierOf = (name: string): string => `"${name.replace(/"/gu, '"
 export const targetKeyOf = (target: DbTarget): string =>
   `${target.database}.${target.schema}.${target.name}`;
 
+/**
+ * 是不是 PG 自带的系统 schema：`information_schema` 与 `pg_` 前缀的系统目录。
+ * 与服务端「业务对象合计体积」排除系统 schema 的口径一致；临时命名空间 `pg_temp_*`
+ * 服务端已不进目录树，这里不用再兜。
+ */
+export const isSystemSchema = (name: string): boolean =>
+  name === 'information_schema' || name.startsWith('pg_');
+
 /** 宽度档：只决定这一列最少 / 最多留多宽，具体宽度看这一列的内容 */
 type WidthTier = 'bool' | 'date' | 'number' | 'text' | 'time' | 'timestamp';
 

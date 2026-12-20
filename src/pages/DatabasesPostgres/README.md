@@ -80,7 +80,7 @@ SQL 台输入为空或只有空白时禁用标题栏执行按钮，执行期间�
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/api/db/overview` | 版本、连接数、库清单（整库 + 业务对象两档体积）、运行时长 |
-| GET | `/api/db/catalog?database=` | schema → 表 / 视图 / 物化视图；系统 schema（`pg_catalog`、`information_schema`）也在树内，临时命名空间 `pg_temp_*` 除外 |
+| GET | `/api/db/catalog?database=` | schema → 表 / 视图 / 物化视图；系统 schema（`pg_catalog`、`information_schema`）也在树内，临时命名空间 `pg_temp_*` 除外；目录树业务 schema 在前、系统 schema 置底且默认收起 |
 | GET | `/api/db/table?database=&schema=&name=` | 列、索引、体积、行数 |
 | GET | `/api/db/rows?database=&schema=&name=&page=…` | 分页行数据 + `rowIds` + 是否可编辑 |
 | GET | `/api/db/activity` | 当前会话 |
