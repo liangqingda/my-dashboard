@@ -55,4 +55,4 @@
 面板本身与英语笔记共用 `src/components/panels/MarkdownPreviewFilterPanel`，切块共用
 `src/utils/markdown-chunks.ts`。预览正文按笔记名记在页面层（`utils/note-cache.ts`，公共
 `@/utils/content-cache`，20 篇 / 10 分钟）：打开命中就直接上屏、**不再补请求**，想拿最新内容用弹窗
-header 的刷新按钮。
+header 的刷新按钮；坞窗后备路径按路径找回条目时同样读列表索引缓存，命中就不再请求列表接口。

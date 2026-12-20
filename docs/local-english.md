@@ -202,6 +202,7 @@
   重新取；页面卸载不再清空缓存。想拿仓库里的最新改动，用弹窗 header 的刷新按钮。
 - 保存 / 刷新 / 删除由 `useActiveNote` 回写、摘除；程序坞里那扇英语 md 窗走
   `useDockEnglishMarkdownNote`，与技术笔记窗同一套「页面在就复用页面状态、页面不在才自取」的口径。
+  自取时列表索引同样读缓存（`@/utils/list-index-cache`，键 `english-notes`），命中就不再请求列表接口。
 
 ## 写操作的底线
 

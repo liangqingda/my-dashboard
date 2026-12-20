@@ -30,7 +30,7 @@ type Params = {
  * @returns 当前条目、正文、位置与翻篇 / 刷新动作，以及双链引用栈的返回按钮
  */
 export const useDockGovJobMarkdownNote = ({ title, relativePath }: Params) => {
-  const list = useGovJobNotes();
+  const list = useGovJobNotes({ preferCache: true });
   const note = useActiveNote(list.items);
   const bootstrapped = useRef(false);
 

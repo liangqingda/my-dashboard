@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getErrorMessage } from '@/utils/error';
+import { readIndexCache, writeIndexCache } from '@/utils/list-index-cache';
 
+import { NOTES_STORAGE_SCOPE } from '../constants';
 import type {
   NoteCategory,
   NoteSummary,
@@ -12,17 +14,40 @@ import { fetchEnglishNotes } from '../utils/notes-api';
 const EMPTY_NOTES: NoteSummary[] = [];
 const EMPTY_CATEGORIES: NoteCategory[] = [];
 
+/** 列表快照：页面与坞窗都读这一份形状 */
+type EnglishNotesSnapshot = Awaited<ReturnType<typeof fetchEnglishNotes>>;
+
+/** 取数选项 */
+type UseEnglishNotesOptions = {
+  /**
+   * 程序坞后备路径用：命中列表索引缓存就直接铺状态、不再请求。
+   * 页面自己不传——进页面、刷新都直取最新，并把结果回写缓存。
+   */
+  preferCache?: boolean;
+};
+
 /**
  * 读取 learn-english 仓库 notes 下的全部笔记摘要（不含正文）。
  * 首次进入页面时自动读取；refresh 手动同步（显示 loading），
  * reload 静默同步，供侧边栏刷新。
  */
-export const useEnglishNotes = (): UseEnglishNotesResult => {
-  const [notes, setNotes] = useState<NoteSummary[]>(EMPTY_NOTES);
-  const [categories, setCategories] = useState<NoteCategory[]>(
-    EMPTY_CATEGORIES,
+export const useEnglishNotes = ({
+  preferCache = false,
+}: UseEnglishNotesOptions = {}): UseEnglishNotesResult => {
+  /** 坞窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好 */
+  const [cached] = useState(() =>
+    preferCache
+      ? readIndexCache<EnglishNotesSnapshot>(NOTES_STORAGE_SCOPE)
+      : undefined,
   );
-  const [loading, setLoading] = useState(true);
+
+  const [notes, setNotes] = useState<NoteSummary[]>(
+    cached?.notes ?? EMPTY_NOTES,
+  );
+  const [categories, setCategories] = useState<NoteCategory[]>(
+    cached?.categories ?? EMPTY_CATEGORIES,
+  );
+  const [loading, setLoading] = useState(cached === undefined);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
 
@@ -68,7 +93,10 @@ export const useEnglishNotes = (): UseEnglishNotesResult => {
 
     fetchEnglishNotes()
       .then(
-        (snapshot) => apply(snapshot, current),
+        (snapshot) => {
+          writeIndexCache(NOTES_STORAGE_SCOPE, snapshot);
+          apply(snapshot, current);
+        },
         (caught: unknown) => fail(caught, current),
       )
       .catch(() => {
@@ -86,7 +114,10 @@ export const useEnglishNotes = (): UseEnglishNotesResult => {
     requestId.current = current;
 
     try {
-      apply(await fetchEnglishNotes(), current);
+      const snapshot = await fetchEnglishNotes();
+
+      writeIndexCache(NOTES_STORAGE_SCOPE, snapshot);
+      apply(snapshot, current);
     } catch (caught) {
       fail(caught, current);
 
@@ -116,6 +147,11 @@ export const useEnglishNotes = (): UseEnglishNotesResult => {
   }, []);
 
   useEffect(() => {
+    /* 坞窗命中索引缓存：这一份就够定位要恢复的那一篇，不再为开窗重扫一遍仓库 */
+    if (cached !== undefined) {
+      return undefined;
+    }
+
     const controller = new AbortController();
     const current = requestId.current + 1;
 
@@ -123,7 +159,10 @@ export const useEnglishNotes = (): UseEnglishNotesResult => {
 
     fetchEnglishNotes(controller.signal)
       .then(
-        (snapshot) => apply(snapshot, current),
+        (snapshot) => {
+          writeIndexCache(NOTES_STORAGE_SCOPE, snapshot);
+          apply(snapshot, current);
+        },
         (caught: unknown) => fail(caught, current),
       )
       .catch(() => {
@@ -134,7 +173,7 @@ export const useEnglishNotes = (): UseEnglishNotesResult => {
       controller.abort();
       requestId.current += 1;
     };
-  }, [apply, fail]);
+  }, [apply, cached, fail]);
 
   return {
     applySummary,

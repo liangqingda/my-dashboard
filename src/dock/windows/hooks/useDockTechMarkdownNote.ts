@@ -33,7 +33,7 @@ type Params = {
  * @returns 当前记录、正文、位置与翻篇 / 刷新动作（只读，无保存 / 删除）
  */
 export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
-  const list = useTechNotes();
+  const list = useTechNotes({ preferCache: true });
   const note = useActiveNote({
     notes: list.records,
     onMastered: () => {

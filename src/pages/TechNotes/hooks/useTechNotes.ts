@@ -1,29 +1,52 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getErrorMessage } from '@/utils/error';
+import { readIndexCache, writeIndexCache } from '@/utils/list-index-cache';
 import {
   fetchTechIndex,
   type TechNotesIndex,
   type TechRecord,
 } from '@/utils/tech-notes';
 
+import { NOTES_STORAGE_SCOPE } from '../constants';
 import type { UseTechNotesResult } from '../types';
 
 const EMPTY_RECORDS: TechRecord[] = [];
 const EMPTY_CATEGORIES: TechNotesIndex['categories'] = [];
 const EMPTY_GROUPS: TechNotesIndex['groups'] = [];
 
+/** 取数选项 */
+type UseTechNotesOptions = {
+  /**
+   * 程序坞后备路径用：命中列表索引缓存就直接铺状态、不再请求。
+   * 页面自己不传——进页面、刷新都直取最新，并把结果回写缓存。
+   */
+  preferCache?: boolean;
+};
+
 /**
  * 读取 learn-tech 索引（分类清单 + 每条记录的摘要，不含正文）。
  * 首次进入页面时自动读取；refresh 手动同步（显示 loading），
  * reload 静默同步，供页面标题栏的「刷新当前页面」。
  */
-export const useTechNotes = (): UseTechNotesResult => {
-  const [records, setRecords] = useState<TechRecord[]>(EMPTY_RECORDS);
-  const [categories, setCategories] =
-    useState<TechNotesIndex['categories']>(EMPTY_CATEGORIES);
-  const [groups, setGroups] = useState<TechNotesIndex['groups']>(EMPTY_GROUPS);
-  const [loading, setLoading] = useState(true);
+export const useTechNotes = ({
+  preferCache = false,
+}: UseTechNotesOptions = {}): UseTechNotesResult => {
+  /** 坞窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好（不在 effect 里 setState） */
+  const [cached] = useState(() =>
+    preferCache ? readIndexCache<TechNotesIndex>(NOTES_STORAGE_SCOPE) : undefined,
+  );
+
+  const [records, setRecords] = useState<TechRecord[]>(
+    cached?.records ?? EMPTY_RECORDS,
+  );
+  const [categories, setCategories] = useState<TechNotesIndex['categories']>(
+    cached?.categories ?? EMPTY_CATEGORIES,
+  );
+  const [groups, setGroups] = useState<TechNotesIndex['groups']>(
+    cached?.groups ?? EMPTY_GROUPS,
+  );
+  const [loading, setLoading] = useState(cached === undefined);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
 
@@ -67,7 +90,10 @@ export const useTechNotes = (): UseTechNotesResult => {
 
     fetchTechIndex()
       .then(
-        (index) => apply(index, current),
+        (index) => {
+          writeIndexCache(NOTES_STORAGE_SCOPE, index);
+          apply(index, current);
+        },
         (caught: unknown) => fail(caught, current),
       )
       .catch(() => {
@@ -85,7 +111,10 @@ export const useTechNotes = (): UseTechNotesResult => {
     requestId.current = current;
 
     try {
-      apply(await fetchTechIndex(), current);
+      const index = await fetchTechIndex();
+
+      writeIndexCache(NOTES_STORAGE_SCOPE, index);
+      apply(index, current);
     } catch (caught) {
       fail(caught, current);
 
@@ -98,13 +127,21 @@ export const useTechNotes = (): UseTechNotesResult => {
   }, [apply, fail]);
 
   useEffect(() => {
+    /* 坞窗命中索引缓存：这一份就够定位要恢复的那一篇，不再为开窗重扫一遍仓库 */
+    if (cached !== undefined) {
+      return undefined;
+    }
+
     const current = requestId.current + 1;
 
     requestId.current = current;
 
     fetchTechIndex()
       .then(
-        (index) => apply(index, current),
+        (index) => {
+          writeIndexCache(NOTES_STORAGE_SCOPE, index);
+          apply(index, current);
+        },
         (caught: unknown) => fail(caught, current),
       )
       .catch(() => {
@@ -114,7 +151,7 @@ export const useTechNotes = (): UseTechNotesResult => {
     return () => {
       requestId.current += 1;
     };
-  }, [apply, fail]);
+  }, [apply, cached, fail]);
 
   return {
     categories,

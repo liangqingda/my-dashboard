@@ -8,7 +8,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getErrorMessage } from '@/utils/error';
+import { readIndexCache, writeIndexCache } from '@/utils/list-index-cache';
 
+import { NOTES_STORAGE_SCOPE } from '../constants';
 import type {
   GovJobCategory,
   GovJobItem,
@@ -19,10 +21,33 @@ import { fetchGovJobNotes } from '../utils/notes-api';
 const EMPTY_ITEMS: GovJobItem[] = [];
 const EMPTY_CATEGORIES: GovJobCategory[] = [];
 
-export const useGovJobNotes = (): UseGovJobNotesResult => {
-  const [items, setItems] = useState<GovJobItem[]>(EMPTY_ITEMS);
-  const [categories, setCategories] = useState<GovJobCategory[]>(EMPTY_CATEGORIES);
-  const [loading, setLoading] = useState(true);
+/** 快照形状：页面与坞窗都读这一份 */
+type GovJobSnapshot = Awaited<ReturnType<typeof fetchGovJobNotes>>;
+
+/** 取数选项 */
+type UseGovJobNotesOptions = {
+  /**
+   * 程序坞后备路径用：命中列表索引缓存就直接铺状态、不再请求。
+   * 页面自己不传——进页面、刷新都直取最新，并把结果回写缓存。
+   */
+  preferCache?: boolean;
+};
+
+export const useGovJobNotes = ({
+  preferCache = false,
+}: UseGovJobNotesOptions = {}): UseGovJobNotesResult => {
+  /** 坞窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好 */
+  const [cached] = useState(() =>
+    preferCache ? readIndexCache<GovJobSnapshot>(NOTES_STORAGE_SCOPE) : undefined,
+  );
+
+  const [items, setItems] = useState<GovJobItem[]>(
+    cached?.items ?? EMPTY_ITEMS,
+  );
+  const [categories, setCategories] = useState<GovJobCategory[]>(
+    cached?.categories ?? EMPTY_CATEGORIES,
+  );
+  const [loading, setLoading] = useState(cached === undefined);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
 
@@ -65,7 +90,10 @@ export const useGovJobNotes = (): UseGovJobNotesResult => {
 
     fetchGovJobNotes()
       .then(
-        (snapshot) => apply(snapshot, current),
+        (snapshot) => {
+          writeIndexCache(NOTES_STORAGE_SCOPE, snapshot);
+          apply(snapshot, current);
+        },
         (caught: unknown) => fail(caught, current),
       )
       .catch(() => {
@@ -80,7 +108,10 @@ export const useGovJobNotes = (): UseGovJobNotesResult => {
     requestId.current = current;
 
     try {
-      apply(await fetchGovJobNotes(), current);
+      const snapshot = await fetchGovJobNotes();
+
+      writeIndexCache(NOTES_STORAGE_SCOPE, snapshot);
+      apply(snapshot, current);
     } catch (caught) {
       fail(caught, current);
 
@@ -99,7 +130,10 @@ export const useGovJobNotes = (): UseGovJobNotesResult => {
 
     fetchGovJobNotes()
       .then(
-        (snapshot) => apply(snapshot, current),
+        (snapshot) => {
+          writeIndexCache(NOTES_STORAGE_SCOPE, snapshot);
+          apply(snapshot, current);
+        },
         (caught: unknown) => fail(caught, current),
       )
       .catch(() => {

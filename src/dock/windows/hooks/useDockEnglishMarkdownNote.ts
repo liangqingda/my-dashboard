@@ -33,7 +33,7 @@ type Params = {
  * @returns 当前笔记摘要、正文、位置与页面同一套动作
  */
 export const useDockEnglishMarkdownNote = ({ title }: Params) => {
-  const list = useEnglishNotes();
+  const list = useEnglishNotes({ preferCache: true });
   /**
    * 归档不从坞窗发起（坞窗 header 没有那个勾选框）：真发生了也只是「文件挪了位置」，
    * 按页面同一条路重取一次列表即可；重取失败不影响这一扇窗的正文。

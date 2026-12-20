@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getErrorMessage } from '@/utils/error';
+import { readIndexCache, writeIndexCache } from '@/utils/list-index-cache';
 import {
   fetchStudyIndex,
   type StudyCategory,
   type StudyIndex,
   type StudyRecord,
 } from '@/utils/study-notes';
+
+import { STUDY_STORAGE_SCOPE } from '../constants';
 
 /** 页面取数结果：索引里的分类与记录，外加加载 / 失败与两种刷新 */
 export type UseStudyNotesResult = {
@@ -20,6 +23,15 @@ export type UseStudyNotesResult = {
   reload: () => Promise<void>;
 };
 
+/** 取数选项 */
+type UseStudyNotesOptions = {
+  /**
+   * 程序坞后备路径用：命中列表索引缓存就直接铺状态、不再请求。
+   * 页面自己不传——进页面、刷新都直取最新，并把结果回写缓存。
+   */
+  preferCache?: boolean;
+};
+
 const EMPTY_RECORDS: StudyRecord[] = [];
 const EMPTY_CATEGORIES: StudyCategory[] = [];
 
@@ -27,10 +39,21 @@ const EMPTY_CATEGORIES: StudyCategory[] = [];
  * 读取 learn-tech 的 `study/` 目录索引（分类清单 + 每篇的标题与时间，不含正文）。
  * 首次进入页面时自动读取；refresh 手动同步（显示 loading），reload 静默同步。
  */
-export const useStudyNotes = (): UseStudyNotesResult => {
-  const [records, setRecords] = useState<StudyRecord[]>(EMPTY_RECORDS);
-  const [categories, setCategories] = useState<StudyCategory[]>(EMPTY_CATEGORIES);
-  const [loading, setLoading] = useState(true);
+export const useStudyNotes = ({
+  preferCache = false,
+}: UseStudyNotesOptions = {}): UseStudyNotesResult => {
+  /** 坞窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好 */
+  const [cached] = useState(() =>
+    preferCache ? readIndexCache<StudyIndex>(STUDY_STORAGE_SCOPE) : undefined,
+  );
+
+  const [records, setRecords] = useState<StudyRecord[]>(
+    cached?.records ?? EMPTY_RECORDS,
+  );
+  const [categories, setCategories] = useState<StudyCategory[]>(
+    cached?.categories ?? EMPTY_CATEGORIES,
+  );
+  const [loading, setLoading] = useState(cached === undefined);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
 
@@ -70,7 +93,10 @@ export const useStudyNotes = (): UseStudyNotesResult => {
 
     fetchStudyIndex()
       .then(
-        (index) => apply(index, current),
+        (index) => {
+          writeIndexCache(STUDY_STORAGE_SCOPE, index);
+          apply(index, current);
+        },
         (caught: unknown) => fail(caught, current),
       )
       .catch(() => {
@@ -84,7 +110,10 @@ export const useStudyNotes = (): UseStudyNotesResult => {
     requestId.current = current;
 
     try {
-      apply(await fetchStudyIndex(), current);
+      const index = await fetchStudyIndex();
+
+      writeIndexCache(STUDY_STORAGE_SCOPE, index);
+      apply(index, current);
     } catch (caught) {
       fail(caught, current);
 
@@ -103,7 +132,10 @@ export const useStudyNotes = (): UseStudyNotesResult => {
 
     fetchStudyIndex()
       .then(
-        (index) => apply(index, current),
+        (index) => {
+          writeIndexCache(STUDY_STORAGE_SCOPE, index);
+          apply(index, current);
+        },
         (caught: unknown) => fail(caught, current),
       )
       .catch(() => {
