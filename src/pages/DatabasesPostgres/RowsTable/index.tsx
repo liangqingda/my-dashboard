@@ -2,7 +2,7 @@
  * 结果表格：数据视图与 SQL 台共用的一份列 / 行渲染。
  *
  * 只画表格：分页、筛选、取数都在调用方；可排序时给 `sort` / `onSort`，
- * 不给就只是普通表头（SQL 台的结果不重排）。
+ * 不给就只是普通表头（SQL 台的结果不重排）。列宽按内容算，见 `planColumnWidths`。
  */
 
 import type { ReactNode } from 'react';
@@ -14,50 +14,12 @@ import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import type { SortState } from '@/hooks/useTableSort';
 
 import type { DbCell, DbResultColumn } from '../types';
-import { cellText } from '../utils';
+import { cellText, planColumnWidths } from '../utils';
 
 import styles from './index.scss';
 
-/** 认不出类型的文本列：列宽吸收剩余，min-width 底线给这一档 */
-const TEXT_MIN_REM = 8;
-
-/** 操作列在表格最小宽度里占的一份 */
-const ACTION_MIN_REM = 4.5;
-
-/**
- * 类型档 → 宽度口径：`className` 负责 `table-layout: fixed` 下的列宽（宽屏按它分配），
- * `minRem` 负责表格最小宽度（窄屏的底线）。两份同源：对不上会出现「类宽给够了、
- * min-width 还按 8rem 算」的偏差，表格宁可横向滚也不把列压到看不清。
- */
-const WIDTH_TIER: Record<
-  string,
-  { className: 'boolWidth' | 'numWidth' | 'timeWidth'; minRem: number } | undefined
-> = {
-  bool: { className: 'boolWidth', minRem: 4.5 },
-  int2: { className: 'numWidth', minRem: 7.5 },
-  int4: { className: 'numWidth', minRem: 7.5 },
-  int8: { className: 'numWidth', minRem: 7.5 },
-  numeric: { className: 'numWidth', minRem: 7.5 },
-  float4: { className: 'numWidth', minRem: 7.5 },
-  float8: { className: 'numWidth', minRem: 7.5 },
-  money: { className: 'numWidth', minRem: 7.5 },
-  oid: { className: 'numWidth', minRem: 7.5 },
-  date: { className: 'timeWidth', minRem: 16 },
-  timestamp: { className: 'timeWidth', minRem: 16 },
-  timestamptz: { className: 'timeWidth', minRem: 16 },
-  timetz: { className: 'timeWidth', minRem: 16 },
-  interval: { className: 'timeWidth', minRem: 16 },
-};
-
-/** 列类型（`pg_type.typname`）→ 宽度档类名；认不出就走文本列、吸收剩余 */
-const widthClassOf = (type: string): string | undefined => {
-  const tier = WIDTH_TIER[type];
-
-  return tier === undefined ? undefined : styles[tier.className];
-};
-
-/** 单列的最小宽度（rem）：表格总 min-width 按列求和，窄屏触发横向滚动 */
-const minRemOf = (type: string): number => WIDTH_TIER[type]?.minRem ?? TEXT_MIN_REM;
+/** 操作列在宽度里占的字符数：两颗图标按钮 + 内边距 */
+const ACTION_CHARS = 6;
 
 type RowsTableProps = {
   /** 列 */
@@ -91,17 +53,20 @@ const RowsTable = ({
   rows,
   sort,
 }: RowsTableProps) => {
-  /** 表格总最小宽度：列的 minRem 求和 + 操作列一份；窄于它就横向滚，不压列 */
-  const minWidthRem =
-    columns.reduce((sum, column) => sum + minRemOf(column.type), 0) +
-    (actions ? ACTION_MIN_REM : 0);
+  const plan = planColumnWidths(columns, rows, actions ? ACTION_CHARS : undefined);
 
   return (
-    <FreeTable
-      className={styles.table}
-      style={{ minWidth: `${minWidthRem}rem` }}
-      tabularNums
-    >
+    <FreeTable style={{ minWidth: plan.minWidth }} tabularNums>
+      <colgroup>
+        {plan.widths.map((width, columnIndex) => {
+          // 与表头 / 单元格同一套列身份：列名 + 位置（结果列允许重名）；末位是操作列
+          const columnKey = columns[columnIndex]
+            ? `${columns[columnIndex].name}-${columnIndex}`
+            : 'actions';
+
+          return <col key={columnKey} style={width === null ? undefined : { width }} />;
+        })}
+      </colgroup>
       <FreeTable.Thead>
         <FreeTable.Tr>
           {columns.map((column, index) => {
@@ -110,7 +75,6 @@ const RowsTable = ({
 
             return sort && onSort ? (
               <SortableTh
-                className={widthClassOf(column.type)}
                 key={columnKey}
                 label={column.name}
                 onSort={onSort}
@@ -118,16 +82,12 @@ const RowsTable = ({
                 sortKey={column.name}
               />
             ) : (
-              <FreeTable.Th className={widthClassOf(column.type)} key={columnKey} scope="col">
+              <FreeTable.Th key={columnKey} scope="col">
                 {column.name}
               </FreeTable.Th>
             );
           })}
-          {actions ? (
-            <FreeTable.ActionTh scope="col" style={{ width: '72px' }}>
-              操作
-            </FreeTable.ActionTh>
-          ) : null}
+          {actions ? <FreeTable.ActionTh scope="col">操作</FreeTable.ActionTh> : null}
         </FreeTable.Tr>
       </FreeTable.Thead>
       <FreeTable.Tbody>
@@ -149,9 +109,7 @@ const RowsTable = ({
                   const cellKey = `${column.name}-${columnIndex}`;
 
                   return (
-                    <FreeTable.Td className={widthClassOf(column.type)} key={cellKey}>
-                      {renderCell(row[columnIndex] ?? null)}
-                    </FreeTable.Td>
+                    <FreeTable.Td key={cellKey}>{renderCell(row[columnIndex] ?? null)}</FreeTable.Td>
                   );
                 })}
                 {actions ? (

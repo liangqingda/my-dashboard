@@ -51,7 +51,7 @@
 | 弹层面板底部（重置行） | `FreePanelFooter`；上边框常态分隔，内容区可滚动时传 `scrolling` 换成软影，判定走 `useScrollEdge`（见「滚动边界」一节） |
 | 日期选择 | `@mantine/dates` 的 `DatePicker`（内联日历）/ `DatePickerInput`（带弹层的日期输入）；全站日历口径（中文、周一为第一天）由 `src/main.tsx` 的 `DatesProvider` 统一给，不要自己拼日历或改用原生 `type="date"` |
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
-| 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）、最大高 `42vh`（上限 `280px`），超出纵向滚动；长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
+| 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）；**盒子必须保持 `overflow: visible`**——箭头是半个露在盒子外的绝对定位元素，盒子一换成 `auto` 连箭头一起裁掉（`IconPopoverButton` 的长面板同理，滚动落在内层）。所以高度上限（`--app-tip-max-height`，`min(280px, 42vh)`）与纵向滚动收在内容体 `.app-tip-body` 上：内容会撑出屏幕的 tip（单元格原文、数据库报错）把 label 包一层带上这个类，同时给 `Tooltip` 传 `interactive`、`useHoverIntent` 传 `{ closeDelay: HOVER_LAYER_GRACE_MS }` 并把第三个返回值 `tipHandlers` 铺在内容体上——浮层 `opened` 由我们控制，指针从节点跨到浮层要经过那十几像素空隙，没有宽限就永远指不进去、也就滚不到。长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
 | 加载中 | 判据见 [数据加载态](loading-states.md)：表格首屏 `FreeTable.SkeletonRows`、已有内容再取数 `LoadingMask`（表格传 `FreeTable loading`）、整块单实体 `ContentLoader`、条目级就地 `Loader` |
 | 「没有数据」空态 | `FreeEmpty`（图标档位 + 主文案 + 可选补充 / 就近操作；表格空行、列表空列、网格空目录共用一套；加载中 / 读取失败不走它） |
 | 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示与 red 终态错误点整条即关，hover 给 pointer 与浅底；其余 `autoClose: false` 的常驻提示（等待态 / 带动作按钮）不接这一手，只走关闭按钮 |
@@ -390,7 +390,24 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 
 `rem` 取多少：**装下真实数据里九成的内容即可，不为最长值兜底**。列宽是给常态留的位置，尾部那一成长内容由省略 + hover tip 自己解决；照着最长一条量宽，等于让 90% 的行长期留白、还从正文列手里抢走宽度。
 
-两条附带的：**不写 `px` 死宽、不用 `min-width` 兜底**——fixed 布局按第一行声明的 `width` 分配，`min-width` 基本不生效，写死 px 的结果是窄屏横向滚动、宽屏空出一大片；**百分比之和别顶到 100%**，`rem` 列另占一份，加起来超了同样横向滚动。
+### 列宽要跟着内容走，不是按类型拍一个数
+
+`rem` 的数值来自这一列的真实数据（页面上就在渲染真实行，直接量），量完再看两条一眼可判的反例：
+
+- **短值列不许和正文列差不多宽**。布尔、序号、状态这类列宽出正文列一截，等于白占正文宽度、逼着真正要看的列去省略——判据是「两列在屏幕上宽度接近，但一列的内容普遍不到列宽的一小半」。
+- **格式固定的列不许截断**。时间戳、日期、金额这类长度确定的列被省略号截掉，是宽度给错了，不是内容太长；它们得能整条装下（时间戳按「日期 + 时间 + 毫秒」算）。
+- **不为最长值兜底**：短值列按「活生生的值 + 表头标题」定宽，`text` 这类正文列取到九成；两者都要算表头，表头标题一律不折行。
+
+### 动态列的表格按采样内容算宽
+
+列由数据决定、写不成固定 `rem` 的表格（数据库数据浏览、SQL 结果这类），按下面四步给宽，落点见 `src/pages/DatabasesPostgres/utils` 的 `planColumnWidths`：
+
+1. **类型先归一**。同一份结果会收到两套类型口径：`pg_type.typname`（`int4` / `varchar` / `timestamp`）与 `format_type()`（`integer` / `character varying(50)` / `timestamp without time zone`）。档位表两套都要收，认不出的落文本档，归一是组件自己的事。只认一套的后果不是「某列宽一点」，而是**整张表退回所有列平分**：短值列白占宽度、定长列被挤断——两个查询口径之间切换一次就会复发。
+2. **量内容**。每列取表头标题与采样行（前 100 行）里最长的一条，按字符宽折算（ASCII 记 1、CJK 记 2），夹进这一档的最少 / 最多字符数；「最多」那一档就是「不为最长值兜底」的落点。
+3. **宽度写成 `calc(Nch + 内边距)`**。`ch` 跟着根字号流体缩放、与 `rem` 同源，比给动态列拍一个 `rem` 更贴内容；内边距按 `border-box` 把 `th` / `td` 的左右内边距补回来。宽度写在 `colgroup` 的 `col` 上，`th` / `td` 不再各挂一份宽度类——一列只有一处声明。
+4. **只留一列吃剩余**。文本列里挑采样最长的那一列不写宽度（fixed 布局下它吃剩余），其余列按内容定死；没有文本列（整表都是短值列）时退而让最宽的一列吸收。
+
+两条附带的：**不写 `px` 死宽、单列不用 `min-width` 兜底**——fixed 布局按第一行（或 `colgroup`）声明的 `width` 分配，`min-width` 基本不生效，写死 px 的结果是窄屏横向滚动、宽屏空出一大片；**百分比之和别顶到 100%**，`rem` 列另占一份，加起来超了同样横向滚动。动态列表格是唯一例外：允许给**表格总宽**一个 `min-width`（各列字符数求和 + 内边距）兜住窄屏，窄了就横向滚、不压列，单列仍然不放 `min-width`。
 
 ## 表格固定列口径
 
