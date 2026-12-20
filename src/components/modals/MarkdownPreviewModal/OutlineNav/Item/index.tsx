@@ -87,6 +87,8 @@ const OutlineNavItem = ({
         disabled={disabled}
         /* 目录列宽可拖，宽度事后会变：走尾部省略，middle 的拼法跟不上拖拽 */
         ellipsis="end"
+        /* 目录条目最多两行，超出尾部省略；两行仍放不下由 hover tip 给全文 */
+        lines={2}
         onClick={onSelect}
         text={text}
         tipExtra={buildSubtitleTip(subtitleNodes, onSelect, disabled)}
@@ -103,7 +105,7 @@ const OutlineNavItem = ({
           <IconChevronDown
             aria-hidden="true"
             className={cx(styles.chevron, !expanded && styles.collapsed)}
-            size={12}
+            size={15}
             stroke={1.9}
           />
         </UnstyledButton>

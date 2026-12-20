@@ -60,6 +60,7 @@
 .item {
   /* 叶子条目占满整行：点行内哪儿都跳到正文 */
   flex: 1 1 auto;
+  min-width: 0;
   padding: 3px 5px;
   border: 0;
   border-radius: var(--app-nav-row-radius);
@@ -97,6 +98,7 @@
  */
 .item.itemBranch {
   flex: 0 1 auto;
+  min-width: 0;
   width: auto;
 }
 

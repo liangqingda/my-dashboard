@@ -681,7 +681,7 @@ export type OutlineNavProps = {
   activeIndex: number;
   /** 编辑态下置灰不可点 */
   disabled: boolean;
-  /** 全屏预览：目录默认全部展开、列宽放宽（小的弹窗里默认只展开前两层） */
+  /** 全屏预览：目录列宽放宽；普通尺寸与全屏目录都默认整棵树全部展开 */
   fullscreen: boolean;
   /** 点击第几条标题 */
   onSelect: (index: number) => void;

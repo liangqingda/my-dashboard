@@ -1,7 +1,7 @@
 /* 标题目录：弹窗左侧固定的 sidebar，占一列、自身滚动；单条的样式在 Item 目录 */
 
 /*
- * 目录列：宽度固定（常规 184px、全屏 232px），高度跟着工作区走（父级 flex 给的），
+ * 目录列：宽度固定（常规 248px、全屏 296px），高度跟着工作区走（父级 flex 给的），
  * 只用右侧一条细线与正文分开——目录是阅读辅助，不做成带阴影的浮层。
  * 底色与 header 同一档实色（`--preview-chrome` 由弹窗 `.content` 下发）：外壳（头部 + 侧栏）
  * 是一层软底，正文是另一档画布纸，与页面外壳同一条分色口径；
@@ -22,7 +22,7 @@
 
   position: relative;
   display: flex;
-  flex: 0 0 184px;
+  flex: 0 0 248px;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
@@ -50,11 +50,11 @@
     visibility 160ms;
 }
 
-/* 全屏预览：目录全展开后层级更深，列跟着放宽、字号回到基准，标题不至于一进来就被省略 */
+/* 全屏预览：目录层级更深，列跟着放宽、字号回到基准，标题不至于一进来就被省略 */
 .navFullscreen {
   --outline-shrink: 0px;
 
-  flex: 0 0 232px;
+  flex: 0 0 296px;
 }
 
 /*
