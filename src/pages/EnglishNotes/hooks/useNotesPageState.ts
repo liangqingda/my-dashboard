@@ -77,14 +77,12 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     });
   }, [reload]);
 
-  /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除、归档都在这个 hook 里；主预览同步到地址栏 `note`，双链引用层不驱动地址栏 */
+  /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除、归档都在这个 hook 里；打开的那篇只留在内存里 */
   const activeNote = useActiveNote({
     notes,
     onDeleted: removeSummary,
     onMastered: handleMastered,
     onSummary: applySummary,
-    ready: !loading,
-    urlParam: 'note',
   });
   const { active, open: openNote } = activeNote;
 
@@ -346,8 +344,6 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     notes,
     categories,
     loading,
-    /** 地址栏恢复还没落定：页面把列表按首屏加载态对待，避免列表先铺出来再被弹窗盖住 */
-    restoring: activeNote.restoring,
     error,
     refresh,
     plan,

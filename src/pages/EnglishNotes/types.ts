@@ -196,8 +196,6 @@ export type UseActiveNoteResult = {
   content: string | null;
   /** 正文是否正在取：打开、翻篇、刷新都会回到加载态 */
   loading: boolean;
-  /** 地址栏恢复还没落定：页面把它并进列表的加载态，避免列表先铺出来再被弹窗盖住 */
-  restoring: boolean;
   /** 按列表里的名字打开一篇 */
   open: (name: string) => Promise<void>;
   /** 关闭弹窗并清掉正文 */
@@ -336,8 +334,6 @@ export type UseNotesPageStateResult = {
   categories: NoteCategory[];
   /** 列表是否正在读取 */
   loading: boolean;
-  /** 地址栏恢复还没落定：页面把它并进列表的加载态，避免列表先铺出来再被弹窗盖住 */
-  restoring: boolean;
   /** 读取失败的原因；null 表示无错误 */
   error: string | null;
   /** 带 loading 重新读取一次列表 */

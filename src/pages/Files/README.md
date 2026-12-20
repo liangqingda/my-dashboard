@@ -5,8 +5,8 @@
 ## 页面编排
 
 - **取数与状态**：目录读取 `useFilesDir`；筛选 / 视图形态 / 分组折叠 / 类型过滤 / 导航各有专属 hook；设置持久化 `useFilesSettings`。
-- **地址栏**：`dir` 是当前目录的唯一来源（切目录 push、取数由目录变化驱动、前进后退与手改地址栏同一条路），
-  三扇预览共用 `note`（`usePreviewUrl`，开合只 replace）；刷新 / 复制链接能回到同一目录与同一份预览。
+- **地址栏**：`dir` 是当前目录的唯一来源（切目录 push、取数由目录变化驱动、前进后退与手改地址栏同一条路）；
+  打开哪一扇预览只留内存态，不写地址栏，刷新后回到同一目录的列表。
 - **列表**：`FilesEntries` → `DirectoryGrid` / `FilesTable`；待拖拽区（`PendingTray`）立在侧栏右缘、由外壳按 `leadingInset` 给正文让位，拖拽影像与飞行动画由 `FilesDragLayers` 走 `<Portal>`。
 - **浮层**：`FilesOverlays` 下分业务弹窗 `FilesModals` 与预览层 `FilesPreviewLayers`；安全锁 `FilesLockGate` 挡在正文之前。
 - **拖拽**：`useFilesDrag` 按设置分叉到「弹窗挑目标」（`useDragMove` 会话）与「直接拖到文件夹」（`useDirectMove`）两套；待拖拽区状态归 `useDragPending`。

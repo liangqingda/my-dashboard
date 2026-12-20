@@ -1,10 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
 
-import {
-  useActiveRecordInitial,
-  useActiveRecordSync,
-} from '@/hooks/useActiveRecordUrl';
-import { useRestoreActiveRecord } from '@/hooks/useRestoreActiveRecord';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 import { fetchStudyNote, type StudyRecord } from '@/utils/study-notes';
@@ -18,8 +13,6 @@ export type UseActiveStudyResult = {
   /** 当前这篇的正文（已去掉一级标题）；还在取时为 null */
   body: string | null;
   loading: boolean;
-  /** 地址栏恢复还没落定：页面把它并进列表的加载态，避免列表先铺出来再被弹窗盖住 */
-  restoring: boolean;
   open: (record: StudyRecord) => void;
   close: () => void;
   /** 重新取当前这一篇的正文：只重读一次盘，不写库 */
@@ -33,10 +26,6 @@ export type UseActiveStudyResult = {
 type UseActiveStudyOptions = {
   /** 当前列表：打开时按路径找它，翻篇也按它走 */
   notes: StudyRecord[];
-  /** 列表是否已就绪（取数结束）：只在传 `urlParam` 时有意义 */
-  ready?: boolean;
-  /** 把打开记录的路径同步到该 query 参数；不传则不写地址栏，也不做刷新恢复 */
-  urlParam?: string;
 };
 
 /**
@@ -48,17 +37,11 @@ type UseActiveStudyOptions = {
  */
 export const useActiveStudy = ({
   notes,
-  ready = true,
-  urlParam,
 }: UseActiveStudyOptions): UseActiveStudyResult => {
   const [active, setActive] = useState<StudyRecord | null>(null);
   const [body, setBody] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const requestId = useRef(0);
-  /** 刷新恢复：URL 上的初始路径，列表取到匹配项后自动开一次 */
-  const urlInitialPath = useActiveRecordInitial(urlParam);
-
-  useActiveRecordSync(active?.path ?? null, urlParam);
 
   const load = useCallback(async (record: StudyRecord) => {
     const current = requestId.current + 1;
@@ -112,15 +95,6 @@ export const useActiveStudy = ({
     [load],
   );
 
-  /** 刷新恢复：列表就绪后按 URL 打开上次那一篇；恢复没落定前列表按首屏加载态对待 */
-  const restoring = useRestoreActiveRecord({
-    initialKey: urlInitialPath,
-    itemKey: (record) => record.path,
-    items: notes,
-    open,
-    ready,
-  });
-
   const close = useCallback(() => {
     requestId.current += 1;
     setActive(null);
@@ -159,6 +133,5 @@ export const useActiveStudy = ({
       index === -1 ? undefined : { index: index + 1, total: notes.length },
     previous: neighbor(-1),
     refresh,
-    restoring,
   };
 };

@@ -1,16 +1,14 @@
 /**
  * 文件页的三扇预览：图片 / 视频 / Markdown 各自的列表、选中项与开合入口。
  *
- * 三扇预览的接线只在这一处——包括它们与地址栏 `note` 的同步（见 `usePreviewUrl`），
- * 页面状态编排只管把这一份结果分发给列表、弹层与删除流程。`restoring` 是地址栏恢复
- * 还没落定：页面把它并进列表加载态。
+ * 三扇预览的接线只在这一处，页面状态编排只管把这一份结果分发给列表、弹层与删除流程。
+ * 预览的开合只留在内存里：刷新 / 重进页面回到列表，不写地址栏（地址栏只记目录与筛选）。
  */
 
 import type { DirListing } from '../types';
 
 import { useImagePreview } from './useImagePreview';
 import { useMarkdownPreview } from './useMarkdownPreview';
-import { usePreviewUrl } from './usePreviewUrl';
 import { useVideoPreview, type UseVideoPreviewOptions } from './useVideoPreview';
 
 /** 三扇预览的接线入参 */
@@ -23,10 +21,7 @@ export type UseFilesPreviewsOptions = {
   reload: () => Promise<void>;
 };
 
-/**
- * 建好三扇预览并接到地址栏上。
- * 返回各自的完整结果：页面按需取 `activeId` / `openXxx` / `closeXxx`，不在这里二次裁剪。
- */
+/** 建好三扇预览并返回各自结果：页面按需取 `activeId` / `openXxx` / `closeXxx` */
 export const useFilesPreviews = ({
   listing,
   video,
@@ -36,11 +31,5 @@ export const useFilesPreviews = ({
   const imagePreview = useImagePreview(listing, { onSaved: reload });
   const markdownPreview = useMarkdownPreview(listing);
 
-  const restoring = usePreviewUrl(listing, {
-    image: imagePreview,
-    markdown: markdownPreview,
-    video: videoPreview,
-  });
-
-  return { imagePreview, markdownPreview, videoPreview, restoring };
+  return { imagePreview, markdownPreview, videoPreview };
 };

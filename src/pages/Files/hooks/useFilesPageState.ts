@@ -98,7 +98,7 @@ export const useFilesPageState = () => {
   const appUninstall = useAppUninstall(reload);
   const { launchApp, launchingPath } = useAppLaunch();
   /** 视频预览：点视频打开弹窗，翻篇 / 选集 / 截图都按当前目录的视频列表走；整个结果也给浮层层复用 */
-  const { imagePreview, markdownPreview, videoPreview, restoring: restoringPreview } =
+  const { imagePreview, markdownPreview, videoPreview } =
     useFilesPreviews({ listing, reload, video: settings });
   const { closeImage, openImage } = imagePreview;
   const { closeMarkdown, openMarkdown } = markdownPreview;
@@ -301,8 +301,7 @@ export const useFilesPageState = () => {
     launchingPath,
     list,
     listing,
-    // 地址栏恢复没落定前仍按首屏加载态：恢复那一帧弹窗与列表同时到
-    loading: loading || restoringPreview,
+    loading,
     loadingFolder: openingFolder,
     locked,
     markdownPreview,

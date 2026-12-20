@@ -49,12 +49,6 @@ export const DIR_QUERY_PARAM = 'dir';
  */
 export const HOME_QUERY_VALUE = '~';
 
-/**
- * 正在预览的文件在地址栏里的参数名：图片 / 视频 / Markdown 三扇预览共用一条，
- * 值是文件的绝对路径（同一时刻只会开一扇）。
- */
-export const PREVIEW_QUERY_PARAM = 'note';
-
 /** 收藏的目录列表（路径 + 名字，刷新后保留） */
 export const FAVORITES_STORAGE_KEY = scopedStorageKey(
   FILES_STORAGE_SCOPE,

@@ -8,11 +8,6 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { useMounted } from '@/hooks/useMounted';
-import {
-  useActiveRecordInitial,
-  useActiveRecordSync,
-} from '@/hooks/useActiveRecordUrl';
-import { useRestoreActiveRecord } from '@/hooks/useRestoreActiveRecord';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 import { stepItem } from '@/utils/step-item';
@@ -64,12 +59,8 @@ const notifyMastery = (result: TechMasteryResult): void => {
 type UseActiveNoteOptions = {
   /** 列表里的全部摘要：打开时按路径找它，拿到标题与分类归属 */
   notes: TechRecord[];
-  /** 列表是否已就绪（取数结束）：只在传 `urlParam` 时有意义，用来判「链接指向的记录还在不在」 */
-  ready?: boolean;
   /** 归档状态变过之后调：页面重拉索引，列表与缓存跟着对齐 */
   onMastered?: () => void;
-  /** 把打开记录的 id 同步到该 query 参数；不传则不写地址栏，也不做刷新恢复 */
-  urlParam?: string;
 };
 
 /** 归档相关的状态与动作：勾选框、二次确认层都读这一份 */
@@ -94,8 +85,6 @@ export type UseActiveNoteResult = {
   content: string | null;
   /** 正文是否还在取 */
   loading: boolean;
-  /** 地址栏恢复还没落定：页面把它并进列表的加载态，避免列表先铺出来再被弹窗盖住 */
-  restoring: boolean;
   /** 归档状态 */
   mastery: UseNoteMasteryResult;
   /** 打开一篇 */
@@ -114,15 +103,9 @@ export type UseActiveNoteResult = {
  */
 export const useActiveNote = ({
   notes,
-  ready = true,
   onMastered,
-  urlParam,
 }: UseActiveNoteOptions): UseActiveNoteResult => {
   const [active, setActive] = useState<TechRecord | null>(null);
-  /** 刷新恢复：URL 上的初始记录，列表取到匹配项后自动开一次 */
-  const urlInitialId = useActiveRecordInitial(urlParam);
-
-  useActiveRecordSync(active?.id ?? null, urlParam);
   const [content, setContent] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [masterConfirming, setMasterConfirming] = useState(false);
@@ -192,15 +175,6 @@ export const useActiveNote = ({
     },
     [readActive],
   );
-
-  /** 刷新恢复：列表就绪后按 URL 打开上次那一篇；恢复没落定前列表按首屏加载态对待 */
-  const restoring = useRestoreActiveRecord({
-    initialKey: urlInitialId,
-    itemKey: (record) => record.id,
-    items: notes,
-    open,
-    ready,
-  });
 
   const close = useCallback(() => {
     openSeq.current += 1;
@@ -338,7 +312,6 @@ export const useActiveNote = ({
     open,
     close,
     refresh,
-    restoring,
     step,
   };
 };

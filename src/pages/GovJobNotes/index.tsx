@@ -124,20 +124,16 @@ const GovJobNotes = () => {
   const pageItems =
     viewMode.view === 'board' ? visibleItems : gridTrail.node.entries;
 
-  /** 打开的条目、正文与翻篇；主预览同步到地址栏 `note`，双链引用层不驱动地址栏 */
-  const activeNote = useActiveNote({
-    items: pageItems,
-    ready: !loading,
-    urlParam: 'note',
-  });
+  /** 打开的条目、正文与翻篇：只留在内存里，双链引用层另起一层 */
+  const activeNote = useActiveNote({ items: pageItems });
   /**
    * 正文双链点开的那一条：与英语 / 技术笔记同一套——单独一份取数状态，
    * 再叠一扇只读预览窗，底下那篇连同阅读位置都留着，返回只收掉这一层。
    */
   const referenceNote = useActiveNote({ items: pageItems });
 
-  /** 列表加载态：数据还没到，或地址栏恢复还没落定——落定前列表按首屏骨架对待，别先铺出来再被弹窗盖住 */
-  const listLoading = loading || activeNote.restoring;
+  /** 列表加载态：数据还没到，先按首屏骨架对待，别铺空列表 */
+  const listLoading = loading;
 
   const position =
     activeNote.active === null

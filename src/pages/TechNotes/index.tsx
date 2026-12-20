@@ -124,12 +124,10 @@ const TechNotes = () => {
     [collapsedGroups, groups, levelRecords],
   );
 
-  /** 详情的开合、取正文与翻篇；归档写成功后重拉索引，让列表徽标跟上；打开的记录同步到地址栏 `note` */
+  /** 详情的开合、取正文与翻篇；归档写成功后重拉索引，让列表徽标跟上。打开的那篇只留在内存里 */
   const activeNote = useActiveNote({
     notes: pageRecords,
     onMastered: reload,
-    ready: !loading,
-    urlParam: 'note',
   });
   /** 正文双链点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇 */
   const referenceNote = useActiveNote({
@@ -139,8 +137,8 @@ const TechNotes = () => {
 
   /** 列表行的程序坞能力：与预览窗 header 同一份判据（`useNoteDock`） */
   const noteDock = useNoteDock(NOTES_STORAGE_SCOPE);
-  /** 列表加载态：数据还没到，或地址栏恢复还没落定——落定前列表按首屏骨架对待，别先铺出来再被弹窗盖住 */
-  const listLoading = loading || activeNote.restoring;
+  /** 列表加载态：数据还没到，先按首屏骨架对待，别铺空列表 */
+  const listLoading = loading;
   /** 当前打开的那条与打开动作：拆开取名，回调的依赖才是稳定引用（memo 表格不被击穿） */
   const { active: openedRecord, open: openNote } = activeNote;
 

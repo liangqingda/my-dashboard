@@ -143,17 +143,13 @@ const TechStudy = () => {
     [collapsedGroups, groups, levelRecords],
   );
 
-  /** 主预览：打开的笔记同步到地址栏 `note`；正文索引路径点开的引用层不驱动地址栏 */
-  const activeNote = useActiveStudy({
-    notes: pageRecords,
-    ready: !loading,
-    urlParam: 'note',
-  });
+  /** 主预览：打开的那篇只留在内存里；正文索引路径点开的引用层另起一层 */
+  const activeNote = useActiveStudy({ notes: pageRecords });
   /** 正文索引路径点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇 */
   const referenceNote = useActiveStudy({ notes: pageRecords });
 
-  /** 列表加载态：数据还没到，或地址栏恢复还没落定——落定前列表按首屏骨架对待，别先铺出来再被弹窗盖住 */
-  const listLoading = loading || activeNote.restoring;
+  /** 列表加载态：数据还没到，先按首屏骨架对待，别铺空列表 */
+  const listLoading = loading;
 
   /** 列表滚动容器的视口：换筛选后把滚动位置拉回顶部 */
   const viewportRef = useRef<HTMLDivElement>(null);

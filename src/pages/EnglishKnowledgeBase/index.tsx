@@ -184,11 +184,8 @@ const Review = () => {
    */
   const scopeRecords = visibleGroupRows(levelRecords, groups, collapsedGroups);
 
-  /** 详情的开合、翻页与计数（范围就是屏幕上这一个作用域，和列表计数一致）；打开的记录同步到地址栏 `note` */
-  const detail = useRecordDetailNav({
-    records: scopeRecords,
-    urlParam: 'note',
-  });
+  /** 详情的开合、翻页与计数（范围就是屏幕上这一个作用域，和列表计数一致）：只留在内存里 */
+  const detail = useRecordDetailNav({ records: scopeRecords });
 
   /**
    * 详情里正开着的那条摘要：删除要从摘要里取标题（确认框要说清删的是哪一条）。

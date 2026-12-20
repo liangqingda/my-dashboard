@@ -13,11 +13,6 @@ import {
 } from 'react';
 
 import { useDockOptional } from '@/dock/hooks/useDock';
-import {
-  useActiveRecordInitial,
-  useActiveRecordSync,
-} from '@/hooks/useActiveRecordUrl';
-import { useRestoreActiveRecord } from '@/hooks/useRestoreActiveRecord';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 
@@ -35,7 +30,6 @@ import {
   readNoteCache,
   writeNoteCache,
 } from '../utils/note-cache';
-import { getNoteUrlKey } from '../utils/notes';
 import { fetchEnglishNote } from '../utils/notes-api';
 
 /** 取数失败时的兜底文案 */
@@ -60,10 +54,6 @@ type UseActiveNoteOptions = {
    * 交回列表重取一次（页面那边只是重新读盘，不另存第二份摘要）。
    */
   onMastered: () => void;
-  /** 列表是否已就绪（取数结束）：只在传 `urlParam` 时有意义 */
-  ready?: boolean;
-  /** 把打开笔记的相对路径同步到该 query 参数；不传则不写地址栏，也不做刷新恢复 */
-  urlParam?: string;
 };
 
 /** 两条摘要是否完全一致：一致就不用回灌列表，省一次整份看板的重算与重渲染 */
@@ -84,8 +74,6 @@ export const useActiveNote = ({
   onSummary,
   onDeleted,
   onMastered,
-  ready = true,
-  urlParam,
 }: UseActiveNoteOptions): UseActiveNoteResult => {
   const [active, setActive] = useState<NoteSummary | null>(null);
   const [content, setContent] = useState<string | null>(null);
@@ -96,10 +84,6 @@ export const useActiveNote = ({
   const [mastering, setMastering] = useState(false);
   /** 打开请求的序号：连点两篇时只认最后一次 */
   const openSeq = useRef(0);
-  /** 刷新恢复：URL 上的初始定位键，列表取到匹配项后自动开一次 */
-  const urlInitialKey = useActiveRecordInitial(urlParam);
-
-  useActiveRecordSync(active === null ? null : getNoteUrlKey(active), urlParam);
   /** 程序坞里指向这篇笔记的条目（含它的子区块）随删除一起摘掉 */
   const dock = useDockOptional();
 
@@ -211,22 +195,6 @@ export const useActiveNote = ({
     },
     [notes, onSummary],
   );
-
-  /** 刷新恢复：列表就绪后按 URL 打开上次那一篇；恢复没落定前列表按首屏加载态对待 */
-  const openRestored = useCallback(
-    (note: NoteSummary) => {
-      void open(note.name);
-    },
-    [open],
-  );
-
-  const restoring = useRestoreActiveRecord({
-    initialKey: urlInitialKey,
-    itemKey: getNoteUrlKey,
-    items: notes,
-    open: openRestored,
-    ready,
-  });
 
   const close = useCallback(() => {
     // 序号自增让还在路上的响应作废，别在关窗之后又把正文 / 摘要写回来
@@ -380,7 +348,6 @@ export const useActiveNote = ({
     open,
     refresh,
     remove,
-    restoring,
     save,
   };
 };
