@@ -31,7 +31,7 @@ type Params = {
  */
 export const useDockGovJobMarkdownNote = ({ title, relativePath }: Params) => {
   const list = useGovJobNotes({ preferCache: true });
-  const note = useActiveNote(list.items);
+  const note = useActiveNote({ items: list.items });
   const bootstrapped = useRef(false);
 
   /**

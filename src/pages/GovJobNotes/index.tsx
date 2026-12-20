@@ -123,12 +123,19 @@ const GovJobNotes = () => {
     viewMode.view === 'board' ? visibleItems : gridTrail.node.entries;
 
   /** 打开的条目、正文与翻篇；主预览同步到地址栏 `note`，双链引用层不驱动地址栏 */
-  const activeNote = useActiveNote(pageItems, 'note');
+  const activeNote = useActiveNote({
+    items: pageItems,
+    ready: !loading,
+    urlParam: 'note',
+  });
   /**
    * 正文双链点开的那一条：与英语 / 技术笔记同一套——单独一份取数状态，
    * 再叠一扇只读预览窗，底下那篇连同阅读位置都留着，返回只收掉这一层。
    */
-  const referenceNote = useActiveNote(pageItems);
+  const referenceNote = useActiveNote({ items: pageItems });
+
+  /** 列表加载态：数据还没到，或地址栏恢复还没落定——落定前列表按首屏骨架对待，别先铺出来再被弹窗盖住 */
+  const listLoading = loading || activeNote.restoring;
 
   const position =
     activeNote.active === null
@@ -293,7 +300,7 @@ const GovJobNotes = () => {
               columns={columns}
               error={error}
               filtered={filtering}
-              loading={loading}
+              loading={listLoading}
               onOpen={activeNote.open}
             />
           </div>
@@ -311,7 +318,7 @@ const GovJobNotes = () => {
                 countUnit="条"
                 filtered={filtering}
                 folders={gridTrail.node.folders}
-                loading={loading}
+                loading={listLoading}
                 onOpen={activeNote.open}
                 onOpenFolder={gridTrail.openFolder}
                 onSort={sortBy}
@@ -332,7 +339,7 @@ const GovJobNotes = () => {
               entries={gridEntries}
               folders={gridTrail.node.folders}
               grouped={grouping.grouped}
-              loading={loading}
+              loading={listLoading}
               onOpenEntry={openGridItem}
               onOpenFolder={gridTrail.openFolder}
               trail={gridTrail.trail}

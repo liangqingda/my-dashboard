@@ -208,6 +208,12 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
       URL 缺参数时回落本地记住的偏好 / 根目录；筛选、关键词、视图形态这类展示偏好仍留 localStorage，不进 URL。
     - `setSearchParams` 只接收 query 初始化值（对象 / `URLSearchParams` / 查询串），不能把带 pathname 的整段
       href 传进去——前导路径会被当成裸参数键编码进 query；改目标参数用函数式更新，其余参数原样保留。
+    - 记录键优先用记录自带的短 ID（技术方案与知识库用 `record.id`、公考用 `item.id`、英语笔记用
+      `recordId`，缺失才回落相对路径），恢复时按同一口径反查；两侧算法必须是同一个函数（英语笔记即
+      `getNoteUrlKey`），别在同步与恢复处各写一份。
+    - 恢复开窗走 `useRestoreActiveRecord`（`@/hooks`）：列表还没读完不断言「这条记录已经不在了」，
+      落定前页面把列表按首屏加载态对待（`loading || restoring` 传给 `CollectionGrid` / 表格 / 看板），
+      避免列表先铺出来再被随后打开的弹窗盖住闪一下；落定那一帧弹窗与列表同帧到，观感是「骨架 → 弹窗」。
 
 ## 页面呈现
 

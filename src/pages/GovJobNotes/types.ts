@@ -122,6 +122,8 @@ export type UseActiveNoteResult = {
   active: GovJobItem | null;
   content: string | null;
   loading: boolean;
+  /** 地址栏恢复还没落定：页面把它并进列表的加载态，避免列表先铺出来再被弹窗盖住 */
+  restoring: boolean;
   /** 按路径打开一篇 */
   open: (name: string) => void;
   close: () => void;

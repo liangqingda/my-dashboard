@@ -128,6 +128,7 @@ const TechNotes = () => {
   const activeNote = useActiveNote({
     notes: pageRecords,
     onMastered: reload,
+    ready: !loading,
     urlParam: 'note',
   });
   /** 正文双链点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇 */
@@ -138,6 +139,8 @@ const TechNotes = () => {
 
   /** 列表行的程序坞能力：与预览窗 header 同一份判据（`useNoteDock`） */
   const noteDock = useNoteDock(NOTES_STORAGE_SCOPE);
+  /** 列表加载态：数据还没到，或地址栏恢复还没落定——落定前列表按首屏骨架对待，别先铺出来再被弹窗盖住 */
+  const listLoading = loading || activeNote.restoring;
   /** 当前打开的那条与打开动作：拆开取名，回调的依赖才是稳定引用（memo 表格不被击穿） */
   const { active: openedRecord, open: openNote } = activeNote;
 
@@ -296,7 +299,7 @@ const TechNotes = () => {
               entries={gridEntries}
               folders={gridFolders}
               grouped={grouped.grouped}
-              loading={loading}
+              loading={listLoading}
               onOpenEntry={openGridRecord}
               onOpenFolder={gridTrail.openFolder}
               trail={gridTrail.trail}
@@ -312,7 +315,7 @@ const TechNotes = () => {
                 filtered={notesFilter.active}
                 folders={gridFolders}
                 groups={groups}
-                loading={loading}
+                loading={listLoading}
                 onOpen={openRecord}
                 onOpenFolder={gridTrail.openFolder}
                 onSort={sortBy}

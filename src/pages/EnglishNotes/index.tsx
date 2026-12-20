@@ -45,6 +45,7 @@ const English = () => {
     plan,
     previewFilter,
     previewMinimized,
+    restoring,
     rows,
     scopeNotes,
     sort,
@@ -55,6 +56,8 @@ const English = () => {
     visibleColumns,
   } = state;
   const canEdit = isLocalCapable() && activeNote.content !== null;
+  /** 列表加载态：数据还没到，或地址栏恢复还没落定——落定前列表按首屏骨架对待，别先铺出来再被弹窗盖住 */
+  const listLoading = loading || restoring;
   /** 列表设置弹层是否打开：由页面持有，切视图时不留下一个悬着的弹层 */
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -171,7 +174,7 @@ const English = () => {
               dockedNoteKeys={dockedNoteKeys}
               error={error}
               filtered={notesFilter.active}
-              loading={loading}
+              loading={listLoading}
               onOpen={state.openPreview}
               onToggleDock={toggleNoteDock}
             />
@@ -193,7 +196,7 @@ const English = () => {
                 filtered={notesFilter.active}
                 folders={gridTrail.node.folders}
                 groups={groups}
-                loading={loading}
+                loading={listLoading}
                 onOpen={state.openPreview}
                 onOpenFolder={gridTrail.openFolder}
                 onSort={sortBy}
@@ -219,7 +222,7 @@ const English = () => {
               entries={gridEntries}
               folders={gridTrail.node.folders}
               grouped={grouped.grouped}
-              loading={loading}
+              loading={listLoading}
               onOpenEntry={state.openPreview}
               onOpenFolder={gridTrail.openFolder}
               trail={gridTrail.trail}

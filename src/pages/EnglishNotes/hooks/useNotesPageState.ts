@@ -83,6 +83,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     onDeleted: removeSummary,
     onMastered: handleMastered,
     onSummary: applySummary,
+    ready: !loading,
     urlParam: 'note',
   });
   const { active, open: openNote } = activeNote;
@@ -345,6 +346,8 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     notes,
     categories,
     loading,
+    /** 地址栏恢复还没落定：页面把列表按首屏加载态对待，避免列表先铺出来再被弹窗盖住 */
+    restoring: activeNote.restoring,
     error,
     refresh,
     plan,

@@ -8,7 +8,6 @@
 import {
   startTransition,
   useCallback,
-  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -18,6 +17,7 @@ import {
   useActiveRecordInitial,
   useActiveRecordSync,
 } from '@/hooks/useActiveRecordUrl';
+import { useRestoreActiveRecord } from '@/hooks/useRestoreActiveRecord';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 
@@ -25,8 +25,7 @@ import type {
   NoteDeleteMode,
   NoteSummary,
   UseActiveNoteResult,
-} from '../types';
-import {
+} from '../types';import {
   deleteEnglishNoteWithNotice,
   setNoteMasteryWithNotice,
   saveEnglishNoteWithCommitNotice,
@@ -36,6 +35,7 @@ import {
   readNoteCache,
   writeNoteCache,
 } from '../utils/note-cache';
+import { getNoteUrlKey } from '../utils/notes';
 import { fetchEnglishNote } from '../utils/notes-api';
 
 /** 取数失败时的兜底文案 */
@@ -60,7 +60,9 @@ type UseActiveNoteOptions = {
    * 交回列表重取一次（页面那边只是重新读盘，不另存第二份摘要）。
    */
   onMastered: () => void;
-  /** 把打开笔记的名同步到该 query 参数；不传则不写地址栏，也不做刷新恢复 */
+  /** 列表是否已就绪（取数结束）：只在传 `urlParam` 时有意义 */
+  ready?: boolean;
+  /** 把打开笔记的相对路径同步到该 query 参数；不传则不写地址栏，也不做刷新恢复 */
   urlParam?: string;
 };
 
@@ -82,6 +84,7 @@ export const useActiveNote = ({
   onSummary,
   onDeleted,
   onMastered,
+  ready = true,
   urlParam,
 }: UseActiveNoteOptions): UseActiveNoteResult => {
   const [active, setActive] = useState<NoteSummary | null>(null);
@@ -93,12 +96,10 @@ export const useActiveNote = ({
   const [mastering, setMastering] = useState(false);
   /** 打开请求的序号：连点两篇时只认最后一次 */
   const openSeq = useRef(0);
-  /** 刷新恢复：URL 上的初始笔记名，列表取到匹配项后自动开一次 */
-  const urlInitialName = useActiveRecordInitial(urlParam);
+  /** 刷新恢复：URL 上的初始定位键，列表取到匹配项后自动开一次 */
+  const urlInitialKey = useActiveRecordInitial(urlParam);
 
-  useActiveRecordSync(active?.name ?? null, urlParam);
-  /** 恢复开窗只做一次：列表陆续补齐后不重复触发 */
-  const restoredRef = useRef(false);
+  useActiveRecordSync(active === null ? null : getNoteUrlKey(active), urlParam);
   /** 程序坞里指向这篇笔记的条目（含它的子区块）随删除一起摘掉 */
   const dock = useDockOptional();
 
@@ -211,21 +212,21 @@ export const useActiveNote = ({
     [notes, onSummary],
   );
 
-  /** 刷新恢复：列表取到初始笔记后自动开一次；匹配不到就留在关窗态 */
-  useEffect(() => {
-    if (restoredRef.current || urlInitialName === null) {
-      return;
-    }
+  /** 刷新恢复：列表就绪后按 URL 打开上次那一篇；恢复没落定前列表按首屏加载态对待 */
+  const openRestored = useCallback(
+    (note: NoteSummary) => {
+      void open(note.name);
+    },
+    [open],
+  );
 
-    if (!notes.some((note) => note.name === urlInitialName)) {
-      return;
-    }
-
-    restoredRef.current = true;
-    // 地址栏恢复属于外部输入同步：挂载后按 URL 打开上次那一篇，只做一次
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL 恢复开窗是浏览器外部输入到应用状态的一次性同步
-    void open(urlInitialName);
-  }, [urlInitialName, notes, open]);
+  const restoring = useRestoreActiveRecord({
+    initialKey: urlInitialKey,
+    itemKey: getNoteUrlKey,
+    items: notes,
+    open: openRestored,
+    ready,
+  });
 
   const close = useCallback(() => {
     // 序号自增让还在路上的响应作废，别在关窗之后又把正文 / 摘要写回来
@@ -379,6 +380,7 @@ export const useActiveNote = ({
     open,
     refresh,
     remove,
+    restoring,
     save,
   };
 };

@@ -39,7 +39,7 @@ export const useDockStudyMarkdownNote = ({
   relativePath,
 }: Params): DockMarkdownNote & { refresh: () => Promise<void> } => {
   const list = useStudyNotes({ preferCache: true });
-  const note = useActiveStudy(list.records);
+  const note = useActiveStudy({ notes: list.records });
   const bootstrapped = useRef(false);
 
   /**

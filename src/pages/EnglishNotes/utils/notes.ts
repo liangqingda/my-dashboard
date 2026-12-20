@@ -36,6 +36,14 @@ export const getNoteFileName = (name: string): string =>
   name.slice(name.lastIndexOf('/') + 1);
 
 /**
+ * 笔记在地址栏 `note` 参数里的定位键：优先正文记录 ID（`errors:xxx`，比相对路径短一截），
+ * 没有记录 ID 的（如 daily-english-output 下的练习笔记）回落相对路径。
+ * 恢复弹窗时用同一口径反查，两处必须算得一致。
+ */
+export const getNoteUrlKey = (note: NoteSummary): string =>
+  note.recordId === '' ? note.name : note.recordId;
+
+/**
  * 摘要里的时间（ISO 串）转时间戳，用于列内排序与展示；
  * 「笔记更新时间」与「下次复习」同一口径。解析不出来返回 0，调用方据此不渲染时间文案。
  */
