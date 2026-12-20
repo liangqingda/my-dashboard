@@ -6,7 +6,7 @@ import FreeEmpty from '@/components/feedback/FreeEmpty';
 import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
 import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import CollectionGrid from '@/components/panels/CollectionGrid';
-import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
+import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import CollectionShell from '@/components/panels/CollectionShell';
 import { useRecordDock } from '@/dock/hooks/useRecordDock';
@@ -169,8 +169,8 @@ const Review = () => {
     () => buildKnowledgeGridTree(visibleRecords, categories, categoryLabels),
     [categories, categoryLabels, visibleRecords],
   );
-  /** 下钻状态：当前打开到哪一层，路径条、文件夹行与详情翻篇作用域都读它 */
-  const gridTrail = useCollectionTrail(gridTree);
+  /** 下钻状态：当前打开到哪一层，路径条、文件夹行与详情翻篇作用域都读它；层级同步到地址栏 `path` */
+  const gridTrail = useTrailWithUrl(gridTree, 'path');
   /** 当前这一层的记录：表格与网格都只列这一层 */
   const levelRecords = gridTrail.node.entries;
 
@@ -209,8 +209,11 @@ const Review = () => {
    */
   const scopeRecords = visibleGroupRows(levelRecords, groups, collapsedGroups);
 
-  /** 详情的开合、翻页与计数（范围就是屏幕上这一个作用域，和列表计数一致） */
-  const detail = useRecordDetailNav({ records: scopeRecords });
+  /** 详情的开合、翻页与计数（范围就是屏幕上这一个作用域，和列表计数一致）；打开的记录同步到地址栏 `note` */
+  const detail = useRecordDetailNav({
+    records: scopeRecords,
+    urlParam: 'note',
+  });
 
   /**
    * 详情里正开着的那条摘要：删除要从摘要里取标题（确认框要说清删的是哪一条）。

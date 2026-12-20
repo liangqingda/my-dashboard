@@ -32,6 +32,8 @@ export type UseCollectionTrailResult<Entry> = {
   node: CollectionNode<Entry>;
   /** 顶部路径：第一段是根，最后一段是当前文件夹 */
   trail: CollectionTrailItem[];
+  /** 实际走到的层级键链（不含根）：中间层被筛掉时短于初始传入的键 */
+  actualKeys: string[];
   /** 进下一层 */
   openFolder: (key: string) => void;
   /** 还能不能回上一层：已经在根就是 false，页面据此决定 `⌘↑` 挂不挂 */
@@ -59,8 +61,9 @@ const resolvePath = <Entry,>(
 
 export const useCollectionTrail = <Entry>(
   root: CollectionNode<Entry>,
+  initialKeys: readonly string[] = [],
 ): UseCollectionTrailResult<Entry> => {
-  const [keys, setKeys] = useState<string[]>([]);
+  const [keys, setKeys] = useState<string[]>([...initialKeys]);
 
   const path = useMemo(() => resolvePath(root, keys), [keys, root]);
 
@@ -99,5 +102,17 @@ export const useCollectionTrail = <Entry>(
     setKeys(path.slice(1, -1).map((folder) => folder.key));
   }, [path]);
 
-  return { canGoUp: path.length > 1, goToParent, node, openFolder, trail };
+  const actualKeys = useMemo(
+    () => path.slice(1).map((folder) => folder.key),
+    [path],
+  );
+
+  return {
+    actualKeys,
+    canGoUp: path.length > 1,
+    goToParent,
+    node,
+    openFolder,
+    trail,
+  };
 };

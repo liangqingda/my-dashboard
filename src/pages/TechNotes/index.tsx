@@ -3,7 +3,7 @@ import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
 import CollectionGrid from '@/components/panels/CollectionGrid';
-import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
+import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import CollectionShell from '@/components/panels/CollectionShell';
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
@@ -99,8 +99,8 @@ const TechNotes = () => {
     () => buildTechGridTree(visibleRecords, categories, categoryGroups),
     [categoryGroups, categories, visibleRecords],
   );
-  /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它 */
-  const gridTrail = useCollectionTrail(gridTree);
+  /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它；层级同步到地址栏 `path` */
+  const gridTrail = useTrailWithUrl(gridTree, 'path');
   /** 当前这一层的记录：表格与网格都只列这一层 */
   const levelRecords = gridTrail.node.entries;
 
@@ -124,8 +124,12 @@ const TechNotes = () => {
     [collapsedGroups, groups, levelRecords],
   );
 
-  /** 详情的开合、取正文与翻篇；归档写成功后重拉索引，让列表徽标跟上 */
-  const activeNote = useActiveNote({ notes: pageRecords, onMastered: reload });
+  /** 详情的开合、取正文与翻篇；归档写成功后重拉索引，让列表徽标跟上；打开的记录同步到地址栏 `note` */
+  const activeNote = useActiveNote({
+    notes: pageRecords,
+    onMastered: reload,
+    urlParam: 'note',
+  });
   /** 正文双链点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇 */
   const referenceNote = useActiveNote({
     notes: pageRecords,

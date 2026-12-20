@@ -3,6 +3,10 @@ import { useCallback, useState } from 'react';
 import type { FreeModalNav } from '@/components/modals/FreeModal/types';
 import { useDock } from '@/dock/hooks/useDock';
 import { recordDockDraft } from '@/dock/utils/dock-content';
+import {
+  useActiveRecordInitial,
+  useActiveRecordSync,
+} from '@/hooks/useActiveRecordUrl';
 
 import type { RecordSummary } from '../types';
 
@@ -12,6 +16,8 @@ type Params = {
   initialId?: string | null;
   /** 当前筛选结果，顺序与列表一致 */
   records: RecordSummary[];
+  /** 把打开记录的 id 同步到该 query 参数；不传则不写地址栏 */
+  urlParam?: string;
 };
 
 /** 详情导航对外暴露的状态与动作 */
@@ -41,9 +47,16 @@ type Result = {
 export const useRecordDetailNav = ({
   initialId = null,
   records,
+  urlParam,
 }: Params): Result => {
   const dock = useDock();
-  const [activeId, setActiveId] = useState<string | null>(initialId);
+  /** 地址栏恢复：URL 上的初始记录优先于显式传入的 initialId */
+  const urlInitialId = useActiveRecordInitial(urlParam);
+  const [activeId, setActiveId] = useState<string | null>(
+    initialId ?? urlInitialId,
+  );
+
+  useActiveRecordSync(activeId, urlParam);
 
   /** 打开第 N 条：越界的索引直接忽略 */
   const openAt = useCallback(

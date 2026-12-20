@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
+import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
@@ -77,12 +77,13 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     });
   }, [reload]);
 
-  /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除、归档都在这个 hook 里 */
+  /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除、归档都在这个 hook 里；主预览同步到地址栏 `note`，双链引用层不驱动地址栏 */
   const activeNote = useActiveNote({
     notes,
     onDeleted: removeSummary,
     onMastered: handleMastered,
     onSummary: applySummary,
+    urlParam: 'note',
   });
   const { active, open: openNote } = activeNote;
 
@@ -172,7 +173,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     () => buildEnglishGridTree(visibleColumns),
     [visibleColumns],
   );
-  const gridTrail = useCollectionTrail(gridTree);
+  const gridTrail = useTrailWithUrl(gridTree, 'path');
 
   /** 表格视图的行：一行一篇，按当前排序状态排好 */
   const rows = useMemo(

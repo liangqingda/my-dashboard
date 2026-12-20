@@ -3,7 +3,7 @@ import { UnstyledButton } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
 import CollectionGrid from '@/components/panels/CollectionGrid';
-import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
+import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import CollectionShell from '@/components/panels/CollectionShell';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
@@ -109,8 +109,8 @@ const GovJobNotes = () => {
    * 文件夹与条目顺序直接用看板那一份 `columns`，同一个科目在两档里对得上。
    */
   const gridTree = useMemo(() => buildGovJobGridTree(columns), [columns]);
-  /** 网格下钻状态：当前打开到哪一层，路径条与翻篇作用域都读它 */
-  const gridTrail = useCollectionTrail(gridTree);
+  /** 网格下钻状态：当前打开到哪一层，路径条与翻篇作用域都读它；层级同步到地址栏 `path` */
+  const gridTrail = useTrailWithUrl(gridTree, 'path');
 
   /** 表格行：只列当前这一层，按当前排序排好 */
   const rows = useMemo(
@@ -122,8 +122,8 @@ const GovJobNotes = () => {
   const pageItems =
     viewMode.view === 'board' ? visibleItems : gridTrail.node.entries;
 
-  /** 打开的条目、正文与翻篇 */
-  const activeNote = useActiveNote(pageItems);
+  /** 打开的条目、正文与翻篇；主预览同步到地址栏 `note`，双链引用层不驱动地址栏 */
+  const activeNote = useActiveNote(pageItems, 'note');
   /**
    * 正文双链点开的那一条：与英语 / 技术笔记同一套——单独一份取数状态，
    * 再叠一扇只读预览窗，底下那篇连同阅读位置都留着，返回只收掉这一层。

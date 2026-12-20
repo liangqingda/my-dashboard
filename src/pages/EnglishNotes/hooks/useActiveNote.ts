@@ -5,9 +5,19 @@
  * 都走这一套流程，并共用同一个请求序号，连点时只认最后一次（早到的响应直接丢掉）。
  */
 
-import { startTransition, useCallback, useRef, useState } from 'react';
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { useDockOptional } from '@/dock/hooks/useDock';
+import {
+  useActiveRecordInitial,
+  useActiveRecordSync,
+} from '@/hooks/useActiveRecordUrl';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 
@@ -50,6 +60,8 @@ type UseActiveNoteOptions = {
    * 交回列表重取一次（页面那边只是重新读盘，不另存第二份摘要）。
    */
   onMastered: () => void;
+  /** 把打开笔记的名同步到该 query 参数；不传则不写地址栏，也不做刷新恢复 */
+  urlParam?: string;
 };
 
 /** 两条摘要是否完全一致：一致就不用回灌列表，省一次整份看板的重算与重渲染 */
@@ -70,6 +82,7 @@ export const useActiveNote = ({
   onSummary,
   onDeleted,
   onMastered,
+  urlParam,
 }: UseActiveNoteOptions): UseActiveNoteResult => {
   const [active, setActive] = useState<NoteSummary | null>(null);
   const [content, setContent] = useState<string | null>(null);
@@ -80,6 +93,12 @@ export const useActiveNote = ({
   const [mastering, setMastering] = useState(false);
   /** 打开请求的序号：连点两篇时只认最后一次 */
   const openSeq = useRef(0);
+  /** 刷新恢复：URL 上的初始笔记名，列表取到匹配项后自动开一次 */
+  const urlInitialName = useActiveRecordInitial(urlParam);
+
+  useActiveRecordSync(active?.name ?? null, urlParam);
+  /** 恢复开窗只做一次：列表陆续补齐后不重复触发 */
+  const restoredRef = useRef(false);
   /** 程序坞里指向这篇笔记的条目（含它的子区块）随删除一起摘掉 */
   const dock = useDockOptional();
 
@@ -191,6 +210,22 @@ export const useActiveNote = ({
     },
     [notes, onSummary],
   );
+
+  /** 刷新恢复：列表取到初始笔记后自动开一次；匹配不到就留在关窗态 */
+  useEffect(() => {
+    if (restoredRef.current || urlInitialName === null) {
+      return;
+    }
+
+    if (!notes.some((note) => note.name === urlInitialName)) {
+      return;
+    }
+
+    restoredRef.current = true;
+    // 地址栏恢复属于外部输入同步：挂载后按 URL 打开上次那一篇，只做一次
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL 恢复开窗是浏览器外部输入到应用状态的一次性同步
+    void open(urlInitialName);
+  }, [urlInitialName, notes, open]);
 
   const close = useCallback(() => {
     // 序号自增让还在路上的响应作废，别在关窗之后又把正文 / 摘要写回来

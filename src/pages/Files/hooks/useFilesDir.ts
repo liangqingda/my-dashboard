@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import { useStoredState } from '@/hooks/useStoredState';
 import { getErrorMessage } from '@/utils/error';
 import { STRING_CODEC } from '@/utils/local-storage';
 import { pickDirResult } from '@/utils/pick-dir';
+import { buildQueryUrl } from '@/utils/route-query';
 
 import { CURRENT_DIR_STORAGE_KEY } from '../constants';
 import type { DirListing, UseFilesDirResult } from '../types';
@@ -11,14 +13,24 @@ import { fetchFileDir } from '../utils/files-api';
 
 /**
  * 读取本机目录的子文件夹与文件列表。
- * 进入页面时按上次记住的目录恢复；没记住过就从主目录开始浏览。`openDir` 切换目录，
+ * 当前目录以地址栏 `dir` 参数为准，缺参数时回落本地记住的目录、收藏第一条，最后回主目录；
+ * 扫描成功后把落定的路径回写地址栏（主目录摘掉参数）。`openDir` 切换目录，
  * `refresh` 手动刷新（显示 loading），`reload` 静默同步，供页面标题栏的「刷新当前页面」。
  * 请求竞态由 requestId 收口：过期结果直接忽略。
  */
 export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
-  const [currentDir, setCurrentDir] = useStoredState(
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  /** 上次停留的目录存本地兜底；地址栏 `dir` 优先——刷新 / 复制链接回到同一目录 */
+  const [storedDir, setStoredDir] = useStoredState(
     CURRENT_DIR_STORAGE_KEY,
     STRING_CODEC,
+  );
+  const urlDir = searchParams.get('dir');
+  /** 地址栏有目录就用它；没有再回落本地记住的目录、收藏第一条，最后回主目录 */
+  const [currentDir, setCurrentDir] = useState(
+    urlDir !== null && urlDir !== '' ? urlDir : storedDir || fallbackDir || '',
   );
   const [listing, setListing] = useState<DirListing | null>(null);
   /** 首次取数从 true 开始：硬刷新时先看到加载态，不是空列表或引导文案 */
@@ -38,11 +50,26 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
 
       setListing(snapshot);
       setCurrentDir(snapshot.path);
+      setStoredDir(snapshot.path);
       setError(null);
       setLoading(false);
     },
-    [setCurrentDir],
+    [setStoredDir],
   );
+
+  /** 目录落定后回写地址栏 `dir`；主目录（空路径）摘掉该参数，只 replace 不压历史栈 */
+  useEffect(() => {
+    const next = buildQueryUrl(
+      location.pathname,
+      location.search,
+      'dir',
+      currentDir,
+    );
+
+    if (next !== `${location.pathname}${location.search}`) {
+      navigate(next, { replace: true });
+    }
+  }, [location.pathname, location.search, navigate, currentDir]);
 
   /** 记录这次请求失败；被主动取消的请求不算失败 */
   const fail = useCallback(

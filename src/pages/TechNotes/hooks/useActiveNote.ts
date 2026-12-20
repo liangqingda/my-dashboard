@@ -5,9 +5,13 @@
  * 都走这一套流程，并共用同一个请求序号，连点时只认最后一次（早到的响应直接丢掉）。
  */
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useMounted } from '@/hooks/useMounted';
+import {
+  useActiveRecordInitial,
+  useActiveRecordSync,
+} from '@/hooks/useActiveRecordUrl';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 import { stepItem } from '@/utils/step-item';
@@ -61,6 +65,8 @@ type UseActiveNoteOptions = {
   notes: TechRecord[];
   /** 归档状态变过之后调：页面重拉索引，列表与缓存跟着对齐 */
   onMastered?: () => void;
+  /** 把打开记录的 id 同步到该 query 参数；不传则不写地址栏，也不做刷新恢复 */
+  urlParam?: string;
 };
 
 /** 归档相关的状态与动作：勾选框、二次确认层都读这一份 */
@@ -104,8 +110,15 @@ export type UseActiveNoteResult = {
 export const useActiveNote = ({
   notes,
   onMastered,
+  urlParam,
 }: UseActiveNoteOptions): UseActiveNoteResult => {
   const [active, setActive] = useState<TechRecord | null>(null);
+  /** 刷新恢复：URL 上的初始记录，列表取到匹配项后自动开一次 */
+  const urlInitialId = useActiveRecordInitial(urlParam);
+
+  useActiveRecordSync(active?.id ?? null, urlParam);
+  /** 恢复开窗只做一次：列表陆续补齐后不重复触发 */
+  const restoredRef = useRef(false);
   const [content, setContent] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [masterConfirming, setMasterConfirming] = useState(false);
@@ -175,6 +188,24 @@ export const useActiveNote = ({
     },
     [readActive],
   );
+
+  /** 刷新恢复：列表取到初始记录后自动开一次；匹配不到就留在关窗态 */
+  useEffect(() => {
+    if (restoredRef.current || urlInitialId === null) {
+      return;
+    }
+
+    const target = notes.find((item) => item.id === urlInitialId);
+
+    if (target === undefined) {
+      return;
+    }
+
+    restoredRef.current = true;
+    // 地址栏恢复属于外部输入同步：挂载后按 URL 打开上次那一篇，只做一次
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL 恢复开窗是浏览器外部输入到应用状态的一次性同步
+    open(target);
+  }, [urlInitialId, notes, open]);
 
   const close = useCallback(() => {
     openSeq.current += 1;

@@ -1,5 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import {
+  useActiveRecordInitial,
+  useActiveRecordSync,
+} from '@/hooks/useActiveRecordUrl';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 import { fetchStudyNote, type StudyRecord } from '@/utils/study-notes';
@@ -29,11 +33,20 @@ export type UseActiveStudyResult = {
  * 没命中才取；想拿仓库里的最新改动用弹窗 header 的刷新按钮，缓存 10 分钟过期后自动重取。
  * 请求序号保证快速翻篇时先回来的旧响应不会盖住当前这篇。
  */
-export const useActiveStudy = (notes: StudyRecord[]): UseActiveStudyResult => {
+export const useActiveStudy = (
+  notes: StudyRecord[],
+  urlParam?: string,
+): UseActiveStudyResult => {
   const [active, setActive] = useState<StudyRecord | null>(null);
   const [body, setBody] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const requestId = useRef(0);
+  /** 刷新恢复：URL 上的初始路径，列表取到匹配项后自动开一次 */
+  const urlInitialPath = useActiveRecordInitial(urlParam);
+
+  useActiveRecordSync(active?.path ?? null, urlParam);
+  /** 恢复开窗只做一次：列表陆续补齐后不重复触发 */
+  const restoredRef = useRef(false);
 
   const load = useCallback(async (record: StudyRecord) => {
     const current = requestId.current + 1;
@@ -86,6 +99,24 @@ export const useActiveStudy = (notes: StudyRecord[]): UseActiveStudyResult => {
     },
     [load],
   );
+
+  /** 刷新恢复：列表取到初始路径对应的笔记后自动开一次；匹配不到就留在关窗态 */
+  useEffect(() => {
+    if (restoredRef.current || urlInitialPath === null) {
+      return;
+    }
+
+    const target = notes.find((item) => item.path === urlInitialPath);
+
+    if (target === undefined) {
+      return;
+    }
+
+    restoredRef.current = true;
+    // 地址栏恢复属于外部输入同步：挂载后按 URL 打开上次那一篇，只做一次
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL 恢复开窗是浏览器外部输入到应用状态的一次性同步
+    open(target);
+  }, [urlInitialPath, notes, open]);
 
   const close = useCallback(() => {
     requestId.current += 1;

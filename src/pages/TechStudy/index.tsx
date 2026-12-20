@@ -3,7 +3,7 @@ import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
 import CollectionGrid from '@/components/panels/CollectionGrid';
-import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
+import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import CollectionShell from '@/components/panels/CollectionShell';
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
@@ -125,8 +125,8 @@ const TechStudy = () => {
     () => buildStudyGridTree(visibleRecords, categories),
     [categories, visibleRecords],
   );
-  /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它 */
-  const gridTrail = useCollectionTrail(gridTree);
+  /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它；层级同步到地址栏 `path` */
+  const gridTrail = useTrailWithUrl(gridTree, 'path');
   /** 当前这一层的笔记：表格与网格都只列这一层 */
   const levelRecords = gridTrail.node.entries;
 
@@ -150,7 +150,8 @@ const TechStudy = () => {
     [collapsedGroups, groups, levelRecords],
   );
 
-  const activeNote = useActiveStudy(pageRecords);
+  /** 主预览：打开的笔记同步到地址栏 `note`；正文索引路径点开的引用层不驱动地址栏 */
+  const activeNote = useActiveStudy(pageRecords, 'note');
   /** 正文索引路径点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇 */
   const referenceNote = useActiveStudy(pageRecords);
 

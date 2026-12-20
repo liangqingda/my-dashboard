@@ -200,6 +200,12 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
    数值的弱化墨色（`--app-ink-soft` 再稀释一档）、条间 `GroupDivider` 竖线与单值放不下时的尾部省略都由外壳统一
    （`FreeTruncatedText` / `Tooltip`），页面不要给这段内容再写样式，也不要另挂提示。
    标签只写名字，口径与常见错认写进 `hint`，不往标题行铺长句；要放进按钮或徽标请走 `actions`。
+10. **下钻层级与打开的记录提现到地址栏 query**：本地文件页的所在目录、笔记 / 知识库页的分类层级、
+    主预览打开的那条记录都写进 URL，刷新 / 复制链接 / 新标签页能回到同一位置。
+    - 层级走 `useTrailWithUrl(root, 'path')`（`CollectionGrid/hooks/useTrailUrl`），键链编解码收口在
+      `@/utils/route-query`；记录键由各 active hook 传 `urlParam` 自行同步，双链引用层不写地址栏。
+    - 回写只 `replace` 不压历史栈；URL 缺参数时回落本地记住的偏好 / 根目录。筛选、关键词、视图形态
+      这类展示偏好仍留 localStorage，不进 URL。
 
 ## 页面呈现
 

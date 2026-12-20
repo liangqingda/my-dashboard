@@ -7,6 +7,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import {
+  useActiveRecordInitial,
+  useActiveRecordSync,
+} from '@/hooks/useActiveRecordUrl';
 import { getErrorMessage } from '@/utils/error';
 import { stepItem } from '@/utils/step-item';
 
@@ -22,11 +26,18 @@ const MISSING_BODY = '> 这篇笔记已经不在了，可能刚被移动或删�
 
 export const useActiveNote = (
   items: GovJobItem[],
+  urlParam?: string,
 ): UseActiveNoteResult => {
   const [active, setActive] = useState<GovJobItem | null>(null);
   const [content, setContent] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const openSeq = useRef(0);
+  /** 刷新恢复：URL 上的初始条目名，列表取到匹配项后自动开一次 */
+  const urlInitialName = useActiveRecordInitial(urlParam);
+
+  useActiveRecordSync(active?.name ?? null, urlParam);
+  /** 恢复开窗只做一次：列表陆续补齐后不重复触发 */
+  const restoredRef = useRef(false);
 
   // 卸载后到达的正文响应不再落状态
   useEffect(
@@ -87,6 +98,22 @@ export const useActiveNote = (
     },
     [items],
   );
+
+  /** 刷新恢复：列表取到初始条目后自动开一次；匹配不到就留在关窗态 */
+  useEffect(() => {
+    if (restoredRef.current || urlInitialName === null) {
+      return;
+    }
+
+    if (!items.some((item) => item.name === urlInitialName)) {
+      return;
+    }
+
+    restoredRef.current = true;
+    // 地址栏恢复属于外部输入同步：挂载后按 URL 打开上次那一篇，只做一次
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL 恢复开窗是浏览器外部输入到应用状态的一次性同步
+    open(urlInitialName);
+  }, [urlInitialName, items, open]);
 
   const close = useCallback(() => {
     openSeq.current += 1;
