@@ -18,11 +18,18 @@
   border-right: 1px solid var(--app-line);
 }
 
+/*
+ * 右视图必须能收缩到目录列之外的剩余宽度：不写 `min-width: 0` 时，横向 flex
+ * item 的自动最小尺寸取内容最小宽，数据视图里几十列的表格会把它（及其整条
+ * 纵向链路）撑到表格宽（几千 px）。表格因此永远不会溢出自己的滚动视口——
+ * 横向滚动不出现，超宽部分被页面 `overflow: hidden` 直接裁掉。
+ */
 .content {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
   min-height: 0;
 }
 

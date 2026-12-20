@@ -140,7 +140,11 @@ const SAMPLE_ROWS = 100;
 /** 单元格左右内边距（`th` / `td` 各 12px）：`box-sizing: border-box` 下宽度要含这一段 */
 const CELL_PADDING_PX = 24;
 
-/** 一列按内容要的字符数：表头标题（不折行）与采样行里最长的一条取大，再夹进这一档的上下限 */
+/**
+ * 一列按内容要的字符数：表头标题（不折行）与采样行里最长的一条取大，再夹进这一档的上下限。
+ * 「最多」只压数据值，不压表头：表头是固定文案，被省略号截掉没有替代读法（tip 也扫不回一排
+ * 标题），所以封顶至少放到表头自身的宽度。
+ */
 const charsOfColumn = (column: DbResultColumn, index: number, sample: readonly DbCell[][]): number => {
   const tier = tierOf(column.type);
   let chars = charUnits(column.name);
@@ -151,7 +155,11 @@ const charsOfColumn = (column: DbResultColumn, index: number, sample: readonly D
     chars = Math.max(chars, charUnits(cell === null ? 'NULL' : cellText(cell)));
   }
 
-  return Math.min(Math.max(chars, MIN_CHARS[tier]), MAX_CHARS[tier]);
+  return Math.min(
+    Math.max(chars, MIN_CHARS[tier]),
+    Math.max(MAX_CHARS[tier], charUnits(column.name)),
+  );
+
 };
 
 /** 一列的宽度计划：`null` 表示这一列吃剩余宽度（fixed 布局下不写宽度的列平分剩余） */
