@@ -31,7 +31,8 @@ export const TECH_SORT_DEFAULTS: Record<TechSortKey, SortDirection> = {
 export const NOTES_STORAGE_SCOPE = 'tech-notes';
 
 /**
- * 笔记正文缓存的范围：最多留这么多篇、最久认这么久，口径与英语笔记页一致。
+ * 笔记正文缓存的范围：最多留这么多篇、最久认这么久。
+ * 这一页命中缓存就不再补后台请求，TTL 是正文唯一的时间兜底（过期按「没缓存」重取）。
  */
 export const NOTE_CACHE_LIMIT = 20;
 

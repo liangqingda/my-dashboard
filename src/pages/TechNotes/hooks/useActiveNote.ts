@@ -5,7 +5,7 @@
  * 都走这一套流程，并共用同一个请求序号，连点时只认最后一次（早到的响应直接丢掉）。
  */
 
-import { startTransition, useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { useMounted } from '@/hooks/useMounted';
 import { getErrorMessage } from '@/utils/error';
@@ -132,38 +132,23 @@ export const useActiveNote = ({
       // 换篇先收起上一篇留下的确认层：那层问的是「要不要归档这一篇」，不能跟着滚到下一篇
       setMasterConfirming(false);
 
-      const seq = openSeq.current;
       const cached = readNoteCache(record.note);
 
       /*
-       * 命中缓存：正文与摘要直接上屏，不再铺骨架。
-       * 后台仍照常重取一次——仓库随时在改，缓存只负责「不等骨架」，不负责「永远最新」；
-       * 重取失败不打断阅读，已显示的就是这一篇的正文。
+       * 命中缓存：正文与摘要直接上屏、不铺骨架，这一篇就算打开完了，**不再补一次后台请求**——
+       * 同一页里反复打开、翻过去再翻回来都不重复读盘。
+       * 缓存在写入后 10 分钟内有效，过期按「没缓存」重取；想立刻拿仓库里的最新改动，
+       * 用弹窗 header 的刷新按钮，或切页回来（离开页面会整份清空）。
        */
       if (cached !== undefined) {
         setActive(cached.summary);
         setContent(cached.content);
         setLoading(false);
 
-        void fetchTechNote(record.note)
-          .then((body) => {
-            if (seq !== openSeq.current) {
-              return;
-            }
-
-            writeNoteCache(record, body);
-
-            startTransition(() => {
-              setContent(body);
-              setActive(record);
-            });
-          })
-          .catch(() => {
-            // 后台重取失败：缓存正文照常可读，不让「又没读到」把刚打开的窗关掉。
-          });
-
         return;
       }
+
+      const seq = openSeq.current;
 
       setActive(record);
       setContent(null);
