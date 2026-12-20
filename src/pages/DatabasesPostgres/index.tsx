@@ -113,7 +113,7 @@ const DatabasesPostgres = () => {
         value: `${overview.connections} / ${overview.maxConnections}`,
       },
       {
-        hint: '整库物理体积（含 pg_catalog 系统目录）；下拉框显示的是用户对象合计，与目录树可加',
+        hint: '整库物理体积（含 pg_catalog 系统目录）；下拉框显示的是业务对象合计，不含系统 schema',
         label: '库',
         value: `${overview.databases.length} 个 · ${formatBytes(totalBytes)}`,
       },

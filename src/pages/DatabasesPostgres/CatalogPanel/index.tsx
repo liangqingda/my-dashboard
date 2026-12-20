@@ -160,7 +160,7 @@ const CatalogPanel = ({
     listContent = (
       <FreeEmpty
         compact
-        description={searching ? '换个关键词试试' : '这个库还没有用户对象'}
+        description={searching ? '换个关键词试试' : '这个库还没有对象'}
         icon={searching ? 'searchOff' : 'inbox'}
         message={searching ? '没有匹配的表或视图' : '空的'}
       />

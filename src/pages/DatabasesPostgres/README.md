@@ -79,8 +79,8 @@ SQL 台输入为空或只有空白时禁用标题栏执行按钮，执行期间�
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/api/db/overview` | 版本、连接数、库清单（整库 + 用户对象两档体积）、运行时长 |
-| GET | `/api/db/catalog?database=` | schema → 表 / 视图 / 物化视图 |
+| GET | `/api/db/overview` | 版本、连接数、库清单（整库 + 业务对象两档体积）、运行时长 |
+| GET | `/api/db/catalog?database=` | schema → 表 / 视图 / 物化视图；系统 schema（`pg_catalog`、`information_schema`）也在树内，临时命名空间 `pg_temp_*` 除外 |
 | GET | `/api/db/table?database=&schema=&name=` | 列、索引、体积、行数 |
 | GET | `/api/db/rows?database=&schema=&name=&page=…` | 分页行数据 + `rowIds` + 是否可编辑 |
 | GET | `/api/db/activity` | 当前会话 |
@@ -102,8 +102,9 @@ SQL 台输入为空或只有空白时禁用标题栏执行按钮，执行期间�
 
 - `sizeBytes` / `sizePretty`：整库（`pg_database_size`），含 `pg_catalog` 系统目录
   （每个库 initdb 自带 ~8 MB，不随业务数据涨），顶栏「库」指标汇总用这档。
-- `userBytes` / `userPretty`：用户对象合计（表 / 分区表 / 视图 / 物化视图，排除 `pg_*` 与
-  `information_schema`），与目录树同一口径，下拉框标签用这档，能和树里逐项相加。
+- `userBytes` / `userPretty`：业务对象合计（表 / 分区表 / 视图 / 物化视图，不含
+  `pg_catalog`、`information_schema` 等系统 schema）。目录树另列系统 schema，
+  这档只算业务对象，下拉框标签用这档。
 - 单对象体积 / 行数由 `/api/db/table` 返回：分区父表没有自己的存储，按叶子分区
   （`pg_partition_tree`）求和；普通视图没有行统计，结构页不摆索引区。体积只在左侧目录树展示，
   标题行只摆类型徽章与活行 / 死行。

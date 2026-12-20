@@ -64,7 +64,7 @@ export type DbSchema = {
   objects: DbObject[];
 };
 
-/** 一个库的规模：整库与用户对象两档体积，口径不同，别互相加 */
+/** 一个库的规模：整库与业务对象两档体积，口径不同，别互相加 */
 export type DbDatabase = {
   /** 库名 */
   name: string;
@@ -72,9 +72,9 @@ export type DbDatabase = {
   sizeBytes: number;
   /** 整库体积的人类可读形式 */
   sizePretty: string;
-  /** 用户对象合计体积（字节，与目录树同一口径，可逐项相加） */
+  /** 业务对象合计体积（字节，不含系统 schema；下拉标签用这档） */
   userBytes: number;
-  /** 用户对象合计体积的人类可读形式 */
+  /** 业务对象合计体积的人类可读形式 */
   userPretty: string;
 };
 

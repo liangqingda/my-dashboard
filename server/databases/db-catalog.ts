@@ -81,14 +81,21 @@ const toKind = (relkind: string): DbObjectKind => {
 };
 
 /**
- * 读一个库的用户对象合计体积：与目录树同一口径（表 / 分区表 / 视图 / 物化视图，
- * 排除 `pg_*` 与 `information_schema`），所以下拉框的数字能和树里逐项相加。
+ * 会话残留的临时命名空间：`pg_temp_*` / `pg_toast_temp_*`，每会话一份，
+ * 会话结束后多为空槽位，不进目录树。
+ */
+const TEMP_SCHEMA_FILTER = `n.nspname !~ '^pg_temp' and n.nspname !~ '^pg_toast_temp'`;
+
+/**
+ * 读一个库的业务对象合计体积：表 / 分区表 / 视图 / 物化视图，
+ * 不含 `pg_catalog`、`information_schema` 等系统 schema（目录树会列出系统 schema，
+ * 这档只算业务对象，别把系统对象那部分相加进来）。
  *
  * 连不上该库时回落到整库：下拉标签宁可偏大，也不静默少报。
  *
  * @param database 库名
  * @param fallback 整库体积（读不到时兜底）
- * @returns 用户对象合计的字节与可读形式
+ * @returns 业务对象合计的字节与可读形式
  */
 const readUserSize = async (
   database: string,
@@ -193,8 +200,10 @@ export const readOverview = async (): Promise<DbOverview> => {
 };
 
 /**
- * 读一个库的全部用户对象，按 schema 分组。
+ * 读一个库的全部对象，按 schema 分组。
  *
+ * 系统 schema（`pg_catalog`、`information_schema`、`pg_toast`）也列出；
+ * 只有每会话一份的临时命名空间 `pg_temp_*` / `pg_toast_temp_*` 不进树。
  * 本机这几个库都是几十张表的量级，一次读完再让前端折叠 / 搜索，
  * 比按 schema 逐层请求少很多往返。
  *
@@ -210,8 +219,7 @@ export const readCatalog = async (database: string): Promise<DbSchema[]> => {
     database,
     `select n.nspname as name
        from pg_namespace n
-      where n.nspname <> 'information_schema'
-        and n.nspname !~ '^pg_'
+      where ${TEMP_SCHEMA_FILTER}
       order by n.nspname`,
   );
 
@@ -227,8 +235,7 @@ export const readCatalog = async (database: string): Promise<DbSchema[]> => {
        from pg_class c
        join pg_namespace n on n.oid = c.relnamespace
       where c.relkind in ('r', 'p', 'v', 'm')
-        and n.nspname <> 'information_schema'
-        and n.nspname !~ '^pg_'
+        and ${TEMP_SCHEMA_FILTER}
       order by n.nspname, c.relname`,
   );
 
