@@ -52,7 +52,7 @@
 | 弹层面板底部（重置行） | `FreePanelFooter`；上边框常态分隔，内容区可滚动时传 `scrolling` 换成软影，判定走 `useScrollEdge`（见「滚动边界」一节） |
 | 日期选择 | `@mantine/dates` 的 `DatePicker`（内联日历）/ `DatePickerInput`（带弹层的日期输入）；全站日历口径（中文、周一为第一天）由 `src/main.tsx` 的 `DatesProvider` 统一给，不要自己拼日历或改用原生 `type="date"` |
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
-| 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）；**盒子必须保持 `overflow: visible`**——箭头是半个露在盒子外的绝对定位元素，盒子一换成 `auto` 连箭头一起裁掉（`IconPopoverButton` 的长面板同理，滚动落在内层）。所以高度上限（`--app-tip-max-height`，`min(280px, 42vh)`）与纵向滚动收在内容体 `.app-tip-body` 上：内容会撑出屏幕的 tip（单元格原文、数据库报错）把 label 包一层带上这个类，同时给 `Tooltip` 传 `interactive`、`useHoverIntent` 传 `{ closeDelay: HOVER_LAYER_GRACE_MS }` 并把第三个返回值 `tipHandlers` 铺在内容体上——浮层 `opened` 由我们控制，指针从节点跨到浮层要经过那十几像素空隙，没有宽限就永远指不进去、也就滚不到。长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
+| 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）；**盒子必须保持 `overflow: visible`**——箭头是半个露在盒子外的绝对定位元素，盒子一换成 `auto` 连箭头一起裁掉（`IconPopoverButton` 的长面板同理，滚动落在内层）。所以高度上限（`--app-tip-max-height`，`min(280px, 42vh)`）与纵向滚动收在内容体 `.app-tip-body` 上：内容会撑出屏幕的 tip（单元格原文、数据库报错）把 label 包一层带上这个类，同时给 `Tooltip` 传 `interactive`、`useHoverIntent` 传 `{ closeDelay: HOVER_LAYER_GRACE_MS }` 并把第三个返回值 `tipHandlers` 铺在内容体上——浮层 `opened` 由我们控制，指针从节点跨到浮层要经过那十几像素空隙，没有宽限就永远指不进去、也就滚不到。内容体还会按 `--app-tip-padding-x` 抹掉盒子的左右内边距再补回来，滚动条因此贴住 tip 右缘，不卡在正文与边缘之间那圈留白里挤字；滚动条本身是 4px 细轨，但必须把该元素的标准属性退回 `scrollbar-width/color: auto` 再写 `::-webkit-scrollbar`——全站的 `thin` 一在线，Chrome 就忽略伪元素那几条，宽度只认 `thin` 而且是不让位的覆盖条（会压在字上）。长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色 |
 | 加载中 | 判据见 [数据加载态](loading-states.md)：表格首屏 `FreeTable.SkeletonRows`、已有内容再取数 `LoadingMask`（表格传 `FreeTable loading`）、整块单实体 `ContentLoader`、条目级就地 `Loader` |
 | 「没有数据」空态 | `FreeEmpty`（图标档位 + 主文案 + 可选补充 / 就近操作；表格空行、列表空列、网格空目录共用一套；加载中 / 读取失败不走它） |
 | 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示与 red 终态错误点整条即关，hover 给 pointer 与浅底；其余 `autoClose: false` 的常驻提示（等待态 / 带动作按钮）不接这一手，只走关闭按钮 |
@@ -381,6 +381,7 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 - 数字 / 日期列只保证等宽对齐，不需要省略 tip 时可直接渲染文本；单行不换行由 `FreeTable` 基础表给：表头标题（th）一律 `nowrap`（含 embedded，窄列标题不许折行），数据单元格独立档 `nowrap`、embedded 详情值列允许折行，业务列样式不另写 `nowrap`。
 - 富内容单元格（行内代码 / 链接混排，如预览弹窗的 GFM 表格）走 `FreeTruncatedText` 的 `children` 档：同样单行尾部省略、`ellipsis="end"`，display 与 tip 都是原样节点，不做 middle 拼法、不比对原文。`lines={2}` 的两行 clamp 只留给非表格的网格 / 卡片条目（如 Files 的 FolderTile），表格不启用。
 - `td` 上只挂宽度 / 对齐 / 结构类；文字颜色、字号、`display` 这类外观类挂内层 `FreeTruncatedText`（或单元格内的包裹元素）。把 `display: block` 带到 `td` 上会把它从 table-cell 布局里挤出去，底边与同行其他单元格错位，行分隔线看起来断成几截。
+- 单元格内跟随前文的徽标（`Badge`）走表格 tag 口径：包裹层 flex / `Group`，间距 **8px**、`align-items: center`，徽标 `flex: none`；细则与色板见 [徽标规范](badge.md) 的「表格里的 tag」。
 
 ## 表格列宽口径
 

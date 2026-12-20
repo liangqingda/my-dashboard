@@ -54,7 +54,7 @@ const IndexesTable = ({ onCopy, table }: IndexesTableProps) => (
           {table.indexes.map((index) => (
             <FreeTable.Tr key={index.name}>
               <FreeTable.Td>
-                <Group gap={6} wrap="nowrap">
+                <Group gap={8} wrap="nowrap">
                   <Text size="sm">{index.name}</Text>
                   {index.primary ? (
                     <Badge color="blue" size="xs" variant="light">

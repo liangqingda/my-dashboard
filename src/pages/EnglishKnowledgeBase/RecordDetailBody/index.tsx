@@ -134,7 +134,7 @@ const RecordDetailBody = ({
         <Text fw={600} size="sm">
           {detail.title}
         </Text>
-        <Group gap={6}>
+        <Group gap={8}>
           <Badge size="xs" variant="default">
             {detail.categoryKey}
           </Badge>

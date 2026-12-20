@@ -45,7 +45,7 @@ const ColumnsTable = ({ table }: ColumnsTableProps) => (
         {table.columns.map((column) => (
           <FreeTable.Tr key={column.name}>
             <FreeTable.Td>
-              <Group gap={6} wrap="nowrap">
+              <Group gap={8} wrap="nowrap">
                 <Text size="sm">{column.name}</Text>
                 {column.primary ? (
                   <Badge color="blue" size="xs" variant="light">
