@@ -11,6 +11,7 @@
     "build": "vite build",
     "lint": "eslint . && node scripts/check-structure.mjs && liangqingda-check-scss src && node scripts/check-imports.mjs && pnpm check:md",
     "check:md": "node --experimental-strip-types scripts/md-roundtrip.mts",
+    "ship": "node scripts/ship.mjs",
     "component:new": "node scripts/new-component.mjs",
     "preview": "node server/index.ts",
     "serve": "bash scripts/serve.sh",
