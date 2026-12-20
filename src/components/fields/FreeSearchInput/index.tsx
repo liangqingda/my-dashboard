@@ -8,11 +8,13 @@
  * 只管输入框这一块：值、占位文案、回车行为、要不要带标题 / 说明、面板里的字段间距都由调用方给。
  */
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import type { KeyboardEventHandler } from 'react';
 import { CloseButton, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 
 import type { FreeSearchInputProps } from './types';
+import { isImeComposing } from './utils';
 
 /** 搜索图标与标题栏其它图标同档 */
 const ICON_SIZE = 15;
@@ -33,6 +35,8 @@ const FreeSearchInput = ({
   width,
 }: FreeSearchInputProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  /** 输入法正在组词：组词期间的按键一律不当成调用方的快捷键 / 提交 */
+  const composingRef = useRef(false);
 
   /** 面板一打开就能直接打字（如筛选面板）；普通工具栏不传 */
   useEffect(() => {
@@ -47,6 +51,24 @@ const FreeSearchInput = ({
     inputRef.current?.focus();
   };
 
+  /**
+   * 回车确认输入法候选词的那一下不能透传给调用方：中文输入法下用英文键位打关键词，
+   * 按回车只是想上屏，不该触发搜索 / 跳下一个命中。
+   */
+  const handleKeyDown = useCallback<KeyboardEventHandler<HTMLInputElement>>(
+    (event) => {
+      const composing =
+        composingRef.current || isImeComposing(event.nativeEvent);
+
+      if (composing && event.key === 'Enter') {
+        return;
+      }
+
+      onKeyDown?.(event);
+    },
+    [onKeyDown],
+  );
+
   return (
     <TextInput
       aria-label={ariaLabel}
@@ -55,7 +77,13 @@ const FreeSearchInput = ({
       leftSection={<IconSearch size={ICON_SIZE} stroke={ICON_STROKE} />}
       onBlur={onBlur}
       onChange={(event) => onChange(event.currentTarget.value)}
-      onKeyDown={onKeyDown}
+      onCompositionEnd={() => {
+        composingRef.current = false;
+      }}
+      onCompositionStart={() => {
+        composingRef.current = true;
+      }}
+      onKeyDown={handleKeyDown}
       placeholder={placeholder}
       ref={inputRef}
       rightSection={
