@@ -7,6 +7,9 @@
  *
  * **写入只在离开时发生一次**：滚动过程只把位置留在内存里，关窗 / 收坞 / 换篇 / 换页时才落盘，
  * 不跟着滚动事件逐帧写 localStorage。
+ *
+ * 整页卸载（刷新 / 关标签页 / 切到后台被回收）不跑 React 的 effect 清理，所以另挂
+ * `pagehide` 与 `visibilitychange`：那一趟的位置在页面消失前补写一次，否则刷新一次就白读。
  */
 
 import { useEffect, useRef } from 'react';
@@ -111,15 +114,37 @@ export const useDocumentScrollMemory = ({
       dirty = true;
     };
 
+    /** 把内存里的位置写一次；已经写过的不重复写（`dirty` 归零，再滚会重新置起） */
+    const flush = () => {
+      if (!dirty) {
+        return;
+      }
+
+      writeScrollProgress(memoryKey, latestTop);
+      dirty = false;
+    };
+
+    /**
+     * 整页卸载前补写：刷新 / 关标签页走 `pagehide`，被切到后台（移动端 / 内存回收）走
+     * `visibilitychange` 的 hidden 档——这两下之后过程随时可能被掐掉，等不到下面的清理。
+     */
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flush();
+      }
+    };
+
     scroller.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       scroller.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
 
       // 关窗 / 收坞 / 换篇 / 换页：到这里才写一次存储
-      if (dirty) {
-        writeScrollProgress(memoryKey, latestTop);
-      }
+      flush();
     };
   }, [container, enabled, memoryKey, opened, resumeEnabled]);
 };
