@@ -723,6 +723,11 @@ export type OutlineNavItemProps = {
   level: MarkdownOutlineHeading['level'];
   /** 点击标题文字跳转正文（有子标题的条目也照样跳，不展开） */
   onSelect: () => void;
+  /**
+   * 按下标跳转：tip 里的子标题行点哪一行跳到哪一节。
+   * 不能复用 `onSelect`——那个已经把下标闭在「本条」上，子行会全跳到父级那一节。
+   */
+  onSelectIndex: (index: number) => void;
   /** 有子标题时点标题右侧热区：展开 / 收起子标题 */
   onToggle: () => void;
   /** 标题纯文本；被省略号截断时用 tip 展示完整内容 */

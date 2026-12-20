@@ -56,10 +56,16 @@ const OutlineNavItem = ({
   hasChildren,
   level,
   onSelect,
+  onSelectIndex,
   onToggle,
   subtitleNodes,
   text,
 }: OutlineNavItemProps) => {
+  /**
+   * 子标题清单浮层只在该条目收起时才需要：展开态子标题已经在目录里列出来了，
+   * hover 再叠一份清单是重复；收起态才从浮层看子级。文案截断时 tip 只提示文案本身。
+   */
+  const showSubtitleTip = hasChildren && !expanded;
   const rowRef = useRef<HTMLDivElement | null>(null);
 
   /**
@@ -91,7 +97,10 @@ const OutlineNavItem = ({
         lines={2}
         onClick={onSelect}
         text={text}
-        tipExtra={buildSubtitleTip(subtitleNodes, onSelect, disabled)}
+        /* 子标题行点哪一行跳哪一节，传的是可以直接吃下标的跳转（不是本条已闭好下标的那条） */
+        tipExtra={buildSubtitleTip(subtitleNodes, onSelectIndex, disabled)}
+        /* 子清单只在收起态进浮层；展开态清单已在目录里，不重复弹 */
+        tipExtraVisible={showSubtitleTip}
       />
       {hasChildren ? (
         <UnstyledButton

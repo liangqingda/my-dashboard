@@ -7,7 +7,7 @@
 
 .row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   color: var(--app-ink-soft);
   font-family: var(--app-serif);
   font-size: calc(0.85rem + 2px - var(--outline-shrink, 0px));
@@ -15,18 +15,21 @@
 }
 
 /*
- * 展开 / 收起热区：标题之后直到行尾的整段都是它，高度铺满整行——
- * 点标题右后方任意一处都算，不再只有那颗 14px 图标能点。
+ * 展开 / 收起热区：标题之后直到行尾都是它，点标题右后方任意一处都算，
+ * 不再只有那颗图标能点。条目最多两行时热区贴第一行、箭头与第一行文字居中对齐，
+ * 不跟着两行文字整体垂直居中；上下内边距与文字按钮一致，高度就是一行。
  * 标题被挤到省略时热区仍有这一段最小宽度，图标始终贴在最右侧。
  */
 .toggle {
   display: flex;
   flex: 1 1 auto;
-  align-self: stretch;
+  align-self: flex-start;
   align-items: center;
   justify-content: flex-end;
   min-width: 24px;
-  padding: 0;
+  /* 槽高取一行行高：箭头在首行盒内居中，而不是按 15px 图标自身 + 上下 padding 算中心 */
+  min-height: 1.55em;
+  padding: 3px 0 0;
   border: 0;
   background: none;
   color: var(--app-ink-faint);

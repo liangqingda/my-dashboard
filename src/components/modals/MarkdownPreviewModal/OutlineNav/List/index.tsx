@@ -38,6 +38,8 @@ const OutlineNavList = ({
             level={node.heading.level}
             /* 点标题文字只跳到正文；展开 / 收起归右侧那一段热区 */
             onSelect={() => onSelect(node.index)}
+            /* tip 里的子标题行按自己的下标跳，不能借父级那条已经闭好下标的回调 */
+            onSelectIndex={onSelect}
             onToggle={() => onToggle(node.heading.key)}
             subtitleNodes={node.children}
             text={node.heading.text}
