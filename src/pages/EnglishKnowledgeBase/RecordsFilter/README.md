@@ -1,7 +1,7 @@
 # 知识库筛选面板（`RecordsFilter`）
 
 英语知识库页 header 上「筛选记录」按钮点开的那块面板。**面板本身无状态**：条件由页面持有并写进
-地址栏 query（`hooks/useRecordsFilter`，参数名 `status` / `category` / `q`），
+地址栏 query（`hooks/useRecordsFilter`，参数名 `s` / `c` / `q`），
 刷新、复制链接、新标签页打开都回到同一份筛选；面板只负责展示与回传。
 
 ## 筛选项

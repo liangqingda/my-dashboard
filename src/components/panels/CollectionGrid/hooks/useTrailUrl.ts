@@ -6,7 +6,8 @@
  * 后退时 query 变化又直接驱动层级重算。筛选、关键词、视图形态等展示偏好仍
  * 留 localStorage，不进 URL。
  *
- * 编码口径见 `utils/route-query`：键链用逗号分隔，整段编码；空段用 `-` 占位。
+ * 编码口径见 `utils/route-query`：键链用逗号分隔，只转义 `,` 与 `%`，中文留给 `URLSearchParams`
+ * 编一次码；空段用 `-` 占位。
  * 注意：`setSearchParams` 只接收 query 初始化值（对象 / URLSearchParams /
  * 查询串），不能把带 pathname 的整段 href 传进去，否则前导路径会被当成裸参数键编码进去。
  */

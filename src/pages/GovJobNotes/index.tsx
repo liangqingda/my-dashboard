@@ -69,7 +69,7 @@ const GovJobNotes = () => {
   /** 筛选动作本身是稳定的：单独取出来，避免筛选对象一变就整页重排 */
   const applyFilter = notesFilter.apply;
 
-  /** 标题栏指标当筛选：类型可多选（进地址栏 `kind`），空 = 全部 */
+  /** 标题栏指标当筛选：类型可多选（进地址栏 `k`），空 = 全部 */
   const [kindFilters, setKindFilters] = useUrlFilterParam<string[]>(
     KIND_PARAM,
     KEY_LIST_PARAM_CODEC,

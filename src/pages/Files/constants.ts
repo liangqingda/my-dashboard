@@ -184,7 +184,7 @@ export const VIEW_MODE_CODEC = createChoiceCodec<FilesViewMode>(
 );
 
 /** 类型筛选的地址栏参数名：全选时不写参数 */
-export const TYPE_PARAM = 'type';
+export const TYPE_PARAM = 't';
 
 /** 分类键的固定顺序：筛选档位、全选判断都按这一份 */
 export const FILE_CATEGORY_VALUES = Object.keys(

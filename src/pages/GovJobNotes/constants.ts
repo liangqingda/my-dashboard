@@ -62,9 +62,9 @@ export const GROUPED_STORAGE_KEY = scopedStorageKey(
  * 筛选面板与标题指标的地址栏参数名：关键词 / 分类沿用全站拼法，
  * 复习状态与类型是本页专属档位。条件全部记在 query 上，缺省档不写参数。
  */
-export const DUE_PARAM = 'due';
+export const DUE_PARAM = 'u';
 
-export const KIND_PARAM = 'kind';
+export const KIND_PARAM = 'k';
 
 /** 预览筛选：不按小节筛时的范围值 */
 export const PREVIEW_ALL_SCOPE = 'all';

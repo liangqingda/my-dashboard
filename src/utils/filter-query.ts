@@ -4,22 +4,23 @@
  * 筛选条件不落 localStorage：关键词、时间范围、分类、状态、类型都写进 query，
  * 刷新、复制链接、新标签页打开都回到同一份筛选。缺省档一律不写参数，
  * 地址栏只在用户真的收窄条件后才多出参数；分类这类键链沿用
- * `utils/route-query` 的逗号链口径（整段编码，空段用 `-` 占位）。
+ * `utils/route-query` 的逗号链口径（只转义分隔符，中文不预编码，空段用 `-` 占位）。
  */
 
 import { decodeTrailKeys, encodeTrailKeys } from './route-query';
 
 /**
- * 各列表页共用的参数名：同一类条件在全站用同一个拼法，链接一眼能读懂。
- * 页面专属的档位（复习状态 `due`、类型 `kind`、文件类型 `type`）留在各自 `constants.ts`。
+ * 各列表页共用的参数名：同一类条件在全站用同一个拼法。都压到一个字母——参数名每多一个
+ * 字符，链接就长一截，而地址栏里真正占地方的是条件值。页面专属的档位（复习状态 `u`、
+ * 类型 `k`、文件类型 `t`、知识库状态 `s`）留在各自 `constants.ts`。
  */
 export const KEYWORD_PARAM = 'q';
 
-export const CATEGORY_PARAM = 'category';
+export const CATEGORY_PARAM = 'c';
 
-export const RANGE_PARAM = 'range';
+export const RANGE_PARAM = 'r';
 
-export const DATE_PARAM = 'date';
+export const DATE_PARAM = 'd';
 
 /** 一个查询参数的编解码；`decode` 收到 null 表示地址栏上没有这个参数 */
 export type QueryParamCodec<T> = {

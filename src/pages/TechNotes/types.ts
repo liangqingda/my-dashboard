@@ -64,11 +64,11 @@ export type UseNotesFilterResult = {
   active: boolean;
   /** 改关键词（写回地址栏 query `q`） */
   setKeyword: (keyword: string) => void;
-  /** 改时间范围（写回地址栏 query `range`；切到「指定日期」时补上今天的日期） */
+  /** 改时间范围（写回地址栏 query `r`；切到「指定日期」时补上今天的日期） */
   setRange: (range: NotesTimeRange) => void;
-  /** 改指定日期（写回地址栏 query `date`；日历回传 Date，内部落为 `YYYY-MM-DD`） */
+  /** 改指定日期（写回地址栏 query `d`；日历回传 Date，内部落为 `YYYY-MM-DD`） */
   setDate: (date: string | Date) => void;
-  /** 换一批已选分类（写回地址栏 query `category`；勾满即摘掉参数） */
+  /** 换一批已选分类（写回地址栏 query `c`；勾满即摘掉参数） */
   setCategoryKeys: (keys: string[]) => void;
   /** 清空条件：回到「无关键词 + 全部时间 + 全部分类」 */
   reset: () => void;

@@ -68,7 +68,7 @@ const TechStudy = () => {
   useEffect(() => onPageRefresh(reload), [reload]);
 
   /**
-   * 分类键：缺省即全选（地址栏不带 `category`），收窄后才把勾中的键写进 query；
+   * 分类键：缺省即全选（地址栏不带 `c`），收窄后才把勾中的键写进 query；
    * 清单晚于首次渲染到达，URL 上残留的旧键按交集过滤，不会把列表筛成空。
    */
   const allKeys = useMemo(

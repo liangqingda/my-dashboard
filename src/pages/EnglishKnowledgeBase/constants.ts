@@ -62,7 +62,7 @@ export const STATUS_COLORS: Record<RecordStatus, MantineColor> = {
 export type StatusFilter = RecordStatus | 'all';
 
 /** 状态筛选的地址栏参数名：缺省档「全部」不写参数 */
-export const STATUS_PARAM = 'status';
+export const STATUS_PARAM = 's';
 
 /** 状态筛选的分段选项：「全部」在最前，其后按学习推进（学习中 → 熟悉 → 已掌握） */
 export const STATUS_FILTERS: Array<{

@@ -2,8 +2,11 @@
  * 页面路径 / 打开条目与 URL query 的互转。
  *
  * 本地文件页的下钻层级（分类组 → 分类）、所在目录与打开的记录都提现到地址栏：
- * 刷新、复制链接、新标签页打开都能回到同一位置。路径键可能含中文、空格、冒号，
- * 一律整段 `encodeURIComponent` 后再放进 query，禁止裸拼。
+ * 刷新、复制链接、新标签页打开都能回到同一位置。
+ *
+ * 键链（`path` / 分类多选）只转义分段有歧义的 `,` 与 `%`，中文、空格、冒号原样留着，
+ * 由 `URLSearchParams` 在进地址栏时统一编一次码：**不要**预编码，否则 `%` 会被再编一次，
+ * 一个汉字从 9 个字符涨到 18 个，链接凭空长一倍。
  *
  * 本模块只做中性的编解码与读写，不认任何业务页面的名词。
  */
@@ -33,16 +36,15 @@ export const decodeTrailKeys = (raw: string | null): string[] => {
   });
 };
 
-/** 把分段键链编码成可放进 query 的一串；空链返回空串（不写该参数） */
-export const encodeTrailKeys = (keys: readonly string[]): string => {
-  if (keys.length === 0) {
-    return '';
-  }
+/** 键链里只有分隔符与转义起点会破坏分段：`,` 与 `%`，其余原样留给 `URLSearchParams` */
+const escapeSegment = (segment: string): string =>
+  segment.replace(/%/g, '%25').replace(/,/g, '%2C');
 
-  return keys
-    .map((key) => encodeURIComponent(key === '' ? EMPTY_SEGMENT : key))
+/** 把分段键链编码成可放进 query 的一串；空链返回空串（不写该参数） */
+export const encodeTrailKeys = (keys: readonly string[]): string =>
+  keys
+    .map((key) => (key === '' ? EMPTY_SEGMENT : escapeSegment(key)))
     .join(',');
-};
 
 /**
  * 在一份 query 上只改指定的一个参数：传空值把该参数摘掉，其余参数原样保留。
