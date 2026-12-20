@@ -34,6 +34,12 @@ type BaseTruncatedTextProps = {
    * 传了它时即使标题本身没被截断，也会因为要展示这一块而弹 tip；不传则维持「截断才弹」。
    */
   tipExtra?: ReactNode;
+  /**
+   * 附加块是否满足弹出条件：默认 `tipExtra` 存在就弹；只有在某条业务条件成立时
+   * （如分组处于收起态，子标题清单才需要从浮层看）才传这个函数，返回 false 时
+   * 附加块不参与「该不该弹 tip」的判定，tip 只在文案被截断时出现。
+   */
+  tipExtraVisible?: boolean;
 };
 
 /**

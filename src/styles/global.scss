@@ -302,6 +302,13 @@
    */
   --app-tip-bg: color-mix(in srgb, var(--app-ink) 68%, transparent);
   --app-tip-color: var(--app-surface);
+  /*
+   * tip 内可点行的悬停高亮：只铺一层比底稍亮的同族色，字色保持 `--app-tip-color` 不动。
+   * 不能像纸面上的目录行那样把文字染 `--app-accent`——主色是给浅纸底配的，
+   * 压在反转过来的 tip 底上对比只剩 1 倍出头，等于消失；悬停反馈交给这层底色。
+   * 提亮只到 10%：再多白字对比就掉到 4.5 以下（实测 12% 只剩 4.41）。
+   */
+  --app-tip-row-hover-bg: color-mix(in srgb, var(--app-tip-color) 10%, transparent);
   --app-tip-backdrop: blur(var(--app-glass-blur))
     saturate(var(--app-glass-saturate));
   /*

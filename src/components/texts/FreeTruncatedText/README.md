@@ -11,7 +11,7 @@
 | 选哪个位置 | 只看**这个位置的宽度会不会在静止状态下变**：会变（拖拽列宽、hover 抢份额这类）传 `end`，end 档按当下宽度现量，宽度变了也自洽；不会变就用默认的 middle，头尾信息都留得住 |
 | 两档入口 | 文本档传 `text`（纯字符串）：middle 拼法 / 行数截断 / 原文比对都按它算；富内容档传 `children`（行内代码 / 链接这类节点）：单行走尾部省略、`lines={2}` 走两行 clamp，display 与 tip 都是原样节点，不做中间拼法、不比对原文 |
 | tip 内容 | 文本档恒为原文（`text`），不接受自定义节点；原文里的换行按原样折行，不并成一行。富内容档 tip 就是 `children` 原样节点 |
-| tip 时机 | 被悬停 / 键盘聚焦 **且**（当场量出被截断，或传了 `tipExtra` 要附加一块内容），三者缺一不弹 |
+| tip 时机 | 被悬停 / 键盘聚焦 **且**（当场量出被截断，或附加块满足 `tipExtraVisible` 条件），三者缺一不弹；附加块条件不满足时不参与判定，tip 只按文案截断出现 |
 | 测量时机 | end 档被指到的那一刻才量（`hooks/useIsTruncated`，含 1px 亚像素容差）：单行量宽、多行量高；middle 档必须在节点挂上后、第一帧之前定好拼法——先按行矩形二分出「最后一行的水平中点」落在第几个字符，再二分出尾巴最多放几个字（`utils.ts`）；文案或行数变了用 `useLayoutEffect` 补算一次；两档都不挂常驻 `ResizeObserver` |
 | tip 挂载 | 用 `Tooltip` 的 `target` 指向文本节点、挂在旁边，不替换文本元素本身（焦点与鼠标状态留在原地） |
 | tip 可移入 | 浮层 `opened` 由本组件控制，所以 `interactive` + `safePolygon` 在这里不起作用：长值撑满上限后要能滚，就必须让指针进得去。做法是 `useHoverIntent(…, { closeDelay: HOVER_LAYER_GRACE_MS })` 给「离开」留一段宽限，tip 的内容体挂 `.app-tip-body` 并接第三个返回值 `tipHandlers`（进体撤销收起、出体重新计时），浮层再开 `interactive` 接住指针 |
@@ -34,6 +34,7 @@
 | `ellipsis` | `'end' \| 'middle'?` | 省略位置，默认 `middle`（保留头尾、省略号落在最后一行的水平中间）；**宽度会在静止状态下变的位置**（可拖列宽、hover 让列变宽）传 `end` |
 | `tipDark` | `boolean?` | tip 固定深底浅字、不随主题反转；压在媒体画面上的提示用，普通卡片上仍自适应配色 |
 | `tipExtra` | `ReactNode?` | tip 正文下方附加的一块内容（如子标题清单）；传了它即便标题未截断也会弹 tip，可点击的行随浮层 `interactive` 一起移入 |
+| `tipExtraVisible` | `boolean?`（默认 `true`） | 附加块当前是否满足弹出条件；false 时附加块不参与「该不该弹 tip」的判定，tip 只在文案被截断时出现 |
 
 ## 边界
 

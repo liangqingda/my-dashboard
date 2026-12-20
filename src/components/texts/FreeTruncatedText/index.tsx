@@ -46,6 +46,7 @@ const FreeTruncatedText = ({
   text,
   tipDark = false,
   tipExtra,
+  tipExtraVisible = true,
 }: FreeTruncatedTextProps) => {
   /**
    * 富内容档：`children` 给节点（行内代码 / 链接），display 与 tip 都是原样节点；
@@ -200,8 +201,13 @@ const FreeTruncatedText = ({
     </span>
   );
 
-  /** 三者缺一就不挂 tip：没被指到、文本放得下（或没有附加内容要展示）、或当前禁用 */
-  const showTip = active && (truncated || tipExtra !== undefined) && !disabled;
+  /**
+   * 四者缺一就不挂 tip：没被指到、文本放得下（或附加块当前不需要展示）、或当前禁用。
+   * 附加块只在 `tipExtraVisible` 成立时参与「该不该弹」——条件不满足时即使传了
+   * `tipExtra`，tip 也只按文案截断判定。
+   */
+  const showTip =
+    active && (truncated || (tipExtra !== undefined && tipExtraVisible)) && !disabled;
 
   return (
     <>
@@ -220,7 +226,7 @@ const FreeTruncatedText = ({
           label={
             <span className="app-tip-body" {...tipHandlers}>
               {rich ? children : text}
-              {tipExtra}
+              {tipExtraVisible ? tipExtra : null}
             </span>
           }
           multiline
