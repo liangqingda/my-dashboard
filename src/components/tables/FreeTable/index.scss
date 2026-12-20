@@ -128,6 +128,53 @@
 }
 
 /*
+ * 固定列压边影：横向滚到中间时，内容从首列 / 操作列底下滑过去，固定格外沿压一道横向
+ * 软影说明「这一列浮在上面」（形状同 antd 的固定列阴影：画在格子外侧一条 24px 的伪元素上，
+ * 贴边实、往外淡）。出现与否由组件按视口 scrollLeft / scrollWidth 写到外框的
+ * `data-ping-left` / `data-ping-right` 上：滚到两端、或一屏装得下时都没有影。
+ * 伪元素只描影、不铺底，固定格的 `background: inherit` 与行 hover 照旧，不压任何底色。
+ */
+.table:not(.embedded) th:first-child::after,
+.table:not(.embedded) tbody td:first-child:not([colspan])::after,
+.table:not(.embedded) th.actionTh::after,
+.table:not(.embedded) tbody td.actionTd::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  width: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms var(--app-ease-standard);
+}
+
+/* 首列影朝右投：从固定格右缘向外淡出，只压滑过内容的左边缘 */
+.table:not(.embedded) th:first-child::after,
+.table:not(.embedded) tbody td:first-child:not([colspan])::after {
+  right: 0;
+  transform: translateX(100%);
+  box-shadow: inset 10px 0 8px -8px var(--app-table-pin-shadow);
+}
+
+/* 操作列影朝左投：同理，影子落在右侧固定格左缘的外面 */
+.table:not(.embedded) th.actionTh::after,
+.table:not(.embedded) tbody td.actionTd::after {
+  left: 0;
+  transform: translateX(-100%);
+  box-shadow: inset -10px 0 8px -8px var(--app-table-pin-shadow);
+}
+
+.frame[data-ping-left] .table:not(.embedded) th:first-child::after,
+.frame[data-ping-left]
+  .table:not(.embedded)
+  tbody
+  td:first-child:not([colspan])::after,
+.frame[data-ping-right] .table:not(.embedded) th.actionTh::after,
+.frame[data-ping-right] .table:not(.embedded) tbody td.actionTd::after {
+  opacity: 1;
+}
+
+/*
  * 表头上沿两角与文件页列表外框同一档圆角：表格常常直接贴在内容区顶上，
  * 方角表头会像把一块矩形硬贴上去；放在外层用 `overflow: hidden` 裁的写法
  * 只有套了外框的页面才有，其他页面对不齐。只圆最外两格，行下方的角仍是直角。

@@ -8,7 +8,8 @@
  * 一份 Mantine 的 `Table`、进而出现两套外观。分组表按组拆 `GroupBody`，整组悬浮点亮段头，
  * 需要段头跟着滚（`stickyGroups`）时停在表头下沿，多级段头按业务给的层距逐层往下叠。
  * 操作列另有 `ActionTh` / `ActionTd` / `ActionGroup` 一组：表头居中、单元格居中、
- * 按钮组 6px 横排且不挂底片背景，全站表格操作列只走这一套口径。
+ * 按钮组 6px 横排且不挂底片背景，全站表格操作列只走这一套口径；横滚到中间时两侧固定列
+ * 外沿各带一道压边影，滚到边界就收。
  * `embedded` 是嵌在编辑器 / 详情里的档：不套圆角外框与内部滚动，表格跟着外层一起排；
  * 需要更紧的行高时再叠 `compact`。
  */
@@ -148,6 +149,78 @@ const FreeTableBase = ({
       frame.style.removeProperty('--free-table-group-height');
     };
   }, [embedded, stickyGroups, stickyHeader]);
+
+  /**
+   * 固定列压边影：横向滚到中间时内容是从首列 / 操作列底下滑过去的，固定格外沿要压一道影
+   * 说明这一列浮在上面。状态写到外框的 `data-ping-left` / `data-ping-right` 上，由样式在
+   * 固定格伪元素里画——滚动里只改属性、不 setState，几十列的宽表不会因为滚动整片重渲染。
+   * 滚到两端就收：到底了没有内容再从底下过来，影留在那里反而像一道多出来的边线。
+   */
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+
+    if (embedded || frame === null) {
+      return undefined;
+    }
+
+    const viewport = frame.querySelector<HTMLElement>(
+      '[data-scrollarea-viewport]',
+    );
+
+    if (viewport === null) {
+      return undefined;
+    }
+
+    let pending = 0;
+
+    /* 一屏装得下（没有可滚余量）时两侧都不出影，宽表刚取完数还没撑开的那一帧也不会闪 */
+    const sync = () => {
+      pending = 0;
+
+      const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+      const pingLeft = viewport.scrollLeft > 1;
+      const pingRight = maxScroll > 1 && viewport.scrollLeft < maxScroll - 1;
+
+      frame.toggleAttribute('data-ping-left', pingLeft);
+      frame.toggleAttribute('data-ping-right', pingRight);
+    };
+
+    const onScroll = () => {
+      if (pending !== 0) {
+        return;
+      }
+
+      pending = requestAnimationFrame(sync);
+    };
+
+    sync();
+    viewport.addEventListener('scroll', onScroll, { passive: true });
+
+    /*
+     * 列数、容器宽度变了都会改「还能不能滚」：取数后列宽重新分配、窗口缩放、侧栏收起
+     * 都要重算，否则一屏装得下的表会一直挂着滚动后才该出现的影。
+     */
+    const observer = new ResizeObserver(onScroll);
+    const table = frame.querySelector('table');
+
+    observer.observe(viewport);
+
+    if (table !== null) {
+      observer.observe(table);
+    }
+
+    return () => {
+      viewport.removeEventListener('scroll', onScroll);
+      observer.disconnect();
+
+      if (pending !== 0) {
+        cancelAnimationFrame(pending);
+      }
+
+      frame.removeAttribute('data-ping-left');
+      frame.removeAttribute('data-ping-right');
+    };
+  }, [embedded]);
 
   const table = (
     <Table
