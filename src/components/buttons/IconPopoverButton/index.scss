@@ -5,10 +5,15 @@
  * 那档 5% / 4% 黑压在浅底上几乎托不起层次。不传 `shadow` 时 `--popover-shadow` 不注入，
  * 这里的 box-shadow 规则直接生效。
  *
+ * 根节点显式铺站点就近浮层底色：Popover 以 portal 渲染，默认浅白 / 深炭，拿不到
+ * 面板外壳底色；不铺底时浅色主题下面板内墨字压在近白浮层上对比不足（与目录 / 侧栏
+ * 浮层同口径）。
+ *
  * 根节点不挂内边距、也不挂滚动：`overflow` 会把伸出面板的箭头一起裁掉，
  * 内容、内边距与滚动都落在内层 `.panel` 上，箭头才一直是完整的。
  */
 .dropdown {
+  background: var(--app-panel-overlay-bg);
   box-shadow: var(--app-float-shadow-popover);
 }
 

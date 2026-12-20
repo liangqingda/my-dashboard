@@ -39,6 +39,7 @@ const OutlineNavList = ({
             /* 点标题文字只跳到正文；展开 / 收起归右侧那一段热区 */
             onSelect={() => onSelect(node.index)}
             onToggle={() => onToggle(node.heading.key)}
+            subtitleNodes={node.children}
             text={node.heading.text}
           />
           {isExpanded ? (

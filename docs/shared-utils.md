@@ -59,7 +59,7 @@
 | 分组段收起 / 展开的高度过渡（按实测高度跑 `max-height`） | `@/hooks/useGroupBodyAnimation`（配 `GroupHeader` 用，收起即卸载条目的表格视图不接） |
 | 上一个 / 下一个是谁（越界折回另一端，围着一份列表循环翻篇） | `@/utils/step-item` 的 `stepItem(items, index, delta)`（`undefined` 表示没得可翻，调用方原地不动） |
 | 瓦片 hover 的玻璃遮罩 | `@/components/feedback/TileVeil`（透明度由调用方透传，显隐挂调用方的 `:hover`） |
-| 悬停 / 聚焦意图 | `@/hooks/useHoverIntent` |
+| 悬停 / 聚焦意图 | `@/hooks/useHoverIntent`（`onEnter` 同步跑测量；浮层要能被指针移进去时传 `{ closeDelay: HOVER_LAYER_GRACE_MS }`，把第三个返回值铺在浮层内容上） |
 | 组件是否仍挂载（异步回调写状态前挡卸载后的迟到响应） | `@/hooks/useMounted` |
 | 单击 / 双击的区分（单击延后一个双击窗口，第二下到来就作废） | `@/hooks/useSingleOrDoubleClick` |
 | 界面状态的本地持久化（展开 / 收起、全屏、视图形态） | `@/hooks/useStoredState` + `@/utils/local-storage` 的 `FLAG_CODEC`（缺失即关）/ `ON_FLAG_CODEC`（缺失即开，只有显式 `0` 才算关）/ `STRING_CODEC` / `createChoiceCodec(choices, fallback)` / `createRangedNumberCodec(min, max, fallback)`（滑块这类固定档位，脏值与越界回落默认）；不在组件里直接读写 `localStorage`，也不自己 try/catch |

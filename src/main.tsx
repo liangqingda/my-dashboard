@@ -85,11 +85,11 @@ const theme = createTheme({
         styles: {
           tooltip: {
             maxWidth: 'min(360px, calc(100vw - 32px))',
-            maxHeight: 'min(280px, 42vh)',
             /*
-             * 必须保持 visible：箭头是半个露在浮层盒子外的绝对定位元素，body 一旦
-             * overflow:hidden 就会把外露那截裁掉，只剩贴在边缘的一截，看起来像「箭头朝里 / 没箭头」。
-             * 提示文案短、靠 maxWidth 折行，不需要内部滚动。
+             * 必须保持 visible：箭头是半个露在浮层盒子外的绝对定位元素，盒子一旦换成
+             * `overflow: auto` 就把外露那截裁掉，看起来像「没箭头」。所以高度上限与纵向滚动
+             * 收在内容体 `.app-tip-body`（`src/styles/global.scss`）上，由会溢出的 tip 自己挂；
+             * 短提示不挂，靠 maxWidth 折行就够。
              */
             overflow: 'visible',
             overflowWrap: 'anywhere',

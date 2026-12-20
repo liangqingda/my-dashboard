@@ -162,6 +162,14 @@ const Sidebar = ({
     setOpenGroups((prev) => ({ ...prev, [key]: prev[key] === false }));
   };
 
+  /**
+   * 命中子项的分组：父级要保持展开——点进某个子页后，所属父级不能是收起态，
+   * 否则子项藏在折叠块里、看不出当前落在哪一组。当前路由落在它任一子项上的分组，
+   * 开合口径按「展开」走，不读用户手动收起的覆写；用户只对当前没命中的分组手动收起。
+   */
+  const groupOpened = (item: NavGroupItem): boolean =>
+    isGroupActive(item, pathname) || openGroups[item.key] !== false;
+
   /** 浮层里的子项链接：与导航行同一套行样式，点了照常跳转 */
   const renderFlyoutLink = (item: NavLinkItem, nested: boolean) => {
     const { key, label, to, icon: Icon } = item;
@@ -236,7 +244,7 @@ const Sidebar = ({
    */
   const renderGroup = (item: NavGroupItem) => {
     const { key, label, icon: Icon, children } = item;
-    const opened = openGroups[key] !== false;
+    const opened = groupOpened(item);
     /** 分组的落点：第一个子页，数据契约要求分组至少有一条子项 */
     const [first] = children;
 

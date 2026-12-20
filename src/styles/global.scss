@@ -298,6 +298,17 @@
   --app-tip-color: var(--app-surface);
   --app-tip-backdrop: blur(var(--app-glass-blur))
     saturate(var(--app-glass-saturate));
+  /*
+   * tip 的左右内边距：与组件库默认（`spacing.xs` = 10px）同值，`FreeTruncatedText` 的 tip
+   * 也取这一档。内容体 `.app-tip-body` 按它抵消盒子留白，滚动条才贴得住 tip 右缘。
+   */
+  --app-tip-padding-x: 10px;
+  /*
+   * tip 的高度上限（长 hash / 长语句 / 长报错这类内容）：上限与纵向滚动只能收在内容体
+   * `.app-tip-body` 上——tip 盒子必须保持 `overflow: visible`，箭头是半个露在盒子外的
+   * 绝对定位元素，盒子一旦裁剪就把箭头切掉。
+   */
+  --app-tip-max-height: min(280px, 42vh);
 
   /* code：Markdown 行内代码 / 代码块的底色与字色。
      底色与 header / 侧栏同一档 chrome（--app-surface-subtle），不取纯白卡片
@@ -683,6 +694,41 @@ html::-webkit-scrollbar-thumb {
 
   -webkit-backdrop-filter: var(--app-tip-backdrop);
   backdrop-filter: var(--app-tip-backdrop);
+}
+
+/*
+ * 长内容 tip 的滚动体：内容会撑出屏幕的 tip（表格单元格原文、数据库报错这类）把 label 包进
+ * 一层带上这个类的元素，撞到 `--app-tip-max-height` 就在 tip 里纵向滚动。
+ *
+ * 为什么不直接让 tip 盒子滚：箭头是半个露在盒子外的绝对定位元素，盒子 `overflow: auto`
+ * 会连箭头一起裁掉，看起来像「没箭头」。所以滚动只落在这层内容体上，盒子保持 visible。
+ *
+ * 负外边距抵掉盒子的左右内边距，让内容体铺到内壁：滚动条落在 tip 右缘，而不是卡在
+ * 「正文与 tip 边缘」那圈留白里挤着字；正文位置由同一档 padding 原样补回来，看起来不变。
+ * 滚动条再细一档：tip 只有一窄条，全站那一档的轨道比正文半行还宽，压到 4px 只留一条细轨。
+ * 与 `.app-tip` 同一份理由它是全局类——label 经 portal 渲染到浮层里，跟着走的是这条配方。
+ */
+:where(.app-tip-body) {
+  /*
+   * 全站滚动条走标准属性（`* { scrollbar-width: thin; scrollbar-color: … }`）：标准属性一旦
+   * 声明，Chrome 就忽略 `::-webkit-scrollbar` 那几条规则，宽度只认 `thin` 那一档，而且是浮在
+   * 内容上的覆盖条——不让出空间，就会压在字上。这里退回 UA 默认，改由下面那条 4px 伪元素
+   * 接管：细一档，并且真的让出这 4px（Firefox 不支持伪元素，保持 `auto` 的原生滚动条）。
+   */
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+
+  display: block;
+  margin-inline: calc(var(--app-tip-padding-x) * -1);
+  padding-inline: var(--app-tip-padding-x);
+  max-height: var(--app-tip-max-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* 宽度必须写在该元素自己的伪元素上：外层的标准属性已退回 auto，这里才拿得到 4px 细轨 */
+.app-tip-body::-webkit-scrollbar {
+  width: 4px;
 }
 
 /*

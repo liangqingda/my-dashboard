@@ -172,6 +172,32 @@ const OutlineNav = ({
     });
   };
 
+  /**
+   * 点目录条目跳到正文：选中这一条时，它的整条祖先链必须展开——
+   * 否则子标题藏在折叠块里，跳转后目录仍只显示收起的父级。
+   * 点击是主动选中，不沿用「用户手动收起不被祖先链规则掰开」的口径：
+   * 把祖先链写进展开覆写，收起偏好只作用在没被这次选中触及的分组上。
+   */
+  const handleSelect = (index: number) => {
+    const path = findOutlineKeyPath(tree, index);
+    const ancestors = path.slice(0, -1);
+
+    if (ancestors.length > 0) {
+      setExpansion((current) => {
+        const sameDocument =
+          current.base === tree && current.fullscreen === fullscreen;
+        const base = sameDocument ? current.overrides : EMPTY_OVERRIDES;
+        const next = new Map(base);
+
+        ancestors.forEach((key) => next.set(key, true));
+
+        return { base: tree, fullscreen, overrides: next };
+      });
+    }
+
+    onSelect(index);
+  };
+
   /** 标题右侧热区用这个：展开 / 收起都行 */
   const toggle = (key: string) => setOverride(key, !expanded.has(key));
 
@@ -193,7 +219,7 @@ const OutlineNav = ({
           disabled={disabled}
           expanded={expanded}
           nodes={tree}
-          onSelect={onSelect}
+          onSelect={handleSelect}
           onToggle={toggle}
         />
       </div>

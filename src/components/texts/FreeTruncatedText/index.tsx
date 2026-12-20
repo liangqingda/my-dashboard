@@ -14,13 +14,18 @@
  * 测量则会拆成几百次强制重排。middle 档做不到推迟——中间省略的拼法必须在节点挂上后、
  * 第一帧画出来之前定好，所以在回调 ref 里量一次（节点挂上即量），不挂常驻观察器；
  * 文案或行数变了再按 `useLayoutEffect` 补量一次。tip 挂在目标元素旁边、由 `target` 指回去。
+ *
+ * tip 里的原文可以是几百字符的一条值（长 hash / 长 Base64）：内容体挂 `.app-tip-body`，
+ * 撞到全站上限就在 tip 内滚动；tip 盒子本身保持 `overflow: visible`，否则半个露在外面的
+ * 箭头会被裁掉。要滚就得让指针进得去——离开目标先按 `HOVER_LAYER_GRACE_MS` 留一段宽限，
+ * 越过 tip 与单元格之间那道空隙后由内容体撤销收起。
  */
 
 import type { CSSProperties, ReactNode } from 'react';
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { Tooltip, UnstyledButton } from '@mantine/core';
 
-import { useHoverIntent } from '@/hooks/useHoverIntent';
+import { HOVER_LAYER_GRACE_MS, useHoverIntent } from '@/hooks/useHoverIntent';
 import { cx } from '@/utils/cx';
 
 import useIsTruncated from './hooks/useIsTruncated';
@@ -40,6 +45,7 @@ const FreeTruncatedText = ({
   position = 'right',
   text,
   tipDark = false,
+  tipExtra,
 }: FreeTruncatedTextProps) => {
   /**
    * 富内容档：`children` 给节点（行内代码 / 链接），display 与 tip 都是原样节点；
@@ -157,7 +163,9 @@ const FreeTruncatedText = ({
     });
   }, [displayText, isMiddle, lineCount, measure, measureKind, rich, text]);
 
-  const [active, hoverHandlers] = useHoverIntent(checkTruncation);
+  const [active, hoverHandlers, tipHandlers] = useHoverIntent(checkTruncation, {
+    closeDelay: HOVER_LAYER_GRACE_MS,
+  });
 
   const classes = cx(
     styles.text,
@@ -192,8 +200,8 @@ const FreeTruncatedText = ({
     </span>
   );
 
-  /** 三者缺一就不挂 tip：没被指到、文本放得下、或当前禁用 */
-  const showTip = active && truncated && !disabled;
+  /** 三者缺一就不挂 tip：没被指到、文本放得下（或没有附加内容要展示）、或当前禁用 */
+  const showTip = active && (truncated || tipExtra !== undefined) && !disabled;
 
   return (
     <>
@@ -204,7 +212,17 @@ const FreeTruncatedText = ({
             tooltip: cx('app-tip', styles.tooltip, tipDark && styles.tooltipDark),
             arrow: styles.arrow,
           }}
-          label={rich ? children : text}
+          /*
+           * 长值（128 位 hash 这类）撑满上限后要能在 tip 里滚：浮层先接住指针（`interactive`），
+           * 指针跨空隙那一下由 `closeDelay` 兜住，进到内容体里再撤销收起（`tipHandlers`）。
+           */
+          interactive
+          label={
+            <span className="app-tip-body" {...tipHandlers}>
+              {rich ? children : text}
+              {tipExtra}
+            </span>
+          }
           multiline
           offset={10}
           opened

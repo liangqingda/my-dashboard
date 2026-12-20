@@ -286,11 +286,14 @@
 /*
  * 单项悬停浮层：就近浮层软影 + 紧凑内边距；条目复用导航行的字色口径，
  * 浮层不在 `.list` 里，hover 规则在这里单独补一条。
+ * 外壳显式铺站点就近浮层底色：Mantine 默认浅白 / 深炭，portal 浮层拿不到侧栏
+ * chrome 底色，不铺底时浅色主题下墨字压在近白浮层上对比不足（与目录浮层同口径）。
  */
 .flyout {
-  box-shadow: var(--app-float-shadow-popover);
   min-width: 160px;
   padding: 6px;
+  background: var(--app-panel-overlay-bg);
+  box-shadow: var(--app-float-shadow-popover);
 }
 
 .flyout .row:hover {

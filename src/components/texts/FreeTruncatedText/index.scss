@@ -45,7 +45,10 @@
  */
 .tooltip {
   max-width: 320px;
-  padding: 7px 10px;
+  /* 高度上限与纵向滚动不在这一层：tip 盒子要留 `overflow: visible` 保住箭头，
+     滚动收在内容体 `.app-tip-body`（`src/styles/global.scss`），这里只补本组件的排版。
+     左右内边距取全站那一档，内容体按同一个值抵消，滚动条才贴得住 tip 右缘 */
+  padding: 7px var(--app-tip-padding-x);
   font-family: var(--app-serif);
   font-size: 0.8rem;
   line-height: 1.55;

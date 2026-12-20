@@ -29,6 +29,11 @@ type BaseTruncatedTextProps = {
   ellipsis?: TruncationEllipsis;
   /** tip 固定深底浅字、不随主题反转：压在媒体画面上的提示用 */
   tipDark?: boolean;
+  /**
+   * tip 正文（原文 / 富内容）下方附加的一块内容（如子标题清单）。
+   * 传了它时即使标题本身没被截断，也会因为要展示这一块而弹 tip；不传则维持「截断才弹」。
+   */
+  tipExtra?: ReactNode;
 };
 
 /**

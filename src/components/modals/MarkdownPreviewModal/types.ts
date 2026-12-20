@@ -727,6 +727,8 @@ export type OutlineNavItemProps = {
   onToggle: () => void;
   /** 标题纯文本；被省略号截断时用 tip 展示完整内容 */
   text: string;
+  /** 直接子标题：hover 进 tip 里列成清单；不传则只展示标题原文 */
+  subtitleNodes?: MarkdownOutlineNode[];
 };
 
 /** 编辑态状态机的入参 */

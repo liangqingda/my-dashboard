@@ -3,10 +3,12 @@
  * 点标题文字始终是跳到正文；有子标题的条目，标题右侧直到行尾的整段都是展开 / 收起热区，
  * 热区比只点那颗折叠图标大得多——文字排得多短，都有一大片能点。
  * 被激活时把自己滚进目录的可视范围，长目录里高亮不会藏在滚动区外。
- * 省略号与「只在被截断时才弹 tip」交给公共组件 FreeTruncatedText。
+ * 省略号与「截断才弹 tip」交给公共组件 FreeTruncatedText；有子标题时 tip 正文下方附一份
+ * 直接子标题清单，点哪一行跳到哪一节（不递归孙级）。
  */
 
 import { useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { UnstyledButton } from '@mantine/core';
 import { IconChevronDown } from '@tabler/icons-react';
 
@@ -20,6 +22,33 @@ import { LEVEL_CLASS } from './constants';
 
 import styles from './index.scss';
 
+/** tip 里列出来的直接子标题清单：层级靠缩进表达，只摊直接一层，不递归孙级 */
+const buildSubtitleTip = (
+  subtitles: OutlineNavItemProps['subtitleNodes'],
+  onJump: (index: number) => void,
+  disabled: boolean,
+): ReactNode => {
+  if (!subtitles || subtitles.length === 0) {
+    return undefined;
+  }
+
+  return (
+    <div className={styles.tipChildren}>
+      {subtitles.map((child) => (
+        <button
+          className={styles.tipChildRow}
+          disabled={disabled}
+          key={child.heading.key}
+          onClick={() => onJump(child.index)}
+          type="button"
+        >
+          {child.heading.text}
+        </button>
+      ))}
+    </div>
+  );
+};
+
 const OutlineNavItem = ({
   active,
   disabled,
@@ -28,6 +57,7 @@ const OutlineNavItem = ({
   level,
   onSelect,
   onToggle,
+  subtitleNodes,
   text,
 }: OutlineNavItemProps) => {
   const rowRef = useRef<HTMLDivElement | null>(null);
@@ -59,6 +89,7 @@ const OutlineNavItem = ({
         ellipsis="end"
         onClick={onSelect}
         text={text}
+        tipExtra={buildSubtitleTip(subtitleNodes, onSelect, disabled)}
       />
       {hasChildren ? (
         <UnstyledButton
