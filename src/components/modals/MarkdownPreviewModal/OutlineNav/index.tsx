@@ -91,12 +91,15 @@ const OutlineNav = ({
     () => findOutlineKeyPath(tree, activeIndex),
     [activeIndex, tree],
   );
+  /** 同一份路径的集合形态：列表逐节点判断「收起的祖先里有没有当前小节」时用 */
+  const activeKeys = useMemo(() => new Set(activePath), [activePath]);
 
   /**
    * 实际展开集合 = 默认展开 + 用户显式改动 + 当前小节的祖先链。
    *
    * 祖先链在渲染期补上（而不是滚动后写回 state）：父级若被收起，高亮会落在看不见的地方。
-   * 用户显式收起的节点不会被这条规则重新掰开——那是用户的决定，要一直保留到他自己再展开。
+   * 用户显式收起的节点不会被这条规则重新掰开——那是用户的决定，要一直保留到他自己再展开；
+   * 这种收起态下由那个祖先自己点亮（见 `activeKeys`），当前落在哪一节仍看得出来。
    */
   const expanded = useMemo(() => {
     const sameDocument = expansion.base === tree;
@@ -184,6 +187,7 @@ const OutlineNav = ({
         <span className={styles.label}>目录</span>
         <OutlineNavList
           activeIndex={activeIndex}
+          activeKeys={activeKeys}
           className={styles.list}
           disabled={disabled}
           expanded={expanded}

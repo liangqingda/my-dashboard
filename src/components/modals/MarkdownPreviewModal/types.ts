@@ -699,6 +699,11 @@ export type OutlineNavListProps = {
   disabled: boolean;
   /** 已展开的节点 key 集合 */
   expanded: ReadonlySet<string>;
+  /**
+   * 当前小节的 key 连它的整条祖先链（含自己）。
+   * 祖先被用户收起时子项不可见，靠这份集合把那个收起的祖先点亮，否则看不出当前落在哪一节。
+   */
+  activeKeys: ReadonlySet<string>;
   /** 点标题文字跳转；参数是标题在正文里的下标 */
   onSelect: (index: number) => void;
   /** 点标题右侧那一段热区时展开 / 收起某个节点的子标题 */
