@@ -381,6 +381,7 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 - 数字 / 日期列只保证等宽对齐，不需要省略 tip 时可直接渲染文本；单行不换行由 `FreeTable` 基础表给：表头标题（th）一律 `nowrap`（含 embedded，窄列标题不许折行），数据单元格独立档 `nowrap`、embedded 详情值列允许折行，业务列样式不另写 `nowrap`。
 - 富内容单元格（行内代码 / 链接混排，如预览弹窗的 GFM 表格）走 `FreeTruncatedText` 的 `children` 档：同样单行尾部省略、`ellipsis="end"`，display 与 tip 都是原样节点，不做 middle 拼法、不比对原文。`lines={2}` 的两行 clamp 只留给非表格的网格 / 卡片条目（如 Files 的 FolderTile），表格不启用。
 - `td` 上只挂宽度 / 对齐 / 结构类；文字颜色、字号、`display` 这类外观类挂内层 `FreeTruncatedText`（或单元格内的包裹元素）。把 `display: block` 带到 `td` 上会把它从 table-cell 布局里挤出去，底边与同行其他单元格错位，行分隔线看起来断成几截。
+- 表格名称列字号全站同一档：主标题 / 名称 `0.8rem`，描述 / 分类 `0.76–0.78rem`，日期 / 序号等弱参照列 `0.74rem`；新增表格不得在名称列另起一档 `0.82rem` 或直接吃组件库默认 `0.875rem`。
 - 单元格内跟随前文的徽标（`Badge`）走表格 tag 口径：包裹层 flex / `Group`，间距 **8px**、`align-items: center`，徽标 `flex: none`；细则与色板见 [徽标规范](badge.md) 的「表格里的 tag」。
 
 ## 表格列宽口径

@@ -39,13 +39,13 @@
   cursor: pointer;
 }
 
-/* 文件名保留按钮：整行的键盘入口，鼠标点它时不再重复触发一次 */
+/* 文件名保留按钮：整行的键盘入口，鼠标点它时不再重复触发一次；名称列字号与知识库表同一档 */
 .name {
   display: block;
   padding: 0;
   color: var(--app-ink);
   font-family: var(--app-serif);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   line-height: 1.5;
   text-align: left;
 }

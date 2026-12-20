@@ -84,12 +84,12 @@
   cursor: pointer;
 }
 
-/* 标题保留按钮：整行的键盘入口，鼠标点它时不再重复触发一次 */
+/* 标题保留按钮：整行的键盘入口，鼠标点它时不再重复触发一次；名称列字号与知识库表同一档 */
 .name {
   display: block;
   padding: 0;
   color: var(--app-ink);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   line-height: 1.5;
   text-align: left;
 }
