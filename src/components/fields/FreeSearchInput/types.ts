@@ -2,7 +2,7 @@
  * 搜索框的契约：值 + 改动回调，外观（图标 / 清空 / 尺寸档）由组件自己定。
  */
 
-import type { KeyboardEventHandler } from 'react';
+import type { FocusEventHandler, KeyboardEventHandler } from 'react';
 import type { TextInputProps } from '@mantine/core';
 
 /** 搜索框的入参 */
@@ -25,6 +25,8 @@ export type FreeSearchInputProps = {
   description?: string;
   /** 回车 / 方向键等按键行为由调用方给（搜索框自己不抢键） */
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
+  /** 失焦行为：筛选口径在「离开输入框」时提交草稿，见 `useSearchDraft` */
+  onBlur?: FocusEventHandler<HTMLInputElement>;
   /** 面板内字段间距这类既有口径（如 `PANEL_FIELD_STYLES`），不在这里写新样式 */
   styles?: TextInputProps['styles'];
   /** 固定宽度（工具栏里按内容定宽时用） */

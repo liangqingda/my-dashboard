@@ -218,6 +218,9 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
       分类「一个都不勾」用 `*` 占位，与「没写参数 = 全选」区分开，避免刷新后把筛空悄悄还原成全部。
       改动一律 `replace`（敲关键词不攒历史栈），读写收口在 `@/hooks/useUrlFilterParam` 与
       `@/hooks/useUrlCategoryFilter`，编解码在 `@/utils/filter-query`；筛选不再落 localStorage。
+    - **输入框筛选不随输入随搜**：关键词先落草稿（`@/hooks/useSearchDraft`），回车、焦点离开输入框
+      或点清空才把条件提交出去；打字中途列表不重排。分类 / 范围 / 状态这类点选档位仍然即时生效。
+      唯一例外是预览正文筛选：它本身就是「边输边数命中、Enter 跳下一个」，不套草稿口径。
     - `setSearchParams` 只接收 query 初始化值（对象 / `URLSearchParams` / 查询串），不能把带 pathname 的整段
       href 传进去——前导路径会被当成裸参数键编码进 query；改目标参数用函数式更新，其余参数原样保留。
     - 记录键优先用记录自带的短 ID（技术方案与知识库用 `record.id`、公考用 `item.id`、英语笔记用

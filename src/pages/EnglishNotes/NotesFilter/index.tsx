@@ -2,7 +2,7 @@
  * 英语列表的筛选面板（页面 header 的筛选按钮点开就是这个）。
  *
  * 关键词一档输入 + 时间范围一档下拉 + 指定日期时出现的日历 + 分类多选清单
- * （全选行三态、整行热区都归公共 `FreeCheckList`），改动即时生效、不用点「应用」。
+ * （全选行三态、整行热区都归公共 `FreeCheckList`），点选档位即时生效、关键词回车才提交。
  * 面板本身无状态：条件由页面持有并写进地址栏 query（见 `hooks/useNotesFilter`），这里只把改动
  * 交回去——「刷新 / 复制链接回到同一份筛选」因此只有一处实现。与预览弹窗里的正文筛选
  * （`NoteFilter`）互不相干：这一份只决定列表显示哪些笔记。
@@ -26,6 +26,7 @@ import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
+import { useSearchDraft } from '@/hooks/useSearchDraft';
 
 import { NOTES_FILTER_RANGE_CODEC, UNCATEGORIZED_CATEGORY } from '../constants';
 
@@ -49,6 +50,8 @@ const NotesFilter = ({
   onReset,
   range,
 }: NotesFilterProps) => {
+  /** 关键词先落草稿：打字过程中不筛，回车 / 离开输入框才把条件交上去 */
+  const keywordField = useSearchDraft(keyword, onKeywordChange);
   const selectedDay = dayjs(date);
   /** 分类清单条目：空键（未分类）在勾选集合里换占位值，真要匹配时再换回空串 */
   const checkEntries = useMemo<CheckListEntry<string>[]>(
@@ -75,14 +78,13 @@ const NotesFilter = ({
       <FreePanelBody>
         <Stack gap="sm">
           <FreeSearchInput
+            {...keywordField}
             ariaLabel="关键词"
             autoFocus
             clearLabel="清空关键词"
             label="关键词"
-            onChange={onKeywordChange}
             placeholder="路径、记录 ID、文件名、知识点里搜"
             styles={PANEL_FIELD_STYLES}
-            value={keyword}
           />
 
           <FreeSelectField

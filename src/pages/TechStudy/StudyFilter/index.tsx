@@ -2,7 +2,7 @@
  * 学习笔记列表的筛选面板（页面 header 的筛选按钮点开就是这个）。
  *
  * 只有两档：关键词输入 + 分类复选清单（分类就是 `study/` 的一级目录，由接口下发）。
- * 改动即时生效、不用点「应用」；面板本身无状态——条件由页面持有，这里只把改动交回去。
+ * 点选档位即时生效、关键词回车才提交；面板本身无状态——条件由页面持有，这里只把改动交回去。
  * 分类清单默认全选：取消全选等于「一篇都不看」，所以「全部分类」行照公共清单的三态走。
  */
 
@@ -19,6 +19,7 @@ import {
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
 import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
+import { useSearchDraft } from '@/hooks/useSearchDraft';
 
 import type { StudyFilterProps } from '../types';
 
@@ -35,6 +36,8 @@ const StudyFilter = ({
   onKeywordChange,
   onReset,
 }: StudyFilterProps) => {
+  /** 关键词先落草稿：打字过程中不筛，回车 / 离开输入框才把条件交上去 */
+  const keywordField = useSearchDraft(keyword, onKeywordChange);
   /** 清单序列：学习笔记没有父组，一级目录平铺 */
   const entries = useMemo<CheckListEntry<string>[]>(
     () =>
@@ -59,14 +62,13 @@ const StudyFilter = ({
         <FreePanelBody>
           <Stack gap="sm">
             <FreeSearchInput
+              {...keywordField}
               ariaLabel="关键词"
               autoFocus
               clearLabel="清空关键词"
               label="关键词"
-              onChange={onKeywordChange}
               placeholder="标题或路径里搜"
               styles={PANEL_FIELD_STYLES}
-              value={keyword}
             />
 
             <FreeCheckList

@@ -26,6 +26,7 @@ import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
+import { useSearchDraft } from '@/hooks/useSearchDraft';
 import { cx } from '@/utils/cx';
 import { onPageRefresh } from '@/utils/page-refresh';
 
@@ -76,6 +77,8 @@ const CatalogPanel = ({
     new Set(),
   );
   const [keyword, setKeyword] = useState('');
+  /** 搜索框先落草稿：打字过程中不重建目录树，回车 / 离开输入框才生效 */
+  const keywordField = useSearchDraft(keyword, setKeyword);
 
   // 页面级刷新（顶栏刷新）也要把目录带上
   useEffect(() => onPageRefresh(reload), [reload]);
@@ -244,10 +247,9 @@ const CatalogPanel = ({
           value={database}
         />
         <FreeSearchInput
+          {...keywordField}
           ariaLabel="搜表名"
-          onChange={setKeyword}
           placeholder="搜表名"
-          value={keyword}
         />
       </div>
       {error ? (

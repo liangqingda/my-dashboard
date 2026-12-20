@@ -24,6 +24,7 @@ const FreeSearchInput = ({
   clearLabel = '清空搜索',
   description,
   label,
+  onBlur,
   onChange,
   onKeyDown,
   placeholder,
@@ -52,6 +53,7 @@ const FreeSearchInput = ({
       description={description}
       label={label}
       leftSection={<IconSearch size={ICON_SIZE} stroke={ICON_STROKE} />}
+      onBlur={onBlur}
       onChange={(event) => onChange(event.currentTarget.value)}
       onKeyDown={onKeyDown}
       placeholder={placeholder}

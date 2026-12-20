@@ -3,7 +3,7 @@
  *
  * 关键词一档输入 + 时间范围一档下拉 + 指定日期时出现的日历 + 分类复选清单
  * （顶层分类平铺，声明了分组的收成父组三态行 + 缩进子项，组织见
- * `utils/filter-categories`），改动即时生效、不用点「应用」。面板本身无状态：
+ * `utils/filter-categories`），点选档位即时生效、关键词回车才提交。面板本身无状态：
  * 条件由页面持有并写进地址栏 query（见 `hooks/useNotesFilter`），这里只把改动交回去——
  * 「刷新 / 复制链接回到同一份筛选」因此只有一处实现。
  *
@@ -30,6 +30,7 @@ import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
 import { useScrollEdge } from '@/hooks/useScrollEdge';
+import { useSearchDraft } from '@/hooks/useSearchDraft';
 
 import type { NotesTimeRange } from '../types';
 import { buildFilterEntries } from '../utils/filter-categories';
@@ -55,6 +56,8 @@ const NotesFilter = ({
   onReset,
   range,
 }: NotesFilterProps) => {
+  /** 关键词先落草稿：打字过程中不筛，回车 / 离开输入框才把条件交上去 */
+  const keywordField = useSearchDraft(keyword, onKeywordChange);
   const selectedDay = dayjs(date);
   /** 内容区节点：面板晚一帧挂载，回调 ref 挂上后 setState 触发 effect 重跑判定 */
   const [bodyElement, setBodyElement] = useState<HTMLDivElement | null>(null);
@@ -117,14 +120,13 @@ const NotesFilter = ({
         <FreePanelBody>
           <Stack gap="sm">
             <FreeSearchInput
+              {...keywordField}
               ariaLabel="关键词"
               autoFocus
               clearLabel="清空关键词"
               label="关键词"
-              onChange={onKeywordChange}
               placeholder="记录 ID、路径、标题、结论、分类、标签里搜"
               styles={PANEL_FIELD_STYLES}
-              value={keyword}
             />
 
             <FreeSelectField

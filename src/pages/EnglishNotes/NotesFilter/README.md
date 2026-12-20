@@ -22,7 +22,8 @@ query（`pages/EnglishNotes/hooks/useNotesFilter`，参数名 `q` / `range` / `d
   勾选集合里换一个值指代它，真要匹配时再换回空串（见页面 `constants.ts` 与 `utils/filter-notes`）。
 - 时间范围下拉的「不进门户」与字段间距由 `FreeSelectField` 统一挡掉；日历用内联的 `DatePicker`
   （同样不带弹层）：面板本身已是弹层，再套一层 Portal 会被弹层的「点在外面就收」判成外部点击。
-- 改动即时生效，不需要点「应用」。
+- 分类 / 时间范围 / 状态这类点选档位改动即时生效，不需要点「应用」；关键词先落草稿，
+  回车或焦点离开输入框才提交，打字中途列表不重排（`useSearchDraft`）。
 - 关键词框挂 `autoFocus`：弹层一打开就聚焦，直接打字即可；按 `S` / `s` 开合本面板（页面级快捷键，
   归 `MenuContentLayout` 的快捷键 hook，业务层不自己监听 `keydown`），按钮 tooltip 标注 `S`。
 - 「重置」回到「无关键词 + 全部时间 + 全部分类（勾满）」；没有条件生效时置灰。

@@ -1,5 +1,6 @@
 /**
- * 筛选弹层面板：顶部关键词按名称模糊搜索，下方是「全部 + 分类」多选清单，改动即时生效。
+ * 筛选弹层面板：顶部关键词按名称模糊搜索，下方是「全部 + 分类」多选清单。
+ * 分类勾选即时生效；关键词先落草稿，回车或离开输入框才提交（`useSearchDraft`）。
  * 多选走公共 `FreeCheckList`（全部 / 半选 / 未选三态、整行热区、分割线都在组件里）。
  * 底部重置把分类退回全选并清空关键词。
  */
@@ -10,6 +11,7 @@ import { PANEL_FIELD_STYLES } from '@/components/buttons/IconPopoverButton/const
 import FreeCheckList from '@/components/fields/FreeCheckList';
 import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
 import FreeSearchInput from '@/components/fields/FreeSearchInput';
+import { useSearchDraft } from '@/hooks/useSearchDraft';
 import FreePanelBody from '@/components/panels/FreePanelBody';
 import FreePanelFooter from '@/components/panels/FreePanelFooter';
 
@@ -39,6 +41,8 @@ const TypeFilterPanel = ({
   onKeywordChange,
   onReset,
 }: TypeFilterPanelProps) => {
+  /** 关键词先落草稿：打字过程中不筛，回车 / 离开输入框才把条件交上去 */
+  const keywordField = useSearchDraft(keyword, onKeywordChange);
   /** 有没有条件生效：没全选或有关键词时「重置」可点 */
   const filterActive =
     !isTypeFilterAllSelected(selected) || keyword.trim() !== '';
@@ -48,14 +52,13 @@ const TypeFilterPanel = ({
       <FreePanelBody>
         <Stack gap="sm">
           <FreeSearchInput
+            {...keywordField}
             ariaLabel="按文件名搜索"
             autoFocus
             clearLabel="清空关键词"
             label="关键词"
-            onChange={onKeywordChange}
             placeholder="按文件名搜"
             styles={PANEL_FIELD_STYLES}
-            value={keyword}
           />
 
           <FreeCheckList
