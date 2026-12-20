@@ -12,14 +12,14 @@
 
 import { useMemo, useRef } from 'react';
 import { ScrollArea, Skeleton } from '@mantine/core';
-import { IconFileText, IconFolderFilled, IconHome } from '@tabler/icons-react';
+import { IconFileText, IconFolderFilled } from '@tabler/icons-react';
 
 import NoteRowActions from '@/components/buttons/NoteRowActions';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import LoadingMask from '@/components/feedback/LoadingMask';
+import CollectionShell from '@/components/panels/CollectionShell';
 import GridTile from '@/components/panels/GridTile';
 import GroupSections from '@/components/panels/GroupSections';
-import PathTrail from '@/components/panels/PathTrail';
 import TileActionBar from '@/components/panels/TileActionBar';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useSkeletonTileCount } from '@/hooks/useSkeletonTileCount';
@@ -142,19 +142,7 @@ const CollectionGrid = ({
       : null;
 
   return (
-    <div className={styles.area}>
-      <PathTrail
-        ariaLabel="当前分类路径"
-        items={trail.map((item, index) => ({
-          /* 根统一用「家」：与文件页面包屑的根同一颗，别处不再换「全部文件夹」这类图标 */
-          icon:
-            index === 0 ? <IconHome aria-hidden="true" size={14} /> : undefined,
-          key: item.key,
-          label: item.label,
-          onClick: item.onClick,
-        }))}
-      />
-
+    <CollectionShell trail={trail}>
       <div className={styles.frame}>
         <ScrollArea
           className={styles.scroll}
@@ -222,7 +210,7 @@ const CollectionGrid = ({
 
         <LoadingMask visible={loading && !isEmpty} />
       </div>
-    </div>
+    </CollectionShell>
   );
 };
 

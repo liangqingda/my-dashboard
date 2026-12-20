@@ -1,0 +1,29 @@
+/* 表格里的文件夹行：图标染主色，名称整块可点，计数落在第二格 */
+
+.row {
+  cursor: pointer;
+}
+
+.name {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  color: var(--app-ink);
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.icon {
+  flex: 0 0 auto;
+  color: var(--mantine-color-blue-5);
+}
+
+.label {
+  min-width: 0;
+}
+
+.count {
+  color: var(--app-ink-faint);
+  font-size: 0.76rem;
+}

@@ -15,7 +15,7 @@ import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import { getErrorMessage } from '@/utils/error';
-import { visibleGroupRows } from '@/utils/grouped-rows';
+import { groupRowsByTag, visibleGroupRows } from '@/utils/grouped-rows';
 import { notify } from '@/utils/notify';
 import { onPageRefresh } from '@/utils/page-refresh';
 import { stepItem } from '@/utils/step-item';
@@ -33,8 +33,9 @@ import {
 import type { NoteSummary, UseNotesPageStateResult } from '../types';
 import {
   getNoteRelativePath,
-  groupNoteRows,
   groupNotesByCategory,
+  pickLevelRows,
+  rowTag,
   sortNoteRows,
   toNoteRows,
 } from '../utils/notes';
@@ -171,8 +172,8 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   }, [columns, notesFilter.categoriesFiltered, notesFilter.categoryKeys]);
 
   /**
-   * 网格视图的文件夹树：根 → 分类 → 笔记（列序与列内顺序沿用 `visibleColumns`）。
-   * 下钻状态挂在页面上：翻篇作用域与预览文件列表都要读「当前打开的这一格」。
+   * 文件夹树：根 → 分类 → 笔记（列序与列内顺序沿用 `visibleColumns`）。表格与网格共用这一棵，
+   * 两档看同一层、回同一层；下钻状态挂在页面上，翻篇作用域与预览文件列表都读「当前打开的这一格」。
    */
   const gridTree = useMemo(
     () => buildEnglishGridTree(visibleColumns),
@@ -186,24 +187,25 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     [filteredNotes, plan, sort],
   );
 
-  /**
-   * 分组显示时的表格分段：段序跟随当前表头排序（默认按组内最新更新时间倒序），
-   * 已归档固定最后；段内沿用上面的排序。关掉分组就是 null，表格按平铺渲染。
-   */
+  /** 当前这一层的行：表格只列当前文件夹里的笔记，顺序沿用上面的排序 */
+  const levelRows = useMemo(
+    () => pickLevelRows(rows, gridTrail.node.entries),
+    [gridTrail.node.entries, rows],
+  );
+
+  /** 分组显示时的表格分段：按条目类型「笔记 / 已归档」切，段按段内最新更新倒序；关掉分组就是 null */
   const groups = useMemo(
-    () => (grouped.grouped ? groupNoteRows(rows, plan, sort) : null),
-    [grouped.grouped, plan, rows, sort],
+    () => (grouped.grouped ? groupRowsByTag(levelRows, rowTag, (row) => row.updatedAt) : null),
+    [grouped.grouped, levelRows],
   );
 
   /**
-   * 屏幕上的行序：分组时按分段铺开（段头插在段与段之间），平铺时就是排序结果。
-   * 收起的段不铺行——翻页、计数与预览文件列表都按「看得见的那一份」走；
-   * 观感与点「下一篇」的去向才对得上。
+   * 屏幕上的行序：分组时按分段铺开，平铺时就是排序结果；收起的段不铺行——
+   * 翻页、计数与预览文件列表都按「看得见的那一份」走，点「下一篇」的去向才对得上。
    */
   const rowNotes = useMemo(
-    () =>
-      visibleGroupRows(rows, groups, collapsedGroups).map((row) => row.note),
-    [collapsedGroups, groups, rows],
+    () => visibleGroupRows(levelRows, groups, collapsedGroups).map((row) => row.note),
+    [collapsedGroups, groups, levelRows],
   );
 
   /**
@@ -355,7 +357,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     filteredNotes,
     columns,
     visibleColumns,
-    rows,
+    rows: levelRows,
     groups,
     collapsedGroups,
     toggleGroup,

@@ -42,7 +42,7 @@ const StudySettings = ({
   opened,
   view,
 }: StudySettingsProps) => {
-  /** 齿轮的「已设置」态认分组：网格按条目类型（目录 / 笔记）切段、表格按分类与目录层级切段 */
+  /** 齿轮的「已设置」态认分组：网格与表格都按条目类型（目录 / 笔记）切段 */
   const groupedActive = grouped;
 
   return (

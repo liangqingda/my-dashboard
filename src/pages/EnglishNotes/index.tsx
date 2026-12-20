@@ -5,6 +5,7 @@ import FilterButton from '@/components/buttons/FilterButton';
 import { createNoteLink } from '@/components/modals/MarkdownPreviewModal';
 import CollectionGrid from '@/components/panels/CollectionGrid';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
+import CollectionShell from '@/components/panels/CollectionShell';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
 import { cx } from '@/utils/cx';
@@ -138,7 +139,7 @@ const English = () => {
         }
         fill
         onNavigateParent={
-          viewMode.view === 'grid' && gridTrail.canGoUp
+          viewMode.view !== 'board' && gridTrail.canGoUp
             ? gridTrail.goToParent
             : undefined
         }
@@ -184,19 +185,24 @@ const English = () => {
               viewMode.view !== 'table' && styles.hiddenPane,
             )}
           >
-            <NotesTable
-              collapsedGroups={collapsedGroups}
-              dockedNoteKeys={dockedNoteKeys}
-              filtered={notesFilter.active}
-              groups={groups}
-              loading={loading}
-              onOpen={state.openPreview}
-              onSort={sortBy}
-              onToggleDock={toggleNoteDock}
-              onToggleGroup={toggleGroup}
-              rows={rows}
-              sort={sort}
-            />
+            <CollectionShell trail={gridTrail.trail}>
+              <NotesTable
+                collapsedGroups={collapsedGroups}
+                countUnit="篇"
+                dockedNoteKeys={dockedNoteKeys}
+                filtered={notesFilter.active}
+                folders={gridTrail.node.folders}
+                groups={groups}
+                loading={loading}
+                onOpen={state.openPreview}
+                onOpenFolder={gridTrail.openFolder}
+                onSort={sortBy}
+                onToggleDock={toggleNoteDock}
+                onToggleGroup={toggleGroup}
+                rows={rows}
+                sort={sort}
+              />
+            </CollectionShell>
           </div>
         ) : null}
 

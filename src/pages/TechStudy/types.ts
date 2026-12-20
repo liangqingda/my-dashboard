@@ -4,7 +4,9 @@
 
 import type { RefObject } from 'react';
 
+import type { CollectionFolderRowFolder } from '@/components/tables/CollectionFolderRow/types';
 import type { SortState } from '@/hooks/useTableSort';
+import type { TaggedRowGroup } from '@/utils/grouped-rows';
 import type { StudyRecord } from '@/utils/study-notes';
 
 /** 表格可排序列：标题、更新时间 */
@@ -13,25 +15,18 @@ export type StudySortKey = 'title' | 'updated';
 /** 表格排序状态 */
 export type StudySort = SortState<StudySortKey>;
 
-/** 分组显示时的一段（可能是嵌套段中的一层） */
-export type StudyGroup = {
-  /** 段键：分类 / 目录路径（如 `study/database/表`） */
-  key: string;
-  /** 段标题：分类用索引里的中文名，目录细分用目录名 */
-  label: string;
-  /** 层级：0 是一级分类段，目录再往下每深一层加一 */
-  depth: number;
-  /** 这一段的条数：含子树内全部笔记 */
-  count: number;
-  /** 段内直属的行；子段的行在子段里，不在这里重复 */
-  rows: StudyRecord[];
-  /** 祖先段键：收起任意一层祖先，这一整段（含子段）都不铺 */
-  parents: string[];
-};
+/** 分组显示时的一段：按条目类型（目录 / 笔记）切，段内沿用表格当前的排序 */
+export type StudyGroup = TaggedRowGroup<StudyRecord>;
 
 /** 表格入参：数据、排序与行交互都由页面给，表格只管列宽与内容 */
 export type StudyTableProps = {
   records: StudyRecord[];
+  /** 当前这一层的文件夹（领域 / 目录）：排在笔记行之前，点开进下一层 */
+  folders: CollectionFolderRowFolder[];
+  /** 文件夹计数单位：与网格文件夹瓦片上的「N 篇」同一份 */
+  countUnit: string;
+  /** 点文件夹行：进下一层 */
+  onOpenFolder: (key: string) => void;
   /** 分组显示时的段（已滤掉收起祖先下的段）；null 表示平铺 */
   groups: StudyGroup[] | null;
   /** 已收起的段键（会话内状态，归页面持有） */

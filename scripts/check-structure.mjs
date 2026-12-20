@@ -842,6 +842,7 @@ function checkComponents() {
  */
 const ALLOW_FOLDER_ICON = new Set([
   path.join(SRC, 'components', 'panels', 'CollectionGrid'),
+  path.join(SRC, 'components', 'tables', 'CollectionFolderRow'),
   path.join(SRC, 'pages', 'Files'),
 ]);
 

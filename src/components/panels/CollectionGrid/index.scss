@@ -1,12 +1,4 @@
-/* 集合网格：路径条固定在上，下面是凹槽与滚动区（与文件页网格同一档底色与留白） */
-
-.area {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
-  gap: 8px;
-}
+/* 集合网格：路径条与外壳间距归公共 `CollectionShell`，这里只管下面的凹槽与滚动区 */
 
 /* 凹槽：铺一档浅底把「这是一块浏览区」交代出来，圆角与页面卡片同档 */
 .frame {

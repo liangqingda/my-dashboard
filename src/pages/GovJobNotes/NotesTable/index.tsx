@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Badge } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
+import CollectionFolderRow from '@/components/tables/CollectionFolderRow';
 import FreeTable from '@/components/tables/FreeTable';
 import SortableTh from '@/components/tables/SortableTh';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
@@ -15,17 +16,43 @@ import styles from './index.scss';
 
 /**
  * 表格平铺：一行一条（知识点 / 错题 / 练习记录）。
+ *
+ * 表格与网格看同一层：当前文件夹里的分类排成文件夹行（公共 `CollectionFolderRow`），
+ * 点开进下一层，回上一层走页面顶部那条路径条。
  * 分类、类型、下次复习与更新时间都是单元格里的纯文字；表格外观（边框、表头吸顶、
  * 行 hover）由 `FreeTable` 统一给。「分类」「下次复习」「更新时间」三列标题可点切换排序。
  */
 const NotesTable = memo(
-  ({ rows, sort, onSort, loading, filtered, onOpen }: NotesTableProps) => {
+  ({
+    countUnit,
+    filtered,
+    folders,
+    loading,
+    onOpen,
+    onOpenFolder,
+    onSort,
+    rows,
+    sort,
+  }: NotesTableProps) => {
     /** 首次读取还没有行，先不报 0，避免「条目 (0)」这种误导 */
     const showCount = !(loading && rows.length === 0);
+    /** 这一层什么都没有：既没有文件夹也没有条目，才报空 */
+    const isEmpty = rows.length === 0 && folders.length === 0;
 
-    /** 表格主体：没行时按加载档给骨架 / 空态，否则平铺 */
+    /** 文件夹行：分类排在这一层条目之前，点开进下一层 */
+    const folderRows = folders.map((folder) => (
+      <CollectionFolderRow
+        columnCount={6}
+        countUnit={countUnit}
+        folder={folder}
+        key={folder.key}
+        onOpen={onOpenFolder}
+      />
+    ));
+
+    /** 表格主体：这一层空着时按加载档给骨架 / 空态，否则平铺 */
     const renderBody = () => {
-      if (rows.length === 0) {
+      if (isEmpty) {
         if (loading) {
           return <FreeTable.SkeletonRows columns={6} />;
         }
@@ -53,6 +80,7 @@ const NotesTable = memo(
 
       return (
         <FreeTable.Tbody>
+          {folderRows}
           {rows.map(
             ({ item, categoryLabel, kindLabel, nextReviewLabel, updatedLabel }) => (
               <FreeTable.Tr
@@ -114,7 +142,10 @@ const NotesTable = memo(
     };
 
     return (
-      <FreeTable loading={loading && rows.length > 0} tabularNums>
+      <FreeTable
+        loading={loading && (rows.length > 0 || folders.length > 0)}
+        tabularNums
+      >
         <FreeTable.Thead>
           <FreeTable.Tr>
             <FreeTable.Th className={styles.nameWidth} scope="col">

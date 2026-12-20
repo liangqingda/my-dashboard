@@ -3,6 +3,7 @@ import { Badge } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
+import CollectionFolderRow from '@/components/tables/CollectionFolderRow';
 import FreeTable from '@/components/tables/FreeTable';
 import SortableTh from '@/components/tables/SortableTh';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
@@ -15,26 +16,28 @@ import { DIRECTORY_TAG_LABEL, isDirectoryNote, updatedAtLabel } from '../utils/s
 
 import styles from './index.scss';
 
-/** 段头缩进的层级上限：再深的目录按这一档算，别把段名一路挤到右边 */
-const MAX_GROUP_DEPTH = 4;
-
 /**
  * 学习笔记表格：一行一篇，标题、分类、更新时间都是纯文字，点行打开预览。
  * 标题与更新时间两列可排序（默认更新时间新的在前，切换规则见 `useTableSort`）；
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只补列宽与内容。
  *
- * 分组显示时多一层段头行：按分类切段时「分类」列整列收起（段头已写着分类），
- * 按目录层级细分时子段按 `depth` 逐层内缩，收起祖先段时整棵子树都不铺。
- * 段头一律走公共 `GroupHeader`（与方案页 / 文件页同一颗），整行可点折叠；
- * 一段一个组体（`FreeTable.GroupBody`），悬浮段内任意行时段头跟着变主色。
+ * 表格与网格看同一层：当前文件夹里的领域 / 目录排成文件夹行（公共 `CollectionFolderRow`），
+ * 点开进下一层，回上一层走页面顶部那条路径条；领域 / 目录既已由文件夹承担，分组时「分类」列整列收起。
+ *
+ * 分组显示时多一层段头行：按条目类型（目录 / 笔记）切段，段头一律走公共 `GroupHeader`
+ * （与方案页 / 文件页同一颗），整行可点折叠；一段一个组体（`FreeTable.GroupBody`），
+ * 悬浮段内任意行时段头跟着变主色。
  */
 const StudyTable = memo(
   ({
     collapsedGroups,
+    countUnit,
     filtered,
+    folders,
     groups,
     hideCategory,
     loading,
+    onOpenFolder,
     onOpen,
     onSort,
     onToggleGroup,
@@ -44,18 +47,27 @@ const StudyTable = memo(
   }: StudyTableProps) => {
     /** 空态行的合并列数：跟着当前列数走，别让空态把表头撑出缺口 */
     const columnCount = hideCategory ? 2 : 3;
+    /** 这一层什么都没有：既没有文件夹也没有笔记，才报空 */
+    const isEmpty = records.length === 0 && folders.length === 0;
 
-    const renderRow = (record: StudyRecord, depth = 0) => (
+    /** 文件夹行：领域 / 目录排在这一层笔记之前，点开进下一层 */
+    const folderRows = folders.map((folder) => (
+      <CollectionFolderRow
+        columnCount={columnCount}
+        countUnit={countUnit}
+        folder={folder}
+        key={folder.key}
+        onOpen={onOpenFolder}
+      />
+    ));
+
+    const renderRow = (record: StudyRecord) => (
       <FreeTable.Tr
         data-content-anchor={record.path}
         key={record.path}
         onClick={() => onOpen(record)}
       >
-        {/* 行跟着所属段内缩：和段名对齐，一眼看出这一篇挂在哪一段下；平铺时 depth 为 0 不缩 */}
-        <FreeTable.Td
-          className={cx(styles.nameWidth, styles.nameCell)}
-          data-depth={Math.min(depth, MAX_GROUP_DEPTH)}
-        >
+        <FreeTable.Td className={cx(styles.nameWidth, styles.nameCell)}>
           <span className={styles.nameCellInner}>
             <FreeTruncatedText
               className={styles.name}
@@ -90,7 +102,7 @@ const StudyTable = memo(
       </FreeTable.Tr>
     );
 
-    /** 一段：段头行 + 段内直属的行；收起时只留段头，子段由页面先滤掉 */
+    /** 一段：段头行 + 段内的行；收起时只留段头 */
     const renderGroup = (group: StudyGroup) => {
       const collapsed = collapsedGroups.has(group.key);
 
@@ -99,34 +111,28 @@ const StudyTable = memo(
         <FreeTable.GroupBody key={group.key}>
           {/* 段头行整行可点折叠：外观、箭头与条数由 GroupHeader 给，行容器与 hover 由表格给。
               段头必须直连 Td：FreeTable 的「悬浮段内任意行、段头变主色」认的是 `td > button`，
-              套一层 div 就只认不到了，一级二级段头都会不发亮 */}
+              套一层 div 就只认不到了，段头不会发亮 */}
           <FreeTable.Tr
             className={styles.groupRow}
             onClick={() => onToggleGroup(group.key)}
           >
-            <FreeTable.Td
-              className={styles.groupCell}
-              colSpan={columnCount}
-              data-depth={Math.min(group.depth, MAX_GROUP_DEPTH)}
-            >
+            <FreeTable.Td className={styles.groupCell} colSpan={columnCount}>
               <GroupHeader
                 collapsed={collapsed}
-                count={group.count}
+                count={group.rows.length}
                 label={group.label}
                 onToggle={() => onToggleGroup(group.key)}
               />
             </FreeTable.Td>
           </FreeTable.Tr>
-          {collapsed
-            ? null
-            : group.rows.map((record) => renderRow(record, group.depth))}
+          {collapsed ? null : group.rows.map(renderRow)}
         </FreeTable.GroupBody>
       );
     };
 
-    /** 表格主体：没行时按加载档给骨架 / 空态；分组时一段一个组体，否则平铺 */
+    /** 表格主体：这一层空着时按加载档给骨架 / 空态；分组时一段一个组体，否则平铺 */
     const renderBody = () => {
-      if (records.length === 0) {
+      if (isEmpty) {
         if (loading) {
           return <FreeTable.SkeletonRows columns={columnCount} />;
         }
@@ -155,17 +161,25 @@ const StudyTable = memo(
       if (groups === null) {
         return (
           <FreeTable.Tbody>
-            {records.map((record) => renderRow(record))}
+            {folderRows}
+            {records.map(renderRow)}
           </FreeTable.Tbody>
         );
       }
 
-      return groups.map(renderGroup);
+      return (
+        <>
+          {folderRows.length === 0 ? null : (
+            <FreeTable.Tbody>{folderRows}</FreeTable.Tbody>
+          )}
+          {groups.map(renderGroup)}
+        </>
+      );
     };
 
     return (
       <FreeTable
-        loading={loading && records.length > 0}
+        loading={loading && (records.length > 0 || folders.length > 0)}
         stickyGroups={groups !== null}
         tabularNums
         viewportRef={viewportRef}

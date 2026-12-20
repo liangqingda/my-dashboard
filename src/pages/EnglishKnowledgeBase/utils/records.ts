@@ -3,7 +3,7 @@
  * 都不依赖 React，列表与详情共用同一套展示口径。
  */
 
-import { EMPTY_CELL, UNCATEGORIZED_CATEGORY } from '../constants';
+import { EMPTY_CELL, STATUS_LABELS, UNCATEGORIZED_CATEGORY } from '../constants';
 import type { StatusFilter } from '../constants';
 import type {
   KnowledgeSort,
@@ -11,6 +11,12 @@ import type {
   RecordCommit,
   RecordSummary,
 } from '../types';
+
+/** 一条记录的类型段：网格的条目类型段与表格分组同一套（学习中 / 熟悉 / 已掌握） */
+export const recordTag = (record: RecordSummary): { key: string; label: string } => ({
+  key: record.status,
+  label: STATUS_LABELS[record.status],
+});
 
 /** 分类键 → 中文标题；清单里没声明的分类直接用键名兜底，不静默隐藏 */
 export const buildCategoryLabels = (

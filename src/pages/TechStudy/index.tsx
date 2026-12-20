@@ -5,6 +5,7 @@ import FilterButton from '@/components/buttons/FilterButton';
 import CollectionGrid from '@/components/panels/CollectionGrid';
 import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
+import CollectionShell from '@/components/panels/CollectionShell';
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
@@ -12,6 +13,7 @@ import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isoMs } from '@/utils/group-recency';
+import { groupRowsByTag, visibleGroupRows } from '@/utils/grouped-rows';
 import { onPageRefresh } from '@/utils/page-refresh';
 import type { StudyRecord } from '@/utils/study-notes';
 
@@ -33,14 +35,10 @@ import { useActiveStudy } from './hooks/useActiveStudy';
 import { useStudyNotes } from './hooks/useStudyNotes';
 import { buildStudyGridTree } from './utils/grid';
 import {
-  buildStudyGroups,
-  visibleStudyGroups,
-  visibleStudyRows,
-} from './utils/groups';
-import {
   DIRECTORY_TAG_LABEL,
   isDirectoryNote,
   matchesKeyword,
+  recordTag,
   sortRecords,
   updatedAtLabel,
 } from './utils/study';
@@ -119,40 +117,37 @@ const TechStudy = () => {
     [categoryKeys, keyword, records, sort],
   );
 
-  /** 分组显示时的分段：按分类 + 目录层级；关掉分组就是 null，表格平铺 */
-  const groups = useMemo(
-    () =>
-      grouping.grouped ? buildStudyGroups(visibleRecords, categories) : null,
-    [categories, grouping.grouped, visibleRecords],
-  );
-
-  /** 表格要铺的段：收起祖先下的子段整段摘掉，段头都不出现 */
-  const tableGroups = useMemo(
-    () => (groups === null ? null : visibleStudyGroups(groups, collapsedGroups)),
-    [collapsedGroups, groups],
-  );
-
   /**
-   * 网格视图的文件夹树：根 → 领域 → 目录 → … → 笔记。
-   * 与分组切段各自算（网格要让 `表.md` 与 `表/` 并排），分类顺序仍跟同一份索引清单。
+   * 文件夹树：根 → 领域 → 目录 → … → 笔记。网格与表格共用这一棵（两档看同一层、回同一层），
+   * 「文件与同名文件夹并排」的口径也对两档一起生效。
    */
   const gridTree = useMemo(
     () => buildStudyGridTree(visibleRecords, categories),
     [categories, visibleRecords],
   );
-  /** 网格下钻状态：当前打开到哪一层，路径条与翻篇作用域都读它 */
+  /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它 */
   const gridTrail = useCollectionTrail(gridTree);
+  /** 当前这一层的笔记：表格与网格都只列这一层 */
+  const levelRecords = gridTrail.node.entries;
+
+  /** 分组显示时的分段：按条目类型「目录 / 笔记」切，段按组内最新更新时间倒序；关掉分组就是 null */
+  const groups = useMemo(
+    () =>
+      grouping.grouped
+        ? groupRowsByTag(levelRecords, recordTag, (record) =>
+            isoMs(record.updatedAt),
+          )
+        : null,
+    [grouping.grouped, levelRecords],
+  );
 
   /**
-   * 屏幕上真正铺出来的行序：表格分组时按段铺开，收起祖先与自身都不算；网格是当前文件夹里的笔记。
+   * 屏幕上真正铺出来的行：两档都只铺当前文件夹里的笔记，表格分组时再跳过收起的段。
    * 翻篇、预览列表与详情都读这一份，才点得到看得见的条目。
    */
   const pageRecords = useMemo(
-    () =>
-      isGridView
-        ? gridTrail.node.entries
-        : visibleStudyRows(visibleRecords, groups, collapsedGroups),
-    [collapsedGroups, gridTrail.node.entries, groups, isGridView, visibleRecords],
+    () => visibleGroupRows(levelRecords, groups, collapsedGroups),
+    [collapsedGroups, groups, levelRecords],
   );
 
   const activeNote = useActiveStudy(pageRecords);
@@ -210,15 +205,13 @@ const TechStudy = () => {
    */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
-      gridTrail.node.entries.map((record) => ({
+      levelRecords.map((record) => ({
         copy: { label: '复制相对路径', text: record.path },
         dock: {
           docked: noteDock.dockedNoteKeys.has(record.title),
           onToggle: (sourceEl) => toggleRecordDock(record, sourceEl),
         },
-        group: isDirectoryNote(record)
-          ? { key: 'directory', label: DIRECTORY_TAG_LABEL }
-          : { key: 'note', label: '笔记' },
+        group: recordTag(record),
         key: record.path,
         meta: updatedAtLabel(record.updatedAt) || undefined,
         tag: isDirectoryNote(record)
@@ -227,19 +220,19 @@ const TechStudy = () => {
         title: record.title,
         updatedMs: isoMs(record.updatedAt),
       })),
-    [gridTrail.node.entries, noteDock.dockedNoteKeys, toggleRecordDock],
+    [levelRecords, noteDock.dockedNoteKeys, toggleRecordDock],
   );
 
   /** 网格里点开一篇：键 → 记录，再走与表格同一套打开逻辑（已在坞里就不开第二扇） */
   const openGridRecord = useCallback(
     (key: string) => {
-      const record = gridTrail.node.entries.find((item) => item.path === key);
+      const record = levelRecords.find((item) => item.path === key);
 
       if (record !== undefined) {
         openRecord(record);
       }
     },
-    [gridTrail.node.entries, openRecord],
+    [levelRecords, openRecord],
   );
 
   /** 网格空态：筛过没有与这一层本来就没有，说法分开 */
@@ -285,9 +278,7 @@ const TechStudy = () => {
           </>
         }
         fill
-        onNavigateParent={
-          isGridView && gridTrail.canGoUp ? gridTrail.goToParent : undefined
-        }
+        onNavigateParent={gridTrail.canGoUp ? gridTrail.goToParent : undefined}
         onToggleFilter={() => setFilterOpen(!filterOpen)}
         title="技术笔记"
       >
@@ -317,19 +308,24 @@ const TechStudy = () => {
               viewportRef={viewportRef}
             />
           ) : (
-            <StudyTable
-              collapsedGroups={collapsedGroups}
-              filtered={filterActive}
-              groups={tableGroups}
-              hideCategory={groups !== null}
-              loading={loading}
-              onOpen={openRecord}
-              onSort={sortBy}
-              onToggleGroup={toggleGroup}
-              records={visibleRecords}
-              sort={sort}
-              viewportRef={viewportRef}
-            />
+            <CollectionShell trail={gridTrail.trail}>
+              <StudyTable
+                collapsedGroups={collapsedGroups}
+                countUnit="篇"
+                filtered={filterActive}
+                folders={gridTrail.node.folders}
+                groups={groups}
+                hideCategory={groups !== null}
+                loading={loading}
+                onOpen={openRecord}
+                onOpenFolder={gridTrail.openFolder}
+                onSort={sortBy}
+                onToggleGroup={toggleGroup}
+                records={levelRecords}
+                sort={sort}
+                viewportRef={viewportRef}
+              />
+            </CollectionShell>
           )}
         </Stack>
       </MenuContentLayout>

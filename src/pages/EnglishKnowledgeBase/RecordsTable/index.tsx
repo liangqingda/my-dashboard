@@ -5,14 +5,15 @@ import { IconTrash } from '@tabler/icons-react';
 import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import GroupHeader from '@/components/panels/GroupHeader';
+import CollectionFolderRow from '@/components/tables/CollectionFolderRow';
 import FreeTable from '@/components/tables/FreeTable';
 import SortableTh from '@/components/tables/SortableTh';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { formatDateTime } from '@/utils/format';
+import type { TaggedRowGroup } from '@/utils/grouped-rows';
 
 import { EMPTY_CELL, STATUS_COLORS, STATUS_LABELS } from '../constants';
 import type { RecordSummary } from '../types';
-import type { RecordGroup } from '../utils/groups';
 import { checklistCategoryLabel, formatTenStreak } from '../utils/records';
 
 import type { RecordsTableProps } from './types';
@@ -35,14 +36,20 @@ const GROUPED_COLUMN_COUNT = 6;
  * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只管列宽与内容。
  * 「下次复习」「最近更新」两列标题可点切换排序（切换规则见 `useTableSort`）。
  *
- * 分组显示时按分类切段：段头走公共 `GroupHeader`、整行可点折叠，
+ * 表格与网格看同一层：当前文件夹里的分类排成文件夹行（公共 `CollectionFolderRow`），
+ * 点开进下一层，回上一层走页面顶部那条路径条。
+ *
+ * 分组显示时按学习状态切段：段头走公共 `GroupHeader`、整行可点折叠，
  * 一段一个组体（`FreeTable.GroupBody`），段头在吸顶表头下逐段顶住。
  */
 const RecordsTable = memo(
   ({
     collapsedGroups,
+    countUnit,
+    folders,
     groups,
     loading,
+    onOpenFolder,
     records,
     totalCount,
     categoryLabels,
@@ -59,6 +66,17 @@ const RecordsTable = memo(
     const showSkeleton = loading && records.length === 0;
     /** 首次读取还没结果，先不报 0，避免「知识点 (0)」这种误导 */
     const showCount = !(loading && totalCount === 0);
+
+    /** 文件夹行：分类排在这一层记录之前，点开进下一层 */
+    const folderRows = folders.map((folder) => (
+      <CollectionFolderRow
+        columnCount={columnCount}
+        countUnit={countUnit}
+        folder={folder}
+        key={folder.key}
+        onOpen={onOpenFolder}
+      />
+    ));
 
     const renderRow = (record: RecordSummary) => (
       <FreeTable.Tr
@@ -119,7 +137,7 @@ const RecordsTable = memo(
     );
 
     /** 一段：段头行 + 段内记录；收起时只留段头 */
-    const renderGroup = (group: RecordGroup) => {
+    const renderGroup = (group: TaggedRowGroup<RecordSummary>) => {
       const collapsed = collapsedGroups.has(group.key);
 
       return (
@@ -149,15 +167,27 @@ const RecordsTable = memo(
       }
 
       if (groups === null) {
-        return <FreeTable.Tbody>{records.map(renderRow)}</FreeTable.Tbody>;
+        return (
+          <FreeTable.Tbody>
+            {folderRows}
+            {records.map(renderRow)}
+          </FreeTable.Tbody>
+        );
       }
 
-      return groups.map(renderGroup);
+      return (
+        <>
+          {folderRows.length === 0 ? null : (
+            <FreeTable.Tbody>{folderRows}</FreeTable.Tbody>
+          )}
+          {groups.map(renderGroup)}
+        </>
+      );
     };
 
     return (
       <FreeTable
-        loading={loading && records.length > 0}
+        loading={loading && (records.length > 0 || folders.length > 0)}
         stickyGroups={grouped}
         tabularNums
         viewportRef={viewportRef}

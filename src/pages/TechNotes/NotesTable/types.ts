@@ -1,14 +1,21 @@
 import type { Ref } from 'react';
 
+import type { CollectionFolderRowFolder } from '@/components/tables/CollectionFolderRow/types';
 import type { TechRecord } from '@/utils/tech-notes';
 
 import type { RecordGroup, TechSort, TechSortKey } from '../types';
 
 /** 笔记列表表格的入参：只负责展示与转发点击，过滤、分组与取数在页面 / hook */
 export type NotesTableProps = {
-  /** 当前要展示的笔记摘要（已按 `sort` 排好序） */
+  /** 当前这一层要展示的笔记摘要（已按 `sort` 排好序） */
   rows: TechRecord[];
-  /** 分组显示时的分段（段按组内最新更新时间倒序，清单外的分类与未分类照常参与）；不分组时为 null，按 `rows` 平铺 */
+  /** 当前这一层的文件夹（分类组 / 分类）：排在笔记行之前，点开进下一层 */
+  folders: CollectionFolderRowFolder[];
+  /** 文件夹计数单位：与网格文件夹瓦片上的「N 篇」同一份 */
+  countUnit: string;
+  /** 点文件夹行：进下一层 */
+  onOpenFolder: (key: string) => void;
+  /** 分组显示时的分段（按条目类型「笔记 / 已掌握」切，段按段内最新更新时间倒序）；不分组时为 null，按 `rows` 平铺 */
   groups: RecordGroup[] | null;
   /** 已收起的段键（会话内状态，归页面持有）：段头据此换箭头，段内行不渲染 */
   collapsedGroups: ReadonlySet<string>;

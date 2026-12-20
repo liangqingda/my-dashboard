@@ -5,6 +5,7 @@ import FilterButton from '@/components/buttons/FilterButton';
 import CollectionGrid from '@/components/panels/CollectionGrid';
 import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
+import CollectionShell from '@/components/panels/CollectionShell';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
@@ -71,7 +72,6 @@ const GovJobNotes = () => {
 
   /** 展示形式：看板 / 表格 / 文件夹网格，偏好记在 localStorage */
   const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY, VIEW_MODES);
-  const isGridView = viewMode.view === 'grid';
   /** 网格是否按条目类型分组成段：偏好记在 localStorage，默认分组（看板 / 表格不分段） */
   const grouping = useGroupedPreference(GROUPED_STORAGE_KEY);
   /** 列表设置弹层的开合 */
@@ -103,7 +103,6 @@ const GovJobNotes = () => {
     () => buildColumns(visibleItems, boardCategories),
     [boardCategories, visibleItems],
   );
-  const rows = useMemo(() => buildRows(visibleItems, maps), [maps, visibleItems]);
 
   /**
    * 网格视图的文件夹树：根 → 分类 → 条目。
@@ -113,8 +112,15 @@ const GovJobNotes = () => {
   /** 网格下钻状态：当前打开到哪一层，路径条与翻篇作用域都读它 */
   const gridTrail = useCollectionTrail(gridTree);
 
-  /** 预览翻篇与计数的范围：网格里只翻当前分类，看板 / 表格是整份筛选结果 */
-  const pageItems = isGridView ? gridTrail.node.entries : visibleItems;
+  /** 表格行：只列当前这一层，按当前排序排好 */
+  const rows = useMemo(
+    () => buildRows(gridTrail.node.entries, maps),
+    [gridTrail.node.entries, maps],
+  );
+
+  /** 预览翻篇与计数的范围：网格与表格都只翻当前文件夹，看板是整份筛选结果 */
+  const pageItems =
+    viewMode.view === 'board' ? visibleItems : gridTrail.node.entries;
 
   /** 打开的条目、正文与翻篇 */
   const activeNote = useActiveNote(pageItems);
@@ -255,7 +261,9 @@ const GovJobNotes = () => {
         }
         fill
         onNavigateParent={
-          isGridView && gridTrail.canGoUp ? gridTrail.goToParent : undefined
+          viewMode.view !== 'board' && gridTrail.canGoUp
+            ? gridTrail.goToParent
+            : undefined
         }
         onToggleFilter={() => setNotesFilterOpen(!notesFilterOpen)}
         stats={stats}
@@ -298,14 +306,19 @@ const GovJobNotes = () => {
               viewMode.view !== 'table' && styles.hiddenPane,
             )}
           >
-            <NotesTable
-              filtered={filtering}
-              loading={loading}
-              onOpen={activeNote.open}
-              onSort={sortBy}
-              rows={rows}
-              sort={sort}
-            />
+            <CollectionShell trail={gridTrail.trail}>
+              <NotesTable
+                countUnit="条"
+                filtered={filtering}
+                folders={gridTrail.node.folders}
+                loading={loading}
+                onOpen={activeNote.open}
+                onOpenFolder={gridTrail.openFolder}
+                onSort={sortBy}
+                rows={rows}
+                sort={sort}
+              />
+            </CollectionShell>
           </div>
         ) : null}
 

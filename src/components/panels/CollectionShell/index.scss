@@ -1,0 +1,9 @@
+/* 集合浏览外壳：路径条固定在上，下面是撑满剩余高度的浏览区（网格与表格同一档留白） */
+
+.area {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  gap: 8px;
+}

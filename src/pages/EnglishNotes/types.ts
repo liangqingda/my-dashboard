@@ -12,6 +12,7 @@ import type {
   UseNotesViewModeResult,
 } from '@/hooks/useNotesViewMode';
 import type { SortState } from '@/hooks/useTableSort';
+import type { TaggedRowGroup } from '@/utils/grouped-rows';
 import type { NoteSummary } from '@/contracts/english-notes';
 
 export type * from '@/contracts/english-notes';
@@ -92,20 +93,8 @@ export type NoteRow = {
   updatedAt: number;
 };
 
-/**
- * 分组显示时表格的一段：段标题 + 段内按当前排序排好的行。
- *
- * 段序跟随表头当前排序（默认按组内最新更新时间倒序），已归档固定成最后一段；
- * 段内的顺序仍按表头当前排序走，不另排一套。
- */
-export type NoteRowGroup = {
-  /** 段键：分类键，或已归档那一组的 `MASTERED_GROUP_KEY` */
-  key: string;
-  /** 段标题，如「错题」「已归档」 */
-  label: string;
-  /** 段内的行（沿用当前排序） */
-  rows: NoteRow[];
-};
+/** 分组显示时表格的一段：按条目类型（笔记 / 已归档）切，段内沿用当前排序 */
+export type NoteRowGroup = TaggedRowGroup<NoteRow>;
 
 /** 表格可排序的列 */
 export type NoteSortKey = 'category' | 'nextReview' | 'updated';
@@ -359,7 +348,7 @@ export type UseNotesPageStateResult = {
   visibleColumns: NoteColumn[];
   /** 表格视图的行（按当前排序排好） */
   rows: NoteRow[];
-  /** 分组显示时表格的分段（段序跟随当前表头排序、已归档固定最后）；分组关闭时为 null */
+  /** 分组显示时表格的分段（按条目类型「笔记 / 已归档」切，段按段内最新更新倒序）；分组关闭时为 null */
   groups: NoteRowGroup[] | null;
   /** 已收起的段键（会话内状态）：收起的段不渲染行，也不参与翻篇 */
   collapsedGroups: ReadonlySet<string>;

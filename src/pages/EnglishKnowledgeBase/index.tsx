@@ -8,6 +8,7 @@ import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/util
 import CollectionGrid from '@/components/panels/CollectionGrid';
 import { useCollectionTrail } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
+import CollectionShell from '@/components/panels/CollectionShell';
 import { useRecordDock } from '@/dock/hooks/useRecordDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
@@ -17,7 +18,7 @@ import MenuContentLayout from '@/layouts/MenuContentLayout';
 import type { MenuContentStat } from '@/layouts/MenuContentLayout';
 import { formatDateTime } from '@/utils/format';
 import { isoMs } from '@/utils/group-recency';
-import { visibleGroupRows } from '@/utils/grouped-rows';
+import { groupRowsByTag, visibleGroupRows } from '@/utils/grouped-rows';
 import { onPageRefresh } from '@/utils/page-refresh';
 
 import {
@@ -42,12 +43,12 @@ import RecordsFilter from './RecordsFilter';
 import RecordsSettings from './RecordsSettings';
 import RecordsTable from './RecordsTable';
 import { buildKnowledgeGridTree } from './utils/grid';
-import { groupRecordsByCategory } from './utils/groups';
 import {
   buildCategoryLabels,
   checklistCategoryKey,
   checklistCategoryLabel,
   filterRecords,
+  recordTag,
   searchRecords,
   slicePerCategory,
   sortRecords,
@@ -152,12 +153,6 @@ const Review = () => {
     [perCategoryRecords, sort],
   );
 
-  /**
-   * 空态只在拿到结果后出：读取中 / 失败时不出「还没有记录」的结论。
-   * 网格视图不用它——空态与骨架都由 `CollectionGrid` 自己给。
-   */
-  const showEmpty = !loading && error === null && visibleRecords.length === 0;
-
   /** 展示形态：文件夹网格 / 表格，偏好记在 localStorage，默认网格 */
   const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY, VIEW_MODES);
   const isGridView = viewMode.view === 'grid';
@@ -174,33 +169,45 @@ const Review = () => {
     () => buildKnowledgeGridTree(visibleRecords, categories, categoryLabels),
     [categories, categoryLabels, visibleRecords],
   );
-  /** 网格下钻状态：当前打开到哪一层，路径条与详情翻篇作用域都读它 */
+  /** 下钻状态：当前打开到哪一层，路径条、文件夹行与详情翻篇作用域都读它 */
   const gridTrail = useCollectionTrail(gridTree);
+  /** 当前这一层的记录：表格与网格都只列这一层 */
+  const levelRecords = gridTrail.node.entries;
 
-  /** 分组开关：默认开启。表格按分类切段，网格按学习状态切段（分类是文件夹，仍平铺在段之上） */
+  /**
+   * 空态只在拿到结果后出：读取中 / 失败时不出「还没有记录」的结论。
+   * 表格视图才用它——这一层既没有文件夹也没有记录才报空；网格的空态与骨架由 `CollectionGrid` 自己给。
+   */
+  const showEmpty =
+    !loading &&
+    error === null &&
+    levelRecords.length === 0 &&
+    gridTrail.node.folders.length === 0;
+
+  /** 分组开关：默认开启。两档都按学习状态切段（分类是文件夹，平铺在段之上） */
   const grouping = useGroupedPreference(GROUPED_STORAGE_KEY);
   /** 各段折叠状态：会话内记，刷新后重新展开 */
   const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
 
-  /** 表格分段：按分类切，段序与网格文件夹同一套口径；入参已是排序 + 截断后的记录 */
+  /** 表格分段：按条目类型（学习状态）切，段按段内最新更新倒序；入参已是排序 + 截断后的记录 */
   const groups = useMemo(
     () =>
       grouping.grouped
-        ? groupRecordsByCategory(visibleRecords, categories, categoryLabels)
+        ? groupRowsByTag(levelRecords, recordTag, (record) =>
+            isoMs(record.updatedAt),
+          )
         : null,
-    [categories, categoryLabels, grouping.grouped, visibleRecords],
+    [grouping.grouped, levelRecords],
   );
 
   /** 列表滚动容器的视口：换筛选后把滚动位置拉回顶部，否则会停在上一份结果的中间 */
   const viewportRef = useRef<HTMLDivElement>(null);
 
   /**
-   * 详情与删除的作用域：网格里只翻当前文件夹内的记录；
-   * 表格里按屏幕上的视觉顺序铺开（分组时跳过收起的段），翻篇与列表读到的一致。
+   * 详情与删除的作用域：两档都只翻当前文件夹内的记录，表格分组时跳过收起的段，
+   * 翻篇与列表读到的一致。
    */
-  const scopeRecords = isGridView
-    ? gridTrail.node.entries
-    : visibleGroupRows(visibleRecords, groups, collapsedGroups);
+  const scopeRecords = visibleGroupRows(levelRecords, groups, collapsedGroups);
 
   /** 详情的开合、翻页与计数（范围就是屏幕上这一个作用域，和列表计数一致） */
   const detail = useRecordDetailNav({ records: scopeRecords });
@@ -257,7 +264,7 @@ const Review = () => {
    */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
-      gridTrail.node.entries.map((record) => ({
+      levelRecords.map((record) => ({
         group: {
           key: record.status,
           label: STATUS_LABELS[record.status],
@@ -280,19 +287,19 @@ const Review = () => {
         title: record.title,
         updatedMs: isoMs(record.updatedAt),
       })),
-    [dockedRecordIds, gridTrail.node.entries, toggleRecordDock],
+    [dockedRecordIds, levelRecords, toggleRecordDock],
   );
 
   /** 网格里点开一条：键 → 记录，再走与表格同一套打开逻辑 */
   const openGridRecord = useCallback(
     (key: string) => {
-      const record = gridTrail.node.entries.find((item) => item.id === key);
+      const record = levelRecords.find((item) => item.id === key);
 
       if (record !== undefined) {
         detail.openRecord(record);
       }
     },
-    [detail, gridTrail.node.entries],
+    [detail, levelRecords],
   );
 
   /**
@@ -367,9 +374,7 @@ const Review = () => {
         </>
       }
       fill
-      onNavigateParent={
-        isGridView && gridTrail.canGoUp ? gridTrail.goToParent : undefined
-      }
+      onNavigateParent={gridTrail.canGoUp ? gridTrail.goToParent : undefined}
       onToggleFilter={() => setFilterOpen(!filterOpen)}
       stats={stats}
       title="英语知识库"
@@ -415,20 +420,25 @@ const Review = () => {
 
         {/* 表格：首屏铺骨架行、已有旧行盖遮罩都由 `RecordsTable` 自己判 */}
         {!isGridView && !showEmpty ? (
-          <RecordsTable
-            categoryLabels={categoryLabels}
-            collapsedGroups={collapsedGroups}
-            groups={groups}
-            loading={loading}
-            onDelete={deletion.requestDelete}
-            onOpen={detail.openRecord}
-            onSort={sortBy}
-            onToggleGroup={toggleGroup}
-            records={visibleRecords}
-            sort={sort}
-            totalCount={filteredRecords.length}
-            viewportRef={viewportRef}
-          />
+          <CollectionShell trail={gridTrail.trail}>
+            <RecordsTable
+              categoryLabels={categoryLabels}
+              collapsedGroups={collapsedGroups}
+              countUnit="条"
+              folders={gridTrail.node.folders}
+              groups={groups}
+              loading={loading}
+              onDelete={deletion.requestDelete}
+              onOpen={detail.openRecord}
+              onOpenFolder={gridTrail.openFolder}
+              onSort={sortBy}
+              onToggleGroup={toggleGroup}
+              records={levelRecords}
+              sort={sort}
+              totalCount={filteredRecords.length}
+              viewportRef={viewportRef}
+            />
+          </CollectionShell>
         ) : null}
       </Stack>
 

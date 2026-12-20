@@ -2,11 +2,15 @@
 
 （公共组件：本地文件 / 笔记的「文件夹 + 条目 + 路径条」浏览网格，全站唯一一套）
 
-顶部路径条 + 可下钻的文件夹 / 条目瓦片网格。技术方案、技术笔记、英语笔记、英语知识库、公考五页的
+可下钻的文件夹 / 条目瓦片网格。技术方案、技术笔记、英语笔记、英语知识库、公考五页的
 「网格」视图都走这一份；观感对齐文件页网格（`--app-content-well-bg` 凹槽、12px 等距留白、16:10 图源位、
 hover 底色与图标放大一档）。打开「分组展示」时按条目类型切成可折叠段，段外壳与文件页共用 `GroupSections`。
 
-**一格长什么样不在这里**：瓦片外壳走公共 `GridTile`，顶部路径条走公共 `PathTrail`，
+路径条与「撑满剩余高度」的外壳不在这个组件里：它套在公共 `CollectionShell` 内（路径条固定在上，
+8px 间距只在那儿排一次），同一页的表格形态也套同一个壳——两档切换时路径条位置与留白不变。
+表格形态里的文件夹行走公共 `CollectionFolderRow`，与这里的文件夹瓦片读同一个 `trail.node.folders`。
+
+**一格长什么样不在这里**：瓦片外壳走公共 `GridTile`，顶部路径条走公共 `PathTrail`（外层套 `CollectionShell`），
 文件页的文件夹 / 文件 / 应用三种瓦片与它是同一份外壳——改圆角、间距、hover、拖拽态只改那两个公共件。
 
 ## 什么时候用它
@@ -22,7 +26,7 @@ hover 底色与图标放大一档）。打开「分组展示」时按条目类�
 - **下钻状态不在组件里**：当前打开到哪一层归 `hooks/useCollectionTrail`（树由页面给，按当前键走一遍，
   中途缺失就停在还能走到的上一层）。页面自己拿 `trail.node.entries` 当预览翻篇的作用域。
 - **回上一层（`⌘↑`）也走公共件**：钩子给 `canGoUp` / `goToParent`，页面把它挂到 `MenuContentLayout` 的
-  `onNavigateParent`（`onNavigateParent={isGridView && trail.canGoUp ? trail.goToParent : undefined}`）。
+  `onNavigateParent`（`onNavigateParent={trail.canGoUp ? trail.goToParent : undefined}`，表格与网格同一条键位）。
   键位监听只在 `MenuContentLayout` 里，页面不自己监听 `keydown`；所有用 `CollectionGrid` 的网格都要挂，
   别只在文件页挂一份。
 - **条目悬停操作只有两颗：加入 / 移出程序坞、复制**，都浮在图源盒右上角同一条操作条里，
@@ -36,7 +40,7 @@ hover 底色与图标放大一档）。打开「分组展示」时按条目类�
   角位由这里自己的 `index.scss` 给（`top` / `right` 4px，与文件页同一个角），不抄底片配方。
 - **外观下沉**：文件夹 / 条目的图源与文案拼成 `GridTile` 的 `media` / `label` / `meta` / `badge`；
   这里只留图标常量（文件夹 96 / 条目 72）、凹槽与滚动视口的布局。
-- 滚动只发生在凹槽内；路径条固定在上，换筛选后由页面通过 `viewportRef` 把滚动位置拉回顶部。
+- 滚动只发生在凹槽内；换筛选后由页面通过 `viewportRef` 把滚动位置拉回顶部。
 
 ## Props（`types.ts`）
 

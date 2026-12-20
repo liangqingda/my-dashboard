@@ -5,6 +5,7 @@
  */
 
 import type { SortState } from '@/hooks/useTableSort';
+import type { TaggedRowGroup } from '@/utils/grouped-rows';
 import type { TechNotesIndex, TechRecord } from '@/utils/tech-notes';
 
 /** 取数 hook 的返回 */
@@ -40,15 +41,8 @@ export type NotesFilterCondition = {
   categoryKeys: string[];
 };
 
-/** 分组显示时的一段：段键、段标题与段内的行（段内沿用表格当前的排序） */
-export type RecordGroup = {
-  /** 段键：分类键；清单里没声明的分类用自身键，没有分类的记录是空串 */
-  key: string;
-  /** 段标题：分类清单里的中文名；没声明时回落记录里的分类名，空分类回落「未分类」 */
-  label: string;
-  /** 段内的行 */
-  rows: TechRecord[];
-};
+/** 分组显示时的一段：按条目类型（笔记 / 已掌握）切，段内沿用表格当前的排序 */
+export type RecordGroup = TaggedRowGroup<TechRecord>;
 
 /** 表格可排序的列：学习顺序 / 更新时间 */
 export type TechSortKey = 'order' | 'updated';
