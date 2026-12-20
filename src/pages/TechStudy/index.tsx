@@ -36,7 +36,13 @@ import {
   visibleStudyGroups,
   visibleStudyRows,
 } from './utils/groups';
-import { matchesKeyword, sortRecords, updatedAtLabel } from './utils/study';
+import {
+  DIRECTORY_TAG_LABEL,
+  isDirectoryNote,
+  matchesKeyword,
+  sortRecords,
+  updatedAtLabel,
+} from './utils/study';
 
 import styles from './index.scss';
 
@@ -210,6 +216,9 @@ const TechStudy = () => {
         },
         key: record.path,
         meta: updatedAtLabel(record.updatedAt) || undefined,
+        tag: isDirectoryNote(record)
+          ? { label: DIRECTORY_TAG_LABEL, color: 'blue' }
+          : undefined,
         title: record.title,
       })),
     [gridTrail.node.entries, noteDock.dockedNoteKeys, toggleRecordDock],

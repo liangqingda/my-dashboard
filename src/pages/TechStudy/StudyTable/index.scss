@@ -21,6 +21,18 @@
   color: var(--app-ink);
 }
 
+/* 标题单元格：标题 + 目录篇徽标同行，徽标不被标题挤压、整段完整留在标题后面 */
+.nameCellInner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nameCellInner .name {
+  flex: 1;
+}
+
 .category {
   display: block;
   color: var(--app-ink-soft);

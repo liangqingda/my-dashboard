@@ -10,6 +10,13 @@ import type { StudyRecord } from '@/utils/study-notes';
 
 import type { StudySort } from '../types';
 
+/** 目录篇：拆分模式下的母篇（`study/<领域>/<主题>/目录.md`），H1 形如「表 · 目录」 */
+export const isDirectoryNote = (record: StudyRecord): boolean =>
+  record.title.trimEnd().endsWith('· 目录');
+
+/** 目录篇的徽标文案：与网格 / 表格同一套判定 */
+export const DIRECTORY_TAG_LABEL = '目录';
+
 /** 时间串（ISO 8601）的毫秒值；缺失或解析不出来返回 null（排序里沉到最后） */
 const timeMs = (iso: string): number | null => {
   if (iso === '') {

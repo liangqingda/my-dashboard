@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { Badge } from '@mantine/core';
 
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
@@ -10,7 +11,7 @@ import type { StudyRecord } from '@/utils/study-notes';
 
 import { EMPTY_CELL } from '../constants';
 import type { StudyGroup, StudyTableProps } from '../types';
-import { updatedAtLabel } from '../utils/study';
+import { DIRECTORY_TAG_LABEL, isDirectoryNote, updatedAtLabel } from '../utils/study';
 
 import styles from './index.scss';
 
@@ -55,12 +56,19 @@ const StudyTable = memo(
           className={cx(styles.nameWidth, styles.nameCell)}
           data-depth={Math.min(depth, MAX_GROUP_DEPTH)}
         >
-          <FreeTruncatedText
-            className={styles.name}
-            ellipsis="end"
-            onClick={() => onOpen(record)}
-            text={record.title}
-          />
+          <span className={styles.nameCellInner}>
+            <FreeTruncatedText
+              className={styles.name}
+              ellipsis="end"
+              onClick={() => onOpen(record)}
+              text={record.title}
+            />
+            {isDirectoryNote(record) ? (
+              <Badge color="blue" size="xs" variant="light">
+                {DIRECTORY_TAG_LABEL}
+              </Badge>
+            ) : null}
+          </span>
         </FreeTable.Td>
         {hideCategory ? null : (
           <FreeTable.Td className={styles.categoryWidth}>
