@@ -141,6 +141,13 @@ const SAMPLE_ROWS = 100;
 const CELL_PADDING_PX = 24;
 
 /**
+ * 字符数之外至少再留的一字符：表头排序图标占位、`tabular-nums` 与 `ch` 的亚像素差都要吃位置。
+ * 只按字符数卡死时，刚好 N 位的值（`oid` 的 `1213`）会被截成 N-1 位加省略号——长度确定的列
+ * 被省略号截掉正是文档禁止的那种「宽度给错了」。
+ */
+const CELL_SPARE_CHARS = 1;
+
+/**
  * 一列按内容要的字符数：表头标题（不折行）与采样行里最长的一条取大，再夹进这一档的上下限。
  * 「最多」只压数据值，不压表头：表头是固定文案，被省略号截掉没有替代读法（tip 也扫不回一排
  * 标题），所以封顶至少放到表头自身的宽度。
@@ -159,7 +166,6 @@ const charsOfColumn = (column: DbResultColumn, index: number, sample: readonly D
     Math.max(chars, MIN_CHARS[tier]),
     Math.max(MAX_CHARS[tier], charUnits(column.name)),
   );
-
 };
 
 /** 一列的宽度计划：`null` 表示这一列吃剩余宽度（fixed 布局下不写宽度的列平分剩余） */
@@ -177,6 +183,10 @@ export type ColumnWidthPlan = {
  * `ch` 跟着根字号流体缩放，比给动态列拍一个 `rem` 更贴内容。文本列里只留采样最长的
  * 那一列不写宽度、吃剩余，其余列按内容定死：一张表只留一个吸收列，短值列才不会被
  * 摊成和正文列一样宽；没有文本列（整表都是短值列）时退而让最宽的一列吸收。
+ *
+ * 吸收列在总宽下限里按自己的字符数计（不是退到最少字符数）：窄屏时吸收列拿到的是
+ * 「表格总宽 − 其余列声明」，把它按最少算就是让唯一的长文本列只剩一个下限宽度，
+ * 读者最想看的那列反而最先被压成省略号。
  *
  * @param columns 结果列（类型来自 `pg_type.typname` 或 `format_type()` 都认）
  * @param rows 当前页的行，用于采样
@@ -196,11 +206,9 @@ export const planColumnWidths = (
     ? candidates.reduce((best, index) => (chars[index] > chars[best] ? index : best), candidates[0])
     : -1;
 
-  const widthOf = (count: number) => `calc(${count}ch + ${CELL_PADDING_PX}px)`;
-  const minChars = chars.reduce(
-    (sum, value, index) => sum + (index === absorb ? MIN_CHARS[tiers[index]] : value),
-    0,
-  ) + (actionChars ?? 0);
+  const widthOf = (count: number) => `calc(${count + CELL_SPARE_CHARS}ch + ${CELL_PADDING_PX}px)`;
+  const minChars = chars.reduce((sum, value) => sum + value + CELL_SPARE_CHARS, 0)
+    + (actionChars ?? 0);
 
   return {
     widths: [
