@@ -308,7 +308,7 @@ const FilesTable = memo(
               : undefined
           }
         >
-          <FreeTable.Td>
+          <FreeTable.Td className={styles.nameWidth}>
             <TableNameCell
               launchingApp={launchingApp}
               listLoading={listLoading}
@@ -396,7 +396,7 @@ const FilesTable = memo(
         <FreeTable layout="fixed" stickyGroups={grouped}>
           <FreeTable.Thead>
             <FreeTable.Tr>
-              <FreeTable.Th scope="col">名称</FreeTable.Th>
+              <FreeTable.Th className={styles.nameWidth} scope="col">名称</FreeTable.Th>
               {!grouped && (
                 <FreeTable.Th className={styles.kindWidth} scope="col">
                   类别

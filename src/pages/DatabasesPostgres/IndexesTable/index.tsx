@@ -36,14 +36,14 @@ const IndexesTable = ({ onCopy, table }: IndexesTableProps) => (
             <FreeTable.Th scope="col" style={{ width: '22%' }}>
               索引名
             </FreeTable.Th>
-            <FreeTable.Th scope="col">
-              定义
-            </FreeTable.Th>
             <FreeTable.Th scope="col" style={{ width: '9%' }}>
               扫描
             </FreeTable.Th>
             <FreeTable.Th scope="col" style={{ width: '9%' }}>
               体积
+            </FreeTable.Th>
+            <FreeTable.Th scope="col">
+              定义
             </FreeTable.Th>
             <FreeTable.ActionTh scope="col" style={{ width: '64px' }}>
               操作
@@ -69,9 +69,6 @@ const IndexesTable = ({ onCopy, table }: IndexesTableProps) => (
                 </Group>
               </FreeTable.Td>
               <FreeTable.Td>
-                <FreeTruncatedText ellipsis="end" lines={2} text={index.definition} />
-              </FreeTable.Td>
-              <FreeTable.Td>
                 <Text c="dimmed" size="sm">
                   {index.scans}
                 </Text>
@@ -80,6 +77,9 @@ const IndexesTable = ({ onCopy, table }: IndexesTableProps) => (
                 <Text c="dimmed" size="sm">
                   {index.sizePretty}
                 </Text>
+              </FreeTable.Td>
+              <FreeTable.Td>
+                <FreeTruncatedText ellipsis="end" lines={2} text={index.definition} />
               </FreeTable.Td>
               <FreeTable.ActionTd>
                 <FreeTable.ActionGroup>

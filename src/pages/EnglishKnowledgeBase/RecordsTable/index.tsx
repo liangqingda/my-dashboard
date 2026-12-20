@@ -85,7 +85,7 @@ const RecordsTable = memo(
         key={record.id}
         onClick={() => onOpen(record)}
       >
-        <FreeTable.Td>
+        <FreeTable.Td className={styles.titleWidth}>
           <FreeTruncatedText
             className={styles.title}
             ellipsis="end"
@@ -196,7 +196,7 @@ const RecordsTable = memo(
       >
         <FreeTable.Thead>
           <FreeTable.Tr>
-            <FreeTable.Th scope="col">
+            <FreeTable.Th className={styles.titleWidth} scope="col">
               知识点
               {showCount ? (
                 <span className={styles.headerCount}>

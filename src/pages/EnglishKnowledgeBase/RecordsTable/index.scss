@@ -8,7 +8,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 分类、状态、连续满分、更新时间、操作都放短内容，固定宽度；知识点占剩余宽度 */
+/* 分类、状态、连续满分、更新时间、操作都放短内容，固定宽度；知识点列按表宽百分比占位 */
+.titleWidth {
+  width: 38%;
+}
+
 .categoryWidth {
   width: 5.5rem;
 }

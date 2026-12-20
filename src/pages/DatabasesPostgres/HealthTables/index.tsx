@@ -43,7 +43,7 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
         <FreeTable embedded tabularNums>
           <FreeTable.Thead>
             <FreeTable.Tr>
-              <FreeTable.Th scope="col">
+              <FreeTable.Th scope="col" style={{ width: '38%' }}>
                 表
               </FreeTable.Th>
               <FreeTable.Th scope="col" style={{ width: '9%' }}>
@@ -120,11 +120,11 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
               <FreeTable.Th scope="col" style={{ width: '32%' }}>
                 索引
               </FreeTable.Th>
-              <FreeTable.Th scope="col">
-                表
-              </FreeTable.Th>
               <FreeTable.Th scope="col" style={{ width: '12%' }}>
                 体积
+              </FreeTable.Th>
+              <FreeTable.Th scope="col">
+                表
               </FreeTable.Th>
               <FreeTable.ActionTh scope="col" style={{ width: '64px' }}>
                 操作
@@ -139,12 +139,12 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
                 </FreeTable.Td>
                 <FreeTable.Td>
                   <Text c="dimmed" size="sm">
-                    {`${index.schema}.${index.table}`}
+                    {index.sizePretty}
                   </Text>
                 </FreeTable.Td>
                 <FreeTable.Td>
                   <Text c="dimmed" size="sm">
-                    {index.sizePretty}
+                    {`${index.schema}.${index.table}`}
                   </Text>
                 </FreeTable.Td>
                 <FreeTable.ActionTd>

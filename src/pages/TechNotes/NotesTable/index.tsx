@@ -92,14 +92,6 @@ const NotesTable = memo(
             text={record.title}
           />
         </FreeTable.Td>
-        <FreeTable.Td>
-          <FreeTruncatedText
-            className={styles.summary}
-            ellipsis="end"
-            lines={2}
-            text={record.summary || EMPTY_CELL}
-          />
-        </FreeTable.Td>
         {hideCategory ? null : (
           <FreeTable.Td className={styles.categoryWidth}>
             <div className={styles.categoryCell}>
@@ -132,6 +124,14 @@ const NotesTable = memo(
         </FreeTable.Td>
         <FreeTable.Td className={cx(styles.timeWidth, styles.time)}>
           {updatedAtLabel(record.updatedAt) || EMPTY_CELL}
+        </FreeTable.Td>
+        <FreeTable.Td>
+          <FreeTruncatedText
+            className={styles.summary}
+            ellipsis="end"
+            lines={2}
+            text={record.summary || EMPTY_CELL}
+          />
         </FreeTable.Td>
         <FreeTable.ActionTd className={styles.actionWidth}>
           <FreeTable.ActionGroup>
@@ -233,9 +233,6 @@ const NotesTable = memo(
                 <span className={styles.count}>({rows.length})</span>
               ) : null}
             </FreeTable.Th>
-            <FreeTable.Th scope="col">
-              描述
-            </FreeTable.Th>
             {hideCategory ? null : (
               <FreeTable.Th className={styles.categoryWidth} scope="col">
                 分类
@@ -255,6 +252,9 @@ const NotesTable = memo(
               sort={sort}
               sortKey="updated"
             />
+            <FreeTable.Th scope="col">
+              描述
+            </FreeTable.Th>
             <FreeTable.ActionTh className={styles.actionWidth} scope="col">
               操作
             </FreeTable.ActionTh>
