@@ -57,14 +57,15 @@ export const STATUS_COLORS: Record<RecordStatus, MantineColor> = {
   mastered: 'teal',
 };
 
-/** 状态筛选值：固定三档状态，没有「全部」入口 */
-export type StatusFilter = RecordStatus;
+/** 状态筛选值：三档状态 + 「全部」（不按状态筛） */
+export type StatusFilter = RecordStatus | 'all';
 
-/** 状态筛选的分段选项：顺序按学习推进（学习中 → 熟悉 → 已掌握） */
+/** 状态筛选的分段选项：「全部」在最前，其后按学习推进（学习中 → 熟悉 → 已掌握） */
 export const STATUS_FILTERS: Array<{
   label: string;
   value: StatusFilter;
 }> = [
+  { label: '全部', value: 'all' },
   { label: '学习中', value: 'learning' },
   { label: '熟悉', value: 'familiar' },
   { label: '已掌握', value: 'mastered' },
@@ -76,8 +77,8 @@ export const STATUS_FILTERS: Array<{
  */
 export const UNCATEGORIZED_CATEGORY = '__uncategorized__';
 
-/** 默认筛选：进来先看学习中，按最近更新倒序 */
-export const DEFAULT_STATUS_FILTER: StatusFilter = 'learning';
+/** 默认筛选：进来先看全部状态（含学习中 / 熟悉 / 已掌握），按最近更新倒序 */
+export const DEFAULT_STATUS_FILTER: StatusFilter = 'all';
 
 /** 表格默认排序：最近更新新的在前，没更新时间的沉到最后 */
 export const DEFAULT_KNOWLEDGE_SORT: KnowledgeSort = {

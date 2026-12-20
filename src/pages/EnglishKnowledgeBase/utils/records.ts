@@ -41,7 +41,10 @@ export const checklistCategoryLabel = (
   key: string,
 ): string => (key === '' ? UNCATEGORIZED_LABEL : categoryLabel(labels, key));
 
-/** 按状态 + 多选分类筛选；分类集合为空表示一项都没勾，筛成空列表 */
+/**
+ * 按状态 + 多选分类筛选；状态给 `all` 表示不按状态筛（三档一起看）。
+ * 分类集合为空表示一项都没勾，筛成空列表。
+ */
 export const filterRecords = (
   records: RecordSummary[],
   status: StatusFilter,
@@ -49,7 +52,7 @@ export const filterRecords = (
 ): RecordSummary[] =>
   records.filter(
     (record) =>
-      record.status === status &&
+      (status === 'all' || record.status === status) &&
       categoryKeys.some(
         (key) => record.categoryKey === realCategoryKey(key),
       ),

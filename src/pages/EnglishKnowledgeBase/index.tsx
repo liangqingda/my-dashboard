@@ -64,7 +64,7 @@ const Review = () => {
   const { categories, records, loading, error, refresh, reload, removeRecord } =
     useReviewRecords();
 
-  /** 状态筛选：默认学习中，按学习推进在学习中 / 熟悉 / 已掌握之间切换，没有「全部」 */
+  /** 状态筛选：默认「全部」，再按学习推进在学习中 / 熟悉 / 已掌握之间切换 */
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(
     DEFAULT_STATUS_FILTER,
   );
@@ -309,7 +309,7 @@ const Review = () => {
 
   /**
    * 标题旁的上限说明：有分类被截过才挂一条纯文案——没被截断就不用额外交代，
-   * 口径跟表头计数（`展示 / 命中`）同一套；不做悬停 tip，直接写清每类按什么排序取前几条。
+   * 口径跟表头计数（`展示 / 命中`）同一套；不做悬停 tip，直接写清每类各状态按什么排序取前几条。
    */
   const stats = useMemo<MenuContentStat[]>(
     () =>
@@ -317,7 +317,7 @@ const Review = () => {
         ? [
             {
               label: '',
-              value: `每类按${SORT_LABELS[sort.key]}取前 ${LIST_LIMIT} 条`,
+              value: `每类各状态按${SORT_LABELS[sort.key]}取前 ${LIST_LIMIT} 条`,
             },
           ]
         : [],
