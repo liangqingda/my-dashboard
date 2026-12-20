@@ -9,6 +9,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { onPageRefresh } from '@/utils/page-refresh';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
+import { useUrlFilterParam } from '@/hooks/useUrlFilterParam';
+import { KEYWORD_PARAM } from '@/utils/filter-query';
+import { STRING_CODEC } from '@/utils/local-storage';
 
 import type { FilesActionsPanel } from '../FilesActions/types';
 import type { EntryGroupKey } from '../types';
@@ -161,8 +164,8 @@ export const useFilesPageState = () => {
 
   /** 同时只开一块弹层：收藏 / 筛选 */
   const [openPanel, setOpenPanel] = useState<FilesActionsPanel | null>(null);
-  /** 文件名关键词；会话内状态，不持久化 */
-  const [keyword, setKeyword] = useState('');
+  /** 文件名关键词：提现在地址栏 `q`，敲一个字符就即时生效；空串即不带参数 */
+  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, STRING_CODEC);
 
   // 页面标题栏的「刷新当前页面」：静默重读当前目录，失败由订阅方弹提示
   useEffect(() => onPageRefresh(reload), [reload]);

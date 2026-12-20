@@ -6,6 +6,7 @@
 import type { MantineColor } from '@mantine/core';
 
 import type { SortDirection } from '@/hooks/useTableSort';
+import { createChoiceParamCodec } from '@/utils/filter-query';
 import { scopedStorageKey } from '@/utils/page-storage';
 
 import type { KnowledgeSort, KnowledgeSortKey, RecordStatus } from './types';
@@ -60,6 +61,9 @@ export const STATUS_COLORS: Record<RecordStatus, MantineColor> = {
 /** 状态筛选值：三档状态 + 「全部」（不按状态筛） */
 export type StatusFilter = RecordStatus | 'all';
 
+/** 状态筛选的地址栏参数名：缺省档「全部」不写参数 */
+export const STATUS_PARAM = 'status';
+
 /** 状态筛选的分段选项：「全部」在最前，其后按学习推进（学习中 → 熟悉 → 已掌握） */
 export const STATUS_FILTERS: Array<{
   label: string;
@@ -79,6 +83,12 @@ export const UNCATEGORIZED_CATEGORY = '__uncategorized__';
 
 /** 默认筛选：进来先看全部状态（含学习中 / 熟悉 / 已掌握），按最近更新倒序 */
 export const DEFAULT_STATUS_FILTER: StatusFilter = 'all';
+
+/** 状态筛选的编解码：只认四档，读不出来的值回落「全部」；缺省档不写进地址栏 */
+export const STATUS_PARAM_CODEC = createChoiceParamCodec<StatusFilter>(
+  STATUS_FILTERS.map((filter) => filter.value),
+  DEFAULT_STATUS_FILTER,
+);
 
 /** 表格默认排序：最近更新新的在前，没更新时间的沉到最后 */
 export const DEFAULT_KNOWLEDGE_SORT: KnowledgeSort = {

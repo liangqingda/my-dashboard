@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { UnstyledButton } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
@@ -9,8 +9,10 @@ import CollectionShell from '@/components/panels/CollectionShell';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
+import { useUrlFilterParam } from '@/hooks/useUrlFilterParam';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { cx } from '@/utils/cx';
+import { KEY_LIST_PARAM_CODEC } from '@/utils/filter-query';
 import { isoMs } from '@/utils/group-recency';
 import { onPageRefresh } from '@/utils/page-refresh';
 
@@ -22,6 +24,7 @@ import NotesTable from './NotesTable';
 import {
   DEFAULT_SORT,
   GROUPED_STORAGE_KEY,
+  KIND_PARAM,
   SORT_DEFAULTS,
   VIEW_MODES,
   VIEW_MODE_STORAGE_KEY,
@@ -47,8 +50,8 @@ import styles from './index.scss';
  * 公考页：把 learn-gov-job 的知识点笔记、错题与练习记录放在同一页看。
  *
  * 看板按科目分列、表格平铺、网格按分类逐层翻，三档共用同一份筛选与排序。筛选分两处：
- * 标题栏筛选按钮里是关键词、复习状态与分类（记 localStorage；类型不在这里）；
- * 标题右侧指标点「知识点 / 错题 / 练习记录」可多选，再点一次取消。两处条件叠加生效。
+ * 标题栏筛选按钮里是关键词、复习状态与分类（进地址栏 query）；类型不在面板里，
+ * 由标题右侧指标点「知识点 / 错题 / 练习记录」多选，再点一次取消。两处条件叠加生效。
  * 预览只读——正文、复习排期与掌握状态都由数据仓库自己的脚本写，这一页不提供写入口。
  */
 const GovJobNotes = () => {
@@ -60,14 +63,17 @@ const GovJobNotes = () => {
   /** 分类键 → 标题 / 图标 / 列顺序 */
   const maps = useMemo(() => buildCategoryMaps(categories), [categories]);
 
-  /** 筛选面板的条件（关键词 / 下次复习 / 分类）：条件持久化在 hook 里 */
+  /** 筛选面板的条件（关键词 / 下次复习 / 分类）：条件记在地址栏 query 里 */
   const notesFilter = useNotesFilter(maps);
   const [notesFilterOpen, setNotesFilterOpen] = useState(false);
   /** 筛选动作本身是稳定的：单独取出来，避免筛选对象一变就整页重排 */
   const applyFilter = notesFilter.apply;
 
-  /** 标题栏指标当筛选：类型可多选，空 = 全部 */
-  const [kindFilters, setKindFilters] = useState<GovJobKind[]>([]);
+  /** 标题栏指标当筛选：类型可多选（进地址栏 `kind`），空 = 全部 */
+  const [kindFilters, setKindFilters] = useUrlFilterParam<string[]>(
+    KIND_PARAM,
+    KEY_LIST_PARAM_CODEC,
+  );
   const filtering = notesFilter.active || kindFilters.length > 0;
 
   /** 展示形式：看板 / 表格 / 文件夹网格，偏好记在 localStorage */
@@ -88,12 +94,8 @@ const GovJobNotes = () => {
     return sortItems(kept, sort, maps);
   }, [applyFilter, items, kindFilters, maps, sort]);
 
-  /** 看板只留选中分类的那几列；面板没选分类就是全部列 */
+  /** 看板只留选中分类的那几列：缺参数时全选，一个没勾就没有列 */
   const boardCategories = useMemo(() => {
-    if (notesFilter.categoryKeys.length === 0) {
-      return categories;
-    }
-
     const selected = new Set(notesFilter.categoryKeys);
 
     return categories.filter((category) => selected.has(category.key));
@@ -148,12 +150,15 @@ const GovJobNotes = () => {
         };
 
   /** 类型筛选可多选：点一下加入、再点一次退出，全部退出即恢复不限 */
-  const toggleKind = (kind: GovJobKind) =>
-    setKindFilters((current) =>
-      current.includes(kind)
-        ? current.filter((item) => item !== kind)
-        : [...current, kind],
-    );
+  const toggleKind = useCallback(
+    (kind: GovJobKind) =>
+      setKindFilters(
+        kindFilters.includes(kind)
+          ? kindFilters.filter((item) => item !== kind)
+          : [...kindFilters, kind],
+      ),
+    [kindFilters, setKindFilters],
+  );
 
   /**
    * 网格里这一层的条目：名称 + 更新时间，末行跟着一句类型（知识点 / 错题 / 练习记录）；
@@ -227,7 +232,7 @@ const GovJobNotes = () => {
           ]
         : []),
     ];
-  }, [items, kindFilters]);
+  }, [items, kindFilters, toggleKind]);
 
   return (
     <>

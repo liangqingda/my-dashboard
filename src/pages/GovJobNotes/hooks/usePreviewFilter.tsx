@@ -11,6 +11,7 @@ import { useCallback, useMemo } from 'react';
 import type { MarkdownPreviewFilter } from '@/components/modals/MarkdownPreviewModal';
 import MarkdownPreviewFilterPanel from '@/components/panels/MarkdownPreviewFilterPanel';
 import { useStoredState } from '@/hooks/useStoredState';
+import { STRING_CODEC } from '@/utils/local-storage';
 
 import {
   PREVIEW_ALL_SCOPE,
@@ -19,7 +20,6 @@ import {
   PREVIEW_SCOPE_CODEC,
   PREVIEW_SCOPE_STORAGE_KEY,
   PREVIEW_WRONG_SCOPE,
-  TEXT_CODEC,
 } from '../constants';
 import {
   filterGovJobMarkdown,
@@ -41,7 +41,7 @@ export const usePreviewFilter = (
   );
   const [keyword, setKeyword] = useStoredState<string>(
     PREVIEW_KEYWORD_STORAGE_KEY,
-    TEXT_CODEC,
+    STRING_CODEC,
   );
 
   /** 当前正文的小节：同名合并、按出现顺序 */

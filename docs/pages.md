@@ -212,7 +212,12 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
       目录打不开（路径不在、盘已拔出）时把地址栏 `replace` 回上一个能打开的目录，不留一个打不开的链接。
     - 弹窗 / 预览的开合只 `replace` 不压历史栈：文件页图片 / 视频 / Markdown 三扇预览共用一条 `note`
       （值是文件绝对路径，同一时刻只会开一扇），恢复时按文件分类找到对应的那一扇、走它自己的打开入口。
-      筛选、关键词、视图形态这类展示偏好仍留 localStorage，不进 URL。
+      视图形态、分组开关这类展示偏好仍留 localStorage，不进 URL。
+    - **列表筛选条件也进 URL**，与下钻层级同一份 query：关键词 `q`、分类 `category`、时间范围 `range`、
+      指定日期 `date`、复习状态 `due`、类型 `kind`、文件类型 `type`、知识库状态 `status`。缺省档不写参数；
+      分类「一个都不勾」用 `*` 占位，与「没写参数 = 全选」区分开，避免刷新后把筛空悄悄还原成全部。
+      改动一律 `replace`（敲关键词不攒历史栈），读写收口在 `@/hooks/useUrlFilterParam` 与
+      `@/hooks/useUrlCategoryFilter`，编解码在 `@/utils/filter-query`；筛选不再落 localStorage。
     - `setSearchParams` 只接收 query 初始化值（对象 / `URLSearchParams` / 查询串），不能把带 pathname 的整段
       href 传进去——前导路径会被当成裸参数键编码进 query；改目标参数用函数式更新，其余参数原样保留。
     - 记录键优先用记录自带的短 ID（技术方案与知识库用 `record.id`、公考用 `item.id`、英语笔记用

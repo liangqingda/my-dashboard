@@ -8,8 +8,8 @@
  */
 
 import type { SortDirection } from '@/hooks/useTableSort';
+import { createChoiceParamCodec } from '@/utils/filter-query';
 import { createChoiceCodec } from '@/utils/local-storage';
-import type { StoredCodec } from '@/utils/local-storage';
 import { scopedStorageKey } from '@/utils/page-storage';
 
 import type {
@@ -172,15 +172,6 @@ export const FILTER_SCOPE_CODEC = createChoiceCodec<NoteFilterScope>(
 );
 
 /**
- * 原样存字符串的编解码：没写过就是空串。
- * 预览关键词、列表的指定日期与分类键都用它——三者都只是「一段原样保留的文本」。
- */
-export const TEXT_CODEC: StoredCodec<string> = {
-  decode: (raw) => raw ?? '',
-  encode: (value) => value,
-};
-
-/**
  * 列表筛选里「未分类」的占位键：认不出分类的笔记，分类键是空串，
  * 面板条目与勾选集合里换这个值指代它，真要匹配时再换回空串
  * （见 `utils/filter-notes`）。
@@ -188,63 +179,11 @@ export const TEXT_CODEC: StoredCodec<string> = {
 export const UNCATEGORIZED_CATEGORY = '__uncategorized__';
 
 /**
- * 列表筛选的存储键：关键词、时间范围、指定日期、分类分四个键存。
- * 和预览筛选一样黏住——刷新页面重新进入仍沿用上次的条件。
+ * 时间范围的编解码：只认六档，读不出来的值回落「全部时间」；缺省档不写进地址栏。
+ * 列表筛选参数名与技术笔记页同一套（`utils/filter-query` 的 `KEYWORD_PARAM` /
+ * `RANGE_PARAM` / `DATE_PARAM` / `CATEGORY_PARAM`）。
  */
-export const NOTES_FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'notes-filter-keyword',
-);
-
-export const NOTES_FILTER_RANGE_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'notes-filter-range',
-);
-
-export const NOTES_FILTER_DATE_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'notes-filter-date',
-);
-
-export const NOTES_FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'notes-filter-category',
-);
-
-/** 时间范围的编解码：只认六档，写坏的存储值回落「全部时间」 */
-export const NOTES_FILTER_RANGE_CODEC = createChoiceCodec<NotesTimeRange>(
+export const NOTES_FILTER_RANGE_CODEC = createChoiceParamCodec<NotesTimeRange>(
   ['all', 'hour', 'day', 'week', 'month', 'date'],
   'all',
 );
-
-/**
- * 已选分类键的编解码：存 JSON 字符串数组，逐项校验去重；没写过、写坏了回落空数组。
- * 空数组是用户主动一个都不勾（会筛成空列表）的边界情形，默认全选由 hook 首次取到
- * 分类清单时补，不靠这个 codec。
- */
-export const CATEGORY_KEYS_CODEC: StoredCodec<string[]> = {
-  decode: (raw) => {
-    if (raw === null) {
-      return [];
-    }
-
-    let parsed: unknown;
-
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      return [];
-    }
-
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    return [
-      ...new Set(
-        parsed.filter((item): item is string => typeof item === 'string'),
-      ),
-    ];
-  },
-  encode: (value) => JSON.stringify(value),
-};

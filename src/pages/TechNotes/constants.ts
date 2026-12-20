@@ -4,7 +4,7 @@
  */
 
 import type { SortDirection } from '@/hooks/useTableSort';
-import { createChoiceCodec, type StoredCodec } from '@/utils/local-storage';
+import { createChoiceParamCodec } from '@/utils/filter-query';
 import { scopedStorageKey } from '@/utils/page-storage';
 
 import type { NotesTimeRange, TechSort, TechSortKey } from './types';
@@ -39,70 +39,6 @@ export const NOTE_CACHE_LIMIT = 20;
 export const NOTE_CACHE_TTL_MS = 10 * 60 * 1000;
 
 /**
- * 原样存字符串的编解码：没写过就是空串。
- * 列表的关键词、指定日期与分类键都用它——三者都只是「一段原样保留的文本」。
- */
-export const TEXT_CODEC: StoredCodec<string> = {
-  decode: (raw) => raw ?? '',
-  encode: (value) => value,
-};
-
-/**
- * 列表筛选的存储键：关键词、时间范围、指定日期、分类分四个键存。
- * 和英语笔记页一样黏住——刷新页面重新进入仍沿用上次的条件。
- */
-export const NOTES_FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'notes-filter-keyword',
-);
-
-export const NOTES_FILTER_RANGE_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'notes-filter-range',
-);
-
-export const NOTES_FILTER_DATE_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'notes-filter-date',
-);
-
-export const NOTES_FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'notes-filter-category',
-);
-
-/**
- * 已选分类键的编解码：存 JSON 字符串数组，逐项校验去重；没写过、写坏了回落空数组
- * （全部分类）。空数组是「不按分类筛」的合法默认态，区别于用户主动一个都不勾的边界情形。
- */
-export const CATEGORY_KEYS_CODEC: StoredCodec<string[]> = {
-  decode: (raw) => {
-    if (raw === null) {
-      return [];
-    }
-
-    let parsed: unknown;
-
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      return [];
-    }
-
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    const RAW_KEYS = parsed.filter(
-      (item): item is string => typeof item === 'string',
-    );
-
-    return [...new Set(RAW_KEYS)];
-  },
-  encode: (value) => JSON.stringify(value),
-};
-
-/**
  * 分组显示的存储键：刷新页面后保持上次的选择。
  * 默认开启——表格一进来就按分类切段（网格里分类本身是文件夹，分组那一行自动收起）。
  */
@@ -126,8 +62,11 @@ export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
   'view-mode',
 );
 
-/** 时间范围的编解码：只认六档，写坏的存储值回落「全部时间」 */
-export const NOTES_FILTER_RANGE_CODEC = createChoiceCodec<NotesTimeRange>(
+/**
+ * 时间范围的编解码：只认六档，读不出来的值回落「全部时间」；缺省档不写进地址栏。
+ * 列表筛选全部记在 query 上，这一份也用于筛选面板把下拉值换回档位。
+ */
+export const NOTES_FILTER_RANGE_CODEC = createChoiceParamCodec<NotesTimeRange>(
   ['all', 'hour', 'day', 'week', 'month', 'date'],
   'all',
 );

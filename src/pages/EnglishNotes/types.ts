@@ -298,7 +298,7 @@ export type UseNoteFilterResult = {
   active: boolean;
   /** 改范围（写回 localStorage） */
   setScope: (scope: NoteFilterScope) => void;
-  /** 改关键词（写回 localStorage） */
+  /** 改关键词（写回地址栏 query `q`） */
   setKeyword: (keyword: string) => void;
   /** 清空条件：回到「全部内容 + 无关键词」 */
   reset: () => void;
@@ -420,13 +420,13 @@ export type UseNotesFilterResult = {
   categoriesFiltered: boolean;
   /** 是否有条件生效（决定 header 筛选图标的高亮与空结果文案） */
   active: boolean;
-  /** 改关键词（写回 localStorage） */
+  /** 改关键词（写回地址栏 query `q`） */
   setKeyword: (keyword: string) => void;
-  /** 改时间范围（写回 localStorage；切到「指定日期」时补上今天的日期） */
+  /** 改时间范围（写回地址栏 query `range`；切到「指定日期」时补上今天的日期） */
   setRange: (range: NotesTimeRange) => void;
-  /** 改指定日期（写回 localStorage） */
+  /** 改指定日期（写回地址栏 query `date`） */
   setDate: (date: string) => void;
-  /** 换一批已选分类（写回 localStorage） */
+  /** 换一批已选分类（写回地址栏 query `category`；勾满即摘掉参数） */
   setCategoryKeys: (keys: string[]) => void;
   /** 清空条件：回到「无关键词 + 全部时间 + 全部分类」 */
   reset: () => void;

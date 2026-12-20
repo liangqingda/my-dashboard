@@ -1,0 +1,81 @@
+/**
+ * 列表筛选条件在地址栏 query 上的编解码。
+ *
+ * 筛选条件不落 localStorage：关键词、时间范围、分类、状态、类型都写进 query，
+ * 刷新、复制链接、新标签页打开都回到同一份筛选。缺省档一律不写参数，
+ * 地址栏只在用户真的收窄条件后才多出参数；分类这类键链沿用
+ * `utils/route-query` 的逗号链口径（整段编码，空段用 `-` 占位）。
+ */
+
+import { decodeTrailKeys, encodeTrailKeys } from './route-query';
+
+/**
+ * 各列表页共用的参数名：同一类条件在全站用同一个拼法，链接一眼能读懂。
+ * 页面专属的档位（复习状态 `due`、类型 `kind`、文件类型 `type`）留在各自 `constants.ts`。
+ */
+export const KEYWORD_PARAM = 'q';
+
+export const CATEGORY_PARAM = 'category';
+
+export const RANGE_PARAM = 'range';
+
+export const DATE_PARAM = 'date';
+
+/** 一个查询参数的编解码；`decode` 收到 null 表示地址栏上没有这个参数 */
+export type QueryParamCodec<T> = {
+  /** 从 query 原值还原条件；null 走缺省档 */
+  decode: (raw: string | null) => T;
+  /** 把条件编成 query 值；空串表示摘掉该参数 */
+  encode: (value: T) => string;
+};
+
+/**
+ * 单选取值的编解码（时间范围、复习状态、学习状态这类固定档位）：
+ * 不在 choices 里的值（手改坏的链接、改版后残留的旧档）回落缺省档；
+ * 缺省档不写进 query。
+ */
+export const createChoiceParamCodec = <T extends string>(
+  choices: readonly T[],
+  fallback: T,
+): QueryParamCodec<T> => ({
+  decode: (raw) =>
+    raw !== null && (choices as readonly string[]).includes(raw)
+      ? (raw as T)
+      : fallback,
+  encode: (value) => (value === fallback ? '' : value),
+});
+
+/**
+ * 分类多选里「一个都没勾」的占位值。
+ *
+ * 空参数本身表示「没写 = 全选」，不能再承担「勾了零项」——两者都要能表达：
+ * 全选不写参数，一项都不勾写 `*`，否则刷新后「筛成空列表」会被悄悄还原成全部。
+ */
+export const NONE_SELECTED_PARAM = '*';
+
+/**
+ * 分类多选的编解码：`null` 是「地址栏上没这个参数」= 全选；数组是勾中的键
+ * （空数组即一项都没勾）。
+ */
+export const CATEGORY_PARAM_CODEC: QueryParamCodec<string[] | null> = {
+  decode: (raw) => {
+    if (raw === null) {
+      return null;
+    }
+
+    return raw === NONE_SELECTED_PARAM ? [] : decodeTrailKeys(raw);
+  },
+  encode: (value) => {
+    if (value === null) {
+      return '';
+    }
+
+    return value.length === 0 ? NONE_SELECTED_PARAM : encodeTrailKeys(value);
+  },
+};
+
+/** 类型多选（缺省即不限，空数组就是全部）的编解码：没勾任何类型时不写参数 */
+export const KEY_LIST_PARAM_CODEC: QueryParamCodec<string[]> = {
+  decode: (raw) => (raw === null ? [] : decodeTrailKeys(raw)),
+  encode: (value) => (value.length === 0 ? '' : encodeTrailKeys(value)),
+};

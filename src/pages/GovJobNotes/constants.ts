@@ -6,7 +6,7 @@
  */
 
 import type { SortDirection } from '@/hooks/useTableSort';
-import { createChoiceCodec } from '@/utils/local-storage';
+import { createChoiceParamCodec } from '@/utils/filter-query';
 import type { StoredCodec } from '@/utils/local-storage';
 import { scopedStorageKey } from '@/utils/page-storage';
 
@@ -58,21 +58,13 @@ export const GROUPED_STORAGE_KEY = scopedStorageKey(
   'grouped',
 );
 
-/** 筛选面板的存储键：关键词、分类、复习状态分三个键存 */
-export const FILTER_KEYWORD_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'filter-keyword',
-);
+/**
+ * 筛选面板与标题指标的地址栏参数名：关键词 / 分类沿用全站拼法，
+ * 复习状态与类型是本页专属档位。条件全部记在 query 上，缺省档不写参数。
+ */
+export const DUE_PARAM = 'due';
 
-export const FILTER_CATEGORY_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'filter-category',
-);
-
-export const FILTER_DUE_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'filter-due',
-);
+export const KIND_PARAM = 'kind';
 
 /** 预览筛选：不按小节筛时的范围值 */
 export const PREVIEW_ALL_SCOPE = 'all';
@@ -104,45 +96,11 @@ export const PREVIEW_KEYWORD_STORAGE_KEY = scopedStorageKey(
   'preview-keyword',
 );
 
-/** 字符串数组的编解码：存 JSON 数组，逐项校验、去重；没写过或写坏了回落空数组 */
-export const STRING_LIST_CODEC: StoredCodec<string[]> = {
-  decode: (raw) => {
-    if (raw === null) {
-      return [];
-    }
-
-    let parsed: unknown;
-
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      return [];
-    }
-
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    return [
-      ...new Set(
-        parsed.filter((item): item is string => typeof item === 'string'),
-      ),
-    ];
-  },
-  encode: (value) => JSON.stringify(value),
-};
-
-/** 复习状态的编解码：只认五档，写坏的存储值回落「全部」 */
-export const DUE_CODEC = createChoiceCodec<GovJobDue>(
+/** 复习状态的编解码：只认五档，读不出来的值回落「全部」；缺省档不写进地址栏 */
+export const DUE_CODEC = createChoiceParamCodec<GovJobDue>(
   ['all', 'overdue', 'today', 'week', 'unscheduled'],
   'all',
 );
-
-/** 原样存字符串的编解码：没写过就是空串（关键词用它） */
-export const TEXT_CODEC: StoredCodec<string> = {
-  decode: (raw) => raw ?? '',
-  encode: (value) => value,
-};
 
 /**
  * 预览范围的编解码：存小节标题原文（可能是中文、数字、emoji）。

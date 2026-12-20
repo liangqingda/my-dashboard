@@ -5,7 +5,7 @@
  * 类型不在这里：它已经放到标题栏指标上，点一下即时切换（见页面 `index.tsx`）。
  * 分类复选走公共 `FreeCheckList`：全选行三态、整行热区、分割线都在组件里；
  * 默认全部分类都勾上，一个都没勾会筛成空列表。面板本身无状态：
- * 条件由页面持有并持久化（见 `hooks/useNotesFilter`）。
+ * 条件由页面持有并写进地址栏 query（见 `hooks/useNotesFilter`，类型在 `kind` 上）。
  */
 
 import { useCallback, useState } from 'react';

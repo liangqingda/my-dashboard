@@ -68,7 +68,7 @@ const TechNotes = () => {
     [categories],
   );
 
-  /** 列表筛选条件（关键词 + 时间范围 + 指定日期 + 分类）：条件持久化在 hook 里 */
+  /** 列表筛选条件（关键词 + 时间范围 + 指定日期 + 分类）：条件记在地址栏 query 里 */
   const notesFilter = useNotesFilter(categoryLabels);
   const [notesFilterOpen, setNotesFilterOpen] = useState(false);
 

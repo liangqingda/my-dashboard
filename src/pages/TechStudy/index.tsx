@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
+import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import CollectionGrid from '@/components/panels/CollectionGrid';
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
@@ -11,9 +12,13 @@ import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
+import { useUrlCategoryFilter } from '@/hooks/useUrlCategoryFilter';
+import { useUrlFilterParam } from '@/hooks/useUrlFilterParam';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isoMs } from '@/utils/group-recency';
 import { groupRowsByTag, visibleGroupRows } from '@/utils/grouped-rows';
+import { CATEGORY_PARAM, KEYWORD_PARAM } from '@/utils/filter-query';
+import { STRING_CODEC } from '@/utils/local-storage';
 import { onPageRefresh } from '@/utils/page-refresh';
 import type { StudyRecord } from '@/utils/study-notes';
 
@@ -62,10 +67,20 @@ const TechStudy = () => {
   // 页面标题栏的「刷新当前页面」：重新扫一次目录
   useEffect(() => onPageRefresh(reload), [reload]);
 
-  /** 分类键：默认全选，取消全部等于一篇都不看（与方案页筛选同一口径） */
-  const [categoryKeys, setCategoryKeys] = useState<string[]>([]);
-  /** 关键词：标题与路径里匹配，敲一个字符就即时生效 */
-  const [keyword, setKeyword] = useState('');
+  /**
+   * 分类键：缺省即全选（地址栏不带 `category`），收窄后才把勾中的键写进 query；
+   * 清单晚于首次渲染到达，URL 上残留的旧键按交集过滤，不会把列表筛成空。
+   */
+  const allKeys = useMemo(
+    () => categories.map((category) => category.key),
+    [categories],
+  );
+  const { keys: categoryKeys, setKeys: setCategoryKeys } = useUrlCategoryFilter(
+    CATEGORY_PARAM,
+    allKeys,
+  );
+  /** 关键词：标题与路径里匹配，敲一个字符就即时生效；值进地址栏 `q` */
+  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, STRING_CODEC);
   const [filterOpen, setFilterOpen] = useState(false);
 
   /** 分组偏好：只记「是否分组」，默认分组；打开后按分类 + 目录层级切段（段头吸顶） */
@@ -77,28 +92,6 @@ const TechStudy = () => {
   const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
   /** 列表设置弹层是否打开：由页面持有，关掉页面时不留一个悬着的弹层 */
   const [settingsOpen, setSettingsOpen] = useState(false);
-
-  const allKeys = useMemo(
-    () => categories.map((category) => category.key),
-    [categories],
-  );
-  /** 清单首次到达时全选一次；之后只摘掉已经不存在的分类，不再覆盖用户的选择 */
-  const initialized = useRef(false);
-
-  useEffect(() => {
-    if (allKeys.length === 0) {
-      return;
-    }
-
-    if (!initialized.current) {
-      initialized.current = true;
-      setCategoryKeys(allKeys);
-
-      return;
-    }
-
-    setCategoryKeys((current) => current.filter((key) => allKeys.includes(key)));
-  }, [allKeys]);
 
   /** 表格排序：默认更新时间新的在前；点同列反转、换列用该列自然默认 */
   const { sort, sortBy } = useTableSort(DEFAULT_STUDY_SORT, STUDY_SORT_DEFAULTS);
@@ -168,9 +161,11 @@ const TechStudy = () => {
   const resetFilter = useCallback(() => {
     setKeyword('');
     setCategoryKeys(allKeys);
-  }, [allKeys]);
+  }, [allKeys, setCategoryKeys, setKeyword]);
 
-  const filterActive = keyword.trim() !== '' || categoryKeys.length < allKeys.length;
+  const filterActive =
+    keyword.trim() !== '' ||
+    isCheckSelectionNarrowed(allKeys, categoryKeys);
 
   /** 列表 / 网格条目的程序坞能力：与预览窗 header 同一份判据（`useNoteDock`） */
   const noteDock = useNoteDock(STUDY_STORAGE_SCOPE);

@@ -1,11 +1,11 @@
 # 列表筛选面板（`NotesFilter`）
 
-英语笔记页 header 上「筛选笔记」按钮点开的那块面板。**面板本身无状态**：条件由页面持有并持久化
-（`pages/EnglishNotes/hooks/useNotesFilter`，四个 localStorage key 见页面 `constants.ts`），
-刷新页面重新进入后沿用上次的条件；面板只负责展示与回传。
+英语笔记页 header 上「筛选笔记」按钮点开的那块面板。**面板本身无状态**：条件由页面持有并写进地址栏
+query（`pages/EnglishNotes/hooks/useNotesFilter`，参数名 `q` / `range` / `date` / `category`），
+刷新、复制链接、新标签页打开都回到同一份筛选；面板只负责展示与回传。
 
 与预览弹窗里的 `NoteFilter` 的分工：**这一份筛列表显示哪些笔记**，那一份筛预览正文；
-两者条件互不影响，也各自记各自的存储键。
+两者条件互不影响——列表条件进地址栏，预览条件仍记 localStorage。
 
 ## 筛选项
 

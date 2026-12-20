@@ -189,6 +189,9 @@ export const VIEW_MODE_CODEC = createChoiceCodec<FilesViewMode>(
   'grid',
 );
 
+/** 类型筛选的地址栏参数名：全选时不写参数 */
+export const TYPE_PARAM = 'type';
+
 /** 分类键的固定顺序：筛选档位、全选判断都按这一份 */
 export const FILE_CATEGORY_VALUES = Object.keys(
   FILE_CATEGORY_LABELS,
@@ -202,12 +205,6 @@ export const FILE_CATEGORY_OPTIONS = FILE_CATEGORY_VALUES.map((value) => ({
   label: FILE_CATEGORY_LABELS[value],
   value,
 }));
-
-/** 当前勾选的分类（若干项）；刷新后保留，没写过时全选 */
-export const TYPE_FILTER_STORAGE_KEY = scopedStorageKey(
-  FILES_STORAGE_SCOPE,
-  'type-filter-selected',
-);
 
 /**
  * 拖拽移动的走法：弹窗挑目标 / 直接拖到列表里的文件夹；

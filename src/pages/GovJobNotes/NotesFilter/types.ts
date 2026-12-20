@@ -1,6 +1,6 @@
 import type { GovJobCategory, GovJobDue } from '../types';
 
-/** 筛选面板的入参：条件由页面持有并持久化，面板本身无状态 */
+/** 筛选面板的入参：条件由页面持有（进地址栏），面板本身无状态 */
 export type NotesFilterProps = {
   categories: GovJobCategory[];
   categoryKeys: string[];

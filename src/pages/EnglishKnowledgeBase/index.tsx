@@ -4,7 +4,6 @@ import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 import FilterButton from '@/components/buttons/FilterButton';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import type { CheckListEntry } from '@/components/fields/FreeCheckList/types';
-import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import CollectionGrid from '@/components/panels/CollectionGrid';
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
@@ -23,7 +22,6 @@ import { onPageRefresh } from '@/utils/page-refresh';
 
 import {
   DEFAULT_KNOWLEDGE_SORT,
-  DEFAULT_STATUS_FILTER,
   GROUPED_STORAGE_KEY,
   KNOWLEDGE_SORT_DEFAULTS,
   LIST_LIMIT,
@@ -33,10 +31,10 @@ import {
   VIEW_MODES,
   VIEW_MODE_STORAGE_KEY,
 } from './constants';
-import type { StatusFilter } from './constants';
 import DeleteRecordConfirm from './DeleteRecordConfirm';
 import { useRecordDelete } from './hooks/useRecordDelete';
 import { useRecordDetailNav } from './hooks/useRecordDetailNav';
+import { useRecordsFilter } from './hooks/useRecordsFilter';
 import { useReviewRecords } from './hooks/useReviewRecords';
 import RecordDetailModal from './RecordDetailModal';
 import RecordsFilter from './RecordsFilter';
@@ -47,9 +45,7 @@ import {
   buildCategoryLabels,
   checklistCategoryKey,
   checklistCategoryLabel,
-  filterRecords,
   recordTag,
-  searchRecords,
   slicePerCategory,
   sortRecords,
 } from './utils/records';
@@ -64,15 +60,6 @@ import styles from './index.scss';
 const Review = () => {
   const { categories, records, loading, error, refresh, reload, removeRecord } =
     useReviewRecords();
-
-  /** 状态筛选：默认「全部」，再按学习推进在学习中 / 熟悉 / 已掌握之间切换 */
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>(
-    DEFAULT_STATUS_FILTER,
-  );
-  /** 分类多选：勾选集合存清单占位键，默认全选（清单首次取到后补上） */
-  const [categoryKeys, setCategoryKeys] = useState<string[]>([]);
-  /** 关键词：只在列表已有的摘要字段里过滤，敲一个字符就即时生效 */
-  const [keyword, setKeyword] = useState('');
 
   /** 表格排序：默认最近更新倒序；点同列反转、换列用该列自然默认 */
   const { sort, sortBy } = useTableSort(
@@ -114,29 +101,17 @@ const Review = () => {
     [categoryEntries],
   );
 
-  /** 首次拿到分类清单后默认全选；筛选条件不持久化，刷新页面回到全选 */
-  const categoriesInitialized = useRef(false);
-
-  useEffect(() => {
-    if (categoriesInitialized.current || allCategoryKeys.length === 0) {
-      return;
-    }
-
-    categoriesInitialized.current = true;
-    setCategoryKeys(allCategoryKeys);
-  }, [allCategoryKeys]);
-
-  /** 关键词命中的记录：标题 / 分类标题 / 记录 ID 任一处包含即命中 */
-  const searchedRecords = useMemo(
-    () => searchRecords(records, keyword, categoryLabels),
-    [categoryLabels, keyword, records],
-  );
-
-  /** 当前筛选结果：先关键词，再状态与分类；搜索与筛选始终作用于全库 */
-  const filteredRecords = useMemo(
-    () => filterRecords(searchedRecords, statusFilter, categoryKeys),
-    [categoryKeys, searchedRecords, statusFilter],
-  );
+  /** 筛选条件（状态 / 分类 / 关键词）：全部记在地址栏 query 上 */
+  const filter = useRecordsFilter(records, categoryLabels, allCategoryKeys);
+  const {
+    categoryKeys,
+    filteredRecords,
+    keyword,
+    setCategoryKeys,
+    setKeyword,
+    setStatus: setStatusFilter,
+    status: statusFilter,
+  } = filter;
 
   /**
    * 每个「状态 × 分类」组合先各自按当前排序列截前 `LIST_LIMIT` 条，再合并：
@@ -228,25 +203,12 @@ const Review = () => {
     viewportRef.current?.scrollTo({ top: 0 });
   }, [detail]);
 
-  /** 分类勾选是否真的收窄：勾满不算条件，一个没勾也算条件（会筛成空列表） */
-  const categoriesFiltered = isCheckSelectionNarrowed(
-    allCategoryKeys,
-    categoryKeys,
-  );
-
-  /** 有没有筛选条件生效：状态不在默认档 / 分类收窄 / 关键词非空，任一成立即点亮筛选图标 */
-  const filterActive =
-    statusFilter !== DEFAULT_STATUS_FILTER ||
-    categoriesFiltered ||
-    keyword.trim() !== '';
-
-  /** 重置筛选：回到默认状态 + 全部分类 + 无关键词，列表回顶、关详情 */
+  /** 重置筛选：条件回缺省（地址栏同步清掉参数），列表回顶、关详情 */
+  const resetConditions = filter.reset;
   const resetFilter = useCallback(() => {
-    setStatusFilter(DEFAULT_STATUS_FILTER);
-    setCategoryKeys(allCategoryKeys);
-    setKeyword('');
+    resetConditions();
     resetList();
-  }, [allCategoryKeys, resetList]);
+  }, [resetConditions, resetList]);
 
   /** 删除编排：确认框、请求态与提交提示与程序坞详情窗共用 */
   const deletion = useRecordDelete({
@@ -339,7 +301,7 @@ const Review = () => {
       actions={
         <>
           <FilterButton
-            active={filterActive}
+            active={filter.active}
             label="筛选记录"
             onChange={setFilterOpen}
             opened={filterOpen}

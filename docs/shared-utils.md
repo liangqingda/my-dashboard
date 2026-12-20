@@ -83,10 +83,10 @@
   页面 / 组件已经知道自己标识的地方用 `scopedStorageKey(scope, capability)`，别一处手拼、一处走工具。
 - **改名即失效，不写兼容**：本项目单人本地自用，页面标识或字段名一改，旧键里的偏好就直接不读；
   不写旧键迁移、不保留旧字段别名。
-- 例：`english-notes:view-mode`、`english-notes:notes-filter-range`、
+- 例：`english-notes:view-mode`、`english-notes:filter-scope`（预览正文筛选，列表筛选已改走地址栏）、
   `english-notes:markdown-preview`、`english-notes:anchor-section-preview`、
   `english-notes:fullscreen`、
-  `files:current-dir`、`files:favorites`、`files:type-filter`、`files:view-mode`、
+  `files:current-dir`、`files:favorites`、`files:view-mode`、
   `files:video-preview`（视频预览的一组偏好）、`files:video-open-mode`、`files:video-app`。
 - **应用级偏好**（整个工作台共用、不属于某一页，如主导航收起、程序坞）用 `app:<能力>`：
   `app:dock`、`app:dock-open`、`app:sidebar`、`app:markdown-scroll`、`app:video-progress`。

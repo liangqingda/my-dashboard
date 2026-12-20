@@ -2,13 +2,13 @@ import type { NoteCategory, NotesTimeRange } from '../types';
 
 /** 一个时间范围选项：下拉里的一档 */
 export type NotesRangeOption = {
-  /** 存进 localStorage 的值 */
+  /** 写进地址栏 query 的值 */
   value: NotesTimeRange;
   /** 下拉里的档名 */
   label: string;
 };
 
-/** 列表筛选面板的入参：条件由页面持有（要持久化），面板只负责展示与回传 */
+/** 列表筛选面板的入参：条件由页面持有（进地址栏），面板只负责展示与回传 */
 export type NotesFilterProps = {
   /** 当前关键词；空串表示不按关键词筛 */
   keyword: string;

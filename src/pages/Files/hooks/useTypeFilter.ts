@@ -1,71 +1,32 @@
 /**
  * 文件类型筛选：勾选哪些分类就显示哪些，默认全选；「全部」勾选框随其余项呈选中 / 半选 / 未选。
- * 这里只管「勾了哪几类」（JSON 数组，持久化）。
+ *
+ * 勾中的分类进地址栏 query `type`（全选时不写参数），刷新、复制链接、新标签页打开
+ * 都回到同一份筛选；默认全选与「一个都不勾（筛成空列表）」分开表达，口径见
+ * `utils/filter-query` 的 `CATEGORY_PARAM_CODEC`。
  */
 
 import { useCallback } from 'react';
 
-import { useStoredState } from '@/hooks/useStoredState';
-import type { StoredCodec } from '@/utils/local-storage';
+import { useUrlCategoryFilter } from '@/hooks/useUrlCategoryFilter';
 
-import { FILE_CATEGORY_VALUES, TYPE_FILTER_STORAGE_KEY } from '../constants';
+import { FILE_CATEGORY_VALUES, TYPE_PARAM } from '../constants';
 import type { FileCategory } from '../types';
 
-/** 默认全选 */
-const ALL_CATEGORIES: FileCategory[] = [...FILE_CATEGORY_VALUES];
-
-/**
- * 已选分类的编解码：没写过（`null`）按全选；存 JSON 数组，逐项校验并去重。
- * 存成空数组是「一个都不勾」的合法状态，只有勾完再取消才会回「全部」。
- */
-const selectedCodec: StoredCodec<FileCategory[]> = {
-  decode: (raw) => {
-    if (raw === null) {
-      return ALL_CATEGORIES;
-    }
-
-    let parsed: unknown;
-
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      return ALL_CATEGORIES;
-    }
-
-    if (!Array.isArray(parsed)) {
-      return ALL_CATEGORIES;
-    }
-
-    const seen = new Set<FileCategory>();
-
-    for (const item of parsed) {
-      if (
-        typeof item === 'string' &&
-        (FILE_CATEGORY_VALUES as string[]).includes(item)
-      ) {
-        seen.add(item as FileCategory);
-      }
-    }
-
-    return [...seen];
-  },
-  encode: (value) => JSON.stringify(value),
-};
-
 export const useTypeFilter = () => {
-  const [selected, setSelected] = useStoredState(
-    TYPE_FILTER_STORAGE_KEY,
-    selectedCodec,
+  const { keys, setKeys } = useUrlCategoryFilter<FileCategory>(
+    TYPE_PARAM,
+    FILE_CATEGORY_VALUES,
   );
 
   const onChange = useCallback(
-    (next: FileCategory[]) => setSelected(next),
-    [setSelected],
+    (next: FileCategory[]) => setKeys(next),
+    [setKeys],
   );
 
   return {
     /** 当前勾选的分类 */
-    selected,
+    selected: keys,
     /** 换一批勾选的分类 */
     onChange,
   };
