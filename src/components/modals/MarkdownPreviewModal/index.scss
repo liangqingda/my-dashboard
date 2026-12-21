@@ -66,13 +66,6 @@
    * 与全屏无关——程序坞窗、页面窗、全屏窗走同一档；全屏只多放大 2px 字号（见 `.proseFullscreen`）。
    */
   padding: 22px max(26px, calc((100% - 1020px) / 2)) 18px;
-  /*
-   * 横向溢出不许落在正文这一层：宽表格、宽代码块各自有滚动槽（`ProseTable/.scroll`、
-   * `ProseCode`），弹窗里出现横向滚动条就等于两层滚动抢同一块内容。
-   * 只留纵向（`overflow-y: auto`）；`overflow-x` 显式写 hidden，别再落回 auto 那一档。
-   * 长串（URL、长标识符）靠下面 `.prose p` / `.prose li` 的 `overflow-wrap` 折行，不靠横向滚。
-   */
-  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--app-ink-soft);
@@ -130,8 +123,6 @@
 
 .prose p {
   margin: 0 0 10px;
-  /* 长串没有断点：允许在任意字符处折行，否则它会顶宽正文、逼出弹窗的横向滚动条 */
-  overflow-wrap: anywhere;
 }
 
 /*
@@ -171,7 +162,6 @@
 
 .prose li {
   margin-bottom: 4px;
-  overflow-wrap: anywhere;
 }
 
 /* 加粗只换颜色、不加字重：用夹在正文与标题之间的 --app-ink-strong，避免和标题一样亮 */

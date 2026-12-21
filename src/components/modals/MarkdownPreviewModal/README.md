@@ -105,28 +105,9 @@ hover / 键盘聚焦弹全量（行内代码 / 链接原样进 tip）。这套�
 「记录 ID / 试卷 ID」行、给值格挂公共 `CopyIconButton`（复制这串 ID，复制动作与成功反馈都在按钮里），
 `td` / `th` 挂截断测量与 tip。
 GFM 表格不带列宽信息，列宽由 ProseTable 按内容量现算，不要求作者手写 `colgroup`；
-短列被挤竖排单字的问题由 fixed + 两行省略兜住。
-作者自带 `colgroup` 的 raw HTML 表（基础信息
+短列被挤竖排单字的问题由 fixed + 两行省略兜住。作者自带 `colgroup` 的 raw HTML 表（基础信息
 键值格）不注入权重 colgroup，按内容收窄、紧凑排，四边细线补齐网格。
 这类键值格的值**不按 GFM 列的省略宽度收**：它的值常是整句说明，按列宽收会只剩半行；`.prose table[style] td .text` 单独退回正文排版（`white-space: normal`、清掉省略号与列宽约束），长度仍由 `lines={2}` 收在两行内，表格其余单元格同样是两行上限。
-
-**装不下就整表横向滚，不压列**：各列按自己 0.9 分位的显示宽度（CJK 算两格）估一个舒适宽度，
-每列下限 88px、长句列封顶 320px，加起来写进滚动槽的 `--prose-table-min`，`.sized` 拿它当
-`min-width`。窗比这个总宽宽时 `min-width` 小于 100%，百分比列宽照旧铺满；窗窄了整表收到这个宽度、
-在滚动槽里横向滚——判据仍是量 `scrollWidth > clientWidth`，不要因为「看着挤」去改列宽权重。
-走自定义属性而不是给 `table` 加 inline style：`.prose table[style]` 是作者手写键值表那条分支
-（auto 布局、按内容收窄），GFM 表带上 `style` 会被它一并接走。
-
-**滚动只发生在表格 / 代码块自己那一层**：`.prose` 显式 `overflow-x: hidden`，弹窗里不出现横向
-滚动条——正文层一滚，就和表格槽、代码槽抢同一块内容。判据是 `.prose` 的 `scrollWidth` 与
-`clientWidth` 相等，不等就说明横向溢出漏在正文层。长串（URL、长标识符）不靠横向滚，`.prose p` / `.prose li` 用 `overflow-wrap: anywhere`
-就地折行。
-
-**长表在槽里纵向滚、表头吸顶**：滚动槽 `.scroll` 同时是纵向容器（`overflow: auto`），高度上限
-`62vh`——目录、清单这类长表在表体里滚，表头用 `thead th` 的 `sticky` 留在顶上（底色取
-`--preview-paper`，否则行会从表头底下透出来）。高度上限是给「文档就是一整张表」这类页留的：
-表自己滚、正文不滚，标题和表格头都不被顶走；纯正文的长文档仍由正文层纵向滚，`overflow-y: auto`
-不要改成 hidden。
 
 ### 筛选（内容由调用方定义）
 

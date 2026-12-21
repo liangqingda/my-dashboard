@@ -8,7 +8,7 @@
  * （数据格两行 end 省略、表头单行，截断判断与 tip 都归它）。渲染栈（插件表）仍锁在 `FreeMarkdown`，这里不碰。
  */
 
-import type { ComponentProps, ComponentType, CSSProperties, ReactNode } from 'react';
+import type { ComponentProps, ComponentType, ReactNode } from 'react';
 import { Children, isValidElement } from 'react';
 
 import CopyIconButton from '@/components/buttons/CopyIconButton';
@@ -82,27 +82,14 @@ const ProseTr = ({ children }: ComponentProps<'tr'>) => {
 /** 每列保底占比：长短悬殊时短列不至于被挤成一条缝 */
 const MIN_SHARE = 0.12;
 
-/** 列宽下限：一格按 7px 估（CJK 两格 ≈ 一个字号宽），再加左右内边距；单列封顶不让长句拖成长卷 */
-const UNIT_PX = 7;
-const CELL_PADDING_PX = 20;
-const MIN_COLUMN_PX = 88;
-const MAX_COLUMN_PX = 320;
-
-/** 取 0.9 分位、不看最大值：一格里偶尔的长串不该把整列撑宽 */
-const PERCENTILE = 0.9;
+/** 递归统计节点里的文字长度：纯文本拼好再取长度，只当列宽权重 */
+const textLength = (node: ReactNode): number => readNodeText(node).length;
 
 /**
- * 文字按显示宽度折算成「半角格」：CJK 算两格、ASCII 算一格——列宽下限按它估，
- * 纯字数会把全中文的列估窄一半。
+ * 列宽权重：把 thead / tbody 每一行的单元格文字长度按列累加。跨列的空态 / 段头
+ *（colSpan > 1）不参与——它不代表某一列的内容量。
  */
-const displayUnits = (node: ReactNode): number =>
-  Array.from(readNodeText(node)).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0xff ? 2 : 1), 0);
-
-/**
- * 每列各单元格的文字长度。跨列的空态 / 段头（colSpan > 1）不参与——
- * 它不代表某一列的内容量。
- */
-const columnSamples = (children: ReactNode): number[][] => {
+const columnWeights = (children: ReactNode): number[] => {
   const cells = Children.toArray(children).flatMap((group) => {
     if (!isValidElement(group)) {
       return [];
@@ -131,7 +118,7 @@ const columnSamples = (children: ReactNode): number[][] => {
           return [];
         }
 
-        return [{ index, length: displayUnits(cellChildren) }];
+        return [{ index, length: textLength(cellChildren) }];
       });
     });
   });
@@ -142,30 +129,14 @@ const columnSamples = (children: ReactNode): number[][] => {
     return [];
   }
 
-  return Array.from({ length: maxIndex + 1 }, (_, index) =>
-    cells.filter((cell) => cell.index === index).map((cell) => cell.length));
+  const weights = Array.from({ length: maxIndex + 1 }, () => 0);
+
+  for (const cell of cells) {
+    weights[cell.index] += cell.length;
+  }
+
+  return weights;
 };
-
-/** 列宽权重：各列文字长度之和，只用来在容器里分份额 */
-const columnWeights = (samples: number[][]): number[] =>
-  samples.map((lengths) => lengths.reduce((sum, length) => sum + length, 0));
-
-/**
- * 每列的舒适宽度（px）：按这一列 0.9 分位的文字长度估，短列给一个下限、长句列封顶。
- * 各列加起来的和就是表格的最小总宽——容器装不下时整表在这里横向滚，而不是把每列压成省略号。
- */
-const columnMinWidths = (samples: number[][]): number[] =>
-  samples.map((lengths) => {
-    if (lengths.length === 0) {
-      return MIN_COLUMN_PX;
-    }
-
-    const sorted = lengths.toSorted((a, b) => a - b);
-    const p90 = sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * PERCENTILE) - 1)];
-    const width = p90 * UNIT_PX + CELL_PADDING_PX;
-
-    return Math.min(MAX_COLUMN_PX, Math.max(MIN_COLUMN_PX, Math.round(width)));
-  });
 
 /**
  * 列宽占比：先给每列保底 MIN_SHARE，剩余按 0.9 次幂的文字长度分配——次幂压一压长短悬殊，
@@ -193,32 +164,19 @@ const hasAuthorColgroup = (children: ReactNode): boolean =>
  * 横向滚，不撑破正文栏；只有一列、或作者自带 colgroup 时不挂我们的 colgroup。
  */
 const ProseTable = ({ children }: { children?: ReactNode }) => {
-  const samples = columnSamples(children);
-  const ownColgroup = samples.length > 1 && !hasAuthorColgroup(children);
-  const colgroup = ownColgroup ? (
-    <colgroup>
-      {columnWidths(columnWeights(samples)).map((width) => (
-        <col key={width.toFixed(6)} style={{ width: `${width * 100}%` }} />
-      ))}
-    </colgroup>
-  ) : null;
-  /*
-   * 最小总宽：各列舒适宽度求和。容器比它宽时表格照旧铺满（百分比 colgroup 分份额），
-   * 比它窄时整表收到这个宽度、在滚动槽里横向滚——窄窗下每列仍读得动，不被压成两行省略。
-   * 走自定义属性而不是 `table` 的 inline style：`.prose table[style]` 是作者手写键值表的
-   * 那条分支（auto 布局、按内容收窄），GFM 表带上 style 会被它一并接走。
-   */
-  const minWidth = ownColgroup
-    ? columnMinWidths(samples).reduce((sum, width) => sum + width, 0)
-    : undefined;
+  const weights = columnWeights(children);
+  const colgroup =
+    weights.length > 1 && !hasAuthorColgroup(children) ? (
+      <colgroup>
+        {columnWidths(weights).map((width) => (
+          <col key={width.toFixed(6)} style={{ width: `${width * 100}%` }} />
+        ))}
+      </colgroup>
+    ) : null;
 
   return (
-    <div
-      className={styles.scroll}
-      style={minWidth === undefined ? undefined
-        : ({ '--prose-table-min': `${minWidth}px` } as CSSProperties)}
-    >
-      <table className={styles.sized}>
+    <div className={styles.scroll}>
+      <table>
         {colgroup}
         {children}
       </table>
