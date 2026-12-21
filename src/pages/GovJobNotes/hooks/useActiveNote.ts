@@ -18,7 +18,7 @@ import { fetchGovJobNote } from '../utils/notes-api';
 const READ_ERROR_FALLBACK = '读取笔记正文失败';
 
 /** 这一篇已经不在了：不用空正文冒充，直接把原因写进正文位 */
-const MISSING_BODY = '> 这篇笔记已经不在了，可能刚被移动或删除。';
+export const MISSING_BODY = '> 这篇笔记已经不在了，可能刚被移动或删除。';
 
 /** 入参 */
 type UseActiveNoteOptions = {

@@ -14,7 +14,9 @@ import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import { useUrlCategoryFilter } from '@/hooks/useUrlCategoryFilter';
 import { useUrlFilterParam } from '@/hooks/useUrlFilterParam';
+import { useNoteReferenceStack } from '@/hooks/useNoteReferenceStack';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
+import { getErrorMessage } from '@/utils/error';
 import { isoMs } from '@/utils/group-recency';
 import { groupRowsByTag, visibleGroupRows } from '@/utils/grouped-rows';
 import {
@@ -23,7 +25,8 @@ import {
   QUERY_TEXT_CODEC,
 } from '@/utils/filter-query';
 import { onPageRefresh } from '@/utils/page-refresh';
-import type { StudyRecord } from '@/utils/study-notes';
+import { notify } from '@/utils/notify';
+import { fetchStudyNote, type StudyRecord } from '@/utils/study-notes';
 
 import {
   DEFAULT_STUDY_SORT,
@@ -42,6 +45,7 @@ import StudyTable from './StudyTable';
 import { useActiveStudy } from './hooks/useActiveStudy';
 import { useStudyNotes } from './hooks/useStudyNotes';
 import { buildStudyGridTree } from './utils/grid';
+import { readStudyCache, writeStudyCache } from './utils/note-cache';
 import {
   DIRECTORY_TAG_LABEL,
   isDirectoryNote,
@@ -146,10 +150,24 @@ const TechStudy = () => {
     [collapsedGroups, groups, levelRecords],
   );
 
-  /** 主预览：打开的那篇只留在内存里；正文索引路径点开的引用层另起一层 */
+  /** 主预览：打开的那篇只留在内存里；正文索引路径点开的引用层压到栈上 */
   const activeNote = useActiveStudy({ notes: pageRecords });
-  /** 正文索引路径点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇 */
-  const referenceNote = useActiveStudy({ notes: pageRecords });
+  /**
+   * 正文双链点开的引用层栈：一层层叠在主预览之上，关栈顶回到上一层；
+   * 主预览关闭时整份栈一并清掉，不留下悬空的引用层。
+   */
+  const referenceStack = useNoteReferenceStack<StudyRecord, string>({
+    identify: (record) => record.path,
+    readCache: (record) => readStudyCache(record.path),
+    writeCache: (record, body) => writeStudyCache(record.path, body),
+    fetchBody: (record) => fetchStudyNote(record.path),
+    toContent: (body) => body,
+    onError: (_record, error) =>
+      notify({
+        color: 'red',
+        message: getErrorMessage(error, '读取这篇学习笔记失败'),
+      }),
+  });
 
   /** 列表加载态：数据还没到，先按首屏骨架对待，别铺空列表 */
   const listLoading = loading;
@@ -338,34 +356,40 @@ const TechStudy = () => {
         linkNotes={records}
         loading={activeNote.loading}
         notes={pageRecords}
-        onClose={activeNote.close}
+        onClose={() => {
+          activeNote.close();
+          referenceStack.closeAll();
+        }}
         onNext={activeNote.next}
         onOpen={openRecord}
-        onOpenNote={referenceNote.open}
+        onOpenNote={referenceStack.open}
         onPrevious={activeNote.previous}
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={activeNote.position}
       />
 
-      {/* 双链引用层：叠在主预览之上，返回箭头收起这一层，底下那篇保留 */}
-      <NotePreviewModal
-        active={referenceNote.active}
-        back={{ label: '返回上一篇', onClick: referenceNote.close }}
-        body={referenceNote.body}
-        linkNotes={records}
-        loading={referenceNote.loading}
-        notes={pageRecords}
-        onClose={referenceNote.close}
-        onNext={null}
-        onOpen={referenceNote.open}
-        onOpenNote={referenceNote.open}
-        onPrevious={null}
-        onRefresh={referenceNote.refresh}
-        opened={referenceNote.active !== null}
-        position={undefined}
-        standalone
-      />
+      {/* 双链引用层栈：一层层叠在主预览之上，返回箭头收起栈顶这一层，底下各篇保留 */}
+      {referenceStack.entries.map((entry) => (
+        <NotePreviewModal
+          active={entry.record}
+          back={{ label: '返回上一篇', onClick: referenceStack.closeTop }}
+          body={entry.body}
+          key={entry.record.path}
+          linkNotes={records}
+          loading={entry.loading}
+          notes={pageRecords}
+          onClose={referenceStack.closeTop}
+          onNext={null}
+          onOpen={referenceStack.open}
+          onOpenNote={referenceStack.open}
+          onPrevious={null}
+          onRefresh={referenceStack.refreshTop}
+          opened
+          position={undefined}
+          standalone
+        />
+      ))}
     </>
   );
 };

@@ -10,8 +10,10 @@ import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import { useUrlFilterParam } from '@/hooks/useUrlFilterParam';
+import { useNoteReferenceStack } from '@/hooks/useNoteReferenceStack';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { cx } from '@/utils/cx';
+import { getErrorMessage } from '@/utils/error';
 import { KEY_LIST_PARAM_CODEC } from '@/utils/filter-query';
 import { isoMs } from '@/utils/group-recency';
 import { onPageRefresh } from '@/utils/page-refresh';
@@ -29,11 +31,13 @@ import {
   VIEW_MODES,
   VIEW_MODE_STORAGE_KEY,
 } from './constants';
-import { useActiveNote } from './hooks/useActiveNote';
+import { MISSING_BODY, useActiveNote } from './hooks/useActiveNote';
 import { useGovJobNotes } from './hooks/useGovJobNotes';
 import { useNotesFilter } from './hooks/useNotesFilter';
-import type { GovJobKind } from './types';
+import type { GovJobItem, GovJobKind } from './types';
 import { buildGovJobGridTree } from './utils/grid';
+import { readNoteCache, writeNoteCache } from './utils/note-cache';
+import { fetchGovJobNote } from './utils/notes-api';
 import {
   buildCategoryMaps,
   buildColumns,
@@ -124,13 +128,30 @@ const GovJobNotes = () => {
   const pageItems =
     viewMode.view === 'board' ? visibleItems : gridTrail.node.entries;
 
-  /** 打开的条目、正文与翻篇：只留在内存里，双链引用层另起一层 */
+  /** 打开的条目、正文与翻篇：只留在内存里，双链引用层压到栈上 */
   const activeNote = useActiveNote({ items: pageItems });
   /**
-   * 正文双链点开的那一条：与英语 / 技术笔记同一套——单独一份取数状态，
-   * 再叠一扇只读预览窗，底下那篇连同阅读位置都留着，返回只收掉这一层。
+   * 正文双链点开的引用层栈：一层层叠在主预览之上，关栈顶回到上一层；
+   * 主预览关闭时整份栈一并清掉，不留下悬空的引用层。
    */
-  const referenceNote = useActiveNote({ items: pageItems });
+  const referenceStack = useNoteReferenceStack<GovJobItem, string>({
+    identify: (item) => item.name,
+    readCache: (item) => readNoteCache(item.name),
+    writeCache: (item, body) => writeNoteCache(item.name, body),
+    fetchBody: async (item) => (await fetchGovJobNote(item.name)) ?? MISSING_BODY,
+    toContent: (body) => body,
+    failureContent: (_item, error) =>
+      `> 读取失败：${getErrorMessage(error, '读取笔记正文失败')}`,
+  });
+
+  /** 正文双链按名命中后压栈打开：引用层回调只拿得到笔记名，在这里找回记录 */
+  const openReferenceByName = (name: string) => {
+    const target = items.find((item) => item.name === name);
+
+    if (target !== undefined) {
+      referenceStack.open(target);
+    }
+  };
 
   /** 列表加载态：数据还没到，先按首屏骨架对待，别铺空列表 */
   const listLoading = loading;
@@ -355,33 +376,40 @@ const GovJobNotes = () => {
         items={pageItems}
         linkItems={items}
         loading={activeNote.loading}
-        onClose={activeNote.close}
+        onClose={() => {
+          activeNote.close();
+          referenceStack.closeAll();
+        }}
         onNext={pageItems.length > 1 ? () => activeNote.step(1) : null}
         onOpen={activeNote.open}
-        onOpenNote={referenceNote.open}
+        onOpenNote={openReferenceByName}
         onPrevious={pageItems.length > 1 ? () => activeNote.step(-1) : null}
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={position}
       />
 
-      {/* 双链引用层：叠在主预览之上，返回箭头收起这一层，底下那篇保留 */}
-      <NotePreviewModal
-        active={referenceNote.active}
-        back={{ label: '返回上一篇', onClick: referenceNote.close }}
-        body={referenceNote.content}
-        items={pageItems}
-        linkItems={items}
-        loading={referenceNote.loading}
-        onClose={referenceNote.close}
-        onNext={null}
-        onOpen={referenceNote.open}
-        onPrevious={null}
-        onRefresh={referenceNote.refresh}
-        opened={referenceNote.active !== null}
-        position={undefined}
-        standalone
-      />
+      {/* 双链引用层栈：一层层叠在主预览之上，返回箭头收起栈顶这一层，底下各篇保留 */}
+      {referenceStack.entries.map((entry) => (
+        <NotePreviewModal
+          active={entry.record}
+          back={{ label: '返回上一篇', onClick: referenceStack.closeTop }}
+          body={entry.body}
+          items={pageItems}
+          key={entry.record.name}
+          linkItems={items}
+          loading={entry.loading}
+          onClose={referenceStack.closeTop}
+          onNext={null}
+          onOpen={activeNote.open}
+          onOpenNote={openReferenceByName}
+          onPrevious={null}
+          onRefresh={referenceStack.refreshTop}
+          opened
+          position={undefined}
+          standalone
+        />
+      ))}
     </>
   );
 };

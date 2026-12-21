@@ -49,8 +49,8 @@ type NotePreviewModalProps = {
   opened: boolean;
   position: { index: number; total: number } | undefined;
   remove: ((mode?: NoteDeleteMode) => Promise<void>) | undefined;
-  /** 归档：勾选框状态、二次确认层与真正挪文件（见 `hooks/useActiveNote.ts`） */
-  mastery: UseNoteMasteryResult;
+  /** 归档：勾选框状态、二次确认层与真正挪文件（见 `hooks/useActiveNote.ts`）；引用层不归档，不传 */
+  mastery?: UseNoteMasteryResult;
   /** 叠层引用笔记：不画文件列表 / 归档 / 删除 / 编辑，header 带返回箭头并作为最上层弹窗让位底下那扇 */
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
@@ -106,7 +106,7 @@ const NotePreviewModal = ({
    */
   const mastered = useMemo<MarkdownPreviewMastered | undefined>(
     () =>
-      active === null || standalone
+      active === null || standalone || mastery === undefined
         ? undefined
         : {
             checked: active.mastered,
@@ -127,16 +127,7 @@ const NotePreviewModal = ({
             onConfirm: mastery.confirm,
             onRequest: mastery.request,
           },
-    [
-      active,
-      mastery.cancel,
-      mastery.confirm,
-      mastery.confirming,
-      mastery.mastering,
-      mastery.request,
-      opened,
-      standalone,
-    ],
+    [active, mastery, opened, standalone],
   );
   /**
    * 文件列表（header 的列表图标）：就是页面看得见的那份笔记列表（表格是行序、看板按列铺开），

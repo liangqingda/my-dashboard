@@ -26,8 +26,8 @@ type NotePreviewModalProps = {
   active: TechRecord | null;
   body: string | null;
   loading: boolean;
-  /** 归档状态与动作：勾选框、确认层都走它 */
-  mastery: UseNoteMasteryResult;
+  /** 归档状态与动作：勾选框、确认层都走它；引用层不归档，不传 */
+  mastery?: UseNoteMasteryResult;
   /** 页面看得见的那份笔记列表：文件列表就列这几篇 */
   notes: TechRecord[];
   /** 双链的可命中范围：页面持有的全部记录（筛掉的也要能点开），不传就与 `notes` 同一份 */
@@ -87,7 +87,7 @@ const NotePreviewModal = ({
    * 静态托管没有本机接口，读不到也不该假装能写：那时整块不给。
    */
   const mastered: MarkdownPreviewMastered | undefined = (() => {
-    if (active === null || standalone || !isLocalCapable()) {
+    if (active === null || standalone || !isLocalCapable() || mastery === undefined) {
       return undefined;
     }
 

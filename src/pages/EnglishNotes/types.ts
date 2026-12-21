@@ -6,6 +6,7 @@
 import type { UseCollectionTrailResult } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
 import type { MarkdownSave } from '@/components/modals/MarkdownPreviewModal';
 import type { MarkdownPreviewFilter } from '@/components/modals/MarkdownPreviewModal/types/filter';
+import type { UseNoteReferenceStackResult } from '@/hooks/useNoteReferenceStack';
 import type { UseGroupedPreferenceResult } from '@/hooks/useGroupedPreference';
 import type {
   NotesViewMode,
@@ -380,8 +381,8 @@ export type UseNotesPageStateResult = {
   setNotesFilterOpen: (open: boolean) => void;
   /** 当前打开的那一篇：取正文 / 保存 / 刷新 / 删除 */
   activeNote: UseActiveNoteResult;
-  /** 正文双链点开的引用层：独立叠在主预览之上，关上层回到当前这一篇 */
-  referenceNote: UseActiveNoteResult;
+  /** 正文双链点开的引用层栈：一层层叠在主预览之上，关栈顶回到上一层 */
+  referenceStack: UseNoteReferenceStackResult<NoteSummary, NoteBody>;
   /** 预览窗是否只是收进了程序坞：保留正文，恢复时同一套操作还能用 */
   previewMinimized: boolean;
   /** 把预览窗收进程序坞（隐藏弹窗，不清正文） */

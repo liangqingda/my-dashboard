@@ -11,11 +11,13 @@ import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
+import { useNoteReferenceStack } from '@/hooks/useNoteReferenceStack';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
+import { getErrorMessage } from '@/utils/error';
 import { isoMs } from '@/utils/group-recency';
 import { groupRowsByTag, visibleGroupRows } from '@/utils/grouped-rows';
 import { onPageRefresh } from '@/utils/page-refresh';
-import type { TechRecord } from '@/utils/tech-notes';
+import { fetchTechNote, type TechRecord } from '@/utils/tech-notes';
 
 import {
   DEFAULT_TECH_SORT,
@@ -33,6 +35,7 @@ import { useActiveNote } from './hooks/useActiveNote';
 import { useNotesFilter } from './hooks/useNotesFilter';
 import { useTechNotes } from './hooks/useTechNotes';
 import { buildTechGridTree } from './utils/grid';
+import { readNoteCache, writeNoteCache } from './utils/note-cache';
 import {
   buildCategoryLabels,
   recordTag,
@@ -129,10 +132,18 @@ const TechNotes = () => {
     notes: pageRecords,
     onMastered: reload,
   });
-  /** 正文双链点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇 */
-  const referenceNote = useActiveNote({
-    notes: pageRecords,
-    onMastered: reload,
+  /**
+   * 正文双链点开的引用层栈：一层层叠在主预览之上，关栈顶回到上一层；
+   * 主预览关闭时整份栈一并清掉，不留下悬空的引用层。
+   */
+  const referenceStack = useNoteReferenceStack<TechRecord, string>({
+    identify: (record) => record.id,
+    readCache: (record) => readNoteCache(record.note)?.content,
+    writeCache: (record, body) => writeNoteCache(record, body),
+    fetchBody: (record) => fetchTechNote(record.note),
+    toContent: (body) => body,
+    failureContent: (_record, error) =>
+      `> 读取失败：${getErrorMessage(error, '读取笔记正文失败')}`,
   });
 
   /** 列表行的程序坞能力：与预览窗 header 同一份判据（`useNoteDock`） */
@@ -335,34 +346,40 @@ const TechNotes = () => {
         loading={activeNote.loading}
         mastery={activeNote.mastery}
         notes={pageRecords}
-        onClose={activeNote.close}
+        onClose={() => {
+          activeNote.close();
+          referenceStack.closeAll();
+        }}
         onNext={pageRecords.length > 1 ? () => activeNote.step(1) : null}
         onOpen={openRecord}
-        onOpenNote={referenceNote.open}
+        onOpenNote={referenceStack.open}
         onPrevious={pageRecords.length > 1 ? () => activeNote.step(-1) : null}
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={position}
       />
 
-      {/* 双链引用层：叠在主预览之上，返回箭头收起这一层，底下那篇保留 */}
-      <NotePreviewModal
-        active={referenceNote.active}
-        back={{ label: '返回上一篇', onClick: referenceNote.close }}
-        body={referenceNote.content}
-        linkNotes={records}
-        loading={referenceNote.loading}
-        mastery={referenceNote.mastery}
-        notes={pageRecords}
-        onClose={referenceNote.close}
-        onNext={null}
-        onOpen={referenceNote.open}
-        onPrevious={null}
-        onRefresh={referenceNote.refresh}
-        opened={referenceNote.active !== null}
-        position={undefined}
-        standalone
-      />
+      {/* 双链引用层栈：一层层叠在主预览之上，返回箭头收起栈顶这一层，底下各篇保留 */}
+      {referenceStack.entries.map((entry) => (
+        <NotePreviewModal
+          active={entry.record}
+          back={{ label: '返回上一篇', onClick: referenceStack.closeTop }}
+          body={entry.body}
+          key={entry.record.id}
+          linkNotes={records}
+          loading={entry.loading}
+          notes={pageRecords}
+          onClose={referenceStack.closeTop}
+          onNext={null}
+          onOpen={referenceStack.open}
+          onOpenNote={referenceStack.open}
+          onPrevious={null}
+          onRefresh={referenceStack.refreshTop}
+          opened
+          position={undefined}
+          standalone
+        />
+      ))}
     </>
   );
 };

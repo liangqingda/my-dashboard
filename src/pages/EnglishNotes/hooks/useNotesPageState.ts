@@ -46,6 +46,7 @@ import { useActiveNote } from './useActiveNote';
 import { useEnglishNotes } from './useEnglishNotes';
 import { useNotePreviewFilter } from './useNotePreviewFilter';
 import { useNotesFilter } from './useNotesFilter';
+import { useReferenceStack } from './useReferenceStack';
 
 /** 稳定的空数组，避免每次渲染都换新引用 */
 const NO_NOTES: NoteSummary[] = [];
@@ -86,11 +87,11 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   });
   const { active, open: openNote } = activeNote;
 
-  /** 正文双链点开的引用笔记：独立一层叠在主预览之上，关上层回到当前这一篇；取正文 / 回灌摘要同一套口径 */
-  const referenceNote = useActiveNote({
-    notes,
-    onDeleted: removeSummary,
-    onMastered: handleMastered,
+  /**
+   * 正文双链点开的引用层栈：一层层叠在主预览之上，关栈顶回到上一层；
+   * 取正文 / 回灌摘要与主预览同一套口径。主预览关闭时整份栈一并清掉。
+   */
+  const referenceStack = useReferenceStack({
     onSummary: applySummary,
   });
 
@@ -367,7 +368,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     notesFilterOpen,
     setNotesFilterOpen,
     activeNote,
-    referenceNote,
+    referenceStack,
     previewMinimized,
     minimizePreview,
     closePreview,

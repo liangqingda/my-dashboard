@@ -55,6 +55,16 @@ const English = () => {
     visibleColumns,
   } = state;
   const canEdit = isLocalCapable() && activeNote.content !== null;
+
+  /** 正文双链按名命中后压栈打开：引用层回调只拿得到笔记名，在这里找回摘要记录 */
+  const openReference = (name: string) => {
+    const target = state.notes.find((note) => note.name === name);
+
+    if (target !== undefined) {
+      state.referenceStack.open(target);
+    }
+  };
+
   /** 列表加载态：数据还没到，先按首屏骨架对待，别铺空列表 */
   const listLoading = loading;
   /** 列表设置弹层是否打开：由页面持有，切视图时不留下一个悬着的弹层 */
@@ -238,11 +248,14 @@ const English = () => {
         loading={activeNote.loading}
         mastery={activeNote.mastery}
         notes={pageNotes}
-        onClose={state.closePreview}
+        onClose={() => {
+          state.closePreview();
+          state.referenceStack.closeAll();
+        }}
         onMinimize={state.minimizePreview}
         onNext={scopeNotes.length > 1 ? () => state.step(1) : null}
         onOpen={state.openFromDocuments}
-        onOpenNote={state.referenceNote.open}
+        onOpenNote={openReference}
         onPrevious={scopeNotes.length > 1 ? () => state.step(-1) : null}
         onRefresh={canEdit ? activeNote.refresh : null}
         onSave={canEdit ? activeNote.save : undefined}
@@ -254,59 +267,61 @@ const English = () => {
         }
         /*
          * 引用层的去处：收进程序坞后页面这扇只是隐藏，引用层若仍开在页面上，
-         * 会被铺满的坞窗整个盖住（点了双链看起来没反应）。所以把它交给坞窗渲染。
+         * 会被铺满的坞窗整个盖住（点了双链看起来没反应）。所以把栈顶这一层交给坞窗渲染。
          */
         reference={
-          state.referenceNote.active === null
+          state.referenceStack.top === undefined
             ? undefined
             : {
                 back: {
                   label: '返回上一篇',
-                  onClick: state.referenceNote.close,
+                  onClick: state.referenceStack.closeTop,
                 },
                 filter: previewFilter,
-                loading: state.referenceNote.loading,
-                markdown: state.referenceNote.content,
+                loading: state.referenceStack.top.loading,
+                markdown: state.referenceStack.top.content ?? '',
                 /* 命中范围是全部笔记：筛选只决定展示哪些行，不改变能打开哪几篇 */
                 noteLink: createNoteLink(
                   state.notes,
                   (note) => note.recordId,
-                  (note) => state.referenceNote.open(note.name),
+                  (note) => state.referenceStack.open(note),
                 ),
-                onRefresh: state.referenceNote.refresh,
+                onRefresh: state.referenceStack.refreshTop,
                 relativePath: getNoteRelativePath(
-                  state.referenceNote.active.name,
+                  state.referenceStack.top.record.name,
                 ),
                 storageScope: NOTES_STORAGE_SCOPE,
-                title: state.referenceNote.active.name,
+                title: state.referenceStack.top.record.name,
               }
         }
         remove={canEdit ? activeNote.remove : undefined}
       />
 
-      {/* 双链引用层：页面自己显示时叠在主预览之上；收在坞里时由坞窗画同一层（见上面的 reference） */}
-      <NotePreviewModal
-        active={state.referenceNote.active}
-        back={{ label: '返回上一篇', onClick: state.referenceNote.close }}
-        body={state.referenceNote.content}
-        filter={previewFilter}
-        linkNotes={state.notes}
-        loading={state.referenceNote.loading}
-        mastery={state.referenceNote.mastery}
-        notes={pageNotes}
-        onClose={state.referenceNote.close}
-        onMinimize={state.minimizePreview}
-        onNext={null}
-        onOpen={state.referenceNote.open}
-        onOpenNote={state.referenceNote.open}
-        onPrevious={null}
-        onRefresh={state.referenceNote.refresh}
-        onSave={undefined}
-        opened={state.referenceNote.active !== null && !previewMinimized}
-        position={undefined}
-        remove={undefined}
-        standalone
-      />
+      {/* 双链引用层栈：一层层叠在主预览之上；页面自己显示时画各层，收在坞里时由坞窗画栈顶那层（见上面的 reference） */}
+      {state.referenceStack.entries.map((entry) => (
+        <NotePreviewModal
+          active={entry.record}
+          back={{ label: '返回上一篇', onClick: state.referenceStack.closeTop }}
+          body={entry.content}
+          filter={previewFilter}
+          key={entry.record.name}
+          linkNotes={state.notes}
+          loading={entry.loading}
+          notes={pageNotes}
+          onClose={state.referenceStack.closeTop}
+          onMinimize={state.minimizePreview}
+          onNext={null}
+          onOpen={state.openFromDocuments}
+          onOpenNote={openReference}
+          onPrevious={null}
+          onRefresh={state.referenceStack.refreshTop}
+          onSave={undefined}
+          opened={!previewMinimized}
+          position={undefined}
+          remove={undefined}
+          standalone
+        />
+      ))}
     </>
   );
 };

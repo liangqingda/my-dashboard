@@ -300,7 +300,7 @@ export type MarkdownPreviewDockReference = {
   relativePath?: string;
   /** 返回上一层：只收掉引用层，底下那一篇还留着 */
   back: FreeModalBack;
-  /** 引用层里继续点双链：解析后仍替换这一层 */
+  /** 引用层里继续点双链：解析后压到引用层栈上 */
   noteLink?: MarkdownPreviewNoteLink;
   /** 重取引用层正文 */
   onRefresh?: (() => Promise<void> | void) | null;
