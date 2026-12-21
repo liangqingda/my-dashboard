@@ -117,6 +117,11 @@ GFM 表格不带列宽信息，列宽由 ProseTable 按内容量现算，不要�
 走自定义属性而不是给 `table` 加 inline style：`.prose table[style]` 是作者手写键值表那条分支
 （auto 布局、按内容收窄），GFM 表带上 `style` 会被它一并接走。
 
+**横向滚动只发生在表格 / 代码块自己那一层**：`.prose` 显式 `overflow-x: hidden`，弹窗里不出现横向
+滚动条——正文层一滚，就和表格槽、代码槽抢同一块内容。判据是 `.prose` 的 `scrollWidth` 与
+`clientWidth` 相等，不等就说明横向溢出漏在正文层。长串（URL、长标识符）不靠横向滚，`.prose p` / `.prose li` 用 `overflow-wrap: anywhere`
+就地折行。
+
 ### 筛选（内容由调用方定义）
 
 header 文档操作组里的筛选图标按钮（排在复制路径之后、刷新之前；编辑态随整组收掉），
