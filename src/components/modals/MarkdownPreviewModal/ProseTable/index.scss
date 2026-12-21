@@ -7,6 +7,14 @@
   margin: 0 0 14px;
 }
 
+/*
+ * 表格最小总宽由组件按各列内容算好写进 `--prose-table-min`：容器装不下时整表横向滚，
+ * 不再把每列压成两行省略；装得下时 `min-width` 小于 100%，百分比列宽照旧铺满。
+ */
+.sized {
+  min-width: var(--prose-table-min, 0);
+}
+
 /* 记录 ID 值格：td 自身做 flex 行，文字与按钮在容器内垂直居中——
    不依赖单元格 vertical-align（行内盒按基线对齐会偏低、块级盒从顶部起排会偏高）；
    作者表 width:auto，td 改 flex 不影响列宽，padding / 边框仍由 table[style] td 给 */
