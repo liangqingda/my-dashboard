@@ -2,8 +2,13 @@
    单元格省略与 tip 归 FreeTruncatedText 富内容档，这里不写第二套 */
 
 /* 横向滚动槽：超长表格在这里横向滚，不撑破正文那一栏；纵向滚动归 .prose */
+/*
+ * 滚动槽：横向 + 纵向都收在表格自己这一层。纵向给一个视口比例上限——长表（目录、清单）
+ * 在表体里滚、表头吸顶，不把正文区（弹窗）顶出滚动条，也不把上面的标题顶走。
+ */
 .scroll {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: min(62vh, calc(100vh - 390px));
   margin: 0 0 14px;
 }
 
@@ -13,6 +18,16 @@
  */
 .sized {
   min-width: var(--prose-table-min, 0);
+}
+
+/*
+ * 表头吸顶：槽内纵向滚时表头留在顶上。底色跟着正文纸走，否则滚动内容会从表头底下透出来。
+ */
+.sized thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--preview-paper, var(--app-surface));
 }
 
 /* 记录 ID 值格：td 自身做 flex 行，文字与按钮在容器内垂直居中——
