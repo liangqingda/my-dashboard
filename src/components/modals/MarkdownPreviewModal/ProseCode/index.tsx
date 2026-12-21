@@ -84,11 +84,13 @@ const ProseCode = ({ children }: { children?: ReactNode }) => {
               {lineNumberText(lineCount)}
             </span>
           ) : null}
-          {codeProps === null ? (
-            children
-          ) : (
-            <code className={codeProps.className}>{codeProps.children}</code>
-          )}
+          <div className={styles.codeScroll}>
+            {codeProps === null ? (
+              children
+            ) : (
+              <code className={codeProps.className}>{codeProps.children}</code>
+            )}
+          </div>
         </pre>
         {collapsed ? <span aria-hidden className={styles.fade} /> : null}
       </div>
