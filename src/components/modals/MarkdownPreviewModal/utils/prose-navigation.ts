@@ -149,6 +149,10 @@ export const scrollToAnchor = (
 /**
  * 滚到正文里第 index 个 h1–h4（与标题目录的下标一致）。
  *
+ * 目录点击要「立刻到位」：`behavior: 'auto'` 直跳，不做平滑滚动——目录条目动辄跨半篇正文，
+ * 平滑滚过去要等一段动画，点第二条时还会跟上一段动画抢滚动位置。锚点跳转仍有自己的平滑档
+ * （`scrollToAnchor`），两者不共用。
+ *
  * @param container 正文节点（它自己就是滚动容器）
  * @param index 标题下标，从 0 开始
  * @returns 是否找到并滚过去
@@ -167,7 +171,7 @@ export const scrollToHeading = (
     return false;
   }
 
-  headings[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  headings[index].scrollIntoView({ behavior: 'auto', block: 'start' });
 
   return true;
 };
