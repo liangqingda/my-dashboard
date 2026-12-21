@@ -5,13 +5,17 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { useStoredState } from '@/hooks/useStoredState';
 import { getErrorMessage } from '@/utils/error';
 import { STRING_CODEC } from '@/utils/local-storage';
 import { pickDirResult } from '@/utils/pick-dir';
-import { withQueryParam } from '@/utils/route-query';
+import {
+  buildQueryUrl,
+  decodeQueryValue,
+  readRawQueryParam,
+} from '@/utils/route-query';
 
 import {
   CURRENT_DIR_STORAGE_KEY,
@@ -34,14 +38,16 @@ import { fetchFileDir } from '../utils/files-api';
  * 请求竞态由 requestId 收口：过期结果直接忽略。
  */
 export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
   /** 上次停留的目录存本地兜底：地址栏没带 `dir` 时用它，落定后同样补写进地址栏 */
   const [storedDir, setStoredDir] = useStoredState(
     CURRENT_DIR_STORAGE_KEY,
     STRING_CODEC,
   );
 
-  const urlDir = searchParams.get(DIR_QUERY_PARAM) || null;
+  const rawDir = readRawQueryParam(search, DIR_QUERY_PARAM);
+  const urlDir = rawDir === null || rawDir === '' ? null : decodeQueryValue(rawDir);
   /** 地址栏没有目录时的回落目标：本地记住的目录 → 收藏第一条 → 主目录；只在挂载时定一次 */
   const [fallbackTarget] = useState(() => storedDir || fallbackDir || '');
   /** 要展示的目录：地址栏为准；主目录的占位值换成空串（取数时由中间件解析真实路径） */
@@ -80,12 +86,12 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
       setStoredDir(snapshot.path);
       setError(null);
       setLoading(false);
-      setSearchParams(
-        (prev) => withQueryParam(prev, DIR_QUERY_PARAM, snapshot.path),
+      navigate(
+        buildQueryUrl(pathname, search, DIR_QUERY_PARAM, snapshot.path),
         { replace: true },
       );
     },
-    [setSearchParams, setStoredDir],
+    [navigate, pathname, search, setStoredDir],
   );
 
   /** 记录这次请求失败；被主动取消的请求不算失败 */
@@ -154,8 +160,8 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
         return;
       }
 
-      setSearchParams(
-        (prev) => withQueryParam(prev, DIR_QUERY_PARAM, previous),
+      navigate(
+        buildQueryUrl(pathname, search, DIR_QUERY_PARAM, previous),
         { replace: true },
       );
     });
@@ -186,11 +192,16 @@ export const useFilesDir = (fallbackDir?: string | null): UseFilesDirResult => {
         return;
       }
 
-      setSearchParams((prev) =>
-        withQueryParam(prev, DIR_QUERY_PARAM, target === '' ? HOME_QUERY_VALUE : target),
+      navigate(
+        buildQueryUrl(
+          pathname,
+          search,
+          DIR_QUERY_PARAM,
+          target === '' ? HOME_QUERY_VALUE : target,
+        ),
       );
     },
-    [setSearchParams],
+    [navigate, pathname, search],
   );
 
   /**

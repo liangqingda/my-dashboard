@@ -17,8 +17,11 @@ import { useUrlFilterParam } from '@/hooks/useUrlFilterParam';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isoMs } from '@/utils/group-recency';
 import { groupRowsByTag, visibleGroupRows } from '@/utils/grouped-rows';
-import { CATEGORY_PARAM, KEYWORD_PARAM } from '@/utils/filter-query';
-import { STRING_CODEC } from '@/utils/local-storage';
+import {
+  CATEGORY_PARAM,
+  KEYWORD_PARAM,
+  QUERY_TEXT_CODEC,
+} from '@/utils/filter-query';
 import { onPageRefresh } from '@/utils/page-refresh';
 import type { StudyRecord } from '@/utils/study-notes';
 
@@ -80,7 +83,7 @@ const TechStudy = () => {
     allKeys,
   );
   /** 关键词：标题与路径里匹配，敲一个字符就即时生效；值进地址栏 `q` */
-  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, STRING_CODEC);
+  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, QUERY_TEXT_CODEC);
   const [filterOpen, setFilterOpen] = useState(false);
 
   /** 分组偏好：只记「是否分组」，默认分组；打开后按分类 + 目录层级切段（段头吸顶） */

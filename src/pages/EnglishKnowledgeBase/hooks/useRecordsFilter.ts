@@ -14,8 +14,11 @@ import { useCallback, useMemo } from 'react';
 import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import { useUrlCategoryFilter } from '@/hooks/useUrlCategoryFilter';
 import { useUrlFilterParam } from '@/hooks/useUrlFilterParam';
-import { CATEGORY_PARAM, KEYWORD_PARAM } from '@/utils/filter-query';
-import { STRING_CODEC } from '@/utils/local-storage';
+import {
+  CATEGORY_PARAM,
+  KEYWORD_PARAM,
+  QUERY_TEXT_CODEC,
+} from '@/utils/filter-query';
 
 import {
   DEFAULT_STATUS_FILTER,
@@ -59,7 +62,7 @@ export const useRecordsFilter = (
     STATUS_PARAM,
     STATUS_PARAM_CODEC,
   );
-  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, STRING_CODEC);
+  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, QUERY_TEXT_CODEC);
   const { keys: categoryKeys, setKeys: setCategoryKeys } =
     useUrlCategoryFilter(CATEGORY_PARAM, allCategoryKeys);
 

@@ -16,9 +16,9 @@ import {
   CATEGORY_PARAM,
   DATE_PARAM,
   KEYWORD_PARAM,
+  QUERY_TEXT_CODEC,
   RANGE_PARAM,
 } from '@/utils/filter-query';
-import { STRING_CODEC } from '@/utils/local-storage';
 import type { TechRecord } from '@/utils/tech-notes';
 
 import { NOTES_FILTER_RANGE_CODEC } from '../constants';
@@ -28,12 +28,12 @@ import type { NotesTimeRange, UseNotesFilterResult } from '../types';
 export const useNotesFilter = (
   categoryLabels: Map<string, string>,
 ): UseNotesFilterResult => {
-  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, STRING_CODEC);
+  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, QUERY_TEXT_CODEC);
   const [range, setRangeParam] = useUrlFilterParam<NotesTimeRange>(
     RANGE_PARAM,
     NOTES_FILTER_RANGE_CODEC,
   );
-  const [date, setDateParam] = useUrlFilterParam(DATE_PARAM, STRING_CODEC);
+  const [date, setDateParam] = useUrlFilterParam(DATE_PARAM, QUERY_TEXT_CODEC);
 
   /** 分类清单晚于筛选状态到达：全选口径就是这一份键，URL 缺参数时按它返回 */
   const categoryKeysAll = useMemo(

@@ -7,7 +7,7 @@
  * `utils/route-query` 的逗号链口径（只转义分隔符，中文不预编码，空段用 `-` 占位）。
  */
 
-import { decodeTrailKeys, encodeTrailKeys } from './route-query';
+import { decodeQueryValue, decodeTrailKeys, encodeTrailKeys } from './route-query';
 
 /**
  * 各列表页共用的参数名：同一类条件在全站用同一个拼法。都压到一个字母——参数名每多一个
@@ -22,12 +22,21 @@ export const RANGE_PARAM = 'r';
 
 export const DATE_PARAM = 'd';
 
-/** 一个查询参数的编解码；`decode` 收到 null 表示地址栏上没有这个参数 */
+/** 一个查询参数的编解码；`decode` 收到的是 URL 上的原值（未解码），null 表示地址栏上没有这个参数 */
 export type QueryParamCodec<T> = {
   /** 从 query 原值还原条件；null 走缺省档 */
   decode: (raw: string | null) => T;
-  /** 把条件编成 query 值；空串表示摘掉该参数 */
+  /** 把条件编成 query 值；空串表示摘掉该参数（转义由 `buildQueryUrl` 统一做） */
   encode: (value: T) => string;
+};
+
+/**
+ * 纯文本条件（关键词）的编解码：解一次码后原样交出去，写回时不预编码——
+ * 预编码会让 `buildQueryUrl` 再编一次，链接凭空长一倍。
+ */
+export const QUERY_TEXT_CODEC: QueryParamCodec<string> = {
+  decode: (raw) => (raw === null ? '' : decodeQueryValue(raw)),
+  encode: (value) => value,
 };
 
 /**

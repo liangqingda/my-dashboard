@@ -221,14 +221,21 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
       分类「一个都不勾」用 `*` 占位，与「没写参数 = 全选」区分开，避免刷新后把筛空悄悄还原成全部。
       改动一律 `replace`（敲关键词不攒历史栈），读写收口在 `@/hooks/useUrlFilterParam` 与
       `@/hooks/useUrlCategoryFilter`，编解码在 `@/utils/filter-query`；筛选不再落 localStorage。
-    - **键链不预编码**：`path` 与分类多选只转义分段有歧义的 `,` 与 `%`，中文、空格、冒号原样交给
-      `URLSearchParams` 编一次码。预编码会让 `%` 被二次编码，一个汉字从 9 个字符涨到 18 个。
+    - **最小编码**：query 值只转义会截断参数或改变语义的字符（`% & = # ? + ,` 与空白、控制字符），
+      `/`、`:`、`*`、中文一律原样保留——`encodeURIComponent` 那种整段编码会把文件页 `/Users/…/orm`
+      的每个斜杠写成 `%2F`、层级键 `backend/orm` 写成 `backend%2Form`，链接白长三成且不可读。
+      键链靠 `,` 分段，所以 `,` 必须在值里转义（`decodeTrailKeys` 只按裸 `,` 切）。
+      写地址栏一律走 `buildQueryUrl` 手工拼装：只替换目标参数、其余参数按 URL 上原来的写法原样带上，
+      不用 `URLSearchParams.toString()`（它会把整份 query 重编一遍）。
+      读参数取 URL 原值（`readRawQueryParam`）再自己解一次码（`decodeQueryValue`），
+      codec 拿到的也是原值——先 `searchParams.get` 解一遍、再由 codec 解一遍是双解码。
     - **输入框筛选不随输入随搜**：关键词先落草稿（`@/hooks/useSearchDraft`），回车、焦点离开输入框
       或点清空才把条件提交出去；打字中途列表不重排。输入法组词中的回车只是上屏、不算提交
       （`FreeSearchInput` 用 `isImeComposing` 挡掉）。分类 / 范围 / 状态这类点选档位仍然即时生效。
       唯一例外是预览正文筛选：它本身就是「边输边数命中、Enter 跳下一个」，不套草稿口径。
-    - `setSearchParams` 只接收 query 初始化值（对象 / `URLSearchParams` / 查询串），不能把带 pathname 的整段
-      href 传进去——前导路径会被当成裸参数键编码进 query；改目标参数用函数式更新，其余参数原样保留。
+    - 历史坑：`setSearchParams` 只接收 query 初始化值（对象 / `URLSearchParams` / 查询串），不能把带 pathname
+      的整段 href 传进去——前导路径会被当成裸参数键编码进 query。现在这批写地址栏的地方已全部改成
+      `useLocation` + `useNavigate` + `buildQueryUrl`，仓里不再用 `setSearchParams`。
 
 ## 页面呈现
 

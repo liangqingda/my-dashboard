@@ -20,9 +20,9 @@ import {
   CATEGORY_PARAM,
   DATE_PARAM,
   KEYWORD_PARAM,
+  QUERY_TEXT_CODEC,
   RANGE_PARAM,
 } from '@/utils/filter-query';
-import { STRING_CODEC } from '@/utils/local-storage';
 
 import { NOTES_FILTER_RANGE_CODEC } from '../constants';
 import { filterNotes, isNotesFilterActive } from '../utils/filter-notes';
@@ -35,12 +35,12 @@ import type {
 export const useNotesFilter = (
   allCategoryKeys: string[],
 ): UseNotesFilterResult => {
-  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, STRING_CODEC);
+  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, QUERY_TEXT_CODEC);
   const [range, setRangeParam] = useUrlFilterParam<NotesTimeRange>(
     RANGE_PARAM,
     NOTES_FILTER_RANGE_CODEC,
   );
-  const [date, setDate] = useUrlFilterParam(DATE_PARAM, STRING_CODEC);
+  const [date, setDate] = useUrlFilterParam(DATE_PARAM, QUERY_TEXT_CODEC);
 
   const categoryKeysAll = useMemo(() => [...allCategoryKeys], [allCategoryKeys]);
   const { keys: categoryKeys, setKeys: setCategoryKeys } =

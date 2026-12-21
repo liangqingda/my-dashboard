@@ -11,8 +11,7 @@ import { useCallback, useMemo } from 'react';
 import { isCheckSelectionNarrowed } from '@/components/fields/FreeCheckList/utils';
 import { useUrlCategoryFilter } from '@/hooks/useUrlCategoryFilter';
 import { useUrlFilterParam } from '@/hooks/useUrlFilterParam';
-import { CATEGORY_PARAM, KEYWORD_PARAM } from '@/utils/filter-query';
-import { STRING_CODEC } from '@/utils/local-storage';
+import { CATEGORY_PARAM, KEYWORD_PARAM, QUERY_TEXT_CODEC } from '@/utils/filter-query';
 
 import { DUE_CODEC, DUE_PARAM } from '../constants';
 import type {
@@ -26,7 +25,7 @@ import { filterItems } from '../utils/notes';
 export const useNotesFilter = (
   maps: GovJobCategoryMaps,
 ): UseNotesFilterResult => {
-  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, STRING_CODEC);
+  const [keyword, setKeyword] = useUrlFilterParam(KEYWORD_PARAM, QUERY_TEXT_CODEC);
   const [due, setDue] = useUrlFilterParam<GovJobDue>(DUE_PARAM, DUE_CODEC);
 
   const categoryKeysAll = useMemo(() => [...maps.labels.keys()], [maps.labels]);
