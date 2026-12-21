@@ -2,9 +2,19 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  buildQueryUrl,
   decodeTrailKeys,
   encodeTrailKeys,
+  readRawQueryParam,
 } from '../../src/utils/route-query.ts';
+
+/** 模拟「写地址栏 → 从地址栏读回」一整圈：buildQueryUrl 拼串，readRawQueryParam 取原值 */
+const roundTrip = (keys: readonly string[]): string[] => {
+  const href = buildQueryUrl('/page', '', 'path', encodeTrailKeys(keys));
+  const query = href.slice(href.indexOf('?'));
+
+  return decodeTrailKeys(readRawQueryParam(query, 'path'));
+};
 
 describe('键链的编解码', () => {
   it('中文原样留着，不做预编码', () => {
@@ -16,19 +26,26 @@ describe('键链的编解码', () => {
     assert.deepEqual(decodeTrailKeys('-,英语'), ['', '英语']);
   });
 
-  it('逗号与百分号转义后仍能原样读回', () => {
-    const keys = ['a,b', '50%', '', 'a%2Cb'];
+  it('两段以上键链经 buildQueryUrl 往返后仍按逗号分段', () => {
+    const keys = ['category:database', 'category:database/表', 'backend/orm'];
 
-    assert.deepEqual(decodeTrailKeys(encodeTrailKeys(keys)), keys);
+    assert.deepEqual(roundTrip(keys), keys);
   });
 
-  it('经 URLSearchParams 只编一次码：每个汉字 9 个字符，不出现 `%25`', () => {
-    const url = new URLSearchParams({
-      c: encodeTrailKeys(['英语', '语法']),
-    }).toString();
+  it('往返只编一次码：不出现 `%25`，分隔符还原后仍能切开', () => {
+    const href = buildQueryUrl(
+      '/page',
+      '',
+      'path',
+      encodeTrailKeys(['英语', '语法']),
+    );
 
-    assert.equal(url.includes('%25'), false);
-    assert.equal(url, 'c=%E8%8B%B1%E8%AF%AD%2C%E8%AF%AD%E6%B3%95');
+    assert.equal(href.includes('%25'), false);
+    assert.deepEqual(roundTrip(['英语', '语法']), ['英语', '语法']);
+  });
+
+  it('键里的百分号与空格经一次编码后原样读回', () => {
+    assert.deepEqual(roundTrip(['50% off', 'a%2Cb']), ['50% off', 'a%2Cb']);
   });
 
   it('老链接（被二次编码过的键链）照样还原', () => {

@@ -224,7 +224,9 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
     - **最小编码**：query 值只转义会截断参数或改变语义的字符（`% & = # ? + ,` 与空白、控制字符），
       `/`、`:`、`*`、中文一律原样保留——`encodeURIComponent` 那种整段编码会把文件页 `/Users/…/orm`
       的每个斜杠写成 `%2F`、层级键 `backend/orm` 写成 `backend%2Form`，链接白长三成且不可读。
-      键链靠 `,` 分段，所以 `,` 必须在值里转义（`decodeTrailKeys` 只按裸 `,` 切）。
+      键链靠 `,` 分段：`encodeTrailKeys` 只拼裸逗号链、不预编码，危险字符由
+      `buildQueryUrl` 统一编一次；`decodeTrailKeys` 先整串解一次码再按裸 `,` 切
+      （先切后解会把被编成 `%2C` 的分隔符漏掉，整段链并成一个键）。链上的键本身不含裸 `,`。
       写地址栏一律走 `buildQueryUrl` 手工拼装：只替换目标参数、其余参数按 URL 上原来的写法原样带上，
       不用 `URLSearchParams.toString()`（它会把整份 query 重编一遍）。
       读参数取 URL 原值（`readRawQueryParam`）再自己解一次码（`decodeQueryValue`），

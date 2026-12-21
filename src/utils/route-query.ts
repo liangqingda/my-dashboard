@@ -71,24 +71,30 @@ export const readRawQueryParam = (
   return found === undefined ? null : splitPair(found).value;
 };
 
-/** 把一串已编码的键链还原成分段键；空串 / 坏值回落空链 */
+/**
+ * 把一串键链还原成分段键；空串 / 坏值回落空链。
+ *
+ * 先整串解一次码再按裸 `,` 分段：写地址栏时 `buildQueryUrl` 会把分隔符 `,`
+ * 一并编成 `%2C`，先切再解会把整段链并成一个键。链上的键本身不能含裸 `,`
+ * （分类键 / 目录键都是 slug 或目录名，不含逗号）。
+ */
 export const decodeTrailKeys = (raw: string | null): string[] => {
   if (raw === null || raw === '') {
     return [];
   }
 
-  return raw.split(',').flatMap((segment) => {
-    const decoded = decodeQueryValue(segment);
-
-    return decoded === EMPTY_SEGMENT ? [''] : [decoded];
-  });
+  return decodeQueryValue(raw)
+    .split(',')
+    .map((segment) => (segment === EMPTY_SEGMENT ? '' : segment));
 };
 
-/** 把分段键链编码成可放进 query 的一串；空链返回空串（不写该参数） */
+/**
+ * 把分段键链编成待拼进 query 的一串；空链返回空串（不写该参数）。
+ * 这里只按 `,` 分段、空段用 `-` 占位，**不预编码**：危险字符留给
+ * `buildQueryUrl` 的那一次最小编码统一转义，预编码会让 `%` 被再编一次。
+ */
 export const encodeTrailKeys = (keys: readonly string[]): string =>
-  keys
-    .map((key) => encodeQueryValue(key === '' ? EMPTY_SEGMENT : key))
-    .join(',');
+  keys.map((key) => (key === '' ? EMPTY_SEGMENT : key)).join(',');
 
 /**
  * 按当前 query 组装下一次要写入的地址：只改指定的一个参数，其余参数按 URL 上原来的写法原样保留。
