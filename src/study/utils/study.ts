@@ -12,7 +12,7 @@ import type { StudySort } from '../types';
 
 /** 目录篇：拆分模式下的母篇（`study/<领域>/<主题>/目录.md`），H1 形如「表 · 目录」 */
 export const isDirectoryNote = (record: StudyRecord): boolean =>
-  record.title.trimEnd().endsWith('· 目录');
+  record.path.endsWith('/目录.md') || record.title.trimEnd().endsWith('· 目录');
 
 /** 目录篇的徽标文案：与网格 / 表格同一套判定 */
 export const DIRECTORY_TAG_LABEL = '目录';

@@ -4,12 +4,12 @@
 命中计数、底部重置）在公共件 `src/components/panels/MarkdownPreviewFilterPanel`（用法与行为见它的
 README）；这里只留英语页自己的两件事：**范围怎么定义**、**条件存在哪**。
 
-面板无状态：条件由页面持有并持久化（`pages/EnglishNotes/hooks/useNoteFilter`，两个 localStorage key
+面板无状态：条件由页面持有并持久化（`pages/EnglishReviewNotes/hooks/useNoteFilter`，两个 localStorage key
 见页面 `constants.ts`），换一篇笔记、刷新页面都沿用上次的条件；`NoteFilter` 只是把
 `SCOPE_OPTIONS` / `SCOPE_SELECT_DATA`（`constants.ts`，改档名文案只改前者）和「关键词占位文案」
 交给公共面板，并把下拉值经 `FILTER_SCOPE_CODEC` 还原成范围枚举。
 
-## 四档范围（筛选口径在 `pages/EnglishNotes/utils/filter-markdown.ts`）
+## 四档范围（筛选口径在 `pages/EnglishReviewNotes/utils/filter-markdown.ts`）
 
 | 范围 | 留下什么 |
 | --- | --- |

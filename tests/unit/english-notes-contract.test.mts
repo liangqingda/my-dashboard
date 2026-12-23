@@ -17,6 +17,7 @@ import type { RepoExpectation } from '../../server/english/english-notes-contrac
 const CONTRACT = {
   contractVersion: CONTRACT_VERSION,
   python: 'python3',
+  grammarDir: 'grammar',
   notesDir: 'notes',
   recordsDir: 'learning-records',
   masteredRecordsDir: 'mastered-learning-records',
@@ -48,6 +49,7 @@ const CONTRACT = {
 /** 本项目使用的目录与命令：与上面那份契约同一套值，逐项比不出差异 */
 const EXPECTED: RepoExpectation = {
   python: CONTRACT.python,
+  grammarDir: CONTRACT.grammarDir,
   notesDir: CONTRACT.notesDir,
   recordsDir: CONTRACT.recordsDir,
   masteredRecordsDir: CONTRACT.masteredRecordsDir,
@@ -95,6 +97,12 @@ const checkWith = async (content: unknown): Promise<string | null> => {
 };
 
 describe('记录仓库契约', () => {
+  it('语法讲解根目录漂移时明确报告字段', async () => {
+    const message = await checkWith({ ...CONTRACT, grammarDir: 'notes/grammar' });
+
+    assert.match(message ?? '', /grammarDir/u);
+  });
+
   it('契约与本项目实现逐项对齐时不报错', async () => {
     assert.equal(await checkWith(CONTRACT), null);
   });

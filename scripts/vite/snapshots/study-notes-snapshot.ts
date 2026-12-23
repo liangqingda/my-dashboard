@@ -1,12 +1,14 @@
 import type { Plugin, ResolvedConfig } from 'vite';
 
-import { readdir, readFile, rm } from 'node:fs/promises';
+import { readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 
+import type { StudyDirectory } from '../../../src/contracts/study.ts';
+import { studyRepoDir } from '../../../server/study/study-notes.ts';
 import {
   buildStudyIndex,
-  isStudyPath,
-} from '../../../server/tech-notes/study-notes-index.ts';
+  readStudyNote,
+} from '../../../server/study/study-notes-index.ts';
 
 /** 递归列出目录下的文件（相对 `base`），目录不存在就当空 */
 const listFiles = async (dir: string, base = dir): Promise<string[]> => {
@@ -28,23 +30,16 @@ const listFiles = async (dir: string, base = dir): Promise<string[]> => {
   return files;
 };
 
-/**
- * 学习笔记的构建快照：索引落成 `study.index.json`，每篇正文按 `study/<领域>/<slug>.md`
- * 原路径落一份，纯静态托管时前端不用本机接口也能读到。
- *
- * 与记录仓库的 `dist/` 无关——`study/` 目录里的东西不经过 `export_index.py`，
- * 构建时现扫一遍即可；目录还没有时就是空索引，不拦构建。
- */
-export const studyNotesSnapshot = (root: string): Plugin => {
-  const repoDir =
-    process.env.TECH_REPO_DIR ?? path.resolve(root, '..', 'learn-tech');
+/** 按来源分别生成 <目录>.index.json 和保留仓库相对路径的正文。 */
+export const studyNotesSnapshot = (root: string, directory: StudyDirectory): Plugin => {
+  const repoDir = studyRepoDir(root, directory);
 
   /** 这次真正落进 `dist/` 的正文，用来清掉上一版留下的同名目录里已删除的篇目 */
   const emitted = new Set<string>();
   let outDir = path.resolve(root, 'dist');
 
   return {
-    name: 'studyNotes-snapshot',
+    name: `${directory}-snapshot`,
     apply: 'build',
     configResolved(config: ResolvedConfig) {
       outDir = path.resolve(root, config.build.outDir);
@@ -52,24 +47,26 @@ export const studyNotesSnapshot = (root: string): Plugin => {
     async buildStart() {
       emitted.clear();
 
-      const index = await buildStudyIndex(repoDir);
+      const index = await buildStudyIndex(repoDir, directory);
 
       this.emitFile({
         type: 'asset',
-        fileName: 'study.index.json',
+        fileName: `${directory}.index.json`,
         source: JSON.stringify(index),
       });
 
       for (const record of index.records) {
-        if (!isStudyPath(record.path)) {
-          continue;
-        }
-
         try {
+          const source = await readStudyNote(repoDir, directory, record.path);
+
+          if (source === null) {
+            continue;
+          }
+
           this.emitFile({
             type: 'asset',
             fileName: record.path,
-            source: await readFile(path.join(repoDir, record.path), 'utf-8'),
+            source,
           });
           emitted.add(record.path);
         } catch {
@@ -79,17 +76,17 @@ export const studyNotesSnapshot = (root: string): Plugin => {
     },
     /*
      * 构建不清空 `dist`（见 `vite.config.ts` 的 `emptyOutDir`），所以笔记被删 / 改名后
-     * 旧正文会一直躺在 `dist/study/` 里被静态托管读到。这里只收自己这一亩：`dist/study/`
+     * 旧正文仍会被静态托管读到。每个来源只清理自己的快照目录
      * 下这次没产出的 `.md` 删掉，空目录一并收走，别碰别的产物。
      */
     async closeBundle() {
-      const base = path.join(outDir, 'study');
+      const base = path.join(outDir, directory);
       const files = await listFiles(base);
 
       for (const file of files) {
-        const relative = `study/${file}`;
+        const relative = `${directory}/${file}`;
 
-        if (!emitted.has(relative)) {
+        if (file.endsWith('.md') && !emitted.has(relative)) {
           await rm(path.join(base, file), { force: true });
         }
       }

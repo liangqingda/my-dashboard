@@ -77,15 +77,15 @@
 
 - **不带全局前缀**：所有键同属一个应用，`my-dashboard:` 这类前缀区分不了任何东西；
   真正要区分的是「哪一页、哪个组件」。
-- **页面标识用路由**：pathname 去掉前导 `/`、段间用 `-` 连（`/english/notes` → `english-notes`、
+- **页面标识用路由**：pathname 去掉前导 `/`、段间用 `-` 连（`/english/review-notes` → `english-review-notes`、
   `/english/knowledge-base` → `english-knowledge-base`、`/services` → `services`）；
   拼法只走 `@/utils/page-storage`：有 pathname 的地方用 `pageStorageKey(pathname, capability)`，
   页面 / 组件已经知道自己标识的地方用 `scopedStorageKey(scope, capability)`，别一处手拼、一处走工具。
 - **改名即失效，不写兼容**：本项目单人本地自用，页面标识或字段名一改，旧键里的偏好就直接不读；
   不写旧键迁移、不保留旧字段别名。
-- 例：`english-notes:view-mode`、`english-notes:filter-scope`（预览正文筛选，列表筛选已改走地址栏）、
-  `english-notes:markdown-preview`、`english-notes:anchor-section-preview`、
-  `english-notes:fullscreen`、
+- 例：`english-review-notes:view-mode`、`english-review-notes:filter-scope`（预览正文筛选，列表筛选已改走地址栏）、
+  `english-review-notes:markdown-preview`、`english-review-notes:anchor-section-preview`、
+  `english-review-notes:fullscreen`、
   `files:current-dir`、`files:favorites`、`files:view-mode`、
   `files:video-preview`（视频预览的一组偏好）、`files:video-open-mode`、`files:video-app`。
 - **应用级偏好**（整个工作台共用、不属于某一页，如主导航收起、程序坞）用 `app:<能力>`：

@@ -1,5 +1,5 @@
 /**
- * 学习笔记页（`/tech/study`）的类型。
+ * 技术笔记与语法讲解的类型。
  */
 
 import type { RefObject } from 'react';

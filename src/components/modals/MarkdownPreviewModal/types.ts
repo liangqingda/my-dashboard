@@ -95,7 +95,7 @@ export type MarkdownPreviewModalProps = {
    */
   onMinimize?: () => void;
   /**
-   * 这一页在 localStorage 里的页面标识（路由，如 `english-notes`，见 `@/utils/page-storage`）。
+   * 这一页在 localStorage 里的页面标识（路由，如 `english-review-notes`，见 `@/utils/page-storage`）。
    * 全屏 / 字号 / 目录收起这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存——
    * 同一个预览弹窗挂在不同页面各记各的，所以标识由页面传，组件不写死。
    */

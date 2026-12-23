@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -7,7 +7,8 @@ import { after, before, describe, it } from 'node:test';
 import {
   buildStudyIndex,
   isStudyPath,
-} from '../../server/tech-notes/study-notes-index.ts';
+  readStudyNote,
+} from '../../server/study/study-notes-index.ts';
 
 /** 造一个假记录仓库：`study/` 下按领域铺几篇，含配图目录与隐藏目录 */
 const makeRepo = async (): Promise<string> => {
@@ -69,6 +70,31 @@ describe('学习笔记索引', () => {
 
   after(async () => {
     await rm(repo, { force: true, recursive: true });
+  });
+
+  it('语法讲解独立分类、读取中文子目录，排除复习笔记和软链', async () => {
+    const name = 'grammar/时态与体/过去时/一般过去时.md';
+    const body = '# 一般过去时\n\n例句';
+    const link = 'grammar/时态与体/外部.md';
+
+    await mkdir(path.dirname(path.join(repo, name)), { recursive: true });
+    await writeFile(path.join(repo, name), body);
+    await symlink(path.join(repo, 'study/database/表.md'), path.join(repo, link));
+
+    const index = await buildStudyIndex(repo, 'grammar');
+
+    assert.deepEqual(index.categories, [{ key: '时态与体', label: '时态与体', count: 1 }]);
+    assert.equal(index.records[0].path, name);
+    assert.equal(index.records[0].title, '一般过去时');
+    assert.equal(await readStudyNote(repo, 'grammar', name), body);
+    assert.equal(await readStudyNote(repo, 'grammar', link), null);
+    assert.equal(isStudyPath(name, 'study'), false);
+
+    for (const other of ['study/database/表.md', 'notes/grammar/grammar-x.md',
+      'grammar/../notes/grammar/x.md', 'grammar/assets/x.md', 'grammar/.draft/x.md',
+      'grammar/README.md']) {
+      assert.equal(isStudyPath(other, 'grammar'), false);
+    }
   });
 
   it('分类取一级目录：空领域也在清单里，配图与隐藏目录不算', async () => {

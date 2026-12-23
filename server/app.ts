@@ -10,7 +10,7 @@ import { runtime } from './runtime.ts';
 import { agentProxy } from './shared/agent-proxy.ts';
 import { localAgent } from './shared/local-agent.ts';
 import { techNotes } from './tech-notes/tech-notes.ts';
-import { studyNotes } from './tech-notes/study-notes.ts';
+import { studyNotes } from './study/study-notes.ts';
 
 /** 创建本机 API，供独立 HTTP 宿主使用。 */
 export const createApi = (root: string, mode: 'dev' | 'preview') => {
@@ -25,7 +25,8 @@ export const createApi = (root: string, mode: 'dev' | 'preview') => {
   app.use(englishRecords(root));
   app.use(govJobNotes(root));
   app.use(techNotes(root));
-  app.use(studyNotes(root));
+  app.use(studyNotes(root, 'study'));
+  app.use(studyNotes(root, 'grammar'));
   app.use(files());
   app.use(databases());
   app.use(agentProxy());

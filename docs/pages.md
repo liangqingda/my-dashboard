@@ -6,7 +6,7 @@
 
 ## 侧栏分组
 
-同一类页面收在可展开分组下（示例：「英语」下有「笔记」`/english/notes` 与「知识库」`/english/knowledge-base`；
+同一类页面收在可展开分组下（示例：「英语」下有「复习笔记」`/english/review-notes`、「语法讲解」`/english/grammar` 与「知识库」`/english/knowledge-base`；
 「数据库」下先只有「PG」`/databases/postgres`，MySQL / MongoDB 以后各开一个子页，目录同样带 `Databases` 前缀）：
 
 - 分组项（`NavGroupItem`）**不写 `to`**：它本身不是页面，写了 `to` 会被菜单页校验当成一条解析不到的路径
@@ -63,14 +63,14 @@ AppShell 根元素的 `--app-shell-navbar-width` / `--app-shell-navbar-offset`�
 | 规则 | 说明 |
 | --- | --- |
 | 分组段与侧栏分组同名 | `English` ↔「英语」，脱离侧栏看目录也知道归哪一组 |
-| 角色段是页面职责的名词 | `EnglishNotes`（笔记）、`EnglishKnowledgeBase`（知识库）；不用动词、不写缩写 |
+| 角色段是页面职责的名词 | `EnglishReviewNotes`（复习笔记）、`EnglishKnowledgeBase`（知识库）；不用动词、不写缩写 |
 | 分组只有一页时省掉分组段 | `Services` 这类单页分组不硬加前缀 |
 | 泛名不许单独用 | `Notes`、`Review`、`Detail` 在 `pages/` 平铺里看不出归属和职责；一个分组从第二页起必须带分组段 |
 | 一个目录只服务一个菜单页 | 不拿分组名占坑（`English` 不是「英语笔记」的合法目录名），第二个页面另开目录 |
 | 页面之间可以共用视觉件，但不能互相 import | 分组标题、悬浮玻璃层这类跨页件上提到 `src/components`；调用方只从公共层取 |
 
 **路由 = `/<分组 kebab-case>/<角色 kebab-case>`，角色段与目录的角色段同词根。**
-`EnglishNotes` ↔ `/english/notes`，`EnglishKnowledgeBase` ↔ `/english/knowledge-base`；
+`EnglishReviewNotes` ↔ `/english/review-notes`，`EnglishKnowledgeBase` ↔ `/english/knowledge-base`；
 技术分组的四个页面与目录见 [技术笔记索引和归档](local-tech-notes.md)。
 不按菜单标题直译：中文名换一个英文说法就有好几种拼法（「知识库」可写 knowledge-base / review /
 library），定一个就一直用它，别两套并存。
@@ -159,7 +159,7 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
    两个按钮各挂一条快捷键：`R` 刷新、`F` 切换全屏（大小写都认，tooltip 末尾标注键位）；
    按键落点不在本页容器内（预览弹窗等浮层接管焦点）时放行，避免与浮层快捷键双触发。
    全屏状态按当前路由记在 localStorage
-   （键为 `<页面标识>:fullscreen`，如 `english-notes:fullscreen`，拼法见 `docs/shared-utils.md` 的
+   （键为 `<页面标识>:fullscreen`，如 `english-review-notes:fullscreen`，拼法见 `docs/shared-utils.md` 的
    「存储键的命名」；各菜单页各自记住自己上次是否全屏），刷新页面重新
    进入后保持；只把页面根元素 `position: fixed` 铺满视口（覆盖顶栏与侧栏）来放大展示空间，
    页面内部结构与内容**不换一套**；再点一次、按 `F` 或全屏时按 Esc 退出（Esc 退出同时写回存储）。

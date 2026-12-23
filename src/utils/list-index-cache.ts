@@ -5,7 +5,7 @@
  * 重扫一遍仓库没有必要——页面取到索引后按页作用域记下来，开窗时命中就直接定位、不再发请求。
  * 页面自己不走这里：进页面、手动刷新、标题栏刷新都直取最新，并把结果回写这份缓存。
  *
- * 键是各页的存储作用域（`tech-notes` / `tech-study` / `english-notes` / `gov-job-notes`），
+ * 键是各页的存储作用域（`tech-notes` / `tech-study` / `english-review-notes` / `english-grammar` / `gov-job-notes`），
  * 容量与有效期与正文缓存同档：8 份、10 分钟。
  */
 

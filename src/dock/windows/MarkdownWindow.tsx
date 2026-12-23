@@ -27,21 +27,21 @@ import {
   TECH_MASTER_CONFIRM,
   TECH_RESTORE_CONFIRM,
 } from '@/tech/records/constants';
+import { isStudyScope, type StudyScope } from '@/utils/study-notes';
 
-import NoteEditor from '@/pages/EnglishNotes/NoteEditor';
+import NoteEditor from '@/pages/EnglishReviewNotes/NoteEditor';
 import {
   NOTE_MASTERED_HINTS,
   NOTE_MASTER_CONFIRM,
   NOTE_RESTORE_CONFIRM,
-} from '@/pages/EnglishNotes/constants';
-import { useNotePreviewFilter } from '@/pages/EnglishNotes/hooks/useNotePreviewFilter';
-import type { NoteDeleteMode } from '@/pages/EnglishNotes/types';
-import { createNoteRemove } from '@/pages/EnglishNotes/utils/delete-note';
-import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
+} from '@/pages/EnglishReviewNotes/constants';
+import { useNotePreviewFilter } from '@/pages/EnglishReviewNotes/hooks/useNotePreviewFilter';
+import type { NoteDeleteMode } from '@/pages/EnglishReviewNotes/types';
+import { createNoteRemove } from '@/pages/EnglishReviewNotes/utils/delete-note';
+import { NOTE_SECTION_FOCUS } from '@/pages/EnglishReviewNotes/utils/section-focus';
 import { NOTES_STORAGE_SCOPE as GOV_JOB_NOTES_SCOPE } from '@/pages/GovJobNotes/constants';
 import { usePreviewFilter as useGovJobPreviewFilter } from '@/pages/GovJobNotes/hooks/usePreviewFilter';
 import { GOV_JOB_SECTION_FOCUS } from '@/pages/GovJobNotes/utils/section-focus';
-import { STUDY_STORAGE_SCOPE } from '@/pages/TechStudy/constants';
 
 import type { DockEntry, DockWindowProps } from '../types';
 
@@ -288,16 +288,18 @@ const TechMarkdownFallbackBody = ({
 };
 
 /**
- * 技术笔记后备窗：只读——正文由记录仓库的 `study-notes` skill 写。
+ * 技术笔记和英语语法讲解共用的只读后备窗。
  * 保留文件列表、刷新与内链引用栈；不挂编辑 / 保存 / 删除 / 归档 / 筛选 / 章节定位。
  */
 const StudyMarkdownFallbackBody = ({
+  scope,
   entry,
   initialMarkdown,
   initialRelativePath,
   initialTitle,
   onRequestClose,
 }: {
+  scope: StudyScope;
   entry: MarkdownEntry;
   initialMarkdown?: string;
   initialRelativePath?: string;
@@ -305,6 +307,7 @@ const StudyMarkdownFallbackBody = ({
   onRequestClose: () => void;
 }) => {
   const note = useDockStudyMarkdownNote({
+    scope,
     title: initialTitle ?? entry.snapshot.title,
     relativePath: entry.snapshot.relativePath,
   });
@@ -371,8 +374,8 @@ const MarkdownFallbackBody = ({
     return <TechMarkdownFallbackBody entry={entry} {...rest} />;
   }
 
-  if (entry.snapshot.storageScope === STUDY_STORAGE_SCOPE) {
-    return <StudyMarkdownFallbackBody entry={entry} {...rest} />;
+  if (isStudyScope(entry.snapshot.storageScope)) {
+    return <StudyMarkdownFallbackBody entry={entry} scope={entry.snapshot.storageScope} {...rest} />;
   }
 
   if (entry.snapshot.storageScope === GOV_JOB_NOTES_SCOPE) {

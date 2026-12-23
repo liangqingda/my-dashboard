@@ -47,7 +47,7 @@ type HastNode = {
 const SKIP_PARENT_TYPES = new Set(['link', 'inlineCode', 'code']);
 
 /** 学习笔记相对路径：`study/<领域>/<slug>.md`，目录与文件名允许中文、短横线、下划线 */
-const STUDY_PATH_RE = /^study\/[A-Za-z0-9_\u4e00-\u9fff/-]+\.md$/u;
+const STUDY_PATH_RE = /^(?:study|grammar)\/[A-Za-z0-9_\u4e00-\u9fff/-]+\.md$/u;
 
 const textNode = (value: string): MdastNode => ({ type: 'text', value });
 

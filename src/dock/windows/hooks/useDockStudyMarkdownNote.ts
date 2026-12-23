@@ -1,8 +1,8 @@
 /**
- * 技术笔记（`study/`）程序坞窗的后备阅读状态：页面不在时按笔记路径自取正文，
+ * 技术笔记和语法讲解程序坞窗的后备阅读状态：页面不在时按笔记路径自取正文，
  * 复用页面同一个 `useActiveStudy` 完成翻篇。
  *
- * 学习笔记只读：正文由记录仓库的 `study-notes` skill 写入，这里没有保存 / 删除 / 归档，
+ * 学习笔记只读：正文由各仓库的写作技能 写入，这里没有保存 / 删除 / 归档，
  * 刷新正文照常只重读一次盘。页面还在时窗口走登记的 `MarkdownDockActions`，
  * 不实例化这份后备状态。
  */
@@ -14,18 +14,18 @@ import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewNoteLink,
 } from '@/components/modals/MarkdownPreviewModal';
-import type { StudyRecord } from '@/utils/study-notes';
-
-import { useActiveStudy } from '@/pages/TechStudy/hooks/useActiveStudy';
-import { useStudyNotes } from '@/pages/TechStudy/hooks/useStudyNotes';
+import type { StudyRecord, StudyScope } from '@/utils/study-notes';
+import { useActiveStudy } from '@/study/hooks/useActiveStudy';
+import { useStudyNotes } from '@/study/hooks/useStudyNotes';
 
 import type { DockMarkdownNote } from '../types';
 
 /** 后备阅读状态的入参 */
-type Params = {
+type UseDockStudyMarkdownNoteOptions = {
+  scope: StudyScope;
   /** 收坞快照里的中文标题：索引未回来时按标题兜底匹配 */
   title: string;
-  /** 笔记相对 learn-tech 根目录的路径（`study/<领域>/…md`）：身份优先按它匹配 */
+  /** 笔记相对仓库根目录的路径：身份优先按它匹配 */
   relativePath?: string;
 };
 
@@ -35,10 +35,11 @@ type Params = {
  * @returns 当前记录、正文、位置与翻篇 / 刷新动作（只读，无保存 / 删除 / 归档）
  */
 export const useDockStudyMarkdownNote = ({
+  scope,
   title,
   relativePath,
-}: Params): DockMarkdownNote & { refresh: () => Promise<void> } => {
-  const list = useStudyNotes({ preferCache: true });
+}: UseDockStudyMarkdownNoteOptions): DockMarkdownNote & { refresh: () => Promise<void> } => {
+  const list = useStudyNotes({ preferCache: true, scope });
   const note = useActiveStudy({ notes: list.records });
   const bootstrapped = useRef(false);
 

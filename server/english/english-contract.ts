@@ -18,6 +18,8 @@ import { MASTERED_RECORDS_DIR, RECORDS_DIR } from './english-records-store.ts';
 /** 记录仓库默认取与本项目同级的目录名 */
 const DEFAULT_REPO_DIR = 'learn-english';
 
+export const GRAMMAR_DIR = 'grammar';
+
 /**
  * 记录仓库根目录：默认 `../learn-english`，可用环境变量 `ENGLISH_RECORDS_DIR` 指定其它路径。
  */
@@ -34,6 +36,7 @@ export const REPO_EXPECTATION: RepoExpectation = {
   categoriesFile: `${NOTES_DIR}/${CATEGORY_CONFIG_FILE}`,
   deleteNote: { args: ['delete-note'], script: DELETE_SCRIPT },
   deleteRecord: { args: ['delete-record'], script: RECORD_SCRIPT },
+  grammarDir: GRAMMAR_DIR,
   masterNote: { args: ['master'], script: NOTE_SCRIPT },
   masteredRecordsDir: MASTERED_RECORDS_DIR,
   notesDir: NOTES_DIR,

@@ -27,8 +27,8 @@ import {
 
 import styles from './index.scss';
 
-/** 英语笔记页：把 notes 下的笔记按分类分列展示，整页不滚动。 */
-const English = () => {
+/** 英语复习笔记页：把 notes 下的笔记按分类分列展示，整页不滚动。 */
+const EnglishReviewNotes = () => {
   const state = useNotesPageState();
   const {
     activeNote,
@@ -156,7 +156,7 @@ const English = () => {
             : undefined
         }
         onToggleFilter={() => state.setNotesFilterOpen(!notesFilterOpen)}
-        title="英语笔记"
+        title="英语复习笔记"
       >
         {error ? (
           <div className={styles.errorBar}>
@@ -326,4 +326,4 @@ const English = () => {
   );
 };
 
-export default English;
+export default EnglishReviewNotes;

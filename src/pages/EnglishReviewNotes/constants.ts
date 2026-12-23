@@ -83,11 +83,11 @@ export const NOTE_RESTORE_CONFIRM = {
 } as const;
 
 /**
- * 这一页在 localStorage 里的页面标识：对应路由 `/english/notes`
- * （`/english/notes` → `english-notes`，拼法见 `@/utils/page-storage`）。
+ * 这一页在 localStorage 里的页面标识：对应路由 `/english/review-notes`
+ * （`/english/review-notes` → `english-review-notes`，拼法见 `@/utils/page-storage`）。
  * 页面级偏好与页面里用到的公共组件（Markdown 预览弹窗）都挂在这一个标识下。
  */
-export const NOTES_STORAGE_SCOPE = 'english-notes';
+export const NOTES_STORAGE_SCOPE = 'english-review-notes';
 
 /** 展示形式（分列看板 / 表格）的存储键：刷新页面后保持上次切换到的形态 */
 export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(

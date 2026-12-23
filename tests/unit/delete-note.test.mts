@@ -7,7 +7,7 @@ import {
   createNoteRemove,
   describeNoteDelete,
   toNoteDeleteMode,
-} from '../../src/pages/EnglishNotes/utils/delete-note.ts';
+} from '../../src/pages/EnglishReviewNotes/utils/delete-note.ts';
 
 /**
  * 删除确认层的两种形态。

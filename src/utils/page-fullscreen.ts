@@ -16,7 +16,7 @@
 import { FLAG_CODEC, readStoredString } from './local-storage';
 import { pageStorageKey } from './page-storage';
 
-/** 某个路由的全屏状态存储键：按路由拼（`english-notes:fullscreen`），各菜单页各记各的 */
+/** 某个路由的全屏状态存储键：按路由拼（`english-review-notes:fullscreen`），各菜单页各记各的 */
 export const pageFullscreenKey = (pathname: string): string =>
   pageStorageKey(pathname, 'fullscreen');
 

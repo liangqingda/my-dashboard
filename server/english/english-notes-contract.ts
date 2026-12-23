@@ -21,7 +21,7 @@ import { isObject } from '../shared/is-object.ts';
 export const CONTRACT_FILE = 'contract.json';
 
 /** 本项目实现的契约版本：记录仓库改契约时同步改这里，并跟进传进来的期望值 */
-export const CONTRACT_VERSION = 4;
+export const CONTRACT_VERSION = 5;
 
 /** 进程启动那一刻内存里的契约版本：模块只加载一次，之后改源码不会热更新 */
 const BOOT_VERSION = CONTRACT_VERSION;
@@ -102,6 +102,7 @@ export type ContractCommand = {
 /** 本项目对记录仓库的要求：契约里必须逐项声明同一套值 */
 export type RepoExpectation = {
   python: string;
+  grammarDir: string;
   notesDir: string;
   recordsDir: string;
   masteredRecordsDir: string;
@@ -228,6 +229,10 @@ export const assertContract = async (
   }
 
   addProblem(problems, diff('python', readText(raw.python), expected.python));
+  addProblem(
+    problems,
+    diff('grammarDir', readText(raw.grammarDir), expected.grammarDir),
+  );
   addProblem(
     problems,
     diff('notesDir', readText(raw.notesDir), expected.notesDir),

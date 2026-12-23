@@ -9,6 +9,7 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import {
+  IconBook,
   IconBulb,
   IconChevronRight,
   IconDatabase,
@@ -30,7 +31,7 @@ import type { NavGroupItem, NavItem, NavLinkItem, SidebarProps } from './types';
 import styles from './index.scss';
 
 /**
- * 侧栏导航：顶层是页面入口；同一类页面收进可展开分组（如「英语」下的笔记 / 知识库），
+ * 侧栏导航：顶层是页面入口；同一类页面收进可展开分组（如「英语」下的复习笔记 / 语法讲解 / 知识库），
  * 分组本身没有自己的页面，点它就是进第一个子页（`to` 由第一个子项给出），
  * 右侧那颗箭头才管开合。分组与子项的顺序就是展示顺序。
  *
@@ -85,7 +86,18 @@ const navItems: NavItem[] = [
     label: '英语',
     icon: IconLanguage,
     children: [
-      { key: 'english-notes', label: '笔记', to: '/english/notes', icon: IconNotes },
+      {
+        key: 'english-review-notes',
+        label: '复习笔记',
+        to: '/english/review-notes',
+        icon: IconNotes,
+      },
+      {
+        key: 'english-grammar',
+        label: '语法讲解',
+        to: '/english/grammar',
+        icon: IconBook,
+      },
       {
         key: 'english-knowledge-base',
         label: '知识库',

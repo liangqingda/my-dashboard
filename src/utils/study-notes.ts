@@ -1,42 +1,20 @@
-/**
- * 学习笔记（learn-tech 的 `study/`）的数据访问层。
- *
- * 与 `@/utils/tech-notes` 不是一套数据：那边读记录仓库导出的索引（方案库，`records/` 管着），
- * 这边读目录扫描结果——索引在开发态由 `/api/tech/study` 现算，纯静态托管回退
- * `study.index.json`，正文按 `study/<领域>/<slug>.md` 原路径取。
- */
-
-import { isLocalCapable } from '@/utils/app-mode';
+/** 按来源取目录索引，正文按含根目录的仓库相对路径定位。 */
+import type { StudyCategory, StudyDirectory, StudyIndex, StudyRecord } from '@/contracts/study';
+import { ensureLocalCapable } from '@/utils/app-mode';
+import { fetchJson, fetchResponse } from '@/utils/http';
 import { isObject } from '@/utils/is-object';
 
-/** 一个领域目录（分类） */
-export type StudyCategory = {
-  key: string;
-  label: string;
-  count: number;
-};
+export type { StudyCategory, StudyIndex, StudyRecord } from '@/contracts/study';
 
-/** 一篇学习笔记 */
-export type StudyRecord = {
-  /** 相对 learn-tech 根的路径，如 `study/database/表.md` */
-  path: string;
-  title: string;
-  category: string;
-  categoryLabel: string;
-  /** 文件最近改动时间（ISO 8601），列表「更新时间」列与默认排序用它 */
-  updatedAt: string;
-};
+const STUDY_SOURCES = {
+  'tech-study': { api: '/api/tech/study', directory: 'study' },
+  'english-grammar': { api: '/api/english/grammar', directory: 'grammar' },
+} as const satisfies Record<string, { api: string; directory: StudyDirectory }>;
 
-/** 目录扫描出的整份索引 */
-export type StudyIndex = {
-  generatedAt: string;
-  count: number;
-  categories: StudyCategory[];
-  records: StudyRecord[];
-};
+export type StudyScope = keyof typeof STUDY_SOURCES;
 
-const INDEX_ENDPOINT = '/api/tech/study';
-const STATIC_INDEX = '/study.index.json';
+export const isStudyScope = (scope: string): scope is StudyScope =>
+  Object.hasOwn(STUDY_SOURCES, scope);
 
 /** 正文第一行是一级标题，弹窗 header 已经显示过，渲染前去掉 */
 export const stripStudyTitle = (markdown: string): string =>
@@ -83,62 +61,55 @@ export const asStudyIndex = (raw: unknown): StudyIndex | null => {
   };
 };
 
-/** 读取失败时尽量带服务端说的原因，而不是一句「加载失败」 */
-const failureMessage = async (response: Response): Promise<string> => {
-  try {
-    const payload: unknown = await response.json();
+/** 列表与筛选分类共用索引，拒绝与当前仓库不符的路径。 */
+export const fetchStudyIndex = async (
+  scope: StudyScope,
+  signal?: AbortSignal,
+): Promise<StudyIndex> => {
+  const { api, directory } = STUDY_SOURCES[scope];
+  const url = (await ensureLocalCapable()) ? api : `/${directory}.index.json`;
 
-    if (isObject(payload) && typeof payload.message === 'string') {
-      return payload.message;
-    }
-  } catch {
-    // 不是 JSON 就按状态码说
-  }
+  return fetchJson(url, {
+    failureMessage: '读取学习笔记失败',
+    parse: (raw) => {
+      const index = asStudyIndex(raw);
 
-  return `读取学习笔记失败（HTTP ${response.status}）`;
+      return index?.records.every((record) => record.path.startsWith(`${directory}/`))
+        ? index
+        : null;
+    },
+    payloadLabel: '学习笔记索引',
+    signal,
+  });
 };
 
-/** 取索引：列表与筛选分类都从这一份来 */
-export const fetchStudyIndex = async (): Promise<StudyIndex> => {
-  const response = await fetch(
-    isLocalCapable() ? INDEX_ENDPOINT : STATIC_INDEX,
-    { cache: 'no-store' },
+/** 正文路径以各自的根目录开头，静态托管时按原路径逐段编码。 */
+export const fetchStudyNote = async (note: string): Promise<string> => {
+  const source = Object.values(STUDY_SOURCES).find(({ directory }) =>
+    note.startsWith(`${directory}/`),
   );
 
-  if (!response.ok) {
-    throw new Error(await failureMessage(response));
+  if (!source || note.includes('..') || !note.endsWith('.md')) {
+    throw new Error('学习笔记路径不合法');
   }
 
-  const parsed = asStudyIndex(await response.json());
+  const failureMessage = '读取学习笔记失败';
 
-  if (!parsed) {
-    throw new Error('学习笔记索引格式不符合预期');
-  }
+  if (!(await ensureLocalCapable())) {
+    const url = `/${note.split('/').map(encodeURIComponent).join('/')}`;
+    const response = await fetchResponse(url, { failureMessage });
 
-  return parsed;
-};
-
-/** 取单篇正文：按需取，列表不随包下发 */
-export const fetchStudyNote = async (note: string): Promise<string> => {
-  const url = isLocalCapable()
-    ? `${INDEX_ENDPOINT}?name=${encodeURIComponent(note)}`
-    : `/${note.split('/').map(encodeURIComponent).join('/')}`;
-  const response = await fetch(url, { cache: 'no-store' });
-
-  if (!response.ok) {
-    throw new Error(await failureMessage(response));
-  }
-
-  if (!isLocalCapable()) {
     return stripStudyTitle(await response.text());
   }
 
-  const payload: unknown = await response.json();
-  const value = isObject(payload) ? payload.content : null;
+  const content = await fetchJson(`${source.api}?name=${encodeURIComponent(note)}`, {
+    failureMessage,
+    parse: (raw) =>
+      isObject(raw) && raw.name === note && typeof raw.content === 'string'
+        ? raw.content
+        : null,
+    payloadLabel: '学习笔记正文',
+  });
 
-  if (typeof value !== 'string') {
-    throw new Error('学习笔记正文格式不符合预期');
-  }
-
-  return stripStudyTitle(value);
+  return stripStudyTitle(content);
 };

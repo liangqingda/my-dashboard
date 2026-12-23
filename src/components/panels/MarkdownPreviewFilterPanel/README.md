@@ -45,5 +45,5 @@
 
 - 宿主弹窗与 `filter` 契约：`src/components/modals/MarkdownPreviewModal/types/filter.ts`
 - 切块能力（按标题分块、祖先标题）：`src/utils/markdown-chunks.ts`
-- 英语页的范围语义：`src/pages/EnglishNotes/NoteFilter/`
+- 英语页的范围语义：`src/pages/EnglishReviewNotes/NoteFilter/`
 - 公考页的范围语义：`src/pages/GovJobNotes/utils/filter-markdown.ts`

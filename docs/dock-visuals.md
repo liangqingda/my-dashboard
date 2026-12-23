@@ -84,7 +84,7 @@
 - 笔记页的列表行（看板行 / 表格行）行尾也能直接「加入程序坞」：不打开预览，按这一篇的整篇预览条目
   （`markdown-preview`，键是相对路径）收进去，恢复后仍是完整预览。这一篇已在坞里时那颗按钮换成
   「从程序坞移除」（`IconWindowOff`），点它只删条目、窗不跟着关；判断按快照里的页面标识与相对路径
-  （`src/pages/EnglishNotes/utils/dock.ts` 的 `collectDockedNoteKeys`），子区块预览与别的页面收进来的条目不认。
+  （`src/pages/EnglishReviewNotes/utils/dock.ts` 的 `collectDockedNoteKeys`），子区块预览与别的页面收进来的条目不认。
 - 视频预览截图（`Enter` / 相机按钮）落盘后按设置直接进坞（默认开）：条目是**单独一张图**
   （`image-preview`，只这一张的路径），不与正在播放的 `video-preview` 条目合并；动画见「动画」。
   设置关闭时只写盘、不进坞；坞满时拒收并提示，截图本身不受影响。

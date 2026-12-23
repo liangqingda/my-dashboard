@@ -14,12 +14,12 @@ import type {
 } from '@/components/modals/MarkdownPreviewModal';
 import { stepItem } from '@/utils/step-item';
 
-import { useActiveNote } from '@/pages/EnglishNotes/hooks/useActiveNote';
-import { useEnglishNotes } from '@/pages/EnglishNotes/hooks/useEnglishNotes';
+import { useActiveNote } from '@/pages/EnglishReviewNotes/hooks/useActiveNote';
+import { useEnglishNotes } from '@/pages/EnglishReviewNotes/hooks/useEnglishNotes';
 import {
   getNoteFileName,
   getNoteRelativePath,
-} from '@/pages/EnglishNotes/utils/notes';
+} from '@/pages/EnglishReviewNotes/utils/notes';
 
 /** 后备阅读状态的入参 */
 type Params = {

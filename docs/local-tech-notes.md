@@ -101,8 +101,8 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `server/tech-notes/study-notes-index.ts` | 递归扫 `study/` 下的 `.md`（跳过 `assets`、隐藏目录、软链），拼索引：分类 = 一级目录，标题取正文第一个 H1 并去掉结尾「学习笔记」，`updatedAt` 取文件 mtime，按更新时间倒序 |
-| `server/tech-notes/study-notes.ts` | `GET /api/tech/study` 返回索引，`GET /api/tech/study?name=study/database/表.md` 返回 `{ path, content }`；只放行 `study/` 下、`.md` 结尾、不含 `..` 的路径，只读 |
+| `server/study/study-notes-index.ts` | 递归扫 `study/` 下的 `.md`（跳过 `assets`、隐藏目录、软链），拼索引：分类 = 一级目录，标题取正文第一个 H1 并去掉结尾「学习笔记」，`updatedAt` 取文件 mtime，按更新时间倒序 |
+| `server/study/study-notes.ts` | `GET /api/tech/study` 返回索引，`GET /api/tech/study?name=study/database/表.md` 返回 `{ name, content }`；只放行 `study/` 下、`.md` 结尾、不含 `..` 的路径，只读 |
 | `scripts/vite/snapshots/study-notes-snapshot.ts` | 构建期写 `study.index.json`，并按 `study/...` 原路径把正文落进 `dist/` |
 
 - 静态托管没有 API 时前端回退读 `study.index.json`，正文按相对路径取（逐段 URL 编码）；

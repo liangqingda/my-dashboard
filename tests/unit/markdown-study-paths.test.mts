@@ -49,7 +49,14 @@ describe('学习笔记索引链接：[标题](study/…/xxx.md) 转内部链接�
     );
   });
 
-  it('不是 study 路径的相对链接不动，仍按外链开新标签', () => {
+  it('语法讲解目录链接保留仓库相对路径', () => {
+    const path = 'grammar/时态与体/过去时/一般过去时.md';
+    const [node] = split('一般过去时', path);
+
+    assert.equal(node.url, `note://${encodeURIComponent(path)}`);
+  });
+
+  it('其它相对链接不动，仍按外链开新标签', () => {
     for (const url of ['../notes/x.md', './x.md']) {
       const [node] = split('x', url);
 

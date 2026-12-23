@@ -1,4 +1,20 @@
-# 英语笔记和知识库
+# 英语复习笔记、语法讲解和知识库
+
+## 三个入口
+
+| 菜单 | 页面路由 | learn-english 中的数据 |
+| --- | --- | --- |
+| 复习笔记 | `/english/review-notes` | `notes/` 下的逐条笔记，含 `notes/grammar/` |
+| 语法讲解 | `/english/grammar` | `grammar/<分类>/…md` 下的独立专题 |
+| 知识库 | `/english/knowledge-base` | 学习中与已掌握的记录 |
+
+语法专题由英语仓库的 `grammar-notes` 技能写入。工作台只读，与技术笔记共用 `src/study`、
+`server/study` 和构建插件，网格、表格、筛选、内链和程序坞恢复按同一套规则工作。
+索引缓存、视图和阅读偏好按 `english-grammar` 区分，正文按含根目录的仓库相对路径区分。
+
+- 本机 `GET /api/english/grammar` 每次核对契约后扫描分类目录，返回 `categories`、`records`、`count`、`generatedAt`。分类名取一级目录，标题取首个一级标题，缺失时用文件名。
+- 同一接口加 `?name=grammar/分类/主题.md` 返回 `{ name, content }`。越界、隐藏目录、配图目录与软链不开放，非法路径回 400，缺失回 404，契约不匹配回 500。
+- 静态托管读取 `grammar.index.json` 和 `grammar/` 原路径下的正文。目录篇命名为 `目录.md`，链接用 `[标题](grammar/分类/主题.md)`。
 
 跨仓库写入流程见 [本机仓库数据链路](local-repo-data.md)，运行时能力见 [本机能力](local-capability.md)。
 
@@ -27,6 +43,7 @@
 | --- | --- |
 | `contractVersion` | `english-notes-contract.ts` 的 `CONTRACT_VERSION`（本项目支持的版本） |
 | `python` | 写 / 删脚本跑 `python3` |
+| `grammarDir` | `english-contract.ts` 的 `GRAMMAR_DIR` |
 | `notesDir` | `english-notes-store.ts` 的 `NOTES_DIR` |
 | `recordsDir` | `english-records-store.ts` 的 `RECORDS_DIR` |
 | `masteredRecordsDir` | `english-records-store.ts` 的 `MASTERED_RECORDS_DIR` |
@@ -53,7 +70,7 @@
 `notes/categories.json`。`english-notes-store.ts` 把它和笔记一起读出来，
 随 `{ categories, notes }` 一起返回（本机接口与构建索引都带），前端只消费、不维护分类表。
 
-- **不要在 `src/pages/EnglishNotes/constants.ts` 里再写一份分类数组**：那样记录仓库加分类，
+- **不要在 `src/pages/EnglishReviewNotes/constants.ts` 里再写一份分类数组**：那样记录仓库加分类，
   页面会把新前缀的笔记静默隐藏。
 - 清单缺失或格式不对时按空数组处理，前端回落为「按笔记里出现的分类键成列、标题用键名」；
   笔记里出现、清单没声明的键同样成列，按键名追加在末尾。
@@ -195,7 +212,7 @@
 ## 笔记正文的进程内缓存（英语笔记页）
 
 反复打开同一篇不该每次都重取正文：本机请求带 `cache: 'no-store'`、响应也带
-`Cache-Control: no-store`，浏览器缓存本来就不生效。`src/pages/EnglishNotes/utils/note-cache.ts`
+`Cache-Control: no-store`，浏览器缓存本来就不生效。`src/pages/EnglishReviewNotes/utils/note-cache.ts`
 按笔记名把**正文 + 摘要**存在本进程内存里（实例由公共 `src/utils/content-cache.ts` 的
 `createContentCache` 建，与技术方案 / 技术笔记 / 公考 / 文件页共用同一份实现）：
 
@@ -205,7 +222,7 @@
   重新取；页面卸载不再清空缓存。想拿仓库里的最新改动，用弹窗 header 的刷新按钮。
 - 保存 / 刷新 / 删除由 `useActiveNote` 回写、摘除；程序坞里那扇英语 md 窗走
   `useDockEnglishMarkdownNote`，与技术笔记窗同一套「页面在就复用页面状态、页面不在才自取」的口径。
-  自取时列表索引同样读缓存（`@/utils/list-index-cache`，键 `english-notes`），命中就不再请求列表接口。
+  自取时列表索引同样读缓存（`@/utils/list-index-cache`，键 `english-review-notes`），命中就不再请求列表接口。
 
 ## 写操作的底线
 

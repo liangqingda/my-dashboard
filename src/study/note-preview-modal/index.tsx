@@ -7,11 +7,10 @@ import MarkdownPreviewModal, {
 } from '@/components/modals/MarkdownPreviewModal';
 import type { MarkdownPreviewDocuments, MarkdownPreviewNoteLink } from '@/components/modals/MarkdownPreviewModal';
 import type { FreeModalBack } from '@/components/modals/FreeModal/types';
-import type { StudyRecord } from '@/utils/study-notes';
-
-import { STUDY_STORAGE_SCOPE } from '../constants';
+import type { StudyRecord, StudyScope } from '@/utils/study-notes';
 
 type NotePreviewModalProps = {
+  scope: StudyScope;
   active: StudyRecord | null;
   body: string | null;
   loading: boolean;
@@ -36,6 +35,7 @@ type NotePreviewModalProps = {
 };
 
 const NotePreviewModal = ({
+  scope,
   active,
   body,
   loading,
@@ -100,7 +100,7 @@ const NotePreviewModal = ({
       opened={opened}
       position={position}
       relativePath={active?.path}
-      storageScope={STUDY_STORAGE_SCOPE}
+      storageScope={scope}
       title={active?.title ?? ''}
       topLayer={standalone}
     />

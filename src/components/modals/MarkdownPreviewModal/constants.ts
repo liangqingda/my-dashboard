@@ -17,7 +17,7 @@ import type {
 export const SAVED_HINT_DURATION = 3000;
 
 /**
- * 偏好命名空间的拼法：`<页面标识>:<组件>`。页面标识由调用方给（路由，如 `english-notes`，
+ * 偏好命名空间的拼法：`<页面标识>:<组件>`。页面标识由调用方给（路由，如 `english-review-notes`，
  * 见 `@/utils/page-storage`），所以同一个预览弹窗挂在不同页面时各记各的偏好。
  *
  * 主预览这一套里存正文字号偏移、目录收起状态、文档内交互三项，都是「怎么看」的偏好，

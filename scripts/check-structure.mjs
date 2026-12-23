@@ -249,7 +249,7 @@ function collectRouteMap() {
       }
     }
 
-    // const EnglishNotes = lazy(() => import('@/pages/EnglishNotes'))
+    // const EnglishReviewNotes = lazy(() => import('@/pages/EnglishReviewNotes'))
     if (
       ts.isVariableDeclaration(node) &&
       ts.isIdentifier(node.name) &&
