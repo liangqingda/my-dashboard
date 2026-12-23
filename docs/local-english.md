@@ -12,8 +12,8 @@
 `server/study` 和构建插件，网格、表格、筛选、内链和程序坞恢复按同一套规则工作。
 索引缓存、视图和阅读偏好按 `english-grammar` 区分，正文按含根目录的仓库相对路径区分。
 
-- 本机 `GET /api/english/grammar` 每次核对契约后扫描分类目录，返回 `categories`、`records`、`count`、`generatedAt`。分类名取一级目录，标题取首个一级标题，缺失时用文件名。
-- 同一接口加 `?name=grammar/分类/主题.md` 返回 `{ name, content }`。越界、隐藏目录、配图目录与软链不开放，非法路径回 400，缺失回 404，契约不匹配回 500。
+- 本机 `GET /api/english/grammar` 每次核对契约后扫描 `grammar/` 下的全部 Markdown，返回 `categories`、`records`、`count`、`generatedAt`。分类名取一级目录，根目录文件归入「根目录」，标题取首个一级标题，缺失时用文件名。
+- 同一接口加 `?name=grammar/分类/主题.md` 返回 `{ name, content }`。路径穿越、空路径、反斜杠、空字节与软链不开放，非法路径回 400，缺失回 404，契约不匹配回 500。
 - 静态托管读取 `grammar.index.json` 和 `grammar/` 原路径下的正文。目录篇命名为 `目录.md`，链接用 `[标题](grammar/分类/主题.md)`。
 
 跨仓库写入流程见 [本机仓库数据链路](local-repo-data.md)，运行时能力见 [本机能力](local-capability.md)。

@@ -45,9 +45,6 @@ const readDomains = async (repoDir: string) => {
   return domains;
 };
 
-/** 扫描时跳过的目录：配图目录不是笔记 */
-const SKIPPED_DIRS = new Set(['assets']);
-
 /** 标题取正文第一个 H1；`# 表 学习笔记` 这种带后缀的去掉后缀，表格里只留主题 */
 const titleOf = (markdown: string, fallback: string): string => {
   const matched = /^#\s+(.+)$/mu.exec(markdown);
@@ -60,7 +57,7 @@ const titleOf = (markdown: string, fallback: string): string => {
   return raw.replace(/\s*学习笔记$/u, '').trim() || fallback;
 };
 
-/** 递归收集 `study/` 下的 `.md`：跳过配图目录、隐藏目录与符号链接 */
+/** 递归收集根目录下的全部 Markdown 文件；软链不跟随，避免读到仓库外的文件。 */
 const collectMarkdown = async (
   dir: string,
   base: string,
@@ -74,16 +71,12 @@ const collectMarkdown = async (
     }
 
     if (entry.isDirectory()) {
-      if (entry.name.startsWith('.') || SKIPPED_DIRS.has(entry.name)) {
-        continue;
-      }
-
       files.push(...(await collectMarkdown(path.join(dir, entry.name), base)));
 
       continue;
     }
 
-    if (entry.isFile() && entry.name.endsWith('.md')) {
+    if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
       files.push(path.relative(base, path.join(dir, entry.name)));
     }
   }
@@ -113,10 +106,6 @@ const collectCategoryDirs = async (root: string): Promise<string[]> => {
 
   for (const entry of entries) {
     if (!entry.isDirectory() || entry.isSymbolicLink()) {
-      continue;
-    }
-
-    if (entry.name.startsWith('.') || SKIPPED_DIRS.has(entry.name)) {
       continue;
     }
 
@@ -158,7 +147,8 @@ export const buildStudyIndex = async (
     directory === STUDY_DIR ? readDomains(repoDir) : undefined,
   ]);
 
-  const categoryLabelOf = (key: string) => domains?.get(key)?.label ?? key;
+  const categoryLabelOf = (key: string) =>
+    key === '' ? '根目录' : (domains?.get(key)?.label ?? key);
   const categoryOrder = (key: string) =>
     domains?.get(key)?.order ?? domains?.size ?? 0;
   const records: StudyRecord[] = [];
@@ -177,8 +167,9 @@ export const buildStudyIndex = async (
         readFile(absolute, 'utf-8'),
         stat(absolute),
       ]);
-      // 路径相对仓库根（`study/<领域>/...`），分类取第二段：一级目录名
-      const category = relative.split(path.sep)[1] ?? '';
+      // 路径相对仓库根（`study/<领域>/...`），根目录文件没有分类，归入空键。
+      const parts = relative.split(path.sep);
+      const category = parts.length > 2 ? (parts[1] ?? '') : '';
       const fallback = path.basename(relative, '.md');
 
       records.push({
@@ -232,11 +223,9 @@ export function isStudyPath(
 
   return (
     parts[0] === directory &&
-    (directory === STUDY_DIR || parts.length >= 3) &&
-    value.endsWith('.md') &&
-    !value.includes('..') &&
+    value.toLowerCase().endsWith('.md') &&
     !/[\\\0]/u.test(value) &&
-    parts.every((part) => part !== '' && !part.startsWith('.') && !SKIPPED_DIRS.has(part))
+    parts.every((part) => part !== '' && part !== '.' && part !== '..')
   );
 }
 

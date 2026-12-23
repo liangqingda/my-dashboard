@@ -88,8 +88,13 @@ export const fetchStudyNote = async (note: string): Promise<string> => {
   const source = Object.values(STUDY_SOURCES).find(({ directory }) =>
     note.startsWith(`${directory}/`),
   );
+  const parts = note.split('/');
 
-  if (!source || note.includes('..') || !note.endsWith('.md')) {
+  if (
+    !source ||
+    !note.toLowerCase().endsWith('.md') ||
+    parts.some((part) => part === '' || part === '.' || part === '..' || /[\\\0]/u.test(part))
+  ) {
     throw new Error('学习笔记路径不合法');
   }
 

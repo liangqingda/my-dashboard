@@ -71,9 +71,17 @@ export const buildStudyGridTree = (
     categories.map((category) => [category.key, category.label]),
   );
   const roots = new Map<string, { builder: Builder; label: string }>();
+  const rootEntries = records.filter(
+    (record) => record.category === '' && record.path.split('/').length === 2,
+  );
 
   for (const record of records) {
     const categoryKey = record.category;
+
+    if (rootEntries.includes(record)) {
+      continue;
+    }
+
     const root = roots.get(categoryKey) ?? {
       builder: createBuilder(),
       label:
@@ -121,7 +129,7 @@ export const buildStudyGridTree = (
 
   return {
     count: records.length,
-    entries: [],
+    entries: rootEntries,
     folders: sortGroupsByRecency(categoryNodes, recencyOf),
     key: 'root',
     label: '全部',
