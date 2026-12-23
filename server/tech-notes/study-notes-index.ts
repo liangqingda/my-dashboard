@@ -10,21 +10,47 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
+import { isObject } from '../shared/is-object.ts';
+
 /** 学习笔记根目录（相对记录仓库根） */
 export const STUDY_DIR = 'study';
 
-/** 领域目录的中文名：只覆盖默认六个，自开的目录直接显示目录名 */
-const CATEGORY_LABELS: Record<string, string> = {
-  'ai-workflow': 'AI 工程',
-  backend: '后端',
-  database: '数据库',
-  deploy: '部署与运维',
-  network: '网络与协议',
-  'system-design': '系统设计与取舍',
-};
+/** 只取领域顺序和名称，学习笔记的内容与篇数仍从 study/ 扫描。 */
+const readDomains = async (repoDir: string) => {
+  const domains = new Map<string, { label: string; order: number }>();
+  const file = path.join(repoDir, 'solutions', 'categories.json');
+  const source = await readFile(file, 'utf-8').catch((error: unknown) => {
+    if (isObject(error) && error.code === 'ENOENT') {
+      return undefined;
+    }
 
-/** 默认领域的展示顺序：其余目录按名字排在后面 */
-const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
+    throw error;
+  });
+
+  if (source === undefined) {
+    return domains;
+  }
+
+  const scheme: unknown = JSON.parse(source);
+
+  if (!isObject(scheme) || !Array.isArray(scheme.categories)) {
+    throw new Error('技术领域清单缺少 categories');
+  }
+
+  for (const item of scheme.categories) {
+    if (
+      !isObject(item) ||
+      typeof item.key !== 'string' ||
+      typeof item.name !== 'string'
+    ) {
+      throw new Error('技术领域清单缺少 key 或 name');
+    }
+
+    domains.set(item.key, { label: item.name, order: domains.size });
+  }
+
+  return domains;
+};
 
 /** 扫描时跳过的目录：配图目录不是笔记 */
 const SKIPPED_DIRS = new Set(['assets']);
@@ -36,7 +62,7 @@ export type StudyRecord = {
   title: string;
   /** 一级目录名，如 `database` */
   category: string;
-  /** 分类展示名：默认六个用中文，其余用目录名 */
+  /** 分类展示名：共享清单中未登记的领域使用目录名 */
   categoryLabel: string;
   /** 文件最近改动时间（ISO 8601） */
   updatedAt: string;
@@ -54,10 +80,6 @@ export type StudyIndex = {
   categories: StudyCategory[];
   records: StudyRecord[];
 };
-
-/** 分类展示名：未登记的自开目录原样显示，别在前端另写一份映射 */
-export const categoryLabelOf = (key: string): string =>
-  CATEGORY_LABELS[key] ?? key;
 
 /** 标题取正文第一个 H1；`# 表 学习笔记` 这种带后缀的去掉后缀，表格里只留主题 */
 const titleOf = (markdown: string, fallback: string): string => {
@@ -89,9 +111,7 @@ const collectMarkdown = async (
         continue;
       }
 
-      files.push(
-        ...(await collectMarkdown(path.join(dir, entry.name), base)),
-      );
+      files.push(...(await collectMarkdown(path.join(dir, entry.name), base)));
 
       continue;
     }
@@ -102,21 +122,6 @@ const collectMarkdown = async (
   }
 
   return files;
-};
-
-/** 按分类排序：默认六个按固定顺序在前，自开的目录按名字排在后面 */
-const compareCategories = (left: StudyCategory, right: StudyCategory) => {
-  const leftIndex = CATEGORY_ORDER.indexOf(left.key);
-  const rightIndex = CATEGORY_ORDER.indexOf(right.key);
-
-  if (leftIndex !== -1 || rightIndex !== -1) {
-    return (
-      (leftIndex === -1 ? Number.MAX_SAFE_INTEGER : leftIndex) -
-      (rightIndex === -1 ? Number.MAX_SAFE_INTEGER : rightIndex)
-    );
-  }
-
-  return left.label.localeCompare(right.label, 'zh-Hans-CN');
 };
 
 /**
@@ -158,11 +163,9 @@ const collectCategoryDirs = async (root: string): Promise<string[]> => {
  * 现算一份学习笔记索引：目录不存在就是空库，不报错。
  * 单个文件读失败（权限、正在被改）只跳过这一篇，不让整页打不开。
  */
-export const buildStudyIndex = async (
-  repoDir: string,
-): Promise<StudyIndex> => {
+export const buildStudyIndex = async (repoDir: string): Promise<StudyIndex> => {
   const root = path.join(repoDir, STUDY_DIR);
-  const [relativeFiles, categoryDirs] = await Promise.all([
+  const [relativeFiles, categoryDirs, domains] = await Promise.all([
     collectMarkdown(root, repoDir).catch((error: unknown) => {
       // 还没有 study/ 目录：空索引，不是错误
       if (
@@ -176,8 +179,12 @@ export const buildStudyIndex = async (
       throw error;
     }),
     collectCategoryDirs(root),
+    readDomains(repoDir),
   ]);
 
+  const categoryLabelOf = (key: string) => domains.get(key)?.label ?? key;
+  const categoryOrder = (key: string) =>
+    domains.get(key)?.order ?? domains.size;
   const records: StudyRecord[] = [];
 
   for (const relative of relativeFiles) {
@@ -221,7 +228,11 @@ export const buildStudyIndex = async (
 
   const categories: StudyCategory[] = [...counts.entries()]
     .map(([key, count]) => ({ key, label: categoryLabelOf(key), count }))
-    .sort(compareCategories);
+    .sort(
+      (left, right) =>
+        categoryOrder(left.key) - categoryOrder(right.key) ||
+        left.label.localeCompare(right.label, 'zh-Hans-CN'),
+    );
 
   return {
     generatedAt: new Date().toISOString(),

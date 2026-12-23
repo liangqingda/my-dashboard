@@ -1,5 +1,3 @@
-/** 本机正文接口和构建快照共用 learn-tech 的方案库路径边界。 */
+/** 本机接口与静态快照只读取登记目录下带领域的 Markdown 正文。 */
 export const isTechRecordPath = (value: string): boolean =>
-  /^(?:solutions|interviews|frontier)\//u.test(value) &&
-  value.endsWith('.md') &&
-  !value.includes('..');
+  /^(?:solutions|interviews|frontier)\/[a-z][a-z0-9-]*\/(?:[a-z0-9][a-z0-9-]*\/)*[a-z0-9][a-z0-9-]*\.md$/u.test(value);

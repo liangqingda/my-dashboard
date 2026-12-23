@@ -6,13 +6,13 @@
 
 | 侧栏 | 页面 | 路由 | learn-tech 正文 |
 | --- | --- | --- | --- |
-| 笔记 | `TechStudy` | `/tech/study` | `study/` |
+| 笔记 | `TechStudy` | `/tech/study` | `study/<领域>/` |
 | 解决方案 | `TechSolutions` | `/tech/solutions` | `solutions/<领域>/` |
-| 面试题 | `TechInterviews` | `/tech/interviews` | `interviews/<方向>/` |
-| 前沿动态 | `TechFrontier` | `/tech/frontier` | `frontier/` |
+| 面试题 | `TechInterviews` | `/tech/interviews` | `interviews/<领域>/` |
+| 前沿动态 | `TechFrontier` | `/tech/frontier` | `frontier/<领域>/` |
 
 笔记页单独扫描学习目录。其余三个页面共用 `src/tech/records`，按索引的 `records[].note` 前缀分流。
-解决方案按领域浏览，面试题直接列方向，前沿动态直接列文章。分类筛选、翻篇和列表偏好限于当前页面，双链仍可访问完整索引。
+三个页面的网格、表格和筛选清单都按领域展示，只列本页有记录的领域，分别计算篇数。分类筛选、翻篇和列表偏好限于当前页面，双链仍可访问完整索引。
 
 本机接口与构建快照共用 `server/tech-notes/record-path.ts`，只读取三个登记目录内的 Markdown 文件，拒绝含 `..` 的路径。
 示例请求为 `GET /api/tech/notes?name=solutions/backend/transactions/savepoint.md`。静态快照在 `tech-notes/` 下保留完整相对路径，避免同名正文冲突。
@@ -109,7 +109,7 @@
 - 预览正文按路径记在页面层（`utils/note-cache.ts`，公共 `@/utils/content-cache`，20 篇 / 10 分钟）：
   打开命中就直接上屏、**不再补请求**（切页回来重开也直接命中），想拿最新内容用弹窗 header 的刷新按钮；
 - 分类取自 `study/` 的一级目录：**目录在、还没有笔记的领域也出现在筛选面板里**（`count` 为 0），
-  否则空库时面板没有可选分类；六个默认领域有中文名映射，自开目录直接显示目录名；
+  否则空库时面板没有可选分类；领域顺序和名称读取 learn-tech 的 `solutions/categories.json`，未登记的目录直接显示目录名；
 - 页面只读：不提供归档、删除、编辑——学习笔记的写入归记录仓库的 `skills/study-notes`
   （显式调用，参数 `<领域>:<主题>`），本项目不复制那条路径；
 - 列表设置里可切「视图形态」（网格 / 表格，默认网格）：两档看同一层，树都是

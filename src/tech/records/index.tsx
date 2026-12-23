@@ -34,7 +34,8 @@ import NotesTable from './notes-table';
 import { useActiveNote } from './hooks/useActiveNote';
 import { useNotesFilter } from './hooks/useNotesFilter';
 import { useTechNotes } from './hooks/useTechNotes';
-import { buildSectionTree, selectSection } from './utils/section';
+import { buildTechGridTree } from './utils/grid';
+import { selectSection } from './utils/section';
 import type { TechDirectory } from './utils/section';
 import { readNoteCache, writeNoteCache } from './utils/note-cache';
 import {
@@ -121,9 +122,8 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
    * 分类顺序跟同一份清单。
    */
   const gridTree = useMemo(
-    () =>
-      buildSectionTree(directory, visibleRecords, categories, categoryGroups),
-    [categoryGroups, categories, directory, visibleRecords],
+    () => buildTechGridTree(visibleRecords, categories, categoryGroups),
+    [categoryGroups, categories, visibleRecords],
   );
   /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它；层级同步到地址栏 `path` */
   const gridTrail = useTrailWithUrl(gridTree, 'path');

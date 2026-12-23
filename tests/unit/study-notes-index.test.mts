@@ -6,7 +6,6 @@ import { after, before, describe, it } from 'node:test';
 
 import {
   buildStudyIndex,
-  categoryLabelOf,
   isStudyPath,
 } from '../../server/tech-notes/study-notes-index.ts';
 
@@ -14,6 +13,17 @@ import {
 const makeRepo = async (): Promise<string> => {
   const root = await mkdtemp(path.join(tmpdir(), 'study-index-'));
 
+  await mkdir(path.join(root, 'solutions'));
+  await writeFile(
+    path.join(root, 'solutions', 'categories.json'),
+    JSON.stringify({
+      categories: [
+        { key: 'backend', name: '服务端' },
+        { key: 'database', name: '数据库' },
+        { key: 'typescript', name: 'TypeScript' },
+      ],
+    }),
+  );
   await mkdir(path.join(root, 'study', 'database', 'storage'), {
     recursive: true,
   });
@@ -111,9 +121,26 @@ describe('学习笔记索引', () => {
     await rm(empty, { force: true, recursive: true });
   });
 
-  it('分类展示名：默认六个用中文，自开目录原样显示', () => {
-    assert.equal(categoryLabelOf('network'), '网络与协议');
-    assert.equal(categoryLabelOf('my-own'), 'my-own');
+  it('从共享领域清单读取展示名，未建学习目录的领域不会出现在列表', async () => {
+    const index = await buildStudyIndex(repo);
+
+    assert.deepEqual(
+      index.categories.map((item) => item.label),
+      ['服务端', '数据库'],
+    );
+  });
+
+  it('未登记的学习目录保留原名', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'study-domain-'));
+
+    try {
+      await mkdir(path.join(root, 'study', 'my-own'), { recursive: true });
+      const index = await buildStudyIndex(root);
+
+      assert.equal(index.categories[0]?.label, 'my-own');
+    } finally {
+      await rm(root, { force: true, recursive: true });
+    }
   });
 });
 

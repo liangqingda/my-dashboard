@@ -7,7 +7,7 @@ describe('方案库正文路径', () => {
   it('允许分类下的单篇和多层子目录', () => {
     assert.ok(isTechRecordPath('solutions/database/slow-query.md'));
     assert.ok(isTechRecordPath('interviews/backend/queue.md'));
-    assert.ok(isTechRecordPath('frontier/runtime.md'));
+    assert.ok(isTechRecordPath('frontier/typescript/runtime.md'));
     assert.ok(isTechRecordPath('solutions/backend/transactions/savepoint.md'));
   });
 
@@ -19,6 +19,9 @@ describe('方案库正文路径', () => {
       '/solutions/database/slow-query.md',
       'solutions/../study/database/目录.md',
       'solutions/categories.json',
+      'frontier/runtime.md',
+      'interviews/question.md',
+      'solutions//query.md',
     ]) {
       assert.equal(isTechRecordPath(path), false, path);
     }

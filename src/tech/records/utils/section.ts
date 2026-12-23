@@ -4,53 +4,35 @@ import type {
   TechRecord,
 } from '@/utils/tech-notes';
 
-import { buildTechGridTree } from './grid';
-
 export type TechDirectory = 'solutions' | 'interviews' | 'frontier';
 
-/** 记录可以省略 kind。正文按实际目录分流，空分类仍由索引中的分组确定归属。 */
+/** 领域在三页间共享，文件夹和筛选项只统计本页实际收录的记录。 */
 export const selectSection = (
   directory: TechDirectory,
   records: TechRecord[],
   categories: TechCategory[],
   groups: TechCategoryGroup[],
 ) => {
-  const directions = new Set(
-    groups.find((group) => group.key === 'interview')?.children,
+  const rows = records.filter((record) =>
+    record.note.startsWith(`${directory}/${record.category}/`),
   );
-  const sectionCategories = categories.filter(({ key }) => {
-    if (key === 'frontier') {
-      return directory === 'frontier';
-    }
+  const counts = new Map<string, number>();
 
-    return directory === (directions.has(key) ? 'interviews' : 'solutions');
-  });
+  for (const { category } of rows) {
+    counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
 
   return {
-    categories: sectionCategories,
-    groups:
-      directory === 'solutions'
-        ? groups.filter((group) => group.key !== 'interview')
-        : [],
-    records: records.filter((record) =>
-      record.note.startsWith(`${directory}/`),
-    ),
+    records: rows,
+    categories: categories.flatMap((category) => {
+      const count = counts.get(category.key);
+
+      return count === undefined ? [] : [{ ...category, count }];
+    }),
+    groups: groups.flatMap((group) => {
+      const children = group.children.filter((key) => counts.has(key));
+
+      return children.length === 0 ? [] : [{ ...group, children }];
+    }),
   };
 };
-
-/** 面试题直接显示方向，前沿动态直接列正文，避免重复进入同名文件夹。 */
-export const buildSectionTree = (
-  directory: TechDirectory,
-  records: TechRecord[],
-  categories: TechCategory[],
-  groups: TechCategoryGroup[],
-) =>
-  directory === 'frontier'
-    ? {
-        count: records.length,
-        entries: records,
-        folders: [],
-        key: 'root',
-        label: '全部',
-      }
-    : buildTechGridTree(records, categories, groups);
