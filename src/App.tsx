@@ -15,7 +15,9 @@ import NotFound from '@/pages/Errors/NotFound';
  * 页面一律走 `loadChunk`：构建换了一版之后，旧标签页手里的 chunk 名单已经失效，
  * 加载失败时先整页重载一次拿新名单（不会无限刷），再失败才落到 BasicLayout 的兜底页。
  */
-const EnglishNotes = lazy(() => loadChunk(() => import('@/pages/EnglishNotes')));
+const EnglishNotes = lazy(() =>
+  loadChunk(() => import('@/pages/EnglishNotes')),
+);
 const EnglishKnowledgeBase = lazy(() =>
   loadChunk(() => import('@/pages/EnglishKnowledgeBase')),
 );
@@ -24,8 +26,16 @@ const Files = lazy(() => loadChunk(() => import('@/pages/Files')));
 const DatabasesPostgres = lazy(() =>
   loadChunk(() => import('@/pages/DatabasesPostgres')),
 );
-const TechNotes = lazy(() => loadChunk(() => import('@/pages/TechNotes')));
 const TechStudy = lazy(() => loadChunk(() => import('@/pages/TechStudy')));
+const TechSolutions = lazy(() =>
+  loadChunk(() => import('@/pages/TechSolutions')),
+);
+const TechInterviews = lazy(() =>
+  loadChunk(() => import('@/pages/TechInterviews')),
+);
+const TechFrontier = lazy(() =>
+  loadChunk(() => import('@/pages/TechFrontier')),
+);
 const GovJobNotes = lazy(() => loadChunk(() => import('@/pages/GovJobNotes')));
 
 const App = () => (
@@ -43,8 +53,10 @@ const App = () => (
                   element={<DatabasesPostgres />}
                   path="/databases/postgres"
                 />
-                <Route element={<TechNotes />} path="/tech/notes" />
                 <Route element={<TechStudy />} path="/tech/study" />
+                <Route element={<TechSolutions />} path="/tech/solutions" />
+                <Route element={<TechInterviews />} path="/tech/interviews" />
+                <Route element={<TechFrontier />} path="/tech/frontier" />
                 <Route element={<GovJobNotes />} path="/gov-job/notes" />
                 <Route element={<EnglishNotes />} path="/english/notes" />
                 <Route

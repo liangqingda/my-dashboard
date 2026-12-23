@@ -5,7 +5,6 @@
 
 import type { SortDirection } from '@/hooks/useTableSort';
 import { createChoiceParamCodec } from '@/utils/filter-query';
-import { scopedStorageKey } from '@/utils/page-storage';
 
 import type { NotesTimeRange, TechSort, TechSortKey } from './types';
 
@@ -24,10 +23,7 @@ export const TECH_SORT_DEFAULTS: Record<TechSortKey, SortDirection> = {
   updated: 'desc',
 };
 
-/**
- * 这一页在 localStorage 里的页面标识：对应路由 `/tech/notes`
- * （拼法见 `@/utils/page-storage`）。
- */
+/** 跨目录共享正文预览、程序坞身份和索引缓存。列表偏好由各页分别保存。 */
 export const NOTES_STORAGE_SCOPE = 'tech-notes';
 
 /**
@@ -39,15 +35,6 @@ export const NOTE_CACHE_LIMIT = 20;
 export const NOTE_CACHE_TTL_MS = 10 * 60 * 1000;
 
 /**
- * 分组显示的存储键：刷新页面后保持上次的选择。
- * 默认开启——表格一进来就按分类切段（网格里分类本身是文件夹，分组那一行自动收起）。
- */
-export const GROUPED_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'grouped',
-);
-
-/**
  * 展示形态：文件夹网格（默认）与表格。
  * 第一项是默认档——没切过、存储被清掉的页面进来就是网格。
  */
@@ -55,12 +42,6 @@ export const VIEW_MODES = ['grid', 'table'] as const;
 
 /** 这一页可切的展示形态 */
 export type TechViewMode = (typeof VIEW_MODES)[number];
-
-/** 展示形态的存储键：刷新页面后保持上次切到的形态 */
-export const VIEW_MODE_STORAGE_KEY = scopedStorageKey(
-  NOTES_STORAGE_SCOPE,
-  'view-mode',
-);
 
 /**
  * 时间范围的编解码：只认六档，读不出来的值回落「全部时间」；缺省档不写进地址栏。

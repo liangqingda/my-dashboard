@@ -2,7 +2,7 @@
  * 技术笔记的归档 / 取消归档：改 learn-tech 记录上的 `mastered` 标记，再刷新导出的索引。
  *
  * 为什么不让中间件自己改 `records/tech.json`：记录怎么校验、字段怎么归一、锁怎么抢
- * 都是记录仓库自己的规则，由 `skills/tech-notes/scripts/note.py master|restore`
+ * 都是记录仓库自己的规则，由 `skills/solution-notes/scripts/note.py master|restore`
  * 在锁内完成才算数；本项目复制一套写入逻辑迟早和源仓库漂移。
  *
  * 索引必须跟着重建（`scripts/export_index.py`）：dashboard 读的是它，只改 records
@@ -27,7 +27,7 @@ export const TECH_RECORDS_FILE = 'records/tech.json';
 export const TECH_INDEX_FILE = path.join('dist', 'tech-notes.index.json');
 
 /** 记录仓库自己的脚本 */
-const NOTE_SCRIPT = path.join('skills', 'tech-notes', 'scripts', 'note.py');
+const NOTE_SCRIPT = path.join('skills', 'solution-notes', 'scripts', 'note.py');
 const EXPORT_SCRIPT = 'scripts/export_index.py';
 
 /** 脚本最长跑多久：一次只改一条记录 / 重建一份索引，超过说明仓库被别的进程占着 */

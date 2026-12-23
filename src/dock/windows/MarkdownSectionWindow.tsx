@@ -31,11 +31,11 @@ import {
   listDetailBlockPeers,
 } from '@/components/modals/MarkdownPreviewModal/utils/details-blocks';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import { NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE } from '@/tech/records/constants';
 
 import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
 import { NOTES_STORAGE_SCOPE as GOV_JOB_NOTES_SCOPE } from '@/pages/GovJobNotes/constants';
 import { GOV_JOB_SECTION_FOCUS } from '@/pages/GovJobNotes/utils/section-focus';
-import { NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE } from '@/pages/TechNotes/constants';
 
 import { useDockOptional } from '../hooks/useDock';
 import type { DockWindowProps } from '../types';

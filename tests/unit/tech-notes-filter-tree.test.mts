@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { buildFilterEntries } from '../../src/pages/TechNotes/utils/filter-categories.ts';
+import { buildFilterEntries } from '../../src/tech/records/utils/filter-categories.ts';
 
 /** 造一条最小分类：只有 key 与组织关心的字段有意义 */
 const category = (

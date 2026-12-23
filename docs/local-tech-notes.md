@@ -4,16 +4,30 @@
 
 ## 接口与实现
 
+| 侧栏 | 页面 | 路由 | learn-tech 正文 |
+| --- | --- | --- | --- |
+| 笔记 | `TechStudy` | `/tech/study` | `study/` |
+| 解决方案 | `TechSolutions` | `/tech/solutions` | `solutions/<领域>/` |
+| 面试题 | `TechInterviews` | `/tech/interviews` | `interviews/<方向>/` |
+| 前沿动态 | `TechFrontier` | `/tech/frontier` | `frontier/` |
+
+笔记页单独扫描学习目录。其余三个页面共用 `src/tech/records`，按索引的 `records[].note` 前缀分流。
+解决方案按领域浏览，面试题直接列方向，前沿动态直接列文章。分类筛选、翻篇和列表偏好限于当前页面，双链仍可访问完整索引。
+
+本机接口与构建快照共用 `server/tech-notes/record-path.ts`，只读取三个登记目录内的 Markdown 文件，拒绝含 `..` 的路径。
+示例请求为 `GET /api/tech/notes?name=solutions/backend/transactions/savepoint.md`。静态快照在 `tech-notes/` 下保留完整相对路径，避免同名正文冲突。
+
 | 文件 | 职责 |
 | --- | --- |
-| `server/tech-notes/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`PATCH /api/tech/notes`（归档 / 取消归档），构建期产出 `tech-notes.index.json` 与正文快照 |
+| `server/tech-notes/tech-notes.ts` | 技术笔记：`GET /api/tech/notes`（索引 + 按路径取正文）、`PATCH /api/tech/notes`（归档 / 取消归档） |
+| `scripts/vite/snapshots/tech-notes-snapshot.ts` | 构建期产出 `tech-notes.index.json` 与正文快照 |
 | `server/tech-notes/tech-notes-mastery.ts` | 技术笔记归档：跑 `note.py master\|restore` 改记录标记 → `export_index.py` 重建索引 → 两个文件本来就干净时提交 |
 
 ## 技术笔记页：列表按表头排序（默认最近更新倒序）
 
 索引里的分类与分组带 `icon`（记录仓库 `categories.json` 原样导出，固定自带的 emoji），
 筛选面板的分类清单与父组行直接用它；旧索引没有 `icon` 时只是纯文字，不在前端回填。
-`src/pages/TechNotes` 读 learn-tech 索引，展示顺序在页面定：按当前排序列与方向排
+`src/tech/records` 读 learn-tech 索引，展示顺序在页面定：按当前排序列与方向排
 （`utils/notes.ts` 的 `sortRecords`）。「学习顺序」比 `routeOrder` 的站号，「更新时间」比
 `updatedAt`（记录仓库写入的最近改动时间，ISO 8601）；两列标题可点切换方向，规则是「点同一列反转、
 换一列用该列的自然默认」（学习顺序升序、更新时间新的在前），默认最近更新倒序——
@@ -30,18 +44,17 @@
 没排线的记录缺省为空串，页面显示占位符；本项目不在本地重算站号。
 
 列表设置里可开「分组展示」（默认开启，偏好存 localStorage，键 `grouped`；显式关过才记住关）：
-表格与网格都按条目类型切段「笔记 / 已掌握」，段的先后按各段里最新一条的更新时间倒序（最近动过的排最前，
+表格与网格都按条目类型切段「未掌握 / 已掌握」，段的先后按各段里最新一条的更新时间倒序（最近动过的排最前，
 与全站默认排序同一口径），段内顺序与平铺一致；空段不出现，分组只改呈现、不改筛选与排序口径。
 段头走公共 `GroupHeader`（段名 + 条数，整行可点折叠，与英语笔记页、文件页同一颗），
 分组时「分类」列整列收起；分组时表格传 `stickyGroups`，段头滚到表头下沿就停住，直到下一段接替。
 收起的段不渲染行，预览翻篇按屏幕上还铺着的那一份顺序走。
 
-同一颗设置图标里还有「视图形态」（网格 / 表格，默认网格，键 `view-mode`）：两档看同一层，树都是
-「全部 → 分类组 → 分类 → 记录」，共用同一棵（`utils/grid.ts` 拼树，`useCollectionTrail` 记下钻）。
+同一颗设置图标里还有「视图形态」（网格 / 表格，默认网格，键 `view-mode`）：两档看同一层，共用同一棵目录树（`utils/grid.ts` 拼树，`useCollectionTrail` 记下钻）。
 网格走公共 `CollectionGrid`，与文件页同一档瓦片与顶部路径条；表格把这一层的分类组 / 分类排成
 文件夹行（公共 `CollectionFolderRow`：文件夹图标 + 名称 + 篇数，点开进下一层），路径条走公共
 `CollectionShell` 压在表格上方、可点回任一层，`⌘↑` 两档都回上一层。
-「分组展示」对两档都生效：分类本身仍是文件夹，条目再按类型切成可折叠段「笔记 / 已掌握」
+「分组展示」对两档都生效：分类本身仍是文件夹，条目再按类型切成可折叠段「未掌握 / 已掌握」
 （段外壳与文件页共用 `GroupSections`，段头已写着类型、瓦片末行不再压同名徽标，段序按段内最新更新倒序）；
 分类与父组的先后同样按「组内最新更新时间」倒序（父组把自己和子孙一起比，父组与顶级分类在同一层比，
 同刻先父组、再清单顺序；父组里的子分类同一口径），空分类不产生文件夹。瓦片悬停右上角浮出与表格行尾同口径的两颗：程序坞
@@ -70,7 +83,7 @@
 而是在记录上记一个 `mastered` 标记：
 
 - 前端只发 `PATCH /api/tech/notes`，body 是 `{ id, mastered }`；方向必须显式给，缺省不猜；
-- 中间件跑 `python3 skills/tech-notes/scripts/note.py master|restore --id <id>`（cwd 是 learn-tech 根），
+- 中间件跑 `python3 skills/solution-notes/scripts/note.py master|restore --id <id>`（cwd 是 learn-tech 根），
   再跑 `python3 scripts/export_index.py` 重建索引——只改 records 不重建，列表会停在旧状态；
 - 索引里 `mastered` 只在为 `true` 时出现，未归档的记录字段与旧版一致（不会平白多出一整片 `false`）；
   前端把缺失当未归档（`asIndex` 归一化）；
@@ -99,7 +112,6 @@
   否则空库时面板没有可选分类；六个默认领域有中文名映射，自开目录直接显示目录名；
 - 页面只读：不提供归档、删除、编辑——学习笔记的写入归记录仓库的 `skills/study-notes`
   （显式调用，参数 `<领域>:<主题>`），本项目不复制那条路径；
-- 预览弹窗不提供「收起到程序坞」：坞窗恢复时没有正文可取，给按钮只会点开一个空壳。
 - 列表设置里可切「视图形态」（网格 / 表格，默认网格）：两档看同一层，树都是
   「全部 → 领域 → 目录 → … → 笔记」，像访达一样逐层点进去（`useCollectionTrail` 记下钻）。
   网格走公共 `CollectionGrid`；表格把这一层的领域 / 目录排成文件夹行（公共 `CollectionFolderRow`），

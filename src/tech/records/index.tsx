@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 
@@ -12,7 +13,8 @@ import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import { useNoteReferenceStack } from '@/hooks/useNoteReferenceStack';
-import MenuContentLayout from '@/layouts/MenuContentLayout';
+import type { MenuContentLayoutProps } from '@/layouts/MenuContentLayout/types';
+import { scopedStorageKey } from '@/utils/page-storage';
 import { getErrorMessage } from '@/utils/error';
 import { isoMs } from '@/utils/group-recency';
 import { groupRowsByTag, visibleGroupRows } from '@/utils/grouped-rows';
@@ -21,20 +23,19 @@ import { fetchTechNote, type TechRecord } from '@/utils/tech-notes';
 
 import {
   DEFAULT_TECH_SORT,
-  GROUPED_STORAGE_KEY,
   NOTES_STORAGE_SCOPE,
   TECH_SORT_DEFAULTS,
-  VIEW_MODE_STORAGE_KEY,
   VIEW_MODES,
 } from './constants';
-import NotePreviewModal from './NotePreviewModal';
-import NotesFilter from './NotesFilter';
-import NotesSettings from './NotesSettings';
-import NotesTable from './NotesTable';
+import NotePreviewModal from './note-preview-modal';
+import NotesFilter from './notes-filter';
+import NotesSettings from './notes-settings';
+import NotesTable from './notes-table';
 import { useActiveNote } from './hooks/useActiveNote';
 import { useNotesFilter } from './hooks/useNotesFilter';
 import { useTechNotes } from './hooks/useTechNotes';
-import { buildTechGridTree } from './utils/grid';
+import { buildSectionTree, selectSection } from './utils/section';
+import type { TechDirectory } from './utils/section';
 import { readNoteCache, writeNoteCache } from './utils/note-cache';
 import {
   buildCategoryLabels,
@@ -45,22 +46,40 @@ import {
 
 import styles from './index.scss';
 
-/**
- * 技术笔记页：展示 learn-tech 的知识点原文，预览弹窗里可以归档 / 取消归档。
- *
- * 页面不改笔记正文：内容与索引都是记录仓库的产物，刷新只是重新取一次索引；
- * 「归档」是唯一写动作，经本机接口交给记录仓库自己的 `note.py` 改记录标记。
- */
-const TechNotes = () => {
+type TechRecordsProps = {
+  directory: TechDirectory;
+  children: (layout: Omit<MenuContentLayoutProps, 'title'>) => ReactNode;
+};
+
+const COUNT_UNITS = { solutions: '篇', interviews: '题', frontier: '条' };
+const LABELS = {
+  solutions: '解决方案',
+  interviews: '面试题',
+  frontier: '前沿动态',
+};
+
+/** 三个页面各自筛选和翻篇，双链始终从完整索引查找。 */
+const TechRecords = ({ directory, children }: TechRecordsProps) => {
   const {
-    categories,
-    groups: categoryGroups,
-    records,
+    categories: allCategories,
+    groups: allGroups,
+    records: allRecords,
     loading,
     error,
     refresh,
     reload,
   } = useTechNotes();
+  const {
+    records,
+    categories,
+    groups: categoryGroups,
+  } = useMemo(
+    () => selectSection(directory, allRecords, allCategories, allGroups),
+    [allCategories, allGroups, allRecords, directory],
+  );
+  const scope = `tech-${directory}`;
+  const label = LABELS[directory];
+  const countUnit = COUNT_UNITS[directory];
 
   // 页面标题栏的「刷新当前页面」：重新读取索引
   useEffect(() => onPageRefresh(reload), [reload]);
@@ -76,16 +95,19 @@ const TechNotes = () => {
   const [notesFilterOpen, setNotesFilterOpen] = useState(false);
 
   /** 分组显示偏好：记在 localStorage 里，默认分组 */
-  const grouped = useGroupedPreference(GROUPED_STORAGE_KEY);
+  const grouped = useGroupedPreference(scopedStorageKey(scope, 'grouped'));
   /** 展示形态：文件夹网格 / 表格，偏好记在 localStorage，默认网格 */
-  const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY, VIEW_MODES);
+  const viewMode = useNotesViewMode(
+    scopedStorageKey(scope, 'view-mode'),
+    VIEW_MODES,
+  );
   const isGridView = viewMode.view === 'grid';
   /** 段头折叠：会话内状态，分组时收起哪几段；收起的段不参与翻篇 */
   const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
   /** 列表设置弹层是否打开：由页面持有，关掉页面时不留一个悬着的弹层 */
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  /** 表格排序：默认学习顺序升序；点同列反转、换列用该列自然默认 */
+  /** 表格排序：默认最近更新倒序；点同列反转、换列用该列自然默认 */
   const { sort, sortBy } = useTableSort(DEFAULT_TECH_SORT, TECH_SORT_DEFAULTS);
 
   /** 当前筛选后真正参与展示的记录：按表头排序，表格与预览翻篇都用这一份 */
@@ -95,19 +117,20 @@ const TechNotes = () => {
   );
 
   /**
-   * 文件夹树：根 → 分类组 → 分类 → 记录。网格与表格共用这一棵（两档看同一层、回同一层），
+   * 按当前页面建立目录树。网格与表格共用这一棵（两档看同一层、回同一层），
    * 分类顺序跟同一份清单。
    */
   const gridTree = useMemo(
-    () => buildTechGridTree(visibleRecords, categories, categoryGroups),
-    [categoryGroups, categories, visibleRecords],
+    () =>
+      buildSectionTree(directory, visibleRecords, categories, categoryGroups),
+    [categoryGroups, categories, directory, visibleRecords],
   );
   /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它；层级同步到地址栏 `path` */
   const gridTrail = useTrailWithUrl(gridTree, 'path');
   /** 当前这一层的记录：表格与网格都只列这一层 */
   const levelRecords = gridTrail.node.entries;
 
-  /** 分组显示时的表格分段：按条目类型「笔记 / 已掌握」切，段按组内最新更新时间倒序；关掉分组就是 null */
+  /** 分组显示时的表格分段：按条目类型「未掌握 / 已掌握」切，段按组内最新更新时间倒序；关掉分组就是 null */
   const groups = useMemo(
     () =>
       grouped.grouped
@@ -191,11 +214,10 @@ const TechNotes = () => {
   /** 这一层的文件夹：网格瓦片与表格文件夹行共用节点本身的键 / 名称 / 计数 */
   const gridFolders = gridTrail.node.folders;
 
-  /** 网格里这一层的条目：名称 + 更新时间，已掌握压一枚徽标 */
   /**
    * 网格里这一层的条目：文件名 + 更新时间，已掌握的末行补一句状态，悬停可复制这篇的相对路径、
    * 收进 / 移出程序坞——与表格行尾那两颗同一份口径（复制 `record.note`，收坞按标题认篇）。
-   * 分组展示时按「笔记 / 已掌握」切段（与末行徽标同一套词）：归档只改记录标记，这类条目仍留在原分类文件夹里。
+   * 分组展示时按「未掌握 / 已掌握」切段（与末行徽标同一套词）：归档只改记录标记，这类条目仍留在原分类文件夹里。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
@@ -231,28 +253,28 @@ const TechNotes = () => {
   const gridEmpty = notesFilter.active
     ? {
         description: '换个关键词或放宽时间 / 分类条件再试',
-        message: '没有符合当前筛选条件的笔记',
+        message: `没有符合当前筛选条件的${label}`,
       }
-    : { message: '这里还没有笔记' };
+    : { message: `这里还没有${label}` };
 
   const position =
     activeNote.active === null
       ? undefined
       : {
-          index: pageRecords.findIndex(
-            (item) => item.id === activeNote.active?.id,
-          ) + 1,
+          index:
+            pageRecords.findIndex((item) => item.id === activeNote.active?.id) +
+            1,
           total: pageRecords.length,
         };
 
   return (
     <>
-      <MenuContentLayout
-        actions={
+      {children({
+        actions: (
           <>
             <FilterButton
               active={notesFilter.active}
-              label="筛选笔记"
+              label={`筛选${label}`}
               maxHeight="min(72vh, 620px)"
               onChange={setNotesFilterOpen}
               opened={notesFilterOpen}
@@ -283,66 +305,68 @@ const TechNotes = () => {
               view={viewMode.view}
             />
           </>
-        }
-        fill
-        onNavigateParent={gridTrail.canGoUp ? gridTrail.goToParent : undefined}
-        onToggleFilter={() => setNotesFilterOpen(!notesFilterOpen)}
-        title="技术方案"
-      >
-        <Stack className={styles.shell} gap="sm">
-          {error !== null ? (
-            <Alert color="red" title="读取笔记失败">
-              <Group gap="sm" justify="space-between" wrap="nowrap">
-                <Text size="xs">{error}</Text>
-                <Button onClick={refresh} size="xs" variant="light">
-                  重试
-                </Button>
-              </Group>
-            </Alert>
-          ) : null}
+        ),
+        fill: true,
+        onNavigateParent: gridTrail.canGoUp ? gridTrail.goToParent : undefined,
+        onToggleFilter: () => setNotesFilterOpen(!notesFilterOpen),
+        children: (
+          <Stack className={styles.shell} gap="sm">
+            {error !== null ? (
+              <Alert color="red" title={`读取${label}失败`}>
+                <Group gap="sm" justify="space-between" wrap="nowrap">
+                  <Text size="xs">{error}</Text>
+                  <Button onClick={refresh} size="xs" variant="light">
+                    重试
+                  </Button>
+                </Group>
+              </Alert>
+            ) : null}
 
-          {isGridView ? (
-            <CollectionGrid
-              countUnit="篇"
-              empty={gridEmpty}
-              entries={gridEntries}
-              folders={gridFolders}
-              grouped={grouped.grouped}
-              loading={listLoading}
-              onOpenEntry={openGridRecord}
-              onOpenFolder={gridTrail.openFolder}
-              trail={gridTrail.trail}
-              viewportRef={viewportRef}
-            />
-          ) : (
-            <CollectionShell trail={gridTrail.trail}>
-              <NotesTable
-                categoryLabels={categoryLabels}
-                collapsedGroups={collapsedGroups}
-                countUnit="篇"
-                dockedNoteKeys={noteDock.dockedNoteKeys}
-                filtered={notesFilter.active}
+            {isGridView ? (
+              <CollectionGrid
+                countUnit={countUnit}
+                empty={gridEmpty}
+                entries={gridEntries}
                 folders={gridFolders}
-                groups={groups}
+                grouped={grouped.grouped}
                 loading={listLoading}
-                onOpen={openRecord}
+                onOpenEntry={openGridRecord}
                 onOpenFolder={gridTrail.openFolder}
-                onSort={sortBy}
-                onToggleDock={toggleRecordDock}
-                onToggleGroup={toggleGroup}
-                rows={levelRecords}
-                sort={sort}
+                trail={gridTrail.trail}
                 viewportRef={viewportRef}
               />
-            </CollectionShell>
-          )}
-        </Stack>
-      </MenuContentLayout>
+            ) : (
+              <CollectionShell trail={gridTrail.trail}>
+                <NotesTable
+                  categoryLabels={categoryLabels}
+                  collapsedGroups={collapsedGroups}
+                  countUnit={countUnit}
+                  dockedNoteKeys={noteDock.dockedNoteKeys}
+                  emptyMessage={gridEmpty.message}
+                  filtered={notesFilter.active}
+                  folders={gridFolders}
+                  groups={groups}
+                  label={label}
+                  loading={listLoading}
+                  onOpen={openRecord}
+                  onOpenFolder={gridTrail.openFolder}
+                  onSort={sortBy}
+                  onToggleDock={toggleRecordDock}
+                  onToggleGroup={toggleGroup}
+                  rows={levelRecords}
+                  sort={sort}
+                  viewportRef={viewportRef}
+                />
+              </CollectionShell>
+            )}
+          </Stack>
+        ),
+      })}
 
       <NotePreviewModal
         active={activeNote.active}
         body={activeNote.content}
-        linkNotes={records}
+        linkNotes={allRecords}
         loading={activeNote.loading}
         mastery={activeNote.mastery}
         notes={pageRecords}
@@ -366,7 +390,7 @@ const TechNotes = () => {
           back={{ label: '返回上一篇', onClick: referenceStack.closeTop }}
           body={entry.body}
           key={entry.record.id}
-          linkNotes={records}
+          linkNotes={allRecords}
           loading={entry.loading}
           notes={pageRecords}
           onClose={referenceStack.closeTop}
@@ -384,4 +408,4 @@ const TechNotes = () => {
   );
 };
 
-export default TechNotes;
+export default TechRecords;

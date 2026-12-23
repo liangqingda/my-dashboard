@@ -29,7 +29,7 @@ import styles from './index.scss';
  * 表格与网格看同一层：当前文件夹里的分类组 / 分类排成文件夹行（公共 `CollectionFolderRow`），
  * 点开进下一层，回上一层走页面顶部那条路径条。文件夹行排在笔记行之前，占满整行。
  *
- * 分组显示时多一层段头行：按条目类型（笔记 / 已掌握）切段，段按组内最新更新时间倒序，
+ * 分组显示时多一层段头行：按条目类型（未掌握 / 已掌握）切段，段按组内最新更新时间倒序，
  * 段内沿用表头的排序——切段只决定「哪一段先出现」，不另排一套顺序。
  * 一段一个组体（`FreeTable.GroupBody`），段头行放组体第一行，悬浮段内任意行时段头跟着变主色；
  * 段头走公共 `GroupHeader`（与文件页 / 英语笔记同一颗），整行可点折叠；
@@ -52,6 +52,8 @@ const NotesTable = memo(
     onToggleGroup,
     loading,
     filtered,
+    emptyMessage,
+    label,
     viewportRef,
   }: NotesTableProps) => {
     /** 首次读取还没有行，先不报 0，避免「笔记 (0)」这种误导 */
@@ -164,11 +166,7 @@ const NotesTable = memo(
                       : '在 learn-tech 里跑一次 note.py add 就会出现在这里'
                   }
                   icon={filtered ? 'searchOff' : 'inbox'}
-                  message={
-                    filtered
-                      ? '没有符合当前筛选条件的笔记'
-                      : '还没有技术笔记'
-                  }
+                  message={emptyMessage}
                 />
               </FreeTable.Td>
             </FreeTable.Tr>
@@ -228,7 +226,7 @@ const NotesTable = memo(
         <FreeTable.Thead>
           <FreeTable.Tr>
             <FreeTable.Th className={styles.nameWidth} scope="col">
-              笔记
+              {label}
               {showCount ? (
                 <span className={styles.count}>({rows.length})</span>
               ) : null}

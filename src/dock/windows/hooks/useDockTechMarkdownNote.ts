@@ -15,9 +15,8 @@ import type {
   MarkdownPreviewNoteLink,
 } from '@/components/modals/MarkdownPreviewModal';
 import type { TechRecord } from '@/utils/tech-notes';
-
-import { useActiveNote } from '@/pages/TechNotes/hooks/useActiveNote';
-import { useTechNotes } from '@/pages/TechNotes/hooks/useTechNotes';
+import { useActiveNote } from '@/tech/records/hooks/useActiveNote';
+import { useTechNotes } from '@/tech/records/hooks/useTechNotes';
 
 /** 后备阅读状态的入参 */
 type Params = {
@@ -34,8 +33,23 @@ type Params = {
  */
 export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
   const list = useTechNotes({ preferCache: true });
+  /** 优先按笔记路径定位，找不到再按中文标题兜底 */
+  const target = useMemo<TechRecord | undefined>(
+    () =>
+      list.records.find((record) => record.note === relativePath) ??
+      list.records.find((record) => record.title === title),
+    [list.records, relativePath, title],
+  );
+
+  /** 后备窗口只在原目录内翻篇，引用层仍能查全部记录。 */
+  const directory = target?.note.split('/')[0];
+  const peers = useMemo(
+    () =>
+      list.records.filter((record) => record.note.startsWith(`${directory}/`)),
+    [directory, list.records],
+  );
   const note = useActiveNote({
-    notes: list.records,
+    notes: peers,
     onMastered: () => {
       void list.reload();
     },
@@ -64,14 +78,6 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
     }
   }, [list.records, note, referenceStack]);
 
-  /** 优先按笔记路径定位，找不到再按中文标题兜底 */
-  const target = useMemo<TechRecord | undefined>(
-    () =>
-      list.records.find((record) => record.note === relativePath) ??
-      list.records.find((record) => record.title === title),
-    [list.records, relativePath, title],
-  );
-
   /*
    * 索引回来之前挂载：记录还没取到就先不开；索引到位后 effect 重跑补上，
    * 不在首帧空等一个完整往返。
@@ -86,8 +92,8 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
   }, [note, target]);
 
   const activeNoteId = note.active?.note ?? relativePath ?? title;
-  const index = list.records.findIndex((record) => record.note === activeNoteId);
-  const total = list.records.length;
+  const index = peers.findIndex((record) => record.note === activeNoteId);
+  const total = peers.length;
 
   /** 索引列表口径的翻篇动作：引用层不收，只在栈空时交给壳层 */
   const baseOnNext = total > 1 ? () => note.step(1) : null;
@@ -102,14 +108,12 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
         ? undefined
         : {
             activeId: note.active?.note ?? '',
-            items: list.records.map((record) => ({
+            items: peers.map((record) => ({
               id: record.note,
               name: record.title,
             })),
             onSelect: (id) => {
-              const targetRecord = list.records.find(
-                (record) => record.note === id,
-              );
+              const targetRecord = peers.find((record) => record.note === id);
 
               if (targetRecord !== undefined) {
                 setReferenceStack([]);
@@ -117,7 +121,7 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
               }
             },
           },
-    [list.records, note, total],
+    [peers, note, total],
   );
 
   /**
@@ -155,9 +159,7 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
      * 引用层不跟索引列表走：翻篇箭头、计数都收掉，只留返回按钮；
      * 栈空（底层篇）才恢复列表口径的翻篇与位置。
      */
-    back: referenceMode
-      ? { label: '返回上一篇', onClick: goBack }
-      : undefined,
+    back: referenceMode ? { label: '返回上一篇', onClick: goBack } : undefined,
     onNext: referenceMode ? null : baseOnNext,
     onPrevious: referenceMode ? null : baseOnPrevious,
     position:

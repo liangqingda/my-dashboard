@@ -41,7 +41,7 @@ export type NotesFilterCondition = {
   categoryKeys: string[];
 };
 
-/** 分组显示时的一段：按条目类型（笔记 / 已掌握）切，段内沿用表格当前的排序 */
+/** 分组显示时的一段：按条目类型（未掌握 / 已掌握）切，段内沿用表格当前的排序 */
 export type RecordGroup = TaggedRowGroup<TechRecord>;
 
 /** 表格可排序的列：学习顺序 / 更新时间 */

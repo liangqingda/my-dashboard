@@ -3,6 +3,8 @@ import type { Plugin } from 'vite';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { isTechRecordPath } from '../../../server/tech-notes/record-path.ts';
+
 export const techNotesSnapshot = (root: string): Plugin => {
   const repoDir =
     process.env.TECH_REPO_DIR ?? path.resolve(root, '..', 'learn-tech');
@@ -13,10 +15,6 @@ export const techNotesSnapshot = (root: string): Plugin => {
     JSON.parse(await readFile(indexPath, 'utf-8')) as {
       records?: Array<{ note?: string }>;
     };
-  const isNotePath = (value: string): boolean =>
-    value.startsWith('notes/') &&
-    value.endsWith('.md') &&
-    !value.includes('..');
 
   return {
     name: 'techNotes-snapshot',
@@ -34,14 +32,14 @@ export const techNotesSnapshot = (root: string): Plugin => {
       for (const record of index.records ?? []) {
         const note = record.note;
 
-        if (!note || !isNotePath(note)) {
+        if (!note || !isTechRecordPath(note)) {
           continue;
         }
 
         try {
           this.emitFile({
             type: 'asset',
-            fileName: `${BODY_DIR}/${path.basename(note)}`,
+            fileName: `${BODY_DIR}/${note}`,
             source: await readFile(path.join(repoDir, note), 'utf-8'),
           });
         } catch {

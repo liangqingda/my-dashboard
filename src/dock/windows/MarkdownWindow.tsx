@@ -21,6 +21,12 @@ import type {
 } from '@/components/modals/MarkdownPreviewModal';
 import { useMarkdownDockActions } from '@/components/modals/MarkdownPreviewModal/DockActions/hooks/useMarkdownDockActions';
 import { isLocalCapable } from '@/utils/app-mode';
+import {
+  NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE,
+  TECH_MASTERED_HINTS,
+  TECH_MASTER_CONFIRM,
+  TECH_RESTORE_CONFIRM,
+} from '@/tech/records/constants';
 
 import NoteEditor from '@/pages/EnglishNotes/NoteEditor';
 import {
@@ -35,12 +41,6 @@ import { NOTE_SECTION_FOCUS } from '@/pages/EnglishNotes/utils/section-focus';
 import { NOTES_STORAGE_SCOPE as GOV_JOB_NOTES_SCOPE } from '@/pages/GovJobNotes/constants';
 import { usePreviewFilter as useGovJobPreviewFilter } from '@/pages/GovJobNotes/hooks/usePreviewFilter';
 import { GOV_JOB_SECTION_FOCUS } from '@/pages/GovJobNotes/utils/section-focus';
-import {
-  NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE,
-  TECH_MASTERED_HINTS,
-  TECH_MASTER_CONFIRM,
-  TECH_RESTORE_CONFIRM,
-} from '@/pages/TechNotes/constants';
 import { STUDY_STORAGE_SCOPE } from '@/pages/TechStudy/constants';
 
 import type { DockEntry, DockWindowProps } from '../types';

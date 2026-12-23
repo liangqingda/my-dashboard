@@ -96,8 +96,8 @@ export const updatedAtLabel = (iso: string): string => {
 /** 没有分类键的记录收成一段时的段标题 */
 export const UNCATEGORIZED_GROUP_LABEL = '未分类';
 
-/** 一条记录的类型段：网格的条目类型段与表格分组同一套（「笔记 / 已掌握」） */
+/** 一条记录的类型段：网格的条目类型段与表格分组同一套（「未掌握 / 已掌握」） */
 export const recordTag = (record: TechRecord): { key: string; label: string } =>
   record.mastered
     ? { key: 'archived', label: '已掌握' }
-    : { key: 'note', label: '笔记' };
+    : { key: 'note', label: '未掌握' };

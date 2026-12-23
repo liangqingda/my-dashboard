@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { TechCategory, TechCategoryGroup, TechRecord } from '../../src/utils/tech-notes.ts';
 import type { StudyCategory, StudyRecord } from '../../src/utils/study-notes.ts';
-import { buildTechGridTree } from '../../src/pages/TechNotes/utils/grid.ts';
+import { buildTechGridTree } from '../../src/tech/records/utils/grid.ts';
 import { buildStudyGridTree } from '../../src/pages/TechStudy/utils/grid.ts';
 
 /** 造一条方案记录：只有分类与时间参与树的排序 */

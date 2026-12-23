@@ -1,5 +1,5 @@
 /**
- * 技术笔记的数据访问层：两个页面（笔记 / 知识库）共用这一份。
+ * 技术笔记的数据访问层：解决方案、面试题和前沿动态共用这一份。
  *
  * 读取走 learn-tech 的索引（开发态 `/api/tech/notes`，静态托管回退
  * `tech-notes.index.json`）；正文按笔记路径按需取，不回服务端重查。
@@ -77,7 +77,7 @@ export const stripLeadingTitle = (markdown: string): string =>
  * 这里只把「已掌握」缺失当成未归档（旧索引里没有这个字段）。
  */
 const asRecord = (raw: unknown): TechRecord | null => {
-  if (!isObject(raw)) {
+  if (!isObject(raw) || typeof raw.note !== 'string') {
     return null;
   }
 
@@ -135,7 +135,7 @@ const failureMessage = async (response: Response): Promise<string> => {
   return `读取技术笔记失败（HTTP ${response.status}）`;
 };
 
-/** 取索引：笔记列表与知识库都用它 */
+/** 取索引：三个页面与程序坞共用 */
 export const fetchTechIndex = async (): Promise<TechNotesIndex> => {
   const response = await fetch(
     isLocalCapable() ? INDEX_ENDPOINT : STATIC_INDEX,
@@ -159,7 +159,7 @@ export const fetchTechIndex = async (): Promise<TechNotesIndex> => {
 export const fetchTechNote = async (note: string): Promise<string> => {
   const url = isLocalCapable()
     ? `${INDEX_ENDPOINT}?name=${encodeURIComponent(note)}`
-    : `/${BODY_DIR}/${note.split('/').at(-1) ?? ''}`;
+    : `/${BODY_DIR}/${note.split('/').map(encodeURIComponent).join('/')}`;
   const response = await fetch(url, { cache: 'no-store' });
 
   if (!response.ok) {

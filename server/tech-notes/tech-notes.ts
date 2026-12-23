@@ -6,13 +6,15 @@ import { Router } from 'express';
 import { isObject } from '../shared/is-object.ts';
 import { readJsonBody } from '../shared/read-json-body.ts';
 
+import { isTechRecordPath } from './record-path.ts';
 import { setTechRecordMastery } from './tech-notes-mastery.ts';
 
 /** 构建产物里的索引文件名，与 learn-tech 的 export_index.py 输出同名 */
 const INDEX_FILE = 'tech-notes.index.json';
 
-/** 记录 id 的形状（与 learn-tech `note.py` 的 `ID_RE` 一致）：`分类:短横线小写` */
-const RECORD_ID_RE = /^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*$/;
+/** 记录 id 的形状（与 learn-tech `note.py` 的 `ID_RE` 一致）：`分类:可选子目录/短横线小写` */
+const RECORD_ID_RE =
+  /^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*$/;
 
 /** learn-tech 的索引形状：只声明这里真的会读的字段 */
 type TechIndex = {
@@ -30,7 +32,7 @@ type TechIndex = {
  * 本项目不解析 `records/tech.json`——字段怎么变、怎么校验都归记录仓库的 skill，
  * 这里只做「有就取、没有就说清」。
  *
- * - 开发 / preview：`GET /api/tech/notes` 回索引；`GET /api/tech/notes?name=notes/…md` 回单篇正文；
+ * - 开发 / preview：`GET /api/tech/notes` 回索引；`GET /api/tech/notes?name=solutions/…md` 回单篇正文；
  *   `PATCH /api/tech/notes` 归档 / 取消归档一条记录（只改记录标记、重建索引，必要时提交记录仓库）。
  * - 构建：索引与正文各落成静态文件，供纯静态托管回退。
  */
@@ -42,12 +44,6 @@ export const techNotes = (root: string): Router => {
 
   const readIndex = async (): Promise<TechIndex> =>
     JSON.parse(await readFile(indexPath, 'utf-8')) as TechIndex;
-
-  /** 只放行 notes/ 下的 .md，挡掉 `..` 与绝对路径 */
-  const isNotePath = (value: string): boolean =>
-    value.startsWith('notes/') &&
-    value.endsWith('.md') &&
-    !value.includes('..');
 
   const router = Router();
 
@@ -99,7 +95,7 @@ export const techNotes = (root: string): Router => {
 
     try {
       if (name !== null) {
-        if (!isNotePath(name)) {
+        if (!isTechRecordPath(name)) {
           res.statusCode = 400;
           res.end(
             JSON.stringify({ code: 'EINVAL', message: '不允许的文件名' }),
