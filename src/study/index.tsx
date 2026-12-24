@@ -12,7 +12,7 @@ import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
-import { useTableSort } from '@/hooks/useTableSort';
+import { useStoredState } from '@/hooks/useStoredState';
 import { useUrlCategoryFilter } from '@/hooks/useUrlCategoryFilter';
 import { useUrlFilterParam } from '@/hooks/useUrlFilterParam';
 import { useNoteReferenceStack } from '@/hooks/useNoteReferenceStack';
@@ -31,10 +31,9 @@ import { notify } from '@/utils/notify';
 import { fetchStudyNote, type StudyRecord, type StudyScope } from '@/utils/study-notes';
 
 import {
-  DEFAULT_STUDY_SORT,
   FILTER_PANEL_MAX_HEIGHT,
   FILTER_PANEL_WIDTH,
-  STUDY_SORT_DEFAULTS,
+  STUDY_LIST_SORT_CODEC,
   VIEW_MODES,
 } from './constants';
 import NotePreviewModal from './note-preview-modal';
@@ -43,6 +42,7 @@ import StudySettings from './study-settings';
 import StudyTable from './study-table';
 import { useActiveStudy } from './hooks/useActiveStudy';
 import { useStudyNotes } from './hooks/useStudyNotes';
+import type { StudySortKey } from './types';
 import { buildStudyGridTree } from './utils/grid';
 import { readStudyCache, writeStudyCache } from './utils/note-cache';
 import {
@@ -50,8 +50,10 @@ import {
   DIRECTORY_TAG_LABEL,
   isDirectoryNote,
   matchesKeyword,
+  nextListSort,
   recordTag,
   sortRecords,
+  sortStateOf,
   updatedAtLabel,
 } from './utils/study';
 
@@ -62,12 +64,12 @@ type StudyNotesProps = {
   children: (layout: Omit<MenuContentLayoutProps, 'title'>) => ReactNode;
 };
 
-/** 恒排最前的条目段：目录篇压在普通笔记之前，网格与表格同一口径 */
+/** 恒排最前的条目段：目录篇压在普通笔记之前、也压在文件夹段之上，网格与表格同一口径 */
 const PINNED_GROUP_KEYS = [DIRECTORY_GROUP_KEY];
 
 /** 按目录浏览只读专题，列表与预览偏好、索引缓存和程序坞按来源隔离。 */
 const StudyNotes = ({ scope, children }: StudyNotesProps) => {
-  const { categories, records, loading, error, refresh, reload } =
+  const { categories, orders, records, loading, error, refresh, reload } =
     useStudyNotes({ scope });
 
   // 页面标题栏的「刷新当前页面」：重新扫一次目录
@@ -99,8 +101,26 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
   /** 列表设置弹层是否打开：由页面持有，关掉页面时不留一个悬着的弹层 */
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  /** 表格排序：默认更新时间新的在前；点同列反转、换列用该列自然默认 */
-  const { sort, sortBy } = useTableSort(DEFAULT_STUDY_SORT, STUDY_SORT_DEFAULTS);
+  /**
+   * 列表顺序：默认更新时间新的在前，可切到「目录顺序」（按这一层目录篇的链接先后）。
+   * 网格的文件夹顺序、表格的行顺序与翻篇顺序读同一份——一页只有一个排序口径。
+   */
+  const [listSort, setListSort] = useStoredState(
+    scopedStorageKey(scope, 'sort'),
+    STUDY_LIST_SORT_CODEC,
+  );
+  /* 排序状态喂给 `sortRecords` 与 memo 过的表格：保持同一引用，换一档才换一次 */
+  const sort = useMemo(() => sortStateOf(listSort), [listSort]);
+  const ordered = listSort === 'directory';
+  /** 点表头：切到这一列，同一列再点反转方向（与全站表头排序同一套切换规则） */
+  const sortBy = useCallback(
+    (key: StudySortKey) => {
+      if (key !== 'directory') {
+        setListSort(nextListSort(listSort, key));
+      }
+    },
+    [listSort, setListSort],
+  );
 
   /** 当前筛选后的记录：按表头排序，表格与分组、翻篇都用这一份 */
   const visibleRecords = useMemo(
@@ -121,8 +141,8 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
    * 「文件与同名文件夹并排」的口径也对两档一起生效。
    */
   const gridTree = useMemo(
-    () => buildStudyGridTree(visibleRecords, categories),
-    [categories, visibleRecords],
+    () => buildStudyGridTree(visibleRecords, categories, { ordered, orders }),
+    [categories, ordered, orders, visibleRecords],
   );
   /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它；层级同步到地址栏 `path` */
   const gridTrail = useTrailWithUrl(gridTree, 'path');
@@ -288,10 +308,12 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
                 onReset={resetFilter}
               />
             </FilterButton>
-            {/* 列表设置：视图形态与分组展示，与另外三个笔记页同一套面板 */}
+            {/* 列表设置：视图形态、分组展示与列表顺序，网格与表格共用一套 */}
             <StudySettings
               grouped={grouping.grouped}
+              listSort={listSort}
               onGroupedChange={grouping.setGrouped}
+              onListSortChange={setListSort}
               onOpenChange={setSettingsOpen}
               onViewChange={viewMode.setView}
               opened={settingsOpen}
@@ -343,6 +365,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
                   onOpenFolder={gridTrail.openFolder}
                   onSort={sortBy}
                   onToggleGroup={toggleGroup}
+                  pinnedGroupKeys={PINNED_GROUP_KEYS}
                   records={levelRecords}
                   sort={sort}
                   viewportRef={viewportRef}

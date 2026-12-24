@@ -8,8 +8,6 @@ import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTra
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import CollectionShell from '@/components/panels/CollectionShell';
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
-import { useGroupCollapse } from '@/hooks/useGroupCollapse';
-import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import { useNoteReferenceStack } from '@/hooks/useNoteReferenceStack';
@@ -17,7 +15,6 @@ import type { MenuContentLayoutProps } from '@/layouts/MenuContentLayout/types';
 import { scopedStorageKey } from '@/utils/page-storage';
 import { getErrorMessage } from '@/utils/error';
 import { isoMs } from '@/utils/group-recency';
-import { groupRowsByTag, visibleGroupRows } from '@/utils/grouped-rows';
 import { onPageRefresh } from '@/utils/page-refresh';
 import { fetchTechNote, type TechRecord } from '@/utils/tech-notes';
 
@@ -38,12 +35,7 @@ import { buildTechGridTree } from './utils/grid';
 import { selectSection } from './utils/section';
 import type { TechDirectory } from './utils/section';
 import { readNoteCache, writeNoteCache } from './utils/note-cache';
-import {
-  buildCategoryLabels,
-  recordTag,
-  sortRecords,
-  updatedAtLabel,
-} from './utils/notes';
+import { buildCategoryLabels, sortRecords, updatedAtLabel } from './utils/notes';
 
 import styles from './index.scss';
 
@@ -95,16 +87,12 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
   const notesFilter = useNotesFilter(categoryLabels);
   const [notesFilterOpen, setNotesFilterOpen] = useState(false);
 
-  /** 分组显示偏好：记在 localStorage 里，默认分组 */
-  const grouped = useGroupedPreference(scopedStorageKey(scope, 'grouped'));
   /** 展示形态：文件夹网格 / 表格，偏好记在 localStorage，默认网格 */
   const viewMode = useNotesViewMode(
     scopedStorageKey(scope, 'view-mode'),
     VIEW_MODES,
   );
   const isGridView = viewMode.view === 'grid';
-  /** 段头折叠：会话内状态，分组时收起哪几段；收起的段不参与翻篇 */
-  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
   /** 列表设置弹层是否打开：由页面持有，关掉页面时不留一个悬着的弹层 */
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -127,32 +115,12 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
   );
   /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它；层级同步到地址栏 `path` */
   const gridTrail = useTrailWithUrl(gridTree, 'path');
-  /** 当前这一层的记录：表格与网格都只列这一层 */
+  /** 当前这一层的记录：表格与网格都只列这一层，翻篇与预览列表也按它走 */
   const levelRecords = gridTrail.node.entries;
-
-  /** 分组显示时的表格分段：按条目类型「未掌握 / 已掌握」切，段按组内最新更新时间倒序；关掉分组就是 null */
-  const groups = useMemo(
-    () =>
-      grouped.grouped
-        ? groupRowsByTag(levelRecords, recordTag, (record) =>
-            isoMs(record.updatedAt),
-          )
-        : null,
-    [grouped.grouped, levelRecords],
-  );
-
-  /**
-   * 屏幕上真正铺出来的行：两档都只铺当前文件夹里的记录，表格分组时再跳过收起的段。
-   * 翻篇、计数与预览列表都按「看得见的那一份」走。
-   */
-  const pageRecords = useMemo(
-    () => visibleGroupRows(levelRecords, groups, collapsedGroups),
-    [collapsedGroups, groups, levelRecords],
-  );
 
   /** 详情的开合、取正文与翻篇；归档写成功后重拉索引，让列表徽标跟上。打开的那篇只留在内存里 */
   const activeNote = useActiveNote({
-    notes: pageRecords,
+    notes: levelRecords,
     onMastered: reload,
   });
   /**
@@ -217,12 +185,11 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
   /**
    * 网格里这一层的条目：文件名 + 更新时间，已掌握的末行补一句状态，悬停可复制这篇的相对路径、
    * 收进 / 移出程序坞——与表格行尾那两颗同一份口径（复制 `record.note`，收坞按标题认篇）。
-   * 分组展示时按「未掌握 / 已掌握」切段（与末行徽标同一套词）：归档只改记录标记，这类条目仍留在原分类文件夹里。
+   * 归档只改记录标记，这类条目仍留在原分类文件夹里，不再单独切段。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
       levelRecords.map((record) => ({
-        group: recordTag(record),
         tag: record.mastered ? { label: '已掌握', color: 'teal' } : undefined,
         copy: { label: '复制相对路径', text: record.note },
         dock: {
@@ -262,9 +229,9 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
       ? undefined
       : {
           index:
-            pageRecords.findIndex((item) => item.id === activeNote.active?.id) +
+            levelRecords.findIndex((item) => item.id === activeNote.active?.id) +
             1,
-          total: pageRecords.length,
+          total: levelRecords.length,
         };
 
   return (
@@ -295,10 +262,8 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
                 range={notesFilter.range}
               />
             </FilterButton>
-            {/* 列表设置：视图形态与分组展示，与另外三个笔记页同一套面板 */}
+            {/* 列表设置：视图形态（网格 / 表格），与另外几个笔记页同一套面板 */}
             <NotesSettings
-              grouped={grouped.grouped}
-              onGroupedChange={grouped.setGrouped}
               onOpenChange={setSettingsOpen}
               onViewChange={viewMode.setView}
               opened={settingsOpen}
@@ -328,7 +293,6 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
                 empty={gridEmpty}
                 entries={gridEntries}
                 folders={gridFolders}
-                grouped={grouped.grouped}
                 loading={listLoading}
                 onOpenEntry={openGridRecord}
                 onOpenFolder={gridTrail.openFolder}
@@ -339,20 +303,17 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
               <CollectionShell trail={gridTrail.trail}>
                 <NotesTable
                   categoryLabels={categoryLabels}
-                  collapsedGroups={collapsedGroups}
                   countUnit={countUnit}
                   dockedNoteKeys={noteDock.dockedNoteKeys}
                   emptyMessage={gridEmpty.message}
                   filtered={notesFilter.active}
                   folders={gridFolders}
-                  groups={groups}
                   label={label}
                   loading={listLoading}
                   onOpen={openRecord}
                   onOpenFolder={gridTrail.openFolder}
                   onSort={sortBy}
                   onToggleDock={toggleRecordDock}
-                  onToggleGroup={toggleGroup}
                   rows={levelRecords}
                   sort={sort}
                   viewportRef={viewportRef}
@@ -369,15 +330,15 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
         linkNotes={allRecords}
         loading={activeNote.loading}
         mastery={activeNote.mastery}
-        notes={pageRecords}
+        notes={levelRecords}
         onClose={() => {
           activeNote.close();
           referenceStack.closeAll();
         }}
-        onNext={pageRecords.length > 1 ? () => activeNote.step(1) : null}
+        onNext={levelRecords.length > 1 ? () => activeNote.step(1) : null}
         onOpen={openRecord}
         onOpenNote={referenceStack.open}
-        onPrevious={pageRecords.length > 1 ? () => activeNote.step(-1) : null}
+        onPrevious={levelRecords.length > 1 ? () => activeNote.step(-1) : null}
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={position}
@@ -392,7 +353,7 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
           key={entry.record.id}
           linkNotes={allRecords}
           loading={entry.loading}
-          notes={pageRecords}
+          notes={levelRecords}
           onClose={referenceStack.closeTop}
           onNext={null}
           onOpen={referenceStack.open}

@@ -10,9 +10,11 @@ import {
   type StudyScope,
 } from '@/utils/study-notes';
 
-/** 页面取数结果：索引里的分类与记录，外加加载 / 失败与两种刷新 */
+/** 页面取数结果：索引里的分类、目录篇顺序与记录，外加加载 / 失败与两种刷新 */
 export type UseStudyNotesResult = {
   categories: StudyCategory[];
+  /** 层路径 → 这一层目录篇列出的子项先后（列表按「目录顺序」排时读它） */
+  orders: Record<string, string[]>;
   records: StudyRecord[];
   loading: boolean;
   error: string | null;
@@ -34,6 +36,7 @@ type UseStudyNotesOptions = {
 
 const EMPTY_RECORDS: StudyRecord[] = [];
 const EMPTY_CATEGORIES: StudyCategory[] = [];
+const EMPTY_ORDERS: Record<string, string[]> = {};
 
 /**
  * 读取当前来源的目录索引（分类清单 + 每篇的标题与时间，不含正文）。
@@ -54,6 +57,9 @@ export const useStudyNotes = ({
   const [categories, setCategories] = useState<StudyCategory[]>(
     cached?.categories ?? EMPTY_CATEGORIES,
   );
+  const [orders, setOrders] = useState<Record<string, string[]>>(
+    cached?.orders ?? EMPTY_ORDERS,
+  );
   const [loading, setLoading] = useState(cached === undefined);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +74,7 @@ export const useStudyNotes = ({
     writeIndexCache(scope, index);
     setRecords(index.records);
     setCategories(index.categories);
+    setOrders(index.orders);
     setError(null);
     setLoading(false);
   }, [scope]);
@@ -116,5 +123,5 @@ export const useStudyNotes = ({
     return () => pending.current?.abort();
   }, [cached, reload]);
 
-  return { categories, error, loading, records, refresh, reload };
+  return { categories, error, loading, orders, records, refresh, reload };
 };

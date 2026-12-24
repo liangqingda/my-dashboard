@@ -71,3 +71,32 @@ export const sortGroupsWithPinned = <Group>(
 
   return [...pinnedSorted, ...sortGroupsByRecency(rest, newestOf)];
 };
+
+/**
+ * 段序的第三口径：文件夹自成一段时，把它插到固定段之后。
+ *
+ * `sections` 应已按 `sortGroupsWithPinned` 排好（固定段在最前）；这里只决定「文件夹」段落哪儿——
+ * 固定段恒在它上面，其余条目段仍在它下面。不给固定段时文件夹仍在最前（与文件页同一档）。
+ */
+export const insertFolderSection = <Section>(
+  sections: readonly Section[],
+  folder: Section | null,
+  keyOf: (section: Section) => string,
+  pinnedKeys: readonly string[] = [],
+): Section[] => {
+  if (folder === null) {
+    return [...sections];
+  }
+
+  const firstOther = sections.findIndex(
+    (section) => !pinnedKeys.includes(keyOf(section)),
+  );
+
+  return firstOther === -1
+    ? [...sections, folder]
+    : [
+        ...sections.slice(0, firstOther),
+        folder,
+        ...sections.slice(firstOther),
+      ];
+};

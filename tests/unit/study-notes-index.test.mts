@@ -189,6 +189,51 @@ describe('学习笔记索引', () => {
     );
   });
 
+  it('目录篇的链接顺序进索引：层路径 → 子项名，重复与外链不算', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'study-order-'));
+
+    try {
+      await mkdir(path.join(root, 'study', 'database', 'SQL语法'), {
+        recursive: true,
+      });
+      await mkdir(path.join(root, 'study', 'database', '表'), { recursive: true });
+      await writeFile(
+        path.join(root, 'study', '目录.md'),
+        [
+          '# study · 目录',
+          '',
+          '- [database](study/database/目录.md) — 数据库',
+          '',
+        ].join('\n'),
+        'utf-8',
+      );
+      await writeFile(
+        path.join(root, 'study', 'database', '目录.md'),
+        [
+          '# database · 目录',
+          '',
+          '| 主题 | 落点 |',
+          '| --- | --- |',
+          '| SQL语法 | [SQL语法](study/database/SQL语法/目录.md) |',
+          '| 表 | [表](表/目录.md) |',
+          '| SQL语法 | [再列一次](study/database/SQL语法/目录.md) |',
+          '| 外链 | [官网](https://example.com/db) |',
+          '',
+        ].join('\n'),
+        'utf-8',
+      );
+
+      const index = await buildStudyIndex(root);
+
+      assert.deepEqual(index.orders, {
+        study: ['database'],
+        'study/database': ['SQL语法', '表'],
+      });
+    } finally {
+      await rm(root, { force: true, recursive: true });
+    }
+  });
+
   it('未登记的学习目录保留原名', async () => {
     const root = await mkdtemp(path.join(tmpdir(), 'study-domain-'));
 

@@ -7,7 +7,7 @@
 
 import { newestMsIn, sortGroupsWithPinned } from '@/utils/group-recency';
 
-import type { CollectionEntry } from '../types';
+import type { CollectionEntry, CollectionEntryGroup } from '../types';
 
 /** 一个类型段：段名取该段条目自带的 `group.label` */
 export type CollectionEntrySection = {
@@ -15,6 +15,9 @@ export type CollectionEntrySection = {
   label: string;
   entries: CollectionEntry[];
 };
+
+/** 条目没给类型段时的落位：不分组展示的页面本来不必给，真开了分组也照样有段可待 */
+const OTHER_GROUP: CollectionEntryGroup = { key: 'other', label: '其它' };
 
 export const groupCollectionEntries = (
   entries: readonly CollectionEntry[],
@@ -24,7 +27,7 @@ export const groupCollectionEntries = (
   const buckets = new Map<string, CollectionEntrySection>();
 
   for (const entry of entries) {
-    const { key, label } = entry.group;
+    const { key, label } = entry.group ?? OTHER_GROUP;
     const section = buckets.get(key) ?? { entries: [], key, label };
 
     section.entries[section.entries.length] = entry;

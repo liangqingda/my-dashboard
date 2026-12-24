@@ -8,6 +8,63 @@ import { isObject } from '../shared/is-object.ts';
 /** 学习笔记根目录（相对记录仓库根） */
 export const STUDY_DIR = 'study';
 
+/** 每一层可能有一份的引导篇：它正文里的链接顺序就是这一层主题的先后 */
+const DIRECTORY_NOTE = '目录.md';
+
+/** Markdown 里的站内链接目标：`[表](study/database/表/目录.md)` 取括号里那一段 */
+const LINK_TARGET = /\[[^\]]*\]\(([^)\s]+)\)/gu;
+
+/** 外链不参与这一层的顺序（`http:` / `https:` / `mailto:` 之类） */
+const EXTERNAL_TARGET = /^[a-z][a-z\d+.-]*:/iu;
+
+/**
+ * 目录篇列出的子项：正文里的站内链接按出现顺序折算成「这一层往下走的第一段名字」。
+ * 链接既能写仓库相对路径（`study/database/表/目录.md`），也能写相对本篇的路径；
+ * 外链、跳出本层的链接、带锚点的目标一律跳过，同一个子项只认第一次出现。
+ */
+const childNamesOf = (markdown: string, notePath: string): string[] => {
+  const dir = path.posix.dirname(notePath);
+  const names: string[] = [];
+
+  for (const matched of markdown.matchAll(LINK_TARGET)) {
+    const target = matched[1];
+
+    if (target === undefined || EXTERNAL_TARGET.test(target)) {
+      continue;
+    }
+
+    const href = target.split('#')[0] ?? '';
+
+    if (href === '') {
+      continue;
+    }
+
+    const resolved = href.startsWith(`${dir}/`)
+      ? href
+      : path.posix.normalize(path.posix.join(dir, href));
+
+    if (!resolved.startsWith(`${dir}/`)) {
+      continue;
+    }
+
+    const name = resolved.slice(dir.length + 1).split('/')[0];
+
+    if (
+      name === undefined ||
+      name === '' ||
+      name === '.' ||
+      name === '..' ||
+      names.includes(name)
+    ) {
+      continue;
+    }
+
+    names.push(name);
+  }
+
+  return names;
+};
+
 /** 只取领域顺序和名称，学习笔记的内容与篇数仍从 study/ 扫描。 */
 const readDomains = async (repoDir: string) => {
   const domains = new Map<string, { label: string; order: number }>();
@@ -133,7 +190,13 @@ export const buildStudyIndex = async (
   });
 
   if (info === null) {
-    return { generatedAt: new Date().toISOString(), count: 0, categories: [], records: [] };
+    return {
+      generatedAt: new Date().toISOString(),
+      count: 0,
+      categories: [],
+      orders: {},
+      records: [],
+    };
   }
 
   if (!info.isDirectory()) {
@@ -152,6 +215,8 @@ export const buildStudyIndex = async (
   const categoryOrder = (key: string) =>
     domains?.get(key)?.order ?? domains?.size ?? 0;
   const records: StudyRecord[] = [];
+  /** 层路径（`study/database`）→ 这一层目录篇列出的子项先后 */
+  const orders = new Map<string, string[]>();
 
   for (const relative of relativeFiles) {
     const name = relative.split(path.sep).join('/');
@@ -179,6 +244,15 @@ export const buildStudyIndex = async (
         categoryLabel: categoryLabelOf(category),
         updatedAt: info.mtime.toISOString(),
       });
+
+      // 目录篇自己就是这一层的引导：把它的链接顺序记下来，列表能按它排
+      if (parts.at(-1) === DIRECTORY_NOTE) {
+        const ordered = childNamesOf(markdown, name);
+
+        if (ordered.length > 0) {
+          orders.set(path.posix.dirname(name), ordered);
+        }
+      }
     } catch {
       // 单篇读不出来就跳过：列表少一条，好过整页报错
     }
@@ -211,6 +285,7 @@ export const buildStudyIndex = async (
     generatedAt: new Date().toISOString(),
     count: records.length,
     categories,
+    orders: Object.fromEntries(orders),
     records,
   };
 };

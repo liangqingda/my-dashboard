@@ -74,9 +74,10 @@ export type CollectionEntry = {
   tag?: GridTileTag;
   /**
    * 这一条属于哪个类型段：网格打开分组时按它切成可折叠段，平铺时不生效。
-   * 每一条都要给（各页的类型就是自己的条目形态），别让某一条落不进任何段。
+   * 不分组的页面可以不给；真开了分组却没给的条目，会一起收进「其它」段，
+   * 不会因为缺这一段就从列表里消失。
    */
-  group: CollectionEntryGroup;
+  group?: CollectionEntryGroup;
   /**
    * 最近更新时间（毫秒）：段与段之间按各段内最新一条倒序，与文件页分组同一口径。
    * 不给就按 0 算（沉到最后），段内顺序不受影响。
@@ -92,7 +93,7 @@ export type CollectionEntry = {
 export type CollectionGridProps = {
   /** 顶部路径：第一段是根，最后一段是当前文件夹 */
   trail: CollectionTrailItem[];
-  /** 这一层的文件夹：分组模式下归入「文件夹」段，排在条目段之前 */
+  /** 这一层的文件夹：分组模式下自成「文件夹」段，排在固定段之下、其余条目段之上 */
   folders: CollectionFolder[];
   /** 这一层的条目 */
   entries: CollectionEntry[];
@@ -108,12 +109,12 @@ export type CollectionGridProps = {
   /** 打开一个条目 */
   onOpenEntry: (key: string) => void;
   /**
-   * 恒排最前的条目段键：这些段不参与时间倒序，按清单顺序排在其余条目段之前；
+   * 恒排最前的条目段键：这些段不参与时间倒序，按清单顺序排在「文件夹」段与其余条目段之前；
    * 不给就是全部段按段内最新一条的更新时间倒序。
    */
   pinnedGroupKeys?: readonly string[];
   /**
-   * 分组展示：文件夹自成「文件夹」段，条目按 `entries[].group` 切成可折叠段。
+   * 分组展示：文件夹自成「文件夹」段（在固定段之下），条目按 `entries[].group` 切成可折叠段。
    * 收起状态在会话内保留，不随下钻清空。
    */
   grouped?: boolean;

@@ -23,5 +23,10 @@ export type StudyIndex = {
   generatedAt: string;
   count: number;
   categories: StudyCategory[];
+  /**
+   * 目录篇列出的先后：层路径（`study/database`）→ 这一层的子项名（文件夹名或笔记文件名）。
+   * 列表按「目录顺序」排时读它，没列到的条目回落更新时间。
+   */
+  orders: Record<string, string[]>;
   records: StudyRecord[];
 };

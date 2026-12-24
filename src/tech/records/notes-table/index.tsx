@@ -3,7 +3,6 @@ import { Badge } from '@mantine/core';
 
 import NoteRowActions from '@/components/buttons/NoteRowActions';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
-import GroupHeader from '@/components/panels/GroupHeader';
 import CollectionFolderRow from '@/components/tables/CollectionFolderRow';
 import FreeTable from '@/components/tables/FreeTable';
 import SortableTh from '@/components/tables/SortableTh';
@@ -29,40 +28,31 @@ import styles from './index.scss';
  * 表格与网格看同一层：当前文件夹里的分类组 / 分类排成文件夹行（公共 `CollectionFolderRow`），
  * 点开进下一层，回上一层走页面顶部那条路径条。文件夹行排在笔记行之前，占满整行。
  *
- * 分组显示时多一层段头行：按条目类型（未掌握 / 已掌握）切段，段按组内最新更新时间倒序，
- * 段内沿用表头的排序——切段只决定「哪一段先出现」，不另排一套顺序。
- * 一段一个组体（`FreeTable.GroupBody`），段头行放组体第一行，悬浮段内任意行时段头跟着变主色；
- * 段头走公共 `GroupHeader`（与文件页 / 英语笔记同一颗），整行可点折叠；
- * 类型已由段头承担，分组时「分类」列整列收起。
+ * 这三个页面不分段：条目就是记录本身，分类已由文件夹承担，不再按条目类型切组。
  */
 const NotesTable = memo(
   ({
-    rows,
-    folders,
-    countUnit,
-    onOpenFolder,
-    groups,
-    collapsedGroups,
-    sort,
-    onSort,
     categoryLabels,
+    countUnit,
     dockedNoteKeys,
-    onOpen,
-    onToggleDock,
-    onToggleGroup,
-    loading,
-    filtered,
     emptyMessage,
+    filtered,
+    folders,
     label,
+    loading,
+    onOpen,
+    onOpenFolder,
+    onSort,
+    onToggleDock,
+    rows,
+    sort,
     viewportRef,
   }: NotesTableProps) => {
     /** 首次读取还没有行，先不报 0，避免「笔记 (0)」这种误导 */
     const showCount = !(loading && rows.length === 0);
 
-    /** 分组时收起「分类」列：段头已经写着条目类型，分类已由文件夹承担，单元格再重复一遍只是白占宽度 */
-    const hideCategory = groups !== null;
     /** 空态行的合并列数：跟着当前列数走，别让空态把表头撑出缺口 */
-    const columnCount = hideCategory ? 5 : 6;
+    const columnCount = 6;
     /** 这一层什么都没有：既没有文件夹也没有笔记，才报空 */
     const isEmpty = rows.length === 0 && folders.length === 0;
 
@@ -77,7 +67,7 @@ const NotesTable = memo(
       />
     ));
 
-    /** 一行的渲染：平铺与分组共用，免得同一份单元格写两遍 */
+    /** 一行的渲染 */
     const renderRow = (record: TechRecord) => (
       <FreeTable.Tr
         className={styles.row}
@@ -94,28 +84,26 @@ const NotesTable = memo(
             text={record.title}
           />
         </FreeTable.Td>
-        {hideCategory ? null : (
-          <FreeTable.Td className={styles.categoryWidth}>
-            <div className={styles.categoryCell}>
-              <FreeTruncatedText
-                className={styles.category}
-                ellipsis="end"
-                lines={2}
-                text={categoryLabel(categoryLabels, record.category)}
-              />
-              {record.mastered ? (
-                <Badge
-                  className={styles.masteredBadge}
-                  color="teal"
-                  size="xs"
-                  variant="light"
-                >
-                  已掌握
-                </Badge>
-              ) : null}
-            </div>
-          </FreeTable.Td>
-        )}
+        <FreeTable.Td className={styles.categoryWidth}>
+          <div className={styles.categoryCell}>
+            <FreeTruncatedText
+              className={styles.category}
+              ellipsis="end"
+              lines={2}
+              text={categoryLabel(categoryLabels, record.category)}
+            />
+            {record.mastered ? (
+              <Badge
+                className={styles.masteredBadge}
+                color="teal"
+                size="xs"
+                variant="light"
+              >
+                已掌握
+              </Badge>
+            ) : null}
+          </div>
+        </FreeTable.Td>
         <FreeTable.Td className={styles.orderWidth}>
           <FreeTruncatedText
             className={styles.order}
@@ -148,7 +136,7 @@ const NotesTable = memo(
       </FreeTable.Tr>
     );
 
-    /** 表格主体：这一层空着时按加载档给骨架 / 空态；分组时一段一个组体，否则平铺 */
+    /** 表格主体：这一层空着时按加载档给骨架 / 空态，否则文件夹行在前、笔记行在后 */
     const renderBody = () => {
       if (isEmpty) {
         if (loading) {
@@ -174,52 +162,17 @@ const NotesTable = memo(
         );
       }
 
-      if (groups === null) {
-        return (
-          <FreeTable.Tbody>
-            {folderRows}
-            {rows.map(renderRow)}
-          </FreeTable.Tbody>
-        );
-      }
-
       return (
-        <>
-          {folderRows.length === 0 ? null : (
-            <FreeTable.Tbody>{folderRows}</FreeTable.Tbody>
-          )}
-          {groups.map((group) => {
-        const collapsed = collapsedGroups.has(group.key);
-
-        return (
-          /* 一段一个组体：段头行放第一行，悬浮段内任意行段头都变主色 */
-          <FreeTable.GroupBody key={group.key}>
-            {/* 段头行整行可点折叠：外观、箭头与条数由 GroupHeader 给，行容器与 hover 由表格给 */}
-            <FreeTable.Tr
-              className={styles.groupRow}
-              onClick={() => onToggleGroup(group.key)}
-            >
-              <FreeTable.Td colSpan={columnCount}>
-                <GroupHeader
-                  collapsed={collapsed}
-                  count={group.rows.length}
-                  label={group.label}
-                  onToggle={() => onToggleGroup(group.key)}
-                />
-              </FreeTable.Td>
-            </FreeTable.Tr>
-            {collapsed ? null : group.rows.map(renderRow)}
-          </FreeTable.GroupBody>
-        );
-          })}
-        </>
+        <FreeTable.Tbody>
+          {folderRows}
+          {rows.map(renderRow)}
+        </FreeTable.Tbody>
       );
     };
 
     return (
       <FreeTable
         loading={loading && (rows.length > 0 || folders.length > 0)}
-        stickyGroups={groups !== null}
         tabularNums
         viewportRef={viewportRef}
       >
@@ -231,11 +184,9 @@ const NotesTable = memo(
                 <span className={styles.count}>({rows.length})</span>
               ) : null}
             </FreeTable.Th>
-            {hideCategory ? null : (
-              <FreeTable.Th className={styles.categoryWidth} scope="col">
-                分类
-              </FreeTable.Th>
-            )}
+            <FreeTable.Th className={styles.categoryWidth} scope="col">
+              分类
+            </FreeTable.Th>
             <SortableTh
               className={styles.orderWidth}
               label="学习顺序"

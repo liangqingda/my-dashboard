@@ -1,12 +1,11 @@
 /**
  * 技术笔记页的列表设置：header 那颗齿轮图标 + 就近弹层。
  *
- * 两行外观偏好：视图形态（网格 / 表格）与分组展示。
- * 网格与表格都是文件夹式浏览（分类组 → 分类 → 记录），打开分组时两档都按条目类型
- * 切成「未掌握 / 已掌握」两段，段按组内最新更新时间倒序，文件夹照旧平铺在段之上。
+ * 一行外观偏好：视图形态（网格 / 表格）。网格与表格都是文件夹式浏览
+ * （分类组 → 分类 → 记录），条目就是记录本身，不分段，所以面板里没有「分组展示」这一档。
  *
- * 偏好由页面持有并持久化（见 `@/hooks/useGroupedPreference` 与 `@/hooks/useNotesViewMode`），
- * 这里只排字段、只回调；两行的外观与文案来自公共 `ViewModeFields`，与另外三个笔记页同一套。
+ * 偏好由页面持有并持久化（见 `@/hooks/useNotesViewMode`），这里只排字段、只回调；
+ * 外观与文案来自公共 `ViewModeFields`，与另外几个笔记页同一套。
  */
 
 import { IconSettings } from '@tabler/icons-react';
@@ -33,36 +32,26 @@ const VIEW_OPTIONS: ViewModeOption<TechViewMode>[] = [
 ];
 
 const NotesSettings = ({
-  grouped,
-  onGroupedChange,
   onOpenChange,
   onViewChange,
   opened,
   view,
-}: NotesSettingsProps) => {
-  /** 齿轮的「已设置」态认分组：网格与表格都按条目类型切段，两档一起生效 */
-  const groupedActive = grouped;
-
-  return (
-    <IconPopoverButton
-      active={groupedActive}
-      hint={groupedActive ? '列表设置（已分组）' : '列表设置'}
-      icon={<IconSettings size={ICON_SIZE} stroke={ICON_STROKE} />}
-      label="列表设置"
-      onChange={onOpenChange}
-      opened={opened}
-      width={PANEL_WIDTH}
-    >
-      <FreePanelBody>
-        <ViewModeFields
-          grouped={{ onChange: onGroupedChange, value: grouped }}
-          onViewChange={onViewChange}
-          view={view}
-          viewOptions={VIEW_OPTIONS}
-        />
-      </FreePanelBody>
-    </IconPopoverButton>
-  );
-};
+}: NotesSettingsProps) => (
+  <IconPopoverButton
+    icon={<IconSettings size={ICON_SIZE} stroke={ICON_STROKE} />}
+    label="列表设置"
+    onChange={onOpenChange}
+    opened={opened}
+    width={PANEL_WIDTH}
+  >
+    <FreePanelBody>
+      <ViewModeFields
+        onViewChange={onViewChange}
+        view={view}
+        viewOptions={VIEW_OPTIONS}
+      />
+    </FreePanelBody>
+  </IconPopoverButton>
+);
 
 export default NotesSettings;

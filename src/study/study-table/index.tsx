@@ -10,7 +10,7 @@ import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { cx } from '@/utils/cx';
 import type { StudyRecord } from '@/utils/study-notes';
 
-import { EMPTY_CELL } from '../constants';
+import { EMPTY_CELL, FOLDER_GROUP_KEY, FOLDER_GROUP_LABEL } from '../constants';
 import type { StudyGroup, StudyTableProps } from '../types';
 import { DIRECTORY_TAG_LABEL, isDirectoryNote, updatedAtLabel } from '../utils/study';
 
@@ -24,9 +24,10 @@ import styles from './index.scss';
  * 表格与网格看同一层：当前文件夹里的领域 / 目录排成文件夹行（公共 `CollectionFolderRow`），
  * 点开进下一层，回上一层走页面顶部那条路径条；领域 / 目录既已由文件夹承担，分组时「分类」列整列收起。
  *
- * 分组显示时多一层段头行：按条目类型（目录 / 笔记）切段，段头一律走公共 `GroupHeader`
+ * 分组显示时多一层段头行：按条目类型（目录 / 文件夹 / 笔记）切段，段头一律走公共 `GroupHeader`
  * （与方案页 / 文件页同一颗），整行可点折叠；一段一个组体（`FreeTable.GroupBody`），
- * 悬浮段内任意行时段头跟着变主色。
+ * 悬浮段内任意行时段头跟着变主色。段序与网格同一口径：固定段（`pinnedGroupKeys`，即「目录」）
+ * 恒在最上，文件夹段紧随其后，其余条目段在下面。
  */
 const StudyTable = memo(
   ({
@@ -41,6 +42,7 @@ const StudyTable = memo(
     onOpen,
     onSort,
     onToggleGroup,
+    pinnedGroupKeys = [],
     records,
     sort,
     viewportRef,
@@ -132,6 +134,30 @@ const StudyTable = memo(
       );
     };
 
+    /** 文件夹段：与网格里的「文件夹」段同一档，段头也能折叠（收起后只剩一行标题） */
+    const renderFolderGroup = () => {
+      const collapsed = collapsedGroups.has(FOLDER_GROUP_KEY);
+
+      return (
+        <FreeTable.GroupBody key={FOLDER_GROUP_KEY}>
+          <FreeTable.Tr
+            className={styles.groupRow}
+            onClick={() => onToggleGroup(FOLDER_GROUP_KEY)}
+          >
+            <FreeTable.Td className={styles.groupCell} colSpan={columnCount}>
+              <GroupHeader
+                collapsed={collapsed}
+                count={folders.length}
+                label={FOLDER_GROUP_LABEL}
+                onToggle={() => onToggleGroup(FOLDER_GROUP_KEY)}
+              />
+            </FreeTable.Td>
+          </FreeTable.Tr>
+          {collapsed ? null : folderRows}
+        </FreeTable.GroupBody>
+      );
+    };
+
     /** 表格主体：这一层空着时按加载档给骨架 / 空态；分组时一段一个组体，否则平铺 */
     const renderBody = () => {
       if (isEmpty) {
@@ -169,12 +195,19 @@ const StudyTable = memo(
         );
       }
 
+      /** 固定段（目录）在上、文件夹段紧跟、其余条目段在下——与网格的分组段序同一口径 */
+      const pinnedGroups = groups.filter((group) =>
+        pinnedGroupKeys.includes(group.key),
+      );
+      const restGroups = groups.filter(
+        (group) => !pinnedGroupKeys.includes(group.key),
+      );
+
       return (
         <>
-          {folderRows.length === 0 ? null : (
-            <FreeTable.Tbody>{folderRows}</FreeTable.Tbody>
-          )}
-          {groups.map(renderGroup)}
+          {pinnedGroups.map(renderGroup)}
+          {folderRows.length === 0 ? null : renderFolderGroup()}
+          {restGroups.map(renderGroup)}
         </>
       );
     };

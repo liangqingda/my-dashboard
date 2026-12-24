@@ -23,7 +23,7 @@
   width: 9.5rem;
 }
 
-/* 笔记列按表宽比例占位（平铺 / 分组都跟着窗口变），剩余宽度全给描述列：
+/* 笔记列按表宽比例占位（跟着窗口变），剩余宽度全给描述列：
    两列一起随屏幕增长，宽屏时标题与结论都能一行放下，窄屏再尾部省略 */
 .nameWidth {
   width: 38%;
@@ -96,10 +96,4 @@
 
 .name:hover {
   color: var(--app-accent);
-}
-
-/* 分组段头行：整行可点折叠；标题、箭头与条数走 `@/components/panels/GroupHeader`，
-   行 hover 浅底与「整组悬浮点亮段头」都由 `FreeTable` 的组体统一给，这里不另写 */
-.groupRow {
-  cursor: pointer;
 }

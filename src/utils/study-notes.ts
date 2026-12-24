@@ -20,6 +20,24 @@ export const isStudyScope = (scope: string): scope is StudyScope =>
 export const stripStudyTitle = (markdown: string): string =>
   markdown.replace(/^#\s+.*\n+/, '');
 
+/**
+ * 目录篇顺序的形状校验：只认「层路径 → 字符串数组」，脏项整条丢掉，
+ * 不留半份索引——列表排的时候按缺省回落更新时间即可。
+ */
+const orderMapOf = (raw: unknown): Record<string, string[]> => {
+  if (!isObject(raw)) {
+    return {};
+  }
+
+  return Object.fromEntries(
+    Object.entries(raw).flatMap(([dir, names]) =>
+      Array.isArray(names) && names.every((name) => typeof name === 'string')
+        ? [[dir, names] as const]
+        : [],
+    ),
+  );
+};
+
 /** 索引形状校验：records / categories 不是数组就当作脏数据 */
 export const asStudyIndex = (raw: unknown): StudyIndex | null => {
   if (!isObject(raw)) {
@@ -50,6 +68,7 @@ export const asStudyIndex = (raw: unknown): StudyIndex | null => {
     ),
     count: typeof value.count === 'number' ? value.count : records.length,
     generatedAt: typeof value.generatedAt === 'string' ? value.generatedAt : '',
+    orders: orderMapOf(value.orders),
     records: records.map((record) => ({
       ...record,
       categoryLabel:

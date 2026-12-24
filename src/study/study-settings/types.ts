@@ -1,6 +1,7 @@
-/** 列表设置按钮与弹层的入参：开合、形态与分组开关都归页面，这里只排字段 */
+/** 技术笔记和语法讲解的列表设置。两页分别持有视图、分组与列表顺序偏好。 */
 
 import type { StudyViewMode } from '../constants';
+import type { StudyListSort } from '../types';
 
 /** 列表设置弹层的入参 */
 export type StudySettingsProps = {
@@ -12,8 +13,12 @@ export type StudySettingsProps = {
   view: StudyViewMode;
   /** 切展示形态 */
   onViewChange: (view: StudyViewMode) => void;
-  /** 是否分组展示 */
+  /** 是否按条目类型分组展示 */
   grouped: boolean;
-  /** 开合分组展示 */
+  /** 开合分组显示 */
   onGroupedChange: (grouped: boolean) => void;
+  /** 当前列表顺序：表头两列的方向 + 目录顺序 */
+  listSort: StudyListSort;
+  /** 切列表顺序 */
+  onListSortChange: (listSort: StudyListSort) => void;
 };

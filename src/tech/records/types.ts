@@ -5,7 +5,6 @@
  */
 
 import type { SortState } from '@/hooks/useTableSort';
-import type { TaggedRowGroup } from '@/utils/grouped-rows';
 import type { TechNotesIndex, TechRecord } from '@/utils/tech-notes';
 
 /** 取数 hook 的返回 */
@@ -40,9 +39,6 @@ export type NotesFilterCondition = {
   /** 已选分类键；缺参数时就是整份分类清单 */
   categoryKeys: string[];
 };
-
-/** 分组显示时的一段：按条目类型（未掌握 / 已掌握）切，段内沿用表格当前的排序 */
-export type RecordGroup = TaggedRowGroup<TechRecord>;
 
 /** 表格可排序的列：学习顺序 / 更新时间 */
 export type TechSortKey = 'order' | 'updated';

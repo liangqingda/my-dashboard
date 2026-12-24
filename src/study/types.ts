@@ -9,11 +9,22 @@ import type { SortState } from '@/hooks/useTableSort';
 import type { TaggedRowGroup } from '@/utils/grouped-rows';
 import type { StudyRecord } from '@/utils/study-notes';
 
-/** 表格可排序列：标题、更新时间 */
-export type StudySortKey = 'title' | 'updated';
+/** 表格可排序列：标题、更新时间按列排；`directory` 表示按目录篇的先后（两列都不高亮） */
+export type StudySortKey = 'title' | 'updated' | 'directory';
 
 /** 表格排序状态 */
 export type StudySort = SortState<StudySortKey>;
+
+/**
+ * 列表顺序偏好：表头两列的两个方向，加上「目录顺序」。
+ * 网格的文件夹顺序与表格的行顺序读同一份——同一页只该有一个排序口径。
+ */
+export type StudyListSort =
+  | 'updated-desc'
+  | 'updated-asc'
+  | 'title-asc'
+  | 'title-desc'
+  | 'directory';
 
 /** 分组显示时的一段：按条目类型（目录 / 笔记）切，段内沿用表格当前的排序 */
 export type StudyGroup = TaggedRowGroup<StudyRecord>;
@@ -33,6 +44,8 @@ export type StudyTableProps = {
   collapsedGroups: ReadonlySet<string>;
   /** 点段头切换这一段展开 / 收起 */
   onToggleGroup: (key: string) => void;
+  /** 恒排最前的条目段键（目录）：文件夹段排在它下面、其余条目段上面 */
+  pinnedGroupKeys?: readonly string[];
   /** 分组后分类已由段头表达，分类列整列收起 */
   hideCategory: boolean;
   loading: boolean;
