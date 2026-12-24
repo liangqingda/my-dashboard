@@ -60,7 +60,9 @@
 - 旧进程识别：dev / preview 启动时把插件代码读进内存一次，之后改源码不热更新。`contractIssue`
   先比对内存里的 `CONTRACT_VERSION` 与磁盘源码版本，对不上直接提示重启 dev / preview 服务，
   不误报成记录仓库漂移；
-- 记录仓库改了上面任一字段都要把 `contractVersion` +1，本项目先改 `CONTRACT_VERSION` 再改对应常量；
+- 契约版本是旧进程识别的唯一哨兵：无论记录仓库侧还是本项目侧改了上面任一字段（含脚本路径常量），
+  都要把 `contractVersion` / `CONTRACT_VERSION` 一起 +1；只改常量不升版本，长跑的 preview 进程
+  仍持旧内存常量，旧进程识别会漏掉，页面误报成「记录仓库契约漂移」而不是提示重启服务；
 - 记录仓库侧由 `RepoContractTest`（`english-teaching/tests/test_rule_invariants.py`）保证声明与
   实际目录 / 子命令一致，契约写歪了它先失败；`contract.json` 由记录仓库的生成脚本按真实骨架
   产出，技能目录改名后在仓库侧回写，本项目不抄第二份路径。
