@@ -326,6 +326,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
                 empty={gridEmpty}
                 entries={gridEntries}
                 folders={gridTrail.node.folders}
+                groupOrder="entries-first"
                 grouped={grouping.grouped}
                 loading={listLoading}
                 onOpenEntry={openGridRecord}

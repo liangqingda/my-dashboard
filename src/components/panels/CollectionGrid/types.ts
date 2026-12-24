@@ -89,11 +89,14 @@ export type CollectionEntry = {
   dock?: CollectionEntryDock;
 };
 
+/** 分组展示时段与段的先后：文件夹段在条目段之前，还是条目段全在前、文件夹段垫底 */
+export type CollectionGroupOrder = 'folders-first' | 'entries-first';
+
 /** 集合网格的入参 */
 export type CollectionGridProps = {
   /** 顶部路径：第一段是根，最后一段是当前文件夹 */
   trail: CollectionTrailItem[];
-  /** 这一层的文件夹：分组模式下自成「文件夹」段，排在这一层最上面（笔记段在它下面） */
+  /** 这一层的文件夹：分组模式下自成「文件夹」段，段位见 `groupOrder` */
   folders: CollectionFolder[];
   /** 这一层的条目 */
   entries: CollectionEntry[];
@@ -109,10 +112,15 @@ export type CollectionGridProps = {
   /** 打开一个条目 */
   onOpenEntry: (key: string) => void;
   /**
-   * 分组展示：文件夹自成「文件夹」段（这一层最上面），条目按 `entries[].group` 切成可折叠段。
+   * 分组展示：文件夹自成「文件夹」段，条目按 `entries[].group` 切成可折叠段。
    * 收起状态在会话内保留，不随下钻清空。
    */
   grouped?: boolean;
+  /**
+   * 分组展示时两类段的先后，默认「文件夹」段在最上（分类 / 目录是入口，先进目录再看条目）。
+   * 笔记页把条目当成主角、文件夹只当去下一层的入口时传 `entries-first`。
+   */
+  groupOrder?: CollectionGroupOrder;
   /** 内部滚动视口：换筛选后由页面把滚动位置拉回顶部 */
   viewportRef?: Ref<HTMLDivElement>;
   /** 正在读取：盖一层轻量遮罩，旧内容留在下面不清空闪烁 */

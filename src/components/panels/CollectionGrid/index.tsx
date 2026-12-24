@@ -5,9 +5,10 @@
  * 组件只排「这一层有什么」：文件夹与条目由页面按自己的数据算好（含计数与展示文案），
  * 下钻状态归 `hooks/useCollectionTrail`；这里不判断分类归属，也不碰业务数据。
  *
- * 分组展示（`grouped`）下文件夹自成「文件夹」段、排在这一层最上面，条目按自带的类型段
- * （`entries[].group`）切成可折叠段（段序按段内最新一条的更新时间倒序）。分组时段头已经说明类型，
- * 瓦片末行不再重复压同名徽标（`tag` 由这里收起）。
+ * 分组展示（`grouped`）下文件夹自成「文件夹」段，条目按自带的类型段（`entries[].group`）切成
+ * 可折叠段（条目段之间按段内最新一条的更新时间倒序）；两类段的先后由页面的 `groupOrder` 定，
+ * 默认文件夹段在上，笔记页传 `entries-first` 时笔记段在前、文件夹段垫底。
+ * 分组时段头已经说明类型，瓦片末行不再重复压同名徽标（`tag` 由这里收起）。
  */
 
 import { useMemo, useRef } from 'react';
@@ -20,13 +21,18 @@ import LoadingMask from '@/components/feedback/LoadingMask';
 import CollectionShell from '@/components/panels/CollectionShell';
 import GridTile from '@/components/panels/GridTile';
 import GroupSections from '@/components/panels/GroupSections';
+import type { GroupSectionItem } from '@/components/panels/GroupSections/types';
 import TileActionBar from '@/components/panels/TileActionBar';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useSkeletonTileCount } from '@/hooks/useSkeletonTileCount';
 import { cx } from '@/utils/cx';
 
-import type { CollectionEntry, CollectionFolder, CollectionGridProps } from './types';
-import { groupCollectionEntries } from './utils/group-entries';
+import type {
+  CollectionEntry,
+  CollectionFolder,
+  CollectionGridProps,
+} from './types';
+import { groupCollectionEntries, orderSections } from './utils/group-entries';
 
 import styles from './index.scss';
 
@@ -46,12 +52,16 @@ const ACTION_ICON_SIZE = 16;
 const FOLDER_GROUP_KEY = 'folder';
 const FOLDER_GROUP_LABEL = '文件夹';
 
+/** 分组段就是 `GroupSections` 认的 { 段键 / 段名 / 条数 / 段体 } 四件 */
+type TileSection = GroupSectionItem<string>;
+
 const CollectionGrid = ({
   countUnit,
   empty,
   entries,
   folders,
   grouped = false,
+  groupOrder = 'folders-first',
   loading = false,
   onOpenEntry,
   onOpenFolder,
@@ -146,36 +156,30 @@ const CollectionGrid = ({
       : null;
 
   /**
-   * 分组时的段序：文件夹自成「文件夹」段、排在这一层最上面，条目段（笔记）在它下面。
+   * 分组时的段序：默认「文件夹」段在最上、条目段在它下面；页面要条目在前（`entries-first`）时反过来。
    * 段内顺序沿用页面已经排好的顺序，这里只切段与拼段。
    */
-  const groupItems = grouped
-    ? [
-        ...(folders.length === 0
-          ? []
-          : [
-              {
-                content: (
-                  <div className={styles.tileGrid}>
-                    {folders.map(renderFolderTile)}
-                  </div>
-                ),
-                count: folders.length,
-                key: FOLDER_GROUP_KEY,
-                label: FOLDER_GROUP_LABEL,
-              },
-            ]),
-        ...sections.map((section) => ({
+  const folderSection: TileSection | null =
+    folders.length === 0
+      ? null
+      : {
           content: (
-            <div className={styles.tileGrid}>
-              {section.entries.map(renderEntryTile)}
-            </div>
+            <div className={styles.tileGrid}>{folders.map(renderFolderTile)}</div>
           ),
-          count: section.entries.length,
-          key: section.key,
-          label: section.label,
-        })),
-      ]
+          count: folders.length,
+          key: FOLDER_GROUP_KEY,
+          label: FOLDER_GROUP_LABEL,
+        };
+  const entrySections: TileSection[] = sections.map((section) => ({
+    content: (
+      <div className={styles.tileGrid}>{section.entries.map(renderEntryTile)}</div>
+    ),
+    count: section.entries.length,
+    key: section.key,
+    label: section.label,
+  }));
+  const groupItems = grouped
+    ? orderSections(folderSection, entrySections, groupOrder)
     : [];
 
   return (
