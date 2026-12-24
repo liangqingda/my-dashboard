@@ -28,8 +28,8 @@ describe('pathMatchesQuery', () => {
   const cases: Array<[string, string, boolean]> = [
     // 摘要存相对笔记目录，查询带完整仓库前缀
     [
-      'daily-english-output/2026-12-18-1940-lost-borrowed-book.md',
-      'notes/daily-english-output/2026-12-18-1940-lost-borrowed-book.md',
+      'english-output-practice/2026-12-18-1940-lost-borrowed-book.md',
+      'notes/english-output-practice/2026-12-18-1940-lost-borrowed-book.md',
       true,
     ],
     // 两侧都带 notes/ 前缀

@@ -105,7 +105,7 @@ export const NOTE_DELETE_WITHOUT_RECORD =
  * 有没有关联记录决定这一层长什么样——只有一个可删的东西时不给勾选项，
  * 免得出现一个永远勾不上（或勾了也不起作用）的 checkbox：
  * - 有记录：两个勾选项，说明按勾中的组合现算；
- * - 只有原文（如 `notes/daily-english-output/` 的过程记录）：整块勾选不出现，
+ * - 只有原文（如 `notes/english-output-practice/` 的过程记录）：整块勾选不出现，
  *   说明换成 `NOTE_DELETE_WITHOUT_RECORD`，确认后按 `markdown` 删。
  *
  * @param run 用户确认后真正执行删除（参数是删除范围）

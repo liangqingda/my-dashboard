@@ -18,7 +18,7 @@ import {
 
 /** 合法的笔记路径：`<category>/<category>-<slug>.md`，目录与文件名前缀一致，slug 只用小写 ASCII */
 const LEGAL = [
-  'daily-english-output/2026-12-17-0930-work-from-home.md',
+  'english-output-practice/2026-12-17-0930-work-from-home.md',
   'errors/errors-wait-missing-preposition-for.md',
   'vocabulary/vocabulary-headquarters.md',
   'phrases/phrases-dish-out.md',
@@ -59,8 +59,9 @@ describe('笔记文件名校验', () => {
   });
 
   it('接受独立输出练习目录中符合日期与主题格式的 Markdown', () => {
+    assert.equal(isNoteName('english-output-practice/2026-12-17-0930-work-from-home.md'), true);
     assert.equal(isNoteName('daily-english-output/2026-12-17-0930-work-from-home.md'), true);
-    assert.equal(isNoteName('daily-english-output/not-a-session.md'), false);
+    assert.equal(isNoteName('english-output-practice/not-a-session.md'), false);
   });
 
   it('拒绝中文 slug，避免预览层放行源仓库已拒收的文件名', () => {
@@ -125,7 +126,7 @@ describe('从正文解析分类键', () => {
 
   it('文件名兜底按第一个连字符切', () => {
     assert.equal(categoryKeyFromName('errors-foo-bar.md'), 'errors');
-    assert.equal(categoryKeyFromName('daily-english-output/2026-12-17-0930-work-from-home.md'), 'daily-english-output');
+    assert.equal(categoryKeyFromName('english-output-practice/2026-12-17-0930-work-from-home.md'), 'english-output-practice');
     assert.equal(categoryKeyFromName('caret.md'), '');
   });
 

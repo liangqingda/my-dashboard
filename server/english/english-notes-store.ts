@@ -34,8 +34,14 @@ export const MASTERED_DIR = 'archived';
  */
 const NOTE_PATH_PATTERN =
   /^(archived|[a-z]+)\/([a-z]+)-([a-z0-9][a-z0-9-]*)\.md$/;
+/** 输出练习过程笔记的目录：新目录名，旧名 `daily-english-output` 由记录仓库脚本兼容 */
+export const OUTPUT_PRACTICE_DIR = 'english-output-practice';
+
+/** 旧目录名：记录仓库迁移前的路径，这里只做读路径兜底识别 */
+const LEGACY_OUTPUT_PRACTICE_DIR = 'daily-english-output';
+
 const OUTPUT_SESSION_PATH_PATTERN =
-  /^daily-english-output\/\d{4}-\d{2}-\d{2}-\d{4}-[a-z0-9-]+\.md$/;
+  /^(?:english-output-practice|daily-english-output)\/\d{4}-\d{2}-\d{2}-\d{4}-[a-z0-9-]+\.md$/;
 
 /** 笔记是否是合法路径：分类目录必须与文件名前缀一致，归档目录例外 */
 export const isNoteName = (name: string): boolean => {
@@ -144,7 +150,7 @@ const listNoteNames = async (repoDir: string): Promise<string[]> => {
 
     const category = entry.name;
 
-    if (category === 'daily-english-output') {
+    if (category === OUTPUT_PRACTICE_DIR || category === LEGACY_OUTPUT_PRACTICE_DIR) {
       let files: Dirent[] = [];
       try { files = await readdir(path.join(dir, category), { withFileTypes: true }); } catch { continue; }
       for (const file of files) {
@@ -216,7 +222,12 @@ const readCell = (pattern: RegExp, content: string): string =>
  * 取相对路径的最后一段，分类目录本身不参与解析。
  */
 export const categoryKeyFromName = (name: string): string => {
-  if (name.startsWith('daily-english-output/')) return 'daily-english-output';
+  if (
+    name.startsWith(`${OUTPUT_PRACTICE_DIR}/`) ||
+    name.startsWith(`${LEGACY_OUTPUT_PRACTICE_DIR}/`)
+  ) {
+    return OUTPUT_PRACTICE_DIR;
+  }
   const fileName = name.slice(name.lastIndexOf('/') + 1);
   const separator = fileName.indexOf('-');
 
@@ -529,8 +540,8 @@ export const readCategoryConfig = async (
     entries[entries.length] = entry;
   }
 
-  if (!seen.has('daily-english-output')) {
-    entries.push({ key: 'daily-english-output', label: '输出练习', hidden: false });
+  if (!seen.has(OUTPUT_PRACTICE_DIR)) {
+    entries.push({ key: OUTPUT_PRACTICE_DIR, label: '输出练习', hidden: false });
   }
 
   return entries;

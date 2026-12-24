@@ -87,7 +87,7 @@ const NotePreviewModal = ({
 
   /**
    * 删除：有没有关联记录决定确认层给不给勾选项——只有原文的过程记录（如
-   * `notes/daily-english-output/`）只删原文，不出现一个勾了也没作用的 Record。
+   * `notes/english-output-practice/`）只删原文，不出现一个勾了也没作用的 Record。
    */
   const removeNote = useMemo(
     () =>
