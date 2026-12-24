@@ -2,7 +2,7 @@
  * 归档 / 取消归档一篇笔记：在记录仓库的 `notes/archived/` 与分类目录之间挪 md。
  *
  * 为什么不让中间件自己 `rename`：挪动是记录仓库自己的规则（锁、目标位置是否已有一份、
- * 文件名与分类前缀的对应），由 `skills/take-english-study-notes/scripts/note.py master|restore`
+ * 文件名与分类前缀的对应），由 `skills/english-notes/scripts/note.py master|restore`
  * 在锁内完成才算数；本项目复制一套移动逻辑迟早和源仓库漂移。
  *
  * 这里只做三件事：拼命令、跑一次 python3、把 stdout 的 JSON 收敛成页面要的形状。

@@ -1,6 +1,6 @@
 /**
  * 删除一条记录：这件事交给记录仓库自己的脚本
- * `skills/learn-from-english/scripts/learning_records.py delete-record`。
+ * `skills/english-teaching/scripts/learning_records.py delete-record`。
  *
  * 为什么不让中间件自己改 JSON：记录库里有一条记录可能落在学习 / 已掌握两个目录、
  * 还有文件锁、revision 与原子替换、复习领取凭据要一起作废，外部复制一份写回逻辑迟早跟源仓库漂移。
@@ -18,7 +18,7 @@ const runPython = promisify(execFile);
 
 /** 记录仓库里那个脚本的相对路径（契约 `commands.deleteRecord.script` 同一处来源） */
 export const RECORD_SCRIPT =
-  'skills/learn-from-english/scripts/learning_records.py';
+  'skills/english-teaching/scripts/learning_records.py';
 
 /**
  * 脚本最长跑多久：它要抢记录库的 `.records.lock`，另一个进程持锁时会一直等，

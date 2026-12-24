@@ -8,7 +8,7 @@
 | 语法讲解 | `/english/grammar` | `grammar/<分类>/…md` 下的独立专题 |
 | 知识库 | `/english/knowledge-base` | 学习中与已掌握的记录 |
 
-语法专题由英语仓库的 `grammar-notes` 技能写入。工作台只读，与技术笔记共用 `src/study`、
+语法专题由英语仓库的 `english-grammar` 技能写入。工作台只读，与技术笔记共用 `src/study`、
 `server/study` 和构建插件，网格、表格、筛选、内链和程序坞恢复按同一套规则工作。
 索引缓存、视图和阅读偏好按 `english-grammar` 区分，正文按含根目录的仓库相对路径区分。
 
@@ -61,7 +61,7 @@
   先比对内存里的 `CONTRACT_VERSION` 与磁盘源码版本，对不上直接提示重启 dev / preview 服务，
   不误报成记录仓库漂移；
 - 记录仓库改了上面任一字段都要把 `contractVersion` +1，本项目先改 `CONTRACT_VERSION` 再改对应常量；
-- 记录仓库侧由 `RepoContractTest`（`learn-from-english/tests/test_rule_invariants.py`）保证声明与
+- 记录仓库侧由 `RepoContractTest`（`english-teaching/tests/test_rule_invariants.py`）保证声明与
   实际目录 / 子命令一致，契约写歪了它先失败。
 
 ## 分类清单不在本项目
@@ -199,7 +199,7 @@
   删除请求在拼命令前必须先过它（脚本自己也会再校验一次）。
 
 删除走 `DELETE /api/english/records?id=…`（仅本机宿主）：`english-records-delete.ts` 跑
-`python3 skills/learn-from-english/scripts/learning_records.py delete-record --id <id>`（cwd 是记录仓库根，
+`python3 skills/english-teaching/scripts/learning_records.py delete-record --id <id>`（cwd 是记录仓库根，
 上限 30s），收敛成 `{ id, category, status, title, file, noteFile }` 并核对脚本回显的 ID；
 随后 `english-notes-commit.ts` 的 `commitRecordDeletion` 只 stage 脚本报出来的那份记录文件，
 提交标题 `[records]: 删除 <key>`，提交后推送（推送失败不阻断删除，原因回传页面）。
@@ -232,7 +232,7 @@
    文件名前缀（**归档 `archived/` 除外**：只校验形态，文件名前缀仍须是已声明分类），分类键小写字母、
    slug 只用小写 ASCII 字母 / 数字 / 连字符。中文 slug 在源仓库写入时
    就被拒收，这里不再放行，否则预览层会比数据源头更宽容，等于替源仓库藏缺陷；
-3. **正文交给记录仓库的笔记脚本落盘与校验**（`python3 skills/take-english-study-notes/scripts/note.py write
+3. **正文交给记录仓库的笔记脚本落盘与校验**（`python3 skills/english-notes/scripts/note.py write
    --file notes/<name> --content-file <临时草稿> --expected-sha256 <原文哈希>`，cwd 是记录仓库根目录）：
    前端对进入编辑时的原文按 UTF-8 计算 SHA-256，PUT 必传 `expectedSha256`。脚本在锁内发现文件
    已变化或消失时以 3 退出并返回 `ECONFLICT`，接口回 409，保留草稿且不提交。
@@ -258,7 +258,7 @@ Markdown）就是这三条路的入口，一项都没勾时删除按钮不可点
 「学习状态保留、笔记会重新生成」那两句就是假话。前端只读摘要，不扫正文判断有没有记录。
 
 md 与它的学习记录两半都在记录仓库里，所以**删除动作交给记录仓库自己的脚本**
-（`python3 skills/learn-from-english/scripts/learning_records.py delete-note --note notes/<name>`，
+（`python3 skills/english-teaching/scripts/learning_records.py delete-note --note notes/<name>`，
 cwd 是记录仓库根目录；`mode=markdown` 加 `--keep-record`、`mode=record` 加 `--keep-note`，两个开关
 一起写等于什么都不删、脚本直接报错）。本项目不实现删除，只做三件事：
 
