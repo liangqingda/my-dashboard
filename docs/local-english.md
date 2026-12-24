@@ -1,11 +1,11 @@
-# 英语复习、语法讲解和知识库
+# 英语复习、语法和知识库
 
 ## 三个入口
 
 | 菜单 | 页面路由 | learn-english 中的数据 |
 | --- | --- | --- |
 | 复习 | `/english/review-notes` | `notes/` 下的逐条笔记，含 `notes/grammar/` |
-| 语法讲解 | `/english/grammar` | `grammar/<分类>/…md` 下的独立专题 |
+| 语法 | `/english/grammar` | `grammar/<分类>/…md` 下的独立专题 |
 | 知识库 | `/english/knowledge-base` | 学习中与已掌握的记录 |
 
 语法专题由英语仓库的 `english-grammar` 技能写入。工作台只读，与技术笔记共用 `src/study`、

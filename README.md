@@ -158,7 +158,7 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/Ma
 
 ## 英语页
 
-英语菜单下有「语法讲解」「复习」「知识库」。语法讲解按主题浏览 `../learn-english/grammar/`，
+英语菜单下有「语法」「复习」「知识库」。语法页按主题浏览 `../learn-english/grammar/`，
 在英语仓库用 `grammar:分类:主题` 写入，刷新页面即可读取。三个入口的数据来源见[英语数据说明](docs/local-english.md)。
 
 「复习」展示同级目录 `../learn-english` 仓库 `notes/<category>/` 下的

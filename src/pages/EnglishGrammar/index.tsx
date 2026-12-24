@@ -3,7 +3,7 @@ import StudyNotes from '@/study';
 
 const EnglishGrammar = () => (
   <StudyNotes scope="english-grammar">
-    {(layout) => <MenuContentLayout {...layout} title="英语语法讲解" />}
+    {(layout) => <MenuContentLayout {...layout} title="英语语法" />}
   </StudyNotes>
 );
 

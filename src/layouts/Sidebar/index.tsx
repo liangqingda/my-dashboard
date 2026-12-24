@@ -31,7 +31,7 @@ import type { NavGroupItem, NavItem, NavLinkItem, SidebarProps } from './types';
 import styles from './index.scss';
 
 /**
- * 侧栏导航：顶层是页面入口；同一类页面收进可展开分组（如「英语」下的语法讲解 / 复习 / 知识库），
+ * 侧栏导航：顶层是页面入口；同一类页面收进可展开分组（如「英语」下的语法 / 复习 / 知识库），
  * 分组本身没有自己的页面，点它就是进第一个子页（`to` 由第一个子项给出），
  * 右侧那颗箭头才管开合。分组与子项的顺序就是展示顺序。
  *
@@ -88,7 +88,7 @@ const navItems: NavItem[] = [
     children: [
       {
         key: 'english-grammar',
-        label: '语法讲解',
+        label: '语法',
         to: '/english/grammar',
         icon: IconBook,
       },
