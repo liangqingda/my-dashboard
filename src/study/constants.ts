@@ -23,7 +23,7 @@ export const STUDY_LIST_SORT_OPTIONS: Array<{
   value: StudyListSort;
   label: string;
 }> = [
-  { label: '更新时间 · 新在前', value: 'updated-desc' },
+  { label: '更新时间', value: 'updated-desc' },
   { label: '目录顺序', value: 'directory' },
 ];
 

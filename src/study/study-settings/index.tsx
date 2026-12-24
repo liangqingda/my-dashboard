@@ -3,32 +3,31 @@
  *
  * 两组偏好：
  * - 外观：视图形态（网格 / 表格）与分组展示（公共 `ViewModeFields`）；
- * - 排序：列表顺序两档（更新时间固定新的在前、目录顺序），
- *   网格的文件夹顺序与表格的行顺序读同一档（见 `FreeSelectField`）。
+ * - 排序：列表顺序两档（更新时间固定新的在前、目录顺序），照「分组展示」那样用分段按钮，
+ *   网格的文件夹顺序与表格的行顺序读同一档。
  *
  * 偏好由页面持有并持久化（`@/hooks/useGroupedPreference`、`@/hooks/useNotesViewMode`、
  * `@/hooks/useStoredState`），这里只排字段、只回调。
  */
 
-import { Stack } from '@mantine/core';
+import { SegmentedControl, Stack } from '@mantine/core';
 import { IconSettings } from '@tabler/icons-react';
 
 import IconPopoverButton from '@/components/buttons/IconPopoverButton';
-import FreeSelectField from '@/components/fields/FreeSelectField';
 import FreePanelBody from '@/components/panels/FreePanelBody';
+import FreePanelField from '@/components/panels/FreePanelField';
 import FreePanelGroup from '@/components/panels/FreePanelGroup';
 import ViewModeFields from '@/components/panels/ViewModeFields';
 import type { ViewModeOption } from '@/components/panels/ViewModeFields/types';
 
 import { STUDY_LIST_SORT_OPTIONS, type StudyViewMode } from '../constants';
-import type { StudyListSort } from '../types';
 
 import type { StudySettingsProps } from './types';
 
 const ICON_SIZE = 16;
 const ICON_STROKE = 1.9;
 
-/** 弹层宽度：两组字段，标题与分段按钮 / 下拉排得开又不空荡 */
+/** 弹层宽度：两组字段，标题与两排分段按钮排得开又不空荡 */
 const PANEL_WIDTH = 264;
 
 /** 视图形态的两档：网格在前，也是默认档（与文件页同一顺序） */
@@ -36,12 +35,6 @@ const VIEW_OPTIONS: ViewModeOption<StudyViewMode>[] = [
   { label: '网格', value: 'grid' },
   { label: '表格', value: 'table' },
 ];
-
-/** 下拉里只放档名 */
-const SORT_SELECT_DATA = STUDY_LIST_SORT_OPTIONS.map(({ label, value }) => ({
-  label,
-  value,
-}));
 
 const StudySettings = ({
   grouped,
@@ -75,12 +68,15 @@ const StudySettings = ({
             viewOptions={VIEW_OPTIONS}
           />
           <FreePanelGroup title="排序">
-            <FreeSelectField
-              data={SORT_SELECT_DATA}
-              label="列表顺序"
-              onChange={(value) => onListSortChange(value as StudyListSort)}
-              value={listSort}
-            />
+            <FreePanelField label="列表顺序">
+              <SegmentedControl
+                data={STUDY_LIST_SORT_OPTIONS}
+                fullWidth
+                onChange={onListSortChange}
+                size="xs"
+                value={listSort}
+              />
+            </FreePanelField>
           </FreePanelGroup>
         </Stack>
       </FreePanelBody>
