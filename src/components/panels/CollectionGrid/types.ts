@@ -92,7 +92,7 @@ export type CollectionEntry = {
 export type CollectionGridProps = {
   /** 顶部路径：第一段是根，最后一段是当前文件夹 */
   trail: CollectionTrailItem[];
-  /** 这一层的文件夹：排在条目之前 */
+  /** 这一层的文件夹：分组模式下归入「文件夹」段，排在条目段之前 */
   folders: CollectionFolder[];
   /** 这一层的条目 */
   entries: CollectionEntry[];
@@ -108,8 +108,13 @@ export type CollectionGridProps = {
   /** 打开一个条目 */
   onOpenEntry: (key: string) => void;
   /**
-   * 分组展示：条目按 `entries[].group` 切成可折叠段（段序按段内最新一条的更新时间倒序），
-   * 文件夹仍平铺在段之上。收起状态在会话内保留，不随下钻清空。
+   * 恒排最前的条目段键：这些段不参与时间倒序，按清单顺序排在其余条目段之前；
+   * 不给就是全部段按段内最新一条的更新时间倒序。
+   */
+  pinnedGroupKeys?: readonly string[];
+  /**
+   * 分组展示：文件夹自成「文件夹」段，条目按 `entries[].group` 切成可折叠段。
+   * 收起状态在会话内保留，不随下钻清空。
    */
   grouped?: boolean;
   /** 内部滚动视口：换筛选后由页面把滚动位置拉回顶部 */

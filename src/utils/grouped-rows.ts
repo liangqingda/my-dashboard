@@ -3,7 +3,7 @@
  * （`visibleGroupRows`）。两者都不排段内顺序——行序由调用方按表头 / 页面排序排好。
  */
 
-import { newestMsIn, sortGroupsByRecency } from '@/utils/group-recency';
+import { newestMsIn, sortGroupsWithPinned } from '@/utils/group-recency';
 
 /** 一段：段键、段头文案、段内的行 */
 export type TaggedRowGroup<Row> = {
@@ -17,13 +17,14 @@ export type TaggedRowGroup<Row> = {
 
 /**
  * 按条目类型把一层的行切成段：类型由调用方逐行给出（`tagOf`），与网格里的类型段同一套键与文案。
- * 段序按段内最近更新时间倒序（与文件页分组、网格分段同一口径），段内沿用入参顺序；
+ * `pinnedKeys` 列出的段恒排最前（按清单先后），其余段按段内最近更新时间倒序；段内沿用入参顺序；
  * 没有行的类型不产生段。
  */
 export const groupRowsByTag = <Row>(
   rows: readonly Row[],
   tagOf: (row: Row) => { key: string; label: string },
   timeOf: (row: Row) => number,
+  pinnedKeys: readonly string[] = [],
 ): TaggedRowGroup<Row>[] => {
   const buckets = new Map<string, TaggedRowGroup<Row>>();
 
@@ -35,8 +36,11 @@ export const groupRowsByTag = <Row>(
     buckets.set(key, group);
   }
 
-  return sortGroupsByRecency([...buckets.values()], (group) =>
-    newestMsIn(group.rows, timeOf),
+  return sortGroupsWithPinned(
+    [...buckets.values()],
+    (group) => newestMsIn(group.rows, timeOf),
+    (group) => group.key,
+    pinnedKeys,
   );
 };
 

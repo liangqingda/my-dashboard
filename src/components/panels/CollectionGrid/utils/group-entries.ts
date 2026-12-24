@@ -1,11 +1,11 @@
 /**
  * 条目按类型段归并：分组的依据由页面给（`entries[].group`），这里只做归并与段序。
  *
- * 段序与文件页分组同一口径：按段内最新一条的更新时间倒序；段内顺序不动，
- * 沿用页面已经排好的顺序。空段不会产生。
+ * 段序：`pinnedKeys` 列出的段恒排最前（按清单先后），其余段与文件页分组同一口径——
+ * 按段内最新一条的更新时间倒序；段内顺序不动，沿用页面已经排好的顺序。空段不会产生。
  */
 
-import { newestMsIn, sortGroupsByRecency } from '@/utils/group-recency';
+import { newestMsIn, sortGroupsWithPinned } from '@/utils/group-recency';
 
 import type { CollectionEntry } from '../types';
 
@@ -18,6 +18,7 @@ export type CollectionEntrySection = {
 
 export const groupCollectionEntries = (
   entries: readonly CollectionEntry[],
+  pinnedKeys: readonly string[] = [],
 ): CollectionEntrySection[] => {
   /** 键 → 段：同键的条目并进同一段，段名用第一条的 */
   const buckets = new Map<string, CollectionEntrySection>();
@@ -30,7 +31,10 @@ export const groupCollectionEntries = (
     buckets.set(key, section);
   }
 
-  return sortGroupsByRecency([...buckets.values()], (section) =>
-    newestMsIn(section.entries, (entry) => entry.updatedMs ?? 0),
+  return sortGroupsWithPinned(
+    [...buckets.values()],
+    (section) => newestMsIn(section.entries, (entry) => entry.updatedMs ?? 0),
+    (section) => section.key,
+    pinnedKeys,
   );
 };

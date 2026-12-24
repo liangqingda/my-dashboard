@@ -45,3 +45,29 @@ export const sortGroupsByRecency = <Group>(
 
     return rightMs > leftMs ? 1 : -1;
   });
+
+/**
+ * 段排序的第二口径：`pinnedKeys` 列出的段恒排最前（按清单先后），其余段仍按段内最新时间倒序。
+ * 不给 `pinnedKeys` 时退化为纯时间倒序；`keyOf` 取段的键，段类型由调用方定。
+ */
+export const sortGroupsWithPinned = <Group>(
+  groups: readonly Group[],
+  newestOf: (group: Group) => number,
+  keyOf: (group: Group) => string,
+  pinnedKeys: readonly string[] = [],
+): Group[] => {
+  if (pinnedKeys.length === 0) {
+    return sortGroupsByRecency(groups, newestOf);
+  }
+
+  const pinnedOrder = new Map(pinnedKeys.map((key, index) => [key, index]));
+  const pinned = groups.filter((group) => pinnedOrder.has(keyOf(group)));
+  const rest = groups.filter((group) => !pinnedOrder.has(keyOf(group)));
+
+  const pinnedSorted = pinned.toSorted(
+    (left, right) =>
+      (pinnedOrder.get(keyOf(left)) ?? 0) - (pinnedOrder.get(keyOf(right)) ?? 0),
+  );
+
+  return [...pinnedSorted, ...sortGroupsByRecency(rest, newestOf)];
+};

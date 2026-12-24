@@ -46,6 +46,7 @@ import { useStudyNotes } from './hooks/useStudyNotes';
 import { buildStudyGridTree } from './utils/grid';
 import { readStudyCache, writeStudyCache } from './utils/note-cache';
 import {
+  DIRECTORY_GROUP_KEY,
   DIRECTORY_TAG_LABEL,
   isDirectoryNote,
   matchesKeyword,
@@ -60,6 +61,9 @@ type StudyNotesProps = {
   scope: StudyScope;
   children: (layout: Omit<MenuContentLayoutProps, 'title'>) => ReactNode;
 };
+
+/** 恒排最前的条目段：目录篇压在普通笔记之前，网格与表格同一口径 */
+const PINNED_GROUP_KEYS = [DIRECTORY_GROUP_KEY];
 
 /** 按目录浏览只读专题，列表与预览偏好、索引缓存和程序坞按来源隔离。 */
 const StudyNotes = ({ scope, children }: StudyNotesProps) => {
@@ -125,12 +129,15 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
   /** 当前这一层的笔记：表格与网格都只列这一层 */
   const levelRecords = gridTrail.node.entries;
 
-  /** 分组显示时的分段：按条目类型「目录 / 笔记」切，段按组内最新更新时间倒序；关掉分组就是 null */
+  /** 分组显示时的分段：按条目类型「目录 / 笔记」切，目录段恒置顶，其余按组内最新更新时间倒序；关掉分组就是 null */
   const groups = useMemo(
     () =>
       grouping.grouped
-        ? groupRowsByTag(levelRecords, recordTag, (record) =>
-            isoMs(record.updatedAt),
+        ? groupRowsByTag(
+            levelRecords,
+            recordTag,
+            (record) => isoMs(record.updatedAt),
+            PINNED_GROUP_KEYS,
           )
         : null,
     [grouping.grouped, levelRecords],
@@ -318,6 +325,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
                 loading={listLoading}
                 onOpenEntry={openGridRecord}
                 onOpenFolder={gridTrail.openFolder}
+                pinnedGroupKeys={PINNED_GROUP_KEYS}
                 trail={gridTrail.trail}
                 viewportRef={viewportRef}
               />

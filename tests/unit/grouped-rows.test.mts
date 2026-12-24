@@ -46,6 +46,28 @@ describe('按条目类型切段', () => {
     );
   });
 
+  it('固定段恒置顶，其余段按时间倒序', () => {
+    const rows = [
+      row('a', 'note', '笔记', 200),
+      row('b', 'directory', '目录', 50),
+      row('c', 'note', '笔记', 100),
+    ];
+    const groups = groupRowsByTag(
+      rows,
+      (item) => item.tag,
+      (item) => item.updatedMs,
+      ['directory'],
+    );
+
+    assert.deepEqual(
+      groups.map((group) => [group.key, group.rows.map((item) => item.id)]),
+      [
+        ['directory', ['b']],
+        ['note', ['a', 'c']],
+      ],
+    );
+  });
+
   it('没有行时不出段', () => {
     assert.deepEqual(
       groupRowsByTag([], (item: ReturnType<typeof row>) => item.tag, (item) => item.updatedMs),
