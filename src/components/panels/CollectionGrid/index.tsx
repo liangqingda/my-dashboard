@@ -6,11 +6,12 @@
  * 下钻状态归 `hooks/useCollectionTrail`；这里不判断分类归属，也不碰业务数据。
  *
  * 分组展示（`grouped`）下文件夹自成「文件夹」段，条目按自带的类型段（`entries[].group`）切成
- * 可折叠段（条目段之间按段内最新一条的更新时间倒序）；两类段的先后由页面的 `groupOrder` 定，
- * 默认文件夹段在上，笔记页传 `entries-first` 时笔记段在前、文件夹段垫底。
+ * 可折叠段（条目段之间按段内最新一条的更新时间倒序）；文件夹与条目的先后由页面的 `groupOrder` 定，
+ * 默认文件夹在前，笔记页传 `entries-first` 时条目在前、文件夹垫底（分组与平铺同一口径）。
  * 分组时段头已经说明类型，瓦片末行不再重复压同名徽标（`tag` 由这里收起）。
  */
 
+import type { ReactNode } from 'react';
 import { useMemo, useRef } from 'react';
 import { ScrollArea, Skeleton } from '@mantine/core';
 import { IconFileText, IconFolderFilled } from '@tabler/icons-react';
@@ -182,6 +183,12 @@ const CollectionGrid = ({
     ? orderSections(folderSection, entrySections, groupOrder)
     : [];
 
+  /** 平铺时的瓦片先后：与分组段序同一口径——`entries-first` 的页面笔记在前、文件夹垫底 */
+  const flatTiles = (): ReactNode[] =>
+    groupOrder === 'entries-first'
+      ? [...entries.map(renderEntryTile), ...folders.map(renderFolderTile)]
+      : [...folders.map(renderFolderTile), ...entries.map(renderEntryTile)];
+
   return (
     <CollectionShell trail={trail}>
       <div className={styles.frame}>
@@ -218,8 +225,7 @@ const CollectionGrid = ({
               </>
             ) : (
               <div className={styles.tileGrid}>
-                {folders.map(renderFolderTile)}
-                {entries.map(renderEntryTile)}
+                {flatTiles()}
                 {skeletonTiles}
               </div>
             )}
