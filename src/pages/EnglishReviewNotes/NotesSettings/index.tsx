@@ -3,7 +3,7 @@
  *
  * 两行外观偏好：视图形态（分列看板 / 表格 / 文件夹网格）与分组展示。
  * 分组对三档都生效：看板按分类成列；网格与表格的分类仍是文件夹，条目再按类型
- * 切成「笔记 / 已归档」两段（分组时「已归档」自成一格）。
+ * 切成「Markdown / 已归档」两段（分组时「已归档」自成一格）。
  *
  * 偏好由页面持有并持久化（见 `@/hooks/useGroupedPreference` 与 `@/hooks/useNotesViewMode`），
  * 这里只排字段、只回调；两行的外观与文案来自公共 `ViewModeFields`，与另外三个笔记页同一套。
@@ -40,7 +40,7 @@ const NotesSettings = ({
   opened,
   view,
 }: NotesSettingsProps) => {
-  /** 齿轮的「已设置」态认分组：网格与表格按「笔记 / 已归档」切段、看板按分类成列 */
+  /** 齿轮的「已设置」态认分组：网格与表格按「Markdown / 已归档」切段、看板按分类成列 */
   const groupedActive = grouped;
 
   return (

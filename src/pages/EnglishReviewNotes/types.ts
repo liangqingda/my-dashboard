@@ -94,7 +94,7 @@ export type NoteRow = {
   updatedAt: number;
 };
 
-/** 分组显示时表格的一段：按条目类型（笔记 / 已归档）切，段内沿用当前排序 */
+/** 分组显示时表格的一段：按条目类型（Markdown / 已归档）切，段内沿用当前排序 */
 export type NoteRowGroup = TaggedRowGroup<NoteRow>;
 
 /** 表格可排序的列 */
@@ -349,7 +349,7 @@ export type UseNotesPageStateResult = {
   visibleColumns: NoteColumn[];
   /** 表格视图的行（按当前排序排好） */
   rows: NoteRow[];
-  /** 分组显示时表格的分段（按条目类型「笔记 / 已归档」切，段按段内最新更新倒序）；分组关闭时为 null */
+  /** 分组显示时表格的分段（按条目类型「Markdown / 已归档」切，段按段内最新更新倒序）；分组关闭时为 null */
   groups: NoteRowGroup[] | null;
   /** 已收起的段键（会话内状态）：收起的段不渲染行，也不参与翻篇 */
   collapsedGroups: ReadonlySet<string>;

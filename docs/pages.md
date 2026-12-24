@@ -6,7 +6,7 @@
 
 ## 侧栏分组
 
-同一类页面收在可展开分组下（示例：「英语」下有「复习笔记」`/english/review-notes`、「语法讲解」`/english/grammar` 与「知识库」`/english/knowledge-base`；
+同一类页面收在可展开分组下（示例：「英语」下有「语法讲解」`/english/grammar`、「复习」`/english/review-notes` 与「知识库」`/english/knowledge-base`；
 「数据库」下先只有「PG」`/databases/postgres`，MySQL / MongoDB 以后各开一个子页，目录同样带 `Databases` 前缀）：
 
 - 分组项（`NavGroupItem`）**不写 `to`**：它本身不是页面，写了 `to` 会被菜单页校验当成一条解析不到的路径
@@ -63,7 +63,7 @@ AppShell 根元素的 `--app-shell-navbar-width` / `--app-shell-navbar-offset`�
 | 规则 | 说明 |
 | --- | --- |
 | 分组段与侧栏分组同名 | `English` ↔「英语」，脱离侧栏看目录也知道归哪一组 |
-| 角色段是页面职责的名词 | `EnglishReviewNotes`（复习笔记）、`EnglishKnowledgeBase`（知识库）；不用动词、不写缩写 |
+| 角色段是页面职责的名词 | `EnglishReviewNotes`（复习）、`EnglishKnowledgeBase`（知识库）；不用动词、不写缩写 |
 | 分组只有一页时省掉分组段 | `Services` 这类单页分组不硬加前缀 |
 | 泛名不许单独用 | `Notes`、`Review`、`Detail` 在 `pages/` 平铺里看不出归属和职责；一个分组从第二页起必须带分组段 |
 | 一个目录只服务一个菜单页 | 不拿分组名占坑（`English` 不是「英语笔记」的合法目录名），第二个页面另开目录 |

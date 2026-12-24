@@ -12,7 +12,7 @@ import { cx } from '@/utils/cx';
 import { formatDateTime } from '@/utils/format';
 import { isoMs } from '@/utils/group-recency';
 
-import { MASTERED_GROUP_KEY, NOTES_STORAGE_SCOPE } from './constants';
+import { MASTERED_GROUP_KEY, NOTE_GROUP, NOTES_STORAGE_SCOPE } from './constants';
 import NotesBoard from './NotesBoard';
 import NotesFilter from './NotesFilter';
 import NotesSettings from './NotesSettings';
@@ -27,7 +27,7 @@ import {
 
 import styles from './index.scss';
 
-/** 英语复习笔记页：把 notes 下的笔记按分类分列展示，整页不滚动。 */
+/** 英语复习页：把 notes 下的笔记按分类分列展示，整页不滚动。 */
 const EnglishReviewNotes = () => {
   const state = useNotesPageState();
   const {
@@ -74,7 +74,7 @@ const EnglishReviewNotes = () => {
    * 网格里这一层的条目：文件名（去掉重复的分类前缀）+ 更新时间；
    * 不在「已归档」那一格时在末行补一句「已归档」——格名已经写着「已归档」的地方不再重复。
    * 悬停可复制这篇的相对路径、收进 / 移出程序坞，与表格行尾、看板行尾那两颗同一份口径。
-   * 分组展示时按「笔记 / 已归档」切段，与「已归档」那一列同一套判据。
+   * 分组展示时按「Markdown / 已归档」切段，与「已归档」那一列同一套判据。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
@@ -84,7 +84,7 @@ const EnglishReviewNotes = () => {
         return {
           group: note.mastered
             ? { key: 'archived', label: '已归档' }
-            : { key: 'note', label: '笔记' },
+            : NOTE_GROUP,
           tag:
             note.mastered && gridTrail.node.key !== MASTERED_GROUP_KEY
               ? { label: '已归档', color: 'teal' }
@@ -156,7 +156,7 @@ const EnglishReviewNotes = () => {
             : undefined
         }
         onToggleFilter={() => state.setNotesFilterOpen(!notesFilterOpen)}
-        title="英语复习笔记"
+        title="英语复习"
       >
         {error ? (
           <div className={styles.errorBar}>

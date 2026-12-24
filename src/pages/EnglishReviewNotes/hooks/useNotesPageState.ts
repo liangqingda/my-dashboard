@@ -187,7 +187,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     [gridTrail.node.entries, rows],
   );
 
-  /** 分组显示时的表格分段：按条目类型「笔记 / 已归档」切，段按段内最新更新倒序；关掉分组就是 null */
+  /** 分组显示时的表格分段：按条目类型「Markdown / 已归档」切，段按段内最新更新倒序；关掉分组就是 null */
   const groups = useMemo(
     () => (grouped.grouped ? groupRowsByTag(levelRows, rowTag, (row) => row.updatedAt) : null),
     [grouped.grouped, levelRows],

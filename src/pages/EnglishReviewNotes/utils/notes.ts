@@ -18,6 +18,7 @@ import type {
 import {
   MASTERED_GROUP_KEY,
   MASTERED_GROUP_LABEL,
+  NOTE_GROUP,
   NOTES_DIR,
 } from '../constants';
 
@@ -228,11 +229,11 @@ export const sortNoteRows = (
   });
 };
 
-/** 一篇笔记的类型段：网格的条目类型段与表格分组同一套（「笔记 / 已归档」） */
+/** 一篇笔记的类型段：网格的条目类型段与表格分组同一套（「Markdown / 已归档」） */
 export const rowTag = (row: NoteRow): { key: string; label: string } =>
   row.note.mastered
     ? { key: 'archived', label: MASTERED_GROUP_LABEL }
-    : { key: 'note', label: '笔记' };
+    : NOTE_GROUP;
 
 /** 只留某一层里的笔记行：按笔记名匹配，顺序沿用入参（入参已按表头排序） */
 export const pickLevelRows = (

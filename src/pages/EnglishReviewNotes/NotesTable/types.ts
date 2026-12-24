@@ -16,7 +16,7 @@ export type NotesTableProps = {
   countUnit: string;
   /** 点文件夹行：进下一层 */
   onOpenFolder: (key: string) => void;
-  /** 分组显示时的分段（按条目类型「笔记 / 已归档」切）；不分组时为 null，按 `rows` 平铺 */
+  /** 分组显示时的分段（按条目类型「Markdown / 已归档」切）；不分组时为 null，按 `rows` 平铺 */
   groups: NoteRowGroup[] | null;
   /** 已收起的段键（会话内状态，归页面持有）：段头据此换箭头，段内行不渲染 */
   collapsedGroups: ReadonlySet<string>;

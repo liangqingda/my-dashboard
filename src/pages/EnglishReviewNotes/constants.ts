@@ -59,6 +59,12 @@ export const MASTERED_GROUP_KEY = 'mastered';
 export const MASTERED_GROUP_LABEL = '已归档';
 
 /**
+ * 分组显示里「Markdown」那一组：这一页的笔记全是 Markdown 文件，组名与学习笔记页
+ * （`src/study` 的 `MARKDOWN_GROUP`）同一档，网格段头与表格分组共用这一份。
+ */
+export const NOTE_GROUP = { key: 'note', label: 'Markdown' } as const;
+
+/**
  * 归档勾选框的说明（hover 出 tooltip）：说清「挪到哪、什么不变、怎么改回来」。
  * 已归档与未归档各一句——勾上之后再点一次就是取消，所以两边都要说清会挪去哪。
  */
