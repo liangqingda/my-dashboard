@@ -62,7 +62,8 @@
   不误报成记录仓库漂移；
 - 记录仓库改了上面任一字段都要把 `contractVersion` +1，本项目先改 `CONTRACT_VERSION` 再改对应常量；
 - 记录仓库侧由 `RepoContractTest`（`english-teaching/tests/test_rule_invariants.py`）保证声明与
-  实际目录 / 子命令一致，契约写歪了它先失败。
+  实际目录 / 子命令一致，契约写歪了它先失败；`contract.json` 由记录仓库的生成脚本按真实骨架
+  产出，技能目录改名后在仓库侧回写，本项目不抄第二份路径。
 
 ## 分类清单不在本项目
 
