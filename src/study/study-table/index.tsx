@@ -5,7 +5,6 @@ import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupHeader from '@/components/panels/GroupHeader';
 import CollectionFolderRow from '@/components/tables/CollectionFolderRow';
 import FreeTable from '@/components/tables/FreeTable';
-import SortableTh from '@/components/tables/SortableTh';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { cx } from '@/utils/cx';
 import type { StudyRecord } from '@/utils/study-notes';
@@ -18,8 +17,8 @@ import styles from './index.scss';
 
 /**
  * 学习笔记表格：一行一篇，标题、分类、更新时间都是纯文字，点行打开预览。
- * 标题与更新时间两列可排序（默认更新时间新的在前，切换规则见 `useTableSort`）；
- * 表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只补列宽与内容。
+ * 行序由页面的「列表顺序」给（更新时间固定新的在前，或按目录篇的链接先后），
+ * 表头不提供点击换序；表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，这里只补列宽与内容。
  *
  * 表格与网格看同一层：当前文件夹里的领域 / 目录排成文件夹行（公共 `CollectionFolderRow`），
  * 点开进下一层，回上一层走页面顶部那条路径条；领域 / 目录既已由文件夹承担，分组时「分类」列整列收起。
@@ -40,11 +39,9 @@ const StudyTable = memo(
     loading,
     onOpenFolder,
     onOpen,
-    onSort,
     onToggleGroup,
     pinnedGroupKeys = [],
     records,
-    sort,
     viewportRef,
   }: StudyTableProps) => {
     /** 空态行的合并列数：跟着当前列数走，别让空态把表头撑出缺口 */
@@ -221,25 +218,17 @@ const StudyTable = memo(
       >
         <FreeTable.Thead>
           <FreeTable.Tr>
-            <SortableTh
-              className={styles.nameWidth}
-              label="标题"
-              onSort={onSort}
-              sort={sort}
-              sortKey="title"
-            />
+            <FreeTable.Th className={styles.nameWidth} scope="col">
+              标题
+            </FreeTable.Th>
             {hideCategory ? null : (
               <FreeTable.Th className={styles.categoryWidth} scope="col">
                 分类
               </FreeTable.Th>
             )}
-            <SortableTh
-              className={styles.timeWidth}
-              label="更新时间"
-              onSort={onSort}
-              sort={sort}
-              sortKey="updated"
-            />
+            <FreeTable.Th className={styles.timeWidth} scope="col">
+              更新时间
+            </FreeTable.Th>
           </FreeTable.Tr>
         </FreeTable.Thead>
         {renderBody()}

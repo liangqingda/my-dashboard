@@ -2,13 +2,12 @@
  * 学习笔记页的纯函数：排序、关键词匹配与日期展示。
  *
  * 与方案页的 `utils/notes.ts` 不共用：那边排「学习顺序 / 更新时间」并按分类切段，
- * 这边只按文件时间与标题排一行一篇，规则不同，别把两份合成一份再到处判断。
+ * 这边只有一份「更新时间新的在前」的底序（目录顺序由网格树在这一层之上重排），
+ * 规则不同，别把两份合成一份再到处判断。
  */
 
 import { formatDateTime } from '@/utils/format';
 import type { StudyRecord } from '@/utils/study-notes';
-
-import type { StudyListSort, StudySort } from '../types';
 
 /** 目录篇：拆分模式下的母篇（`study/<领域>/<主题>/目录.md`），H1 形如「表 · 目录」 */
 export const isDirectoryNote = (record: StudyRecord): boolean =>
@@ -44,26 +43,12 @@ export const updatedAtLabel = (iso: string): string => {
   return ms === null ? '' : formatDateTime(ms);
 };
 
-/** 排序：缺值两个方向都沉到最后；主键相同按路径升序，保证顺序稳定 */
-export const sortRecords = (
-  records: StudyRecord[],
-  sort: StudySort,
-): StudyRecord[] => {
-  /*
-   * 「目录顺序」不在这一层排：层里的先后由网格树按目录篇的链接顺序重排，
-   * 这里只给一份「未列到的条目」的底序——最近更新的在前，与全站默认同一口径。
-   */
-  const direction = sort.key === 'directory' || sort.direction === 'desc' ? -1 : 1;
-
-  return records.toSorted((left, right) => {
-    if (sort.key === 'title') {
-      const compared = left.title.localeCompare(right.title, 'zh-Hans-CN');
-
-      return compared === 0
-        ? left.path.localeCompare(right.path)
-        : compared * direction;
-    }
-
+/**
+ * 列表的底序：更新时间新的在前，缺时间的沉到最后；时间相同按路径升序，保证顺序稳定。
+ * 「目录顺序」也只在这一层之上重排（见 `utils/grid.ts`），没列到的条目就落回这份底序。
+ */
+export const sortByUpdatedDesc = (records: StudyRecord[]): StudyRecord[] =>
+  records.toSorted((left, right) => {
     const leftMs = timeMs(left.updatedAt);
     const rightMs = timeMs(right.updatedAt);
 
@@ -77,9 +62,8 @@ export const sortRecords = (
 
     return leftMs === rightMs
       ? left.path.localeCompare(right.path)
-      : (leftMs - rightMs) * direction;
+      : rightMs - leftMs;
   });
-};
 
 /** 关键词匹配：标题与路径都算，空串不筛 */
 export const matchesKeyword = (record: StudyRecord, keyword: string): boolean => {
@@ -93,38 +77,4 @@ export const matchesKeyword = (record: StudyRecord, keyword: string): boolean =>
     record.title.toLowerCase().includes(needle) ||
     record.path.toLowerCase().includes(needle)
   );
-};
-
-/**
- * 列表顺序 → 表头排序状态：表头的两列读自己那一档方向；
- * 「目录顺序」落到 `directory` 键上，两列都不高亮（顺序由目录篇的链接给，不属于任何一列）。
- */
-export const sortStateOf = (listSort: StudyListSort): StudySort => {
-  switch (listSort) {
-    case 'title-asc':
-      return { direction: 'asc', key: 'title' };
-    case 'title-desc':
-      return { direction: 'desc', key: 'title' };
-    case 'updated-asc':
-      return { direction: 'asc', key: 'updated' };
-    case 'updated-desc':
-      return { direction: 'desc', key: 'updated' };
-    case 'directory':
-      return { direction: 'asc', key: 'directory' };
-  }
-};
-
-/**
- * 点一次列标题之后的列表顺序：同一列上再点反转方向，换列时用这一列的自然默认方向
- * （标题按拼音升序、更新时间新的在前）；从「目录顺序」点过来也落回该列的默认方向。
- */
-export const nextListSort = (
-  current: StudyListSort,
-  key: 'title' | 'updated',
-): StudyListSort => {
-  if (key === 'title') {
-    return current === 'title-asc' ? 'title-desc' : 'title-asc';
-  }
-
-  return current === 'updated-desc' ? 'updated-asc' : 'updated-desc';
 };

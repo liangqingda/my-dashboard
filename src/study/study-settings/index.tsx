@@ -3,7 +3,7 @@
  *
  * 两组偏好：
  * - 外观：视图形态（网格 / 表格）与分组展示（公共 `ViewModeFields`）；
- * - 排序：列表顺序（更新时间新 / 旧在前、标题两个方向、目录顺序），
+ * - 排序：列表顺序两档（更新时间固定新的在前、目录顺序），
  *   网格的文件夹顺序与表格的行顺序读同一档（见 `FreeSelectField`）。
  *
  * 偏好由页面持有并持久化（`@/hooks/useGroupedPreference`、`@/hooks/useNotesViewMode`、

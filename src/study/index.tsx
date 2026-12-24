@@ -42,7 +42,6 @@ import StudySettings from './study-settings';
 import StudyTable from './study-table';
 import { useActiveStudy } from './hooks/useActiveStudy';
 import { useStudyNotes } from './hooks/useStudyNotes';
-import type { StudySortKey } from './types';
 import { buildStudyGridTree } from './utils/grid';
 import { readStudyCache, writeStudyCache } from './utils/note-cache';
 import {
@@ -50,10 +49,8 @@ import {
   DIRECTORY_TAG_LABEL,
   isDirectoryNote,
   matchesKeyword,
-  nextListSort,
   recordTag,
-  sortRecords,
-  sortStateOf,
+  sortByUpdatedDesc,
   updatedAtLabel,
 } from './utils/study';
 
@@ -102,38 +99,26 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   /**
-   * 列表顺序：默认更新时间新的在前，可切到「目录顺序」（按这一层目录篇的链接先后）。
+   * 列表顺序：默认更新时间新的在前（固定降序），可切到「目录顺序」（按这一层目录篇的链接先后）。
    * 网格的文件夹顺序、表格的行顺序与翻篇顺序读同一份——一页只有一个排序口径。
    */
   const [listSort, setListSort] = useStoredState(
     scopedStorageKey(scope, 'sort'),
     STUDY_LIST_SORT_CODEC,
   );
-  /* 排序状态喂给 `sortRecords` 与 memo 过的表格：保持同一引用，换一档才换一次 */
-  const sort = useMemo(() => sortStateOf(listSort), [listSort]);
   const ordered = listSort === 'directory';
-  /** 点表头：切到这一列，同一列再点反转方向（与全站表头排序同一套切换规则） */
-  const sortBy = useCallback(
-    (key: StudySortKey) => {
-      if (key !== 'directory') {
-        setListSort(nextListSort(listSort, key));
-      }
-    },
-    [listSort, setListSort],
-  );
 
-  /** 当前筛选后的记录：按表头排序，表格与分组、翻篇都用这一份 */
+  /** 当前筛选后的记录：按更新时间新的在前，表格与分组、翻篇都用这一份 */
   const visibleRecords = useMemo(
     () =>
-      sortRecords(
+      sortByUpdatedDesc(
         records.filter(
           (record) =>
             categoryKeys.includes(record.category) &&
             matchesKeyword(record, keyword),
         ),
-        sort,
       ),
-    [categoryKeys, keyword, records, sort],
+    [categoryKeys, keyword, records],
   );
 
   /**
@@ -363,11 +348,9 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
                   loading={listLoading}
                   onOpen={openRecord}
                   onOpenFolder={gridTrail.openFolder}
-                  onSort={sortBy}
                   onToggleGroup={toggleGroup}
                   pinnedGroupKeys={PINNED_GROUP_KEYS}
                   records={levelRecords}
-                  sort={sort}
                   viewportRef={viewportRef}
                 />
               </CollectionShell>
