@@ -33,6 +33,7 @@ import { fetchStudyNote, type StudyRecord, type StudyScope } from '@/utils/study
 import {
   FILTER_PANEL_MAX_HEIGHT,
   FILTER_PANEL_WIDTH,
+  MARKDOWN_GROUP,
   STUDY_LIST_SORT_CODEC,
   VIEW_MODES,
 } from './constants';
@@ -45,11 +46,10 @@ import { useStudyNotes } from './hooks/useStudyNotes';
 import { buildStudyGridTree } from './utils/grid';
 import { readStudyCache, writeStudyCache } from './utils/note-cache';
 import {
-  DIRECTORY_GROUP_KEY,
+  directoriesFirst,
   DIRECTORY_TAG_LABEL,
   isDirectoryNote,
   matchesKeyword,
-  recordTag,
   sortByUpdatedDesc,
   updatedAtLabel,
 } from './utils/study';
@@ -60,9 +60,6 @@ type StudyNotesProps = {
   scope: StudyScope;
   children: (layout: Omit<MenuContentLayoutProps, 'title'>) => ReactNode;
 };
-
-/** 恒排最前的条目段：目录篇压在普通笔记之前、也压在文件夹段之上，网格与表格同一口径 */
-const PINNED_GROUP_KEYS = [DIRECTORY_GROUP_KEY];
 
 /** 按目录浏览只读专题，列表与预览偏好、索引缓存和程序坞按来源隔离。 */
 const StudyNotes = ({ scope, children }: StudyNotesProps) => {
@@ -108,14 +105,16 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
   );
   const ordered = listSort === 'directory';
 
-  /** 当前筛选后的记录：按更新时间新的在前，表格与分组、翻篇都用这一份 */
+  /** 当前筛选后的记录：更新时间新的在前，目录篇挑到最前；表格、分组与翻篇都用这一份 */
   const visibleRecords = useMemo(
     () =>
-      sortByUpdatedDesc(
-        records.filter(
-          (record) =>
-            categoryKeys.includes(record.category) &&
-            matchesKeyword(record, keyword),
+      directoriesFirst(
+        sortByUpdatedDesc(
+          records.filter(
+            (record) =>
+              categoryKeys.includes(record.category) &&
+              matchesKeyword(record, keyword),
+          ),
         ),
       ),
     [categoryKeys, keyword, records],
@@ -134,15 +133,14 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
   /** 当前这一层的笔记：表格与网格都只列这一层 */
   const levelRecords = gridTrail.node.entries;
 
-  /** 分组显示时的分段：按条目类型「目录 / 笔记」切，目录段恒置顶，其余按组内最新更新时间倒序；关掉分组就是 null */
+  /** 分组显示时的分段：这一层只有「Markdown」一段（文件夹另成一段，排在它上面），关掉分组就是 null */
   const groups = useMemo(
     () =>
       grouping.grouped
         ? groupRowsByTag(
             levelRecords,
-            recordTag,
+            () => MARKDOWN_GROUP,
             (record) => isoMs(record.updatedAt),
-            PINNED_GROUP_KEYS,
           )
         : null,
     [grouping.grouped, levelRecords],
@@ -228,7 +226,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
   /**
    * 网格里这一层的条目：名称 + 更新时间，悬停可复制这篇的相对路径、收进 / 移出程序坞
    * （`record.path` 包含仓库内的完整相对路径，与预览弹窗那颗复制同一个值）。
-   * 分组展示时按「目录 / 笔记」切段：拆分母篇压「目录」徽标，这两种条目在同一层是并排的。
+   * 分组展示时这一层的笔记同属「Markdown」一段：拆分母篇压「目录」徽标并排在这一段第一位。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
@@ -238,7 +236,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
           docked: noteDock.dockedNoteKeys.has(record.title),
           onToggle: (sourceEl) => toggleRecordDock(record, sourceEl),
         },
-        group: recordTag(record),
+        group: MARKDOWN_GROUP,
         key: record.path,
         meta: updatedAtLabel(record.updatedAt) || undefined,
         tag: isDirectoryNote(record)
@@ -332,7 +330,6 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
                 loading={listLoading}
                 onOpenEntry={openGridRecord}
                 onOpenFolder={gridTrail.openFolder}
-                pinnedGroupKeys={PINNED_GROUP_KEYS}
                 trail={gridTrail.trail}
                 viewportRef={viewportRef}
               />
@@ -349,8 +346,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
                   onOpen={openRecord}
                   onOpenFolder={gridTrail.openFolder}
                   onToggleGroup={toggleGroup}
-                  pinnedGroupKeys={PINNED_GROUP_KEYS}
-                  records={levelRecords}
+                    records={levelRecords}
                   viewportRef={viewportRef}
                 />
               </CollectionShell>

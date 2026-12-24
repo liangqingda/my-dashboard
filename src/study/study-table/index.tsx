@@ -23,10 +23,10 @@ import styles from './index.scss';
  * 表格与网格看同一层：当前文件夹里的领域 / 目录排成文件夹行（公共 `CollectionFolderRow`），
  * 点开进下一层，回上一层走页面顶部那条路径条；领域 / 目录既已由文件夹承担，分组时「分类」列整列收起。
  *
- * 分组显示时多一层段头行：按条目类型（目录 / 文件夹 / 笔记）切段，段头一律走公共 `GroupHeader`
+ * 分组显示时多一层段头行：文件夹一段、笔记的「Markdown」一段，段头一律走公共 `GroupHeader`
  * （与方案页 / 文件页同一颗），整行可点折叠；一段一个组体（`FreeTable.GroupBody`），
- * 悬浮段内任意行时段头跟着变主色。段序与网格同一口径：固定段（`pinnedGroupKeys`，即「目录」）
- * 恒在最上，文件夹段紧随其后，其余条目段在下面。
+ * 悬浮段内任意行时段头跟着变主色。段序与网格同一口径：文件夹段在这一层最上面，
+ * 笔记的「Markdown」段在它下面（目录篇排在那一段第一位）。
  */
 const StudyTable = memo(
   ({
@@ -40,7 +40,6 @@ const StudyTable = memo(
     onOpenFolder,
     onOpen,
     onToggleGroup,
-    pinnedGroupKeys = [],
     records,
     viewportRef,
   }: StudyTableProps) => {
@@ -192,19 +191,11 @@ const StudyTable = memo(
         );
       }
 
-      /** 固定段（目录）在上、文件夹段紧跟、其余条目段在下——与网格的分组段序同一口径 */
-      const pinnedGroups = groups.filter((group) =>
-        pinnedGroupKeys.includes(group.key),
-      );
-      const restGroups = groups.filter(
-        (group) => !pinnedGroupKeys.includes(group.key),
-      );
-
+      /** 文件夹段在上、笔记段在下——与网格的分组段序同一口径 */
       return (
         <>
-          {pinnedGroups.map(renderGroup)}
           {folderRows.length === 0 ? null : renderFolderGroup()}
-          {restGroups.map(renderGroup)}
+          {groups.map(renderGroup)}
         </>
       );
     };

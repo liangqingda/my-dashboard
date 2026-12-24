@@ -14,7 +14,7 @@ import type { StudyRecord } from '@/utils/study-notes';
  */
 export type StudyListSort = 'updated-desc' | 'directory';
 
-/** 分组显示时的一段：按条目类型（目录 / 笔记）切，段内沿用表格当前的排序 */
+/** 分组显示时的一段：本页笔记都在「Markdown」这一段里，段内沿用页面排好的顺序 */
 export type StudyGroup = TaggedRowGroup<StudyRecord>;
 
 /** 表格入参：数据、排序与行交互都由页面给，表格只管列宽与内容 */
@@ -32,8 +32,6 @@ export type StudyTableProps = {
   collapsedGroups: ReadonlySet<string>;
   /** 点段头切换这一段展开 / 收起 */
   onToggleGroup: (key: string) => void;
-  /** 恒排最前的条目段键（目录）：文件夹段排在它下面、其余条目段上面 */
-  pinnedGroupKeys?: readonly string[];
   /** 分组后分类已由段头表达，分类列整列收起 */
   hideCategory: boolean;
   loading: boolean;

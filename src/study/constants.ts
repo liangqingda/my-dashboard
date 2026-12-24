@@ -16,6 +16,15 @@ export const FOLDER_GROUP_KEY = 'folder';
 export const FOLDER_GROUP_LABEL = '文件夹';
 
 /**
+ * 分组展示时笔记只有这一段：文件夹另成一段，这一层的笔记一律落在「Markdown」里，
+ * 目录篇排在这一段的第一位（见 `utils/study.ts` 的 `directoriesFirst`）。
+ */
+export const MARKDOWN_GROUP: { key: string; label: string } = {
+  key: 'markdown',
+  label: 'Markdown',
+};
+
+/**
  * 列表顺序的两档：更新时间固定新的在前，或按这一层目录篇里的链接先后排。
  * 只有两档，所以表头不提供点击换序——换序只在这一处。
  */

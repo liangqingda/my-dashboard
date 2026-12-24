@@ -46,7 +46,7 @@ const StudySettings = ({
   opened,
   view,
 }: StudySettingsProps) => {
-  /** 齿轮的「已生效」态认分组：网格与表格都按条目类型（目录 / 文件夹 / 笔记）切段 */
+  /** 齿轮的「已生效」态认分组：网格与表格都切成「文件夹 / Markdown」两段 */
   const groupedActive = grouped;
 
   return (

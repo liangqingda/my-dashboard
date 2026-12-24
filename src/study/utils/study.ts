@@ -16,14 +16,14 @@ export const isDirectoryNote = (record: StudyRecord): boolean =>
 /** 目录篇的徽标文案：与网格 / 表格同一套判定 */
 export const DIRECTORY_TAG_LABEL = '目录';
 
-/** 目录篇的段键：网格 / 表格分组与「目录」段置顶口径共用 */
-export const DIRECTORY_GROUP_KEY = 'directory';
-
-/** 一条笔记的类型段：网格的条目类型段与表格分组同一套（「目录 / 笔记」） */
-export const recordTag = (record: StudyRecord): { key: string; label: string } =>
-  isDirectoryNote(record)
-    ? { key: DIRECTORY_GROUP_KEY, label: DIRECTORY_TAG_LABEL }
-    : { key: 'note', label: '笔记' };
+/**
+ * 目录篇恒排在一层笔记的第一位：分组只有「文件夹 / Markdown」两段，
+ * 目录篇作为这一层的入口，落在 Markdown 段最上面；其余笔记保持传入顺序。
+ */
+export const directoriesFirst = (records: StudyRecord[]): StudyRecord[] => [
+  ...records.filter(isDirectoryNote),
+  ...records.filter((record) => !isDirectoryNote(record)),
+];
 
 /** 时间串（ISO 8601）的毫秒值；缺失或解析不出来返回 null（排序里沉到最后） */
 const timeMs = (iso: string): number | null => {

@@ -30,3 +30,46 @@ describe('学习笔记网格树', () => {
     assert.deepEqual(tree.folders.map((item) => item.label), ['数据库']);
   });
 });
+
+describe('目录篇在每一层排第一', () => {
+  const categories: StudyCategory[] = [
+    { count: 0, key: '', label: '根目录' },
+    { count: 3, key: 'database', label: '数据库' },
+  ];
+
+  it('按更新时间排（默认档）时也在最前', () => {
+    const tree = buildStudyGridTree(
+      [
+        record('study/database/目录.md', 'database', '数据库'),
+        record('study/database/新建的.md', 'database', '数据库'),
+        record('study/database/旧的.md', 'database', '数据库'),
+      ],
+      categories,
+    );
+
+    assert.deepEqual(
+      tree.folders.at(0)?.entries.map((item) => item.path),
+      ['study/database/目录.md', 'study/database/新建的.md', 'study/database/旧的.md'],
+    );
+  });
+
+  it('按目录顺序排时也压在第一，其余按目录篇的链接先后', () => {
+    const tree = buildStudyGridTree(
+      [
+        record('study/database/目录.md', 'database', '数据库'),
+        record('study/database/新建的.md', 'database', '数据库'),
+        record('study/database/旧的.md', 'database', '数据库'),
+      ],
+      categories,
+      {
+        ordered: true,
+        orders: { 'study/database': ['旧的.md', '新建的.md'] },
+      },
+    );
+
+    assert.deepEqual(
+      tree.folders.at(0)?.entries.map((item) => item.path),
+      ['study/database/目录.md', 'study/database/旧的.md', 'study/database/新建的.md'],
+    );
+  });
+});

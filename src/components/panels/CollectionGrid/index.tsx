@@ -5,9 +5,9 @@
  * 组件只排「这一层有什么」：文件夹与条目由页面按自己的数据算好（含计数与展示文案），
  * 下钻状态归 `hooks/useCollectionTrail`；这里不判断分类归属，也不碰业务数据。
  *
- * 分组展示（`grouped`）下文件夹自成「文件夹」段：`pinnedGroupKeys` 列出的段恒排最前，
- * 「文件夹」段紧随其后，其余条目段按段内最新一条的更新时间倒序。条目按自带的类型段
- * （`entries[].group`）切段，分组时段头已经说明类型，瓦片末行不再重复压同名徽标（`tag` 由这里收起）。
+ * 分组展示（`grouped`）下文件夹自成「文件夹」段、排在这一层最上面，条目按自带的类型段
+ * （`entries[].group`）切成可折叠段（段序按段内最新一条的更新时间倒序）。分组时段头已经说明类型，
+ * 瓦片末行不再重复压同名徽标（`tag` 由这里收起）。
  */
 
 import { useMemo, useRef } from 'react';
@@ -24,7 +24,6 @@ import TileActionBar from '@/components/panels/TileActionBar';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useSkeletonTileCount } from '@/hooks/useSkeletonTileCount';
 import { cx } from '@/utils/cx';
-import { insertFolderSection } from '@/utils/group-recency';
 
 import type { CollectionEntry, CollectionFolder, CollectionGridProps } from './types';
 import { groupCollectionEntries } from './utils/group-entries';
@@ -56,7 +55,6 @@ const CollectionGrid = ({
   loading = false,
   onOpenEntry,
   onOpenFolder,
-  pinnedGroupKeys = [],
   trail,
   viewportRef,
 }: CollectionGridProps) => {
@@ -74,8 +72,8 @@ const CollectionGrid = ({
 
   /** 分组时把这一层的条目按类型归段；平铺时不算，段序与段内顺序见 `utils/group-entries` */
   const sections = useMemo(
-    () => (grouped ? groupCollectionEntries(entries, pinnedGroupKeys) : []),
-    [entries, grouped, pinnedGroupKeys],
+    () => (grouped ? groupCollectionEntries(entries) : []),
+    [entries, grouped],
   );
 
   const renderFolderTile = (folder: CollectionFolder) => (
@@ -148,12 +146,26 @@ const CollectionGrid = ({
       : null;
 
   /**
-   * 分组时的段序：文件夹自成「文件夹」段，卡片在固定段（如「目录」）之下、其余条目段之上。
-   * 段内顺序沿用页面已经排好的顺序，这里只切段与挪段。
+   * 分组时的段序：文件夹自成「文件夹」段、排在这一层最上面，条目段（笔记）在它下面。
+   * 段内顺序沿用页面已经排好的顺序，这里只切段与拼段。
    */
   const groupItems = grouped
-    ? insertFolderSection(
-        sections.map((section) => ({
+    ? [
+        ...(folders.length === 0
+          ? []
+          : [
+              {
+                content: (
+                  <div className={styles.tileGrid}>
+                    {folders.map(renderFolderTile)}
+                  </div>
+                ),
+                count: folders.length,
+                key: FOLDER_GROUP_KEY,
+                label: FOLDER_GROUP_LABEL,
+              },
+            ]),
+        ...sections.map((section) => ({
           content: (
             <div className={styles.tileGrid}>
               {section.entries.map(renderEntryTile)}
@@ -163,21 +175,7 @@ const CollectionGrid = ({
           key: section.key,
           label: section.label,
         })),
-        folders.length === 0
-          ? null
-          : {
-              content: (
-                <div className={styles.tileGrid}>
-                  {folders.map(renderFolderTile)}
-                </div>
-              ),
-              count: folders.length,
-              key: FOLDER_GROUP_KEY,
-              label: FOLDER_GROUP_LABEL,
-            },
-        (group) => group.key,
-        pinnedGroupKeys,
-      )
+      ]
     : [];
 
   return (

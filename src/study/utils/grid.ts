@@ -18,6 +18,8 @@ import { isoMs, newestMsIn, sortGroupsByRecency } from '@/utils/group-recency';
 import type { CollectionNode } from '@/components/panels/CollectionGrid/hooks/useCollectionTrail';
 import type { StudyCategory, StudyRecord } from '@/utils/study-notes';
 
+import { directoriesFirst } from './study';
+
 /** 没有分类的笔记收在一起时的文件夹名（笔记直接放在 `study/` 下） */
 const UNCATEGORIZED_LABEL = '未分类';
 
@@ -123,14 +125,16 @@ const toNode = (
     (rest) => sortGroupsByRecency(rest, recencyOf),
   );
 
-  /* 目录顺序只挪列到的条目，没列到的沿用传入顺序（表格当前的排序） */
-  const entries = ordered
-    ? sortByRank(
-        builder.entries,
-        (record) => rankOfEntryName(rank, record.path.split('/').at(-1) ?? ''),
-        (rest) => [...rest],
-      )
-    : builder.entries;
+  /* 目录顺序只挪列到的条目，没列到的沿用传入顺序（表格当前的排序）；目录篇再怎么排都留在第一位 */
+  const entries = directoriesFirst(
+    ordered
+      ? sortByRank(
+          builder.entries,
+          (record) => rankOfEntryName(rank, record.path.split('/').at(-1) ?? ''),
+          (rest) => [...rest],
+        )
+      : builder.entries,
+  );
 
   return {
     count: entries.length + folders.reduce((total, folder) => total + folder.count, 0),
@@ -239,13 +243,15 @@ export const buildStudyGridTree = (
     });
 
   /* 根层的条目（`study/xxx.md`）与文件夹同一口径：目录篇列到的按先后，没列到的沿用传入顺序 */
-  const entries = ordered
-    ? sortByRank(
-        rootEntries,
-        (record) => rankOfEntryName(rootRank, record.path.split('/').at(-1) ?? ''),
-        (rest) => [...rest],
-      )
-    : rootEntries;
+  const entries = directoriesFirst(
+    ordered
+      ? sortByRank(
+          rootEntries,
+          (record) => rankOfEntryName(rootRank, record.path.split('/').at(-1) ?? ''),
+          (rest) => [...rest],
+        )
+      : rootEntries,
+  );
 
   return {
     count: records.length,
