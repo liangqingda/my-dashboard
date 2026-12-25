@@ -415,7 +415,8 @@ header 右侧的复制图标按钮（排在刷新之前、只在预览态出现�
 
 ### 隔空投送
 
-复制按钮右边那颗（同在文档操作组里，**调用方传 `airdrop` 才出现**）：
+header 固定操作组末尾那颗（`headerFixedTail`：排在收坞按钮右边、关闭之前，与全屏 / 收坞同一组，
+不占阅读操作那一簇；**调用方传 `airdrop` 才出现**）：
 
 - 点一下把**这一篇本地文件**递进系统 AirDrop 面板：网页侧没有唤起 AirDrop 的 API，真正干活的是
   本机中间件起的那支 Swift 助手（`POST /api/files/airdrop`，见 `docs/local-files.md`）；
@@ -423,8 +424,8 @@ header 右侧的复制图标按钮（排在刷新之前、只在预览态出现�
   `tech` / `gov-job`），由中间件按仓库根解析；文件页的 Markdown 给 `{ path }` 绝对路径；
 - **只在本地打开的那一份上出现**：草稿预览、没有对应文件的记录集不给 `airdrop`；宿主不是 macOS
   或没有本机接口时，那颗按钮自己返回空，与「没传」同一个结果（不留孤线）；
-- 按钮本体是公共的 [`AirDropButton`](../../buttons/AirDropButton/README.md)，状态（发送中）、
-  提示与错误文案都归它。
+- 按钮本体是公共的 [`PreviewAirDrop`](../../buttons/PreviewAirDrop/README.md)（尺寸、`tipDark`、
+  「隔空投送 <文件名>」的标签都收在它那儿），状态（发送中）、提示与错误文案归 [`AirDropButton`](../../buttons/AirDropButton/README.md)。
 
 ### 删除
 

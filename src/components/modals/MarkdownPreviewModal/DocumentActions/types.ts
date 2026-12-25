@@ -1,4 +1,3 @@
-import type { AirdropTarget } from '@/contracts/files';
 
 import type { ProseFontScale } from '../hooks/useProseFontScale';
 import type {
@@ -18,8 +17,6 @@ import type {
 export type DocumentActionsProps = {
   /** Markdown 文件列表（打开这篇的那个页面里的这几篇）；不传就没有列表按钮 */
   documents?: MarkdownPreviewDocuments;
-  /** 隔空投送这一篇：本地文件才传，不传就没有这颗按钮 */
-  airdrop?: AirdropTarget;
   /** 文档的相对路径；不传就没有复制按钮 */
   relativePath?: string;
   /** 正文筛选；不传就没有筛选按钮 */

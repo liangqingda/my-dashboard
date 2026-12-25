@@ -11,6 +11,19 @@ import { fetchJson } from '@/utils/http';
 
 const AIRDROP_ENDPOINT = '/api/files/airdrop';
 
+/**
+ * 一份目标给人看的名字：绝对路径与仓库相对路径都取最后一段。
+ *
+ * 系统那个 AirDrop 面板只画一份缩略图、不写文件名的说法在提示里补上——
+ * 面板是系统画的，改不了它写什么。
+ */
+export const airdropDisplayName = (target: AirdropTarget): string => {
+  const value = 'path' in target ? target.path : target.name;
+  const parts = value.split('/').filter(Boolean);
+
+  return parts.length === 0 ? value : parts[parts.length - 1];
+};
+
 /** 回执里的份数：认不出形状就按失败处理 */
 const parseAirdropResult = (payload: unknown): number | null => {
   if (typeof payload !== 'object' || payload === null) {

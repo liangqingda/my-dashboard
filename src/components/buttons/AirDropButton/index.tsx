@@ -13,7 +13,7 @@ import { useState } from 'react';
 import type { MouseEvent } from 'react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
-import { requestAirDrop } from '@/utils/airdrop';
+import { airdropDisplayName, requestAirDrop } from '@/utils/airdrop';
 import { canAirDrop } from '@/utils/app-mode';
 import { notify } from '@/utils/notify';
 
@@ -50,9 +50,16 @@ const AirDropButton = ({
     try {
       await requestAirDrop(targets);
 
+      /*
+       * 系统面板只摆缩略图、不写文件名（那是系统画的），
+       * 所以文件名写进提示里：一份报名字，多份报份数。
+       */
       notify({
         id: NOTICE_ID,
-        message: '已打开隔空投送面板，选一台接收设备',
+        message:
+          targets.length === 1
+            ? `已把「${airdropDisplayName(targets[0])}」放进隔空投送面板，选一台接收设备`
+            : `已把 ${targets.length} 份文件放进隔空投送面板，选一台接收设备`,
       });
     } catch (error) {
       notify({

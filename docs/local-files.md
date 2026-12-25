@@ -20,7 +20,7 @@
 | `server/files/files-video-apps.ts` | 能播视频的应用清单：扫 `/Applications`、`/System/Applications` 与 `~/Applications` 顶层的 `.app`，读 `Info.plist` 的 `CFBundleDocumentTypes`，声明了视频统一类型标识（或视频扩展名）的才算，按应用名去重；再剔掉 `EXCLUDED_VIDEO_APPS` 里那批「顺带能放视频、但不是播放器」的应用（网盘 / 阅读 / 聊天 / 音乐 / 系统 QuickTime） |
 | `server/files/files-thumbs.ts` | 列表缩略图：图片用 `sips` 按请求档位（128 / 256 / 384 / 512，缺省 512）缩成 JPEG、视频用 `qlmanage` 抽 QuickLook 一帧再转 JPEG，按「路径 + 体积 + 修改时间 + 档位」缓存在临时目录，转码并发上限 2；转不出来的返回 null，前端回落分类图标 |
 | `server/files/files-wallpaper.ts` | 桌面墙纸：编译一次原生 Swift 助手（缓存在 `node_modules/.cache`），把 `Index.plist` 里所有桌面空间 / 屏幕的 `Desktop` 选项换成这张图（`Idle` 不动，写前备份成 `Index.plist.dashboard.bak`），再重启 `WallpaperAgent` 让桌面刷新（它只在启动时读配置）；编译器缺失时提示装 Xcode 命令行工具 |
-| `server/files/files-airdrop.ts` | 隔空投送：编译一次原生 Swift 助手（缓存在 `node_modules/.cache`，服务启动时后台预热），用 `NSSharingService(named: .sendViaAirDrop)` 把文件递进系统 AirDrop 面板，之后挑设备 / 进度 / 结果都归系统，助手在面板关掉时自行退出；入参认绝对路径与「记录仓库 + 相对路径」两种（按 `english-notes` / `english-grammar` / `tech` / `gov-job` 各仓库根解析），只收常规文件、一次最多 20 份，非 darwin 回 `ENOTSUP` |
+| `server/files/files-airdrop.ts` | 隔空投送：编一次原生 Swift 助手（缓存在 `node_modules/.cache`）并**常驻**——服务启动就起好，之后每次点按钮只往它的 stdin 写一行路径，用 `NSSharingService(named: .sendViaAirDrop)` 把文件递进系统 AirDrop 面板（挑设备 / 进度 / 结果都归系统）；助手按行回执 `ready` / `shown` / `busy` / `unsupported`，接口等到 `shown` 才回包，面板还开着时再点回 `EBUSY`；stdin 关掉即收工，另有看门狗盯父进程（服务被强杀也不留孤儿）。入参认绝对路径与「记录仓库 + 相对路径」两种（按 `english-notes` / `english-grammar` / `tech` / `gov-job` 各仓库根解析），只收常规文件、一次最多 20 份，非 darwin 回 `ENOTSUP` |
 | `server/files/xml-plist.ts` | Apple 的 XML plist 小解析器（对象 / 数组 / 字符串 / 数字 / 布尔 / base64 `<data>`）；服务 mobile asset 清单这类带二进制块的 plist——这种文件 `plutil -convert json` 直接报错 |
 | `server/files/files-open.ts` | 外部打开：按「指定应用 → IINA → 系统默认」逐级回落，`open -a <app>` 成功即返回实际用上的应用名；只认 VSCode 的 `openFileInVSCode` / `openFolderInVSCode`（正式版 → Insiders，都找不到就报错，不回落播放器 / 系统默认），以及把文件夹交给系统 `open` 落到访达的 `openFolderInFinder`；三者的路径校验（绝对路径、存在、文件 / 文件夹类型对得上）走同一份 `resolveOpenablePath` |
 | `server/files/files-markdown.ts` | 内置 Markdown 预览的取数：只收绝对路径的 `.md` / `.markdown` 常规文件，超过 8 MB 按 `EFBIG` 拒收（413，提示改用编辑器）；iCloud 占位先触发下载再整篇读回 |
@@ -99,9 +99,17 @@
   由页面的 `useVideoPreview` 接成提示；列表里指针停在视频条目上时还会用 `Range` 预取前 512KB 文件头
   （`src/pages/Files/utils/video-prefetch.ts`，同路径一分钟内只拉一次），点开时首帧不必再等一次往返。
 - **隔空投送**：`POST /api/files/airdrop`（body `{ targets }`）把文件交给系统 AirDrop 面板。
-  浏览器没有能唤起隔空投送的 API，唯一路径是本机中间件起原生助手（`files-airdrop.ts`，
+  浏览器没有能唤起隔空投送的 API，唯一路径是本机中间件调原生助手（`files-airdrop.ts`，
   `NSSharingService(named: .sendViaAirDrop)`）；面板里挑附近设备、发送进度与结果全归系统，
-  中间件只做「解析路径 → 校验是常规文件 → 起助手」这一段。
+  中间件只做「解析路径 → 校验是常规文件 → 递给助手」这一段。
+  **助手是常驻的**：服务启动时编好并起一个，点按钮只往它 stdin 写一行路径，接口等到它回
+  `shown`（面板已经摆到前台）再回包——现起现画要等 AppKit 冷启动两秒左右，常驻后这一段没了，
+  实测一次点击到回包约 0.1s。助手起来时不激活、不抢焦点（预热不该把用户正在看的窗口顶掉），
+  真要画面板前才 `activate`。面板还开着时再点回 `EBUSY`（「先处理完这一次」），不叠第二个面板。
+  沉底的三件事：stdin 关掉（服务正常退出）即收工；看门狗每 2 秒比一次父进程，服务被 `kill -9`
+  也不留孤儿；面板没在 4 秒内回话就杀掉助手，下一次点按钮重起一个干净的。
+  **面板上不写文件名**：那是系统画的，只有一个缩略图 + 投送身份，前端改不了；文件名由前端写进
+  成功提示（一份报名字、多份报份数），见 `AirDropButton`。
   `targets` 两种写法：文件页给 `{ path }` 绝对路径；笔记页只持有仓库内相对路径，给
   `{ source, name }`（`english-notes` / `english-grammar` / `tech` / `gov-job`），由中间件按各仓库根解析——
   笔记页因此不必知道仓库装在哪、列表 payload 也不必改成绝对路径。

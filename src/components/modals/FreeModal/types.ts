@@ -177,6 +177,12 @@ export type FreeModalProps = {
   headerTail?: ReactNode;
   /** 第二组操作：与第一组之间画一条竖线（如编辑流程），`headerTail` 也归这一组 */
   headerSecondary?: ReactNode;
+  /**
+   * 固定操作组的末尾位：与全屏 / 收起到程序坞**同一组**，排在收起按钮右边、关闭之前
+   * （不再多画组间竖线）。要「贴着窗口形态那几颗」的动作传这里（如隔空投送），
+   * 别塞进 `headerActions`——那一组在竖线左边，与固定操作分属两组。
+   */
+  headerFixedTail?: ReactNode;
   /** 全屏开关；不传则不显示全屏按钮 */
   fullscreen?: FreeModalFullscreen;
   /**

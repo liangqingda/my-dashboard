@@ -30,7 +30,7 @@
 
 import { useRef, useState } from 'react';
 
-import AirDropButton from '@/components/buttons/AirDropButton';
+import PreviewAirDrop from '@/components/buttons/PreviewAirDrop';
 import FreeImage from '@/components/file-preview/FreeImage';
 import FreeImageSelection from '@/components/file-preview/FreeImageSelection';
 import PreviewCounter from '@/components/feedback/PreviewCounter';
@@ -244,20 +244,12 @@ const ImagePreviewModal = ({
     ) : null;
 
   /**
-   * 隔空投送：自成一组、排在最后（投出去是「离开这台机器」的动作，与改名 / 换背景不同类）。
-   * 条目 id 就是文件绝对路径，翻篇后跟着当前这张走；裁剪态整组收起。
+   * 隔空投送：与全屏 / 收起到程序坞同一组，贴着收坞按钮右边（`headerFixedTail`）——
+   * 三颗都是「这扇窗往外走」的动作，不占业务操作那一组。
+   * 条目 id 就是文件绝对路径，翻篇后跟着当前这张走；裁剪态与整组固定操作一起收起。
    */
   const airdropAction =
-    !cropping && airdrop ? (
-      <>
-        <HeaderDivider />
-        <AirDropButton
-          label={`隔空投送 ${activeItem.name}`}
-          targets={[{ path: activeItem.id }]}
-          tipDark
-        />
-      </>
-    ) : null;
+    !cropping && airdrop ? <PreviewAirDrop target={{ path: activeItem.id }} /> : null;
 
   return (
     <FreeModal
@@ -297,13 +289,13 @@ const ImagePreviewModal = ({
           />
           {entryActions}
           {backgroundActions}
-          {airdropAction}
         </>
       }
       /*
        * header 是浮层：鼠标一动浮出、静止 1s 收起，与视频预览同一套节奏；
        * 弹层、删除确认与裁剪开着时恒可见（那几种状态下要操作的就是 header 上的东西）。
        */
+      headerFixedTail={airdropAction}
       headerOverlay={{
         suspended: panel !== null || blocked || cropping,
       }}

@@ -24,11 +24,6 @@ export type VideoFooterActionsProps = {
   onCapture?: () => void;
   /** 用外部播放器打开当前视频；不传则没有这颗按钮 */
   onOpenExternal?: () => void;
-  /**
-   * 隔空投送当前视频（本地文件才给）：给了 `airdropPath` 才画这颗按钮，
-   * 路径由弹窗按当前条目给，这一组只管排位
-   */
-  airdropPath?: string;
   /** 外部播放器名称（跟设置里选的应用走），只用于按钮提示 */
   externalApp?: string;
   /** 弹层层级：程序坞窗口里把设置 / 选集弹层抬到窗口之上 */

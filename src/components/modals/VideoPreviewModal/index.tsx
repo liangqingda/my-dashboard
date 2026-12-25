@@ -17,6 +17,7 @@ import { useCallback, useRef, useState } from 'react';
 import PreviewCounter from '@/components/feedback/PreviewCounter';
 import FreeVideo from '@/components/file-preview/FreeVideo';
 import { VIDEO_CONTROLS_SELECTOR } from '@/components/file-preview/FreeVideo/constants';
+import PreviewAirDrop from '@/components/buttons/PreviewAirDrop';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import FreeModal, { MODAL_HEADER_SELECTOR, useDockWindowFromIcon } from '@/components/modals/FreeModal';
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
@@ -291,6 +292,9 @@ const VideoPreviewModal = ({
   );
   const hasHeaderActions = Boolean(onRequestEdit || onRequestDelete);
 
+  /* 隔空投送与全屏 / 收坞同一组（贴着收坞右边）；这支片就是文件本身，id 即绝对路径 */
+  const airdropAction = airdrop ? <PreviewAirDrop target={{ path: activeItem.id }} /> : null;
+
   const previousItem = index > 0 ? items[index - 1] : null;
   const nextItem = index < items.length - 1 ? items[index + 1] : null;
   /**
@@ -305,7 +309,6 @@ const VideoPreviewModal = ({
   const footerActions = (
     <VideoFooterActions
       activeId={activeItem.id}
-      airdropPath={airdrop ? activeItem.id : undefined}
       capturing={capturing}
       dockWindow={dockWindow}
       episodeOpen={episodeOpen}
@@ -374,6 +377,7 @@ const VideoPreviewModal = ({
         userExitTick,
       }}
       headerActions={hasHeaderActions ? headerActions : undefined}
+      headerFixedTail={airdropAction}
       headerOverlay={{
         ignoreSelector: VIDEO_CONTROLS_SELECTOR,
         suspended: settingsOpen || blocked,

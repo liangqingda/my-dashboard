@@ -10,7 +10,6 @@
 
 import { IconCamera, IconExternalLink } from '@tabler/icons-react';
 
-import AirDropButton from '@/components/buttons/AirDropButton';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import ViewportFullscreenIcon from '@/components/file-preview/FreeVideo/PlayerIcons/ViewportFullscreenIcon';
 
@@ -25,7 +24,6 @@ const ICON_STROKE = 1.8;
 
 const VideoFooterActions = ({
   activeId,
-  airdropPath,
   capturing,
   dockWindow,
   episodeOpen,
@@ -82,16 +80,6 @@ const VideoFooterActions = ({
         >
           <IconExternalLink size={ICON_SIZE} stroke={ICON_STROKE} />
         </FreeIconAction>
-      ) : null}
-
-      {/* 隔空投送：投出去也是「离开这台机器」，紧跟外部打开；非本地来源的片子不给路径，这颗不画 */}
-      {airdropPath ? (
-        <AirDropButton
-          iconSize={ICON_SIZE}
-          label="隔空投送这个视频"
-          targets={[{ path: airdropPath }]}
-          tipDark={tipDark}
-        />
       ) : null}
 
       <VideoSettingsPopover

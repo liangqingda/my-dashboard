@@ -1,6 +1,5 @@
 /**
- * 预览弹窗 header 的第一组操作（阅读类）：Markdown 文件列表 / 复制相对路径 / 隔空投送 /
- * 筛选正文 /
+ * 预览弹窗 header 的第一组操作（阅读类）：Markdown 文件列表 / 复制相对路径 / 筛选正文 /
  * 正文字号 / 文档内交互方式（同文档锚点 + 折叠块）/ 刷新正文。
  *
  * 只管排布与出现条件；每个按钮自己带弹层与状态。编辑与删除另成一组，不在这一组里
@@ -9,7 +8,6 @@
 
 import { IconRefresh } from '@tabler/icons-react';
 
-import AirDropButton from '@/components/buttons/AirDropButton';
 import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FilterButton from '@/components/buttons/FilterButton';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
@@ -34,7 +32,6 @@ const ICON_STROKE = 1.9;
 const POPOVER_Z_INDEX = DOCK_POPOVER_Z_INDEX;
 
 const DocumentActions = ({
-  airdrop,
   anchorBehavior,
   anchorScope,
   detailsBehavior,
@@ -75,14 +72,6 @@ const DocumentActions = ({
         label="复制相对路径（C）"
         size="sm"
         text={relativePath}
-      />
-    ) : null}
-    {/* 隔空投送这一篇：本地文件才有那一份可投的；目标由调用方给，组件不认识仓库 */}
-    {airdrop && !loading ? (
-      <AirDropButton
-        iconSize={ICON_SIZE}
-        label="隔空投送这篇文档"
-        targets={[airdrop]}
       />
     ) : null}
     {/* 筛选正文：图标按钮 + 就近弹层，筛什么由调用方给；加载中没有正文可筛 */}

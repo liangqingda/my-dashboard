@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { IconTrash } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import PreviewAirDrop from '@/components/buttons/PreviewAirDrop';
 import GroupDivider from '@/components/buttons/GroupDivider';
 import FreeChoice from '@/components/fields/FreeChoice';
 import ConfirmModal from '@/components/modals/ConfirmModal';
@@ -284,7 +285,6 @@ const MarkdownPreviewModal = ({
           documentActionsVisible ? (
             <>
               <DocumentActions
-                airdrop={airdrop}
                 anchorBehavior={interactions.anchorLink.behavior}
                 anchorScope={interactions.anchorScope.scope}
                 detailsBehavior={interactions.detailsBlock.behavior}
@@ -322,6 +322,12 @@ const MarkdownPreviewModal = ({
                 </>
               ) : null}
             </>
+          ) : undefined
+        }
+        /* 隔空投送归固定操作那一组（贴着收坞右边）：三颗都是「这扇窗往外走」，不占阅读操作那组 */
+        headerFixedTail={
+          documentActionsVisible && !loading && airdrop ? (
+            <PreviewAirDrop target={airdrop} />
           ) : undefined
         }
         headerSecondary={

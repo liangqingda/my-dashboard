@@ -49,6 +49,7 @@ type HeaderTitleProps = {
   fullscreen?: FreeModalFullscreen;
   headerActions?: ReactNode;
   headerSecondary?: ReactNode;
+  headerFixedTail?: ReactNode;
   headerTail?: ReactNode;
   /** 翻页与计数；不传则 header 只有标题 */
   nav?: FreeModalNav;
@@ -70,6 +71,7 @@ const HeaderTitle = ({
   fullscreen,
   headerActions,
   headerSecondary,
+  headerFixedTail,
   headerTail,
   nav,
   onClose,
@@ -82,7 +84,7 @@ const HeaderTitle = ({
   /** 第二组操作自成一组：与第一组都有内容时，两组之间画一条竖线（一边空着就不画，免得留孤线） */
   const secondarySplit = Boolean(headerActions && headerSecondary);
   const hasFixedActions = Boolean(
-    (fullscreen && fullscreenToggleVisible) || canMinimize,
+    (fullscreen && fullscreenToggleVisible) || canMinimize || headerFixedTail,
   );
   const navHint = nav?.shortcutHint ?? NAV_SHORTCUT_HINT;
   const tip = (label: string): string => `${label}（${navHint}）`;
@@ -155,6 +157,8 @@ const HeaderTitle = ({
           tipDark={tipDark}
         />
       ) : null}
+      {/* 固定组的末尾位：与全屏 / 收坞同一组，贴着收坞按钮右边 */}
+      {headerFixedTail}
       {/* 关闭前只画一条分界；没有关闭按钮或右侧没图标时不画，免得留孤线 */}
       {closeButton && (hasCustomActions || hasFixedActions) ? (
         <GroupDivider isOnMedia={tipDark} />

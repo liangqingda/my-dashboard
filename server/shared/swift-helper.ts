@@ -74,6 +74,12 @@ const build = async (name: string, source: string): Promise<string | null> => {
     return null;
   }
 
+  /*
+   * 先落源码再判缓存：只按「二进制比源码新」复用，源码一改就重编。
+   * 顺序反过来会永远命中旧二进制——新源码还没写进去，旧源码自然比二进制老。
+   */
+  await writeSource(name, source);
+
   const ready = await readReadyBinary(name);
 
   if (ready !== null) {
@@ -81,7 +87,6 @@ const build = async (name: string, source: string): Promise<string | null> => {
   }
 
   try {
-    await writeSource(name, source);
     await execFileAsync(
       'swiftc',
       ['-O', sourcePath(name), '-o', binaryPath(name)],

@@ -56,7 +56,8 @@
   tip 与 `aria-label` 同句，键位提示走 `tooltipLabel`），**外壳不自维护图标按钮样式**。
   组件库原生关闭按钮一律关掉（`withCloseButton={false}`），X 由 `CloseAction` 统一画在行尾。
 - **header 的顺序与间距**：（可选）返回 → **组间竖线** → 翻页与计数 → 标题 → `headerActions` → **组间竖线** → `headerSecondary`
-  → `headerTail` → **组间竖线** → 全屏 → 收坞按钮 → 竖线 → **X**。X 永远在最后一个位置，所有弹窗一致。
+  → `headerTail` → **组间竖线** → 全屏 → 收坞按钮 → `headerFixedTail` → 竖线 → **X**。
+  X 永远在最后一个位置，所有弹窗一致；`headerFixedTail` 落在**固定操作那一组里**，与收坞按钮之间不另画竖线。
   `back` 只在叠在父弹窗之上的那一层给（见 props），位置固定在最左；返回与翻页是两件事
   （离开这一层 / 在这一层里翻），所以中间隔着竖线；没有翻页组时不画这条线。
   `headerActions` 里的按钮**彼此固定 8px 间距**（`.actions` 的 `gap: 8px`）：这是全站弹窗 header 操作的统一口径，
@@ -251,6 +252,7 @@
 | `back` | `FreeModalBack`：`{ label, hint, onClick }`；`label` 进 `aria-label`、`hint` 进 tooltip（动作有额外后果时写它，别另弹通知）；给了就在 header 最左（翻页之前、一条竖线隔开）画「返回上一层」。`onClick` 不给时与行尾 X 同一口径——收掉这一层、底下那层还留着；返回的是另一扇窗时（如坞里的子区块窗切到同笔记的整篇预览）由调用方给动作。显示与否由调用方定：叠层窗（子区块预览）恒给，没有上一级时就落到「与 X 同效」那一档 |
 | `headerActions` | 第一组操作（阅读类：复制、筛选、刷新…） |
 | `headerTail` | 页面定制操作的末尾位（通常是删除）；`headerSecondary` 在时它归第二组（排在组间竖线之后、全屏之前） |
+| `headerFixedTail` | 固定操作组的末尾位：排在收坞按钮右边、关闭之前，**与全屏 / 收坞同一组**（中间不画竖线）。要贴着窗口形态那几颗的动作传这里（如预览弹窗的隔空投送），别塞进 `headerActions`——那一组在竖线左边 |
 | `headerSecondary` | 第二组页面定制操作（如编辑流程）：与 `headerActions` 之间画一条组间竖线、自成一组，在全屏之前 |
 | `headerOverlay` | `FreeModalHeaderOverlay`；传了就把 header 改成毛玻璃浮层并接管显隐（打开即收起、隐藏时不接收指针事件；收起只影响外观，不卸载按钮）。鼠标一动浮出、静止 1s 收起、指针停在 header 上不收起；`suspended` 暂停唤出并恒为可见，`ignoreSelector` 圈掉不算唤出的区域（如播放器控制栏，指针一进去就当场收起）；只有落在框体（`.content`）里的指针活动才算唤出，遮罩上不动 header |
 | `overlayTone` | 遮罩色调：`light`（默认）给普通弹窗，`dark` 给图片 / 视频这类要靠深底看画面的预览；两档的虚化与饱和同一套，只换底色 |

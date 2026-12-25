@@ -17,6 +17,7 @@
 | 纯图标按钮 | `FreeIconAction`（尺寸档 / 语气 / tooltip 都在它里面，别直连 `ActionIcon` + `Tooltip`，也别用 `UnstyledButton` 当图标位） |
 | 操作组间竖线 | `GroupDivider`（标题栏 / 弹窗 header 一排图标里分两组的短线，几何与颜色全站一份；压在媒体画面上传 `isOnMedia`） |
 | 把本地文件递进系统隔空投送 | `AirDropButton`（自己判「出不出这颗」：宿主带本机接口且 `platform === 'darwin'` 才渲染，非 macOS 整颗不画；别在页面里各写一份系统判断，也别自己拼 `NSSharingService` 之外的替代路径——浏览器没有这个 API） |
+| 预览弹窗 header 里投当前这一条 | `PreviewAirDrop`（`AirDropButton` 的预览档：15px、`tipDark`、标签写「隔空投送 <文件名>」，落位交 `headerFixedTail` 与全屏 / 收坞同一组；图片 / 视频 / Markdown 三扇共用，弹窗只判「这一条有没有本地文件」） |
 | 图标按钮 + 就近弹层 | `IconPopoverButton`（按钮本体是 `FreeIconAction`，别自己拼 `Popover` + `ActionIcon`；弹层开着时触发点保持悬停外观、箭头指向触发点，长面板的滚动在内层，别把 `overflow` 挂到弹层根节点上把箭头裁掉） |
 | 页面列表筛选入口（状态 / 分类 / 关键词收进筛选图标弹层） | `FilterButton`（`IconPopoverButton` 套筛选图标；弹层内容由页面给，归属与面板骨架见 `docs/pages.md` 的筛选入口条目） |
 | 长得像文字、或整行 / 整块可点的入口 | `UnstyledButton` |
@@ -236,7 +237,7 @@
 | 分类目录 | 放什么 | 现有组件 |
 | --- | --- | --- |
 | `modals` | 弹窗外壳与弹窗类组件（阅读弹窗、媒体预览、二次确认） | `FreeModal`、`ConfirmModal`、`MarkdownPreviewModal`、`VideoPreviewModal`、`ImagePreviewModal` |
-| `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`AirDropButton`、`FilterButton`、`IconPopoverButton`、`GroupDivider`、`NoteRowActions` |
+| `buttons` | 按钮、图标按钮、按钮触发的弹层外壳 | `FreeIconAction`、`CopyIconButton`、`AirDropButton`、`PreviewAirDrop`、`FilterButton`、`IconPopoverButton`、`GroupDivider`、`NoteRowActions` |
 | `tables` | 表格基线、排序表头、表格里的文件夹行 | `FreeTable`、`SortableTh`、`CollectionFolderRow` |
 | `fields` | 字段 / 输入控件组 | `FreeSelectField`、`FreeSearchInput`、`FreeCheckList` |
 | `panels` | 面板级排布件（内容壳、底栏、分组、字段、视图形态、边缘收起按钮、分组标题、分组段外壳、快捷键清单、弹层条目列表、换块舞台、预览筛选面板、集合网格、集合外壳、网格瓦片、瓦片操作条、路径条） | `FreePanelBody`、`FreePanelFooter`、`FreePanelGroup`、`FreePanelField`、`ViewModeFields`、`FreeShortcutList`、`PanelCollapseHandle`、`GroupHeader`、`GroupSections`、`PreviewItemList`、`PreviewSwitch`、`MarkdownPreviewFilterPanel`、`CollectionGrid`、`CollectionShell`、`GridTile`、`TileActionBar`、`PathTrail` |
