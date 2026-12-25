@@ -44,6 +44,7 @@ import { usePreviewFilter as useGovJobPreviewFilter } from '@/pages/GovJobNotes/
 import { GOV_JOB_SECTION_FOCUS } from '@/pages/GovJobNotes/utils/section-focus';
 
 import type { DockEntry, DockWindowProps } from '../types';
+import { airdropFromScope } from '../utils/dock-airdrop';
 
 import { useDockEnglishMarkdownNote } from './hooks/useDockEnglishMarkdownNote';
 import { useDockGovJobMarkdownNote } from './hooks/useDockGovJobMarkdownNote';
@@ -107,10 +108,22 @@ const FallbackMarkdownModal = ({
       ? ''
       : note.content ?? initialMarkdown ?? unavailableMarkdown;
 
+  /*
+   * 隔空投送目标：新收的条目直接带在快照里；换这次改动之前收的小窗没有这一项，
+   * 就按页面标识 + 相对路径推回来（`tech-study` 那种两种来源共用一个标识的，
+   * 再按 `grammar/` 前缀分开）——不让老条目变成一颗按钮都没有的半残窗。
+   */
+  const airdrop =
+    entry.snapshot.airdrop ??
+    airdropFromScope(
+      entry.snapshot.storageScope,
+      entry.snapshot.relativePath ?? initialRelativePath,
+    );
+
   return (
     <MarkdownPreviewModal
       Editor={Editor}
-      airdrop={entry.snapshot.airdrop}
+      airdrop={airdrop}
       back={note.back}
       dockId={entry.id}
       dockOrigin="dock"

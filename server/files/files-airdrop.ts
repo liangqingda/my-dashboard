@@ -24,7 +24,7 @@ import type {
   AirdropTarget,
 } from '../../src/contracts/files.ts';
 
-import { GRAMMAR_DIR, repoDirOf } from '../english/english-contract.ts';
+import { repoDirOf } from '../english/english-contract.ts';
 import { NOTES_DIR } from '../english/english-notes-store.ts';
 import { govJobRepoDir } from '../gov-job/gov-job-contract.ts';
 import { errorCode, withCode } from '../shared/http-error.ts';
@@ -45,9 +45,14 @@ const PANEL_TIMEOUT_MS = 4_000;
 /** 助手退出码：系统里没有可用的隔空投送服务 */
 const EXIT_UNAVAILABLE = 69;
 
-/** 记录仓库在文件系统里的根：笔记页只给仓库键与相对路径 */
+/**
+ * 记录仓库在文件系统里的根：笔记页只给仓库键与相对路径。
+ *
+ * 语法篇的路径自带 `grammar/` 前缀（学习索引的 `path` 是仓库相对路径），
+ * 所以这一项也落在仓库根上——按 `grammar/` 目录拼会接成 `grammar/grammar/…`。
+ */
 const sourceDirs = (root: string): Record<AirdropSource, string> => ({
-  'english-grammar': path.join(repoDirOf(root), GRAMMAR_DIR),
+  'english-grammar': repoDirOf(root),
   'english-notes': path.join(repoDirOf(root), NOTES_DIR),
   'gov-job': govJobRepoDir(root),
   tech: process.env.TECH_REPO_DIR ?? path.resolve(root, '..', 'learn-tech'),

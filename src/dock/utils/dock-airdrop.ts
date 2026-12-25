@@ -36,3 +36,34 @@ export const decodeAirdropTarget = (value: unknown): AirdropTarget | undefined =
     ? { name: target.name, source: target.source }
     : undefined;
 };
+
+/**
+ * 页面标识 → 记录仓库键。`tech-study` / `english-grammar` 两个学习页的标识
+ * 本身就是仓库口径的一半（语法篇落在 `grammar/`，其余进 `tech`）。
+ */
+const SOURCE_BY_SCOPE: Record<string, AirdropSource | undefined> = {
+  'english-review-notes': 'english-notes',
+  'english-grammar': 'english-grammar',
+  'tech-notes': 'tech',
+  'tech-study': 'tech',
+  'gov-job-notes': 'gov-job',
+};
+
+export const airdropFromScope = (
+  storageScope: string,
+  relativePath: string | undefined,
+): AirdropTarget | undefined => {
+  const source = SOURCE_BY_SCOPE[storageScope];
+
+  if (source === undefined || relativePath === undefined) {
+    return undefined;
+  }
+
+  /* 学习页两种来源共用一个标识列表：语法篇按 `grammar/` 前缀再分一次，与页面弹窗同一口径 */
+  const resolved =
+    storageScope === 'tech-study' && relativePath.startsWith('grammar/')
+      ? 'english-grammar'
+      : source;
+
+  return { name: relativePath, source: resolved };
+};
