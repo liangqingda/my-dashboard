@@ -311,10 +311,13 @@ const FreeModal = ({
      * 快进 / 后退分支先吃，轮不到这里。页面里点开接管的窗仍然把方向键留给内容。
      */
     arrowNav: fromIcon ? dockArrowNav : undefined,
+    /* 方括号与方向键同一条路：坞窗里只切程序坞条目，方向键被媒体占去时它仍能切 */
+    bracketNav: fromIcon ? dockArrowNav : undefined,
     extraKeys,
     nav,
     /*
-     * 程序坞窗口不认方括号翻篇：那套键位在坞窗里只会和「切程序坞条目」搅在一起。
+     * 程序坞窗口的方括号不翻窗内内容（改挂上面的 `bracketNav` 切程序坞条目）：
+     * 同一扇窗里「上一个 / 下一个」只能有一个含义。
      * 例外是页面里点开接管的那一扇——它本来就从页面唤起，方括号照常翻页面这份内容。
      */
     navKeys: dock?.origin !== 'dock' || !fromIcon,

@@ -1,7 +1,8 @@
 /**
- * 程序坞窗口的 header 计数与 ← / →：默认报程序坞条目，而不是窗内内容的翻篇。
- * 方括号那套内容翻篇在这类窗里由外壳按 `navKeys: false` 整组收掉（见 `useModalShortcuts`）。
- * 方向键被媒体占去时（视频里的快进 / 后退），header 照样按坞条目排，tip 改挂 `⌘←` / `⌘→`。
+ * 程序坞窗口的 header 计数与 ← / → / `[` / `]`：默认报程序坞条目，而不是窗内内容的翻篇。
+ * 方括号在这类窗里不翻内容，改走这一份步进（外壳按 `bracketNav` 传给 `useModalShortcuts`）。
+ * 方向键被媒体占去时（视频里的快进 / 后退），header 照样按坞条目排，tip 改挂 `[ · ] · ⌘← · ⌘→`
+ * ——那一刻还能切条目的只剩方括号与 `⌘←` / `⌘→`。
  *
  * **页面里点开、由坞窗接管的这一扇例外**（`usesDockNav: false`）：它是从页面唤起的，
  * 上一个 / 下一个就该切页面这份列表——header 报内容自己的计数与箭头，与页面弹窗同口径；
@@ -25,7 +26,7 @@ type DockNav = {
 export const useDockNav = (
   dock: FreeModalDock | undefined,
   nav: FreeModalNav | undefined,
-  /** 方向键是否真的切坞条目：视频这类把 ← / → 交给了媒体，tip 要改挂 `⌘←` / `⌘→` */
+  /** 方向键是否真的切坞条目：视频这类把 ← / → 交给了媒体，tip 要改挂 `[ · ] · ⌘← · ⌘→` */
   arrowSteps = true,
   /** 这扇坞窗的翻篇是否按程序坞条目切（页面里点开接管的窗传 false，跟着内容列表） */
   usesDockNav = true,
@@ -60,7 +61,7 @@ export const useDockNav = (
       context.stepWindow(-1);
     },
     previousLabel: '上一个程序坞窗口',
-    shortcutHint: arrowSteps ? '← · →' : '⌘← · ⌘→',
+    shortcutHint: arrowSteps ? '[ · ] · ← · →' : '[ · ] · ⌘← · ⌘→',
     total: entries.length,
   };
 

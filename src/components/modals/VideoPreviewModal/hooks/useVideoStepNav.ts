@@ -4,7 +4,7 @@
  * 参数在弹窗「没有当前条就什么都不画」之前就齐了，所以按 hook 放在提前返回之上调用；
  * 两件事收在一起，是因为它们是同一组键位的两种语义，标题也跟着一起换：
  * - 翻篇方向由按下的那一下明说（`stepWithDirection`），这里不按序号猜；
- * - 程序坞窗里没有方括号这套键，提示串直接给空，标签里也就不带括号。
+ * - 程序坞窗里方括号不翻篇（那套键位切程序坞窗口去了），提示串直接给空，标签里也就不带括号。
  */
 
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
@@ -16,7 +16,7 @@ import type { VideoPreviewItem } from '../types';
 type UseVideoStepNavOptions = {
   /** 方向键归媒体还是翻篇 */
   arrowMode: VideoArrowMode;
-  /** 点图标打开的坞窗：没有方括号键 */
+  /** 点图标打开的坞窗：方括号切程序坞窗口，不翻篇 */
   dockWindow: boolean;
   /** 当前条在列表里的位置 */
   index: number;

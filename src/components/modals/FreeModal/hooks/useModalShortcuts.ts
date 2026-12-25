@@ -11,6 +11,8 @@
  *   「空格 = 点击当前焦点按钮」的默认行为——焦点常留在 header 图标上，不拦的话按空格会莫名
  *   翻到下一条 / 切了全屏；
  * - **`[` / `【`、`]` / `】` 上一篇 / 下一篇**（有 `nav`、没被禁用、且 `navKeys` 没关时）；
+ *   给了 `bracketNav` 的窗（点图标打开的程序坞恢复窗）改走它：方括号与 `←` / `→` 同一条路
+ *   切程序坞条目，不再翻窗内内容；
  * - **`←` / `→`**：给了 `onSeek` 时整组交给它快进 / 后退（压过翻篇与「切程序坞条目」，
  *   翻篇只剩方括号，切坞条目改走 `⌘←` / `⌘→`）；程序坞视频窗只在播放中或全屏时给，
  *   暂停时没给，落到下面那支用 `arrowNav` 切程序坞条目；普通弹窗默认同方括号翻篇；
@@ -93,17 +95,21 @@ type ModalShortcutsOptions = {
   /** 翻页配置；不传表示这扇窗没有翻页 */
   nav?: FreeModalNav;
   /**
-   * 方括号那套翻篇（`[` / `]`）是否生效，默认生效。
-   * 程序坞恢复出来的窗口传 `false`：这类窗的「上一个 / 下一个」只走 `←` / `→`
-   * （切程序坞条目）与 header 上的箭头，方括号不再翻内容——那套键位在坞窗里反复出错，
-   * 两条口子并存只会让「切一下到底切了什么」说不清。
+   * 方括号那套翻篇（`[` / `]`）走 `nav` 是否生效，默认生效。
+   * 程序坞恢复出来的窗口传 `false`：这类窗的「上一个 / 下一个」只指程序坞条目，
+   * 方括号改走 `bracketNav`（同一份步进）、方向键走 `arrowNav`，内容翻篇不再挂方括号。
    */
   navKeys?: boolean;
   /**
-   * 左右方向键的去向：程序坞恢复出来的窗口用它切程序坞条目，
-   * 方括号仍走 `nav` 翻内容；给了 `onSeek` 时方向键归媒体（压过它），切坞条目改走 `⌘←` / `⌘→`。
+   * 左右方向键的去向：程序坞恢复出来的窗口用它切程序坞条目；
+   * 给了 `onSeek` 时方向键归媒体（压过它），切坞条目改走 `⌘←` / `⌘→` 与方括号。
    */
   arrowNav?: FreeModalNav;
+  /**
+   * 方括号的去向：给了它，`[` / `]` 就按它走（程序坞窗口传与 `arrowNav` 同一份步进——
+   * 坞窗的「上一个 / 下一个」只有一种含义）。不传仍按 `nav` + `navKeys` 翻窗内内容。
+   */
+  bracketNav?: FreeModalNav;
   /** 切换全屏；不传表示没有全屏按钮 */
   onToggleFullscreen?: () => void;
   /** 切换播放 / 暂停；传了之后空格归媒体，不再关窗 */
@@ -146,6 +152,7 @@ export const useModalShortcuts = ({
   enabled,
   extraKeys,
   arrowNav,
+  bracketNav,
   nav,
   navKeys = true,
   onClose,
@@ -303,24 +310,43 @@ export const useModalShortcuts = ({
       }
 
       /*
-       * 程序坞窗口：媒体没吃方向键时，← / → 切程序坞条目（只有一条时无处可切，不动作）；
-       * 方括号仍留给窗内内容翻篇。
+       * 程序坞窗口的「切上一条 / 下一条」：方向键与方括号走同一条路，只有一份实现。
+       * 给了去向就整组吃掉（只有一条坞条目时 `disabled`、无处可切也不落回内容翻篇）——
+       * 同一扇窗里「上一个 / 下一个」只能有一个含义。
+       * 返回 `false` 表示这一组键没有坞条目去向，交给下面的内容翻篇。
        */
-      if (
-        arrowNav !== undefined &&
-        (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
-      ) {
-        if (arrowNav.disabled !== true) {
-          const arrowHandler =
-            event.key === 'ArrowLeft' ? arrowNav.onPrevious : arrowNav.onNext;
-
-          if (arrowHandler) {
-            event.preventDefault();
-            arrowHandler();
-          }
+      const stepDock = (target: FreeModalNav | undefined, step: 'prev' | 'next') => {
+        if (target === undefined) {
+          return false;
         }
 
-        return;
+        const handler = step === 'prev' ? target.onPrevious : target.onNext;
+
+        if (target.disabled !== true && handler) {
+          event.preventDefault();
+          handler();
+        }
+
+        return true;
+      };
+
+      /* 媒体没吃方向键时，← / → 切程序坞条目 */
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        if (stepDock(arrowNav, event.key === 'ArrowLeft' ? 'prev' : 'next')) {
+          return;
+        }
+      }
+
+      /* 方括号与方向键同一条路；坞窗里由 `navKeys: false` 关掉内容翻篇，只剩这一个含义 */
+      if (PREVIOUS_KEYS.has(event.key) || NEXT_KEYS.has(event.key)) {
+        if (
+          stepDock(
+            bracketNav,
+            PREVIOUS_KEYS.has(event.key) ? 'prev' : 'next',
+          )
+        ) {
+          return;
+        }
       }
 
       if (navKeys === false || nav === undefined || nav.disabled === true) {
@@ -355,6 +381,7 @@ export const useModalShortcuts = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     arrowNav,
+    bracketNav,
     closeOnSpace,
     copy,
     copyMessage,
