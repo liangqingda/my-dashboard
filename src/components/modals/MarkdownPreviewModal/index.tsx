@@ -231,6 +231,7 @@ const MarkdownPreviewModal = ({
           storageScope,
           title,
           ...(relativePath === undefined ? {} : { relativePath }),
+          ...(airdrop === undefined ? {} : { airdrop }),
         },
         surfaceId: dockOrigin === 'dock' ? dockId : undefined,
         title,
@@ -239,6 +240,7 @@ const MarkdownPreviewModal = ({
 
   useDockPreviewActions({
     Editor,
+    airdrop,
     documents,
     filter,
     id: dockOrigin === 'page' && dockable ? dockIdentity : undefined,

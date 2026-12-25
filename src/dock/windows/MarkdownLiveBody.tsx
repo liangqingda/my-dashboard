@@ -43,6 +43,7 @@ const MarkdownLiveBody = ({
   <>
     <MarkdownPreviewModal
       Editor={actions.Editor}
+      airdrop={actions.airdrop}
       dockId={entryId}
       dockOrigin="dock"
       documents={actions.documents}

@@ -6,6 +6,8 @@
 import { useMemo } from 'react';
 import type { ComponentType } from 'react';
 
+import type { AirdropTarget } from '@/contracts/files';
+
 import { useProvideMarkdownDockActions } from '../DockActions/hooks/useProvideMarkdownDockActions';
 import type {
   MarkdownDockActions,
@@ -40,10 +42,12 @@ type UseDockPreviewActionsOptions = {
   reference?: MarkdownPreviewDockReference;
   remove?: MarkdownPreviewRemove;
   storageScope: string;
+  airdrop?: AirdropTarget;
 };
 
 export const useDockPreviewActions = ({
   Editor,
+  airdrop,
   documents,
   filter,
   id,
@@ -69,6 +73,7 @@ export const useDockPreviewActions = ({
   const actions = useMemo<MarkdownDockActions>(
     () => ({
       Editor,
+      airdrop,
       documents,
       filter,
       loading,
@@ -92,6 +97,7 @@ export const useDockPreviewActions = ({
     }),
     [
       Editor,
+      airdrop,
       documents,
       filter,
       loading,

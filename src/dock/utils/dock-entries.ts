@@ -16,6 +16,7 @@ import type {
   MediaDockItem,
 } from '../types';
 
+import { decodeAirdropTarget } from './dock-airdrop';
 import { collapseSameNoteEntries, dropSameNoteEntries } from './dock-note-merge';
 import { sortDockEntriesByKind } from './dock-groups';
 
@@ -64,7 +65,9 @@ const decodeEntry = (value: unknown): DockEntry | null => {
   const { snapshot } = value;
 
   switch (value.kind) {
-    case 'markdown-preview':
+    case 'markdown-preview': {
+      const airdrop = decodeAirdropTarget(snapshot.airdrop);
+
       return isText(snapshot.title) && isText(snapshot.storageScope)
         ? {
             ...base,
@@ -75,9 +78,12 @@ const decodeEntry = (value: unknown): DockEntry | null => {
               ...(isText(snapshot.relativePath)
                 ? { relativePath: snapshot.relativePath }
                 : {}),
+              ...(airdrop === undefined ? {} : { airdrop }),
             },
           }
         : null;
+    }
+
     case 'record-detail':
       return isText(snapshot.recordId) && isText(snapshot.title)
         ? {

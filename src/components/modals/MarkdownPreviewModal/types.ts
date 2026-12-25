@@ -883,6 +883,8 @@ export type MarkdownDockActions = {
   reference?: MarkdownPreviewDockReference;
   /** 页面偏好命名空间 */
   storageScope: string;
+  /** 隔空投送目标：坞窗照页面那一条投，恢复窗从快照里取 */
+  airdrop?: AirdropTarget;
   /** 标题 */
   title: string;
 };

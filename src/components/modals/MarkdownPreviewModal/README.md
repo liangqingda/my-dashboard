@@ -19,7 +19,7 @@
 | `loading` | `boolean`（可选） | 正文是否还在取。为 `true` 时在目录列 + 正文区之上盖一层加载遮罩、居中转圈，不渲染 Markdown，标题目录不可点，刷新与编辑入口一并收起（没有正文可编辑，也不该把空串写成一篇空文档）。打开 / 翻篇 / 刷新过程中由调用方传 |
 | `position` | `{ index: number; total: number }`（可选） | 展示「第几 / 共几」 |
 | `relativePath` | `string`（可选） | 文档的相对路径（相对其记录仓库根目录）；提供后 header 出现复制图标按钮，不传则不显示。组件不拼路径，由调用方给 |
-| `airdrop` | `AirdropTarget`（可选） | 这一篇对应的**本地文件**：`{ source, name }`（仓库键 + 相对路径，笔记页用）或 `{ path }`（绝对路径，文件页用，见 `src/contracts/files.ts`）；提供后 header 出现隔空投送按钮，不传则不显示。**非本地来源的预览（草稿、纯静态托管里的示例）不给这一项**，按钮就不会出现；「这台机器能不能投」由按钮自己判（macOS + 本机接口），组件不判 |
+| `airdrop` | `AirdropTarget`（可选） | 这一篇对应的**本地文件**：`{ source, name }`（仓库键 + 相对路径，笔记页用）或 `{ path }`（绝对路径，文件页用，见 `src/contracts/files.ts`）；提供后 header 出现隔空投送按钮，不传则不显示。**非本地来源的预览（草稿、纯静态托管里的示例）不给这一项**，按钮就不会出现；「这台机器能不能投」由按钮自己判（macOS + 本机接口），组件不判。收坞时这一项随 `DockActions` 与快照走，见下面「隔空投送」 |
 | `onClose` | `() => void` | 关闭 |
 | `onMinimize` | `() => void`（可选） | 页面弹窗「最小化到程序坞」时改走它（只隐藏弹窗、保留页面 active 状态）；不传则等同 `onClose` |
 | `onPrevious` | `(() => void) \| null`（可选） | 上一篇；`null` 表示到头，按钮置灰 |
@@ -425,7 +425,9 @@ header 固定操作组末尾那颗（`headerFixedTail`：排在收坞按钮右�
 - **只在本地打开的那一份上出现**：草稿预览、没有对应文件的记录集不给 `airdrop`；宿主不是 macOS
   或没有本机接口时，那颗按钮自己返回空，与「没传」同一个结果（不留孤线）；
 - 按钮本体是公共的 [`PreviewAirDrop`](../../buttons/PreviewAirDrop/README.md)（尺寸、`tipDark`、
-  「隔空投送 <文件名>」的标签都收在它那儿），状态（发送中）、提示与错误文案归 [`AirDropButton`](../../buttons/AirDropButton/README.md)。
+  「隔空投送 <文件名>」的标签都收在它那儿），状态（发送中）、提示与错误文案归 [`AirDropButton`](../../buttons/AirDropButton/README.md)；
+- 收进程序坞后这颗按钮**跟着走**：页面这一份登记进 `DockActions`，恢复窗从快照的 `airdrop` 取
+  （见 [`docs/dock.md`](../../../../docs/dock.md)），否则同一篇笔记在页里能投、收坞后按钮消失。
 
 ### 删除
 

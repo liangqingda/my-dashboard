@@ -110,6 +110,7 @@ const FallbackMarkdownModal = ({
   return (
     <MarkdownPreviewModal
       Editor={Editor}
+      airdrop={entry.snapshot.airdrop}
       back={note.back}
       dockId={entry.id}
       dockOrigin="dock"

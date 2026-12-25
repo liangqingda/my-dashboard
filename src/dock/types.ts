@@ -7,6 +7,8 @@
  * 所以切到别的页面、刷新之后仍能点开程序坞里的项目。
  */
 
+import type { AirdropTarget } from '@/contracts/files';
+
 /**
  * Markdown 预览窗口恢复所需的最小快照：只留定位信息，正文按笔记名从仓库重读。
  * 正文动辄几十 KB，进 localStorage 没有意义——现象是页面不在时首帧空着，
@@ -16,6 +18,8 @@ export type MarkdownDockSnapshot = {
   title: string;
   storageScope: string;
   relativePath?: string;
+  /** 收起时页面已知的隔空投送目标：页内笔记只报仓库名 + 文件名，恢复窗照样能投 */
+  airdrop?: AirdropTarget;
 };
 
 /** 记录详情窗口的快照：只记 ID 与标题，正文由详情组件自己按 ID 取 */
