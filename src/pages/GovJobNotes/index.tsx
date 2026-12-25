@@ -184,6 +184,7 @@ const GovJobNotes = () => {
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
       gridTrail.node.entries.map((item) => ({
+        airdrop: { name: item.name, source: 'gov-job' },
         group: { key: item.kind, label: KIND_LABELS[item.kind] },
         tag: {
           label: KIND_LABELS[item.kind],

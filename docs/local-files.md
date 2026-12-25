@@ -10,7 +10,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `server/files/files.ts` | 路由壳：`GET /api/files`（未带 `dir` 回落主目录）、`GET /api/files?dir=…`、`GET /api/files/content?path=…`（视频按 Range 流式读）、`GET /api/files/image?path=…`（图片字节；浏览器解不了的 HEIC / HEIF / TIFF 转 JPEG）、`GET /api/files/thumb?path=…`（图片 / 视频缩略图，网格用）、`GET /api/files/video-apps`（能播视频的本机应用）、`GET /api/files/app-icon?path=…`（应用图标 PNG）、`GET /api/files/app-residue?path=…`（卸载残留清单）、`GET /api/files/markdown?path=…`（读一篇 Markdown 正文，供内置预览）、`POST /api/files/open-app`（打开应用包）、`POST /api/files/pick-dir`（系统目录选择框）、`POST /api/files/new-folder`、`POST /api/files/rename`、`POST /api/files/move`、`POST /api/files/delete`、`POST /api/files/open`（交给外部播放器）、`POST /api/files/open-editor`（body `{ path, kind? }`：用 VSCode 打开文本文件，`kind: 'folder'` 时把文件夹作为工作目录）、`POST /api/files/open-folder`（body `{ path }`：在访达中打开文件夹）、`POST /api/files/uninstall-app`、`POST /api/files/eject`（body `{ dir, killPids? }`：推出当前目录所在的外接盘，返回 `{ result }`）、`POST /api/files/capture`（视频帧截图写目录，缺省桌面）、`POST /api/files/crop`（body `{ path, dataUrl, mode, dir? }`：保存图片裁剪结果）、`POST /api/files/wallpaper`（body `{ path }`：把一张本机图片设为桌面墙纸），错误归类成 HTTP 状态码 |
+| `server/files/files.ts` | 路由壳：`GET /api/files`（未带 `dir` 回落主目录）、`GET /api/files?dir=…`、`GET /api/files/content?path=…`（视频按 Range 流式读）、`GET /api/files/image?path=…`（图片字节；浏览器解不了的 HEIC / HEIF / TIFF 转 JPEG）、`GET /api/files/thumb?path=…`（图片 / 视频缩略图，网格用）、`GET /api/files/video-apps`（能播视频的本机应用）、`GET /api/files/app-icon?path=…`（应用图标 PNG）、`GET /api/files/app-residue?path=…`（卸载残留清单）、`GET /api/files/markdown?path=…`（读一篇 Markdown 正文，供内置预览）、`POST /api/files/open-app`（打开应用包）、`POST /api/files/pick-dir`（系统目录选择框）、`POST /api/files/new-folder`、`POST /api/files/rename`、`POST /api/files/move`、`POST /api/files/delete`、`POST /api/files/open`（交给外部播放器）、`POST /api/files/open-editor`（body `{ path, kind? }`：用 VSCode 打开文本文件，`kind: 'folder'` 时把文件夹作为工作目录）、`POST /api/files/open-folder`（body `{ path }`：在访达中打开文件夹）、`POST /api/files/uninstall-app`、`POST /api/files/eject`（body `{ dir, killPids? }`：推出当前目录所在的外接盘，返回 `{ result }`）、`POST /api/files/capture`（视频帧截图写目录，缺省桌面）、`POST /api/files/crop`（body `{ path, dataUrl, mode, dir? }`：保存图片裁剪结果）、`POST /api/files/wallpaper`（body `{ path }`：把一张本机图片设为桌面墙纸）、`POST /api/files/airdrop`（body `{ targets }`：把一批文件递进系统 AirDrop 面板，回 `{ count }`），错误归类成 HTTP 状态码 |
 | `server/files/files-store.ts` | 路径校验、条目归类、应用包从文件夹里分出来单独成列、文件夹直属条目计数与直属图片数、内含分类摘要与「直属是否含应用包」，供类型筛选过滤文件夹、文件归类（视频 / PDF / Markdown / App / 其它）标记、可交给 VSCode 打开的文本类标记（`editorOpenable`）、选择器脚本拼装，以及新建 / 重命名 / 移动 / 删除的写盘与冲突拒绝、错误文案与错误码收口；文件摘要带 `cloudPlaceholder`（iCloud 云端占位） |
 | `server/files/files-cloud.ts` | iCloud 云端占位识别（按 `stat.blocks === 0` 判定）与按需下载：`brctl download` 触发 CloudDocs 拉取后轮询块占用直到落地，超时抛错；图片预览与缩略图取数前先确保本地已落地 |
 | `server/files/files-handles.ts` | 本进程的读流登记表：`openTrackedStream` 打开即登记、`close` 自动销号，`releaseStreamsUnder` 在推出外接盘前把这一卷下的读流全部销毁并等它们真的关掉。读流生命周期只跟一次响应走，**不在模块里缓存句柄**——缓存一条流等于把整块盘的寿命绑在页面停留时长上 |
@@ -20,6 +20,7 @@
 | `server/files/files-video-apps.ts` | 能播视频的应用清单：扫 `/Applications`、`/System/Applications` 与 `~/Applications` 顶层的 `.app`，读 `Info.plist` 的 `CFBundleDocumentTypes`，声明了视频统一类型标识（或视频扩展名）的才算，按应用名去重；再剔掉 `EXCLUDED_VIDEO_APPS` 里那批「顺带能放视频、但不是播放器」的应用（网盘 / 阅读 / 聊天 / 音乐 / 系统 QuickTime） |
 | `server/files/files-thumbs.ts` | 列表缩略图：图片用 `sips` 按请求档位（128 / 256 / 384 / 512，缺省 512）缩成 JPEG、视频用 `qlmanage` 抽 QuickLook 一帧再转 JPEG，按「路径 + 体积 + 修改时间 + 档位」缓存在临时目录，转码并发上限 2；转不出来的返回 null，前端回落分类图标 |
 | `server/files/files-wallpaper.ts` | 桌面墙纸：编译一次原生 Swift 助手（缓存在 `node_modules/.cache`），把 `Index.plist` 里所有桌面空间 / 屏幕的 `Desktop` 选项换成这张图（`Idle` 不动，写前备份成 `Index.plist.dashboard.bak`），再重启 `WallpaperAgent` 让桌面刷新（它只在启动时读配置）；编译器缺失时提示装 Xcode 命令行工具 |
+| `server/files/files-airdrop.ts` | 隔空投送：编译一次原生 Swift 助手（缓存在 `node_modules/.cache`，服务启动时后台预热），用 `NSSharingService(named: .sendViaAirDrop)` 把文件递进系统 AirDrop 面板，之后挑设备 / 进度 / 结果都归系统，助手在面板关掉时自行退出；入参认绝对路径与「记录仓库 + 相对路径」两种（按 `english-notes` / `english-grammar` / `tech` / `gov-job` 各仓库根解析），只收常规文件、一次最多 20 份，非 darwin 回 `ENOTSUP` |
 | `server/files/xml-plist.ts` | Apple 的 XML plist 小解析器（对象 / 数组 / 字符串 / 数字 / 布尔 / base64 `<data>`）；服务 mobile asset 清单这类带二进制块的 plist——这种文件 `plutil -convert json` 直接报错 |
 | `server/files/files-open.ts` | 外部打开：按「指定应用 → IINA → 系统默认」逐级回落，`open -a <app>` 成功即返回实际用上的应用名；只认 VSCode 的 `openFileInVSCode` / `openFolderInVSCode`（正式版 → Insiders，都找不到就报错，不回落播放器 / 系统默认），以及把文件夹交给系统 `open` 落到访达的 `openFolderInFinder`；三者的路径校验（绝对路径、存在、文件 / 文件夹类型对得上）走同一份 `resolveOpenablePath` |
 | `server/files/files-markdown.ts` | 内置 Markdown 预览的取数：只收绝对路径的 `.md` / `.markdown` 常规文件，超过 8 MB 按 `EFBIG` 拒收（413，提示改用编辑器）；iCloud 占位先触发下载再整篇读回 |
@@ -97,6 +98,20 @@
   以及把设置改成「外部应用」后点视频直接交给播放器（`useVideoPreview` 的分流，不开弹窗）；
   由页面的 `useVideoPreview` 接成提示；列表里指针停在视频条目上时还会用 `Range` 预取前 512KB 文件头
   （`src/pages/Files/utils/video-prefetch.ts`，同路径一分钟内只拉一次），点开时首帧不必再等一次往返。
+- **隔空投送**：`POST /api/files/airdrop`（body `{ targets }`）把文件交给系统 AirDrop 面板。
+  浏览器没有能唤起隔空投送的 API，唯一路径是本机中间件起原生助手（`files-airdrop.ts`，
+  `NSSharingService(named: .sendViaAirDrop)`）；面板里挑附近设备、发送进度与结果全归系统，
+  中间件只做「解析路径 → 校验是常规文件 → 起助手」这一段。
+  `targets` 两种写法：文件页给 `{ path }` 绝对路径；笔记页只持有仓库内相对路径，给
+  `{ source, name }`（`english-notes` / `english-grammar` / `tech` / `gov-job`），由中间件按各仓库根解析——
+  笔记页因此不必知道仓库装在哪、列表 payload 也不必改成绝对路径。
+  只收常规文件（文件夹、应用、不存在的路径一律拒），一次最多 20 份，重复路径去重；
+  非 darwin 宿主回 `ENOTSUP`。
+  入口：图片 / 视频 / Markdown 三个预览弹窗的 header（投当前这一份）、文件页网格瓦片与表格操作列、
+  以及各笔记页的网格条目与表格 / 看板行尾。**不受理的**：文件夹与 `.app`（没有可投的单个文件）、
+  英语知识库的记录集（`learning-records/*.json` 里的数据条目）。
+  前端只在前端侧判一次「出不出这颗按钮」：`canAirDrop()` 要求宿主带本机接口且
+  `GET /api/capabilities` 回的 `platform` 是 `darwin`，其余宿主整颗不渲染（不是禁灰）。
 - **Markdown 内置预览**：点 `category: markdown` 的条目打开内置 `MarkdownPreviewModal`，正文由
   `GET /api/files/markdown?path=` 单篇读回（只认绝对路径与 `.md` / `.markdown`；超过 8 MB 拒收并提示改用编辑器；
   iCloud 占位先 `brctl download` 再读）。翻篇基于当前目录的 Markdown 列表，刷新只重读这一篇。

@@ -29,12 +29,14 @@ hover 底色与图标放大一档）。打开「分组展示」时按条目类�
   `onNavigateParent`（`onNavigateParent={trail.canGoUp ? trail.goToParent : undefined}`，表格与网格同一条键位）。
   键位监听只在 `MenuContentLayout` 里，页面不自己监听 `keydown`；所有用 `CollectionGrid` 的网格都要挂，
   别只在文件页挂一份。
-- **条目悬停操作只有两颗：加入 / 移出程序坞、复制**，都浮在图源盒右上角同一条操作条里，
-  走公共 `NoteRowActions`——与表格行、看板行同一份图标、文案与冒泡口径。两颗各自按页面给不给出现：
+- **条目悬停操作三颗：加入 / 移出程序坞、复制、隔空投送**，都浮在图源盒右上角同一条操作条里，
+  走公共 `NoteRowActions`——与表格行、看板行同一份图标、文案与冒泡口径。每颗各自按页面给不给出现：
   `entries[].copy` 给了就有复制（`text` 写进剪贴板，笔记页是相对路径、英语知识库是记录 ID），
   `entries[].dock` 给了就有程序坞（`docked` 决定去画「加入」还是「从程序坞移除」，`onToggle` 收到的
-  是按钮本体，当飞入起点）。**两个值都由页面给**——组件不判这段文本是什么，也不替页面拼、
-  不自己调 `useNoteDock` / `useRecordDock`。文件夹没有路径也没有对应的坞条目，两颗都不给。
+  是按钮本体，当飞入起点），`entries[].airdrop` 给了就有隔空投送（投这一份本地文件，排在复制之后；
+  非 macOS / 纯静态托管由那颗按钮自己收掉）。**三个值都由页面给**——组件不判这段文本是什么，
+  也不替页面拼、不自己调 `useNoteDock` / `useRecordDock`。文件夹没有路径也没有对应的坞条目，
+  三颗都不给；记录集（`learning-records/*.json` 这类数据条目）没有独立文件可投，不给 `airdrop`。
   删除这类要确认的写操作仍留在表格与详情弹窗里。
 - **它跟文件页是同一条操作条**：底片走公共 `TileActionBar`（深底 + `tipDark` 浅图标 + 折行），
   角位由这里自己的 `index.scss` 给（`top` / `right` 4px，与文件页同一个角），不抄底片配方。
@@ -48,7 +50,7 @@ hover 底色与图标放大一档）。打开「分组展示」时按条目类�
 | --- | --- |
 | `trail` | 路径条分段；最后一段是当前文件夹，不传 `onClick` 只展示（第一段自动配「家」图标 `IconHome`，与文件页面包屑的根同一颗） |
 | `folders` | 这一层的文件夹：`count` 是这棵子树的条目数；分组展示时自成「文件夹」段，段位见 `groupOrder` |
-| `entries` | 这一层的条目：`meta` 一行补充文案、`tag` 末行状态徽标（`{ label, color }`，排在 `meta` 之后，中间隔一条短竖线，外壳统一渲染成 Badge）、`group` 这一条属于哪个类型段（`{ key, label }`，分组展示按它切段；不分组的页面可以不给，真开了分组会一起收进「其它」段）、`updatedMs` 最近更新时间（毫秒，段序按段内最新一条倒序）、`copy` 给悬停复制的文案与值（`{ label, text }`）、`dock` 给程序坞那颗的去向与动作（`{ docked, onToggle }`） |
+| `entries` | 这一层的条目：`meta` 一行补充文案、`tag` 末行状态徽标（`{ label, color }`，排在 `meta` 之后，中间隔一条短竖线，外壳统一渲染成 Badge）、`group` 这一条属于哪个类型段（`{ key, label }`，分组展示按它切段；不分组的页面可以不给，真开了分组会一起收进「其它」段）、`updatedMs` 最近更新时间（毫秒，段序按段内最新一条倒序）、`copy` 给悬停复制的文案与值（`{ label, text }`）、`dock` 给程序坞那颗的去向与动作（`{ docked, onToggle }`）、`airdrop` 给隔空投送那一份的目标（`{ path }` 绝对路径 / `{ source, name }` 仓库键 + 相对路径，见 `src/contracts/files.ts`；不给就没有这一颗） |
 | `countUnit` | 文件夹计数单位（「篇」「条」） |
 | `empty` | 空态文案：页面按「筛过没有」与「这一层本来就没有」给不同说法 |
 | `onOpenFolder` / `onOpenEntry` | 进下一层 / 打开一条 |

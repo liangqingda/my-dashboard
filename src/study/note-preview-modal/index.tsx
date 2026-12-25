@@ -86,6 +86,14 @@ const NotePreviewModal = ({
 
   return (
     <MarkdownPreviewModal
+      airdrop={
+        active
+          ? {
+              name: active.path,
+              source: active.path.startsWith('grammar/') ? 'english-grammar' : 'tech',
+            }
+          : undefined
+      }
       back={back}
       /* 收坞由页面弹窗自己收（与另外三个笔记页同一档）；叠在主预览上的引用层再收一层没有意义 */
       dockable={!standalone}

@@ -134,6 +134,7 @@ const NotePreviewModal = ({
 
   return (
     <MarkdownPreviewModal
+      airdrop={active ? { name: active.note, source: 'tech' } : undefined}
       back={back}
       dockable={!standalone}
       documents={documents}

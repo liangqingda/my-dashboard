@@ -32,7 +32,9 @@
  * - `POST /api/files/open`：body `{ path, app? }` 用外部播放器打开（`app` 优先，其次 IINA，再回落系统默认），返回 `{ app }`；
  * - `POST /api/files/open-editor`：body `{ path, kind? }` 用 VSCode 打开一个文本文件或文件夹（`kind: 'folder'`），
  *   返回实际用上的应用名；
- * - `POST /api/files/open-folder`：body `{ path }` 在访达中打开一个文件夹，返回 `{ app: 'Finder' }`。
+ * - `POST /api/files/open-folder`：body `{ path }` 在访达中打开一个文件夹，返回 `{ app: 'Finder' }`；
+ * - `POST /api/files/airdrop`：body `{ targets }` 把一批文件交给系统隔空投送面板
+ *   （目标是 `{ path }` 绝对路径或 `{ source, name }` 记录仓库内的相对路径），返回 `{ count }`。
  *
  * 写操作与媒体接口仅限本机宿主中间件，纯静态托管不带这些接口；列表只给摘要，视频内容按需流式读取。
  */
@@ -42,11 +44,16 @@ import { pipeline } from 'node:stream';
 import type { ReadStream } from 'node:fs';
 import { Router } from 'express';
 
-import type { DirListing } from '../../src/contracts/files.ts';
+import type {
+  AirdropSource,
+  AirdropTarget,
+  DirListing,
+} from '../../src/contracts/files.ts';
 
 import { isSameOrigin } from '../shared/middleware-host.ts';
 import { errorCode } from '../shared/http-error.ts';
 
+import { openAirDrop, warmAirDrop } from './files-airdrop.ts';
 import { appIconPng } from './files-app-icons.ts';
 import { cropImageFile } from './files-crop.ts';
 import { probeVideoDurations, warmDurationHelper } from './files-durations.ts';
@@ -217,6 +224,41 @@ const bodyPaths = (body: Record<string, unknown>, key: string): string[] => {
   );
 
   return [...new Set(paths)].slice(0, DURATION_PATH_LIMIT);
+};
+
+/**
+ * 从 body 取隔空投送目标：认 `{ path }` 与 `{ source, name }` 两种形状，认不出的条目丢掉。
+ * 路径是否真的存在、仓库键认不认识，都在 `files-airdrop.ts` 那一层判。
+ */
+const bodyAirdropTargets = (body: Record<string, unknown>): AirdropTarget[] => {
+  const raw = body.targets;
+
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+
+  return raw.flatMap((item): AirdropTarget[] => {
+    if (typeof item !== 'object' || item === null) {
+      return [];
+    }
+
+    const { name, path: filePath, source } = item as Record<string, unknown>;
+
+    if (typeof filePath === 'string' && filePath.trim()) {
+      return [{ path: filePath }];
+    }
+
+    if (
+      typeof source === 'string' &&
+      source &&
+      typeof name === 'string' &&
+      name.trim()
+    ) {
+      return [{ source: source as AirdropSource, name }];
+    }
+
+    return [];
+  });
 };
 
 /**
@@ -464,9 +506,11 @@ export const warmFileHelpers = (): void => {
   warmNativePicker();
   warmWallpaperHelper();
   warmDurationHelper();
+  warmAirDrop();
 };
 
-export const files = (): Router => {
+/** @param root 项目根：隔空投送按它推同级记录仓库的目录 */
+export const files = (root: string): Router => {
   const router = Router();
 
   router.use('/api/files', async (req, res) => {
@@ -713,6 +757,33 @@ export const files = (): Router => {
         res.end(JSON.stringify({ app }));
       } catch (error) {
         sendErrorResponse(res, error, '在访达中打开失败');
+      }
+
+      return;
+    }
+
+    if (pathname === '/airdrop') {
+      if (req.method !== 'POST') {
+        res.statusCode = 405;
+        res.end(JSON.stringify({ message: '不支持的请求方法' }));
+
+        return;
+      }
+
+      if (!isSameOrigin(req)) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ message: '跨站请求被拒绝' }));
+
+        return;
+      }
+
+      try {
+        const body = await readJsonBody(req);
+        const count = await openAirDrop(root, bodyAirdropTargets(body));
+
+        res.end(JSON.stringify({ count }));
+      } catch (error) {
+        sendErrorResponse(res, error, '隔空投送失败');
       }
 
       return;

@@ -131,6 +131,7 @@ const NotesTable = memo(({
         <FreeTable.ActionTd className={styles.actionWidth}>
           <FreeTable.ActionGroup>
             <NoteRowActions
+              airdrop={{ name: row.note.name, source: 'english-notes' }}
               bare
               docked={dockedNoteKeys.has(row.note.name)}
               onToggleDock={(sourceEl) =>

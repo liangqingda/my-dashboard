@@ -115,9 +115,12 @@ const CollectionGrid = ({
   const renderEntryTile = (entry: CollectionEntry) => (
     <GridTile
       actions={
-        entry.dock === undefined && entry.copy === undefined ? undefined : (
+        entry.airdrop === undefined &&
+        entry.dock === undefined &&
+        entry.copy === undefined ? undefined : (
           <TileActionBar className={styles.entryAction}>
             <NoteRowActions
+              airdrop={entry.airdrop}
               copyLabel={entry.copy?.label}
               docked={entry.dock?.docked}
               iconSize={ACTION_ICON_SIZE}

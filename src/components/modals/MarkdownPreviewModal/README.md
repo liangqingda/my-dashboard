@@ -19,6 +19,7 @@
 | `loading` | `boolean`（可选） | 正文是否还在取。为 `true` 时在目录列 + 正文区之上盖一层加载遮罩、居中转圈，不渲染 Markdown，标题目录不可点，刷新与编辑入口一并收起（没有正文可编辑，也不该把空串写成一篇空文档）。打开 / 翻篇 / 刷新过程中由调用方传 |
 | `position` | `{ index: number; total: number }`（可选） | 展示「第几 / 共几」 |
 | `relativePath` | `string`（可选） | 文档的相对路径（相对其记录仓库根目录）；提供后 header 出现复制图标按钮，不传则不显示。组件不拼路径，由调用方给 |
+| `airdrop` | `AirdropTarget`（可选） | 这一篇对应的**本地文件**：`{ source, name }`（仓库键 + 相对路径，笔记页用）或 `{ path }`（绝对路径，文件页用，见 `src/contracts/files.ts`）；提供后 header 出现隔空投送按钮，不传则不显示。**非本地来源的预览（草稿、纯静态托管里的示例）不给这一项**，按钮就不会出现；「这台机器能不能投」由按钮自己判（macOS + 本机接口），组件不判 |
 | `onClose` | `() => void` | 关闭 |
 | `onMinimize` | `() => void`（可选） | 页面弹窗「最小化到程序坞」时改走它（只隐藏弹窗、保留页面 active 状态）；不传则等同 `onClose` |
 | `onPrevious` | `(() => void) \| null`（可选） | 上一篇；`null` 表示到头，按钮置灰 |
@@ -411,6 +412,19 @@ header 右侧的复制图标按钮（排在刷新之前、只在预览态出现�
 - 点一下把这串相对路径（相对文档所在记录仓库根目录，如 `notes/x.md`）写进剪贴板，
   图标 1.5 秒内变成对勾；尺寸与同排图标同档（15px / sm），**编辑态与草稿预览不显示**；
 - 路径由调用方拼，组件不假设文件落在哪里（按钮本体是公共的 `src/components/buttons/CopyIconButton`）。
+
+### 隔空投送
+
+复制按钮右边那颗（同在文档操作组里，**调用方传 `airdrop` 才出现**）：
+
+- 点一下把**这一篇本地文件**递进系统 AirDrop 面板：网页侧没有唤起 AirDrop 的 API，真正干活的是
+  本机中间件起的那支 Swift 助手（`POST /api/files/airdrop`，见 `docs/local-files.md`）；
+- 笔记页只持有仓库内相对路径，所以给 `{ source, name }`（`english-notes` / `english-grammar` /
+  `tech` / `gov-job`），由中间件按仓库根解析；文件页的 Markdown 给 `{ path }` 绝对路径；
+- **只在本地打开的那一份上出现**：草稿预览、没有对应文件的记录集不给 `airdrop`；宿主不是 macOS
+  或没有本机接口时，那颗按钮自己返回空，与「没传」同一个结果（不留孤线）；
+- 按钮本体是公共的 [`AirDropButton`](../../buttons/AirDropButton/README.md)，状态（发送中）、
+  提示与错误文案都归它。
 
 ### 删除
 

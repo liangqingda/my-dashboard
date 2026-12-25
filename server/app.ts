@@ -27,7 +27,7 @@ export const createApi = (root: string, mode: 'dev' | 'preview') => {
   app.use(techNotes(root));
   app.use(studyNotes(root, 'study'));
   app.use(studyNotes(root, 'grammar'));
-  app.use(files());
+  app.use(files(root));
   app.use(databases());
   app.use(agentProxy());
 

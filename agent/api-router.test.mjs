@@ -16,7 +16,11 @@ test('Express registers local routes before the agent proxy', async () => {
 
   try {
     const capabilities = await fetch(`${base}/api/capabilities`);
-    assert.deepEqual(await capabilities.json(), { local: true });
+    /* 能力探测同时报宿主系统：隔空投送这类只在 macOS 出现的入口靠它收口 */
+    assert.deepEqual(await capabilities.json(), {
+      local: true,
+      platform: process.platform,
+    });
 
     const runtime = await fetch(`${base}/api/runtime`);
     const info = await runtime.json();

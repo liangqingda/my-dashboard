@@ -190,6 +190,7 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
       levelRecords.map((record) => ({
+        airdrop: { name: record.note, source: 'tech' },
         tag: record.mastered ? { label: '已掌握', color: 'teal' } : undefined,
         copy: { label: '复制相对路径', text: record.note },
         dock: {

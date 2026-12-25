@@ -93,6 +93,7 @@ const NotePreviewModal = ({
 
   return (
     <MarkdownPreviewModal
+      airdrop={active ? { name: active.name, source: 'gov-job' } : undefined}
       back={back}
       dockable={!standalone}
       documents={documents}

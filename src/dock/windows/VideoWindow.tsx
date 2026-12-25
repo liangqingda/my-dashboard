@@ -106,6 +106,7 @@ const VideoWindowBody = ({
     <>
       <VideoPreviewModal
         activeId={activeId}
+        airdrop
         blocked={blocked}
         dockId={entry.id}
         dockOrigin="dock"

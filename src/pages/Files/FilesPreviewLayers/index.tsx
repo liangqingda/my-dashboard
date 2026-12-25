@@ -162,6 +162,7 @@ const FilesPreviewLayers = ({
   <div className={styles.layers}>
     <VideoPreviewModal
       activeId={videoActiveId}
+      airdrop
       blocked={blocked}
       externalApp={externalApp}
       items={videoItems}
@@ -179,6 +180,7 @@ const FilesPreviewLayers = ({
 
     <ImagePreviewModal
       activeId={imageActiveId}
+      airdrop
       blocked={blocked}
       items={imageItems}
       onClose={onCloseImage}
@@ -195,6 +197,10 @@ const FilesPreviewLayers = ({
     />
 
     <MarkdownPreviewModal
+      /* 正文由本机接口按路径读回，文件就在这一层：给路径就能投送；没有在预览时不给 */
+      airdrop={
+        markdown.activeId === null ? undefined : { path: markdown.activeId }
+      }
       dockable={false}
       documents={markdownDocuments}
       loading={markdown.loading}

@@ -9,6 +9,7 @@
  * - 文件夹：用 VSCode 打开 / 在访达中打开（视图给了回调才画）+ 重命名 + 删除，
  *   另有可选的「加入 / 移出待拖拽区」；
  * - 文件：重命名 + 删除；图片另有墙纸 / 网站背景；图片与视频另有程序坞（一颗，按条目状态换去向）；
+ *   每个文件都有一颗隔空投送（非 macOS / 纯静态托管由那颗按钮自己收掉，文件夹与应用没有——只投文件）；
  * - 应用：只有卸载；系统自带应用整组不画（别给一颗删不掉的卸载）。
  *
  * 其余：图标按钮 `sm` 档 + 16px；瓦片形态坐在公共 `TileActionBar` 的深底片上（按钮传 `tipDark`），
@@ -29,6 +30,7 @@ import {
   IconWindowOff,
 } from '@tabler/icons-react';
 
+import AirDropButton from '@/components/buttons/AirDropButton';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import TileActionBar from '@/components/panels/TileActionBar';
 import { cx } from '@/utils/cx';
@@ -245,6 +247,13 @@ const EntryTileActions = memo(
           >
             <IconBackground size={ACTION_ICON_SIZE} />
           </FreeIconAction>
+        ) : null}
+        {isFile ? (
+          <AirDropButton
+            label={`隔空投送 ${entry.name}`}
+            targets={[{ path: entry.path }]}
+            tipDark={isOnMedia}
+          />
         ) : null}
         {pendingAction}
         {isApp || onEdit === undefined ? null : (

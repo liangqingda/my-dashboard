@@ -30,6 +30,7 @@
 
 import { useRef, useState } from 'react';
 
+import AirDropButton from '@/components/buttons/AirDropButton';
 import FreeImage from '@/components/file-preview/FreeImage';
 import FreeImageSelection from '@/components/file-preview/FreeImageSelection';
 import PreviewCounter from '@/components/feedback/PreviewCounter';
@@ -62,6 +63,7 @@ import styles from './index.scss';
 
 const ImagePreviewModal = ({
   activeId,
+  airdrop = false,
   blocked = false,
   dockId,
   dockOrigin = 'page',
@@ -241,6 +243,22 @@ const ImagePreviewModal = ({
       </>
     ) : null;
 
+  /**
+   * 隔空投送：自成一组、排在最后（投出去是「离开这台机器」的动作，与改名 / 换背景不同类）。
+   * 条目 id 就是文件绝对路径，翻篇后跟着当前这张走；裁剪态整组收起。
+   */
+  const airdropAction =
+    !cropping && airdrop ? (
+      <>
+        <HeaderDivider />
+        <AirDropButton
+          label={`隔空投送 ${activeItem.name}`}
+          targets={[{ path: activeItem.id }]}
+          tipDark
+        />
+      </>
+    ) : null;
+
   return (
     <FreeModal
       beforeMinimize={exit}
@@ -279,6 +297,7 @@ const ImagePreviewModal = ({
           />
           {entryActions}
           {backgroundActions}
+          {airdropAction}
         </>
       }
       /*

@@ -231,6 +231,11 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
   const gridEntries = useMemo<CollectionEntry[]>(
     () =>
       levelRecords.map((record) => ({
+        /* 语法篇在英语仓库、技术学习在 learn-tech：中间件按仓库键找根目录，页面只报这一篇是谁 */
+        airdrop: {
+          name: record.path,
+          source: scope === 'english-grammar' ? 'english-grammar' : 'tech',
+        },
         copy: { label: '复制相对路径', text: record.path },
         dock: {
           docked: noteDock.dockedNoteKeys.has(record.title),
@@ -245,7 +250,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
         title: record.title,
         updatedMs: isoMs(record.updatedAt),
       })),
-    [levelRecords, noteDock.dockedNoteKeys, toggleRecordDock],
+    [levelRecords, noteDock.dockedNoteKeys, scope, toggleRecordDock],
   );
 
   /** 网格里点开一篇：键 → 记录，再走与表格同一套打开逻辑（已在坞里就不开第二扇） */

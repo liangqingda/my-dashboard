@@ -16,6 +16,24 @@ export type FolderEntry = {
   hasApps: boolean;
 };
 
+/**
+ * 隔空投送的记录仓库来源：笔记页只知道「哪个仓库里的哪一篇」，
+ * 由中间件按各仓库根目录解析成绝对路径（口径见 `docs/local-files.md`）。
+ */
+export type AirdropSource =
+  | 'english-notes'
+  | 'english-grammar'
+  | 'tech'
+  | 'gov-job';
+
+/**
+ * 一条隔空投送目标：文件页给绝对路径；笔记页给仓库键 + 仓库内的相对路径。
+ * 两种形状二选一，中间件按有没有 `path` 分辨。
+ */
+export type AirdropTarget =
+  | { path: string }
+  | { source: AirdropSource; name: string };
+
 /** 文件归类：与中间件 `FileCategory` 同一套档位，用于区分图标与类型筛选 */
 export type FileCategory = 'video' | 'image' | 'pdf' | 'markdown' | 'app' | 'other';
 

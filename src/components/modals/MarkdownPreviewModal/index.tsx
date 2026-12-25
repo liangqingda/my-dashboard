@@ -60,6 +60,7 @@ const MarkdownPreviewModal = ({
   loading = false,
   position,
   relativePath,
+  airdrop,
   filter,
   documents,
   sectionFocus,
@@ -283,6 +284,7 @@ const MarkdownPreviewModal = ({
           documentActionsVisible ? (
             <>
               <DocumentActions
+                airdrop={airdrop}
                 anchorBehavior={interactions.anchorLink.behavior}
                 anchorScope={interactions.anchorScope.scope}
                 detailsBehavior={interactions.detailsBlock.behavior}

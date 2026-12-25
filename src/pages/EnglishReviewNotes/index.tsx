@@ -89,6 +89,7 @@ const EnglishReviewNotes = () => {
             note.mastered && gridTrail.node.key !== MASTERED_GROUP_KEY
               ? { label: '已归档', color: 'teal' }
               : undefined,
+          airdrop: { source: 'english-notes', name: note.name },
           copy: { label: '复制相对路径', text: getNoteRelativePath(note.name) },
           dock: {
             docked: dockedNoteKeys.has(note.name),

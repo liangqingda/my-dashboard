@@ -33,7 +33,9 @@ export const runtime = (root: string, mode: 'dev' | 'preview'): Router => {
   const router = Router();
 
   router.get('/api/capabilities', (_req, res) => {
-    res.set('Cache-Control', 'no-store').json({ local: true });
+    res
+      .set('Cache-Control', 'no-store')
+      .json({ local: true, platform: process.platform });
   });
 
   router.get('/api/runtime', async (req, res) => {

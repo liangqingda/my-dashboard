@@ -18,8 +18,23 @@ const PROBE_TIMEOUT_MS = 1500;
 /** 当前宿主是否带本机中间件；探测完成前一律按「不带」处理 */
 let localCapable = false;
 
+/**
+ * 宿主操作系统：取端点回的 `platform`（`process.platform` 的值），
+ * 纯静态托管与旧宿主没有这一项，记空串。
+ */
+let hostPlatform = '';
+
 /** 本机能力是否可用：本地读盘 / 写盘 / 原生选择框都先问它 */
 export const isLocalCapable = (): boolean => localCapable;
+
+/**
+ * 隔空投送是否可用：只认 macOS + 本机接口。
+ *
+ * 隔空投送是 Apple 独有的系统能力，网页侧没有任何接口能唤起它，只能由本机中间件
+ * 起一段原生助手（见 `docs/local-files.md`）；别的系统、纯静态托管一律不出这颗按钮。
+ */
+export const canAirDrop = (): boolean =>
+  localCapable && hostPlatform === 'darwin';
 
 /**
  * 设定能力状态。
@@ -30,12 +45,32 @@ export const setLocalCapable = (value: boolean): void => {
   localCapable = value;
 };
 
-/** 端点回包的形状：只认明确的 `{ local: true }`，别的都算不支持 */
-const isCapabilitiesPayload = (value: unknown): boolean =>
-  typeof value === 'object' &&
-  value !== null &&
-  'local' in value &&
-  value.local === true;
+/** 端点回包：认明确的 `{ local: true }`，另外把 `platform` 记下来给隔空投送这类系统能力用 */
+type CapabilitiesPayload = {
+  /** 宿主带本机中间件 */
+  local: true;
+  /** 宿主操作系统；缺省按空串 */
+  platform: string;
+};
+
+/** 解析回包形状：`local` 不是 `true` 就整个判成不支持 */
+const parseCapabilities = (value: unknown): CapabilitiesPayload | null => {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('local' in value) ||
+    value.local !== true
+  ) {
+    return null;
+  }
+
+  const { platform } = value as { platform?: unknown };
+
+  return {
+    local: true,
+    platform: typeof platform === 'string' ? platform : '',
+  };
+};
 
 /**
  * 本机接口的请求口径。
@@ -67,7 +102,8 @@ export const ensureLocalCapable = async (): Promise<boolean> => {
 /**
  * 探测一次宿主能力。
  *
- * @returns 端点回 `{ local: true }` 时为 `true`；超时、404、格式不符一律 `false`
+ * @returns 端点回 `{ local: true }` 时为 `true`；超时、404、格式不符一律 `false`。
+ *   顺带把宿主平台记进模块，隔空投送这类只有某个系统才有的动作据此判断
  */
 export const detectLocalCapability = async (): Promise<boolean> => {
   try {
@@ -80,7 +116,15 @@ export const detectLocalCapability = async (): Promise<boolean> => {
       return false;
     }
 
-    return isCapabilitiesPayload(await response.json());
+    const payload = parseCapabilities(await response.json());
+
+    if (payload === null) {
+      return false;
+    }
+
+    hostPlatform = payload.platform;
+
+    return true;
   } catch {
     return false;
   }

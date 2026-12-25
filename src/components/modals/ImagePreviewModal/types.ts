@@ -88,6 +88,11 @@ export type ImagePreviewModalProps = {
   onRequestWallpaper?: ((id: string, name: string) => void) | null;
   /** 请求把当前图片设为网站背景：紧挨桌面墙纸右边，只应打开二次确认层；不传则没有这颗按钮 */
   onRequestSiteBackground?: ((id: string, name: string) => void) | null;
+  /**
+   * 这张图是本地文件，可以隔空投送：传了才出现那颗按钮（投送当前这张的绝对路径）。
+   * 非本地来源的图片不传，按钮不出现；非 macOS / 纯静态托管由按钮自己收掉。
+   */
+  airdrop?: boolean;
   /** 页面标识（对应路由）：裁剪保存方式存在 `<标识>:image-preview` 里，组件不写死是哪一页 */
   storageScope: string;
   /**

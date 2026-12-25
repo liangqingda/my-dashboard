@@ -48,6 +48,7 @@ import styles from './index.scss';
 
 const VideoPreviewModal = ({
   activeId,
+  airdrop = false,
   blocked = false,
   dockId,
   dockOrigin = 'page',
@@ -304,6 +305,7 @@ const VideoPreviewModal = ({
   const footerActions = (
     <VideoFooterActions
       activeId={activeItem.id}
+      airdropPath={airdrop ? activeItem.id : undefined}
       capturing={capturing}
       dockWindow={dockWindow}
       episodeOpen={episodeOpen}

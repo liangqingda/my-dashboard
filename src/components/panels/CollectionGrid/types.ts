@@ -6,6 +6,7 @@
 
 import type { Ref } from 'react';
 
+import type { AirdropTarget } from '@/contracts/files';
 import type { GridTileTag } from '@/components/panels/GridTile/types';
 
 /** 路径条上的一段：除最后一段（当前文件夹）外都可点回那一层 */
@@ -87,6 +88,11 @@ export type CollectionEntry = {
   copy?: CollectionEntryCopy;
   /** 悬停浮在右上角的程序坞入口，不传就没有（与复制并排） */
   dock?: CollectionEntryDock;
+  /**
+   * 悬停浮在右上角的隔空投送目标：这一条是本地文件才给（文件绝对路径，或记录仓库 + 相对路径），
+   * 不给就没有这一颗；非 macOS / 纯静态托管由按钮自己收掉。
+   */
+  airdrop?: AirdropTarget;
 };
 
 /** 分组展示时段与段的先后：文件夹段在条目段之前，还是条目段全在前、文件夹段垫底 */

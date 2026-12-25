@@ -4,6 +4,7 @@
 
 import type { ComponentType, MouseEvent } from 'react';
 
+import type { AirdropTarget } from '@/contracts/files';
 import type { FreeModalBack, FreeModalDock } from '@/components/modals/FreeModal/types';
 import type {
   MarkdownOutlineHeading,
@@ -87,6 +88,11 @@ export type MarkdownPreviewModalProps = {
    * 组件不知道文件落在哪里，路径由调用方给。
    */
   relativePath?: string;
+  /**
+   * 这一篇是本地文件时给的隔空投送目标（文件绝对路径，或记录仓库 + 相对路径）：
+   * 传了 header 才出现那颗按钮。非本地来源的正文不传——那一份没有可投送的文件。
+   */
+  airdrop?: AirdropTarget;
   /** 关闭预览 */
   onClose: () => void;
   /**

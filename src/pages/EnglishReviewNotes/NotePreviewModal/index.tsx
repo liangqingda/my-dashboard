@@ -166,6 +166,7 @@ const NotePreviewModal = ({
   return (
     <MarkdownPreviewModal
       Editor={standalone ? undefined : NoteEditor}
+      airdrop={active ? { name: active.name, source: 'english-notes' } : undefined}
       back={back}
       dockable={!standalone}
       documents={documents}

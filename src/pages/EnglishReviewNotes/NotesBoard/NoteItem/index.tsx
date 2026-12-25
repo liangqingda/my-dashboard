@@ -72,6 +72,7 @@ const NoteItem = memo(
         </UnstyledButton>
         {/* 操作按钮是打开按钮的兄弟节点：按钮不能嵌套按钮，点击也不会冒泡去开预览 */}
         <NoteRowActions
+          airdrop={{ name: note.name, source: 'english-notes' }}
           className={styles.rowActions}
           docked={docked}
           iconSize={14}

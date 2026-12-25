@@ -5,9 +5,14 @@
 
 ## 宿主契约：`GET /api/capabilities`
 
-- 带本机中间件的宿主（独立 Express 服务、以后的桌面外壳）必须实现它，回 `{ "local": true }`。
+- 带本机中间件的宿主（独立 Express 服务、以后的桌面外壳）必须实现它，回
+  `{ "local": true, "platform": "<process.platform>" }`：`local` 回答「带不带本机接口」，
+  `platform` 回答「跑在哪个系统上」（`darwin` / `win32` / `linux`），前端不各自猜系统。
 - 纯静态托管没有这个端点，返回 404 或超时即视为「不支持」。
-- 只认明确的 `{ local: true }`；其它任何形状都按不支持处理，不做宽松推断。
+- 只认明确的 `{ local: true }`；其它任何形状都按不支持处理，不做宽松推断。`platform` 缺席时
+  按「不是 macOS」处理——只有本机接口能提供系统信息，拿不到就别假设。
+- **按系统收口的入口**：隔空投送（`canAirDrop()` = 本机接口 + `platform === 'darwin'`）在这份探测里
+  记下平台，非 macOS 整颗按钮不渲染；宿主页面不自己读 `navigator.platform` 或 user-agent。
 
 提供者是 `server/runtime.ts`。
 
