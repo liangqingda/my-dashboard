@@ -186,10 +186,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 全屏控制栏时间右侧的文件名：比时间弱一档（faint），省略与截断 tip 交给 FreeTruncatedText */
+/* 时间右侧的文件名：比时间弱一档（faint），省略与截断 tip 交给 FreeTruncatedText；
+   不收缩会把右侧操作组挤出控制栏，因此允许在左侧组内被压缩 */
 .title {
+  flex: 1 1 auto;
+  min-width: 0;
   margin-left: 10px;
+  overflow: hidden;
   color: var(--app-glass-on-ink-faint);
   font-size: 0.72rem;
-  min-width: 0;
 }

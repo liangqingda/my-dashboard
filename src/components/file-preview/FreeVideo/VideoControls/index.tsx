@@ -217,8 +217,8 @@ const VideoControls = ({
             {formatDuration(currentTime)} / {formatDuration(duration)}
           </span>
 
-          {/* 铺开全屏后时间右侧补一行文件名：普通尺寸下 header 已有标题，这里不重复 */}
-          {expanded && title ? (
+          {/* 时间右侧补一行文件名：header 是平时藏起的浮层，控制栏自己也要带一条，看片时认得出在看哪一条 */}
+          {title ? (
             <FreeTruncatedText
               className={styles.title}
               ellipsis="end"
