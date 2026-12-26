@@ -429,7 +429,7 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 播放器图标收成方盒，种类图标铺满——文件页「摆种类图标就把盒收成小方块」那一档不跟过来，
 坞里条目少、名称短，图源铺满更好认（`pages/Dock/utils.ts` 的 `dockMediaBox`）。
 条目摆的是缩略图，缩略图仍走 `@/hooks/useThumbImage` 的限流与离屏卸载，取不到回落种类图标（`TileMedia`）。
-瓦片比别的页面宽一档（`tileWidth` 传 240，默认 180），一格才看得清画面。
+一格宽度取文件页默认档（`tileWidth` 传 `DEFAULT_TILE_WIDTH`，180），不单独另开一档。
 
 **这一页不画坞条**，右下角那列按钮（含回到顶部）也不出来：页面本身就在展示坞里的东西，底部再压一条只是重复。
 判据只有一份 `useDockBarHidden`（路由等于 `DOCK_PAGE_PATH`），坞条渲染、`useDockBarShown`

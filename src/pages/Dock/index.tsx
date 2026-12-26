@@ -9,6 +9,7 @@
  * 瓦片走公共 `CollectionGrid`，与本页坞条上那 36px 小图标不是一套：那一套是坞条的固定规格，
  * 这里是浏览用的瓦片。图片 / 视频条目按文件页的封面档摆图（缩略图 / 视频帧 / 播放器图标），
  * 档位与映射归 `@/utils/media-cover`，两页读的是同一组设置。
+ * 一格宽度取文件页默认档（`DEFAULT_TILE_WIDTH`，180），不单独另开一档。
  */
 
 import { useMemo } from 'react';
@@ -28,15 +29,10 @@ import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { formatDateTime } from '@/utils/format';
 import { coverSlotFor } from '@/utils/media-cover';
 import { thumbSizeFor } from '@/utils/thumb-size';
+import { DEFAULT_TILE_WIDTH } from '@/utils/tile-width';
 
 import TileMedia from './TileMedia';
 import { dockMediaBox, dockMediaKind, dockMediaPath } from './utils';
-
-/**
- * 瓦片宽度基准：坞里条目少，一格要看清缩略图，比文件页默认档（180）宽一档；
- * 缩略图请求档位按它换算——实际列宽会再宽一点，不为此多抬一档。
- */
-const TILE_WIDTH = 240;
 
 /**
  * 视频条目就绪状态：与坞条 tip 末尾那枚 tag 同一套说法与取色
@@ -68,7 +64,8 @@ const Dock = () => {
   const { entries, remove, restore, warmEntryIds } = useDock();
   /** 封面档与播放器名跟文件页设置面板同一份：那边改了，这一页的图当场换 */
   const { imageThumbStyle, videoApp, videoThumbStyle } = useMediaCover();
-  const thumbSize = thumbSizeFor(TILE_WIDTH);
+  /** 缩略图请求档位按一格宽度换算：列宽会被余量再摊宽一点，不为此多抬一档 */
+  const thumbSize = thumbSizeFor(DEFAULT_TILE_WIDTH);
 
   /** 瓦片：一条坞条目一格，图源按封面档定，末行写种类与收起时间 */
   const tiles = useMemo<CollectionEntry[]>(
@@ -128,7 +125,7 @@ const Dock = () => {
         folders={NO_FOLDERS}
         onOpenEntry={restore}
         onOpenFolder={IGNORE_FOLDER}
-        tileWidth={TILE_WIDTH}
+        tileWidth={DEFAULT_TILE_WIDTH}
         trail={[{ key: 'dock', label: '程序坞' }]}
       />
     </MenuContentLayout>
