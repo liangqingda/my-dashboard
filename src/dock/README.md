@@ -446,8 +446,13 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
   **改菜单名或换图标，这一页的段头跟着变**，不另存一张表。
 - 文件夹段按仓库里的名字原样写（ASCII 分类键就是 `python` / `database`，不映射索引里的中文标签）——
   这一页不拉索引，为了几个段名去取整份索引不值。
-- 只有 Markdown 系列快照记了仓库相对路径；文件页的图片 / 视频条目只有绝对路径，那是机器的目录、
-  不是这一页的归属，只按「菜单分组 > 页面」分组；record / cli 条目同样只分组到页面。
+- **文件夹链有两个来源**：Markdown 系列取快照的仓库相对路径；文件页的图片 / 视频只有机器绝对路径，
+  按面包屑同一口径（`pages/Files/utils/files.ts` 的 `describePathRoot`）取根之后的分段，
+  主目录那一段省掉、卷名与「本机」留着——`/Users/lqd/Downloads/Images/a.png` 分成
+  `文件 > Downloads > Images`，`/Volumes/Backup/…` 分成 `文件 > Backup > …`。
+  文件页那几段的落点是 `?dir=<绝对目录>`（`DIR_QUERY_PARAM` + `buildQueryUrl`），点它进文件页那一层；
+  键链那套（`trailKeys`）只管笔记篇。别的页里收进来的图不按机器目录分组（看 `storageScope` 是不是 `files`），
+  record / cli 条目同样只分组到页面。
   路由不在菜单里时（没登记过的页）该段退回路由文字，照样能读、也不与别的页混组。
 - 段头写的是路径、不说明类型，所以瓦片末行徽标照旧保留（`entries[].group` 的 `hideTag: false`）：
   视频那枚「已就绪 / 未就绪」不能被分组吃掉。
