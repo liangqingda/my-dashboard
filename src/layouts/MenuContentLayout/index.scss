@@ -30,9 +30,11 @@
   padding-left: calc(var(--page-pad-x) + var(--page-lead-width));
 }
 
-/* 撑满视口高度：页面自身不滚动，滚动只发生在内部子区域 */
+/* 撑满视口高度：页面自身不滚动，滚动只发生在内部子区域。高度基准取 AppShell 真实顶栏偏移
+   （顶栏高度按 rem 折算，实际值与 `--app-header-height` 那档 px 值会差几像素，差出来的那截会把
+   文档顶得比窗口高一条，页面级滚动条就常驻） */
 .fill {
-  height: calc(100dvh - var(--app-header-height));
+  height: calc(100dvh - var(--app-shell-header-offset, var(--app-header-height)));
   overflow: hidden;
 }
 
@@ -46,6 +48,7 @@
   overscroll-behavior: contain;
   background: var(--app-bg);
   --app-header-height: 0px;
+  --app-shell-header-offset: 0px;
   /* 铺满视口后侧栏已被盖住，正文不再为它让位（左侧面板则整块算进让位宽度） */
   --app-shell-navbar-offset: 0px;
 }

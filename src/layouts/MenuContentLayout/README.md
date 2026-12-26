@@ -32,7 +32,10 @@
      让位，由 `global.scss` 的 `[data-offset-scrollbars]` 规则统一给；整页滚动（不传 `fill` 的页面）的
      窗口滚动条让位是同一档 `--app-scroll-gap`。
 3. **整页高度固定占满视口、只有内部子区域滚动**的页面传 `fill`，高度由组件按
-   `calc(100dvh - var(--app-header-height))` 计算，页面不要自己写高度或 `100dvh`。
+   `calc(100dvh - var(--app-shell-header-offset, var(--app-header-height)))` 计算，页面不要自己写高度或 `100dvh`。
+   顶栏实际高度由组件库按 rem 折算（根字号是 `clamp(14px, … , 18px)`，大屏约 17.3px，顶栏因此 47.5px），
+   `--app-header-height` 那档写死的 44px 会短 3~4px——差出来的这一截把文档顶得比窗口高，
+   页面级滚动条就常驻；所以基准取 AppShell 自己的 `--app-shell-header-offset`（全屏时归零）。
    判断只看这一条；只是内容偏多、页面本身要随内容滚动的，不传 `fill`（示例：服务页）。
 4. 页面在左侧立一块**固定**面板（示例：文件页的待拖拽区）时传 `leadingInset`：外壳给正文（含标题行）
    加一条 `padding-left`，让开的宽度就是 `--page-lead-width`（面板宽度，定义在 `.page` 上）——

@@ -133,12 +133,12 @@ const GroupTiles = ({
         /** 容器内容区在屏幕上能看见的那一段 */
         const visibleTop = Math.max(rect.top, 0) + padTop;
         /**
-         * 底边只认窗口：站内凹槽是**内容撑高**的（骨架 `min-height: 100vh`，页面这一级滚动），
-         * 拿它自己的底边当一屏，裁切变矮 → 凹槽跟着变矮 → 下次量更矮，会一路缩到页面刚好比窗口高一线，
-         * 文档滚动条就常驻了。窗口底是唯一稳的基准，再减掉页面下沿留白。
+         * 底边取「容器可见底」与「窗口底」里更靠上的那条：这一段的裁切点必须落在容器里，
+         * 否则展开条会被推到凹槽外（实测比凹槽底多出 16px，按钮压到页面留白上）。
+         * 再减掉容器自己的下内边距，才是内容区真正收得住的地方。
          */
         const visibleBottom =
-          window.innerHeight - PAGE_BOTTOM_INSET - padBottom;
+          Math.min(rect.bottom, window.innerHeight - PAGE_BOTTOM_INSET) - padBottom;
         const oneScreen = Math.max(visibleBottom - visibleTop, 0);
         /** 本段起点落在屏幕上半部：这时按「这一段此刻还能占多少」精算，多出来的横向不浪费 */
         const leadIn = Math.max(sectionTop - visibleTop, 0);
