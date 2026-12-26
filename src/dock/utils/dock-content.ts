@@ -6,7 +6,9 @@
  * 别在手写字符串——拼法一旦分叉，判断就永远不命中。
  */
 
-import type { DockEntry, DockEntryDraft } from '../types';
+import type { AirdropTarget } from '@/contracts/files';
+
+import type { DockEntry, DockEntryDraft, MarkdownDockSnapshot } from '../types';
 
 /** 视频 / 图片这类媒体条目：`<kind>:<页面标识>:<当前那一条的路径>` */
 export const videoDockId = (storageScope: string, path: string): string =>
@@ -156,19 +158,37 @@ type MarkdownDraftOptions = {
   storageScope: string;
   title: string;
   relativePath?: string;
+  /** 这一篇所在的层级键链：程序坞页段头的文件夹段靠它给出「直达那一层」的地址 */
+  trailKeys?: readonly string[];
+  /** 这一篇是本地文件时给的隔空投送目标：恢复出来的窗照样能投 */
+  airdrop?: AirdropTarget;
+};
+
+/** 草稿里保留 markdown 快照的具体形状：弹窗那边要按字段拼坞窗描述，不能退成六种的并集 */
+type MarkdownDockDraft = {
+  id: string;
+  kind: 'markdown-preview';
+  title: string;
+  snapshot: MarkdownDockSnapshot;
 };
 
 export const markdownDockDraft = ({
+  airdrop,
   relativePath,
   storageScope,
   title,
-}: MarkdownDraftOptions): DockEntryDraft => ({
+  trailKeys,
+}: MarkdownDraftOptions): MarkdownDockDraft => ({
   id: markdownDockId(storageScope, relativePath ?? title),
   kind: 'markdown-preview',
   snapshot: {
     storageScope,
     title,
     ...(relativePath === undefined ? {} : { relativePath }),
+    ...(trailKeys === undefined || trailKeys.length === 0
+      ? {}
+      : { trailKeys: [...trailKeys] }),
+    ...(airdrop === undefined ? {} : { airdrop }),
   },
   title,
 });

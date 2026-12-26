@@ -203,11 +203,16 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
   const toggleRecordDock = useCallback(
     (record: StudyRecord, sourceEl: HTMLElement | null) => {
       noteDock.toggleNoteDock(
-        { relativePath: record.path, title: record.title },
+        {
+          relativePath: record.path,
+          title: record.title,
+          /* 这一篇就在当前这一层：层级的键链顺手记进快照，程序坞页的段头才点得回这一层 */
+          trailKeys: gridTrail.actualKeys,
+        },
         sourceEl,
       );
     },
-    [noteDock],
+    [gridTrail.actualKeys, noteDock],
   );
 
   /** 打开一篇：这一篇已经收在程序坞里时不开第二扇，由程序坞把那一扇接回来 */
@@ -218,6 +223,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
         noteDock.openIfDocked({
           relativePath: record.path,
           title: record.title,
+          trailKeys: gridTrail.actualKeys,
         })
       ) {
         return;
@@ -225,7 +231,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
 
       openStudy(record);
     },
-    [noteDock, openStudy, openedNote],
+    [gridTrail.actualKeys, noteDock, openStudy, openedNote],
   );
 
   /**
@@ -384,6 +390,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
         opened={activeNote.active !== null}
         position={activeNote.position}
         scope={scope}
+        trailKeys={gridTrail.actualKeys}
       />
 
       {/* 双链引用层栈：一层层叠在主预览之上，返回箭头收起栈顶这一层，底下各篇保留 */}

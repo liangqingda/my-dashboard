@@ -263,11 +263,16 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   const toggleNoteDock = useCallback(
     (name: string, sourceEl: HTMLElement | null) => {
       noteDock.toggleNoteDock(
-        { relativePath: getNoteRelativePath(name), title: name },
+        {
+          relativePath: getNoteRelativePath(name),
+          title: name,
+          /* 这一篇就在当前这一层：层级的键链顺手记进快照，程序坞页的段头才点得回这一层 */
+          trailKeys: gridTrail.actualKeys,
+        },
         sourceEl,
       );
     },
-    [noteDock],
+    [gridTrail.actualKeys, noteDock],
   );
 
   // 页面头部「刷新当前页面」按钮：重新读取仓库里的笔记
@@ -289,6 +294,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
         noteDock.openIfDocked({
           relativePath: getNoteRelativePath(name),
           title: name,
+          trailKeys: gridTrail.actualKeys,
         })
       ) {
         return;
@@ -297,7 +303,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
       setPreviewMinimized(false);
       await openNote(name);
     },
-    [active, noteDock, openNote],
+    [active, gridTrail.actualKeys, noteDock, openNote],
   );
 
   const closePreview = useCallback(() => {

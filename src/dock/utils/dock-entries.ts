@@ -42,6 +42,18 @@ const decodeMediaItems = (value: unknown): MediaDockItem[] | null => {
   return items.some((item) => item === null) ? null : (items as MediaDockItem[]);
 };
 
+/**
+ * 层级键链：只收非空的字符串项；不是数组、或者有一项不是文字，就当没记过
+ * （条目照常恢复，只是程序坞页的文件夹段退化成只展示，点不进那一层）。
+ */
+const decodeTrailKeys = (value: unknown): string[] | undefined => {
+  const keys: unknown[] = Array.isArray(value) ? value : [];
+
+  return keys.length > 0 && keys.every((key) => isText(key))
+    ? keys
+    : undefined;
+};
+
 /** 把存储里的一项还原成可用的条目；结构不对返回 null */
 const decodeEntry = (value: unknown): DockEntry | null => {
   if (
@@ -67,6 +79,7 @@ const decodeEntry = (value: unknown): DockEntry | null => {
   switch (value.kind) {
     case 'markdown-preview': {
       const airdrop = decodeAirdropTarget(snapshot.airdrop);
+      const trailKeys = decodeTrailKeys(snapshot.trailKeys);
 
       return isText(snapshot.title) && isText(snapshot.storageScope)
         ? {
@@ -78,6 +91,7 @@ const decodeEntry = (value: unknown): DockEntry | null => {
               ...(isText(snapshot.relativePath)
                 ? { relativePath: snapshot.relativePath }
                 : {}),
+              ...(trailKeys === undefined ? {} : { trailKeys }),
               ...(airdrop === undefined ? {} : { airdrop }),
             },
           }

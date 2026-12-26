@@ -49,8 +49,11 @@ export type DockGroupSegment = {
   label: string;
   /** 段前图标：菜单分组与页面用侧栏那一枚，文件夹不给 */
   icon?: NavLinkItem['icon'];
-  /** 点这一段的去处：分组进它第一个子页、页面进自己、文件夹带上层级键直达那一层 */
-  to: string;
+  /**
+   * 点这一段的去处：分组进它第一个子页、页面进自己、文件夹带上层级键直达那一层。
+   * 文件夹段拿不到这一篇的层级键链时不给（那一段就只展示，点不动）。
+   */
+  to?: string;
 };
 
 /** 条目能报出的仓库相对路径：只有 Markdown 系列的快照记了它（正文不进存储，定位才进） */
@@ -61,6 +64,13 @@ const dockRelativePath = (entry: DockEntry): string | undefined => {
 
   return undefined;
 };
+
+/**
+ * 这一篇收进坞时页面记下的层级键链（`category:句子基础,category:句子基础/句子成分` 那种）。
+ * 键里的前缀与父层是页面树自己的口径，从相对路径推不出来，所以只能由页面在收坞时顺手记。
+ */
+const dockTrailKeys = (entry: DockEntry): readonly string[] | undefined =>
+  entry.kind === 'markdown-preview' ? entry.snapshot.trailKeys : undefined;
 
 /**
  * 文件所属的文件夹链：仓库相对路径去掉首段内容根（`study` / `grammar` / `solutions` …）
@@ -88,6 +98,19 @@ export const dockGroupTrail = (entry: DockEntry): DockGroupSegment[] => {
   const pageRoute = nav === null ? entry.page : nav.page.to;
   /** 文件夹段的键带上完整前缀：同名文件夹落在不同层时仍是两段 */
   const folders = dockFolders(entry);
+  /**
+   * 文件夹段能不能点：收坞时记过键链、且不比文件夹链短（这篇没被挪走）。
+   * 键链可以更长——技术笔记的分类还挂在 `group:` 父组下，路径里没有这一层；
+   * 按尾部对齐各段（见下面的 `keyDepthOf`），短的说明这份快照对不上树，整段退回只展示。
+   */
+  const trailKeys = dockTrailKeys(entry);
+  const folderKeys =
+    trailKeys !== undefined && trailKeys.length >= folders.length
+      ? trailKeys
+      : null;
+  /** 第 i 段文件夹在键链里的落位：键链比文件夹链多出来的那几层是上级（父组） */
+  const keyDepthOf = (index: number): number =>
+    (folderKeys?.length ?? 0) - folders.length + index + 1;
 
   const pageSegment: DockGroupSegment =
     nav === null
@@ -99,16 +122,14 @@ export const dockGroupTrail = (entry: DockEntry): DockGroupSegment[] => {
           to: pageRoute,
         };
 
-  const folderSegments: DockGroupSegment[] = folders.map((folder, index) => {
-    const keys = folders.slice(0, index + 1);
-
-    return {
-      key: `dir:${keys.join('/')}`,
-      label: folder,
-      /* 点文件夹进的是页面「打开到这一层」的地址：与页面里点路径回退用的是同一个 query */
-      to: trailUrlOf(pageRoute, keys),
-    };
-  });
+  const folderSegments: DockGroupSegment[] = folders.map((folder, index) => ({
+    key: `dir:${folders.slice(0, index + 1).join('/')}`,
+    label: folder,
+    /* 点文件夹进的是页面「打开到这一层」的地址：与页面里点路径回退用的是同一个 query */
+    ...(folderKeys === null
+      ? {}
+      : { to: trailUrlOf(pageRoute, folderKeys.slice(0, keyDepthOf(index))) }),
+  }));
 
   const group = nav === null ? null : nav.group;
 

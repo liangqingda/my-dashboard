@@ -39,6 +39,8 @@ type NotePreviewModalProps = {
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
   back?: FreeModalBack;
+  /** 这一篇所在的层级键链（不含根）：收进程序坞后，程序坞页的段头靠它直达那一层 */
+  trailKeys?: readonly string[];
 };
 
 /**
@@ -64,6 +66,7 @@ const NotePreviewModal = ({
   opened,
   position,
   standalone = false,
+  trailKeys,
 }: NotePreviewModalProps) => {
   /** 文件列表（header 的列表图标）：只列当前篇所在分类 / 文件夹里的条目，不跨分类铺开 */
   const documents: MarkdownPreviewDocuments | undefined =
@@ -113,6 +116,7 @@ const NotePreviewModal = ({
       storageScope={NOTES_STORAGE_SCOPE}
       title={active?.title ?? ''}
       topLayer={standalone}
+      trailKeys={trailKeys}
     />
   );
 };

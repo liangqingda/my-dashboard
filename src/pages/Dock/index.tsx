@@ -96,7 +96,8 @@ const Dock = () => {
             : { icon: <Icon aria-hidden="true" size={14} /> }),
           key,
           label,
-          onClick: () => navigate(to),
+          /* 文件夹段没记下层级键链时不给 `to`：那一段照旧只展示，点不动 */
+          ...(to === undefined ? {} : { onClick: () => navigate(to) }),
         }))}
         variant="label"
       />

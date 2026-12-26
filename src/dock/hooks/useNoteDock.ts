@@ -25,6 +25,8 @@ export type NoteDockTarget = {
   title: string;
   /** 相对记录仓库根目录的路径：坞窗恢复时按它重取正文，也是条目 id 的末段 */
   relativePath: string;
+  /** 这一篇所在的层级键链：程序坞页段头的文件夹段靠它直达那一层，不传就只是不记 */
+  trailKeys?: readonly string[];
 };
 
 /** `useNoteDock` 的返回：列表行据此换按钮去向、触发收录，打开前判「已经在坞里」 */
@@ -52,7 +54,10 @@ export const useNoteDock = (storageScope: string): UseNoteDockResult => {
   );
 
   const toggleNoteDock = useCallback(
-    ({ relativePath, title }: NoteDockTarget, sourceEl: HTMLElement | null) => {
+    (
+      { relativePath, title, trailKeys }: NoteDockTarget,
+      sourceEl: HTMLElement | null,
+    ) => {
       if (dockedNoteKeys.has(title)) {
         for (const entry of dock.entries) {
           if (isSameDockedNote(entry, { storageScope, title })) {
@@ -64,7 +69,7 @@ export const useNoteDock = (storageScope: string): UseNoteDockResult => {
       }
 
       dock.collect(
-        markdownDockDraft({ relativePath, storageScope, title }),
+        markdownDockDraft({ relativePath, storageScope, title, trailKeys }),
         sourceEl,
       );
     },
@@ -72,9 +77,9 @@ export const useNoteDock = (storageScope: string): UseNoteDockResult => {
   );
 
   const openIfDocked = useCallback(
-    ({ relativePath, title }: NoteDockTarget): boolean =>
+    ({ relativePath, title, trailKeys }: NoteDockTarget): boolean =>
       dock.openIfDocked(
-        markdownDockDraft({ relativePath, storageScope, title }),
+        markdownDockDraft({ relativePath, storageScope, title, trailKeys }),
       ),
     [dock, storageScope],
   );

@@ -24,7 +24,7 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 import FreeModal, { useDockWindowFromIcon } from '@/components/modals/FreeModal';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
-import { markdownDockId } from '@/dock/utils/dock-content';
+import { markdownDockDraft, markdownDockId } from '@/dock/utils/dock-content';
 import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useSettings } from '@/settings/hooks/useSettings';
 
@@ -61,6 +61,7 @@ const MarkdownPreviewModal = ({
   loading = false,
   position,
   relativePath,
+  trailKeys,
   airdrop,
   filter,
   documents,
@@ -219,24 +220,24 @@ const MarkdownPreviewModal = ({
    * 加载中只是不许收起（恢复窗会重新取一次正文，此刻收起没有意义）。
    */
   const dockIdentity = markdownDockId(storageScope, relativePath ?? title);
-  const dock: FreeModalDock | undefined = dockable
-    ? {
-        disabled: loading || editing.editing || removal.confirming,
-        id: dockIdentity,
-        kind: 'markdown-preview',
-        origin: dockOrigin,
-        /* 引用层只是临时看另一篇：这一层不收坞，关闭即回到下面那篇 */
-        ...(back === undefined ? {} : { reference: true }),
-        snapshot: {
-          storageScope,
+  const dockDraft = dockable
+    ? markdownDockDraft({ airdrop, relativePath, storageScope, title, trailKeys })
+    : null;
+  const dock: FreeModalDock | undefined =
+    dockDraft === null
+      ? undefined
+      : {
+          disabled: loading || editing.editing || removal.confirming,
+          id: dockDraft.id,
+          kind: 'markdown-preview',
+          origin: dockOrigin,
+          /* 引用层只是临时看另一篇：这一层不收坞，关闭即回到下面那篇 */
+          ...(back === undefined ? {} : { reference: true }),
+          /* 快照只在这里拼一次（`markdownDockDraft`）：列表行收坞与弹窗收坞是同一份 */
+          snapshot: dockDraft.snapshot,
+          surfaceId: dockOrigin === 'dock' ? dockId : undefined,
           title,
-          ...(relativePath === undefined ? {} : { relativePath }),
-          ...(airdrop === undefined ? {} : { airdrop }),
-        },
-        surfaceId: dockOrigin === 'dock' ? dockId : undefined,
-        title,
-      }
-    : undefined;
+        };
 
   useDockPreviewActions({
     Editor,

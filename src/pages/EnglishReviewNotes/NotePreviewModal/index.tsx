@@ -57,6 +57,8 @@ type NotePreviewModalProps = {
   back?: FreeModalBack;
   /** 引用层的去处：收在程序坞里时交坞窗自己画（见 `MarkdownPreviewDockReference`） */
   reference?: MarkdownPreviewDockReference;
+  /** 这一篇所在的层级键链（不含根）：收进程序坞后，程序坞页的段头靠它直达那一层 */
+  trailKeys?: readonly string[];
 };
 
 const NotePreviewModal = ({
@@ -81,6 +83,7 @@ const NotePreviewModal = ({
   standalone = false,
   back,
   reference,
+  trailKeys,
 }: NotePreviewModalProps) => {
   /** 这一篇有没有关联记录：没有就只删原文，确认层不给「删哪一边」的勾选 */
   const hasRecord = active !== null && active.recordId !== '';
@@ -190,6 +193,7 @@ const NotePreviewModal = ({
       storageScope={NOTES_STORAGE_SCOPE}
       title={active?.name ?? ''}
       topLayer={standalone}
+      trailKeys={trailKeys}
     />
   );
 };

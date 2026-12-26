@@ -18,6 +18,12 @@ export type MarkdownDockSnapshot = {
   title: string;
   storageScope: string;
   relativePath?: string;
+  /**
+   * 收起时这一篇所在的层级键链（不含根，与页面地址栏的 `?path=` 同一串）。
+   * 程序坞页段头的文件夹段点进去要靠它：文档只记相对路径，键里的前缀与父层（`category:` / `group:`）
+   * 是页面树自己的口径，程序坞这边推不出来。
+   */
+  trailKeys?: string[];
   /** 收起时页面已知的隔空投送目标：页内笔记只报仓库名 + 文件名，恢复窗照样能投 */
   airdrop?: AirdropTarget;
 };

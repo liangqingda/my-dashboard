@@ -49,6 +49,8 @@ type NotePreviewModalProps = {
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
   back?: FreeModalBack;
+  /** 这一篇所在的层级键链（不含根）：收进程序坞后，程序坞页的段头靠它直达那一层 */
+  trailKeys?: readonly string[];
 };
 
 const NotePreviewModal = ({
@@ -68,6 +70,7 @@ const NotePreviewModal = ({
   position,
   standalone = false,
   back,
+  trailKeys,
 }: NotePreviewModalProps) => {
   /**
    * 正文双链：按记录 id 在**全部记录**里命中（列表筛选只决定展示哪些行，指向被筛掉那条的双链
@@ -164,6 +167,7 @@ const NotePreviewModal = ({
       storageScope={NOTES_STORAGE_SCOPE}
       title={active?.title ?? ''}
       topLayer={standalone}
+      trailKeys={trailKeys}
     />
   );
 };

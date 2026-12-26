@@ -153,11 +153,16 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
   const toggleRecordDock = useCallback(
     (record: TechRecord, sourceEl: HTMLElement | null) => {
       noteDock.toggleNoteDock(
-        { relativePath: record.note, title: record.title },
+        {
+          relativePath: record.note,
+          title: record.title,
+          /* 这一条就在当前这一层：层级的键链顺手记进快照，程序坞页的段头才点得回这一层 */
+          trailKeys: gridTrail.actualKeys,
+        },
         sourceEl,
       );
     },
-    [noteDock],
+    [gridTrail.actualKeys, noteDock],
   );
 
   /**
@@ -171,6 +176,7 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
         noteDock.openIfDocked({
           relativePath: record.note,
           title: record.title,
+          trailKeys: gridTrail.actualKeys,
         })
       ) {
         return;
@@ -178,7 +184,7 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
 
       openNote(record);
     },
-    [noteDock, openNote, openedRecord],
+    [gridTrail.actualKeys, noteDock, openNote, openedRecord],
   );
 
   /** 列表滚动容器的视口：换筛选后把滚动位置拉回顶部 */
@@ -348,6 +354,7 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={position}
+        trailKeys={gridTrail.actualKeys}
       />
 
       {/* 双链引用层栈：一层层叠在主预览之上，返回箭头收起栈顶这一层，底下各篇保留 */}

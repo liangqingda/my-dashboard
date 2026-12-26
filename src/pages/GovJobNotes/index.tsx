@@ -402,6 +402,7 @@ const GovJobNotes = () => {
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={position}
+        trailKeys={gridTrail.actualKeys}
       />
 
       {/* 双链引用层栈：一层层叠在主预览之上，返回箭头收起栈顶这一层，底下各篇保留 */}

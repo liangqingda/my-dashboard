@@ -3,10 +3,11 @@
  * 文件页的目录面包屑与笔记页的「全部 → 分类 → …」共用这一份字号、间距与交互，
  * 根用什么图标、有没有占位文案由调用方给。
  *
- * 另有一档只展示的形态（`variant="label"`）：分组段头把「技术 > 笔记 > 文件夹链」当标题用，
- * 不套 `nav`、分段不可点——外层已经是一枚折叠按钮，里面不能再嵌一条导航。
+ * 另一档是标题形态（`variant="label"`）：分组段头把「技术 > 笔记 > 文件夹链」当标题用，
+ * 不套 `nav`；段上给了 `onClick` 就逐段可点（末段也算），没给就纯展示。
  */
 
+import type { MouseEvent } from 'react';
 import { UnstyledButton } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 
@@ -40,10 +41,19 @@ const renderSegmentContent = (
     return <span className={tone}>{content}</span>;
   }
 
+  /**
+   * 点一段就是「去那一页 / 那一层」：停在冒泡这一处，别让外层整行的折叠再执行一遍
+   * （标题形态的段头里，整行点哪儿都折叠，只有路径段例外）。
+   */
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    item.onClick?.();
+  };
+
   return (
     <UnstyledButton
       className={cx(tone, styles.clickable)}
-      onClick={item.onClick}
+      onClick={handleClick}
       type="button"
     >
       {content}

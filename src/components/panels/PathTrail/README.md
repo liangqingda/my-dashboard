@@ -33,5 +33,7 @@
 
 - 段是可点的 `UnstyledButton`，不要再套 `Tooltip` 或 `Anchor`：hover 变色由这里一处管。
   `label` 形态的可点是 `.clickable`（cursor + hover 变主色、字号钉回本层档位），与 `nav` 同一串样式来源。
+- **段自己停冒泡**：点段是「去那一页」，外层若还绑了整行的动作（`GroupHeader` 的折叠），不该跟着触发一次。
+  所以可点段的点击在 `PathTrail` 内部就 `stopPropagation`，调用方不用再包一层。
 - 长路径靠 `flex-wrap` 换行，不截断——路径里的每一段都要能点，省略了就回不去。
 - `key` 必须在同一路径里唯一（文件页用绝对路径、笔记页用层级键），别用数组下标。

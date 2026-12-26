@@ -38,6 +38,8 @@ type NotePreviewModalProps = {
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
   back?: FreeModalBack;
+  /** 这一篇所在的层级键链（不含根）：收进程序坞后，程序坞页的段头靠它直达那一层 */
+  trailKeys?: readonly string[];
 };
 
 const NotePreviewModal = ({
@@ -57,6 +59,7 @@ const NotePreviewModal = ({
   position,
   standalone = false,
   back,
+  trailKeys,
 }: NotePreviewModalProps) => {
   /** 文件列表（header 的列表图标）：只列当前篇所在分类 / 文件夹里的笔记，点过去仍走页面的 `onOpen` */
   const documents: MarkdownPreviewDocuments | undefined =
@@ -109,9 +112,12 @@ const NotePreviewModal = ({
             }
           : undefined
       }
+
       back={back}
+
       /* 收坞由页面弹窗自己收（与另外三个笔记页同一档）；叠在主预览上的引用层再收一层没有意义 */
       dockable={!standalone}
+
       documents={documents}
       filter={filter}
       loading={loading}
@@ -127,6 +133,7 @@ const NotePreviewModal = ({
       storageScope={scope}
       title={active?.title ?? ''}
       topLayer={standalone}
+      trailKeys={trailKeys}
     />
   );
 };

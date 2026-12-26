@@ -424,13 +424,21 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 末行只写收起时间（种类由图标与图源自己分开，不再在文案里重复），视频条目带上坞条 tip 里那枚「已就绪 / 未就绪」tag。
 
 **条目按来源分组**（`CollectionGrid` 的 `grouped`），一段一条**能点进去**的路径，段头外观与页面路径条同一档
-（`PathTrail` 的 `variant="label"`，不套 `nav`；段头传 `labelInteractive: true`，折叠只归左侧那颗箭头，
-路径每段自己接点击）：
+（`PathTrail` 的 `variant="label"`，不套 `nav`；段头传 `labelInteractive: true`，路径每段自己接点击）：
 
 - 每一段的去处（`pages/Dock/utils.ts` 的 `dockGroupTrail` 在段上算好 `to`，页面只把点击接到 `navigate`）：
   菜单分组段 → 该组第一个子页（与侧栏点父项同一条落点）；页面段 → 菜单登记的路由（没登记就退回路由原文）；
   文件夹第 i 段 → 该页 `?path=<前 i 段键链>`，与页面里点路径条往里走用的是同一个参数
   （`CollectionGrid` 的 `TRAIL_QUERY_PARAM` + `utils/trail-url.ts` 的 `trailUrlOf`，别处不再硬写 `'path'`）。
+- **文件夹段的键链只能靠收坞时记下来**（快照的 `trailKeys`）：键里的前缀与父层是各页树自己的口径
+  （学习 / 语法是 `category:句子基础` 再 `category:句子基础/句子成分` 逐层累进，技术笔记的分类还挂在
+  `group:` 父组下，英语笔记与公考首层就是 `column.key`），从相对路径反推不出来。
+  所以页面在收坞时把**当前这一层的键链**（`gridTrail.actualKeys`）交给 `useNoteDock` / 预览弹窗的
+  `trailKeys`，一路进快照。程序坞页只读它、**按尾部对齐**各段：键链比文件夹链多出来的那几层是上级
+  （技术笔记的 `group:` 父组），比文件夹链短就是这份快照对不上树，整段退回只展示。
+  这份改动之前收进坞、快照里没有 `trailKeys` 的条目，文件夹段退回只展示（点不动）——重新收一次就带上。
+- 整行照旧折叠：段头传 `labelInteractive: true`，点这一行任何地方都能展开 / 收起；
+  只有路径段例外——段自己停冒泡，点它是去那一页 / 那一层。
 - 路径 = **菜单分组 > 页面 > 文件所在文件夹链**，如 `技术 > 笔记 > Python > 运行与项目环境`
   （点自 `/tech/study` 的 `study/python/运行与项目环境/目录.md`）、`英语 > 语法 > 句子基础 > 句子成分`。
   判据只在 `pages/Dock/utils.ts`：`dockGroupTrail` 拼段，`dockFolders` 从快照的 `relativePath`

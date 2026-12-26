@@ -3,8 +3,8 @@
  *
  * 两档：段名是纯文字时，整行（箭头 + 段名 + 条数）是一枚按钮，点哪儿都折叠；
  * 段名自带可点控件时（`labelInteractive`，如程序坞页那条能跳转的路径）不能再把段名包进按钮里
- * ——按钮里套按钮 / 链接既不合法、点击也会被外层的折叠抢走，于是改成「左侧箭头一颗按钮 + 段名 + 条数」，
- * 折叠只归箭头那颗。
+ * ——按钮里套按钮 / 链接不合法，于是整行降级成 `div`：点这一行的任何地方照旧折叠，
+ * 只有段名里的可点段自己停住冒泡、点它跳自己的去处（箭头那颗仍是带 `aria-expanded` 的按钮）。
  *
  * 全站只此一份：文件页、服务页与两张笔记表格都从这里取，不另写一份标题。
  */
@@ -26,8 +26,11 @@ const GroupHeader = ({
   labelInteractive = false,
   onToggle,
 }: GroupHeaderProps) => {
-  /** 停掉冒泡：外层分组行也绑了同一个切换，避免点标题触发两次 */
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+  /**
+   * 停掉冒泡：外层分组行（表格的段头行）也绑了同一个切换，避免点标题触发两次。
+   * 两种形态共用：按钮那一行、以及段名自带可点段时的那一行（`div`）。
+   */
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     onToggle();
   };
@@ -43,10 +46,13 @@ const GroupHeader = ({
   const countText =
     count === undefined ? null : <span className={styles.count}>({count})</span>;
 
-  /** 段名里自带可点段：段名与条数留在按钮外面，折叠只给左侧箭头 */
+  /**
+   * 段名里自带可点段：整行不再是按钮（按钮里套按钮不合法），但点这一行照旧折叠——
+   * 箭头那颗仍是按钮、带展开态；段名里的可点段自己停冒泡（见 `PathTrail`），点路径不会顺手折叠。
+   */
   if (labelInteractive) {
     return (
-      <div className={styles.header}>
+      <div className={cx(styles.header, styles.row)} onClick={handleClick}>
         <UnstyledButton
           aria-expanded={!collapsed}
           aria-label={collapsed ? '展开这一组' : '收起这一组'}

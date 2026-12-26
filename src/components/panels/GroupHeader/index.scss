@@ -21,6 +21,11 @@
   transition: transform 120ms var(--app-ease-standard);
 }
 
+/* 段名自带可点段的形态：整行仍是折叠的点击区（段名里的可点段自己停冒泡，点它不折叠） */
+.row {
+  cursor: pointer;
+}
+
 /* 段名自带可点段时，折叠动作只在这一颗上：外观与整行按钮里的箭头同档，hover 同样染主色 */
 .toggle {
   display: inline-flex;

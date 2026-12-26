@@ -89,6 +89,11 @@ export type MarkdownPreviewModalProps = {
    */
   relativePath?: string;
   /**
+   * 这一篇所在的层级键链（不含根，与页面地址栏的 `?path=` 同一串）：只用来收进程序坞后
+   * 让程序坞页的段头能点进那一层，缺了就只是文件夹段不可点。
+   */
+  trailKeys?: readonly string[];
+  /**
    * 这一篇是本地文件时给的隔空投送目标（文件绝对路径，或记录仓库 + 相对路径）：
    * 传了 header 才出现那颗按钮。非本地来源的正文不传——那一份没有可投送的文件。
    */
