@@ -22,7 +22,7 @@ import {
   splitMarkdownChunks,
 } from '@/utils/markdown-chunks';
 import type { MarkdownChunk } from '@/utils/markdown-chunks';
-import { filterMarkdown } from '@/utils/markdown-filter';
+import { filterMarkdown, listMarkdownSections } from '@/utils/markdown-filter';
 
 import {
   PREVIEW_HISTORY_SCOPE,
@@ -115,6 +115,12 @@ const historyBlockOf = (chunk: MarkdownChunk): string => {
 /** 这一篇有没有练习历史（决定下拉里出不出这一档） */
 export const hasPracticeHistory = (markdown: string): boolean =>
   splitMarkdownChunks(markdown).some((chunk) => historyBlockOf(chunk) !== '');
+
+/**
+ * 当前正文里能当范围档的小节标题：按出现顺序、同名合并。
+ * 练习记录每轮都有 `## 🧪 本轮习题`，合并后仍是一档；下拉里它显示为「练习历史」。
+ */
+export const listPreviewSections = listMarkdownSections;
 
 /**
  * 范围档的显示文案：`## 🧪 本轮习题` 这一档叫「练习历史」。
