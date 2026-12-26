@@ -52,11 +52,23 @@ export const useTrailWithUrl = <Entry>(
       : decodeTrailKeys(readStoredString(storageKey)),
   );
 
-  /** 地址栏为准；没带参数才回落本地记住的层级 */
-  const keys = raw === null ? storedKeys : urlKeys;
+  /**
+   * 本地兜底是否仍有效：只在本次挂载、地址栏还缺该参数时成立；用户主动改一次层
+   * （含点「全部」回根、把参数摘掉）后即失效——否则摘参回到根会被又一次误判成
+   * 「缺参兜底」，用本地记住的层级把页面钻回去，点根像没反应。
+   */
+  const [fallbackArmed, setFallbackArmed] = useState(
+    raw === null && storedKeys.length > 0,
+  );
+
+  /** 地址栏为准；仅兜底仍有效且地址栏缺参时，才回落本地记住的层级 */
+  const keys = raw !== null || !fallbackArmed ? urlKeys : storedKeys;
 
   const onKeysChange = useCallback(
     (next: string[]) => {
+      /* 用户主动改层：本地兜底关闭，后续地址栏缺参一律按 URL 空链处理 */
+      setFallbackArmed(false);
+
       const href = buildQueryUrl(pathname, search, param, encodeTrailKeys(next));
 
       if (href !== `${pathname}${search}`) {
