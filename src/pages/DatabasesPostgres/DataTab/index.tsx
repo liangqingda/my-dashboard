@@ -198,7 +198,7 @@ const DataTab = ({ mode, target }: DataTabProps) => {
     tableContent = <ContentLoader label="正在读取表数据" />;
   }
 
-  let footerText = '—';
+  let footerText = '-';
 
   if (data) {
     const timing = loading ? '读取中' : `${data.durationMs} ms`;
