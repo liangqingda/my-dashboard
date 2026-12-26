@@ -22,6 +22,7 @@ import type {
 export type CollectionEntrySection = {
   key: string;
   label: ReactNode;
+  labelInteractive: boolean;
   entries: CollectionEntry[];
 };
 
@@ -35,8 +36,13 @@ export const groupCollectionEntries = (
   const buckets = new Map<string, CollectionEntrySection>();
 
   for (const entry of entries) {
-    const { key, label } = entry.group ?? OTHER_GROUP;
-    const section = buckets.get(key) ?? { entries: [], key, label };
+    const { key, label, labelInteractive = false } = entry.group ?? OTHER_GROUP;
+    const section = buckets.get(key) ?? {
+      entries: [],
+      key,
+      label,
+      labelInteractive,
+    };
 
     section.entries[section.entries.length] = entry;
     buckets.set(key, section);

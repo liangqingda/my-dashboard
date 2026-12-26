@@ -52,7 +52,7 @@ hover 底色与图标放大一档）。打开「分组展示」时按条目类�
 | --- | --- |
 | `trail` | 路径条分段；最后一段是当前文件夹，不传 `onClick` 只展示（第一段自动配「家」图标 `IconHome`，与文件页面包屑的根同一颗）。**整个不传就不画路径条**——程序坞页没有层级可退，不占那一条 |
 | `folders` | 这一层的文件夹：`count` 是这棵子树的条目数；分组展示时自成「文件夹」段，段位见 `groupOrder` |
-| `entries` | 这一层的条目：`icon` 图源（不给走默认文档图标；程序坞页按条目类型给缩略图 / 播放器图标 / 种类图标）、`mediaBox` 图源盒形态（`GridTile` 的四档，默认铺满 16:10；条目摆的是缩略图或播放器图标时由页面按封面档给），`contentAnchor` 这一格是哪条内容（落到 `data-content-anchor`，弹窗 / 程序坞窗关掉时按它缩回这一格；程序坞页用它接住从瓦片打开的坞窗），`meta` 一行补充文案、`tag` 末行状态徽标（`{ label, color }`，排在 `meta` 之后，中间隔一条短竖线，外壳统一渲染成 Badge）、`group` 这一条属于哪个类型段（`{ key, label, hideTag? }`，分组展示按它切段；`label` 收文字或节点——节点用于「只展示的路径」这种段名，如程序坞页；`hideTag` 见「分组口径」；不分组的页面可以不给，真开了分组会一起收进「其它」段）、`updatedMs` 最近更新时间（毫秒，段序按段内最新一条倒序）、`copy` 给悬停复制的文案与值（`{ label, text }`）、`dock` 给程序坞那颗的去向与动作（`{ docked, onToggle }`）、`airdrop` 给隔空投送那一份的目标（`{ path }` 绝对路径 / `{ source, name }` 仓库键 + 相对路径，见 `src/contracts/files.ts`；不给就没有这一颗） |
+| `entries` | 这一层的条目：`icon` 图源（不给走默认文档图标；程序坞页按条目类型给缩略图 / 播放器图标 / 种类图标）、`mediaBox` 图源盒形态（`GridTile` 的四档，默认铺满 16:10；条目摆的是缩略图或播放器图标时由页面按封面档给），`contentAnchor` 这一格是哪条内容（落到 `data-content-anchor`，弹窗 / 程序坞窗关掉时按它缩回这一格；程序坞页用它接住从瓦片打开的坞窗），`meta` 一行补充文案、`tag` 末行状态徽标（`{ label, color }`，排在 `meta` 之后，中间隔一条短竖线，外壳统一渲染成 Badge）、`group` 这一条属于哪个类型段（`{ key, label, hideTag?, labelInteractive? }`，分组展示按它切段；`label` 收文字或节点——节点用于路径这种段名，如程序坞页；`hideTag` 见「分组口径」；`labelInteractive` 见「段头」；不分组的页面可以不给，真开了分组会一起收进「其它」段）、`updatedMs` 最近更新时间（毫秒，段序按段内最新一条倒序）、`copy` 给悬停复制的文案与值（`{ label, text }`）、`dock` 给程序坞那颗的去向与动作（`{ docked, onToggle }`）、`airdrop` 给隔空投送那一份的目标（`{ path }` 绝对路径 / `{ source, name }` 仓库键 + 相对路径，见 `src/contracts/files.ts`；不给就没有这一颗） |
 | `countUnit` | 文件夹计数单位（「篇」「条」） |
 | `empty` | 空态文案：页面按「筛过没有」与「这一层本来就没有」给不同说法 |
 | `onOpenFolder` / `onOpenEntry` | 进下一层 / 打开一条 |
@@ -78,6 +78,13 @@ hover 底色与图标放大一档）。打开「分组展示」时按条目类�
   把徽标要回来（程序坞页：段头是「技术 > 笔记 > 文件夹链」，视频那枚「已就绪 / 未就绪」得留着）。
 - `folders` 在分组模式下自成「文件夹」段（段键 `folder`），段位由 `groupOrder` 定；
   它们是分类 / 目录入口，不参与条目段的归并与排序。
+- **段名里带可点控件时给 `group.labelInteractive: true`**（原样透传给 `GroupSections` → `GroupHeader`）：
+  段头不再整行折叠，折叠只归段名左侧那颗箭头，段名里的可点段各接各的点击。
+  程序坞页就是这一档（段名是 `PathTrail` 的路径，每段点了跳那一页 / 那一层）。不给就是老结构，
+  段名必须自己不可点。
+- 下钻层的地址口径只有一份：`constants.ts` 的 `TRAIL_QUERY_PARAM`（`'path'`）与
+  `utils/trail-url.ts` 的 `trailUrlOf(pathname, keys)`（空链就是页面本身）。页面把它传给
+  `useTrailWithUrl`，页面之外（程序坞页段头）拼「直达某一层」的链接也读它——别在两处各写一个字面量。
 
 
 ## 坑

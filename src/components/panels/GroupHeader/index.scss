@@ -21,6 +21,19 @@
   transition: transform 120ms var(--app-ease-standard);
 }
 
+/* 段名自带可点段时，折叠动作只在这一颗上：外观与整行按钮里的箭头同档，hover 同样染主色 */
+.toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  color: inherit;
+  border-radius: var(--mantine-radius-sm);
+
+  &:hover {
+    color: var(--app-accent);
+  }
+}
+
 /* 展开态：箭头朝下；收起态朝右，旋转口径与折叠动画一致 */
 .chevronOpen {
   transform: rotate(90deg);

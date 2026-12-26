@@ -17,36 +17,36 @@ import type { PathTrailItem, PathTrailProps } from './types';
 import styles from './index.scss';
 
 /**
- * 一段的内容：末段永远只展示；标题形态的非末段也是纯文字；导航形态的非末段才可点。
- * 抽成函数是为了避开三元嵌套——三档判断挤在一处读不出哪档配哪个动作。
+ * 一段的内容：给了 `onClick` 就可点，否则只展示；末段加粗成「当前层」的字色。
+ *
+ * 末段在导航形态里天然不可点（它就是当前层，再点一次回原地没有意义）；
+ * 标题形态里没有「当前层」可言——程序坞页的段头每一段都是能去的地方，末段照样可点。
  */
 const renderSegmentContent = (
   item: PathTrailItem,
   asLabel: boolean,
   isLast: boolean,
 ) => {
-  if (isLast) {
-    return (
-      <span className={styles.current}>
-        {item.icon}
-        {item.label}
-      </span>
-    );
-  }
+  const clickable = item.onClick !== undefined && (asLabel || !isLast);
+  const tone = isLast ? styles.current : styles.plain;
+  const content = (
+    <>
+      {item.icon}
+      {item.label}
+    </>
+  );
 
-  if (asLabel) {
-    return (
-      <span className={styles.plain}>
-        {item.icon}
-        {item.label}
-      </span>
-    );
+  if (!clickable) {
+    return <span className={tone}>{content}</span>;
   }
 
   return (
-    <UnstyledButton className={styles.link} onClick={item.onClick} type="button">
-      {item.icon}
-      {item.label}
+    <UnstyledButton
+      className={cx(tone, styles.clickable)}
+      onClick={item.onClick}
+      type="button"
+    >
+      {content}
     </UnstyledButton>
   );
 };
@@ -57,7 +57,7 @@ const PathTrail = ({
   placeholder,
   variant = 'nav',
 }: PathTrailProps) => {
-  /** 标题形态：只展示，不套 `nav`、分段不可点（外层那枚折叠按钮承担点击） */
+  /** 标题形态：不套 `nav`（外层那枚折叠按钮才是整行的点击目标），分段要不要可点由每段的 `onClick` 定 */
   const asLabel = variant === 'label';
 
   /** 没有路径时的一句话；调用方不传就整条不出现 */

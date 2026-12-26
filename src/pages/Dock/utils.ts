@@ -5,6 +5,7 @@
  */
 
 import type { GridTileMediaBox } from '@/components/panels/GridTile/types';
+import { trailUrlOf } from '@/components/panels/CollectionGrid/utils/trail-url';
 import type { DockEntry, DockWindowKind } from '@/dock/types';
 import { locateNavPage } from '@/layouts/Sidebar/utils';
 import type { NavLinkItem } from '@/layouts/Sidebar/types';
@@ -48,6 +49,8 @@ export type DockGroupSegment = {
   label: string;
   /** 段前图标：菜单分组与页面用侧栏那一枚，文件夹不给 */
   icon?: NavLinkItem['icon'];
+  /** 点这一段的去处：分组进它第一个子页、页面进自己、文件夹带上层级键直达那一层 */
+  to: string;
 };
 
 /** 条目能报出的仓库相对路径：只有 Markdown 系列的快照记了它（正文不进存储，定位才进） */
@@ -76,30 +79,52 @@ const dockFolders = (entry: DockEntry): string[] => {
 
 /**
  * 一条坞条目的分组路径：菜单分组 > 页面 > 文件夹链（如「技术 > 笔记 > Python > 运行与项目环境」）。
+ * 每一段都带回自己的去处：段头里点上就能进那一页 / 那一层。
  * 路由不在菜单里时（不在侧栏登记过的页）退回原路由文字，仍可读、也不与别的页混组。
  */
 export const dockGroupTrail = (entry: DockEntry): DockGroupSegment[] => {
   const nav = locateNavPage(entry.page);
-  const group = nav?.group ?? null;
+  /** 落地页：菜单页取登记的路由，没登记的页面就用路由原文——段照样能点回它自己 */
+  const pageRoute = nav === null ? entry.page : nav.page.to;
   /** 文件夹段的键带上完整前缀：同名文件夹落在不同层时仍是两段 */
   const folders = dockFolders(entry);
 
-  return [
-    ...(group === null
-      ? []
-      : [
-          {
-            icon: group.icon,
-            key: `group:${group.key}`,
-            label: group.label,
-          },
-        ]),
+  const pageSegment: DockGroupSegment =
     nav === null
-      ? { key: `page:${entry.page}`, label: entry.page }
-      : { icon: nav.page.icon, key: `page:${nav.page.key}`, label: nav.page.label },
-    ...folders.map((folder, index) => ({
-      key: `dir:${folders.slice(0, index + 1).join('/')}`,
+      ? { key: `page:${entry.page}`, label: entry.page, to: pageRoute }
+      : {
+          icon: nav.page.icon,
+          key: `page:${nav.page.key}`,
+          label: nav.page.label,
+          to: pageRoute,
+        };
+
+  const folderSegments: DockGroupSegment[] = folders.map((folder, index) => {
+    const keys = folders.slice(0, index + 1);
+
+    return {
+      key: `dir:${keys.join('/')}`,
       label: folder,
-    })),
+      /* 点文件夹进的是页面「打开到这一层」的地址：与页面里点路径回退用的是同一个 query */
+      to: trailUrlOf(pageRoute, keys),
+    };
+  });
+
+  const group = nav === null ? null : nav.group;
+
+  if (group === null) {
+    return [pageSegment, ...folderSegments];
+  }
+
+  return [
+    {
+      icon: group.icon,
+      key: `group:${group.key}`,
+      label: group.label,
+      /* 点分组进它第一个子页：与侧栏点父项同一条落点 */
+      to: group.children[0]?.to ?? pageRoute,
+    },
+    pageSegment,
+    ...folderSegments,
   ];
 };

@@ -3,6 +3,7 @@ import { UnstyledButton } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
 import CollectionGrid from '@/components/panels/CollectionGrid';
+import { TRAIL_QUERY_PARAM } from '@/components/panels/CollectionGrid/constants';
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import CollectionShell from '@/components/panels/CollectionShell';
@@ -117,7 +118,7 @@ const GovJobNotes = () => {
    */
   const gridTree = useMemo(() => buildGovJobGridTree(columns), [columns]);
   /** 网格下钻状态：当前打开到哪一层，路径条与翻篇作用域都读它；层级同步到地址栏 `path` */
-  const gridTrail = useTrailWithUrl(gridTree, 'path', TRAIL_STORAGE_KEY);
+  const gridTrail = useTrailWithUrl(gridTree, TRAIL_QUERY_PARAM, TRAIL_STORAGE_KEY);
 
   /** 表格行：只列当前这一层，按当前排序排好 */
   const rows = useMemo(

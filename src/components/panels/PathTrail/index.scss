@@ -33,11 +33,8 @@
   color: var(--app-ink-faint);
 }
 
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--app-ink-soft);
+/* 可点段：与只展示的段同一套字色，只多出指针与 hover 变色（不铺底色、不挂下划线） */
+.clickable {
   cursor: pointer;
   /* UnstyledButton 根类自带 md 字号，这里钉回路径条统一字号，避免可点段比当前段偏大 */
   font-size: 0.8rem;

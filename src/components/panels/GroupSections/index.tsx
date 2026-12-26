@@ -34,7 +34,7 @@ const GroupSections = <Key extends string>({
 
   return (
     <>
-      {groups.map(({ content, count, key, label }) => {
+      {groups.map(({ content, count, key, label, labelInteractive }) => {
         const collapsed = collapsedGroups.has(key);
 
         return (
@@ -46,6 +46,7 @@ const GroupSections = <Key extends string>({
               collapsed={collapsed}
               count={count}
               label={label}
+              labelInteractive={labelInteractive}
               onToggle={() => bodyAnimation.onToggleGroup(key)}
             />
             <div

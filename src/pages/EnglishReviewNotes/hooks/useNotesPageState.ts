@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { TRAIL_QUERY_PARAM } from '@/components/panels/CollectionGrid/constants';
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
@@ -174,7 +175,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     () => buildEnglishGridTree(visibleColumns),
     [visibleColumns],
   );
-  const gridTrail = useTrailWithUrl(gridTree, 'path', TRAIL_STORAGE_KEY);
+  const gridTrail = useTrailWithUrl(gridTree, TRAIL_QUERY_PARAM, TRAIL_STORAGE_KEY);
 
   /** 表格视图的行：一行一篇，按当前排序状态排好 */
   const rows = useMemo(

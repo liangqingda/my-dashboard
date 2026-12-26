@@ -4,6 +4,7 @@ import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 
 import FilterButton from '@/components/buttons/FilterButton';
 import CollectionGrid from '@/components/panels/CollectionGrid';
+import { TRAIL_QUERY_PARAM } from '@/components/panels/CollectionGrid/constants';
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import CollectionShell from '@/components/panels/CollectionShell';
@@ -116,7 +117,7 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
   /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它；层级同步到地址栏 `path`，离开后停在原目录由本地兜底 */
   const gridTrail = useTrailWithUrl(
     gridTree,
-    'path',
+    TRAIL_QUERY_PARAM,
     scopedStorageKey(scope, 'trail'),
   );
   /** 当前这一层的记录：表格与网格都只列这一层，翻篇与预览列表也按它走 */
