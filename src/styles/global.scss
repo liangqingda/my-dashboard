@@ -101,7 +101,7 @@
     transparent
   );
   /* ink：strong 夹在正文（ink-soft）与标题（ink）之间，比正文重、比标题轻，让加粗不与标题同亮度 */
-  --app-ink-strong: #20332d;
+  --app-ink-strong: #263630;
   --app-ink: #172522;
   --app-ink-soft: #556560;
   --app-ink-faint: #5b6d66;
@@ -431,7 +431,7 @@ html[data-mantine-color-scheme='dark'] {
     transparent
   );
 
-  --app-ink-strong: #d6d9d8;
+  --app-ink-strong: #cbcfce;
   --app-ink: #ebeeee;
   --app-ink-soft: #a2a6a5;
   --app-ink-faint: #a2a6a5;
