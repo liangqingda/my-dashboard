@@ -57,6 +57,7 @@ import { useImageCrop } from './hooks/use-image-crop';
 import ImageBackgroundActions from './ImageBackgroundActions';
 import ImageEntryActions from './ImageEntryActions';
 import { ImageHeaderActions } from './ImageHeaderActions';
+import ImageListMenu from './ImageListMenu';
 import type { ImagePreviewModalProps, ImagePreviewPanel } from './types';
 
 import styles from './index.scss';
@@ -271,18 +272,15 @@ const ImagePreviewModal = ({
       headerActions={
         <>
           <ImageHeaderActions
-            activeId={activeItem.id}
             canCrop={onCrop !== undefined}
             crop={crop}
             cropDir={cropDir}
             cropMode={cropMode}
-            items={items}
             onCropDirChange={setCropDir}
             onCropModeChange={setCropMode}
             onPanelChange={setPanel}
             onPickCropDir={onPickCropDir}
             onSaveCrop={saveCrop}
-            onSelect={jumpToItem}
             panel={panel}
             popoverZIndex={popoverZIndex}
             tipDark
@@ -295,6 +293,23 @@ const ImagePreviewModal = ({
        * header 是浮层：鼠标一动浮出、静止 1s 收起，与视频预览同一套节奏；
        * 弹层、删除确认与裁剪开着时恒可见（那几种状态下要操作的就是 header 上的东西）。
        */
+      /*
+       * 图片列表归固定操作组（与全屏 / 收坞同一组，排在它们左边）：Markdown 预览的文件列表也在这里，
+       * 三类预览的列表入口位置一致；裁剪态没有列表，与固定组一起收掉
+       */
+      headerFixedLeading={
+        cropping ? undefined : (
+          <ImageListMenu
+            activeId={activeItem.id}
+            items={items}
+            onChangeOpened={(next) => setPanel(next ? 'list' : null)}
+            onSelect={jumpToItem}
+            opened={panel === 'list'}
+            tipDark
+            zIndex={popoverZIndex}
+          />
+        )
+      }
       headerFixedTail={airdropAction}
       headerOverlay={{
         suspended: panel !== null || blocked || cropping,

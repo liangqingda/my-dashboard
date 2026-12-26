@@ -1,5 +1,6 @@
 /**
- * 图片预览 header 的主操作组：图片列表、裁剪与裁剪设置；进入裁剪后只剩取消 / 保存。
+ * 图片预览 header 的主操作组：裁剪与裁剪设置；进入裁剪后只剩取消 / 保存。
+ * 图片列表在固定操作组（与全屏 / 收坞同一组，见弹窗的 `headerFixedLeading`）。
  * 编辑 + 删除自成一组（`ImageEntryActions`）、背景两颗自成一组（`ImageBackgroundActions`），
  * 都由弹窗排在主组右边、组间画竖线——所以这里只管「看哪些图、裁这一张」。
  *
@@ -18,12 +19,7 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 
 import type { UseImageCropResult } from '../hooks/use-image-crop';
 import ImageCropSettings from '../ImageCropSettings';
-import ImageListMenu from '../ImageListMenu';
-import type {
-  ImageCropMode,
-  ImagePreviewItem,
-  ImagePreviewPanel,
-} from '../types';
+import type { ImageCropMode, ImagePreviewPanel } from '../types';
 
 /** 与 header 那排图标同一档 */
 const ICON_SIZE = 15;
@@ -31,12 +27,6 @@ const ICON_STROKE = 1.8;
 
 /** header 操作组的入参 */
 export type ImageHeaderActionsProps = {
-  /** 当前图片 id（列表里高亮） */
-  activeId: string;
-  /** 当前目录的图片（列表内容与张数） */
-  items: readonly ImagePreviewItem[];
-  /** 列表点选 */
-  onSelect: (id: string) => void;
   /** 有没有写盘实现：没有就不出裁剪与设置入口 */
   canCrop: boolean;
   /** 裁剪会话（入口状态与开始 / 取消） */
@@ -67,7 +57,6 @@ export type ImageHeaderActionsProps = {
 };
 
 export const ImageHeaderActions = ({
-  activeId,
   canCrop,
   crop,
   cropDir,
@@ -77,11 +66,9 @@ export const ImageHeaderActions = ({
   onPanelChange,
   onPickCropDir,
   onSaveCrop,
-  onSelect,
   panel,
   popoverZIndex,
   tipDark = false,
-  items,
 }: ImageHeaderActionsProps) => {
   /** 进裁剪：能不能裁由入口的禁用态表达，这里只负责收掉弹层、开始会话 */
   const startCrop = () => {
@@ -115,15 +102,6 @@ export const ImageHeaderActions = ({
 
   return (
     <>
-      <ImageListMenu
-        activeId={activeId}
-        items={items}
-        onChangeOpened={(next) => onPanelChange(next ? 'list' : null)}
-        onSelect={onSelect}
-        opened={panel === 'list'}
-        tipDark={tipDark}
-        zIndex={popoverZIndex}
-      />
       {canCrop ? (
         <>
           <FreeIconAction

@@ -49,6 +49,7 @@ type HeaderTitleProps = {
   fullscreen?: FreeModalFullscreen;
   headerActions?: ReactNode;
   headerSecondary?: ReactNode;
+  headerFixedLeading?: ReactNode;
   headerFixedTail?: ReactNode;
   headerTail?: ReactNode;
   /** 翻页与计数；不传则 header 只有标题 */
@@ -71,6 +72,7 @@ const HeaderTitle = ({
   fullscreen,
   headerActions,
   headerSecondary,
+  headerFixedLeading,
   headerFixedTail,
   headerTail,
   nav,
@@ -84,7 +86,10 @@ const HeaderTitle = ({
   /** 第二组操作自成一组：与第一组都有内容时，两组之间画一条竖线（一边空着就不画，免得留孤线） */
   const secondarySplit = Boolean(headerActions && headerSecondary);
   const hasFixedActions = Boolean(
-    (fullscreen && fullscreenToggleVisible) || canMinimize || headerFixedTail,
+    (fullscreen && fullscreenToggleVisible) ||
+      canMinimize ||
+      headerFixedLeading ||
+      headerFixedTail,
   );
   const navHint = nav?.shortcutHint ?? NAV_SHORTCUT_HINT;
   const tip = (label: string): string => `${label}（${navHint}）`;
@@ -132,6 +137,8 @@ const HeaderTitle = ({
       {hasCustomActions && hasFixedActions ? (
         <GroupDivider isOnMedia={tipDark} />
       ) : null}
+      {/* 固定组的开头位：与全屏 / 收坞同一组，贴在组间竖线右边 */}
+      {headerFixedLeading}
       {fullscreen && fullscreenToggleVisible ? (
         <FreeIconAction
           label={fullscreen.active ? '退出全屏' : '全屏'}

@@ -1,6 +1,6 @@
 /**
  * 预览弹窗 header 的第一组操作，按「随文档变 / 每扇都有」分两段：
- * - 文档段：Markdown 文件列表 / 复制相对路径 / 文档内交互方式（同文档锚点 + 折叠块）——
+ * - 文档段：复制相对路径 / 文档内交互方式（同文档锚点 + 折叠块）——
  *   这几颗取决于这一篇是什么、能点什么，换一篇就可能不在；
  * - 阅读段：筛选正文 / 正文字号 / 刷新正文——每扇 Markdown 预览都有（加载中只剩刷新），
  *   讲的是「怎么看这篇正文」，与文档段之间画一条竖线。
@@ -17,7 +17,6 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import GroupDivider from '@/components/buttons/GroupDivider';
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 
-import DocumentListMenu from '../DocumentListMenu';
 import InteractionControl from '../InteractionControl';
 import ProseFontControl from '../ProseFontControl';
 
@@ -41,7 +40,6 @@ const DocumentActions = ({
   detailsBehavior,
   detailsScope,
   documentTail,
-  documents,
   filter,
   fontScale,
   hasAnchorLinks,
@@ -61,7 +59,6 @@ const DocumentActions = ({
   /** 文档段有没有内容：三段出现条件是各自的，空着就别画那条组间竖线 */
   const hasDocumentActions =
     Boolean(documentTail) ||
-    (documents !== undefined && documents.items.length > 0) ||
     Boolean(relativePath) ||
     ((hasAnchorLinks || hasDetailBlocks) && !loading);
   /** 阅读段在每扇窗都有：加载中筛选与字号跟着收掉，刷新那颗还在（它自己转圈） */
@@ -75,17 +72,6 @@ const DocumentActions = ({
   return (
     <>
       <div className={styles.actions}>
-        {/* Markdown 文件列表：打开这篇的那个页面里的这几篇，点一条就地换篇 */}
-        {documents && documents.items.length > 0 ? (
-          <DocumentListMenu
-            activeId={documents.activeId}
-            items={documents.items}
-            onChangeOpened={(next) => onPanelChange(next ? 'list' : null)}
-            onSelect={documents.onSelect}
-            opened={panel === 'list'}
-            zIndex={POPOVER_Z_INDEX}
-          />
-        ) : null}
         {/* 复制相对路径：路径由调用方给，只在预览态出现 */}
         {relativePath ? (
           <CopyIconButton

@@ -82,6 +82,7 @@ const FreeModal = ({
   headerActions,
   headerOverlay,
   headerSecondary,
+  headerFixedLeading,
   headerFixedTail,
   headerTail,
   innerClassName,
@@ -430,6 +431,7 @@ const FreeModal = ({
           dockDisabled={dock?.disabled === true}
           fullscreen={fullscreen}
           headerActions={headerActions}
+          headerFixedLeading={headerFixedLeading}
           headerFixedTail={headerFixedTail}
           headerSecondary={headerSecondary}
           headerTail={headerTail}

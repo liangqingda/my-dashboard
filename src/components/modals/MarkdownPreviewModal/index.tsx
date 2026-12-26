@@ -2,8 +2,8 @@
  * Markdown 预览弹窗（公共组件）。
  *
  * 全站所有 Markdown 弹窗预览都用它，别处不再各自拼 Modal 与渲染器：文档排版、翻篇、
- * 左侧标题目录、header 那排图标操作（Markdown 文件列表 / 复制路径 / 筛选 / 字号 / 文档内交互 /
- * 刷新 / 全屏 / 删除）与编辑流程都在这里统一。组件只做组装：
+ * 左侧标题目录、header 那排图标操作（文件列表归固定组，复制路径 / 文档内交互 / 归档 / 筛选 /
+ * 字号 / 刷新在业务组，全屏 / 删除另算）与编辑流程都在这里统一。组件只做组装：
  * - 弹窗外壳与键位 → `@/components/modals/FreeModal`
  * - header 两组操作 → `DocumentActions` / `HeaderActions`
  * - 正文工作区（目录 + 阅读 / 编辑区）→ `PreviewWorkspace`
@@ -30,6 +30,7 @@ import { useSettings } from '@/settings/hooks/useSettings';
 
 import type { MarkdownPreviewModalProps, PreviewPanel } from './types';
 import DocumentActions from './DocumentActions';
+import DocumentListEntry from './DocumentListEntry';
 import PreviewHeaderActions from './HeaderActions';
 import PreviewOverlays from './PreviewOverlays';
 import PreviewWorkspace from './PreviewWorkspace';
@@ -290,10 +291,7 @@ const MarkdownPreviewModal = ({
                 anchorScope={interactions.anchorScope.scope}
                 detailsBehavior={interactions.detailsBlock.behavior}
                 detailsScope={interactions.detailsScope.scope}
-                /*
-                 * 归档排在文档段末尾（与文件列表、复制路径同一侧）：它讲的是「这一篇」的状态，
-                 * 不并进右边每扇窗都有的阅读段
-                 */
+                /* 归档排文档段末尾：讲的是「这一篇」的状态，不并进右边每扇窗都有的阅读段 */
                 documentTail={
                   mastered !== undefined && !loading ? (
                     <FreeChoice
@@ -306,7 +304,6 @@ const MarkdownPreviewModal = ({
                     />
                   ) : undefined
                 }
-                documents={documents}
                 filter={filter}
                 fontScale={proseFont}
                 hasAnchorLinks={interactions.anchorBlocks.length > 0}
@@ -324,6 +321,12 @@ const MarkdownPreviewModal = ({
                 relativePath={relativePath}
               />
             </>
+          ) : undefined
+        }
+        /* 文件列表归固定组（与全屏 / 收坞同组、排在它们左边）：图片预览的列表也在这里，三类预览入口一致 */
+        headerFixedLeading={
+          documentActionsVisible ? (
+            <DocumentListEntry documents={documents} onPanelChange={setPanel} panel={panel} />
           ) : undefined
         }
         /* 隔空投送归固定操作那一组（贴着收坞右边）：三颗都是「这扇窗往外走」，不占阅读操作那组 */

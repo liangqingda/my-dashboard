@@ -6,7 +6,6 @@ import type {
   AnchorNavScope,
   DetailsBlockBehavior,
   DetailsNavScope,
-  MarkdownPreviewDocuments,
   PreviewPanel,
 } from '../types';
 import type {
@@ -14,12 +13,10 @@ import type {
   MarkdownPreviewFilter,
 } from '../types/filter';
 
-/** 预览态 header 第一组操作（阅读类）的入参：列表 / 复制 / 文档内交互 / 归档 / 筛选 / 字号 / 刷新 */
+/** 预览态 header 第一组操作（阅读类）的入参：复制 / 文档内交互 / 归档 / 筛选 / 字号 / 刷新 */
 export type DocumentActionsProps = {
   /** 文档段末尾的附加操作（如归档）：与列表、复制同属「这一篇」，不并进阅读段；不传就没有 */
   documentTail?: ReactNode;
-  /** Markdown 文件列表（打开这篇的那个页面里的这几篇）；不传就没有列表按钮 */
-  documents?: MarkdownPreviewDocuments;
   /** 文档的相对路径；不传就没有复制按钮 */
   relativePath?: string;
   /** 正文筛选；不传就没有筛选按钮 */
