@@ -12,8 +12,10 @@ import type {
   MarkdownPreviewDocuments,
   MarkdownPreviewNoteLink,
 } from '@/components/modals/MarkdownPreviewModal';
+import type { NoteSummary } from '@/contracts/english-notes';
 import { stepItem } from '@/utils/step-item';
 
+import { MASTERED_GROUP_KEY } from '@/pages/EnglishReviewNotes/constants';
 import { useActiveNote } from '@/pages/EnglishReviewNotes/hooks/useActiveNote';
 import { useEnglishNotes } from '@/pages/EnglishReviewNotes/hooks/useEnglishNotes';
 import {
@@ -26,6 +28,10 @@ type Params = {
   /** 收进程序坞时记下的笔记名（相对路径） */
   title: string;
 };
+
+/** 归档篇归「已归档」组，其余按分类键，与页面分组口径一致 */
+const keyOf = (note: NoteSummary): string =>
+  note.mastered ? MASTERED_GROUP_KEY : note.categoryKey;
 
 /**
  * 按笔记名恢复一扇可读写的英语预览窗。
@@ -43,8 +49,19 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
       // 列表没重取到就先用现有摘要，页面那边的刷新还能再来一次
     });
   }, [list]);
+  /** 后备窗口只在原分类 / 归档组内翻篇：归档篇归「已归档」组，与页面看板口径一致 */
+  const target = useMemo(
+    () => list.notes.find((note) => note.name === title),
+    [list.notes, title],
+  );
+  const groupKey = target === undefined ? undefined : keyOf(target);
+  const peers = useMemo(
+    () =>
+      list.notes.filter((note) => groupKey !== undefined && keyOf(note) === groupKey),
+    [groupKey, list.notes],
+  );
   const note = useActiveNote({
-    notes: list.notes,
+    notes: peers,
     onDeleted: list.removeSummary,
     onMastered,
     onSummary: list.applySummary,
@@ -86,19 +103,19 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
 
   /** 翻篇后当前笔记以窗口里的 active 为准，不能一直按收坞时那篇算位置 */
   const activeName = note.active?.name ?? title;
-  const index = list.notes.findIndex((item) => item.name === activeName);
-  const total = list.notes.length;
+  const index = peers.findIndex((item) => item.name === activeName);
+  const total = peers.length;
 
-  /** 翻到上一条 / 下一条：范围与页面一样是全部笔记，到头折回另一端 */
+  /** 翻到上一条 / 下一条：只在原分类 / 归档组内走，到头折回另一端 */
   const step = useCallback(
     (delta: number) => {
-      const target = stepItem(list.notes, index, delta);
+      const target = stepItem(peers, index, delta);
 
       if (target !== undefined) {
         void open(target.name);
       }
     },
-    [index, list.notes, open],
+    [index, peers, open],
   );
 
   /** 底层列表口径的翻篇动作：引用层不收，只在栈空时交给壳层 */
@@ -114,7 +131,7 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
     [open],
   );
   /**
-   * 文件列表：坞窗里与页面同一套口径，页面不在时列摘要列表这几篇（按更新时间倒序）——
+   * 文件列表：只在原分类 / 归档组内列这几篇，与页面弹窗同一套口径；
    * 页面当时是什么视图、怎么排的这里不知道，只保证按钮不会凭空消失。
    */
   const documents = useMemo<MarkdownPreviewDocuments | undefined>(
@@ -123,13 +140,13 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
         ? undefined
         : {
             activeId: activeName,
-            items: list.notes.map((item) => ({
+            items: peers.map((item) => ({
               id: item.name,
               name: getNoteFileName(item.name),
             })),
             onSelect: openByName,
           },
-    [activeName, list.notes, openByName, total],
+    [activeName, openByName, peers, total],
   );
 
   /**

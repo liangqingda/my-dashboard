@@ -28,7 +28,7 @@
 | `onSave` | `(markdown: string, original: string) => Promise<{ notice?: string }>`（可选） | original 固定为开始编辑时的原文，后台刷新不替换它。保存失败保留草稿，保存期间继续输入则以刚提交的正文为新基准。提供后才出现「编辑」；落盘由调用方实现，抛错则显示为保存失败，返回的 `notice` 追加在「已保存」提示后 |
 | `Editor` | `ComponentType<MarkdownEditorProps>`（可选） | 这一类文档的定制编辑器；不传则点「编辑」只给定制提示 |
 | `filter` | `MarkdownPreviewFilter`（可选） | 预览态的内容筛选槽：传了才出现 header 的筛选图标按钮与就近弹层；筛什么、怎么持久化由调用方给。编辑态与保存始终用未筛选的原文 |
-| `documents` | `MarkdownPreviewDocuments`（可选） | 打开这篇的那个页面本来有的那几篇 Markdown：传了才出现 header 的列表图标按钮与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
+| `documents` | `MarkdownPreviewDocuments`（可选） | 当前篇所在分类 / 文件夹里的那几篇 Markdown：传了才出现 header 的列表图标按钮与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
 | `noteLink` | `MarkdownPreviewNoteLink`（可选） | 正文双链 `[[id|原文]]` 的打开回调：点指向另一篇笔记的内链时把目标 id 交回调用方，由调用方在记录集里命中并打开；组件不认识笔记记录集，未命中由调用方降级。**候选要给全部笔记，不是筛选后的可见列表**：列表筛选只决定展示哪些行，指向被筛掉那一篇的双链照样要能打开，否则用户看到的就是「点了没反应」；命中这一步四个笔记页共用 `utils/note-link.ts` 的 `createNoteLink`（随组件入口导出）。不传则点了不动作——双链的 `note://` 不是可访问 URL，无论传没传都拦住默认导航，不会让浏览器按未知协议跳成空白页 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
 | `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header 第一组末尾的「归档」勾选框（`FreeChoice`，排在编辑按钮左边，前面用 `GroupDivider` 自己隔出一条组间竖线——它自成一组）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
@@ -391,12 +391,12 @@ header 文档操作组的**第一颗**图标（`IconFiles`，排在复制路径�
 **调用方传 `documents` 才出现**，`items` 为空时也不出现：
 
 - 点一下在按钮下方就近弹出（`DocumentListMenu`：`IconPopoverButton` + 公共的 `PreviewItemList`，
-  宽 260、弹层只收 6px 边，与图片列表 / 视频选集同一份条目排布）：列打开这篇的那个页面本来有的
+  宽 260、弹层只收 6px 边，与图片列表 / 视频选集同一份条目排布）：列当前这一篇所在的那一列 / 文件夹里的
   那几篇，文件名单行中间省略，**当前这一篇用选中底色标出**；不分目录、不分分类——弹层里就只有
   一列，不做任何分组（页面的列表长什么样，它就是什么样）；
 - 点一条即换篇并收起弹层：换篇动作（取正文、更新计数）归调用方，组件只回传 id；
-  「列哪几篇」「什么顺序」是页面语义，归调用方（笔记页是**页面看得见的那份列表**——表格按行序、
-  看板按可见的几列铺开；文件页是当前目录的 Markdown）；
+  「列哪几篇」「什么顺序」是页面语义，归调用方（笔记页只在当前篇所在分类 / 文件夹内列，翻篇与计数同一份
+  作用域；文件页是当前目录的 Markdown）；
 - 与筛选 / 字号 / 文档内交互共用同一份 `panel` 状态：同一时刻只开一块，换篇 / 刷新 / 进编辑 / 关窗
   一起收起；弹层开着时 Esc 只收弹层、`Delete` 也不开删除确认（`closeOnEscape` 与删除键都由 `panel` 把关）；
 - 加载中照常可开：它不依赖正文，正文还在取时正好用来越过这一篇；

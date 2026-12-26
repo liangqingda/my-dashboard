@@ -31,7 +31,21 @@ type Params = {
  */
 export const useDockGovJobMarkdownNote = ({ title, relativePath }: Params) => {
   const list = useGovJobNotes({ preferCache: true });
-  const note = useActiveNote({ items: list.items });
+  /** 后备窗口只在原分类内翻篇，引用层仍能查全部条目 */
+  const target = useMemo(
+    () =>
+      list.items.find((item) => item.name === relativePath) ??
+      list.items.find((item) => item.title === title),
+    [list.items, relativePath, title],
+  );
+  const peers = useMemo(
+    () =>
+      list.items.filter(
+        (item) => target !== undefined && item.categoryKey === target.categoryKey,
+      ),
+    [list.items, target],
+  );
+  const note = useActiveNote({ items: peers });
   const bootstrapped = useRef(false);
 
   /**
@@ -57,14 +71,6 @@ export const useDockGovJobMarkdownNote = ({ title, relativePath }: Params) => {
     }
   }, [list.items, note, referenceStack]);
 
-  /** 优先按相对路径定位，找不到再按中文标题兜底 */
-  const target = useMemo(
-    () =>
-      list.items.find((item) => item.name === relativePath) ??
-      list.items.find((item) => item.title === title),
-    [list.items, relativePath, title],
-  );
-
   /*
    * 正文只能按已读到的摘要打开（`open` 认的是这份列表里的条目），所以等索引到位再开：
    * 索引回来之前挂载就先不开，effect 重跑补上。
@@ -79,26 +85,26 @@ export const useDockGovJobMarkdownNote = ({ title, relativePath }: Params) => {
   }, [note, target]);
 
   const activeName = note.active?.name ?? relativePath ?? title;
-  const index = list.items.findIndex((item) => item.name === activeName);
-  const total = list.items.length;
+  const index = peers.findIndex((item) => item.name === activeName);
+  const total = peers.length;
 
   /** 文件列表口径的翻篇动作：引用层不收，只在栈空时交给壳层 */
   const baseOnNext = total > 1 ? () => note.step(1) : null;
   const baseOnPrevious = total > 1 ? () => note.step(-1) : null;
 
-  /** 文件列表：与页面弹窗同一套口径，列快照里这几条；点过去按路径打开 */
+  /** 文件列表：只在原分类内列这几条，与页面弹窗同一套口径；点过去按路径打开 */
   const documents = useMemo<MarkdownPreviewDocuments | undefined>(
     () =>
       total === 0
         ? undefined
         : {
             activeId: note.active?.name ?? '',
-            items: list.items.map((item) => ({
+            items: peers.map((item) => ({
               id: item.name,
               name: item.title,
             })),
             onSelect: (id) => {
-              const targetItem = list.items.find((item) => item.name === id);
+              const targetItem = peers.find((item) => item.name === id);
 
               if (targetItem !== undefined) {
                 setReferenceStack([]);
@@ -106,7 +112,7 @@ export const useDockGovJobMarkdownNote = ({ title, relativePath }: Params) => {
               }
             },
           },
-    [list.items, note, total],
+    [note, peers, total],
   );
 
   /**

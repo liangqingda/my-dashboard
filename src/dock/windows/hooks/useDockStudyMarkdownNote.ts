@@ -40,7 +40,22 @@ export const useDockStudyMarkdownNote = ({
   relativePath,
 }: UseDockStudyMarkdownNoteOptions): DockMarkdownNote & { refresh: () => Promise<void> } => {
   const list = useStudyNotes({ preferCache: true, scope });
-  const note = useActiveStudy({ notes: list.records });
+  /** 后备窗口只在原分类内翻篇，引用层仍能查全部记录 */
+  const target = useMemo<StudyRecord | undefined>(
+    () =>
+      list.records.find((record) => record.path === relativePath) ??
+      list.records.find((record) => record.title === title),
+    [list.records, relativePath, title],
+  );
+  const peers = useMemo(
+    () =>
+      list.records.filter(
+        (record) =>
+          target !== undefined && record.category === target.category,
+      ),
+    [list.records, target],
+  );
+  const note = useActiveStudy({ notes: peers });
   const bootstrapped = useRef(false);
 
   /**
@@ -65,14 +80,6 @@ export const useDockStudyMarkdownNote = ({
     }
   }, [list.records, note, referenceStack]);
 
-  /** 优先按笔记路径定位，找不到再按中文标题兜底 */
-  const target = useMemo<StudyRecord | undefined>(
-    () =>
-      list.records.find((record) => record.path === relativePath) ??
-      list.records.find((record) => record.title === title),
-    [list.records, relativePath, title],
-  );
-
   /*
    * 索引回来之前挂载：记录还没取到就先不开；索引到位后 effect 重跑补上，
    * 不在首帧空等一个完整往返。
@@ -87,17 +94,15 @@ export const useDockStudyMarkdownNote = ({
   }, [note, target]);
 
   const activeNotePath = note.active?.path ?? relativePath ?? title;
-  const index = list.records.findIndex(
-    (record) => record.path === activeNotePath,
-  );
-  const total = list.records.length;
+  const index = peers.findIndex((record) => record.path === activeNotePath);
+  const total = peers.length;
 
   /** 索引列表口径的翻篇动作：引用层不收，只在栈空时交给壳层 */
   const baseOnNext = total > 1 ? note.next : null;
   const baseOnPrevious = total > 1 ? note.previous : null;
 
   /**
-   * 文件列表：与页面预览同一套口径，列索引里这几篇；点过去按记录路径打开。
+   * 文件列表：只在原分类内列这几篇，与页面预览同一套口径；点过去按记录路径打开。
    */
   const documents = useMemo<MarkdownPreviewDocuments | undefined>(
     () =>
@@ -105,12 +110,12 @@ export const useDockStudyMarkdownNote = ({
         ? undefined
         : {
             activeId: note.active?.path ?? '',
-            items: list.records.map((record) => ({
+            items: peers.map((record) => ({
               id: record.path,
               name: record.title,
             })),
             onSelect: (id) => {
-              const targetRecord = list.records.find(
+              const targetRecord = peers.find(
                 (record) => record.path === id,
               );
 
@@ -120,7 +125,7 @@ export const useDockStudyMarkdownNote = ({
               }
             },
           },
-    [list.records, note, total],
+    [note, peers, total],
   );
 
   /**

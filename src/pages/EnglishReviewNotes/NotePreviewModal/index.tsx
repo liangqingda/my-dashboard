@@ -32,7 +32,7 @@ type NotePreviewModalProps = {
   body: string | null;
   filter: MarkdownPreviewFilter;
   loading: boolean;
-  /** 页面看得见的那份笔记列表（表格是行序、看板按列铺开）：文件列表就列这几篇 */
+  /** 当前篇所在的那一列 / 文件夹里的笔记：文件列表、翻篇与计数都按这一份走 */
   notes: NoteSummary[];
   /** 双链的可命中范围：页面持有的全部笔记摘要（筛掉的也要能点开），不传就与 `notes` 同一份 */
   linkNotes?: NoteSummary[];
@@ -130,8 +130,8 @@ const NotePreviewModal = ({
     [active, mastery, opened, standalone],
   );
   /**
-   * 文件列表（header 的列表图标）：就是页面看得见的那份笔记列表（表格是行序、看板按列铺开），
-   * 不分目录、不按分类分组。点过去仍走页面的 `onOpen`，与列表点选同一条路。
+   * 文件列表（header 的列表图标）：只列当前篇所在的那一列 / 文件夹里的笔记，不跨分类铺开。
+   * 点过去仍走页面的 `onOpen`，与列表点选同一条路。
    */
   const documents = useMemo<MarkdownPreviewDocuments | undefined>(
     () =>

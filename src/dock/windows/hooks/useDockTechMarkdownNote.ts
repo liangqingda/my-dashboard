@@ -41,12 +41,14 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
     [list.records, relativePath, title],
   );
 
-  /** 后备窗口只在原目录内翻篇，引用层仍能查全部记录。 */
-  const directory = target?.note.split('/')[0];
+  /** 后备窗口只在原分类内翻篇（目录即 `solutions/<分类>` 这一层），引用层仍能查全部记录。 */
   const peers = useMemo(
     () =>
-      list.records.filter((record) => record.note.startsWith(`${directory}/`)),
-    [directory, list.records],
+      list.records.filter(
+        (record) =>
+          target !== undefined && record.category === target.category,
+      ),
+    [list.records, target],
   );
   const note = useActiveNote({
     notes: peers,

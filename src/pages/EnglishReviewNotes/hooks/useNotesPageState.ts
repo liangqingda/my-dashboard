@@ -233,22 +233,11 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   }, [active, columns, gridTrail.node.entries, rowNotes, view]);
 
   /**
-   * 预览 header 文件列表用的那几篇：页面上看得见的那份列表——
-   * 表格按当前排序的行序，看板按可见的几列逐列铺开（列内顺序与看板一致），
-   * 网格按当前文件夹里的笔记。分类筛选下看板只剩一列，也就只剩那一列。
-   * （翻篇 / 计数仍走 `scopeNotes`：看板只在本列里转，比这份窄。）
+   * 预览 header 文件列表用的那几篇：只在当前这一篇所在的那一列 / 文件夹里走，
+   * 不跨分类铺开。表格按当前排序的行序，网格按当前文件夹里的笔记，
+   * 看板按这一篇所在的那一列（归档篇归「已归档」列，与翻篇 / 计数同一口径）。
    */
-  const pageNotes = useMemo(() => {
-    if (view === 'table') {
-      return rowNotes;
-    }
-
-    if (view === 'grid') {
-      return gridTrail.node.entries;
-    }
-
-    return visibleColumns.flatMap((column) => column.notes);
-  }, [gridTrail.node.entries, rowNotes, view, visibleColumns]);
+  const pageNotes = scopeNotes;
 
   const activeIndex =
     active === null

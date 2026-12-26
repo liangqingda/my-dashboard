@@ -124,12 +124,24 @@ const GovJobNotes = () => {
     [gridTrail.node.entries, maps],
   );
 
-  /** 预览翻篇与计数的范围：网格与表格都只翻当前文件夹，看板是整份筛选结果 */
-  const pageItems =
-    viewMode.view === 'board' ? visibleItems : gridTrail.node.entries;
-
   /** 打开的条目、正文与翻篇：只留在内存里，双链引用层压到栈上 */
-  const activeNote = useActiveNote({ items: pageItems });
+  const activeNote = useActiveNote({ items: visibleItems });
+
+  /**
+   * 预览翻篇、计数与文件列表的范围：只在当前这一篇所在的那一列 / 文件夹里走，
+   * 不跨分类铺开。看板按这一篇所在的那一列，网格与表格按当前文件夹里的条目。
+   */
+  const pageItems = useMemo(() => {
+    const scope = gridTrail.node.entries;
+
+    if (viewMode.view !== 'board' || activeNote.active === null) {
+      return scope;
+    }
+
+    return columns.find((column) =>
+      column.items.some((item) => item.name === activeNote.active?.name),
+    )?.items ?? scope;
+  }, [activeNote.active, columns, gridTrail.node.entries, viewMode.view]);
   /**
    * 正文双链点开的引用层栈：一层层叠在主预览之上，关栈顶回到上一层；
    * 主预览关闭时整份栈一并清掉，不留下悬空的引用层。

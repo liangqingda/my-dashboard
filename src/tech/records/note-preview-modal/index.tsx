@@ -28,7 +28,7 @@ type NotePreviewModalProps = {
   loading: boolean;
   /** 归档状态与动作：勾选框、确认层都走它；引用层不归档，不传 */
   mastery?: UseNoteMasteryResult;
-  /** 页面看得见的那份笔记列表：文件列表就列这几篇 */
+  /** 当前篇所在的分类 / 文件夹里的记录：文件列表、翻篇与计数都按这一份走 */
   notes: TechRecord[];
   /** 双链的可命中范围：页面持有的全部记录（筛掉的也要能点开），不传就与 `notes` 同一份 */
   linkNotes?: TechRecord[];
@@ -111,7 +111,7 @@ const NotePreviewModal = ({
     };
   })();
   /**
-   * 文件列表（header 的列表图标）：就是页面看得见的那份笔记列表。
+   * 文件列表（header 的列表图标）：只列当前篇所在分类 / 文件夹里的记录，不跨分类铺开。
    * 点过去仍走页面的 `onOpen`，与列表点选同一条路。
    */
   const documents: MarkdownPreviewDocuments | undefined =

@@ -14,7 +14,7 @@ type NotePreviewModalProps = {
   active: StudyRecord | null;
   body: string | null;
   loading: boolean;
-  /** 页面看得见的那份列表：文件列表就列这几篇 */
+  /** 当前篇所在分类 / 文件夹里的笔记：文件列表、翻篇与计数都按这一份走 */
   notes: StudyRecord[];
   /** 双链的可命中范围：页面持有的全部学习笔记（筛掉的也要能点开），不传就与 `notes` 同一份 */
   linkNotes?: StudyRecord[];
@@ -52,7 +52,7 @@ const NotePreviewModal = ({
   standalone = false,
   back,
 }: NotePreviewModalProps) => {
-  /** 文件列表（header 的列表图标）：就是页面看得见的那份笔记，点过去仍走页面的 `onOpen` */
+  /** 文件列表（header 的列表图标）：只列当前篇所在分类 / 文件夹里的笔记，点过去仍走页面的 `onOpen` */
   const documents: MarkdownPreviewDocuments | undefined =
     active === null || standalone
       ? undefined
