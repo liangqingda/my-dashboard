@@ -99,17 +99,18 @@ const GroupTiles = ({
       const viewport = findViewport(grid);
       const gridTop = grid.getBoundingClientRect().top;
       const section = grid.closest('section');
-      /** 段头那一行（段名 + 段头下内边距）：段体从网格顶起算，一屏的预算要先扣掉它 */
+      /** 段头那一行（段名 + 段头下内边距）：按整屏算时要从一屏里扣掉它 */
       const sectionTop = section?.getBoundingClientRect().top ?? gridTop;
       const chrome = Math.max(Math.round(gridTop - sectionTop), 0);
       /**
-       * 一屏 = 「容器内容区里、网格顶往下还能占多少」：
+       * 一段能占多高：
        *
-       * - 容器可见高只取**矩形与窗口的交集**。站内骨架是 `min-height: 100vh` 撑的，凹槽会随内容一起长高、
+       * - 容器可见范围只取**矩形与窗口的交集**。站内骨架是 `min-height: 100vh` 撑的，凹槽会随内容长高、
        *   滚动其实落在页面这一级，这时 `clientHeight` 等于整段内容高——拿它当一屏等于没裁，展开条被推到几屏之外。
-       * - 本段落在屏幕上半部时，把它上面已经占掉的一截（`leadIn`：凹槽内边距 + 段头）一并扣掉，否则裁切点
-       *   加展开条正好压到可视下沿下面，得滚一下才看得见；落在下半部的段按整屏算，滚到它时正好铺满一屏。
-       * - 再扣展开条要占的高度，以及后面还有组时要给下一段段头留的那一行。
+       * - 本段落在屏幕上半部时，直接按「这段此刻在屏幕上还能占多少」（可见底 − 网格顶）算，不留白：
+       *   裁切点加展开条正好收进可视区，按钮不用滚就看得见，下面也不多出一截空。
+       * - 落在下半部的段按整屏算（一屏 − 段头），滚到它时正好铺满一屏。
+       * - 再扣展开条要占的高度；后面确实还有一组（可见的段）时，才多留下一段段头那一行。
        *
        * 找不到滚动容器（整页在窗口里滚）时按窗口高估一档。
        */
@@ -122,22 +123,27 @@ const GroupTiles = ({
         const style = window.getComputedStyle(viewport);
         const padTop = Number.parseFloat(style.paddingTop) || 0;
         const padBottom = Number.parseFloat(style.paddingBottom) || 0;
+        /** 容器内容区在屏幕上能看见的那一段 */
         const visibleTop = Math.max(rect.top, 0) + padTop;
         const visibleBottom =
           Math.min(rect.bottom, window.innerHeight) - padBottom;
         const oneScreen = Math.max(visibleBottom - visibleTop, 0);
-        const leadIn = Math.max(sectionTop - visibleTop + padTop, 0);
+        /** 本段起点落在屏幕上半部：这时按「这一段此刻还能占多少」精算，多出来的横向不浪费 */
+        const leadIn = Math.max(sectionTop - visibleTop, 0);
+        const room =
+          leadIn < oneScreen / 2
+            ? Math.min(visibleBottom - gridTop, Math.max(oneScreen - chrome, 0))
+            : Math.max(oneScreen - chrome, 0);
+        /** 后面真的还有一组（可见的段）才给下一段段头留位：末尾的占位空块不算 */
+        const nextSection = section?.nextElementSibling ?? null;
         const peek =
-          (section?.nextElementSibling ?? null) === null ? 0 : NEXT_SECTION_PEEK;
+          nextSection instanceof HTMLElement &&
+          nextSection.tagName === 'SECTION' &&
+          nextSection.getBoundingClientRect().height > 0
+            ? NEXT_SECTION_PEEK
+            : 0;
 
-        return Math.max(
-          oneScreen -
-            chrome -
-            TOGGLE_RESERVE -
-            peek -
-            (leadIn < oneScreen / 2 ? leadIn : 0),
-          0,
-        );
+        return Math.max(room - TOGGLE_RESERVE - peek, 0);
       })();
       const contentBottom = rows.at(-1)?.bottom ?? 0;
 
