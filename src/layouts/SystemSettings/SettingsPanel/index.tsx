@@ -8,7 +8,15 @@
  * 快捷键是只读速查：键位与文案来自 `@/utils/global-shortcuts`，布局层的监听也读那一份。
  */
 
-import { Button, Group, SegmentedControl, Slider, Stack, Switch } from '@mantine/core';
+import {
+  Button,
+  Group,
+  NumberInput,
+  SegmentedControl,
+  Slider,
+  Stack,
+  Switch,
+} from '@mantine/core';
 import { IconRestore, IconWallpaper } from '@tabler/icons-react';
 
 import FreePanelBody from '@/components/panels/FreePanelBody';
@@ -17,6 +25,8 @@ import FreePanelGroup from '@/components/panels/FreePanelGroup';
 import FreeShortcutList from '@/components/panels/FreeShortcutList';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import {
+  DOCK_VIDEO_LIMIT_MAX,
+  DOCK_VIDEO_LIMIT_MIN,
   GLASS_STRENGTH_MAX,
   GLASS_STRENGTH_MIN,
 } from '@/settings/constants';
@@ -34,7 +44,6 @@ import {
   COLOR_SCHEME_OPTIONS,
   DOCK_GROUP_ACCORDION_OPTIONS,
   DOCK_STEP_SCOPE_OPTIONS,
-  DOCK_VIDEO_LIMIT_OPTIONS,
   GLASS_STRENGTH_STEP,
   PLAYBACK_RESUME_OPTIONS,
   READING_RESUME_OPTIONS,
@@ -57,6 +66,23 @@ const SettingsPanel = ({
 }: SettingsPanelProps) => {
   const wallpaperName =
     settings.wallpaper === null ? '未设置' : baseNameOfPath(settings.wallpaper);
+
+  /**
+   * 视频缓存上限：只收数字，落值前夹成 1–4 的整数（清空、只敲了个负号这类半途输入先不写，
+   * 由 `clampBehavior="blur"` 在失焦时收回范围里）。
+   */
+  const handleVideoLimitChange = (value: string | number) => {
+    if (typeof value !== 'number') {
+      return;
+    }
+
+    onChange({
+      dockVideoLimit: Math.min(
+        DOCK_VIDEO_LIMIT_MAX,
+        Math.max(DOCK_VIDEO_LIMIT_MIN, Math.round(value)),
+      ),
+    });
+  };
 
   return (
     <FreePanelBody>
@@ -122,6 +148,7 @@ const SettingsPanel = ({
         </FreePanelField>
       </FreePanelGroup>
 
+      {/* 两组两列：动效与范围都只管「怎么换」，分组展开与视频上限一个管分组、一个管格位 */}
       <FreePanelGroup title="程序坞">
         <FreePanelField label="切换动效">
           <SegmentedControl
@@ -135,7 +162,7 @@ const SettingsPanel = ({
           />
         </FreePanelField>
         {/* 上一个 / 下一个切哪份格子：坞窗的箭头、方向键、方括号与 ⌘← / ⌘→ 全受这一项控制 */}
-        <FreePanelField label="切换范围" wide>
+        <FreePanelField label="切换范围">
           <SegmentedControl
             data={DOCK_STEP_SCOPE_OPTIONS}
             fullWidth
@@ -147,7 +174,7 @@ const SettingsPanel = ({
           />
         </FreePanelField>
         {/* 程序坞页的分组交互：打开一组时是否收起其它组（那一页默认只展开第一组） */}
-        <FreePanelField label="分组展开" wide>
+        <FreePanelField label="分组展开">
           <SegmentedControl
             data={DOCK_GROUP_ACCORDION_OPTIONS}
             fullWidth
@@ -159,13 +186,18 @@ const SettingsPanel = ({
           />
         </FreePanelField>
         {/* 选几个就留几个：坞里的视频图标格位与停泊保活份数是同一个数 */}
-        <FreePanelField label="视频缓存上限" wide>
-          <SegmentedControl
-            data={DOCK_VIDEO_LIMIT_OPTIONS}
-            fullWidth
-            onChange={(value) => onChange({ dockVideoLimit: Number(value) })}
+        <FreePanelField compact label="视频缓存上限">
+          <NumberInput
+            allowDecimal={false}
+            allowNegative={false}
+            clampBehavior="blur"
+            classNames={{ input: styles.limitInput }}
+            max={DOCK_VIDEO_LIMIT_MAX}
+            min={DOCK_VIDEO_LIMIT_MIN}
+            onChange={handleVideoLimitChange}
             size="xs"
-            value={String(settings.dockVideoLimit)}
+            step={1}
+            value={settings.dockVideoLimit}
           />
         </FreePanelField>
       </FreePanelGroup>

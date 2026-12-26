@@ -5,11 +5,9 @@
  * 在 560px 弹层里排得开，读者不用点开才知道选的是哪一档。
  */
 
-import { DOCK_VIDEO_LIMIT_MAX, DOCK_VIDEO_LIMIT_MIN } from '@/settings/constants';
-
 /**
- * 弹层宽度：与文件页设置同宽（560），「切换动效」与「分组展开」、
- * 以及预览组的三项开关都能各排一行；窄屏上按视口留 24px 边距，
+ * 弹层宽度：与文件页设置同宽（560），程序坞组两行两列（动效 / 范围、分组 / 视频上限）
+ * 各排得下，预览组的三项开关也能各排一行；窄屏上按视口留 24px 边距，
  * 不把弹层顶出屏幕（`min()` 直接交给 Popover 的 width）。
  */
 export const SETTINGS_PANEL_WIDTH = 'min(560px, calc(100vw - 24px))';
@@ -38,15 +36,6 @@ export const DOCK_GROUP_ACCORDION_OPTIONS = [
   { label: '只留一组', value: 'on' },
   { label: '可同时展开', value: 'off' },
 ];
-
-/** 程序坞视频上限的档位：取值范围与设置里的校验同一份，选几个就留几个缓存 */
-export const DOCK_VIDEO_LIMIT_OPTIONS = Array.from(
-  { length: DOCK_VIDEO_LIMIT_MAX - DOCK_VIDEO_LIMIT_MIN + 1 },
-  (_, index) => ({
-    label: `${DOCK_VIDEO_LIMIT_MIN + index} 个`,
-    value: String(DOCK_VIDEO_LIMIT_MIN + index),
-  }),
-);
 
 /** Markdown 预览续读的两档文案 */
 export const READING_RESUME_OPTIONS = [

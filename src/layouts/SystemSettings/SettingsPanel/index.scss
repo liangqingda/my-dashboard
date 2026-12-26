@@ -8,3 +8,8 @@
   color: var(--app-ink-faint);
   font-size: 0.72rem;
 }
+
+/* 视频缓存上限：1–4 的一位数字，输入框只占一个小方块，右侧留出步进按钮 */
+.limitInput {
+  width: 84px;
+}
