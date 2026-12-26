@@ -113,8 +113,12 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
     () => buildTechGridTree(visibleRecords, categories, categoryGroups),
     [categoryGroups, categories, visibleRecords],
   );
-  /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它；层级同步到地址栏 `path` */
-  const gridTrail = useTrailWithUrl(gridTree, 'path');
+  /** 下钻状态：当前打开到哪一层，路径条、文件夹行与翻篇作用域都读它；层级同步到地址栏 `path`，离开后停在原目录由本地兜底 */
+  const gridTrail = useTrailWithUrl(
+    gridTree,
+    'path',
+    scopedStorageKey(scope, 'trail'),
+  );
   /** 当前这一层的记录：表格与网格都只列这一层，翻篇与预览列表也按它走 */
   const levelRecords = gridTrail.node.entries;
 

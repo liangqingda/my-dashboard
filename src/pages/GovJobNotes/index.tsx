@@ -28,6 +28,7 @@ import {
   GROUPED_STORAGE_KEY,
   KIND_PARAM,
   SORT_DEFAULTS,
+  TRAIL_STORAGE_KEY,
   VIEW_MODES,
   VIEW_MODE_STORAGE_KEY,
 } from './constants';
@@ -116,7 +117,7 @@ const GovJobNotes = () => {
    */
   const gridTree = useMemo(() => buildGovJobGridTree(columns), [columns]);
   /** 网格下钻状态：当前打开到哪一层，路径条与翻篇作用域都读它；层级同步到地址栏 `path` */
-  const gridTrail = useTrailWithUrl(gridTree, 'path');
+  const gridTrail = useTrailWithUrl(gridTree, 'path', TRAIL_STORAGE_KEY);
 
   /** 表格行：只列当前这一层，按当前排序排好 */
   const rows = useMemo(

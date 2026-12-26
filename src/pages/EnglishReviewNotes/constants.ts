@@ -119,6 +119,12 @@ export const GROUPED_STORAGE_KEY = scopedStorageKey(
   'grouped',
 );
 
+/** 上次停留的下钻目录层级：从菜单重新进入时回原目录 */
+export const TRAIL_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'trail',
+);
+
 /**
  * 笔记正文缓存的范围（见 `utils/note-cache.ts`）：最多留这么多篇、最久认这么久。
  * 一篇最长 30KB 上下，24 篇够覆盖来回翻几篇；仓库随时会被改，过期就重新取。

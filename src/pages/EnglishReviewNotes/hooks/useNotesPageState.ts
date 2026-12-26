@@ -26,6 +26,7 @@ import {
   MASTERED_GROUP_KEY,
   NOTES_STORAGE_SCOPE,
   NOTE_SORT_DEFAULTS,
+  TRAIL_STORAGE_KEY,
   UNCATEGORIZED_CATEGORY,
   VIEW_MODES,
   VIEW_MODE_STORAGE_KEY,
@@ -173,7 +174,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     () => buildEnglishGridTree(visibleColumns),
     [visibleColumns],
   );
-  const gridTrail = useTrailWithUrl(gridTree, 'path');
+  const gridTrail = useTrailWithUrl(gridTree, 'path', TRAIL_STORAGE_KEY);
 
   /** 表格视图的行：一行一篇，按当前排序状态排好 */
   const rows = useMemo(

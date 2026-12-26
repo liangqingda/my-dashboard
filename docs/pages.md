@@ -202,8 +202,10 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
    标签只写名字，口径与常见错认写进 `hint`，不往标题行铺长句；要放进按钮或徽标请走 `actions`。
 10. **下钻层级提现到地址栏 query**：本地文件页的所在目录、笔记 / 知识库页的分类层级都写进 URL，
     刷新 / 复制链接 / 新标签页能回到同一层。**打开的弹窗不进地址栏**（见下文）。
-    - 层级走 `useTrailWithUrl(root, 'path')`（`CollectionGrid/hooks/useTrailUrl`），键链以 URL 为唯一持有处、
-      编解码收口在 `@/utils/route-query`。
+    - 层级走 `useTrailWithUrl(root, 'path', storageKey?)`（`CollectionGrid/hooks/useTrailUrl`），键链以 URL 为唯一持有处、
+      编解码收口在 `@/utils/route-query`。传入 `storageKey` 时叠加一层本地兜底：地址栏没带该参数（从菜单
+      重新进入、query 被清空）时挂载读一次 localStorage 里上次停留的层级，回来还停在原目录；层级变更同时
+      写回本地。地址栏一旦带了参数一律以地址栏为准，本地值只在挂载时兜底一次——与文件页「缺 dir → 本地记住的目录」同口径。
     - 层级下钻一律走默认 `push`（浏览器后退可逐层回退）：集合页分类层级与文件页目录同一条口径。
       文件页 `dir` 是当前目录的**唯一来源**——切目录（`openDir`）先 push 地址栏、取数由目录变化驱动，
       前进 / 后退 / 手改地址栏都跟着取数；落定时把地址栏 `replace` 成服务端扫描到的真实路径。

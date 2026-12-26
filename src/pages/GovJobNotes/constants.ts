@@ -58,6 +58,12 @@ export const GROUPED_STORAGE_KEY = scopedStorageKey(
   'grouped',
 );
 
+/** 上次停留的下钻目录层级：从菜单重新进入时回原目录 */
+export const TRAIL_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'trail',
+);
+
 /**
  * 筛选面板与标题指标的地址栏参数名：关键词 / 分类沿用全站拼法，
  * 复习状态与类型是本页专属档位。条件全部记在 query 上，缺省档不写参数。

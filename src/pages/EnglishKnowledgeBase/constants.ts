@@ -44,6 +44,12 @@ export const GROUPED_STORAGE_KEY = scopedStorageKey(
   'grouped',
 );
 
+/** 上次停留的下钻目录层级：从菜单重新进入时回原目录 */
+export const TRAIL_STORAGE_KEY = scopedStorageKey(
+  KNOWLEDGE_STORAGE_SCOPE,
+  'trail',
+);
+
 /** 状态文案 */
 export const STATUS_LABELS: Record<RecordStatus, string> = {
   familiar: '熟悉',

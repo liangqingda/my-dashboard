@@ -28,6 +28,7 @@ import {
   SORT_LABELS,
   STATUS_COLORS,
   STATUS_LABELS,
+  TRAIL_STORAGE_KEY,
   VIEW_MODES,
   VIEW_MODE_STORAGE_KEY,
 } from './constants';
@@ -145,7 +146,7 @@ const Review = () => {
     [categories, categoryLabels, visibleRecords],
   );
   /** 下钻状态：当前打开到哪一层，路径条、文件夹行与详情翻篇作用域都读它；层级同步到地址栏 `path` */
-  const gridTrail = useTrailWithUrl(gridTree, 'path');
+  const gridTrail = useTrailWithUrl(gridTree, 'path', TRAIL_STORAGE_KEY);
   /** 当前这一层的记录：表格与网格都只列这一层 */
   const levelRecords = gridTrail.node.entries;
 
