@@ -40,6 +40,7 @@
 | 调起系统目录选择框 | `@/utils/pick-dir` 的 `pickDirPath`（只要路径，取消给 null）/ `pickDirResult`（要区分「取消」时用） |
 | 网格瓦片宽度的档位与吸附 | `@/utils/tile-width` 的 `TILE_WIDTHS` / `DEFAULT_TILE_WIDTH` / `snapTileWidth`（文件页用的名单） |
 | 缩略图请求限流与离屏卸载（进视口才申请槽位，离屏 3 秒撤 `src`） | `@/hooks/useThumbImage`（配 `@/utils/thumb-slots`，同时最多 2 条在途） |
+| 媒体瓦片封面档（视频帧 / 播放器图标 / 种类图标、图片缩略图 / 种类图标）与播放器名的读写 | `@/hooks/useMediaCover`：档位、键名、脏值回落与「哪一档摆哪种图源 / 盒收哪一档」归 `@/utils/media-cover`；设置面板在文件页，程序坞页读同一份 |
 | Markdown 标题目录 | `@/utils/markdown-outline` 的 `extractMarkdownOutline` |
 | Markdown 按标题切块（块 = 标题 + 正文、父块下标、代码围栏内不算标题） | `@/utils/markdown-chunks` 的 `splitMarkdownChunks` / `chunkText` / `markdownHeadingText`（预览正文筛选共用，别再在页面里自己写 `#` 正则） |
 | 把本机文件 / 文件夹交给外部应用打开 | `@/utils/open-file` 的 `openFileExternally(path, appName?)`（播放器）、`openInVSCode(path, kind)`（文本文件 / 文件夹）、`openFolderInFinder(path)`（页面与程序坞窗口共用） |

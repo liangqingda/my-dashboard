@@ -423,6 +423,14 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 条目只读 `useDock().entries`，顺序走 `sortDockEntriesByKind`（与坞条同一份分组与先后）；
 末行写种类与收起时间，视频条目带上坞条 tip 里那枚「已就绪 / 未就绪」tag。
 
+**瓦片与坞条图标是两套**：坞条那颗是按种类固定的 36px 小图标（见上文规格），这一页是浏览用的瓦片，
+走公共 `CollectionGrid` + `GridTile`。图片 / 视频条目的图源跟文件页的封面档走
+（`@/utils/media-cover` 的档位映射、`@/hooks/useMediaCover` 读同一组键）：缩略图 / 视频帧铺满 16:10，
+播放器图标收成方盒，种类图标铺满——文件页「摆种类图标就把盒收成小方块」那一档不跟过来，
+坞里条目少、名称短，图源铺满更好认（`pages/Dock/utils.ts` 的 `dockMediaBox`）。
+条目摆的是缩略图，缩略图仍走 `@/hooks/useThumbImage` 的限流与离屏卸载，取不到回落种类图标（`TileMedia`）。
+瓦片比别的页面宽一档（`tileWidth` 传 240，默认 180），一格才看得清画面。
+
 **这一页不画坞条**，右下角那列按钮（含回到顶部）也不出来：页面本身就在展示坞里的东西，底部再压一条只是重复。
 判据只有一份 `useDockBarHidden`（路由等于 `DOCK_PAGE_PATH`），坞条渲染、`useDockBarShown`
 （坞窗「坞条上方那一块」的尺寸档）与单键 `J` 都读它。条目、窗口与开合偏好都不受影响——

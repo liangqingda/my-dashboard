@@ -7,7 +7,10 @@
 import type { Ref, ReactNode } from 'react';
 
 import type { AirdropTarget } from '@/contracts/files';
-import type { GridTileTag } from '@/components/panels/GridTile/types';
+import type {
+  GridTileMediaBox,
+  GridTileTag,
+} from '@/components/panels/GridTile/types';
 
 /** 路径条上的一段：除最后一段（当前文件夹）外都可点回那一层 */
 export type CollectionTrailItem = {
@@ -67,9 +70,15 @@ export type CollectionEntry = {
   title: string;
   /**
    * 图源图标：条目不是「一篇笔记」时由页面按类型给一枚（程序坞页的图片 / 视频 / 记录 / 命令），
-   * 尺寸随图源盒（16:10 里画满），样式由页面自己给。不给走默认的文档图标。
+   * 样式由页面自己给。不给走默认的文档图标。
    */
   icon?: ReactNode;
+  /**
+   * 图源盒形态（`GridTile` 的四档，默认铺满 16:10）：条目摆的不一定是图标——
+   * 程序坞页的图片 / 视频条目摆的是缩略图、播放器图标，盒形态得跟着文件页的封面档走，
+   * 摆种类图标时收成小方盒、摆播放器图标时走方盒，两页才是同一套观感。
+   */
+  mediaBox?: GridTileMediaBox;
   /** 名称下的补充信息（更新时间这类单行文字），不传就不占这一行 */
   meta?: string;
   /**
@@ -137,4 +146,9 @@ export type CollectionGridProps = {
   viewportRef?: Ref<HTMLDivElement>;
   /** 正在读取：盖一层轻量遮罩，旧内容留在下面不清空闪烁 */
   loading?: boolean;
+  /**
+   * 瓦片宽度基准（px）：列数按容器宽度折，列宽不小于它。默认与文件页默认档一致（180）；
+   * 图源要看得清、一格的内容比笔记多时（程序坞页）传更宽的一档。
+   */
+  tileWidth?: number;
 };

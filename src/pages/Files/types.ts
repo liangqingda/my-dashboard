@@ -42,11 +42,11 @@ export type VideoDuration = number | null;
 /** 视频点击后的去向：弹窗预览 / 交给外部应用 */
 export type VideoOpenMode = 'preview' | 'external';
 
-/** 视频瓦片封面：视频帧 / 外部播放器图标 / 默认（视频分类图标） */
-export type VideoThumbStyle = 'frame' | 'app-icon' | 'icon';
-
-/** 图片瓦片封面：缩略图 / 默认（图片分类图标） */
-export type ImageThumbStyle = 'thumb' | 'icon';
+/*
+ * 封面档的类型住在 `@/utils/media-cover`：文件页设置面板改它，程序坞页按同一份摆瓦片，
+ * 两页不能各有一份枚举。这里转出给本页各瓦片组件，页面内部仍从 `../types` 取。
+ */
+export type { ImageThumbStyle, VideoThumbStyle } from '@/utils/media-cover';
 
 /** 内存压力档：由可用内存占比推出，只用于标题栏那一个字 */
 export type MemoryPressureLevel = 'low' | 'mid' | 'high';

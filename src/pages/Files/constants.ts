@@ -67,24 +67,6 @@ export const VIDEO_OPEN_MODE_STORAGE_KEY = scopedStorageKey(
   'video-open-mode',
 );
 
-/** 视频瓦片封面：视频帧 / 播放器图标 / 默认视频图标 */
-export const VIDEO_THUMB_STYLE_STORAGE_KEY = scopedStorageKey(
-  FILES_STORAGE_SCOPE,
-  'video-thumb-style',
-);
-
-/** 图片瓦片封面：缩略图 / 默认图片图标 */
-export const IMAGE_THUMB_STYLE_STORAGE_KEY = scopedStorageKey(
-  FILES_STORAGE_SCOPE,
-  'image-thumb-style',
-);
-
-/** 外部打开用的应用名；没写过就用默认播放器 */
-export const VIDEO_APP_STORAGE_KEY = scopedStorageKey(
-  FILES_STORAGE_SCOPE,
-  'video-app',
-);
-
 /**
  * 瓦片宽度的存储键：语义是「网格一列的宽度基准」，键名沿用早期「列宽下限」的叫法，
  * 不为了改名把用户已经调好的档位清掉。
@@ -109,9 +91,6 @@ export const DEFAULT_TILE_MEDIA_SIZE = 96;
  * 分类图标、应用图标画成图源基准边长的多少：方形整块占 62%，与缩略图的视觉分量相当。
  */
 export const TILE_ICON_SCALE = 0.62;
-
-/** 外部打开的默认应用：IINA（没装时中间件会回落到它名下，再不行才系统默认） */
-export const DEFAULT_VIDEO_APP = 'IINA';
 
 /** 分类键 → 中文标签；键的集合与中间件 `FileCategory` 对齐 */
 export const FILE_CATEGORY_LABELS: Record<FileCategory, string> = {

@@ -5,6 +5,10 @@
  * 所以这一页看到的先后与点开坞条时一样。点一格按条目快照恢复那一扇窗；
  * 悬停右上角那颗「从程序坞移除」只摘条目，窗不跟着关。
  * 这一页不画坞条（`useDockBarHidden`）：页面本身就在展示坞里的东西，底部再压一条只是重复。
+ *
+ * 瓦片走公共 `CollectionGrid`，与本页坞条上那 36px 小图标不是一套：那一套是坞条的固定规格，
+ * 这里是浏览用的瓦片。图片 / 视频条目按文件页的封面档摆图（缩略图 / 视频帧 / 播放器图标），
+ * 档位与映射归 `@/utils/media-cover`，两页读的是同一组设置。
  */
 
 import { useMemo } from 'react';
@@ -15,14 +19,24 @@ import type {
   CollectionFolder,
 } from '@/components/panels/CollectionGrid/types';
 import type { GridTileTag } from '@/components/panels/GridTile/types';
-import { DOCK_KIND_ICON, DOCK_KIND_LABEL } from '@/dock/constants';
+import { DOCK_KIND_LABEL } from '@/dock/constants';
 import { useDock } from '@/dock/hooks/useDock';
 import type { DockWindowKind } from '@/dock/types';
 import { sortDockEntriesByKind } from '@/dock/utils/dock-groups';
+import { useMediaCover } from '@/hooks/useMediaCover';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { formatDateTime } from '@/utils/format';
+import { coverSlotFor } from '@/utils/media-cover';
+import { thumbSizeFor } from '@/utils/thumb-size';
 
-import styles from './index.scss';
+import TileMedia from './TileMedia';
+import { dockMediaBox, dockMediaKind, dockMediaPath } from './utils';
+
+/**
+ * 瓦片宽度基准：坞里条目少，一格要看清缩略图，比文件页默认档（180）宽一档；
+ * 缩略图请求档位按它换算——实际列宽会再宽一点，不为此多抬一档。
+ */
+const TILE_WIDTH = 240;
 
 /**
  * 视频条目就绪状态：与坞条 tip 末尾那枚 tag 同一套说法与取色
@@ -52,24 +66,49 @@ const resolveEntryTag = (
 /** 程序坞页：坞里的条目就是这一页的全部内容，没有分类层级可下钻 */
 const Dock = () => {
   const { entries, remove, restore, warmEntryIds } = useDock();
+  /** 封面档与播放器名跟文件页设置面板同一份：那边改了，这一页的图当场换 */
+  const { imageThumbStyle, videoApp, videoThumbStyle } = useMediaCover();
+  const thumbSize = thumbSizeFor(TILE_WIDTH);
 
-  /** 瓦片：一条坞条目一格，图源按窗口种类定，末行写种类与收起时间 */
+  /** 瓦片：一条坞条目一格，图源按封面档定，末行写种类与收起时间 */
   const tiles = useMemo<CollectionEntry[]>(
     () =>
       sortDockEntriesByKind(entries).map((entry) => {
-        const Icon = DOCK_KIND_ICON[entry.kind];
         const warm = warmEntryIds.includes(entry.id);
+        const mediaKind = dockMediaKind(entry.kind);
+        /** 有封面的条目按文件页那一份档位映射；其余种类没有封面可言，直接摆种类图标 */
+        const slot =
+          mediaKind === null
+            ? null
+            : coverSlotFor(mediaKind, { imageThumbStyle, videoThumbStyle });
 
         return {
           dock: { docked: true, onToggle: () => remove(entry.id) },
-          icon: <Icon aria-hidden="true" className={styles.kindIcon} />,
+          icon: (
+            <TileMedia
+              kind={entry.kind}
+              path={dockMediaPath(entry)}
+              slot={slot}
+              thumbSize={thumbSize}
+              videoApp={videoApp}
+            />
+          ),
           key: entry.id,
+          mediaBox: dockMediaBox(slot),
           meta: `${DOCK_KIND_LABEL[entry.kind]} · ${formatDateTime(entry.createdAt)}`,
           tag: resolveEntryTag(entry.kind, warm),
           title: entry.title,
         };
       }),
-    [entries, remove, warmEntryIds],
+    [
+      entries,
+      imageThumbStyle,
+      remove,
+      thumbSize,
+      videoApp,
+      videoThumbStyle,
+      warmEntryIds,
+    ],
   );
 
   return (
@@ -81,13 +120,15 @@ const Dock = () => {
       <CollectionGrid
         countUnit="条"
         empty={{
-          description: '在预览窗口里点「收起到程序坞」，或从文件 / 笔记列表直接加入。',
+          description:
+            '在预览窗口里点「收起到程序坞」，或从文件 / 笔记列表直接加入。',
           message: '程序坞还是空的',
         }}
         entries={tiles}
         folders={NO_FOLDERS}
         onOpenEntry={restore}
         onOpenFolder={IGNORE_FOLDER}
+        tileWidth={TILE_WIDTH}
         trail={[{ key: 'dock', label: '程序坞' }]}
       />
     </MenuContentLayout>

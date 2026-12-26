@@ -10,7 +10,7 @@ import { useHoverIntent } from '@/hooks/useHoverIntent';
 import { useThumbImage } from '@/hooks/useThumbImage';
 import { cx } from '@/utils/cx';
 import { formatBytes, formatDuration } from '@/utils/format';
-import { fileThumbUrl, videoAppIconUrl } from '@/utils/media-urls';
+import { coverSlotFor, coverUrlFor, mediaBoxFor } from '@/utils/media-cover';
 import { DEFAULT_THUMB_SIZE } from '@/utils/thumb-size';
 
 import EntryTileActions from '../EntryTileActions';
@@ -30,7 +30,8 @@ import styles from './index.scss';
  * 默认图源跟 Finder 一个观感：图片摆缩略图、视频摆中间一帧；图片摆的是缩略图时，
  * 体积旁补一枚分类图标（与表格模式同一枚），缩略图不说明它是图片类型；
  * 封面按设置面板的「视频封面」「图片封面」走：视频可摆视频帧、所选播放器的图标，
- * 或默认的视频图标；图片可摆缩略图或默认的图片图标（摆分类图标时不请求缩略图）。
+ * 或视频种类图标；图片可摆缩略图或图片种类图标（摆种类图标时不请求缩略图）。
+ * 档位怎么映射成图源、图源盒收成哪一档，是文件页与程序坞页共用的一份（`@/utils/media-cover`）。
  * 只摆分类图标时图源位收成与图标等大的方盒（不占 16:10 画面高盒），省下的纵向空间让文件名多排行；
  * 体积这一行是「体积 →（视频有值时）一道竖线 + 时长 → iCloud 下载徽标 / 图片分类徽标」，
  * 时长由调用方整层问好再传 `durationSeconds`（瓦片自己不请求），`null` 时整段不画。
@@ -47,18 +48,6 @@ import styles from './index.scss';
  * 缩略图请求按 `@/hooks/useThumbImage` 的限流排队（同时最多 2 条在途，且只排进了视口的瓦片），
  * 把其余连接留给视频这类大文件请求，别让一屏瓦片把本机接口的队列占满。
  */
-/** 图源盒三档的取舍：分类图标 → 随图标；播放器图标 → 方盒；缩略图 / 视频帧 → 16:10 */
-const pickMediaBox = (
-  showsCategoryIcon: boolean,
-  usesAppIcon: boolean,
-): 'compact' | 'square' | 'fill' => {
-  if (showsCategoryIcon) {
-    return 'compact';
-  }
-
-  return usesAppIcon ? 'square' : 'fill';
-};
-
 const FileTile = memo(
   ({
     docked = false,
@@ -89,16 +78,17 @@ const FileTile = memo(
     /** 媒体（视频 / 图片）图标单独上蓝，和文档类区分开 */
     const isMedia = file.category === 'video' || file.category === 'image';
     const isVideo = file.category === 'video';
-    /** 视频封面选了播放器图标：大图位摆所选应用 / 默认播放器的图标 */
-    const usesAppIcon = isVideo && videoThumbStyle === 'app-icon';
     /**
-     * 封面选了「默认」：大图位摆分类图标、不请求缩略图；图片摆分类图标后不必再补类型徽标。
-     * 「用外部播放器打开」那颗按钮不在这里，归 `EntryTileActions` 的操作组。
+     * 封面档：视频看视频档、图片看图片档，其余文件没有封面。
+     * 图片摆种类图标后不必再补类型徽标；「用外部播放器打开」那颗按钮不在这里，归 `EntryTileActions`。
      */
-    const usesCategoryIcon =
-      (isVideo && videoThumbStyle === 'icon') ||
-      (file.category === 'image' && imageThumbStyle === 'icon');
-    /** 图源加载失败（转码不出来 / 播放器没图标）后改回分类图标，不再重试 */
+    const coverSlot = isMedia
+      ? coverSlotFor(isVideo ? 'video' : 'image', {
+          imageThumbStyle,
+          videoThumbStyle,
+        })
+      : 'icon';
+    /** 图源加载失败（转码不出来 / 播放器没图标）后改回种类图标，不再重试 */
     const [thumbFailed, setThumbFailed] = useState(false);
     /**
      * 文本类文件整块可点＝交给 VSCode；提示只在指针停上来时挂（列表里几百片瓦片，
@@ -108,25 +98,27 @@ const FileTile = memo(
     const tileRef = useRef<HTMLButtonElement | null>(null);
     const opensInEditor = onOpenInEditor !== undefined;
     const openHandler = onOpenInEditor ?? onOpen;
-    /** 图源随设置变化：封面换档当场换图；摆分类图标时整段不挂图源 */
-    let thumbSrc: string | null = null;
-
     /*
      * iCloud 占位文件字节还在云端：缩略图接口拉不下来，瓦片不挂图源，
-     * 直接摆分类图标 + 下载徽标，点开预览时由后端触发下载。
+     * 直接摆种类图标 + 下载徽标，点开预览时由后端触发下载。
      */
     const { cloudPlaceholder } = file;
 
-    if (isMedia && !thumbFailed && !cloudPlaceholder && !usesCategoryIcon) {
-      thumbSrc = usesAppIcon
-        ? videoAppIconUrl(videoApp)
-        : fileThumbUrl(file.path, thumbSize);
-    }
-
-    /** 大图位摆分类图标：图源盒收成与图标等大的方盒，不占 16:10 的画面位，垂直空间让给文件名 */
-    const showsCategoryIcon = thumbSrc === null;
-    /** 图源盒档：只摆分类图标时盒随图标（名称放四行）；播放器图标走 96 方盒；其余铺 16:10 */
-    const mediaBox = pickMediaBox(showsCategoryIcon, usesAppIcon);
+    /**
+     * 图源随设置变化：封面换档当场换图。摆种类图标时整段不挂图源——
+     * 封面档选的就是种类图标，或图源取不到（含 iCloud 占位没下到本机）。
+     */
+    const showsCategoryIcon =
+      coverSlot === 'icon' || thumbFailed || cloudPlaceholder;
+    const thumbSrc = showsCategoryIcon
+      ? null
+      : coverUrlFor(coverSlot, { app: videoApp, path: file.path, thumbSize });
+    /** 实际摆的那一档：回落成种类图标后图源盒也要跟着收，免得空出一大块画面位 */
+    const placedSlot = showsCategoryIcon ? 'icon' : coverSlot;
+    /** 图源盒档：摆种类图标时盒随图标（名称放四行）；播放器图标走 96 方盒；其余铺 16:10 */
+    const mediaBox = mediaBoxFor(placedSlot);
+    /** 大图位摆的是播放器图标：图标等比收进方盒，别被拉成满幅 */
+    const usesAppIcon = placedSlot === 'app-icon';
 
     /**
      * 图源走限流闸门：拿到槽位才真正发请求。缩略图是后端现转的（视频近一秒），

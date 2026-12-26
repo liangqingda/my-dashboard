@@ -11,7 +11,7 @@
  * 分组时段头已经说明类型，瓦片末行不再重复压同名徽标（`tag` 由这里收起）。
  */
 
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useMemo, useRef } from 'react';
 import { ScrollArea, Skeleton } from '@mantine/core';
 import { IconFileText, IconFolderFilled } from '@tabler/icons-react';
@@ -27,6 +27,7 @@ import TileActionBar from '@/components/panels/TileActionBar';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useSkeletonTileCount } from '@/hooks/useSkeletonTileCount';
 import { cx } from '@/utils/cx';
+import { DEFAULT_TILE_WIDTH } from '@/utils/tile-width';
 
 import type {
   CollectionEntry,
@@ -66,6 +67,7 @@ const CollectionGrid = ({
   loading = false,
   onOpenEntry,
   onOpenFolder,
+  tileWidth = DEFAULT_TILE_WIDTH,
   trail,
   viewportRef,
 }: CollectionGridProps) => {
@@ -73,7 +75,16 @@ const CollectionGrid = ({
   const isEmpty = folders.length === 0 && entries.length === 0;
   /** 网格容器：骨架按它的宽度折算块数（一行零两块），不铺满一屏 */
   const gridRef = useRef<HTMLDivElement>(null);
-  const skeletonCount = useSkeletonTileCount({ targetRef: gridRef });
+  const skeletonCount = useSkeletonTileCount({
+    minTileWidth: tileWidth,
+    targetRef: gridRef,
+  });
+
+  /**
+   * 列宽基准走一个 CSS 变量：换档只改这一个值，分组与平铺两种排法都跟着走，
+   * 不给每个 `.tileGrid` 各写一遍 `minmax`。
+   */
+  const gridStyle = { '--tile-width': `${tileWidth}px` } as CSSProperties;
 
   /**
    * 分组收起状态：只在会话内留着，下钻换层不清空——同一个类型段在每一层都保持同一档，
@@ -144,6 +155,7 @@ const CollectionGrid = ({
           />
         )
       }
+      mediaBox={entry.mediaBox}
       meta={entry.meta}
       onOpen={() => onOpenEntry(entry.key)}
       tag={grouped ? undefined : entry.tag}
@@ -216,6 +228,7 @@ const CollectionGrid = ({
           <div
             className={cx(styles.grid, grouped && styles.grouped)}
             ref={gridRef}
+            style={gridStyle}
           >
             {grouped ? (
               <>

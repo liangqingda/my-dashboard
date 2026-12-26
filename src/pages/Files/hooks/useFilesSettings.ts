@@ -1,6 +1,9 @@
 /**
  * 文件页的设置项（持久化到 localStorage）：视频点击后去哪儿（弹窗预览 / 外部应用）、
- * 视频 / 图片瓦片封面摆什么、hover 玻璃层透明度。
+ * 网格瓦片宽度、hover 玻璃层透明度。
+ *
+ * 视频 / 图片瓦片的封面档与播放器名不在这里：它们由 `@/hooks/useMediaCover` 读同一组键，
+ * 程序坞页也读那一份——同一个设置在两页只能是同一种观感，映射与默认值归 `@/utils/media-cover`。
  *
  * 「截图后是否收进程序坞」不在本页：它属于视频预览弹窗自己的设置面板（`useVideoSettings`），
  * 这里不另存一份、也不各自解释默认值。
@@ -8,6 +11,7 @@
  * 后续再添设置项时按同样的形状加一对 codec + 键，不要在页面里各写一份存储逻辑。
  */
 
+import { useMediaCover } from '@/hooks/useMediaCover';
 import { useStoredState } from '@/hooks/useStoredState';
 import {
   createChoiceCodec,
@@ -24,16 +28,12 @@ import {
 } from '@/utils/tile-width';
 
 import {
-  DEFAULT_VIDEO_APP,
   GROUPED_DISPLAY_STORAGE_KEY,
-  IMAGE_THUMB_STYLE_STORAGE_KEY,
   LOCK_ENABLED_STORAGE_KEY,
   LOCK_PASSWORD_STORAGE_KEY,
   MOVE_MODE_STORAGE_KEY,
   TILE_WIDTH_STORAGE_KEY,
-  VIDEO_APP_STORAGE_KEY,
   VIDEO_OPEN_MODE_STORAGE_KEY,
-  VIDEO_THUMB_STYLE_STORAGE_KEY,
 } from '../constants';
 import type {
   ImageThumbStyle,
@@ -41,18 +41,6 @@ import type {
   VideoOpenMode,
   VideoThumbStyle,
 } from '../types';
-
-/** 视频瓦片封面：视频帧 / 播放器图标 / 默认视频图标，脏值回落视频帧 */
-const VIDEO_THUMB_STYLE_CODEC = createChoiceCodec<VideoThumbStyle>(
-  ['frame', 'app-icon', 'icon'],
-  'frame',
-);
-
-/** 图片瓦片封面：缩略图 / 默认图片图标，脏值回落缩略图 */
-const IMAGE_THUMB_STYLE_CODEC = createChoiceCodec<ImageThumbStyle>(
-  ['thumb', 'icon'],
-  'thumb',
-);
 
 /** 视频去向：只有「弹窗」「外部」两档，脏值回落弹窗 */
 const VIDEO_OPEN_MODE_CODEC = createChoiceCodec<VideoOpenMode>(
@@ -76,11 +64,11 @@ export type UseFilesSettingsResult = {
   videoOpenMode: VideoOpenMode;
   /** 外部打开用的应用名；空串表示用默认播放器 */
   videoApp: string;
-  /** 视频瓦片封面摆什么：视频帧 / 播放器图标 / 默认视频图标 */
+  /** 视频瓦片封面摆什么：视频帧 / 播放器图标 / 视频种类图标（档位映射见 `@/utils/media-cover`） */
   videoThumbStyle: VideoThumbStyle;
   /** 改视频封面 */
   setVideoThumbStyle: (style: VideoThumbStyle) => void;
-  /** 图片瓦片封面摆什么：缩略图 / 默认图片图标 */
+  /** 图片瓦片封面摆什么：缩略图 / 图片种类图标（档位映射见 `@/utils/media-cover`） */
   imageThumbStyle: ImageThumbStyle;
   /** 改图片封面 */
   setImageThumbStyle: (style: ImageThumbStyle) => void;
@@ -116,18 +104,15 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
     VIDEO_OPEN_MODE_STORAGE_KEY,
     VIDEO_OPEN_MODE_CODEC,
   );
-  const [videoThumbStyle, setVideoThumbStyle] = useStoredState(
-    VIDEO_THUMB_STYLE_STORAGE_KEY,
-    VIDEO_THUMB_STYLE_CODEC,
-  );
-  const [imageThumbStyle, setImageThumbStyle] = useStoredState(
-    IMAGE_THUMB_STYLE_STORAGE_KEY,
-    IMAGE_THUMB_STYLE_CODEC,
-  );
-  const [storedApp, setVideoApp] = useStoredState(
-    VIDEO_APP_STORAGE_KEY,
-    STRING_CODEC,
-  );
+  /** 封面档与播放器名归共享那一份：程序坞页读同一组键，两页的观感才一致 */
+  const {
+    imageThumbStyle,
+    setImageThumbStyle,
+    setVideoApp,
+    setVideoThumbStyle,
+    videoApp,
+    videoThumbStyle,
+  } = useMediaCover();
   const [storedTileWidth, setStoredTileWidth] = useStoredState(
     TILE_WIDTH_STORAGE_KEY,
     TILE_WIDTH_CODEC,
@@ -168,7 +153,7 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
     setVideoOpenMode,
     setVideoThumbStyle,
     tileWidth,
-    videoApp: storedApp.trim() || DEFAULT_VIDEO_APP,
+    videoApp,
     videoOpenMode,
     videoThumbStyle,
   };

@@ -241,6 +241,9 @@
   `GET /api/files/app-icon?app=<应用名>`（应用名由 `files-video-apps.ts` 的
   `videoAppBundlePath` 映射成包路径，名字为空回落 IINA），默认档只摆视频分类图标、不请求缩略图；
   图片是 `image-thumb-style` 两档——缩略图走同一个缩略图接口，默认档只摆图片分类图标。
+  这三档与播放器名虽然由这一页的设置面板改，键与「哪一档摆哪种图源、盒收成哪一档」归
+  `@/utils/media-cover`（读写走 `@/hooks/useMediaCover`）：程序坞页按同一份摆瓦片，
+  那边没有自己的设置项，改了这边两页一起换。
   视频的「用外部播放器打开」不再挂在体积旁：它就是操作组里的 `VideoOpenButton`（图标取所选播放器，
   网格 hover / 表格操作列同一颗，取不到图标就不画），体积这一行只放体积与时长。
   表格视图（`FilesTable`）仍是小号分类图标，不参与缩略图。

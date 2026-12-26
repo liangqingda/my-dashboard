@@ -1,0 +1,22 @@
+/* 程序坞页的瓦片图源：与文件页瓦片同一份取景，盒子的比例由公共 `GridTile` 的 `mediaBox` 给 */
+
+/* 缩略图 / 视频帧：铺满图源盒、裁掉超出的边 */
+.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 播放器图标：方盒内等比收进，四周留白是图标自己的透明边 */
+.appIcon {
+  object-fit: contain;
+}
+
+/* 种类图标：铺满图源盒，颜色与笔记页那枚默认文档图标同档 */
+.kindIcon {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 100%;
+  color: var(--app-ink-faint);
+}
