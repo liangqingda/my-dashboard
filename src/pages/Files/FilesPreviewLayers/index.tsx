@@ -21,6 +21,7 @@ import type {
   VideoPreviewCaptureReceipt,
   VideoPreviewItem,
 } from '@/components/modals/VideoPreviewModal/types';
+import { useSectionPreviewFilter } from '@/hooks/useSectionPreviewFilter';
 
 import { FILES_STORAGE_SCOPE } from '../constants';
 import type { useMarkdownPreview } from '../hooks/useMarkdownPreview';
@@ -102,6 +103,15 @@ const FilesPreviewLayers = ({
   videoItems,
   videoSwitchTick,
 }: FilesPreviewLayersProps) => {
+  /**
+   * 预览态正文筛选（按 `##` 小节 + 关键词）：文件页的文档来自磁盘、结构不固定，
+   * 没有可分的节时面板只留关键词一档。
+   */
+  const previewFilter = useSectionPreviewFilter(markdown.markdown, {
+    placeholder: '当前文档里搜',
+    scope: FILES_STORAGE_SCOPE,
+  });
+
   const actions = useMemo<PreviewDockActions>(
     () => ({
       blocked,
@@ -203,6 +213,7 @@ const FilesPreviewLayers = ({
       }
       dockable={false}
       documents={markdownDocuments}
+      filter={previewFilter}
       loading={markdown.loading}
       markdown={markdown.markdown}
       onClose={markdown.closeMarkdown}

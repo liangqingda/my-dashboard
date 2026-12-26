@@ -66,3 +66,6 @@ export type StudyViewMode = (typeof VIEW_MODES)[number];
 export const NOTE_CACHE_LIMIT = 20;
 
 export const NOTE_CACHE_TTL_MS = 10 * 60 * 1000;
+
+/** 预览弹窗正文筛选的关键词占位：技术笔记与英语语法讲解都是标题 + 正文 */
+export const PREVIEW_FILTER_PLACEHOLDER = '标题、正文里搜';

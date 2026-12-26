@@ -22,9 +22,9 @@ import {
   splitMarkdownChunks,
 } from '@/utils/markdown-chunks';
 import type { MarkdownChunk } from '@/utils/markdown-chunks';
+import { filterMarkdownSections } from '@/utils/markdown-filter';
 
 import {
-  PREVIEW_ALL_SCOPE,
   PREVIEW_HISTORY_SCOPE,
   PREVIEW_WRONG_SCOPE,
 } from '../constants';
@@ -35,9 +35,6 @@ export type GovJobPreviewCondition = {
   scope: string;
   keyword: string;
 };
-
-/** 范围档的层级：公考统一用二级标题分节 */
-const SECTION_LEVEL = 2;
 
 /** 练习记录的小节标题：每轮都是 `🧪 本轮习题`，可能带行内锚点 */
 const PRACTICE_SECTION = /本轮习题$/u;
@@ -78,26 +75,6 @@ const isWrongAnswer = (chunk: MarkdownChunk): boolean => {
 /** 这一块是题目块吗（只看错题的适用范围判断） */
 const isQuestionChunk = (chunk: MarkdownChunk): boolean =>
   chunk.heading !== null && QUESTION_HEADING.test(chunk.heading);
-
-/** 某一块所属的小节标题：沿父链找最近的二级标题；前言与一级标题下没有小节的块返回 null */
-const sectionTitleOf = (
-  chunks: MarkdownChunk[],
-  index: number,
-): string | null => {
-  let current = index;
-
-  while (current >= 0) {
-    const chunk = chunks[current];
-
-    if (chunk.level === SECTION_LEVEL && chunk.heading !== null) {
-      return markdownHeadingText(chunk.heading);
-    }
-
-    current = chunk.parent;
-  }
-
-  return null;
-};
 
 /** 块里的本轮信息表：没有返回空串 */
 const tableBlockOf = (chunk: MarkdownChunk): string => {
@@ -140,29 +117,6 @@ export const hasPracticeHistory = (markdown: string): boolean =>
   splitMarkdownChunks(markdown).some((chunk) => historyBlockOf(chunk) !== '');
 
 /**
- * 当前正文里能当范围档的小节标题：按出现顺序、同名合并。
- *
- * 练习记录每轮都有 `## 🧪 本轮习题`，合并后仍是一档；下拉里它显示为「练习历史」。
- */
-export const listPreviewSections = (markdown: string): string[] => {
-  const sections: string[] = [];
-
-  for (const chunk of splitMarkdownChunks(markdown)) {
-    if (chunk.level !== SECTION_LEVEL || chunk.heading === null) {
-      continue;
-    }
-
-    const title = markdownHeadingText(chunk.heading);
-
-    if (title !== '' && !sections.includes(title)) {
-      sections[sections.length] = title;
-    }
-  }
-
-  return sections;
-};
-
-/**
  * 范围档的显示文案：`## 🧪 本轮习题` 这一档叫「练习历史」。
  *
  * 存储值仍是标题原文（下拉换成语义档 `history` 由上层映射），只换叫法——
@@ -193,10 +147,10 @@ export const filterGovJobMarkdown = (
 ): string => {
   const keyword = condition.keyword.trim().toLowerCase();
   const { scope } = condition;
-  const wrongOnly = scope === PREVIEW_WRONG_SCOPE;
 
-  if (scope === PREVIEW_ALL_SCOPE && keyword === '') {
-    return markdown;
+  /** 错题与练习历史是公考自己的语义档；其余（全部 / 某小节）走通用裁块 */
+  if (scope !== PREVIEW_WRONG_SCOPE && scope !== PREVIEW_HISTORY_SCOPE) {
+    return filterMarkdownSections(markdown, { keyword, scope });
   }
 
   const chunks = splitMarkdownChunks(markdown);
@@ -214,22 +168,12 @@ export const filterGovJobMarkdown = (
     return blocks.length > 0 ? `${blocks.join('\n\n')}\n` : '';
   }
 
-  const sections = chunks.map((_, index) => sectionTitleOf(chunks, index));
-  const hit = chunks.map((chunk, index) => {
-    if (wrongOnly) {
-      return (
-        isWrongAnswer(chunk) &&
-        (keyword === '' || chunkText(chunk).toLowerCase().includes(keyword))
-      );
-    }
-
-    const inScope = scope === PREVIEW_ALL_SCOPE || sections[index] === scope;
-
-    return (
-      inScope &&
-      (keyword === '' || chunkText(chunk).toLowerCase().includes(keyword))
-    );
-  });
+  /** 只看错题：题目块按判定收，关键词仍按块内任意文本 */
+  const hit = chunks.map(
+    (chunk) =>
+      isWrongAnswer(chunk) &&
+      (keyword === '' || chunkText(chunk).toLowerCase().includes(keyword)),
+  );
 
   /** 只保留标题行的祖先块：命中内容之外的同级正文一律不出现 */
   const headingOnly = new Set<number>();
@@ -253,7 +197,7 @@ export const filterGovJobMarkdown = (
   const parts = chunks
     .map((chunk, index) => {
       /** 只看错题：每轮开头的得分表跟着所在的一级标题留下 */
-      const table = wrongOnly ? tableBlockOf(chunk) : '';
+      const table = tableBlockOf(chunk);
 
       if (table !== '' && chunk.heading !== null) {
         return `${chunk.heading}\n\n${table}`;

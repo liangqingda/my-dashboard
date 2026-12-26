@@ -1,8 +1,9 @@
 # MarkdownPreviewFilterPanel
 
 预览弹窗 header 里「筛选」按钮点开的面板：**关键词 + 范围**两档，改动即时生效，没有「应用」按钮。
-英语笔记预览、公考笔记预览共用这一个件；范围档由页面给，所以同一套交互可以筛「讲解 / 习题 / 错题」，
-也可以筛「某个 `##` 小节」。
+英语笔记预览（讲解 / 习题 / 错题）、公考笔记预览（错题 / 练习历史 / `##` 小节）之外，
+技术笔记、学习笔记与文件页的内置预览也用它，范围档是当前正文的 `##` 小节。
+范围档由页面给，所以同一套交互可以筛「讲解 / 习题 / 错题」，也可以筛「某个 `##` 小节」。
 
 ## 用法
 
@@ -33,6 +34,8 @@
 - **重置置灰**：`active` 为 false 时底栏「重置」不可点；`active` 的口径必须与页面
   `filter.active` 一致，否则会出现「面板说没条件、正文却筛过」。
 - **下拉浮层**：`FreeSelectField` 已固定 `withinPortal + zIndex`，弹窗里不会被裁切，这里不再处理。
+- **范围只有一项时不摆下拉**：`scopeData` 只剩「全部内容」时（这份文档没有可分的节）只留关键词一档，
+  不露一个点了也不变的下拉。
 
 ## 不管什么
 
@@ -47,3 +50,5 @@
 - 切块能力（按标题分块、祖先标题）：`src/utils/markdown-chunks.ts`
 - 英语页的范围语义：`src/pages/EnglishReviewNotes/NoteFilter/`
 - 公考页的范围语义：`src/pages/GovJobNotes/utils/filter-markdown.ts`
+- 通用「`##` 小节 + 关键词」：`src/hooks/useSectionPreviewFilter.tsx` 与 `src/utils/markdown-filter.ts`
+  （技术笔记 / 学习笔记 / 文件页及其程序坞后备窗都用这一份）

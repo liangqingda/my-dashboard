@@ -12,6 +12,7 @@ import type { MarkdownPreviewFilter } from '@/components/modals/MarkdownPreviewM
 import MarkdownPreviewFilterPanel from '@/components/panels/MarkdownPreviewFilterPanel';
 import { useStoredState } from '@/hooks/useStoredState';
 import { STRING_CODEC } from '@/utils/local-storage';
+import { listMarkdownSections } from '@/utils/markdown-filter';
 
 import {
   PREVIEW_ALL_SCOPE,
@@ -25,7 +26,6 @@ import {
   filterGovJobMarkdown,
   hasPracticeHistory,
   isPracticeSection,
-  listPreviewSections,
   previewSectionLabel,
 } from '../utils/filter-markdown';
 import type { GovJobKind } from '../types';
@@ -45,7 +45,7 @@ export const usePreviewFilter = (
   );
 
   /** 当前正文的小节：同名合并、按出现顺序 */
-  const sections = useMemo(() => listPreviewSections(markdown), [markdown]);
+  const sections = useMemo(() => listMarkdownSections(markdown), [markdown]);
 
   /** 错题文件本身就是错题，没有「只看错题」这一档 */
   const wrongAvailable = kind !== 'error';

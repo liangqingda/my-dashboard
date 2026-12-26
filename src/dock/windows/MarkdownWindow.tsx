@@ -8,25 +8,19 @@
  */
 
 import { useMemo } from 'react';
-import type { ComponentType } from 'react';
 
-import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
-import type {
-  MarkdownEditorProps,
-  MarkdownPreviewFilter,
-  MarkdownPreviewMastered,
-  MarkdownPreviewRemove,
-  MarkdownPreviewSectionFocus,
-  MarkdownSave,
-} from '@/components/modals/MarkdownPreviewModal';
+import type { MarkdownPreviewMastered } from '@/components/modals/MarkdownPreviewModal';
 import { useMarkdownDockActions } from '@/components/modals/MarkdownPreviewModal/DockActions/hooks/useMarkdownDockActions';
+import { useSectionPreviewFilter } from '@/hooks/useSectionPreviewFilter';
 import { isLocalCapable } from '@/utils/app-mode';
 import {
   NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE,
+  PREVIEW_FILTER_PLACEHOLDER as TECH_PREVIEW_PLACEHOLDER,
   TECH_MASTERED_HINTS,
   TECH_MASTER_CONFIRM,
   TECH_RESTORE_CONFIRM,
 } from '@/tech/records/constants';
+import { PREVIEW_FILTER_PLACEHOLDER as STUDY_PREVIEW_PLACEHOLDER } from '@/study/constants';
 import { isStudyScope, type StudyScope } from '@/utils/study-notes';
 
 import NoteEditor from '@/pages/EnglishReviewNotes/NoteEditor';
@@ -44,110 +38,16 @@ import { usePreviewFilter as useGovJobPreviewFilter } from '@/pages/GovJobNotes/
 import { GOV_JOB_SECTION_FOCUS } from '@/pages/GovJobNotes/utils/section-focus';
 
 import type { DockEntry, DockWindowProps } from '../types';
-import { airdropFromScope } from '../utils/dock-airdrop';
 
+import FallbackMarkdownModal from './fallback-markdown-modal';
 import { useDockEnglishMarkdownNote } from './hooks/useDockEnglishMarkdownNote';
 import { useDockGovJobMarkdownNote } from './hooks/useDockGovJobMarkdownNote';
 import { useDockStudyMarkdownNote } from './hooks/useDockStudyMarkdownNote';
 import { useDockTechMarkdownNote } from './hooks/useDockTechMarkdownNote';
 import MarkdownLiveBody from './MarkdownLiveBody';
-import type { DockMarkdownNote } from './types';
 
 /** 收窄到 Markdown 条目：kind 判别后快照才是这一份 */
 type MarkdownEntry = Extract<DockEntry, { kind: 'markdown-preview' }>;
-
-/**
- * 笔记已经不在仓库时的占位正文：快照不再存全文，取不到就是取不到，
- * 空正文会看起来像「这篇本来就是空的」，这里明确说明并给出出口。
- */
-const MISSING_NOTE_MARKDOWN =
-  '> 这篇笔记已经不在仓库里了，可以关闭这扇窗，或从程序坞移除它。';
-
-/** 后备窗壳层入参：英语 / 技术 / 公考 adapter 归一后都能套这一份弹窗装配 */
-type FallbackShellProps = {
-  entry: MarkdownEntry;
-  note: DockMarkdownNote;
-  initialMarkdown?: string;
-  initialRelativePath?: string;
-  filter?: MarkdownPreviewFilter;
-  sectionFocus?: MarkdownPreviewSectionFocus;
-  Editor?: ComponentType<MarkdownEditorProps>;
-  mastered?: MarkdownPreviewMastered;
-  remove?: MarkdownPreviewRemove;
-  onSave?: MarkdownSave;
-  onRefresh?: (() => Promise<void> | void) | null;
-  onRequestClose: () => void;
-};
-
-/** 后备窗共享弹窗：只吃归一后的阅读状态，写槽位由两侧 body 各自装好再传进来 */
-const FallbackMarkdownModal = ({
-  entry,
-  note,
-  initialMarkdown,
-  initialRelativePath,
-  filter,
-  sectionFocus,
-  Editor,
-  mastered,
-  remove,
-  onSave,
-  onRefresh,
-  onRequestClose,
-}: FallbackShellProps) => {
-  /*
-   * 正文取不到时的说明按原因分开：读失败说读失败，仓库里确实没有才说没有——
-   * 两种空态混成一句，用户会以为笔记被删了。
-   * 索引 / 正文还在取时不出「已不在仓库」：索引没到位前「匹配不到」只是暂时的，
-   * 那一下由弹窗的加载遮罩兜住，不能提前铺成删除空态。
-   */
-  const unavailableMarkdown = note.error
-    ? `> 读取笔记失败：${note.error}`
-    : MISSING_NOTE_MARKDOWN;
-  const fallbackMarkdown =
-    note.loading && note.content === null
-      ? ''
-      : note.content ?? initialMarkdown ?? unavailableMarkdown;
-
-  /*
-   * 隔空投送目标：新收的条目直接带在快照里；换这次改动之前收的小窗没有这一项，
-   * 就按页面标识 + 相对路径推回来（`tech-study` 那种两种来源共用一个标识的，
-   * 再按 `grammar/` 前缀分开）——不让老条目变成一颗按钮都没有的半残窗。
-   */
-  const airdrop =
-    entry.snapshot.airdrop ??
-    airdropFromScope(
-      entry.snapshot.storageScope,
-      entry.snapshot.relativePath ?? initialRelativePath,
-    );
-
-  return (
-    <MarkdownPreviewModal
-      Editor={Editor}
-      airdrop={airdrop}
-      back={note.back}
-      dockId={entry.id}
-      dockOrigin="dock"
-      documents={note.documents}
-      filter={filter}
-      loading={note.loading}
-      markdown={fallbackMarkdown}
-      mastered={mastered}
-      noteLink={note.noteLink}
-      onClose={onRequestClose}
-      onNext={note.onNext}
-      onPrevious={note.onPrevious}
-      onRefresh={onRefresh ?? null}
-      onSave={onSave}
-      opened
-      position={note.position}
-      relativePath={note.relativePath ?? initialRelativePath ?? entry.snapshot.relativePath}
-      remove={remove}
-      sectionFocus={sectionFocus}
-      storageScope={entry.snapshot.storageScope}
-      title={note.title}
-    />
-  );
-};
 
 /** 英语后备窗：可读写，保留编辑器 / 筛选 / 章节定位 / 删除 / 保存 / 刷新 */
 const EnglishMarkdownFallbackBody = ({
@@ -236,7 +136,7 @@ const EnglishMarkdownFallbackBody = ({
   );
 };
 
-/** 技术后备窗：除归档外只读；不挂保存 / 删除 / 筛选 / 编辑器 / 章节定位，刷新正文照常可用 */
+/** 技术后备窗：除归档外只读；不挂保存 / 删除 / 编辑器 / 章节定位，保留筛选与刷新 */
 const TechMarkdownFallbackBody = ({
   entry,
   initialMarkdown,
@@ -259,6 +159,11 @@ const TechMarkdownFallbackBody = ({
   const { mastery } = note;
   const mastered = note.active?.mastered === true;
   const noteReady = note.active !== null;
+  /** 预览态正文筛选：与页面同一份条件（同一页面标识），后备路径也不丢 */
+  const filter = useSectionPreviewFilter(note.content ?? initialMarkdown ?? '', {
+    placeholder: TECH_PREVIEW_PLACEHOLDER,
+    scope: entry.snapshot.storageScope,
+  });
 
   /**
    * 归档：技术侧不挪文件，勾完原地变状态、窗不关；失败留住确认层重试。
@@ -291,6 +196,7 @@ const TechMarkdownFallbackBody = ({
   return (
     <FallbackMarkdownModal
       entry={entry}
+      filter={filter}
       initialMarkdown={initialMarkdown}
       initialRelativePath={initialRelativePath}
       mastered={masteryControl}
@@ -303,7 +209,7 @@ const TechMarkdownFallbackBody = ({
 
 /**
  * 技术笔记和英语语法讲解共用的只读后备窗。
- * 保留文件列表、刷新与内链引用栈；不挂编辑 / 保存 / 删除 / 归档 / 筛选 / 章节定位。
+ * 保留文件列表、刷新、筛选与内链引用栈；不挂编辑 / 保存 / 删除 / 归档 / 章节定位。
  */
 const StudyMarkdownFallbackBody = ({
   scope,
@@ -325,10 +231,16 @@ const StudyMarkdownFallbackBody = ({
     title: initialTitle ?? entry.snapshot.title,
     relativePath: entry.snapshot.relativePath,
   });
+  /** 预览态正文筛选：技术笔记与英语语法各按自己的页面标识记一套，与页面共用同一份条件 */
+  const filter = useSectionPreviewFilter(note.content ?? initialMarkdown ?? '', {
+    placeholder: STUDY_PREVIEW_PLACEHOLDER,
+    scope,
+  });
 
   return (
     <FallbackMarkdownModal
       entry={entry}
+      filter={filter}
       initialMarkdown={initialMarkdown}
       initialRelativePath={initialRelativePath}
       note={note}

@@ -2,7 +2,11 @@
  * 预览弹窗里的正文筛选面板：关键词一档 + 范围一档下拉，改动即时生效。
  *
  * 面板本身无状态：条件由页面持有并持久化（换一篇、刷新页面仍保留），
- * 范围有哪些档也由页面给（英语笔记是「讲解 / 习题 / 错题」，公考是「某个小节」）。
+ * 范围有哪些档也由页面给（英语笔记是「讲解 / 习题 / 错题」，公考是「某个小节」，
+ * 技术 / 学习 / 文件页是当前正文的 `##` 小节）。
+ *
+ * 范围只剩「全部内容」一项时（这份文档没有可分的节）不摆一个点了也不变的下拉，
+ * 只留关键词一档。
  *
  * 关键词输入框挂回车导航：Enter 下一个命中、Shift+Enter 上一个，由弹窗层给的
  * `navigation` 滚动定位；当前 / 总数在输入框下方一行给出，零命中显示「无匹配」。
@@ -81,12 +85,14 @@ const MarkdownPreviewFilterPanel = ({
             styles={PANEL_FIELD_STYLES}
             value={keyword}
           />
-          <FreeSelectField
-            data={scopeData}
-            label={scopeLabel}
-            onChange={onScopeChange}
-            value={scope}
-          />
+          {scopeData.length > 1 ? (
+            <FreeSelectField
+              data={scopeData}
+              label={scopeLabel}
+              onChange={onScopeChange}
+              value={scope}
+            />
+          ) : null}
         </Stack>
       </FreePanelBody>
       <FreePanelFooter disabled={!active} onReset={onReset} />

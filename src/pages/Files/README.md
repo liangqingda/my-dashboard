@@ -46,6 +46,8 @@
   打开时先把网格那张缩略图挂成 `<video poster>` 摆出来，首帧解出来之前不是黑底转圈。
 - 点 Markdown 打开内置 `MarkdownPreviewModal`：正文单篇读取（iCloud 占位先下回本地），翻篇基于当前目录的
   Markdown 列表；这一扇不接程序坞（`dockable={false}`），只做阅读，不给编辑 / 删除入口。
+  header 带筛选：范围是当前正文的 `##` 小节、外加关键词，条件按文件页记一份（`files:preview-scope` /
+  `files:preview-keyword`），文档没有可分的节时只剩关键词一档，与列表自己的名称筛选互不相干。
 - 文本类文件（源码 / 配置 / 纯文本 / 日志等，列表摘要里的 `editorOpenable`）点一下交给 VSCode；
   指针停上去先提示「点击通过 VSCode 打开」。判断只看扩展名 / 文件名，不在表内的（PDF、Office、
   压缩包、媒体等）维持普通展示，不假装能用编辑器打开。

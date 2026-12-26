@@ -126,8 +126,10 @@
 - **Markdown 内置预览**：点 `category: markdown` 的条目打开内置 `MarkdownPreviewModal`，正文由
   `GET /api/files/markdown?path=` 单篇读回（只认绝对路径与 `.md` / `.markdown`；超过 8 MB 拒收并提示改用编辑器；
   iCloud 占位先 `brctl download` 再读）。翻篇基于当前目录的 Markdown 列表，刷新只重读这一篇。
-  文件页这一扇不接程序坞——坞里的 Markdown 窗只按英语笔记仓库取正文，收进去恢复不出来，
-  所以传 `dockable={false}` 把主预览与子区域预览的收起按钮都关掉。
+  header 带筛选：范围是当前正文的 `##` 小节 + 关键词，条件记在 `files:preview-scope` / `files:preview-keyword`，
+  文档没有可分的节时只剩关键词一档。
+  文件页这一扇不接程序坞（`dockable={false}`）：坞里的 Markdown 窗按快照的 `storageScope` 分派到英语 /
+  技术 / 学习 / 公考的正文适配器，文件页的磁盘路径没有对应适配器，收进去只会恢复不出来。
 - **VSCode 打开**：列表摘要里的 `editorOpenable` 由 `files-store.ts` 按扩展名白名单给出
   （源码 / 配置 / 纯文本 / 日志等；Markdown、PDF、Office、压缩包、媒体都不在表内）。这类文件点一下调
   `POST /api/files/open-editor`，`⌘` + 点击同样走打开；hover 时提示「点击通过 VSCode 打开」。

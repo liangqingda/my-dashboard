@@ -5,9 +5,15 @@ import { useMemo } from 'react';
 import MarkdownPreviewModal, {
   createNoteLink,
 } from '@/components/modals/MarkdownPreviewModal';
-import type { MarkdownPreviewDocuments, MarkdownPreviewNoteLink } from '@/components/modals/MarkdownPreviewModal';
+import type {
+  MarkdownPreviewDocuments,
+  MarkdownPreviewNoteLink,
+} from '@/components/modals/MarkdownPreviewModal';
 import type { FreeModalBack } from '@/components/modals/FreeModal/types';
+import { useSectionPreviewFilter } from '@/hooks/useSectionPreviewFilter';
 import type { StudyRecord, StudyScope } from '@/utils/study-notes';
+
+import { PREVIEW_FILTER_PLACEHOLDER } from '../constants';
 
 type NotePreviewModalProps = {
   scope: StudyScope;
@@ -84,6 +90,15 @@ const NotePreviewModal = ({
     [linkNotes, onOpen, onOpenNote],
   );
 
+  /**
+   * 预览态正文筛选（按 `##` 小节 + 关键词）：按这一篇正文现算，引用层开的另一篇也各算各的；
+   * 条件按来源（技术笔记 / 英语语法）各记一套，与页面 / 程序坞后备窗共用。
+   */
+  const filter = useSectionPreviewFilter(body ?? '', {
+    placeholder: PREVIEW_FILTER_PLACEHOLDER,
+    scope,
+  });
+
   return (
     <MarkdownPreviewModal
       airdrop={
@@ -98,6 +113,7 @@ const NotePreviewModal = ({
       /* 收坞由页面弹窗自己收（与另外三个笔记页同一档）；叠在主预览上的引用层再收一层没有意义 */
       dockable={!standalone}
       documents={documents}
+      filter={filter}
       loading={loading}
       markdown={body ?? ''}
       noteLink={noteLink}

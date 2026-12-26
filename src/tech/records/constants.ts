@@ -74,3 +74,6 @@ export const TECH_RESTORE_CONFIRM = {
   description: '会把这条记录恢复为未掌握，之后还能再归档。',
   title: '取消归档？',
 } as const;
+
+/** 预览弹窗正文筛选的关键词占位：技术笔记 / 技术方案的文档骨架是标题 + 正文 + 代码块 */
+export const PREVIEW_FILTER_PLACEHOLDER = '标题、正文、代码里搜';
