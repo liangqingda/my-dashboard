@@ -71,15 +71,18 @@
   white-space: normal;
 }
 
-/*
- * 数据单元格最多两行：`td` 本身是 table-cell，不能直接 line-clamp，
- * 由 `FreeTable.Td` 包进来的 `.cell` 收口。两行以内正常排版，第三行起截掉。
- */
+/* 数据单元格最多两行：`td` 本身是 table-cell，不能直接 line-clamp，
+   由 `FreeTable.Td` 包进来的 `.cell` 收口。两行以内正常排版，第三行起截掉。 */
 .table td > .cell {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+/* 空值占位符：结构层判空兜底的弱色，业务侧自己渲染的占位符同此口径 */
+.emptyCell {
+  color: var(--app-ink-faint);
 }
 
 /*

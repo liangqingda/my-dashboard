@@ -13,27 +13,48 @@ import { Children, isValidElement } from 'react';
 
 import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import { EMPTY_CELL } from '@/utils/empty-cell';
 
 import { readNodeText } from '../utils/node-text';
 
 import styles from './index.scss';
 
-/** 单元格：富内容档最多两行，超出尾部省略，截断才弹 tip；宽度随列现量，走 end 档 */
-const ProseTd = ({ children }: ComponentProps<'td'>) => (
-  <td>
-    <FreeTruncatedText ellipsis="end" lines={2} position="top">
-      {children}
-    </FreeTruncatedText>
-  </td>
-);
+/** 单元格纯文本为空（空段落 / 全空行内节点）时判为缺失，兜底统一占位符 */
+const isEmptyCell = (node: ReactNode): boolean => readNodeText(node).trim() === '';
 
-const ProseTh = ({ children }: ComponentProps<'th'>) => (
-  <th>
-    <FreeTruncatedText ellipsis="end" position="top">
-      {children}
-    </FreeTruncatedText>
-  </th>
-);
+/** 单元格：富内容档最多两行，超出尾部省略，截断才弹 tip；宽度随列现量，走 end 档 */
+const ProseTd = ({ children }: ComponentProps<'td'>) => {
+  const empty = isEmptyCell(children);
+
+  return (
+    <td>
+      <FreeTruncatedText
+        className={empty ? styles.empty : undefined}
+        ellipsis="end"
+        lines={2}
+        position="top"
+      >
+        {empty ? EMPTY_CELL : children}
+      </FreeTruncatedText>
+    </td>
+  );
+};
+
+const ProseTh = ({ children }: ComponentProps<'th'>) => {
+  const empty = isEmptyCell(children);
+
+  return (
+    <th>
+      <FreeTruncatedText
+        className={empty ? styles.empty : undefined}
+        ellipsis="end"
+        position="top"
+      >
+        {empty ? EMPTY_CELL : children}
+      </FreeTruncatedText>
+    </th>
+  );
+};
 
 /** 基础信息表里「记录 ID / 试卷 ID」行的标签原文：值格后面挂复制按钮，标签对不上的行原样放过 */
 const RECORD_ID_LABEL = '记录 ID / 试卷 ID';
@@ -63,7 +84,11 @@ const ProseTr = ({ children }: ComponentProps<'tr'>) => {
     <tr>
       {labelCell}
       <td className={styles.recordIdValueCell}>
-        {valueProps.children}
+        {value ? (
+          valueProps.children
+        ) : (
+          <span className={styles.empty}>{EMPTY_CELL}</span>
+        )}
         {value ? (
           <CopyIconButton
             className={styles.recordIdCopyButton}

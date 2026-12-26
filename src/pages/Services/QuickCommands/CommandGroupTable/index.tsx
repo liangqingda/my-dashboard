@@ -7,6 +7,7 @@
 import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FreeTable from '@/components/tables/FreeTable';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import { EMPTY_CELL } from '@/utils/empty-cell';
 import { copyText } from '@/utils/clipboard';
 
 import type { CommandGroupTableProps } from './types';
@@ -38,7 +39,7 @@ const CommandGroupTable = ({ group }: CommandGroupTableProps) => (
                 className={styles.descText}
                 ellipsis="end"
                 lines={2}
-                text={item.desc}
+                text={item.desc || EMPTY_CELL}
               />
             </FreeTable.Td>
             <FreeTable.Td className={styles.action}>

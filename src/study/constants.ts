@@ -5,7 +5,7 @@ import { createChoiceCodec } from '@/utils/local-storage';
 import type { StudyListSort } from './types';
 
 /** 表格里字段缺失时的占位，避免出现空单元格 */
-export const EMPTY_CELL = '—';
+export { EMPTY_CELL } from '@/utils/empty-cell';
 
 /**
  * 文件夹段的段键与段名：分组展示时文件夹自成一段（网格与表格同一档），

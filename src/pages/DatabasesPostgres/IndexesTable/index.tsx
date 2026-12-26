@@ -9,6 +9,7 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import { EMPTY_CELL } from '@/utils/empty-cell';
 
 import type { DbTable } from '../types';
 import { identifierOf } from '../utils';
@@ -79,7 +80,11 @@ const IndexesTable = ({ onCopy, table }: IndexesTableProps) => (
                 </Text>
               </FreeTable.Td>
               <FreeTable.Td>
-                <FreeTruncatedText ellipsis="end" lines={2} text={index.definition} />
+                <FreeTruncatedText
+                  ellipsis="end"
+                  lines={2}
+                  text={index.definition || EMPTY_CELL}
+                />
               </FreeTable.Td>
               <FreeTable.ActionTd>
                 <FreeTable.ActionGroup>

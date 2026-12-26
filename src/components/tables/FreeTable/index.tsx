@@ -22,6 +22,7 @@ import LoadingMask from '@/components/feedback/LoadingMask';
 import { TableEditableContext } from '@/tables/context';
 import TableEditableProvider from '@/tables/provider';
 import { cx } from '@/utils/cx';
+import { EMPTY_CELL } from '@/utils/empty-cell';
 
 import type { FreeTableProps, FreeTableSkeletonProps } from './types';
 
@@ -283,18 +284,46 @@ const FreeTableBase = ({
 };
 
 /**
+ * 判断单元格内容是不是「空」：`null` / `undefined` / 布尔、空串 / 纯空白串、或全是空节点的
+ * 数组；元素节点（标签 / 组件）不算空——它内部有没有值归业务自己判。
+ */
+const isEmptyCell = (node: ReactNode): boolean => {
+  if (node === null || node === undefined || typeof node === 'boolean') {
+    return true;
+  }
+
+  if (typeof node === 'string') {
+    return node.trim() === '';
+  }
+
+  if (Array.isArray(node)) {
+    return node.every(isEmptyCell);
+  }
+
+  return false;
+};
+
+/**
  * 数据单元格：内容最多两行，超出由 `.cell` 收掉；长文案仍由内层
  * `FreeTruncatedText` 尾部省略 + hover tip 出全量。编辑网格里不包这一层
  *（输入框要按自己的宽度占满单元格）；跨列铺满的行（空态、分组段头）也不包——
  * 段头那颗按钮要靠 `td > button` 认，包起来就够不着了。
+ * 内容结构层判空时兜底全站统一占位符；组件节点内部的值为空仍由业务侧兜底。
  */
 const Td = ({ children, colSpan, ...rest }: ComponentProps<typeof Table.Td>) => {
   const editable = useContext(TableEditableContext);
   const spanned = colSpan !== undefined && colSpan > 1;
+  const empty = !editable && !spanned && isEmptyCell(children);
 
   return (
     <Table.Td colSpan={colSpan} {...rest}>
-      {editable || spanned ? children : <div className={styles.cell}>{children}</div>}
+      {editable || spanned ? (
+        children
+      ) : (
+        <div className={styles.cell}>
+          {empty ? <span className={styles.emptyCell}>{EMPTY_CELL}</span> : children}
+        </div>
+      )}
     </Table.Td>
   );
 };

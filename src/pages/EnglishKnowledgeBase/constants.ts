@@ -12,7 +12,7 @@ import { scopedStorageKey } from '@/utils/page-storage';
 import type { KnowledgeSort, KnowledgeSortKey, RecordStatus } from './types';
 
 /** 字段缺失时的占位，避免出现空单元格 */
-export const EMPTY_CELL = '—';
+export { EMPTY_CELL } from '@/utils/empty-cell';
 
 /**
  * 这一页在 localStorage 里的页面标识：对应路由 `/english/knowledge-base`

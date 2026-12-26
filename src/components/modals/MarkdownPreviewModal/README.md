@@ -106,7 +106,7 @@ hover / 键盘聚焦弹全量（行内代码 / 链接原样进 tip）。这套�
 `components` 覆盖 `table` / `tr` / `td` / `th` 挂上：`table` 包一层横向滚动槽、按各列文字长度比例用
 `colgroup` 分配列宽（0.9 次幂压缩、每列保底 12%，纯均分兜底），`tr` 只认基础信息表里的
 「记录 ID / 试卷 ID」行、给值格挂公共 `CopyIconButton`（复制这串 ID，复制动作与成功反馈都在按钮里），
-`td` / `th` 挂截断测量与 tip。
+`td` / `th` 挂截断测量与 tip；空单元格（空段落 / 全空行内节点）兜底全站统一占位符 `EMPTY_CELL`。
 GFM 表格不带列宽信息，列宽由 ProseTable 按内容量现算，不要求作者手写 `colgroup`；
 短列被挤竖排单字的问题由 fixed + 两行省略兜住。作者自带 `colgroup` 的 raw HTML 表（基础信息
 键值格）不注入权重 colgroup，按内容收窄、紧凑排，四边细线补齐网格。

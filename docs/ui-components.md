@@ -392,6 +392,7 @@ root 容器并带上自己的高度 / 内边距 / 边框体系，全部覆盖反
 - 富内容单元格（行内代码 / 链接混排，如预览弹窗的 GFM 表格）走 `FreeTruncatedText` 的 `children` 档：`lines={2}` 走两行 clamp，display 与 tip 都是原样节点，不做 middle 拼法、不比对原文；Markdown 里作者手写的键值表也最多两行。
 - `td` 上只挂宽度 / 对齐 / 结构类；文字颜色、字号、`display` 这类外观类挂内层 `FreeTruncatedText`（或单元格内的包裹元素）。把 `display: block` 带到 `td` 上会把它从 table-cell 布局里挤出去，底边与同行其他单元格错位，行分隔线看起来断成几截。
 - 表格名称列字号全站同一档：主标题 / 名称 `0.8rem`，描述 / 分类 `0.76–0.78rem`，日期 / 序号等弱参照列 `0.74rem`；新增表格不得在名称列另起一档 `0.82rem` 或直接吃组件库默认 `0.875rem`。
+- 单元格缺值不留白：统一显示占位符 `EMPTY_CELL`（`@/utils/empty-cell`，弱色 `--app-ink-faint`）。业务表在取值处兜底；`FreeTable.Td` 结构层再兜直出的 `null` / `undefined` / 空串 / 纯空白 / 空数组；Markdown 预览弹窗的 GFM 表在 `ProseTable` 的 `td` / `th` 覆盖里按纯文本判空兜底。操作列、跨列铺满行与编辑器网格不兜底；数据库结果表的 `NULL` 仍单独成态，空串按原值显示。
 - 单元格内跟随前文的徽标（`Badge`）走表格 tag 口径：包裹层 flex / `Group`，间距 **8px**、`align-items: center`，徽标 `flex: none`；细则与色板见 [徽标规范](badge.md) 的「表格里的 tag」。
 
 ## 表格列宽口径

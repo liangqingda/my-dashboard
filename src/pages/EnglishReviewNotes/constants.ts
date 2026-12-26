@@ -33,7 +33,7 @@ export const NOTE_SORT_DEFAULTS: Record<NoteSortKey, SortDirection> = {
 };
 
 /** 表格里字段缺失时的占位，避免出现空单元格 */
-export const EMPTY_CELL = '—';
+export { EMPTY_CELL } from '@/utils/empty-cell';
 
 /**
  * 笔记目录名，相对 learn-english 仓库根目录。

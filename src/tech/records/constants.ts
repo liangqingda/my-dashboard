@@ -9,7 +9,7 @@ import { createChoiceParamCodec } from '@/utils/filter-query';
 import type { NotesTimeRange, TechSort, TechSortKey } from './types';
 
 /** 表格里字段缺失时的占位，避免出现空单元格 */
-export const EMPTY_CELL = '—';
+export { EMPTY_CELL } from '@/utils/empty-cell';
 
 /** 表格默认排序：最近更新新的在前——与全站列表口径一致；「学习顺序」仍可点表头切过去 */
 export const DEFAULT_TECH_SORT: TechSort = {

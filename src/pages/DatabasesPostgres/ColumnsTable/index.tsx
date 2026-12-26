@@ -6,6 +6,7 @@ import { Badge, Group, Text } from '@mantine/core';
 
 import FreeTable from '@/components/tables/FreeTable';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import { EMPTY_CELL } from '@/utils/empty-cell';
 
 import type { DbTable } from '../types';
 
@@ -67,7 +68,7 @@ const ColumnsTable = ({ table }: ColumnsTableProps) => (
             <FreeTable.Td>
               {column.default === null ? (
                 <Text c="dimmed" size="sm">
-                  —
+                  {EMPTY_CELL}
                 </Text>
               ) : (
                 <FreeTruncatedText ellipsis="end" lines={2} text={column.default} />
@@ -78,7 +79,7 @@ const ColumnsTable = ({ table }: ColumnsTableProps) => (
                 <FreeTruncatedText ellipsis="end" lines={2} text={column.comment} />
               ) : (
                 <Text c="dimmed" size="sm">
-                  —
+                  {EMPTY_CELL}
                 </Text>
               )}
             </FreeTable.Td>

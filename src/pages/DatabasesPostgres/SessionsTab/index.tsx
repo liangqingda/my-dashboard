@@ -17,6 +17,7 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 import { useMounted } from '@/hooks/useMounted';
 import FreeTable from '@/components/tables/FreeTable';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import { EMPTY_CELL } from '@/utils/empty-cell';
 import { notify } from '@/utils/notify';
 import { onPageRefresh } from '@/utils/page-refresh';
 
@@ -29,7 +30,7 @@ import styles from './index.scss';
 /** 等待事件两段拼起来才完整（类型 + 具体事件） */
 const waitTextOf = (waitType: string | null, waitEvent: string | null) => {
   if (!waitType && !waitEvent) {
-    return '—';
+    return EMPTY_CELL;
   }
 
   return [waitType, waitEvent].filter(Boolean).join(' · ');
@@ -138,16 +139,16 @@ const SessionsTab = ({ mode }: SessionsTabProps) => {
               </FreeTable.Td>
               <FreeTable.Td>
                 <Text c="dimmed" size="sm">
-                  {session.username ?? '—'}
+                  {session.username ?? EMPTY_CELL}
                 </Text>
               </FreeTable.Td>
               <FreeTable.Td>
                 <Text c="dimmed" size="sm">
-                  {session.database ?? '—'}
+                  {session.database ?? EMPTY_CELL}
                 </Text>
               </FreeTable.Td>
               <FreeTable.Td>
-                <Text size="sm">{session.state ?? '—'}</Text>
+                <Text size="sm">{session.state ?? EMPTY_CELL}</Text>
               </FreeTable.Td>
               <FreeTable.Td>
                 <FreeTruncatedText
@@ -158,7 +159,7 @@ const SessionsTab = ({ mode }: SessionsTabProps) => {
               </FreeTable.Td>
               <FreeTable.Td>
                 <Text c="dimmed" size="sm">
-                  {session.querySeconds === null ? '—' : `${session.querySeconds}s`}
+                  {session.querySeconds === null ? EMPTY_CELL : `${session.querySeconds}s`}
                 </Text>
               </FreeTable.Td>
               <FreeTable.Td>
@@ -166,7 +167,7 @@ const SessionsTab = ({ mode }: SessionsTabProps) => {
                   <FreeTruncatedText ellipsis="end" lines={2} text={session.query} />
                 ) : (
                   <Text c="dimmed" size="sm">
-                    —
+                    {EMPTY_CELL}
                   </Text>
                 )}
               </FreeTable.Td>

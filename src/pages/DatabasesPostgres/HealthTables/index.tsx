@@ -12,6 +12,7 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import FreeTable from '@/components/tables/FreeTable';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
+import { EMPTY_CELL } from '@/utils/empty-cell';
 import { formatDateTime } from '@/utils/format';
 
 import type { DbHealth } from '../types';
@@ -214,7 +215,7 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
                 </FreeTable.Td>
                 <FreeTable.Td>
                   <Text c="dimmed" size="sm">
-                    {lock.username ?? '—'}
+                    {lock.username ?? EMPTY_CELL}
                   </Text>
                 </FreeTable.Td>
                 <FreeTable.Td>
@@ -237,7 +238,7 @@ const HealthTables = ({ health, onCopy }: HealthTablesProps) => (
                     <FreeTruncatedText ellipsis="end" lines={2} text={lock.query} />
                   ) : (
                     <Text c="dimmed" size="sm">
-                      —
+                      {EMPTY_CELL}
                     </Text>
                   )}
                 </FreeTable.Td>

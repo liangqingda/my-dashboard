@@ -13,7 +13,7 @@ import { scopedStorageKey } from '@/utils/page-storage';
 import type { GovJobDue, GovJobSort, GovJobSortKey } from './types';
 
 /** 表格里字段缺失时的占位，避免出现空单元格 */
-export const EMPTY_CELL = '—';
+export { EMPTY_CELL } from '@/utils/empty-cell';
 
 /** 表格默认排序：按更新时间倒序，最近改过的在最上面 */
 export const DEFAULT_SORT: GovJobSort = {
