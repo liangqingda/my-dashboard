@@ -5,6 +5,7 @@ import { cx } from '@/utils/cx';
 import { thumbSizeFor } from '@/utils/thumb-size';
 import FreeEmpty from '@/components/feedback/FreeEmpty';
 import GroupSections from '@/components/panels/GroupSections';
+import GroupTiles from '@/components/panels/GroupTiles';
 
 import { useBlankDrop } from '../hooks/useBlankDrop';
 import { useGridEntryClick } from '../hooks/useGridEntryClick';
@@ -268,11 +269,13 @@ const DirectoryGrid = ({
           collapsedGroups={collapsedGroups}
           groups={rowGroups.map((rowGroup) => ({
             content: (
-              <div
-                className={cx(styles.grid, fixedColumns && styles.gridFixed)}
+              <GroupTiles
+                count={rowGroup.entries.length}
+                gridClassName={cx(styles.grid, fixedColumns && styles.gridFixed)}
+                unit="项"
               >
                 {rowGroup.entries.map(renderRowTile)}
-              </div>
+              </GroupTiles>
             ),
             count: rowGroup.entries.length,
             key: rowGroup.key,

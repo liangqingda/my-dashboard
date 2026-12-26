@@ -24,13 +24,13 @@ import CollectionShell from '@/components/panels/CollectionShell';
 import GridTile from '@/components/panels/GridTile';
 import GroupSections from '@/components/panels/GroupSections';
 import type { GroupSectionItem } from '@/components/panels/GroupSections/types';
+import GroupTiles from '@/components/panels/GroupTiles';
 import TileActionBar from '@/components/panels/TileActionBar';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useSkeletonTileCount } from '@/hooks/useSkeletonTileCount';
 import { cx } from '@/utils/cx';
 import { DEFAULT_TILE_WIDTH } from '@/utils/tile-width';
 
-import GroupTiles from './GroupTiles';
 import type {
   CollectionEntry,
   CollectionFolder,
