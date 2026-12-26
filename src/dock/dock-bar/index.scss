@@ -266,7 +266,7 @@
 
 /*
  * 条目 tip 的状态那段：动作前缀与标题的两截配色不在这一页，走全局 `.app-tip-action` /
- * `.app-tip-name`（与程序坞分组路径的「跳转至：xxx」同一份），这里只画结尾那枚 tag。
+ * `.app-tip-name`（与程序坞分组路径的「前往：xxx」同一份），这里只画结尾那枚 tag。
  *
  * 状态 tag 走全站 tag 的成对取色（`--app-tag-bg-<color>` + `--app-tag-ink-<color>`，按语义板选色，
  * 见 `docs/badge.md`「语义色板」），**不因为 tip 的底是反转的另配一套**：tag 自带面与字，

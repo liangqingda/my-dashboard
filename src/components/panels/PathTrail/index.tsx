@@ -5,7 +5,7 @@
  *
  * 另一档是标题形态（`variant="label"`）：分组段头把「技术 > 笔记 > 文件夹链」当标题用，
  * 不套 `nav`；段上给了 `onClick` 就逐段可点（末段也算），没给就纯展示。可点的段指到就报
- * 「跳转至：段名」——前缀压一档、段名满色加粗，与坞条条目的 tip 同一份两截配色（全局 `.app-tip-*`）。
+ * 「前往：段名」——前缀压一档、段名满色加粗，与坞条条目的 tip 同一份两截配色（全局 `.app-tip-*`）。
  */
 
 import type { MouseEvent } from 'react';
@@ -70,7 +70,7 @@ const renderSegmentContent = (
     <Tooltip
       label={
         <>
-          <span className="app-tip-action">跳转至：</span>
+          <span className="app-tip-action">前往：</span>
           <span className="app-tip-name">{item.label}</span>
         </>
       }
