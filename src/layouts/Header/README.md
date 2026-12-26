@@ -38,12 +38,12 @@ Sidebar 导出的 `SIDEBAR_ICON_SIZE`；线宽与侧栏顶层一致（1.9）。�
 
 | 项 | 顶栏 | 页面标题栏 / 页面设置 |
 | --- | --- | --- |
-| 按钮边长 | 28px（`ACTION_SIZE`） | `FreeIconAction` 的 `sm` 档 |
+| 按钮边长 | `FreeIconAction` 的 `sm` 档 | `FreeIconAction` 的 `sm` 档 |
 | 语气 | `soft`（`--app-ink-soft`） | `normal`（常态弱色） |
 | 刷新 | 品牌整块可点（`window.location.reload()`） | `IconRefresh`（重取本页数据） |
 | 设置图标 | `IconAdjustmentsHorizontal`（整站外观） | `IconSettings`（当前页面的设置面板） |
 
-按钮本体由 `SystemSettings` 内部走 `FreeIconAction`（`IconPopoverButton` 的触发键）加尺寸 / 语气档，
+按钮本体由 `SystemSettings` 内部走 `FreeIconAction`（`IconPopoverButton` 的触发键）加语气档，
 不直连 `ActionIcon`；品牌是「整块可点的入口」，按 `docs/ui-components.md` 的选型走 `UnstyledButton`。
 
 顶栏右侧按钮的右内边距取 `--app-page-pad-x`（内容区横向留白），与内容区标题栏的全屏 / 刷新按钮

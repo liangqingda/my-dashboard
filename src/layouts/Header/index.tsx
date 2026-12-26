@@ -5,8 +5,8 @@
  * （`window.location.reload()`），不单占一颗图标按钮。页面标题栏那颗「刷新」是另一回事——
  * 只重取当前页的数据，两者不要混成同一个动作。
  *
- * 右侧这颗图标按钮与页面标题栏的刻意不同档：尺寸更大一号、常态用 `soft` 语气（更深的墨色），
- * 图标也走「横向调节」，而不是页面设置面板那颗齿轮。否则同一个图标挂在两处，
+ * 右侧这颗图标按钮与页面标题栏同档（`sm`），靠 `soft` 语气（更深的墨色）与
+ * 「横向调节」图标区分，而不是页面设置面板那颗齿轮。否则同一个图标挂在两处，
  * 点下去改的是整站还是当前页面就分不清。
  *
  * 全站外观（配色、毛玻璃浓度、网站背景、弹窗收坞口径、预览续读 / 续播）收在系统设置弹层里，
@@ -23,9 +23,6 @@ import { cx } from '@/utils/cx';
 import type { HeaderProps } from './types';
 
 import styles from './index.scss';
-
-/** 顶栏那颗设置入口的按钮边长：比页面标题栏的图标按钮大一圈，不与页面里的同类按钮长成一个样 */
-const ACTION_SIZE = 28;
 
 const Header = ({ menuOpened, collapsed, onToggleMenu }: HeaderProps) => {
   /** 整页重载：浏览器层面重新拉一遍文档与资源，不做任何「只更新部分数据」的处理 */
@@ -58,7 +55,7 @@ const Header = ({ menuOpened, collapsed, onToggleMenu }: HeaderProps) => {
       </Title>
 
       <Group gap={4} ml="auto" wrap="nowrap">
-        <SystemSettings buttonSize={ACTION_SIZE} buttonTone="soft" />
+        <SystemSettings buttonTone="soft" />
       </Group>
     </Group>
   );
