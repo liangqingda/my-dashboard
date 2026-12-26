@@ -25,6 +25,7 @@ import {
 import { useDock } from '../hooks/useDock';
 import { useDockBarShown } from '../hooks/useDockBarShown';
 import { groupDockEntries } from '../utils/dock-groups';
+import type { DockWindowKind } from '../types';
 
 import ClearConfirm from './clear-confirm';
 import { DOCK_KIND_ICON } from './constants';
@@ -54,19 +55,21 @@ type DockEntryLabel = {
 };
 
 /**
- * 保活状态：只有「实例还停着、这一扇又没开着」的条目才带一枚——
- * 说的就是点开它还要不要等那一下。
+ * 就绪状态：只有视频条目带一枚，说的是点开它还要不要等那一下。
+ * 判据只看这一条现在能不能直接出画——不看停泊实例在不在：实例被挤掉、过期，
+ * 或者这一条本来是从列表收进来的，点开同样要重新读一遍，都算「未就绪」。
+ * 正开着的那一扇不带（它自己就是「收起」，就绪与否当场看得见）。
  */
 const resolveStatus = ({
   active,
-  parked,
+  kind,
   warm,
 }: {
   active: boolean;
-  parked: boolean;
+  kind: DockWindowKind;
   warm: boolean;
 }): string | null => {
-  if (!parked || active) {
+  if (kind !== 'video-preview' || active) {
     return null;
   }
 
@@ -77,14 +80,14 @@ const resolveEntryLabel = ({
   active,
   editActive,
   hovered,
-  parked,
+  kind,
   title,
   warm,
 }: {
   active: boolean;
   editActive: boolean;
   hovered: boolean;
-  parked: boolean;
+  kind: DockWindowKind;
   title: string;
   warm: boolean;
 }): DockEntryLabel => {
@@ -106,7 +109,7 @@ const resolveEntryLabel = ({
     };
   }
 
-  const status = resolveStatus({ active, parked, warm });
+  const status = resolveStatus({ active, kind, warm });
   const action = active ? '收起' : '打开';
 
   return {
@@ -290,7 +293,7 @@ const DockBar = () => {
                   active,
                   editActive,
                   hovered,
-                  parked,
+                  kind: entry.kind,
                   title: entry.title,
                   warm,
                 });
