@@ -334,11 +334,11 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   const hostSlots = windowSlot === null ? liveParked : [...liveParked, windowSlot];
 
   /*
-   * 停着且已经能播的那几条：图标挂半透明次级小点、tip 末尾换成「已就绪」tag。
-   * 只停着还没解出元数据的（刚收进来、还没读过盘或没解出来）挂最暗的次级点，
-   * 亮度都压在激活主标记之下。
+   * 已经能直接出画的那几条：停着的（收起来那一刻量过 `mediaReady`）与正开着的那一扇
+   * （窗里解出元数据后上报、落在槽位上）。tip 末尾那枚就绪 tag 两处都写「已就绪」；
+   * 图标上的半透明次级小点仍只落在停着的那些上（见 dock-bar 的 `!active` 判定）。
    */
-  const warmEntryIds = liveParked
+  const warmEntryIds = [...liveParked, ...(windowSlot === null ? [] : [windowSlot])]
     .filter((slot) => slot.mediaReady === true)
     .map((slot) => slot.entry.id);
 

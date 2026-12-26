@@ -178,8 +178,9 @@ export type DockContextValue = {
    */
   parkedEntryIds: readonly string[];
   /**
-   * 停着、且媒体已经就绪的那几条 id：图标上挂半透明小点，tip 末尾换成「已就绪」tag。
-   * 只停着还没解出元数据的不在里面——「收进去」不等于「能播」。
+   * 已经能直接出画的视频条目 id：停着的那份在收起来那一刻量过 `mediaReady`，
+   * 正开着的那一扇解出元数据后由窗自己上报。图标上挂半透明小点（停着的才挂）、
+   * tip 末尾那枚就绪 tag 写「已就绪」；不在里面的视频条目一律「未就绪」——点开要重新读一遍。
    */
   warmEntryIds: readonly string[];
   /** 坞窗上报「这一条已经能播」：幂等，容器只按条目 id 记一次 */

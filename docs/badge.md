@@ -91,13 +91,15 @@ tip 的底是**反转**的（`.app-tip`：`--app-ink` 68% 作底、`--app-surfac
 暗色主题浅底深字），上面那张按页面面（白卡 / 画布 / 网格凹槽）定的色板在这里一律不成立：
 `light` 档套上来，浅色主题是白块压深底、暗色主题是暗块压浅底，都比正文还抢眼。
 
-- **底**取 tip 自己的字色低 alpha：`color-mix(in srgb, currentColor 16%, transparent)`，字色不动；
-  换了 `tipDark` 这类 tone 也跟着走，不另写一套。
+- **字**仍是 tip 自己的 `currentColor`（满值），只在**底**上垫一层色：`color-mix(in srgb, <语义色> 30%, transparent)`。
+  色块随底反转，浅色主题偏深、暗色主题偏浅，字色不动因此两种主题的对比都在 5 以上。
+- **语义色**借全站状态色（`--app-status-ok` 给「已就绪」、`--app-status-warn` 给「未就绪」），
+  不借 `--app-tag-*` 那套 tag 色板：那套是浅底深字用的**字色**，压在反转 tip 上要么糊住要么发暗。
 - **形**与 tag 同档：圆角 4px、左右 `5px`、字号 `11px`、`line-height: 1.45`，不写成胶囊。
 - **文案压到三个字**（现在只有「已就绪」「未就绪」两档）：它是状态词，解释句不塞进 tag；
   一条提示里只放一枚，且只表状态、不兼表分类。
-- 落在 `src/dock/dock-bar/index.scss`（`entryTipTag`），与同一条 tip 里另外两段一起排：动作前缀退一档、
-  标题满色加半档字重、状态 tag 收尾，口径见 [程序坞布局与动画](dock-visuals.md)「视觉与位置」。
+- 落在 `src/dock/dock-bar/index.scss`（`entryTipTag`，色调由 `data-state` 挂），与同一条 tip 里另外两段一起排：
+  动作前缀退一档、标题满色加半档字重、状态 tag 收尾，口径见 [程序坞布局与动画](dock-visuals.md)「视觉与位置」。
 
 ## 外观与尺寸
 

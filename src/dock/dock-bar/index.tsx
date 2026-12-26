@@ -38,7 +38,7 @@ import styles from './index.scss';
 const MAGNIFY_REACH_RATIO = 2.4;
 
 /**
- * 程序坞条目 tip 的三段文案：动作前缀、标题、保活状态。
+ * 程序坞条目 tip 的三段文案：动作前缀、标题、就绪状态。
  *
  * 分段是为了分开配色（前缀压一档、标题满色、状态收成一枚 tag），所以整句另拼一份给
  * `aria-label`——读屏读不出分色，得拿完整的一句话。
@@ -48,32 +48,38 @@ type DockEntryLabel = {
   action: string;
   /** tip 里提亮的那一段：条目标题 */
   title: string;
-  /** 停着的那份实例还在时才有：点开要不要重读 */
-  status: string | null;
+  /** 视频条目的两档就绪状态：点开要不要重新读 */
+  status: DockEntryReady | null;
   /** 整句说法：`aria-label` 用 */
   ariaLabel: string;
 };
 
+/** 视频条目就绪状态的两档：文案给 tag，`data-state` 让 scss 取色调 */
+type DockEntryReady = 'ready' | 'cold';
+
+const READY_TEXT: Record<DockEntryReady, string> = {
+  ready: '已就绪',
+  cold: '未就绪',
+};
+
 /**
  * 就绪状态：只有视频条目带一枚，说的是点开它还要不要等那一下。
- * 判据只看这一条现在能不能直接出画——不看停泊实例在不在：实例被挤掉、过期，
+ * 判据只看这条内容现在能不能直接出画——不看停泊实例在不在：实例被挤掉、过期，
  * 或者这一条本来是从列表收进来的，点开同样要重新读一遍，都算「未就绪」。
- * 正开着的那一扇不带（它自己就是「收起」，就绪与否当场看得见）。
+ * 开着的那一扇也带：窗里那份实例还没解出元数据时是「未就绪」，起播后同一枚翻成「已就绪」。
  */
 const resolveStatus = ({
-  active,
   kind,
   warm,
 }: {
-  active: boolean;
   kind: DockWindowKind;
   warm: boolean;
-}): string | null => {
-  if (kind !== 'video-preview' || active) {
+}): DockEntryReady | null => {
+  if (kind !== 'video-preview') {
     return null;
   }
 
-  return warm ? '已就绪' : '未就绪';
+  return warm ? 'ready' : 'cold';
 };
 
 const resolveEntryLabel = ({
@@ -109,12 +115,12 @@ const resolveEntryLabel = ({
     };
   }
 
-  const status = resolveStatus({ active, kind, warm });
+  const status = resolveStatus({ kind, warm });
   const action = active ? '收起' : '打开';
 
   return {
     action,
-    ariaLabel: `${action}「${title}」${status === null ? '' : `（${status}）`}`,
+    ariaLabel: `${action}「${title}」${status === null ? '' : `（${READY_TEXT[status]}）`}`,
     status,
     title,
   };
@@ -317,8 +323,11 @@ const DockBar = () => {
                           {`「${entryLabel.title}」`}
                         </span>
                         {entryLabel.status === null ? null : (
-                          <span className={styles.entryTipTag}>
-                            {entryLabel.status}
+                          <span
+                            className={styles.entryTipTag}
+                            data-state={entryLabel.status}
+                          >
+                            {READY_TEXT[entryLabel.status]}
                           </span>
                         )}
                       </>
