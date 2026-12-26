@@ -1,7 +1,7 @@
 /**
  * 顶栏系统设置面板的常量：弹层尺寸与各档文案。
  *
- * 文案直接写全（「只加入程序坞」这类），不靠图标猜：一档两三个字的选择项
+ * 文案直接写全（「只留一组」这类），不靠图标猜：一档两三个字的选择项
  * 在 560px 弹层里排得开，读者不用点开才知道选的是哪一档。
  */
 
@@ -25,12 +25,6 @@ export const COLOR_SCHEME_OPTIONS = [
   { label: '跟随系统', value: 'auto' },
   { label: '浅色', value: 'light' },
   { label: '深色', value: 'dark' },
-];
-
-/** 收坞按钮的两档文案 */
-export const DOCK_BUTTON_OPTIONS = [
-  { label: '只加入程序坞', value: 'collect' },
-  { label: '加入并关闭弹窗', value: 'minimize' },
 ];
 
 /** 坞窗「上一个 / 下一个」的两档文案：只在程序坞页上它所在那一组（同页面、同文件夹链）里绕，还是跨组切整条程序坞 */

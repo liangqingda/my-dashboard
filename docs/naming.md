@@ -29,7 +29,7 @@
 | hook / 函数的入参对象 | `<名字>Options` | `UseVideoFramesOptions`、`DirectMoveOptions` |
 | hook 的出参 | `<名字>Result`，有状态机语义时 `<名字>State` | `UseMediaGateResult`、`DocumentInteractionsState` |
 | 领域实体、快照 | 名词，不带后缀 | `FolderEntry`、`AppSettings`、`StoredTable` |
-| 取几个值之一 | `<名字>Kind` / `Mode` / `Behavior` / `Scope` | `VSCodeTargetKind`、`DockButtonMode` |
+| 取几个值之一 | `<名字>Kind` / `Mode` / `Behavior` / `Scope` | `VSCodeTargetKind`、`SwitchMotionMode` |
 
 - **入参对象只有 `Options` 一种写法**：`Params`、`Args` 已在本仓清零，新增时不要再引入。
 - 自己的类型不写 `Type` / `Interface` 后缀，也不用 `Data` 兜底命名——说清是哪种东西

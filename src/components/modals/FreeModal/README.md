@@ -81,7 +81,7 @@
 - **收起到程序坞 / 从程序坞移除**（`dock`）：只有传了描述符的阅读类弹窗才画这颗按钮，且固定排在 X 左边。
   判据是**窗里正在显示的那一条在不在坞里**（`contentDocked`，口径按描述符 `id`），与窗挂在哪颗
   图标上无关：已收录时图标是 `IconWindowOff`、文案「从程序坞移除」，点它只摘这一颗图标、窗不关；
-  未收录时图标是 `IconWindowMinimize`，文案按系统设置取「加入程序坞」或「关闭并收起到程序坞」。
+  未收录时图标是 `IconWindowMinimize`，文案固定「加入程序坞」：点一下只加条目、窗留在原地继续用（不关窗）。
   `disabled` 时置灰但保留位置。
   `useDockMinimize` 负责「量框体 → 交给 Provider 编排动画」（收起那一档）、点图标恢复的登记与移除；
   登记里带 `origin`（页面弹窗 / 坞窗）与 `dismiss`：同一内容改由坞窗显示时，Provider 调 `dismiss` 把页面那扇
@@ -210,8 +210,8 @@
   `resolveCloseAnchorRect(origin, switchedContentKey)`（`switchedContentKey` 只在换过时给，取描述符
   `dock.id` 的内容键）去找页面上标了 `data-content-anchor` 的瓦片 / 行，找不到仍退回打开点。
   所以翻过篇再关，缩回的是现在这一条的那一格，不是最初点开的那一格。坞里已有同一条时，关闭只刷新
-  那条（条目留在坞里、图标不闪）；只有 header 的「收起到程序坞」按设置那一档才飞到图标——那是「搬去程序坞」，
-  不是关闭；单键 `M` 与横线同档，都不飞。
+  那条（条目留在坞里、图标不闪）。header 的「收起到程序坞」与单键 `M` 只加条目、都不飞也不关窗
+  （「搬去程序坞」那一趟是窗自己收进动作的事，这颗按钮不碰）。
   落点编排在 `hooks/useModalClosePlan.ts`。
 - **程序坞窗也走这一层**：坞窗（`DockWindowMotionContext` 为 `self`）与页面弹窗跑的是同一趟动画，
   从点击的图标长出来；宿主只在坞内换窗（整屏滑动）与收起回图标时接管，这时 context 传 `host`。

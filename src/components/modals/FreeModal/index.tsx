@@ -9,7 +9,6 @@ import { useCallback, useRef, useState } from 'react';
 import { DOCK_WINDOW_Z_INDEX } from '@/dock/constants';
 import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context';
 import { useDockBarShown } from '@/dock/hooks/useDockBarShown';
-import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
 import BackToTopAction from './BackToTopAction';
@@ -128,8 +127,6 @@ const FreeModal = ({
     refreshEntry,
     remove: removeFromDock,
   } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
-  /** 全站设置：收坞按钮点一下是「只加入程序坞」还是「收进并关闭」 */
-  const { settings: appSettings } = useSettings();
   /**
    * 整屏 / 网页全屏都算展开：只用来告诉程序坞「这一扇正占着整屏」，
    * 方向键不再因为全屏整组收掉——交给媒体的窗（视频）仍由 `useModalShortcuts` 先吃方向键。
@@ -197,13 +194,11 @@ const FreeModal = ({
    * 收坞按钮的口径：判据是**窗里正在显示的那一条在不在坞里**（`contentDocked`），
    * 与窗挂在哪颗图标上无关。
    * - 已收录：接约定「从程序坞移除」——只摘这颗图标，窗留在原地继续用（单键 `M` 与它同档）；
-   * - 未收录且设置选「只加入」：加条目、窗留在原地；
-   * - 未收录、设置选「加入并关闭」：收进去的同时收起这一窗。
+   * - 未收录：只把条目加进坞、窗留在原地继续用（不再有「加入并关闭」那一档：
+   *   想收起来点窗自己的关闭动作，那些动作本来就会把当前内容写回条目）。
+   *
+   * header 横线与单键 `m` 共用这一份判定。
    */
-  const collectOnly =
-    canMinimize && appSettings.dockButton === 'collect' && !contentDocked;
-
-  /** header 横线与单键 `m` 共用：已收录 -> 移除，未收录 -> 加入 / 收进并关闭 */
   const handleDockAction = useCallback(() => {
     if (contentDocked) {
       removeFromDock();
@@ -211,14 +206,8 @@ const FreeModal = ({
       return;
     }
 
-    if (collectOnly) {
-      collectToDock();
-
-      return;
-    }
-
-    minimizeToDock();
-  }, [collectOnly, collectToDock, contentDocked, minimizeToDock, removeFromDock]);
+    collectToDock();
+  }, [collectToDock, contentDocked, removeFromDock]);
 
   const dockShortcut =
     canMinimize && dock?.disabled !== true ? handleDockAction : undefined;
@@ -426,7 +415,6 @@ const FreeModal = ({
           canMinimize={canMinimize}
           closeButton={closeButton}
           closeLabel={closeLabel}
-          collectOnly={collectOnly}
           collected={contentDocked}
           dockDisabled={dock?.disabled === true}
           fullscreen={fullscreen}

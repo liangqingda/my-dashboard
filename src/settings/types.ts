@@ -5,9 +5,6 @@
  * 整份存在 `app:settings` 一个对象里；各消费方只读自己那几项，不自行另存一份。
  */
 
-/** 收坞按钮点一下的口径：只把窗口收进程序坞（弹窗留着） / 收进并关闭弹窗 */
-export type DockButtonMode = 'collect' | 'minimize';
-
 /** 预览换块（上一条 / 下一条）的动效：程序坞换窗那套左右滑动 / 直接原地换内容 */
 export type SwitchMotionMode = 'slide' | 'instant';
 
@@ -30,8 +27,6 @@ export type AppSettings = {
   colorScheme: ColorSchemePreference;
   /** 全局毛玻璃浓度（0–100）：100 为配方原样，调低只把玻璃层调淡 */
   glassStrength: number;
-  /** header 收坞按钮点一下：`collect` 只加入程序坞、`minimize` 收进并关闭弹窗 */
-  dockButton: DockButtonMode;
   /**
    * 程序坞页的分组交互：打开某一组时是否收起其它展开的组。
    * 默认开——那一页组多，默认只展开第一组，同一时刻只留一组摊开才说得通；

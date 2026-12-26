@@ -43,8 +43,6 @@ type HeaderTitleProps = {
   closeLabel: string;
   /** 窗里正显示的那一条在不在坞里 */
   collected: boolean;
-  /** 收坞按钮的口径：只加入 / 加入并关闭（未收录时按系统设置） */
-  collectOnly: boolean;
   dockDisabled: boolean;
   fullscreen?: FreeModalFullscreen;
   headerActions?: ReactNode;
@@ -67,7 +65,6 @@ const HeaderTitle = ({
   closeButton,
   closeLabel,
   collected,
-  collectOnly,
   dockDisabled,
   fullscreen,
   headerActions,
@@ -141,7 +138,6 @@ const HeaderTitle = ({
       {headerFixedLeading}
       {canMinimize ? (
         <DockAction
-          collectOnly={collectOnly}
           collected={collected}
           disabled={dockDisabled}
           iconSize={ICON_SIZE}

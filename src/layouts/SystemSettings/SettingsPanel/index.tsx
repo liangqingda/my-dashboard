@@ -1,6 +1,6 @@
 /**
  * 系统设置面板：外观（配色、毛玻璃浓度与网站背景）、
- * 程序坞（收坞按钮口径、视频缓存上限与分组展开）、弹窗（预览续读 / 续播）、
+ * 程序坞（切换动效、切换范围、分组展开与视频缓存上限）、弹窗（预览续读 / 续播）、
  * 预览（Markdown / 图片 / 视频打开即全屏）、全站快捷键速查。
  *
  * 字段外观与分组走 `FreePanelGroup` / `FreePanelField`，这里只排字段与取值范围；
@@ -32,7 +32,6 @@ import { baseNameOfPath } from '@/pages/Files/utils/files';
 
 import {
   COLOR_SCHEME_OPTIONS,
-  DOCK_BUTTON_OPTIONS,
   DOCK_GROUP_ACCORDION_OPTIONS,
   DOCK_STEP_SCOPE_OPTIONS,
   DOCK_VIDEO_LIMIT_OPTIONS,
@@ -43,7 +42,7 @@ import {
   SWITCH_MOTION_OPTIONS,
 } from '../constants';
 
-import type { SettingsDockButtonValue, SettingsPanelProps } from './types';
+import type { SettingsPanelProps } from './types';
 
 import styles from './index.scss';
 
@@ -124,17 +123,6 @@ const SettingsPanel = ({
       </FreePanelGroup>
 
       <FreePanelGroup title="程序坞">
-        <FreePanelField label="收起到程序坞按钮">
-          <SegmentedControl
-            data={DOCK_BUTTON_OPTIONS}
-            fullWidth
-            onChange={(value) =>
-              onChange({ dockButton: value as SettingsDockButtonValue })
-            }
-            size="xs"
-            value={settings.dockButton}
-          />
-        </FreePanelField>
         <FreePanelField label="切换动效">
           <SegmentedControl
             data={SWITCH_MOTION_OPTIONS}

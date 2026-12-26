@@ -19,7 +19,6 @@
 | --- | --- | --- |
 | `colorScheme` | `light` | 全站配色：`auto` 跟随系统深浅（切换系统外观当场生效）、`light` / `dark` 固定一套 |
 | `glassStrength` | `100` | 全局毛玻璃浓度（0–100），100 是配方原样 |
-| `dockButton` | `collect` | 弹窗 header 收坞按钮点一下：只加入程序坞（弹窗留着）/ 收进并关闭 |
 | `dockStepScope` | `all` | 坞窗「上一个 / 下一个」切哪份格子：`all` 跨组按整条程序坞，`group` 只在程序坞页上它所在的那一组（同页面、同文件夹链）里绕（header 箭头、`←` / `→`、`[` / `]`、`⌘←` / `⌘→` 同受控）；入口是顶栏系统设置的「程序坞」组，页面上不另放开关 |
 | `dockGroupAccordion` | `true` | 程序坞页的分组交互：`true` 打开某一组时收起其它展开的组（同一时刻只留一组），`false` 各段各管各的。那一页默认只展开第一组，两项口径配套；入口是顶栏系统设置的「程序坞」组 |
 | `dockVideoLimit` | `1` | 程序坞里最多留几个视频（1–4）：视频图标的格位与停泊保活的份数是同一个数，选几个就留几个缓存 |
@@ -32,7 +31,7 @@
 | `videoFullscreen` | `false` | 视频预览每次打开是否直接整屏；页面弹窗与程序坞恢复窗同一口径 |
 | `wallpaper` | `null` | 全站背景图绝对路径；`null` 跟主题底色 |
 
-默认值除 `switchMotion` 外刻意与「加设置之前的行为」对齐（续读 / 续播默认开、收坞默认不关窗），
+默认值除 `switchMotion` 外刻意与「加设置之前的行为」对齐（续读 / 续播默认开），
 用户不动设置就不会觉得哪儿变了；换内容的滑动是后加的统一口径，按用户要求直接作为默认。
 `colorScheme` 同理默认固定浅色：跟随系统要自己选，第一次打开不会因为系统是深色就换掉整站外观。
 **例外是 `dockVideoLimit`**：以前固定保活 2 个视频，按用户要求把默认收成 1，上限改由设置决定。
@@ -50,7 +49,6 @@
 | `provider/index.tsx` | `colorScheme` | 每次改动调 `setColorScheme(settings.colorScheme)`：Mantine 据此写根节点的 `data-mantine-color-scheme` 换整套令牌；`auto` 时由它盯系统深浅变化 |
 | `provider/index.tsx` | `glassStrength` / `wallpaper` | 浓度写到 `documentElement` 的 `--app-glass-strength`；设了背景且当前是暗色再给根节点打 `data-wallpaper`（亮色主题不挂，存的路径保留、切回暗色再生效）。两项都挂根节点：弹窗走 portal，挂在 body 下，只挂布局节点就调不动 |
 | `layouts/BasicLayout` | `wallpaper` | 铺整站背景层（按缩略图 512 档取图 `WALLPAPER_THUMB_SIZE`，不取原图——原图解码与整屏 blur 的合成层见 `docs/memory.md`）并给 AppShell 挂 `.glass`（仅暗色主题；亮色回默认底色）：背景层上叠一道画布雾面 `--app-bg-veil`（内容区 72%），雾面全站只出现这一次；顶栏 / 侧栏只再加 22% 的浅着色 `--app-chrome-veil`，内容区不铺底色；表格表头由根节点的 `[data-wallpaper]` 切到同一道浅着色并在本行虚化（`--app-table-head-*`），不叠第二层雾面，弹窗 portal 里的嵌入表格也跟着换；服务列表 / 文件网格这两块盖住画布的内容容器换 `--app-content-panel-bg` / `--app-content-well-bg` 那档浅玻璃，底图从下面透出来（不另挂 `backdrop-filter`，背景层已经整张虚化）；两块平时都取凹槽底 `--app-content-well-bg` 同一档，亮色下不再铺纯白卡片贴在画布上。背景层用负层级压在内容面之下，所以 `global.scss` 把 `body` 底色清成透明——Mantine 默认那层白底会把负层级整个盖住（设了背景也看不见） |
-| `FreeModal` 的 `DockAction` | `dockButton` | 未收录时按档位选「只 collect」或「收进并关闭」；单键 `M` 与这颗按钮同档（已收录移除、未收录加入） |
 | `dock/provider/hooks/useDockWindowController` | `dockVideoLimit` | 视频条目的格位（`upsertDockEntry` 的第三个参数）与停泊表保活份数（`parkedLimit`）同取这一项；上限调小时停泊表当场释放多出来的实例，坞里已有的视频图标不被删（只拦新收的） |
 | `pages/Dock`（经 `CollectionGrid` 的 `groupAccordion`） | `dockGroupAccordion` | 打开一组时是否收起其它组；同一页还固定传 `groupDefaultOpen="first"`，进页面只展开第一组 |
 | `dock/provider/hooks/useDockWindowRestore` | `dockStepScope` | 换窗步进按它选范围（`dock-window-target` 的 `dockStepTarget`）；`group` 时组里只剩这一条就没有可切的，`⌘←` / `⌘→` 放行、窗原地不动 |
