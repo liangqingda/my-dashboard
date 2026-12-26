@@ -33,6 +33,13 @@ const MIN_CLIP = 120;
 /** 后面还有别的组时给下一段段头留的高度：一屏的下沿能看见「下面还有一组」 */
 const NEXT_SECTION_PEEK = 44;
 
+/**
+ * 页面下沿留白：内容区离窗口底还有一截（页面自身的内边距），再把这一截算进一屏，
+ * 页面就永远比窗口高一点点——文档级滚动条会一直挂着，且凹槽是内容撑高的，量它自己的底边会自激。
+ * 12 是页面内边距，另 8 兜住亚像素与滚动条判定。
+ */
+const PAGE_BOTTOM_INSET = 20;
+
 /** 裁切盒：高度裁到哪、渐隐盖多高（渐隐正好盖住被裁开的那一截） */
 type TileClip = {
   fade: number;
@@ -125,8 +132,13 @@ const GroupTiles = ({
         const padBottom = Number.parseFloat(style.paddingBottom) || 0;
         /** 容器内容区在屏幕上能看见的那一段 */
         const visibleTop = Math.max(rect.top, 0) + padTop;
+        /**
+         * 底边取「容器底」与「窗口底 − 页面留白」中更靠上的那个：站内凹槽是内容撑高的，
+         * 只用容器底边会随裁切高度一起缩，越量越小、还让文档刚好比窗口高出一线（滚动条常驻）。
+         */
         const visibleBottom =
-          Math.min(rect.bottom, window.innerHeight) - padBottom;
+          Math.min(rect.bottom, window.innerHeight - PAGE_BOTTOM_INSET) -
+          padBottom;
         const oneScreen = Math.max(visibleBottom - visibleTop, 0);
         /** 本段起点落在屏幕上半部：这时按「这一段此刻还能占多少」精算，多出来的横向不浪费 */
         const leadIn = Math.max(sectionTop - visibleTop, 0);
