@@ -423,6 +423,22 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 条目只读 `useDock().entries`，顺序走 `sortDockEntriesByKind`（与坞条同一份分组与先后）；
 末行只写收起时间（种类由图标与图源自己分开，不再在文案里重复），视频条目带上坞条 tip 里那枚「已就绪 / 未就绪」tag。
 
+**条目按来源分组**（`CollectionGrid` 的 `grouped`），一段一条只展示的路径，段头外观与页面路径条同一档
+（`PathTrail` 的 `variant="label"`，不套 `nav`、分段不可点——整行点击归段头那枚折叠按钮）：
+
+- 路径 = **菜单分组 > 页面 > 文件所在文件夹链**，如 `技术 > 笔记 > Python > 运行与项目环境`
+  （点自 `/tech/study` 的 `study/python/运行与项目环境/目录.md`）、`英语 > 语法 > 句子基础 > 句子成分`。
+  判据只在 `pages/Dock/utils.ts`：`dockGroupTrail` 拼段，`dockFolders` 从快照的 `relativePath`
+  去掉首段内容根与文件名取文件夹链，菜单那两段（含图标）按 `entry.page` 反查 `layouts/Sidebar` 的 `NAV_ITEMS`，
+  **改菜单名或换图标，这一页的段头跟着变**，不另存一张表。
+- 文件夹段按仓库里的名字原样写（ASCII 分类键就是 `python` / `database`，不映射索引里的中文标签）——
+  这一页不拉索引，为了几个段名去取整份索引不值。
+- 只有 Markdown 系列快照记了仓库相对路径；文件页的图片 / 视频条目只有绝对路径，那是机器的目录、
+  不是这一页的归属，只按「菜单分组 > 页面」分组；record / cli 条目同样只分组到页面。
+  路由不在菜单里时（没登记过的页）该段退回路由文字，照样能读、也不与别的页混组。
+- 段头写的是路径、不说明类型，所以瓦片末行徽标照旧保留（`entries[].group` 的 `hideTag: false`）：
+  视频那枚「已就绪 / 未就绪」不能被分组吃掉。
+
 **瓦片与坞条图标是两套**：坞条那颗是按种类固定的 36px 小图标（见上文规格），这一页是浏览用的瓦片，
 走公共 `CollectionGrid` + `GridTile`。图片 / 视频条目的图源跟文件页的封面档走
 （`@/utils/media-cover` 的档位映射、`@/hooks/useMediaCover` 读同一组键）：缩略图 / 视频帧铺满 16:10，

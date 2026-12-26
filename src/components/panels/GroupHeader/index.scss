@@ -26,8 +26,12 @@
   transform: rotate(90deg);
 }
 
+/* 段名：文字或一段路径标题；收窄时先让它换行，条数不跟着挤 */
 .label {
+  display: flex;
   flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
   text-align: left;
 }
 

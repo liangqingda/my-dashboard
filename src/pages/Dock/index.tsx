@@ -4,6 +4,8 @@
  * 条目只读程序坞那一份（`useDock`），顺序与坞条同一套（照窗口种类分组、组内按收起时间正序），
  * 所以这一页看到的先后与点开坞条时一样。点一格按条目快照恢复那一扇窗；
  * 悬停右上角那颗「从程序坞移除」只摘条目，窗不跟着关。
+ * 瓦片按来源分组：一段一条只展示的路径（菜单分组 > 页面 > 文件所在文件夹链），
+ * 段头外观与页面路径条同一档，段前图标取侧栏那一枚（判据见 `./utils` 的 `dockGroupTrail`）。
  * 这一页不画坞条（`useDockBarHidden`）：页面本身就在展示坞里的东西，底部再压一条只是重复。
  *
  * 瓦片走公共 `CollectionGrid`，与本页坞条上那 36px 小图标不是一套：那一套是坞条的固定规格，
@@ -12,6 +14,7 @@
  * 一格宽度取文件页默认档（`DEFAULT_TILE_WIDTH`，180），不单独另开一档。
  */
 
+import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 
 import CollectionGrid from '@/components/panels/CollectionGrid';
@@ -20,6 +23,7 @@ import type {
   CollectionFolder,
 } from '@/components/panels/CollectionGrid/types';
 import type { GridTileTag } from '@/components/panels/GridTile/types';
+import PathTrail from '@/components/panels/PathTrail';
 import { useDock } from '@/dock/hooks/useDock';
 import type { DockWindowKind } from '@/dock/types';
 import { sortDockEntriesByKind } from '@/dock/utils/dock-groups';
@@ -31,7 +35,13 @@ import { thumbSizeFor } from '@/utils/thumb-size';
 import { DEFAULT_TILE_WIDTH } from '@/utils/tile-width';
 
 import TileMedia from './TileMedia';
-import { dockMediaBox, dockMediaKind, dockMediaPath } from './utils';
+import type { DockGroupSegment } from './utils';
+import {
+  dockGroupTrail,
+  dockMediaBox,
+  dockMediaKind,
+  dockMediaPath,
+} from './utils';
 
 /**
  * 视频条目就绪状态：与坞条 tip 末尾那枚 tag 同一套说法与取色
@@ -41,6 +51,21 @@ const READY_TAGS: Record<'ready' | 'cold', GridTileTag> = {
   ready: { color: 'teal', label: '已就绪' },
   cold: { color: 'orange', label: '未就绪' },
 };
+
+/**
+ * 分组段头的标签：一条只展示的路径（菜单分组 > 页面 > 文件夹链），
+ * 段前图标取侧栏那一枚（技术 / 笔记 / 英语 / 语法…），外观与路径条同一档。
+ */
+const groupLabelOf = (segments: readonly DockGroupSegment[]) => (
+  <PathTrail
+    items={segments.map(({ icon: Icon, key, label }) => ({
+      icon: Icon === undefined ? undefined : <Icon aria-hidden="true" size={14} />,
+      key,
+      label,
+    }))}
+    variant="label"
+  />
+);
 
 /** 这一页没有文件夹层级：网格仍要这两个入参，用模块级常量传，不为每帧新建一份 */
 const NO_FOLDERS: CollectionFolder[] = [];
@@ -66,46 +91,59 @@ const Dock = () => {
   /** 缩略图请求档位按一格宽度换算：列宽会被余量再摊宽一点，不为此多抬一档 */
   const thumbSize = thumbSizeFor(DEFAULT_TILE_WIDTH);
 
-  /** 瓦片：一条坞条目一格，图源按封面档定，末行只写收起时间（种类已由图标与图源分开） */
-  const tiles = useMemo<CollectionEntry[]>(
-    () =>
-      sortDockEntriesByKind(entries).map((entry) => {
-        const warm = warmEntryIds.includes(entry.id);
-        const mediaKind = dockMediaKind(entry.kind);
-        /** 有封面的条目按文件页那一份档位映射；其余种类没有封面可言，直接摆种类图标 */
-        const slot =
-          mediaKind === null
-            ? null
-            : coverSlotFor(mediaKind, { imageThumbStyle, videoThumbStyle });
+  /**
+   * 瓦片：一条坞条目一格，图源按封面档定，末行只写收起时间（种类已由图标与图源分开）。
+   * 每条按来源算一段分组路径（技术 > 笔记 > Python > 运行与项目环境），同组只造一次段头节点。
+   */
+  const tiles = useMemo<CollectionEntry[]>(() => {
+    const labelNodes = new Map<string, ReactNode>();
 
-        return {
-          dock: { docked: true, onToggle: () => remove(entry.id) },
-          icon: (
-            <TileMedia
-              kind={entry.kind}
-              path={dockMediaPath(entry)}
-              slot={slot}
-              thumbSize={thumbSize}
-              videoApp={videoApp}
-            />
-          ),
-          key: entry.id,
-          mediaBox: dockMediaBox(slot),
-          meta: formatDateTime(entry.createdAt),
-          tag: resolveEntryTag(entry.kind, warm),
-          title: entry.title,
-        };
-      }),
-    [
-      entries,
-      imageThumbStyle,
-      remove,
-      thumbSize,
-      videoApp,
-      videoThumbStyle,
-      warmEntryIds,
-    ],
-  );
+    return sortDockEntriesByKind(entries).map((entry) => {
+      const trail = dockGroupTrail(entry);
+      const groupKey = trail.map((segment) => segment.key).join('/');
+      let labelNode = labelNodes.get(groupKey);
+
+      if (labelNode === undefined) {
+        labelNode = groupLabelOf(trail);
+        labelNodes.set(groupKey, labelNode);
+      }
+
+      const warm = warmEntryIds.includes(entry.id);
+      const mediaKind = dockMediaKind(entry.kind);
+      /** 有封面的条目按文件页那一份档位映射；其余种类没有封面可言，直接摆种类图标 */
+      const slot =
+        mediaKind === null
+          ? null
+          : coverSlotFor(mediaKind, { imageThumbStyle, videoThumbStyle });
+
+      return {
+        dock: { docked: true, onToggle: () => remove(entry.id) },
+        group: { hideTag: false, key: groupKey, label: labelNode },
+        icon: (
+          <TileMedia
+            kind={entry.kind}
+            path={dockMediaPath(entry)}
+            slot={slot}
+            thumbSize={thumbSize}
+            videoApp={videoApp}
+          />
+        ),
+        key: entry.id,
+        mediaBox: dockMediaBox(slot),
+        meta: formatDateTime(entry.createdAt),
+        tag: resolveEntryTag(entry.kind, warm),
+        title: entry.title,
+      };
+    });
+  }, [
+    entries,
+    imageThumbStyle,
+    remove,
+    thumbSize,
+    videoApp,
+    videoThumbStyle,
+    warmEntryIds,
+  ]);
 
   return (
     <MenuContentLayout
@@ -122,6 +160,7 @@ const Dock = () => {
         }}
         entries={tiles}
         folders={NO_FOLDERS}
+        grouped
         onOpenEntry={restore}
         onOpenFolder={IGNORE_FOLDER}
         tileWidth={DEFAULT_TILE_WIDTH}

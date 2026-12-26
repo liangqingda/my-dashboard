@@ -20,7 +20,7 @@
 
 | prop | 作用 |
 | --- | --- |
-| `groups` | 要铺的段：`{ key, label, count?, content }`，顺序即渲染顺序；空段调用方先剔掉 |
+| `groups` | 要铺的段：`{ key, label, count?, content }`，顺序即渲染顺序；空段调用方先剔掉。`label` 收文字或节点（节点用于「只展示的路径」这类段名，如程序坞页） |
 | `collapsedGroups` | 已收起的段键集合 |
 | `onToggleGroup` | 切换某一段的展开 / 收起 |
 

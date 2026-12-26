@@ -8,6 +8,8 @@
  * 与条目段拼先后——默认文件夹段在最上，`entries-first` 时条目段全在前、文件夹段垫底。
  */
 
+import type { ReactNode } from 'react';
+
 import { newestMsIn, sortGroupsByRecency } from '@/utils/group-recency';
 
 import type {
@@ -19,7 +21,7 @@ import type {
 /** 一个类型段：段名取该段条目自带的 `group.label` */
 export type CollectionEntrySection = {
   key: string;
-  label: string;
+  label: ReactNode;
   entries: CollectionEntry[];
 };
 

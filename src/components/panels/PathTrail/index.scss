@@ -12,6 +12,16 @@
   font-size: 0.8rem;
 }
 
+/* 标题形态的容器：挂在段头那类外层 flex 里当标题，要能跟着收窄、换行，不按路径条的固定宽度把行撑开 */
+.label {
+  flex: 0 1 auto;
+}
+
+/* 在这类可 hover 的外层里，非末段跟随外层字色（整行 hover 时一起变主色），末段仍是当前层字色 */
+.label .plain {
+  color: inherit;
+}
+
 .segment {
   display: inline-flex;
   align-items: center;
@@ -35,6 +45,14 @@
   &:hover {
     color: var(--app-accent);
   }
+}
+
+/* 标题形态里的非末段：与可点段同一套字色，但没有 hover 与指针（整行点击归外层按钮） */
+.plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--app-ink-soft);
 }
 
 .current {

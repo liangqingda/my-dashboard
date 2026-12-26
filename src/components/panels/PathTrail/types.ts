@@ -18,8 +18,13 @@ export type PathTrailItem = {
 export type PathTrailProps = {
   /** 从根到当前的段序 */
   items: PathTrailItem[];
-  /** 无障碍名称（「当前目录路径」「当前分类路径」） */
-  ariaLabel: string;
+  /**
+   * 形态：`nav`（默认）是能点回退的路径条，套一层 `nav`；`label` 只展示——当分组段头这类
+   * 标题用，不套 `nav`、分段全用 span（外层已经是一枚折叠按钮，里面不能再嵌一条导航）。
+   */
+  variant?: 'nav' | 'label';
+  /** 无障碍名称（导航形态用；`label` 形态的语义由外层标题承担） */
+  ariaLabel?: string;
   /** 没有路径时的一句话（如「未选择目录」）；不传就整条不出现 */
   placeholder?: string;
 };

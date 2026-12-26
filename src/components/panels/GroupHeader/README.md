@@ -9,7 +9,9 @@
 - 整行可点切换展开 / 收起，箭头随状态旋转；段 / 行的容器、底色与内边距由调用方各自给，本层只画标题。
 - 折叠状态集合与切换动作在 `@/hooks/useGroupCollapse`（会话内状态，不持久化）；有段体的视图
   （网格、列表面板）再叠 `useGroupBodyAnimation` 做高度过渡，表格行折叠就是整段不渲染。
-- props：`label`（必填）、`collapsed`、`onToggle`、`count`（可选，画成段名后的 `(n)`，淡色等宽）。
+- props：`label`（必填，文字或节点）、`collapsed`、`onToggle`、`count`（可选，画成段名后的 `(n)`，淡色等宽）。
+  段名是节点时给「一段只展示的路径」这类标题（程序坞页传 `PathTrail` 的 `variant="label"`），
+  给节点就要保证自己不可点、不套 `nav`——整行点击已经归这里。
 
 ## 调用方要做的
 

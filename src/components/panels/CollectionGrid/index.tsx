@@ -158,7 +158,7 @@ const CollectionGrid = ({
       mediaBox={entry.mediaBox}
       meta={entry.meta}
       onOpen={() => onOpenEntry(entry.key)}
-      tag={grouped ? undefined : entry.tag}
+      tag={grouped && (entry.group?.hideTag ?? true) ? undefined : entry.tag}
     />
   );
 

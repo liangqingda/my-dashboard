@@ -8,7 +8,7 @@
  *  3. pages 下不得嵌套 components/ 目录（子组件直接放父页面目录）
  *  3.1 公共组件按类型分目录：src/components/<分类>/<组件>，分类只允许固定名单的小写目录
  *  4. 页面内相对导入不得跨出该页面目录，跨目录一律用 @/ 别名
- *  5. 菜单页（由 Sidebar navItems + App.tsx 路由自动解析）必须用 src/layouts/MenuContentLayout
+ *  5. 菜单页（由 Sidebar 的 NAV_ITEMS + App.tsx 路由自动解析）必须用 src/layouts/MenuContentLayout
  *     包内容，页面样式不得再定义 .page
  *  6. Modal 只许出现在封装壳（FreeModal）里，业务侧不得直连 Mantine Modal
  *  7. 键盘监听只许出现在外壳 / 布局：业务页面与业务弹窗不得自己 addEventListener('keydown')
@@ -164,13 +164,13 @@ function checkPages() {
 /**
  * 菜单页统一布局：菜单项对应的页面内容必须包在 MenuContentLayout 里
  * （内边距 14px 12px、标题排版都由它负责），页面样式不能再自写 .page。
- * 哪些页面算「菜单页」不靠手工白名单：从 Sidebar 的 navItems 取路径，
+ * 哪些页面算「菜单页」不靠手工白名单：从 Sidebar 的 NAV_ITEMS（`constants.ts`）取路径，
  * 经 App.tsx 的 <Route> 找到页面组件，再对应到 src/pages 目录。
  */
 
-/** 取侧边栏 navItems 里的所有菜单跳转路径 */
+/** 取侧边栏 NAV_ITEMS 里的所有菜单跳转路径 */
 function collectNavPaths() {
-  const sidebarFile = path.join(ROOT, 'src', 'layouts', 'Sidebar', 'index.tsx');
+  const sidebarFile = path.join(ROOT, 'src', 'layouts', 'Sidebar', 'constants.ts');
   if (!existsSync(sidebarFile)) return [];
 
   const source = readFileSync(sidebarFile, 'utf8');
@@ -331,7 +331,7 @@ function checkMenuPages() {
 
   if (menuPages.size === 0) {
     errors.push(
-      '[布局] 没解析到任何菜单页；Sidebar navItems 或 App.tsx 路由结构可能变了，先修解析再跑检查',
+      '[布局] 没解析到任何菜单页；Sidebar 的 NAV_ITEMS 或 App.tsx 路由结构可能变了，先修解析再跑检查',
     );
     return;
   }

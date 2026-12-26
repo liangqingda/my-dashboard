@@ -8,25 +8,12 @@ import {
   ScrollArea,
   UnstyledButton,
 } from '@mantine/core';
-import {
-  IconApps,
-  IconBook,
-  IconBulb,
-  IconChevronRight,
-  IconDatabase,
-  IconDatabaseCog,
-  IconFolder,
-  IconLanguage,
-  IconMessages,
-  IconNotes,
-  IconRadar,
-  IconRepeat,
-  IconSchool,
-  IconServer,
-} from '@tabler/icons-react';
+import { IconChevronRight } from '@tabler/icons-react';
 
 import { cx } from '@/utils/cx';
 
+import { isGroup } from './utils';
+import { NAV_ITEMS } from './constants';
 import type { NavGroupItem, NavItem, NavLinkItem, SidebarProps } from './types';
 
 import styles from './index.scss';
@@ -36,91 +23,20 @@ import styles from './index.scss';
  * 分组本身没有自己的页面，点它就是进第一个子页（`to` 由第一个子项给出），
  * 右侧那颗箭头才管开合。分组与子项的顺序就是展示顺序。
  *
+ * 菜单数据（分组、先后、图标）在 `constants.ts`，这里只画；分组与链接共用一个数组类型，
+ * 渲染时靠 `children` 区分。
+ *
  * 行级外观与预览弹窗的标题目录同一套：hover / 选中都走 `--app-nav-row-*` 令牌
  * （不铺底色、不挂左侧标线，选中靠主色字色区分），组件库默认的灰底与选中态不用。
  */
-const navItems: NavItem[] = [
-  { key: 'services', label: '服务', to: '/services', icon: IconServer },
-  { key: 'files', label: '文件', to: '/files', icon: IconFolder },
-  {
-    key: 'databases',
-    label: '数据库',
-    icon: IconDatabase,
-    children: [
-      {
-        key: 'databases-postgres',
-        label: 'PG',
-        to: '/databases/postgres',
-        icon: IconDatabaseCog,
-      },
-    ],
-  },
-  {
-    key: 'tech',
-    label: '技术',
-    icon: IconBulb,
-    children: [
-      { key: 'tech-study', label: '笔记', to: '/tech/study', icon: IconNotes },
-      {
-        key: 'tech-solutions',
-        label: '解决方案',
-        to: '/tech/solutions',
-        icon: IconBulb,
-      },
-      {
-        key: 'tech-interviews',
-        label: '面试题',
-        to: '/tech/interviews',
-        icon: IconMessages,
-      },
-      {
-        key: 'tech-frontier',
-        label: '前沿动态',
-        to: '/tech/frontier',
-        icon: IconRadar,
-      },
-    ],
-  },
-  { key: 'gov-job-notes', label: '公考', to: '/gov-job/notes', icon: IconSchool },
-  {
-    key: 'english',
-    label: '英语',
-    icon: IconLanguage,
-    children: [
-      {
-        key: 'english-grammar',
-        label: '语法',
-        to: '/english/grammar',
-        icon: IconBook,
-      },
-      {
-        key: 'english-review-notes',
-        label: '复习',
-        to: '/english/review-notes',
-        icon: IconNotes,
-      },
-      {
-        key: 'english-knowledge-base',
-        label: '知识库',
-        to: '/english/knowledge-base',
-        icon: IconRepeat,
-      },
-    ],
-  },
-  /* 工具入口固定到侧栏底部：本身是一个菜单页，照样写进 navItems 参与页面校验 */
-  { key: 'dock', label: '程序坞', to: '/dock', icon: IconApps, pinned: true },
-];
-
-/** 分组与链接共用一个数组类型，渲染时靠 `children` 区分 */
-const isGroup = (item: NavItem): item is NavGroupItem => 'children' in item;
 
 /** 固定到底部的那几条：与主列表分开渲染，主列表照旧只装可以滚的页面入口 */
 const isPinned = (item: NavItem): item is NavLinkItem =>
   !isGroup(item) && item.pinned === true;
 
 /* 菜单是静态的：两拨入口在模块级分好，渲染时不必每次都过滤一遍 */
-const PINNED_NAV_ITEMS = navItems.filter(isPinned);
-const MAIN_NAV_ITEMS = navItems.filter((item) => !isPinned(item));
+const PINNED_NAV_ITEMS = NAV_ITEMS.filter(isPinned);
+const MAIN_NAV_ITEMS = NAV_ITEMS.filter((item) => !isPinned(item));
 
 /** 分组命中：当前路由落在它任一子项上（父级是否点亮再按轨道 / 展开态分档） */
 const isGroupActive = (item: NavGroupItem, pathname: string) =>

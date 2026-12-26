@@ -1,7 +1,7 @@
 # 菜单页与布局
 
 侧边栏菜单项对应的页面必须套 `src/layouts/MenuContentLayout`，**新增菜单页同样适用**。
-哪些页面算菜单页由 `Sidebar` 的 `navItems` 决定（见下文「校验机制」），不在文档里维护名单。
+哪些页面算菜单页由侧栏菜单数据（`src/layouts/Sidebar/constants.ts` 的 `NAV_ITEMS`）决定（见下文「校验机制」），不在文档里维护名单。
 非菜单页（如 404）不受此约束。
 
 ## 侧栏分组
@@ -15,8 +15,8 @@
 - 分组默认展开，子项直接可见；标题右侧整段空白（含箭头）是独立的开合按钮，可单独收起 / 再展开（展开状态不持久化）。
 
 **工具类入口固定到侧栏底部**：本身是菜单页、但不像「去哪一层看数据」的入口（现为程序坞页 `/dock`）
-照样写在 `navItems` 里、带 `pinned: true`；渲染时它不跟主列表一起滚，压在导航下方一条分隔线上，
-窄轨里收成同一枚 32px 图标块、悬停浮层照旧。这条位只是排版分区，**登记仍走 `navItems`**——
+照样写在同一份 `NAV_ITEMS` 里、带 `pinned: true`；渲染时它不跟主列表一起滚，压在导航下方一条分隔线上，
+窄轨里收成同一枚 32px 图标块、悬停浮层照旧。这条位只是排版分区，**登记仍走 `NAV_ITEMS`**——
 校验脚本从那里取路径（见下文「校验机制」），别在 `Sidebar` 里另开一份固定入口常量，否则新页漏检。
 
 ## 侧栏交互与外观
@@ -146,7 +146,7 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
 
 ## 新增一个菜单页
 
-1. 在 `src/layouts/Sidebar/index.tsx` 的 `navItems` 里加导航项；
+1. 在 `src/layouts/Sidebar/constants.ts` 的 `NAV_ITEMS` 里加导航项（`index.tsx` 只负责画，不存菜单数据）；
 2. 在 `src/App.tsx` 加 `<Route>`，指向 `src/pages/<Page>/index.tsx`；
 3. 页面用 `MenuContentLayout` 包住内容，只做数据拼装与状态编排；
 4. 页面目录需要 `index.scss`（哪怕只是注释——结构检查要求两者成对）。
@@ -155,7 +155,7 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
 
 ## 校验机制（`scripts/check-structure.mjs` 的 `checkMenuPages`）
 
-「哪些页面算菜单页」不靠手工白名单：脚本从 `Sidebar` 的 `navItems` 取路径，经 `App.tsx` 的
+「哪些页面算菜单页」不靠手工白名单：脚本从 `Sidebar/constants.ts` 的 `NAV_ITEMS` 取路径，经 `App.tsx` 的
 `<Route>` 解析到 `src/pages/<Dir>`，解析不到的页面自动跳过；某条侧边栏路径解析不到目录时
 检查直接报错。因此新增页只要「加导航项 + 加路由」就会自动纳入，漏登记不会静默放过。
 

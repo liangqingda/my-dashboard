@@ -9,8 +9,8 @@ import type { ReactNode } from 'react';
 export type GroupSectionItem<Key extends string> = {
   /** 段键：同一列表内唯一，收起集合按它记 */
   key: Key;
-  /** 段名（文件夹 / 笔记 / 错题 …） */
-  label: string;
+  /** 段名：文字（文件夹 / 笔记 / 错题 …），或一段只展示的分段路径（程序坞页给） */
+  label: ReactNode;
   /** 这一段的条数，画成段名后的 `(n)`；不给就不显示 */
   count?: number;
   /** 段体：调用方自己的排布（网格列宽、行距），外壳只管折叠、裁剪与分割线 */

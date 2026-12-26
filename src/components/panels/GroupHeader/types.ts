@@ -2,10 +2,15 @@
  * 分组标题的 props。
  */
 
+import type { ReactNode } from 'react';
+
 /** 列表分组标题的入参 */
 export type GroupHeaderProps = {
-  /** 分组名（文件夹 / 应用 / 视频 / 图片 …） */
-  label: string;
+  /**
+   * 分组名：一段文字（文件夹 / 应用 / 视频 / 图片 …），或一段只展示的节点
+   * （程序坞页给「技术 > 笔记 > 文件夹链」那条路径，外观走 `PathTrail` 的 `label` 形态）。
+   */
+  label: ReactNode;
   /** 这一组是否已收起 */
   collapsed: boolean;
   /** 点击整行切换展开 / 收起 */

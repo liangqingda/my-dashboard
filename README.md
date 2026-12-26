@@ -300,7 +300,7 @@ src/
   contracts/          # 前后端共用的传输类型
   layouts/            # 布局（BasicLayout / Header / Sidebar / MenuContentLayout）
   pages/              # 页面，页面代码与它的 components / hooks / utils 就近放在同一目录
-    <Page>/           # 一个菜单页一个目录；清单以 src/pages 目录与 Sidebar 的 navItems 为准
+    <Page>/           # 一个菜单页一个目录；清单以 src/pages 目录与 Sidebar 的 NAV_ITEMS 为准
     <Page>/<Name>/    # 页面自己的子组件 / hooks / utils 就近放页面目录，不跨页上提
     Errors/           # 404（非菜单页）
   services/           # 服务数据层（api / provider / types / hooks），跨页面共用
@@ -328,4 +328,4 @@ src/
 - `src/features` 已废弃：目录出现即判定失败，页面代码请直接写进页面目录
 - 新建组件用 `pnpm component:new <路径>`，脚手架默认产出即合规
 - `pnpm check:structure` 强制以上结构规则；pre-commit 钩子拦截不合规提交
-- 侧边栏导航在 `src/layouts/Sidebar/index.tsx` 的 `navItems` 中登记
+- 侧边栏导航在 `src/layouts/Sidebar/constants.ts` 的 `NAV_ITEMS` 中登记（`index.tsx` 只画）
