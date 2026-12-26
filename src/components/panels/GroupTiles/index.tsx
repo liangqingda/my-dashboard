@@ -30,6 +30,9 @@ const MIN_PREVIEW = 16;
 /** 一屏里连这么多像素都不剩时就不裁了（窗口小到放不下一行）：整页自己滚更清楚 */
 const MIN_CLIP = 120;
 
+/** 后面还有别的组时给下一段段头留的高度：一屏的下沿能看见「下面还有一组」 */
+const NEXT_SECTION_PEEK = 44;
+
 /** 裁切盒：高度裁到哪、渐隐盖多高（渐隐正好盖住被裁开的那一截） */
 type TileClip = {
   fade: number;
@@ -109,11 +112,29 @@ const GroupTiles = ({
               ),
               0,
             );
-      /** 找不到滚动容器（整页在窗口里滚）时按窗口高估一档，扣掉页面头部与路径条 */
+      /**
+       * 一屏按视口的**内容区**算：`clientHeight` 含内边距，凹槽上下各 12px 的内边距若不算进来，
+       * 展开条会正好压到视口下沿外面去。找不到滚动容器（整页在窗口里滚）时按窗口高估一档。
+       */
+      const viewportStyle =
+        viewport === null ? null : window.getComputedStyle(viewport);
+      const innerHeight =
+        viewport === null || viewportStyle === null
+          ? window.innerHeight - 120
+          : viewport.clientHeight -
+            (Number.parseFloat(viewportStyle.paddingTop) || 0) -
+            (Number.parseFloat(viewportStyle.paddingBottom) || 0);
+      /**
+       * 后面还有别的组时，把下一段的段头也留进这一屏：一屏的下沿是「本段的展开条 + 下一段的段头」，
+       * 用户一眼看得出下面还有组，而不是滚下去才发现。
+       */
+      const hasNextSection =
+        section !== null && section.nextElementSibling !== null;
       const available = Math.max(
-        (viewport === null ? window.innerHeight - 120 : viewport.clientHeight) -
+        innerHeight -
           chrome -
-          TOGGLE_RESERVE,
+          TOGGLE_RESERVE -
+          (hasNextSection ? NEXT_SECTION_PEEK : 0),
         0,
       );
       const contentBottom = rows.at(-1)?.bottom ?? 0;
