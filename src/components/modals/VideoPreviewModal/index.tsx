@@ -161,15 +161,18 @@ const VideoPreviewModal = ({
   /**
    * 网页全屏：页面窗沿用设置里记住的偏好；程序坞窗固定普通尺寸，
    * 窗内可临时铺满，收起前复位（见 `useVideoViewport`）。
+   * 它给出的整屏切换先退网页全屏：两档互斥，点哪一颗就换到哪一档。
    */
   const {
-    beforeMinimize, paintedFullscreen, popoverZIndex, toggleViewportFullscreen, viewportFullscreen,
+    beforeMinimize, paintedFullscreen, popoverZIndex, toggleFullscreen, toggleViewportFullscreen,
+    viewportFullscreen,
   } = useVideoViewport({
     dockOrigin,
     exit,
     fullscreen,
     settings,
     setViewportFullscreen: settingsSetters.setViewportFullscreen,
+    toggleFullscreen: toggleBrowserFullscreen,
   });
 
   /**
@@ -367,11 +370,11 @@ const VideoPreviewModal = ({
       /*
        * 整屏全屏与其它弹窗同一套位置：外壳 header 那颗图标按钮（`FreeModal` 画，与收坞按钮同一组），
        * 控制栏不再另画一颗——两处各画一颗时图标与落点都不一致。`F` 与双击画面仍走这一份状态；
-       * 网页全屏是「框体铺满视口」，留在控制栏。
+       * 网页全屏是「框体铺满视口」，留在控制栏；两档互斥，进整屏那一趟先退网页全屏（见 `useVideoViewport`）。
        */
       fullscreen={{
         active: fullscreen,
-        onToggle: toggleBrowserFullscreen,
+        onToggle: toggleFullscreen,
         reportActive: fullscreen || viewportFullscreen,
         /* 整屏里 Esc 被浏览器吃掉：外壳按这个计数按 Esc 口径收场（设置面板开着时这一下不关窗） */
         userExitTick,
@@ -449,7 +452,7 @@ const VideoPreviewModal = ({
                 onCloseOverlay={closeOverlay}
                 /* 只有露出来的那一支说得清控制栏此刻亮没亮 */
                 onControlsVisibleChange={anchor.visible ? onControlsVisibleChange : undefined}
-                onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
+                onDoubleClick={blocked ? undefined : toggleFullscreen}
                 onHoverFrameGrabberReady={anchor.visible ? handleHoverFrameGrabberReady : undefined}
                 onMediaReady={() => mediaGate.handleReady('own')}
                 /* 露出来的那一支才报播放态：藏着的那支停住时不该把别人的状态改掉 */
@@ -481,7 +484,7 @@ const VideoPreviewModal = ({
                 nav={playerNav}
                 onCloseOverlay={closeOverlay}
                 onControlsVisibleChange={onControlsVisibleChange}
-                onDoubleClick={blocked ? undefined : toggleBrowserFullscreen}
+                onDoubleClick={blocked ? undefined : toggleFullscreen}
                 onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
                 onMediaReady={() => mediaGate.handleReady('other')}
                 onPlayingChange={reportPlaying}

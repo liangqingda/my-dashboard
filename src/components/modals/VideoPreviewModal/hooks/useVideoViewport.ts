@@ -1,11 +1,12 @@
 /**
  * 视频预览的网页全屏与程序坞尺寸口径：
  * - 页面窗沿用设置里记住的网页全屏；
- * - 程序坞恢复窗固定普通尺寸，窗内可临时铺满，收起前复位。
+ * - 程序坞恢复窗固定普通尺寸，窗内可临时铺满，收起前复位；
+ * - 整屏（浏览器 Fullscreen API）与网页全屏互斥：点哪一颗就换到哪一档，不叠加。
  * 同时给出设置 / 选集弹层的 portal 层级（程序坞窗口 1000，弹层要压在它上面）。
  */
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { useDockOptional } from '@/dock/hooks/useDock';
@@ -23,15 +24,18 @@ type UseVideoViewportOptions = {
   settings: VideoPreviewSettings;
   /** 改页面设置里的网页全屏 */
   setViewportFullscreen: (active: boolean) => void;
+  /** 切浏览器整屏（`useBrowserFullscreen` 的 toggle） */
+  toggleFullscreen: () => void;
 };
 
-/** 返回网页全屏状态、切换动作、收起前动作与弹层层级 */
+/** 返回网页全屏状态、两档切换动作、收起前动作与弹层层级 */
 export const useVideoViewport = ({
   dockOrigin,
   exit,
   fullscreen,
   settings,
   setViewportFullscreen,
+  toggleFullscreen: toggleBrowserFullscreen,
 }: UseVideoViewportOptions) => {
   const dockContext = useDockOptional();
   const [dockViewportFullscreen, setDockViewportFullscreen] = useState(false);
@@ -48,14 +52,43 @@ export const useVideoViewport = ({
   const paintedFullscreen =
     fullscreen || viewportFullscreen || pendingNativeFullscreen;
 
-  const toggleViewportFullscreen = () => {
-    if (dockOrigin === 'dock') {
-      setDockViewportFullscreen((current) => !current);
+  /** 写这一窗的网页全屏：页面窗进设置（记住偏好），坞窗只存在这一扇窗的会话里 */
+  const setViewport = useCallback(
+    (active: boolean) => {
+      if (dockOrigin === 'dock') {
+        setDockViewportFullscreen(active);
 
-      return;
+        return;
+      }
+
+      setViewportFullscreen(active);
+    },
+    [dockOrigin, setViewportFullscreen],
+  );
+
+  /**
+   * 切网页全屏：整屏里点这一颗就是「换到另一档」——先把框体铺满再退浏览器整屏，
+   * `paintedFullscreen` 全程为真，中间不会缩回普通尺寸；主动退整屏不进 `userExitTick`，窗不会被 Esc 口径关掉。
+   * 两档同时开着（打开即全屏 + 记住的网页全屏）时这一下把两档一起退掉，落到普通尺寸。
+   */
+  const toggleViewportFullscreen = () => {
+    setViewport(!viewportFullscreen);
+
+    if (fullscreen) {
+      void exit();
+    }
+  };
+
+  /**
+   * 切整屏：进整屏前先退网页全屏，`F` 退出整屏才落到普通尺寸，而不是仍铺满视口（看着像「按了没反应」）。
+   * 只在「进入」那一趟退另一档，退出整屏不动网页全屏偏好。
+   */
+  const toggleFullscreen = () => {
+    if (!fullscreen && viewportFullscreen) {
+      setViewport(false);
     }
 
-    setViewportFullscreen(!settings.viewportFullscreen);
+    toggleBrowserFullscreen();
   };
 
   /** 收起前把浏览器整屏与网页全屏都退掉，程序坞窗口恢复出来必须是普通尺寸 */
@@ -64,10 +97,8 @@ export const useVideoViewport = ({
       await exit();
     }
 
-    if (dockOrigin === 'dock') {
-      setDockViewportFullscreen(false);
-    } else if (settings.viewportFullscreen) {
-      setViewportFullscreen(false);
+    if (viewportFullscreen) {
+      setViewport(false);
     }
   };
 
@@ -78,6 +109,7 @@ export const useVideoViewport = ({
     beforeMinimize,
     paintedFullscreen,
     popoverZIndex,
+    toggleFullscreen,
     toggleViewportFullscreen,
     viewportFullscreen,
   };
