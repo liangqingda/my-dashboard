@@ -170,7 +170,8 @@ export const useDockWindowRestore = ({
 
   /**
    * 前后翻篇：按设置里的切换范围换了内容，窗本身不动；首尾贯穿按按下的方向播，不按条目先后猜。
-   * 范围是「组内」时只在同一种窗口那一组里绕——组里只剩这一条就没有可切的，返回 false 让按键放行。
+   * 范围是「组内」时只在程序坞页上它所在那一组（同页面、同文件夹链）里绕——
+   * 组里只剩这一条就没有可切的，返回 false 让按键放行。
    */
   const stepWindow = (delta: -1 | 1): boolean => {
     const target = dockStepTarget(

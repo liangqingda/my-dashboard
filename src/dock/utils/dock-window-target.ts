@@ -10,6 +10,8 @@ import { stepItem } from '@/utils/step-item';
 
 import type { DockEntry } from '../types';
 
+import { dockSourceKey } from './dock-source-group';
+
 /** 窗挂着的那颗图标条目；条目刚被删掉时退回窗口自己那一条 */
 export const dockOwnerEntry = (
   entries: readonly DockEntry[],
@@ -52,11 +54,15 @@ export const dockStepIndex = (
 };
 
 /**
- * 这一扇窗的「切换范围」：设置选 `all` 是整条程序坞，选 `group` 则是与它同一种窗口那一组
- * （坞条上画成一段、组间有分隔线的就是一组）。返回这一份格子与当前落在第几格。
+ * 这一扇窗的「切换范围」：设置选 `all` 是整条程序坞，选 `group` 则是**程序坞页上它所在的那一组**
+ * ——同一页面、同一文件夹链里的条目（页面上画成一段、段头是一条能点进去的路径）。
+ * 返回这一份格子与当前落在第几格。
  *
- * header 计数与「上一个 / 下一个」都读它，所以计数报的是按下箭头真会走的那份，
- * 不会出现「计数 3 / 7，按一下却跳去另一组」。
+ * 判据只用 `dockSourceKey`：页面的分组、按箭头走的一组必须是同一份，否则就会出现
+ * 「页面上一组一组分着显示，按下一个却跳进了另一组」。窗口种类不参与——同一组里可以同时有
+ * 整篇预览与区块预览。
+ *
+ * header 计数与「上一个 / 下一个」都读它，所以计数报的是按下箭头真会走的那份。
  */
 export const dockStepShelf = (
   entries: readonly DockEntry[],
@@ -74,7 +80,7 @@ export const dockStepShelf = (
   const base = entries[index];
   const shelf =
     scope === 'group'
-      ? entries.filter((entry) => entry.kind === base.kind)
+      ? entries.filter((entry) => dockSourceKey(entry) === dockSourceKey(base))
       : entries;
 
   return {

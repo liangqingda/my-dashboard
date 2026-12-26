@@ -13,7 +13,8 @@ export type SwitchMotionMode = 'slide' | 'instant';
 
 /**
  * 程序坞窗口「上一个 / 下一个」切哪一份格子：`all` 按整条程序坞的先后走，
- * `group` 只在与它同一种窗口的那一组里走（坞条上画成一段、组间有分隔线的就是一组）。
+ * `group` 只在**程序坞页上它所在的那一组**里走（同一页面、同一文件夹链，
+ * 页面上画成一段、段头是一条能点进去的路径）。
  */
 export type DockStepScope = 'group' | 'all';
 
@@ -33,7 +34,7 @@ export type AppSettings = {
   dockButton: DockButtonMode;
   /**
    * 坞窗「上一个 / 下一个」（header 箭头、`←` / `→`、`[` / `]`、`⌘←` / `⌘→`）切哪份格子：
-   * `all` 跨组切整条程序坞，`group` 只在同一种窗口那一组里绕
+   * `all` 跨组切整条程序坞，`group` 只在程序坞页上它所在的那一组里绕
    */
   dockStepScope: DockStepScope;
   /**

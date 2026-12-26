@@ -54,20 +54,20 @@ export const useDockNav = (
     context.windowOwnerId ?? dock.surfaceId ?? dock.id,
     settings.dockStepScope,
   );
-  /** 「组内」这一档切的就是同类那几格，文案与计数都别再按整条程序坞说 */
+  /** 「组内」这一档切的就是程序坞页上同一段（同页面、同文件夹链）那几条，文案与计数都别再按整条程序坞说 */
   const inGroup = settings.dockStepScope === 'group';
   const stepNav: FreeModalNav = {
     /* 认不出格位时的占位：`arrowNav` 不显示计数，只有 `headerNav` 读它 */
     index: index === -1 ? 1 : index + 1,
     disabled: shelf.length < 2,
-    nextLabel: inGroup ? '下一个同类窗口' : '下一个程序坞窗口',
+    nextLabel: inGroup ? '下一个同组窗口' : '下一个程序坞窗口',
     onNext: () => {
       context.stepWindow(1);
     },
     onPrevious: () => {
       context.stepWindow(-1);
     },
-    previousLabel: inGroup ? '上一个同类窗口' : '上一个程序坞窗口',
+    previousLabel: inGroup ? '上一个同组窗口' : '上一个程序坞窗口',
     shortcutHint: arrowSteps ? '[ · ] · ← · →' : '[ · ] · ⌘← · ⌘→',
     total: shelf.length,
   };

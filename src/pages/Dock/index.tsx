@@ -35,6 +35,7 @@ import { useDock } from '@/dock/hooks/useDock';
 import type { DockWindowKind } from '@/dock/types';
 import { dockContentKey } from '@/dock/utils/dock-content';
 import { sortDockEntriesByKind } from '@/dock/utils/dock-groups';
+import { dockSourceKey } from '@/dock/utils/dock-source-group';
 import { useMediaCover } from '@/hooks/useMediaCover';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { formatDateTime } from '@/utils/format';
@@ -43,6 +44,7 @@ import { thumbSizeFor } from '@/utils/thumb-size';
 import { DEFAULT_TILE_WIDTH } from '@/utils/tile-width';
 
 import TileMedia from './TileMedia';
+import DockSettings from './DockSettings';
 import type { DockGroupSegment } from './utils';
 import {
   dockGroupTrail,
@@ -117,7 +119,8 @@ const Dock = () => {
 
     return sortDockEntriesByKind(entries).map((entry) => {
       const trail = dockGroupTrail(entry);
-      const groupKey = trail.map((segment) => segment.key).join('/');
+      /** 分组的归并键取坞内核那一份：设置里的「组内切换」读的就是它，页面上看到的一组就是会连着切的那几条 */
+      const groupKey = dockSourceKey(entry);
       let labelNode = labelNodes.get(groupKey);
 
       if (labelNode === undefined) {
@@ -173,6 +176,8 @@ const Dock = () => {
 
   return (
     <MenuContentLayout
+      /* 坞窗「上一个 / 下一个」切哪份格子：这一页就是程序坞的家，设置入口跟着放在标题栏 */
+      actions={<DockSettings />}
       fill
       /* 条目就在 App 层的程序坞状态里，收坞 / 移除当场就变：这一页没有可重新取一遍的数据 */
       refreshable={false}
