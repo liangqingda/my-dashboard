@@ -1,5 +1,8 @@
 # EnglishReviewNotes：英语复习笔记、语法与知识库
 
+一份英语数据规格，覆盖三个入口：实现在 `src/pages/EnglishReviewNotes`、`EnglishGrammar`、
+`EnglishKnowledgeBase` 与 `server/english`，规格只写在这一份里。
+
 ## 三个入口
 
 | 菜单 | 页面路由 | learn-english 中的数据 |
