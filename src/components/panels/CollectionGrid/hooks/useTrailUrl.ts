@@ -7,7 +7,8 @@
  *
  * 传入 `storageKey` 时再叠加一层本地兜底：地址栏没带该参数（从菜单重新进入、
  * query 被清空）时，挂载读一次 localStorage 里上次停留的层级，回来还停在原目录；
- * 层级变更同时写回本地。与文件页「地址栏缺 dir → 本地记住的目录」同一条口径。
+ * 层级变更同时写回本地，**地址栏带进来的层级也算**（直达链接不能只在这一次生效）。
+ * 与文件页「地址栏缺 dir → 本地记住的目录」同一条口径。
  * 地址栏一旦带了参数，一律以地址栏为准，本地值只在挂载时兜底一次。
  *
  * 编码口径见 `utils/route-query`：键链用逗号分隔、只转义危险字符，`/` 与中文原样保留；
@@ -74,13 +75,21 @@ export const useTrailWithUrl = <Entry>(
       if (href !== `${pathname}${search}`) {
         navigate(href);
       }
-
-      if (storageKey !== undefined) {
-        writeStoredString(storageKey, encodeTrailKeys(next));
-      }
     },
-    [navigate, param, pathname, search, storageKey],
+    [navigate, param, pathname, search],
   );
+
+  /**
+   * 层级变更同时写回本地（`storageKey` 那一层兜底）——用户点开的层与地址栏带进来的层都算：
+   * 点别处给的链接直达某一层（程序坞页段头、分享出去的链接）走的不是 `onKeysChange`，
+   * 只同步在那一处的话，本地兜底还停在上次钻得更深的一层，离开再从菜单进这一页就退回旧位置，
+   * 与刚才看到的层对不上。写请求的键链而不是解析后的实际层级——数据没加载完时不会把本地值清成空。
+   */
+  useEffect(() => {
+    if (storageKey !== undefined) {
+      writeStoredString(storageKey, encodeTrailKeys(keys));
+    }
+  }, [keys, storageKey]);
 
   /**
    * 兜底恢复的层级：挂载那一帧地址栏缺参且本地有值时，补写进地址栏（replace，不多攒历史）。
