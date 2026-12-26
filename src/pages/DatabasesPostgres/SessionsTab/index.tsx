@@ -223,7 +223,7 @@ const SessionsTab = ({ mode }: SessionsTabProps) => {
         description={
           <div className={styles.confirmBody}>
             <Text size="sm">
-              {`断掉 pid ${confirming ?? '-'}（${target?.database ?? '未知库'}）的连接：它正在跑的语句会被中断，事务回滚。`}
+              {`断掉 pid ${confirming ?? '—'}（${target?.database ?? '未知库'}）的连接：它正在跑的语句会被中断，事务回滚。`}
             </Text>
             {target?.query ? (
               <Text c="dimmed" className={styles.queryText} size="xs">
