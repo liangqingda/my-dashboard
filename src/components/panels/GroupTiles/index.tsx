@@ -38,7 +38,7 @@ const NEXT_SECTION_PEEK = 44;
  * 页面就永远比窗口高一点点——文档级滚动条会一直挂着，且凹槽是内容撑高的，量它自己的底边会自激。
  * 12 是页面内边距，另 8 兜住亚像素与滚动条判定。
  */
-const PAGE_BOTTOM_INSET = 20;
+const PAGE_BOTTOM_INSET = 16;
 
 /** 裁切盒：高度裁到哪、渐隐盖多高（渐隐正好盖住被裁开的那一截） */
 type TileClip = {
@@ -133,12 +133,12 @@ const GroupTiles = ({
         /** 容器内容区在屏幕上能看见的那一段 */
         const visibleTop = Math.max(rect.top, 0) + padTop;
         /**
-         * 底边取「容器底」与「窗口底 − 页面留白」中更靠上的那个：站内凹槽是内容撑高的，
-         * 只用容器底边会随裁切高度一起缩，越量越小、还让文档刚好比窗口高出一线（滚动条常驻）。
+         * 底边只认窗口：站内凹槽是**内容撑高**的（骨架 `min-height: 100vh`，页面这一级滚动），
+         * 拿它自己的底边当一屏，裁切变矮 → 凹槽跟着变矮 → 下次量更矮，会一路缩到页面刚好比窗口高一线，
+         * 文档滚动条就常驻了。窗口底是唯一稳的基准，再减掉页面下沿留白。
          */
         const visibleBottom =
-          Math.min(rect.bottom, window.innerHeight - PAGE_BOTTOM_INSET) -
-          padBottom;
+          window.innerHeight - PAGE_BOTTOM_INSET - padBottom;
         const oneScreen = Math.max(visibleBottom - visibleTop, 0);
         /** 本段起点落在屏幕上半部：这时按「这一段此刻还能占多少」精算，多出来的横向不浪费 */
         const leadIn = Math.max(sectionTop - visibleTop, 0);
