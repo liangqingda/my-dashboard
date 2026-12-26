@@ -2,8 +2,8 @@
  * 程序坞页：把坞里收着的条目按文件瓦片铺出来。
  *
  * 条目只读程序坞那一份（`useDock`），顺序与坞条同一套（照窗口种类分组、组内按收起时间正序），
- * 所以这一页看到的先后与点开坞条时一样。点一格按条目快照恢复那一扇窗——锚点就是这一格，
- * 这一页没有坞条，关窗时窗按它缩回这一格（见下面 `onOpenEntry`）；
+ * 所以这一页看到的先后与点开坞条时一样。点一格按条目快照恢复那一扇窗；这一页没有坞条，
+ * 关窗时窗按内容键缩回它自己那一格瓦片（每格标了 `contentAnchor`，见下面的条目映射）；
  * 悬停右上角那颗「从程序坞移除」只摘条目，窗不跟着关。
  * 瓦片按来源分组：一段一条只展示的路径（菜单分组 > 页面 > 文件所在文件夹链），
  * 段头外观与页面路径条同一档，段前图标取侧栏那一枚（判据见 `./utils` 的 `dockGroupTrail`）。
@@ -28,6 +28,7 @@ import type { GridTileTag } from '@/components/panels/GridTile/types';
 import PathTrail from '@/components/panels/PathTrail';
 import { useDock } from '@/dock/hooks/useDock';
 import type { DockWindowKind } from '@/dock/types';
+import { dockContentKey } from '@/dock/utils/dock-content';
 import { sortDockEntriesByKind } from '@/dock/utils/dock-groups';
 import { useMediaCover } from '@/hooks/useMediaCover';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
@@ -119,6 +120,8 @@ const Dock = () => {
           : coverSlotFor(mediaKind, { imageThumbStyle, videoThumbStyle });
 
       return {
+        /* 这一格就是这条内容在页面上的落点：关上窗按它缩回瓦片（这一页没有坞条可落） */
+        contentAnchor: dockContentKey(entry.id),
         dock: { docked: true, onToggle: () => remove(entry.id) },
         group: { hideTag: false, key: groupKey, label: labelNode },
         icon: (

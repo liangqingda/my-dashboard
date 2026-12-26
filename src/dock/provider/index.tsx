@@ -416,6 +416,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
       {dockBarHidden ? null : <DockBar />}
       {hostSlots.map((slot) => (
         <DockWindowHost
+          barHidden={dockBarHidden}
           key={slot.entry.id}
           onExited={finishClosing}
           onParked={parkWindow}

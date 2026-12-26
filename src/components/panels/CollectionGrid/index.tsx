@@ -143,6 +143,11 @@ const CollectionGrid = ({
         )
       }
       ariaLabel={`打开 ${entry.title}`}
+      containerProps={
+        entry.contentAnchor === undefined
+          ? undefined
+          : { 'data-content-anchor': entry.contentAnchor }
+      }
       key={entry.key}
       label={entry.title}
       media={
@@ -195,6 +200,7 @@ const CollectionGrid = ({
     count: section.entries.length,
     key: section.key,
     label: section.label,
+    labelInteractive: section.labelInteractive,
   }));
   const groupItems = grouped
     ? orderSections(folderSection, entrySections, groupOrder)

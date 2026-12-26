@@ -87,6 +87,11 @@ export type DockWindowSlot = {
 };
 
 type DockWindowHostProps = {
+  /**
+   * 这一页整条不画坞条（程序坞页）：窗收起时没有图标可落，不能空等图标出现，
+   * 也不该按「缩回图标」演一程；落点改走页面那一格（见下面的收起分支）。
+   */
+  barHidden: boolean;
   /** 收起动画结束 */
   onExited: () => void;
   /** 收起动画结束、但这一类窗要保留实例（收进程序坞待会儿再点开） */
@@ -98,6 +103,7 @@ type DockWindowHostProps = {
 };
 
 const DockWindowHost = ({
+  barHidden,
   onExited,
   onParked,
   onRequestClose,
@@ -304,14 +310,27 @@ const DockWindowHost = ({
       } else {
         fadeDockOverlay(root, 'out', DOCK_SHRINK_DURATION);
 
-        const landed = await shrinkWindowToDock(content, contentEntry.id);
-
         /*
-         * 坞条收着、又不是全屏里关窗：这一趟没有落点（Provider 不为它展开坞条）。
-         * 退回原地淡出，别让窗在原地停一会儿再忽然消失。
+         * 收起落点：
+         * - 坞条露着：缩回这一条的图标（等它真露出来再量，见 `shrinkWindowToDock`）；
+         * - 坞条整条不在这页（程序坞页）：没有图标可落，也不空等它出现——这一条在页面上就是
+         *   那一格瓦片，按内容键现查它此刻的位置缩回去（窗里翻过篇的落点也跟着当前这条走）；
+         * - 连那一格都查不到（没标 / 滚走了）：退回原地淡出，别让窗停在原地等关。
          */
+        const landed = barHidden
+          ? false
+          : await shrinkWindowToDock(content, contentEntry.id);
+
         if (!landed) {
-          await dismissWindow(content);
+          const anchorRect = barHidden
+            ? resolveCloseAnchorRect(null, dockContentKey(contentEntry.id))
+            : null;
+
+          if (anchorRect === null) {
+            await dismissWindow(content);
+          } else {
+            await shrinkWindowToPoint(content, anchorRect);
+          }
         }
       }
 
@@ -338,6 +357,7 @@ const DockWindowHost = ({
   }, [
     anchor,
     animate,
+    barHidden,
     contentEntry.id,
     direction,
     entry.id,
