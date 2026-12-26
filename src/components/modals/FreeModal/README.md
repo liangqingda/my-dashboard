@@ -329,8 +329,9 @@ const { fullscreen, toggle } = useModalFullscreen({ session: true, opened });
 
 ## 基于它封装的业务弹窗
 
-- `MarkdownPreviewModal`：`DocumentActions` → `headerActions`、编辑流程 → `headerSecondary`、
-  删除 → `headerTail`、翻篇 → `nav`；
+- `MarkdownPreviewModal`：`DocumentActions`（内部再分「文档段 | 阅读段」两截）→ `headerActions`、
+  编辑流程 → `headerSecondary`、删除 → `headerTail`、隔空投送 → `headerFixedTail`（与全屏 / 收坞同组）、
+  翻篇 → `nav`；
 - `Review/RecordDetailModal`：记录详情，`nav` 传上一条 / 下一条，正文用 `ScrollArea` + `.paper` 留白。
 
 业务弹窗不回头直连 `Modal`、不复制框体 / header 样式；需要新插槽时先加在本组件，哪怕只有一处用
