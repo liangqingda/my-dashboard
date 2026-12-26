@@ -449,6 +449,11 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 
 **这一页不画路径条**：没有层级可退，`CollectionGrid` 的 `trail` 不传，正文直接是分好组的瓦片。
 
+**这一页也不画「刷新当前页面」那颗**（`MenuContentLayout` 传 `refreshable={false}`）：条目就在
+App 层的程序坞状态里（`DockProvider` 挂载时从 localStorage 读一次），收坞 / 移除当场就变，
+没有能重新取一遍的数据；留一颗点下去只弹「无需刷新」的按钮是假入口。标题于是也不再是刷新入口，
+`R` 在这一页不动作。
+
 **这一页不画坞条**，右下角那列按钮（含回到顶部）也不出来：页面本身就在展示坞里的东西，底部再压一条只是重复。
 判据只有一份 `useDockBarHidden`（路由等于 `DOCK_PAGE_PATH`），坞条渲染、`useDockBarShown`
 （坞窗「坞条上方那一块」的尺寸档）与单键 `J` 都读它。条目、窗口与开合偏好都不受影响——

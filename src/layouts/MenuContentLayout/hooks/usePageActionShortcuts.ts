@@ -26,8 +26,8 @@ const FAVORITES_KEY = 'c';
 type PageActionShortcutOptions = {
   /** 页面容器：事件落点不在容器内（浮层接管焦点）时放行 */
   containerRef: RefObject<HTMLElement | null>;
-  /** 刷新当前页面 */
-  onRefresh: () => void;
+  /** 刷新当前页面；不传则 `R` 不动作（页面没有可重新读取的数据） */
+  onRefresh?: () => void;
   /** 切换全屏 */
   onToggleFullscreen: () => void;
   /** 回上一层（目录 / 分类文件夹）；不传则 `⌘↑` 不动作 */

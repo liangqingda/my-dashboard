@@ -31,6 +31,8 @@ import styles from './index.scss';
  *
  * 标题整块本身就是刷新入口：与右侧图标按钮同一个 `refresh`，悬停 / 聚焦文字染主色，
  * 键盘 Tab 聚焦后 Enter / 空格同样触发。
+ * 没有可重新读取的数据的页面（现只有程序坞页）传 `refreshable={false}`：不画刷新那颗、
+ * 标题退回纯文字、`R` 也不动作——留一颗点下去只弹出「无需刷新」的按钮等于给了个假入口。
  * 标题右侧固定放「刷新当前页面」与「全屏 / 退出全屏」两个图标按钮：
  * 刷新通知当前页面重新取数，等取数结束再提示「已刷新 / 失败」，点了立刻转圈给出进行中的反馈；
  * 全屏状态按当前路由记在 localStorage（各菜单页互不影响），刷新页面重新进入后保持上次的状态，
@@ -127,6 +129,7 @@ const MenuContentLayout = ({
   onSpace,
   onToggleFilter,
   onToggleFavorites,
+  refreshable = true,
   stats = [],
   title,
 }: MenuContentLayoutProps) => {
@@ -149,7 +152,7 @@ const MenuContentLayout = ({
     // 全屏时 Esc 归「退出全屏」（下面那支监听），页面自己的 Esc 让位
     onEscape: fullscreen ? undefined : onEscape,
     onNavigateParent,
-    onRefresh: refresh,
+    onRefresh: refreshable ? refresh : undefined,
     onSpace,
     onToggleFilter,
     onToggleFavorites,
@@ -186,13 +189,17 @@ const MenuContentLayout = ({
       <div className={styles.titleBar}>
         <div className={styles.heading}>
           <Title className={styles.title} order={2}>
-            <UnstyledButton
-              aria-busy={refreshing || undefined}
-              className={styles.titleButton}
-              onClick={refresh}
-            >
-              {title}
-            </UnstyledButton>
+            {refreshable ? (
+              <UnstyledButton
+                aria-busy={refreshing || undefined}
+                className={styles.titleButton}
+                onClick={refresh}
+              >
+                {title}
+              </UnstyledButton>
+            ) : (
+              title
+            )}
           </Title>
           {stats.length > 0 ? (
             <div className={styles.stats}>
@@ -208,15 +215,17 @@ const MenuContentLayout = ({
         <div className={styles.actions}>
           {actions}
           {actions ? <GroupDivider /> : null}
-          <FreeIconAction
-            ariaBusy={refreshing}
-            className={cx(refreshing && styles.spinning)}
-            label="刷新当前页面"
-            onClick={refresh}
-            tooltipLabel="刷新当前页面（R）"
-          >
-            <IconRefresh size={16} stroke={1.9} />
-          </FreeIconAction>
+          {refreshable ? (
+            <FreeIconAction
+              ariaBusy={refreshing}
+              className={cx(refreshing && styles.spinning)}
+              label="刷新当前页面"
+              onClick={refresh}
+              tooltipLabel="刷新当前页面（R）"
+            >
+              <IconRefresh size={16} stroke={1.9} />
+            </FreeIconAction>
+          ) : null}
           <FreeIconAction
             label={fullscreen ? '退出全屏' : '全屏查看当前页面'}
             onClick={() => setFullscreen(!fullscreen)}
