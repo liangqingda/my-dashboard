@@ -135,12 +135,14 @@ const CollectionGrid = ({
       key={entry.key}
       label={entry.title}
       media={
-        <IconFileText
-          aria-hidden="true"
-          className={styles.entryIcon}
-          size={ENTRY_ICON_SIZE}
-          stroke={1.2}
-        />
+        entry.icon ?? (
+          <IconFileText
+            aria-hidden="true"
+            className={styles.entryIcon}
+            size={ENTRY_ICON_SIZE}
+            stroke={1.2}
+          />
+        )
       }
       meta={entry.meta}
       onOpen={() => onOpenEntry(entry.key)}

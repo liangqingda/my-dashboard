@@ -19,6 +19,7 @@ import {
   DOCK_BAR_PADDING_Y,
   DOCK_EDGE_GAP,
   DOCK_ITEM_SIZE,
+  DOCK_KIND_ICON,
   DOCK_MAGNIFICATION,
   DOCK_Z_INDEX,
 } from '../constants';
@@ -28,7 +29,6 @@ import { groupDockEntries } from '../utils/dock-groups';
 import type { DockWindowKind } from '../types';
 
 import ClearConfirm from './clear-confirm';
-import { DOCK_KIND_ICON } from './constants';
 import Controls from './controls';
 import { resetMagnification } from './reset-magnification';
 

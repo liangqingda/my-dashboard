@@ -26,6 +26,7 @@ const EnglishKnowledgeBase = lazy(() =>
 );
 const Services = lazy(() => loadChunk(() => import('@/pages/Services')));
 const Files = lazy(() => loadChunk(() => import('@/pages/Files')));
+const DockPage = lazy(() => loadChunk(() => import('@/pages/Dock')));
 const DatabasesPostgres = lazy(() =>
   loadChunk(() => import('@/pages/DatabasesPostgres')),
 );
@@ -52,6 +53,7 @@ const App = () => (
                 <Route element={<Navigate replace to="/services" />} path="/" />
                 <Route element={<Services />} path="/services" />
                 <Route element={<Files />} path="/files" />
+                <Route element={<DockPage />} path="/dock" />
                 <Route
                   element={<DatabasesPostgres />}
                   path="/databases/postgres"

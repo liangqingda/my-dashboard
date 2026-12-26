@@ -1,0 +1,8 @@
+/* 程序坞页：页面骨架（标题、内边距、整页不滚动）由 MenuContentLayout 负责，
+   瓦片、凹槽与滚动条让位来自公共 CollectionGrid，这里只给条目类型图标取色（与那枚默认文档图标同档） */
+
+.kindIcon {
+  width: 100%;
+  height: 100%;
+  color: var(--app-ink-faint);
+}

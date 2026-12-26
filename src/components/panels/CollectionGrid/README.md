@@ -16,7 +16,7 @@ hover 底色与图标放大一档）。打开「分组展示」时按条目类�
 ## 什么时候用它
 
 **以后凡是「展示本地文件 / 笔记、能按文件夹一层层点进去」的页面，都用这一份**，不再在页面里自拼
-瓦片网格（结构检查 7.8 会拦 `IconFolderFilled` 出现在 `CollectionGrid` 与 `src/pages/Files` 之外）。
+瓦片网格（程序坞页也复用它：没有文件夹层，只有一条根路径与一列条目瓦片）（结构检查 7.8 会拦 `IconFolderFilled` 出现在 `CollectionGrid` 与 `src/pages/Files` 之外）。
 要新增能力（行操作、多选、拖拽、缩略图）时先加在这里或其钩子 / `GridTile` 上，再让各页跟上。
 
 ## 职责边界
@@ -50,7 +50,7 @@ hover 底色与图标放大一档）。打开「分组展示」时按条目类�
 | --- | --- |
 | `trail` | 路径条分段；最后一段是当前文件夹，不传 `onClick` 只展示（第一段自动配「家」图标 `IconHome`，与文件页面包屑的根同一颗） |
 | `folders` | 这一层的文件夹：`count` 是这棵子树的条目数；分组展示时自成「文件夹」段，段位见 `groupOrder` |
-| `entries` | 这一层的条目：`meta` 一行补充文案、`tag` 末行状态徽标（`{ label, color }`，排在 `meta` 之后，中间隔一条短竖线，外壳统一渲染成 Badge）、`group` 这一条属于哪个类型段（`{ key, label }`，分组展示按它切段；不分组的页面可以不给，真开了分组会一起收进「其它」段）、`updatedMs` 最近更新时间（毫秒，段序按段内最新一条倒序）、`copy` 给悬停复制的文案与值（`{ label, text }`）、`dock` 给程序坞那颗的去向与动作（`{ docked, onToggle }`）、`airdrop` 给隔空投送那一份的目标（`{ path }` 绝对路径 / `{ source, name }` 仓库键 + 相对路径，见 `src/contracts/files.ts`；不给就没有这一颗） |
+| `entries` | 这一层的条目：`icon` 图源图标（不给走默认文档图标；程序坞页按条目类型给图片 / 视频 / 记录 / 命令），`meta` 一行补充文案、`tag` 末行状态徽标（`{ label, color }`，排在 `meta` 之后，中间隔一条短竖线，外壳统一渲染成 Badge）、`group` 这一条属于哪个类型段（`{ key, label }`，分组展示按它切段；不分组的页面可以不给，真开了分组会一起收进「其它」段）、`updatedMs` 最近更新时间（毫秒，段序按段内最新一条倒序）、`copy` 给悬停复制的文案与值（`{ label, text }`）、`dock` 给程序坞那颗的去向与动作（`{ docked, onToggle }`）、`airdrop` 给隔空投送那一份的目标（`{ path }` 绝对路径 / `{ source, name }` 仓库键 + 相对路径，见 `src/contracts/files.ts`；不给就没有这一颗） |
 | `countUnit` | 文件夹计数单位（「篇」「条」） |
 | `empty` | 空态文案：页面按「筛过没有」与「这一层本来就没有」给不同说法 |
 | `onOpenFolder` / `onOpenEntry` | 进下一层 / 打开一条 |

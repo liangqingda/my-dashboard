@@ -4,7 +4,7 @@
  * 各笔记页看到的才是同一套浏览形态（与文件页网格同一档观感）。
  */
 
-import type { Ref } from 'react';
+import type { Ref, ReactNode } from 'react';
 
 import type { AirdropTarget } from '@/contracts/files';
 import type { GridTileTag } from '@/components/panels/GridTile/types';
@@ -65,6 +65,11 @@ export type CollectionEntry = {
   key: string;
   /** 名称：两行封顶，放不下时省略、悬停弹全文 */
   title: string;
+  /**
+   * 图源图标：条目不是「一篇笔记」时由页面按类型给一枚（程序坞页的图片 / 视频 / 记录 / 命令），
+   * 尺寸随图源盒（16:10 里画满），样式由页面自己给。不给走默认的文档图标。
+   */
+  icon?: ReactNode;
   /** 名称下的补充信息（更新时间这类单行文字），不传就不占这一行 */
   meta?: string;
   /**

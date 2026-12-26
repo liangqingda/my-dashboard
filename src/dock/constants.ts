@@ -4,10 +4,45 @@
  * 业务侧不再各自写全局 z-index。
  */
 
+import {
+  IconFileText,
+  IconNotes,
+  IconPhoto,
+  IconSection,
+  IconTerminal2,
+  IconVideo,
+} from '@tabler/icons-react';
+
 import type { DockWindowKind } from './types';
 
 /** 收起窗口列表的存储键 */
 export const DOCK_ENTRIES_STORAGE_KEY = 'app:dock';
+
+/** 程序坞页的路由：这一页本身就在展示坞里的条目，坞条不再露出来 */
+export const DOCK_PAGE_PATH = '/dock';
+
+/**
+ * 程序坞项目的图标：按窗口种类固定，不随调用方变。
+ * 条目只存 `kind`，图标在渲染时查这张表，所以持久化里没有 React 节点。
+ */
+export const DOCK_KIND_ICON: Record<DockWindowKind, typeof IconFileText> = {
+  'markdown-preview': IconFileText,
+  'markdown-section': IconSection,
+  'record-detail': IconNotes,
+  'image-preview': IconPhoto,
+  'video-preview': IconVideo,
+  'cli-commands': IconTerminal2,
+};
+
+/** 种类在条目瓦片上的中文名：一眼认出这一条是图、视频还是记录 */
+export const DOCK_KIND_LABEL: Record<DockWindowKind, string> = {
+  'markdown-preview': '文档',
+  'markdown-section': '区块',
+  'record-detail': '记录',
+  'image-preview': '图片',
+  'video-preview': '视频',
+  'cli-commands': '命令',
+};
 
 /** 程序坞条展开状态的存储键：刷新后按上次的展开 / 收起出现 */
 export const DOCK_OPEN_STORAGE_KEY = 'app:dock-open';

@@ -9,6 +9,7 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import {
+  IconApps,
   IconBook,
   IconBulb,
   IconChevronRight,
@@ -106,10 +107,20 @@ const navItems: NavItem[] = [
       },
     ],
   },
+  /* 工具入口固定到侧栏底部：本身是一个菜单页，照样写进 navItems 参与页面校验 */
+  { key: 'dock', label: '程序坞', to: '/dock', icon: IconApps, pinned: true },
 ];
 
 /** 分组与链接共用一个数组类型，渲染时靠 `children` 区分 */
 const isGroup = (item: NavItem): item is NavGroupItem => 'children' in item;
+
+/** 固定到底部的那几条：与主列表分开渲染，主列表照旧只装可以滚的页面入口 */
+const isPinned = (item: NavItem): item is NavLinkItem =>
+  !isGroup(item) && item.pinned === true;
+
+/* 菜单是静态的：两拨入口在模块级分好，渲染时不必每次都过滤一遍 */
+const PINNED_NAV_ITEMS = navItems.filter(isPinned);
+const MAIN_NAV_ITEMS = navItems.filter((item) => !isPinned(item));
 
 /** 分组命中：当前路由落在它任一子项上（父级是否点亮再按轨道 / 展开态分档） */
 const isGroupActive = (item: NavGroupItem, pathname: string) =>
@@ -371,24 +382,38 @@ const Sidebar = ({
   };
 
   return (
-    <AppShell.Section
-      aria-label="主导航"
-      className={cx(styles.section, rail && styles.rail)}
-      component="nav"
-      grow
-    >
-      <ScrollArea
-        className={styles.scroll}
-        scrollbars="y"
-        type="auto"
+    <>
+      <AppShell.Section
+        aria-label="主导航"
+        className={cx(styles.section, rail && styles.rail)}
+        component="nav"
+        grow
       >
-        <div className={styles.list}>
-          {navItems.map((item) =>
-            isGroup(item) ? renderGroup(item) : renderLeaf(item, false),
-          )}
-        </div>
-      </ScrollArea>
-    </AppShell.Section>
+        <ScrollArea
+          className={styles.scroll}
+          scrollbars="y"
+          type="auto"
+        >
+          <div className={styles.list}>
+            {MAIN_NAV_ITEMS.map((item) =>
+              isGroup(item) ? renderGroup(item) : renderLeaf(item, false),
+            )}
+          </div>
+        </ScrollArea>
+      </AppShell.Section>
+      {PINNED_NAV_ITEMS.length === 0 ? null : (
+        <AppShell.Section
+          aria-label="工具入口"
+          className={cx(styles.pinned, rail && styles.rail)}
+          component="nav"
+        >
+          {/* 与主列表同一份行样式：窄轨里同样收成 32px 图标块、hover 浮层照常 */}
+          <div className={cx(styles.list, styles.pinnedList)}>
+            {PINNED_NAV_ITEMS.map((item) => renderLeaf(item, false))}
+          </div>
+        </AppShell.Section>
+      )}
+    </>
   );
 };
 

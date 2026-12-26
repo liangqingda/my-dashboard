@@ -11,6 +11,7 @@ import DockBar from '../dock-bar';
 import DockWindowHost from '../dock-window';
 import { DOCK_ENTRIES_STORAGE_KEY, DOCK_OPEN_STORAGE_KEY } from '../constants';
 import { DockContext } from '../context';
+import { useDockBarHidden } from '../hooks/useDockBarHidden';
 import { useDockFullscreen } from '../hooks/useDockFullscreen';
 import { useDockModalStack } from '../hooks/useDockModalStack';
 import {
@@ -31,6 +32,11 @@ import type {
 import { useDockWindowController } from './hooks/useDockWindowController';
 
 const DockProvider = ({ children }: { children: ReactNode }) => {
+  /**
+   * 程序坞页不画坞条（页面本身就在铺坞里的条目）：
+   * 坞条与那枚箭头整个不渲染，快捷键 `J` 也不改开合态——否则改的是一份看不见的状态。
+   */
+  const dockBarHidden = useDockBarHidden();
   const [entries, setStoredEntries] = useStoredState(
     DOCK_ENTRIES_STORAGE_KEY,
     DOCK_ENTRIES_CODEC,
@@ -256,10 +262,11 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
   /**
    * 开合程序坞条：右下角开关与全站快捷键 `J` 共用。
-   * 坞里一条都没有时没有可展开的条目，返回 `false` 让快捷键放行、不写存储。
+   * 坞里一条都没有时没有可展开的条目，程序坞页整条不画，两种情况都返回 `false`
+   * 让快捷键放行、不写存储。
    */
   const toggleDockOpen = useCallback((): boolean => {
-    if (entriesRef.current.length === 0) {
+    if (dockBarHidden || entriesRef.current.length === 0) {
       return false;
     }
 
@@ -273,6 +280,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
 
     return true;
   }, [
+    dockBarHidden,
     dockOpen,
     fullscreenCount,
     nativeFullscreen,
@@ -405,7 +413,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
   return (
     <DockContext.Provider value={contextValue}>
       {children}
-      <DockBar />
+      {dockBarHidden ? null : <DockBar />}
       {hostSlots.map((slot) => (
         <DockWindowHost
           key={slot.entry.id}
@@ -417,6 +425,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
       ))}
       <DockArrow
         enabled={
+          !dockBarHidden &&
           iconOwned &&
           windowSlot.phase === 'opening' &&
           dockOpen &&

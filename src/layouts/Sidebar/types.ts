@@ -14,6 +14,11 @@ export type NavLinkItem = {
   to: string;
   /** 图标组件 */
   icon: typeof IconServer;
+  /**
+   * 固定到侧栏底部：这类入口不跟主列表一起滚，压在底部分割线下面（程序坞页这类「工具」入口）。
+   * 写在 `navItems` 里是为了照常纳入菜单页校验，渲染时按这一位分到下面那条固定区。
+   */
+  pinned?: boolean;
 };
 
 /**
