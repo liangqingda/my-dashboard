@@ -160,7 +160,7 @@ export const useDockWindowDisposal = ({
 
   /**
    * header 的「收起到程序坞」按钮与点图标收起：页面弹窗与坞窗同一套，差异在 `dock-minimize` 里。
-   * 返回是否真的收进去了；满员拒收时为 false，调用方不要接着关窗。
+   * 返回是否真的收进去了；该类格位满拒收时为 false，调用方不要接着关窗。
    */
   const minimize = (
     descriptor: DockDescriptor,

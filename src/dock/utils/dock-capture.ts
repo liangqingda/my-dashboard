@@ -233,7 +233,7 @@ export const flyCaptureToDock = async ({
     await settleAnimation(enter, CARD_ENTER_DURATION);
     await delay(CARD_HOLD_DURATION);
 
-    /* 收条目不成功：坞满了，卡片原地淡出（提示已由 collect 发出） */
+    /* 收条目不成功：该类格位满了，卡片原地淡出（提示已由 collect 发出） */
     if (!collect(flight ? card : null)) {
       await fadeCardOut(card);
 

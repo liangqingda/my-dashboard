@@ -8,7 +8,7 @@ export type DockActionProps = {
   collected: boolean;
   /** 当前内容未收录且设置选了「只加入程序坞」：动作只加条目、不关窗 */
   collectOnly: boolean;
-  /** 坞满员 / 这一窗不允许收坞时禁用 */
+  /** 这一窗此刻不允许收坞（编辑中、上层确认开着）时禁用；条数不在这条判据里——整坞不设上限 */
   disabled: boolean;
   /** 图标边长 */
   iconSize: number;

@@ -144,10 +144,24 @@ const shrinkWindowTo = (content: HTMLElement, target: MotionRect): Promise<void>
   );
 
 /**
+ * 坞条已经摆定：露着，且图标都已挂进 DOM。
+ *
+ * 收窗时用来区分两种「找不到那一颗」：坞条还没露出来（刚自动展开，再等几帧就有了），
+ * 与坞条已经摆定、但这一条不在条上——条上只摆后加入的若干条（`dock-bar-entries`），
+ * 坞里有、条上没有的条目不会因为多等几帧就长出来，空等那 24 帧就是「关了没反应」。
+ */
+const dockBarSettled = (): boolean => {
+  const bar = document.querySelector<HTMLElement>('[data-dock-open="true"]');
+
+  return bar !== null && bar.querySelector('[data-dock-item]') !== null;
+};
+
+/**
  * 窗口 → 程序坞：真实框体由大缩到图标正中心（等图标真正露出来再量落点）。
  *
  * 返回有没有落到图标上：坞条收着、又没打算为这一趟展开时没有落点，
  * 调用方据此退回原地淡出，别把窗停在原地等关。
+ * **条上没有这一颗**（坞里条目多于条上的格位）同样算没有落点，且不等——见 `dockBarSettled`。
  */
 export const shrinkWindowToDock = async (
   content: HTMLElement,
@@ -157,15 +171,17 @@ export const shrinkWindowToDock = async (
     return true;
   }
 
-  // 程序坞可能刚被自动展开：等目标图标真正露出来再量落点，不能退回右下角开关
-  const item = await waitForFrames(() => {
+  const findVisible = (): HTMLElement | null => {
     const candidate = findDockItem(id);
 
     return candidate !== null &&
       candidate.closest('[data-dock-open="true"]') !== null
       ? candidate
       : null;
-  });
+  };
+
+  // 程序坞可能刚被自动展开：等目标图标真正露出来再量落点，不能退回右下角开关
+  const item = findVisible() ?? (dockBarSettled() ? null : await waitForFrames(findVisible));
 
   if (item === null) {
     return false;

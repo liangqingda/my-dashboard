@@ -6,7 +6,7 @@
  * - 程序坞窗口：窗里正显示的那条在坞里就缩回它的图标，不在就先把它收成条目再缩回去；
  *   窗的归属（挂在哪颗图标上）不改挂，图标对应的始终是它自己那份内容。
  *
- * 返回是否真的收进去了：满员拒收时返回 false 并给提示，调用方据此**不关窗**、
+ * 返回是否真的收进去了：该类格位占满拒收时返回 false 并给提示，调用方据此**不关窗**、
  * 不跑收起动画——页面弹窗必须留在原地，不能「没进程序坞却先关掉了」。
  */
 
@@ -15,7 +15,7 @@ import type { DockDescriptor, DockEntry } from '../types';
 
 import { toDockEntry, upsertDockEntry } from './dock-entries';
 import { closeExitOf } from './dock-exit';
-import { notifyDockFull, notifyDockKindFull } from './dock-notice';
+import { notifyDockKindFull } from './dock-notice';
 
 type MinimizeDockWindowOptions = {
   beginClosing: (
@@ -55,7 +55,7 @@ export const minimizeDockWindow = ({
    * - 它不在坞里：先把它收成条目、再缩回新长出来的这颗——header 那颗按钮这时写的是
    *   「加入 / 关闭并收起到程序坞」，只回原图标不落条目，人正在看的内容就一条不留；
    *   不跑飞入动画：这一窗自己还要缩进图标，两颗一起飞谁也看不清。
-   * - 条目满员（整坞 / 该类格位）时按收不进去处理：条目不写、窗也不收。
+   * - 该类格位占满（视频这类占一份停泊保活）时按收不进去处理：条目不写、窗也不收。
    *
    * 页面里点开接管的窗（`openedFrom: 'page'`）例外：它从列表唤起，收起就按页面弹窗的
    * 口径关掉——淡出收场、实例卸载、落点回到列表，条目照旧留在坞里（不收进停泊表）。
@@ -69,23 +69,15 @@ export const minimizeDockWindow = ({
         window.location.pathname,
         Date.now(),
       );
-      const { accepted, entries: next, kindFull } = upsertDockEntry(
-        entries,
-        created,
-        videoLimit,
-      );
+      const result = upsertDockEntry(entries, created, videoLimit);
 
-      if (!accepted) {
-        if (kindFull === undefined) {
-          notifyDockFull();
-        } else {
-          notifyDockKindFull(kindFull);
-        }
+      if (!result.accepted) {
+        notifyDockKindFull(result.kindFull);
 
         return false;
       }
 
-      writeEntries(next);
+      writeEntries(result.entries);
       shownEntry = created;
     }
 
@@ -104,23 +96,15 @@ export const minimizeDockWindow = ({
     existing === undefined
       ? created
       : { ...created, createdAt: existing.createdAt, page: existing.page };
-  const { accepted, entries: next, kindFull } = upsertDockEntry(
-    entries,
-    target,
-    videoLimit,
-  );
+  const result = upsertDockEntry(entries, target, videoLimit);
 
-  if (!accepted) {
-    if (kindFull === undefined) {
-      notifyDockFull();
-    } else {
-      notifyDockKindFull(kindFull);
-    }
+  if (!result.accepted) {
+    notifyDockKindFull(result.kindFull);
 
     return false;
   }
 
-  writeEntries(next);
+  writeEntries(result.entries);
 
   // 同一扇窗还开着（页面弹窗与它同一条）：复用窗实例收回去
   if (current !== null && current.entry.id === descriptor.id) {

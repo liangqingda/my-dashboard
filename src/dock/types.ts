@@ -238,14 +238,15 @@ export type DockContextValue = {
   reportFullscreen: (id: string, active: boolean) => void;
   /**
    * 把一扇窗收进程序坞；`sourceEl` 是窗口框体或整张瓦片，用来做飞入动画。
-   * 返回是否真的收进去了：程序坞已满时返回 false（不淘汰已有条目、不跑动画），
-   * 调用方据此不关窗并给提示。
+   * 返回是否真的收进去了：该类格位占满（视频这类占一份停泊保活）时返回 false
+   * （不淘汰已有条目、不跑动画），调用方据此不关窗并给提示。整坞不设条数上限。
    */
   minimize: (descriptor: DockDescriptor, sourceEl: HTMLElement | null) => boolean;
   /**
    * 不经弹窗，直接把一条快照收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画。
-   * 返回是否真的收进去了：坞已满（整坞 16 条 / 该类别格位满）时返回 false，
-   * 调用方据此不跑飞入动画（提示由 collect 自己发）。
+   * 返回是否真的收进去了：**该类格位**已满（视频这类占一份停泊保活）时返回 false，
+   * 调用方据此不跑飞入动画（提示由 collect 自己发）。整坞不设条数上限，
+   * 多出来的条目照收，只是坞条上摆不下（见 `DOCK_BAR_VISIBLE_ENTRIES`）。
    */
   collect: (draft: DockEntryDraft, sourceEl?: HTMLElement | null) => boolean;
   /**

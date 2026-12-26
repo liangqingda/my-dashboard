@@ -18,7 +18,7 @@ import {
   upsertDockEntry,
 } from '../../utils/dock-entries';
 import { prepareDockWindowOutgoing } from '../../utils/dock-motion';
-import { notifyDockFull, notifyDockKindFull } from '../../utils/dock-notice';
+import { notifyDockKindFull } from '../../utils/dock-notice';
 import { dockOwnerEntry } from '../../utils/dock-window-target';
 import { defaultFullscreenSetting } from '../../windows/registry';
 import { adoptDockWindow } from '../adopt-dock-window';
@@ -32,8 +32,8 @@ import { useDockWindowReceiving } from './useDockWindowReceiving';
 import { useDockWindowRestore } from './useDockWindowRestore';
 
 /**
- * 瓦片直接收进程序坞：满员时整件事不发生——不写条目、不摆虚位、不飞入，
- * 只给一句「已满」，坞里已有的条目不因为这次点击被顶掉。
+ * 瓦片直接收进程序坞：该类格位占满时整件事不发生——不写条目、不摆虚位、不飞入，
+ * 只给一句「最多 N 个视频」，坞里已有的条目不因为这次点击被顶掉。
  */
 export const collectDockEntry = (
   draft: DockEntryDraft,
@@ -44,23 +44,15 @@ export const collectDockEntry = (
   receiveEntry: (entry: DockEntry, sourceEl: HTMLElement | null) => void,
 ): boolean => {
   const entry = createDockEntry(draft, window.location.pathname);
-  const { accepted, entries: next, kindFull } = upsertDockEntry(
-    entriesRef.current,
-    entry,
-    videoLimit,
-  );
+  const result = upsertDockEntry(entriesRef.current, entry, videoLimit);
 
-  if (!accepted) {
-    if (kindFull === undefined) {
-      notifyDockFull();
-    } else {
-      notifyDockKindFull(kindFull);
-    }
+  if (!result.accepted) {
+    notifyDockKindFull(result.kindFull);
 
     return false;
   }
 
-  writeEntries(next);
+  writeEntries(result.entries);
   receiveEntry(entry, sourceEl);
 
   return true;

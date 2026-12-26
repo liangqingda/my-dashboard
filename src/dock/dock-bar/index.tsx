@@ -8,6 +8,9 @@
  * 展开后右下角多出编辑与清空两颗按钮：编辑模式点图标不再打开，而是直接从程序坞移除；
  * 清空按钮先弹二次确认（`ClearConfirm`），确认后才一次删掉全部条目。
  * 同一类窗口按种类分组摆在一起，组间画一道细线。打开 / 收起窗口的编排仍在 Provider 里。
+ *
+ * 条上只摆**后加入的** `DOCK_BAR_VISIBLE_ENTRIES` 颗：整坞不设条数上限，多收的条目不进条、
+ * 但仍在坞里，程序坞页（`/dock`）全列——条是「最近用的那几扇」的快捷入口，不是坞的全集。
  */
 
 import { Fragment, useEffect, useRef, useState } from 'react';
@@ -25,6 +28,7 @@ import {
 } from '../constants';
 import { useDock } from '../hooks/useDock';
 import { useDockBarShown } from '../hooks/useDockBarShown';
+import { dockBarEntries } from '../utils/dock-bar-entries';
 import { groupDockEntries } from '../utils/dock-groups';
 import type { DockWindowKind } from '../types';
 
@@ -157,7 +161,8 @@ const DockBar = () => {
   /** 全屏期间露出来的坞条先减淡让出内容，指针回到条上再恢复；右下角控件仍然整个让开 */
   const dimmed = showing && (fullscreenCount > 0 || nativeFullscreen);
   const controlsHidden = nativeFullscreen || fullscreenCount > 0;
-  const groups = groupDockEntries(entries);
+  /** 条上摆出来的那几颗：后加入的若干条，其余留在坞里（见文件头） */
+  const groups = groupDockEntries(dockBarEntries(entries));
   const reach = DOCK_ITEM_SIZE * MAGNIFY_REACH_RATIO;
   const strength = DOCK_MAGNIFICATION - 1;
   const iconSize = Math.max(20, Math.round(DOCK_ITEM_SIZE * 0.62));

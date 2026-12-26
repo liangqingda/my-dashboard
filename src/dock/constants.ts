@@ -62,11 +62,12 @@ export const NOTIFICATION_Z_INDEX = 1030;
 export const DOCK_FLY_Z_INDEX = 1150;
 
 /**
- * 程序坞最多留几条：上限是「程序坞承载 + 单次写入体积」的固定边界
- * （每次收起都会把整份条目 JSON 序列化后同步写一遍），不是为了兜配额。
- * 满了就**拒收新条目并提示**，不淘汰已经在坞里的条目；同 id 已收录的只换快照，不受上限影响。
+ * 坞条上最多露几颗图标：**不是**坞的容量，条上只摆最近收进的那几条，其余整份留在程序坞页。
+ *
+ * 整坞不设上限（收多少条就有多少条，`/dock` 全列），条上取后加入的这几颗，是为了坞条不横向涨满屏。
+ * 所以这个数与「收不收得进来」无关：满了只影响**摆不摆得出来**，条目照旧落库、照旧能在程序坞页找到。
  */
-export const MAX_DOCK_ENTRIES = 16;
+export const DOCK_BAR_VISIBLE_ENTRIES = 16;
 
 /** 图标边长（px）：固定不跟设置走 */
 export const DOCK_ITEM_SIZE = 36;
@@ -121,7 +122,7 @@ export const DOCK_FLY_DURATION = 520;
 /**
  * 每类窗口在程序坞里最多留几条：视频这类收进去一定会在停泊表里占一份保活，
  * 所以它的图标格位与保活份数同取系统设置里的「视频缓存上限」（`dockVideoLimit`）；
- * 没登记的类别只受 `MAX_DOCK_ENTRIES` 约束。
+ * 没登记的类别只受整坞条数约束，而整坞不设上限（`DOCK_BAR_VISIBLE_ENTRIES` 只管坞条摆几颗）。
  */
 const KIND_ENTRY_LIMITS: Partial<
   Record<DockWindowKind, (videoLimit: number) => number>

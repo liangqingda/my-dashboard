@@ -1,14 +1,14 @@
 /**
  * 程序坞条目的持久化编解码与增删。
  *
- * 只做「结构校验 + 条数上限」：快照里缺一个字段就整条丢掉（恢复时会渲染不出来），
- * 被手工改坏也不会把整份列表一起作废。满员时**拒收新条目**并把结果告诉调用方，
- * 不静默淘汰已有条目——用户收起来的东西不该在别处被顶掉。
+ * 只做「结构校验」：快照里缺一个字段就整条丢掉（恢复时会渲染不出来），
+ * 被手工改坏也不会把整份列表一起作废。整坞**不设条数上限**，条目也不会被静默淘汰——
+ * 用户收起来的东西不该在别处被顶掉；坞条只摆最近那几颗，那一档只管显示，见 `dock-bar-entries`。
  */
 
 import type { StoredCodec } from '@/utils/local-storage';
 
-import { MAX_DOCK_ENTRIES, dockKindEntryLimit } from '../constants';
+import { dockKindEntryLimit } from '../constants';
 import type {
   DockDescriptor,
   DockEntry,
@@ -181,9 +181,9 @@ const decodeEntry = (value: unknown): DockEntry | null => {
 };
 
 /**
- * 读出来的列表：坏项丢掉、同 id 留最新一条、按时间正序、超上限只留最新的。
- * 写入侧满员就拒收，正常流程不会超；这里的截断只防手工改坏存储导致无限增长。
- * 每类的格位只在**收进来**时判，不在读的时候悄悄删：坞里的图标是用户自己收的，
+ * 读出来的列表：坏项丢掉、同 id 留最新一条、按时间正序。
+ * **不截断**：整坞不设上限，读的时候砍掉老条目就是「收过的东西刷新后自己没了」。
+ * 每类的格位也只在**收进来**时判，不在读的时候悄悄删：坞里的图标是用户自己收的，
  * 超了也该由他自己移走，不能因为上限变了就把他先前收的东西清掉。
  */
 export const normalizeDockEntries = (value: unknown): DockEntry[] => {
@@ -209,25 +209,26 @@ export const normalizeDockEntries = (value: unknown): DockEntry[] => {
 
   /* 同一篇笔记只留一条：老条目按标题拼 id，合并规则见 `dock-note-merge` */
   return sortDockEntriesByKind(
-    collapseSameNoteEntries([...latestById.values()])
-      .toSorted((left, right) => left.createdAt - right.createdAt)
-      .slice(-MAX_DOCK_ENTRIES),
+    collapseSameNoteEntries([...latestById.values()]).toSorted(
+      (left, right) => left.createdAt - right.createdAt,
+    ),
   );
 };
 
-/** 收不进去的那一类：同类窗自己的格位已占满（不是整个程序坞满） */
+/** 收不进去的那一类：同类窗自己的格位已占满（视频这类收进来一定占一份停泊保活） */
 export type DockKindFull = { kind: DockWindowKind; limit: number };
 
-/** 收进一条的结果：`accepted` 为假表示收不进去，条目原样不动；`kindFull` 说清是哪一类满了 */
-export type DockUpsertResult = {
-  entries: DockEntry[];
-  accepted: boolean;
-  kindFull?: DockKindFull;
-};
+/**
+ * 收进一条的结果：`accepted` 为假只有一个原因——**这一类**的格位已占满（`kindFull`），
+ * 条目原样不动。整坞不设条数上限，所以没有「坞满了收不进来」这一档。
+ */
+export type DockUpsertResult =
+  | { entries: DockEntry[]; accepted: true }
+  | { entries: DockEntry[]; accepted: false; kindFull: DockKindFull };
 
 /**
  * 收进一条：同 id 原地换最新快照；新条目排到末尾。
- * 满员时不收也不淘汰——返回 `accepted: false` 与进来的原列表，调用方据此给提示。
+ * 该类格位占满时不收也不淘汰——返回 `accepted: false` 与进来的原列表，调用方据此给提示。
  */
 export const upsertDockEntry = (
   entries: readonly DockEntry[],
@@ -257,7 +258,7 @@ export const upsertDockEntry = (
   /*
    * 视频这类收进来一定占一份停泊保活：格位与保活份数同取系统设置的「视频缓存上限」
    * （`dockVideoLimit`），占满就拒收——否则坞里会多出一颗「图标在、实例早被挤掉」的冷图标。
-   * 别的类别只受整坞条数约束。
+   * 别的类别整坞不设条数上限（`DOCK_BAR_VISIBLE_ENTRIES` 只管坞条摆几颗，不拦收录）。
    */
   const kindLimit = dockKindEntryLimit(entry.kind, videoLimit);
   const sameKindCount = kept.filter(
@@ -270,10 +271,6 @@ export const upsertDockEntry = (
       accepted: false,
       kindFull: { kind: entry.kind, limit: kindLimit },
     };
-  }
-
-  if (kept.length >= MAX_DOCK_ENTRIES) {
-    return { entries: [...entries], accepted: false };
   }
 
   return {
