@@ -8,7 +8,7 @@
 import { DOCK_VIDEO_LIMIT_MAX, DOCK_VIDEO_LIMIT_MIN } from '@/settings/constants';
 
 /**
- * 弹层宽度：与文件页设置同宽（560），「收起到程序坞按钮」与「切换动效」、
+ * 弹层宽度：与文件页设置同宽（560），「切换动效」与「分组展开」、
  * 以及预览组的三项开关都能各排一行；窄屏上按视口留 24px 边距，
  * 不把弹层顶出屏幕（`min()` 直接交给 Popover 的 width）。
  */
