@@ -1,0 +1,33 @@
+/*
+ * 分组段里的瓦片网格外壳：只负责「先摊几行」的裁切盒、下缘渐隐与展开条。
+ * 列宽、间距仍由调用方那套 `.tileGrid` 给，这里不写第二份网格排布。
+ */
+
+.frame {
+  position: relative;
+}
+
+/* 裁到上限行数：用 `clip` 而不是 `hidden`——`hidden` 的盒子仍能被脚本 / 键盘焦点滚起来，
+   焦点落到被裁掉的瓦片上会把段体顶走一截；`clip` 不可滚，裁切边就钉在这里 */
+.clamped {
+  overflow: clip;
+}
+
+/* 折起处的渐隐：贴住裁切边、渐到凹槽底色（分组段就铺在这块凹槽上） */
+.fade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 48px;
+  background: linear-gradient(to bottom, transparent, var(--app-content-well-bg));
+  pointer-events: none;
+}
+
+/* 展开条：与段体同宽的一整条，上缘一道细线把瓦片与它分开（与代码块那条同一形态） */
+.toggle {
+  margin-top: 8px;
+  border-top: 1px solid var(--app-line);
+  border-radius: 0;
+  font-weight: 400;
+}

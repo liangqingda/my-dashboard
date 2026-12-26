@@ -9,6 +9,7 @@
  * 可折叠段（条目段之间按段内最新一条的更新时间倒序）；文件夹与条目的先后由页面的 `groupOrder` 定，
  * 默认文件夹在前，笔记页传 `entries-first` 时条目在前、文件夹垫底（分组与平铺同一口径）。
  * 分组时段头已经说明类型，瓦片末行不再重复压同名徽标（`tag` 由这里收起）。
+ * 每段先摊两行，超过就裁切 + 下缘渐隐 + 一条展开条（`GroupTiles`，与代码块同一套收法）。
  */
 
 import type { CSSProperties, ReactNode } from 'react';
@@ -29,6 +30,7 @@ import { useSkeletonTileCount } from '@/hooks/useSkeletonTileCount';
 import { cx } from '@/utils/cx';
 import { DEFAULT_TILE_WIDTH } from '@/utils/tile-width';
 
+import GroupTiles from './GroupTiles';
 import type {
   CollectionEntry,
   CollectionFolder,
@@ -216,7 +218,13 @@ const CollectionGrid = ({
       ? null
       : {
           content: (
-            <div className={styles.tileGrid}>{folders.map(renderFolderTile)}</div>
+            <GroupTiles
+              count={folders.length}
+              gridClassName={styles.tileGrid}
+              unit={countUnit}
+            >
+              {folders.map(renderFolderTile)}
+            </GroupTiles>
           ),
           count: folders.length,
           key: FOLDER_GROUP_KEY,
@@ -224,7 +232,13 @@ const CollectionGrid = ({
         };
   const entrySections: TileSection[] = sections.map((section) => ({
     content: (
-      <div className={styles.tileGrid}>{section.entries.map(renderEntryTile)}</div>
+      <GroupTiles
+        count={section.entries.length}
+        gridClassName={styles.tileGrid}
+        unit={countUnit}
+      >
+        {section.entries.map(renderEntryTile)}
+      </GroupTiles>
     ),
     count: section.entries.length,
     key: section.key,
