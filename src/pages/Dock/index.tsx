@@ -5,8 +5,9 @@
  * 所以这一页看到的先后与点开坞条时一样。点一格按条目快照恢复那一扇窗；这一页没有坞条，
  * 关窗时窗按内容键缩回它自己那一格瓦片（每格标了 `contentAnchor`，见下面的条目映射）；
  * 悬停右上角那颗「从程序坞移除」只摘条目，窗不跟着关。
- * 瓦片按来源分组：一段一条只展示的路径（菜单分组 > 页面 > 文件所在文件夹链），
- * 段头外观与页面路径条同一档，段前图标取侧栏那一枚（判据见 `./utils` 的 `dockGroupTrail`）。
+ * 瓦片按来源分组：一段一条路径（菜单分组 > 页面 > 文件所在文件夹链），
+ * 段头外观与页面路径条同一档，段前图标取侧栏那一枚；**每一段都能点**——点分组 / 页面去那一页，
+ * 点文件夹去那一层（落点判据见 `./utils` 的 `dockGroupTrail`）。折叠只由段头左侧箭头承担。
  * 这一页不画坞条（`useDockBarHidden`）：页面本身就在展示坞里的东西，底部再压一条只是重复。
  *
  * 没有层级可退，所以不给路径条（`CollectionGrid` 的 `trail` 不传就不画），正文直接是一列分组瓦片。
@@ -17,7 +18,8 @@
  */
 
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useNavigate } from 'react-router';
 
 import CollectionGrid from '@/components/panels/CollectionGrid';
 import type {
@@ -55,21 +57,6 @@ const READY_TAGS: Record<'ready' | 'cold', GridTileTag> = {
   cold: { color: 'orange', label: '未就绪' },
 };
 
-/**
- * 分组段头的标签：一条只展示的路径（菜单分组 > 页面 > 文件夹链），
- * 段前图标取侧栏那一枚（技术 / 笔记 / 英语 / 语法…），外观与路径条同一档。
- */
-const groupLabelOf = (segments: readonly DockGroupSegment[]) => (
-  <PathTrail
-    items={segments.map(({ icon: Icon, key, label }) => ({
-      icon: Icon === undefined ? undefined : <Icon aria-hidden="true" size={14} />,
-      key,
-      label,
-    }))}
-    variant="label"
-  />
-);
-
 /** 这一页没有文件夹层级：网格仍要这两个入参，用模块级常量传，不为每帧新建一份 */
 const NO_FOLDERS: CollectionFolder[] = [];
 const IGNORE_FOLDER = () => undefined;
@@ -89,10 +76,33 @@ const resolveEntryTag = (
 /** 程序坞页：坞里的条目就是这一页的全部内容，没有分类层级可下钻 */
 const Dock = () => {
   const { entries, remove, restore, warmEntryIds } = useDock();
+  const navigate = useNavigate();
   /** 封面档与播放器名跟文件页设置面板同一份：那边改了，这一页的图当场换 */
   const { imageThumbStyle, videoApp, videoThumbStyle } = useMediaCover();
   /** 缩略图请求档位按一格宽度换算：列宽会被余量再摊宽一点，不为此多抬一档 */
   const thumbSize = thumbSizeFor(DEFAULT_TILE_WIDTH);
+
+  /**
+   * 分组段头的标签：一条能点进去的路径（菜单分组 > 页面 > 文件夹链），
+   * 段前图标取侧栏那一枚（技术 / 笔记 / 英语 / 语法…），外观与路径条同一档。
+   * 每段的落点由 `dockGroupTrail` 算好，这里只把点击接到路由上。
+   */
+  const renderGroupLabel = useCallback(
+    (segments: readonly DockGroupSegment[]) => (
+      <PathTrail
+        items={segments.map(({ icon: Icon, key, label, to }) => ({
+          ...(Icon === undefined
+            ? {}
+            : { icon: <Icon aria-hidden="true" size={14} /> }),
+          key,
+          label,
+          onClick: () => navigate(to),
+        }))}
+        variant="label"
+      />
+    ),
+    [navigate],
+  );
 
   /**
    * 瓦片：一条坞条目一格，图源按封面档定，末行只写收起时间（种类已由图标与图源分开）。
@@ -107,7 +117,7 @@ const Dock = () => {
       let labelNode = labelNodes.get(groupKey);
 
       if (labelNode === undefined) {
-        labelNode = groupLabelOf(trail);
+        labelNode = renderGroupLabel(trail);
         labelNodes.set(groupKey, labelNode);
       }
 
@@ -123,7 +133,13 @@ const Dock = () => {
         /* 这一格就是这条内容在页面上的落点：关上窗按它缩回瓦片（这一页没有坞条可落） */
         contentAnchor: dockContentKey(entry.id),
         dock: { docked: true, onToggle: () => remove(entry.id) },
-        group: { hideTag: false, key: groupKey, label: labelNode },
+        group: {
+          /* 段名是能点进去的路径：折叠交给左侧箭头，点段名去对应页面 / 那一层 */
+          hideTag: false,
+          key: groupKey,
+          label: labelNode,
+          labelInteractive: true,
+        },
         icon: (
           <TileMedia
             kind={entry.kind}
@@ -144,6 +160,7 @@ const Dock = () => {
     entries,
     imageThumbStyle,
     remove,
+    renderGroupLabel,
     thumbSize,
     videoApp,
     videoThumbStyle,
