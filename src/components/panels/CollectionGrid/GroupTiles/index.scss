@@ -24,10 +24,8 @@
   pointer-events: none;
 }
 
-/* 展开条：与段体同宽的一整条，上缘一道细线把瓦片与它分开（与代码块那条同一形态） */
+/* 展开条：与段体同宽的一整条，只靠间距与瓦片分开，不另画线 */
 .toggle {
   margin-top: 8px;
-  border-top: 1px solid var(--app-line);
-  border-radius: 0;
   font-weight: 400;
 }
