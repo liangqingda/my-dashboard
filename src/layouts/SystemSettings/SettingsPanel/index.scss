@@ -9,6 +9,19 @@
   font-size: 0.72rem;
 }
 
+/*
+ * 一行一对字段：分组容器是 `flex-wrap` 的，560 宽下三个 148 基准的短字段会被排进
+ * 同一行，想固定两列就得自己圈一行——容器先占满整行，内部再按同一档基准分两格；
+ * 窄到放不下时仍按基准换行，不会挤成一条。
+ */
+.fieldPair {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  min-width: 0;
+}
+
 /* 视频缓存上限：1–4 的一位数字，输入框只占一个小方块，右侧留出步进按钮 */
 .limitInput {
   width: 84px;

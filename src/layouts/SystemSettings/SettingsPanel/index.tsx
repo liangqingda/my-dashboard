@@ -148,58 +148,66 @@ const SettingsPanel = ({
         </FreePanelField>
       </FreePanelGroup>
 
-      {/* 两组两列：动效与范围都只管「怎么换」，分组展开与视频上限一个管分组、一个管格位 */}
+      {/*
+       * 两行两列，一行装一对：分组容器是 flex-wrap 的，560 宽下三个 148 基准的字段
+       * 会被排进同一行，想固定两列就得自己圈一行（`styles.fieldPair`）。
+       * 第一对是「怎么换」：动效与范围；第二对是「页面怎么摊开、留几份视频」。
+       */}
       <FreePanelGroup title="程序坞">
-        <FreePanelField label="切换动效">
-          <SegmentedControl
-            data={SWITCH_MOTION_OPTIONS}
-            fullWidth
-            onChange={(value) =>
-              onChange({ switchMotion: value as SwitchMotionMode })
-            }
-            size="xs"
-            value={settings.switchMotion}
-          />
-        </FreePanelField>
-        {/* 上一个 / 下一个切哪份格子：坞窗的箭头、方向键、方括号与 ⌘← / ⌘→ 全受这一项控制 */}
-        <FreePanelField label="切换范围">
-          <SegmentedControl
-            data={DOCK_STEP_SCOPE_OPTIONS}
-            fullWidth
-            onChange={(value) =>
-              onChange({ dockStepScope: value as DockStepScope })
-            }
-            size="xs"
-            value={settings.dockStepScope}
-          />
-        </FreePanelField>
-        {/* 程序坞页的分组交互：打开一组时是否收起其它组（那一页默认只展开第一组） */}
-        <FreePanelField label="分组展开">
-          <SegmentedControl
-            data={DOCK_GROUP_ACCORDION_OPTIONS}
-            fullWidth
-            onChange={(value) =>
-              onChange({ dockGroupAccordion: value === 'on' })
-            }
-            size="xs"
-            value={settings.dockGroupAccordion ? 'on' : 'off'}
-          />
-        </FreePanelField>
-        {/* 选几个就留几个：坞里的视频图标格位与停泊保活份数是同一个数 */}
-        <FreePanelField compact label="视频缓存上限">
-          <NumberInput
-            allowDecimal={false}
-            allowNegative={false}
-            clampBehavior="blur"
-            classNames={{ input: styles.limitInput }}
-            max={DOCK_VIDEO_LIMIT_MAX}
-            min={DOCK_VIDEO_LIMIT_MIN}
-            onChange={handleVideoLimitChange}
-            size="xs"
-            step={1}
-            value={settings.dockVideoLimit}
-          />
-        </FreePanelField>
+        <div className={styles.fieldPair}>
+          <FreePanelField label="切换动效">
+            <SegmentedControl
+              data={SWITCH_MOTION_OPTIONS}
+              fullWidth
+              onChange={(value) =>
+                onChange({ switchMotion: value as SwitchMotionMode })
+              }
+              size="xs"
+              value={settings.switchMotion}
+            />
+          </FreePanelField>
+          {/* 上一个 / 下一个切哪份格子：坞窗的箭头、方向键、方括号与 ⌘← / ⌘→ 全受这一项控制 */}
+          <FreePanelField label="切换范围">
+            <SegmentedControl
+              data={DOCK_STEP_SCOPE_OPTIONS}
+              fullWidth
+              onChange={(value) =>
+                onChange({ dockStepScope: value as DockStepScope })
+              }
+              size="xs"
+              value={settings.dockStepScope}
+            />
+          </FreePanelField>
+        </div>
+        <div className={styles.fieldPair}>
+          {/* 程序坞页的分组交互：打开一组时是否收起其它组（那一页默认只展开第一组） */}
+          <FreePanelField label="分组展开">
+            <SegmentedControl
+              data={DOCK_GROUP_ACCORDION_OPTIONS}
+              fullWidth
+              onChange={(value) =>
+                onChange({ dockGroupAccordion: value === 'on' })
+              }
+              size="xs"
+              value={settings.dockGroupAccordion ? 'on' : 'off'}
+            />
+          </FreePanelField>
+          {/* 选几个就留几个：坞里的视频图标格位与停泊保活份数是同一个数 */}
+          <FreePanelField compact label="视频缓存上限">
+            <NumberInput
+              allowDecimal={false}
+              allowNegative={false}
+              clampBehavior="blur"
+              classNames={{ input: styles.limitInput }}
+              max={DOCK_VIDEO_LIMIT_MAX}
+              min={DOCK_VIDEO_LIMIT_MIN}
+              onChange={handleVideoLimitChange}
+              size="xs"
+              step={1}
+              value={settings.dockVideoLimit}
+            />
+          </FreePanelField>
+        </div>
       </FreePanelGroup>
 
       <FreePanelGroup title="弹窗">
