@@ -43,7 +43,7 @@ const renderSegmentContent = (
 
   /**
    * 点一段就是「去那一页 / 那一层」：停在冒泡这一处，别让外层整行的折叠再执行一遍
-   * （标题形态的段头里，整行点哪儿都折叠，只有路径段例外）。
+   * （标题形态的段头里，整行点哪儿都折叠，只有路径例外）。
    */
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -69,6 +69,15 @@ const PathTrail = ({
 }: PathTrailProps) => {
   /** 标题形态：不套 `nav`（外层那枚折叠按钮才是整行的点击目标），分段要不要可点由每段的 `onClick` 定 */
   const asLabel = variant === 'label';
+
+  /**
+   * 标题形态整条路径自成一个点击域：外层是「点哪儿都折叠」的段头行，路径上的分隔符、
+   * 段间空隙、没有去处的段都属于路径本身，点它们不该顺手把组折了。
+   * 有去处的段在段内已经各自停过冒泡（见 `renderSegmentContent`），这里兜住剩下的空白。
+   */
+  const handleLabelClick = (event: MouseEvent<HTMLSpanElement>) => {
+    event.stopPropagation();
+  };
 
   /** 没有路径时的一句话；调用方不传就整条不出现 */
   const renderEmpty = () =>
@@ -97,7 +106,12 @@ const PathTrail = ({
         });
 
   return asLabel ? (
-    <span className={cx(styles.breadcrumb, styles.label)}>{trail}</span>
+    <span
+      className={cx(styles.breadcrumb, styles.label)}
+      onClick={handleLabelClick}
+    >
+      {trail}
+    </span>
   ) : (
     <nav aria-label={ariaLabel} className={styles.breadcrumb}>
       {trail}

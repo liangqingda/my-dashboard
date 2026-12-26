@@ -1,24 +1,35 @@
 /*
  * 分组段外壳：标题在上、段体在下，段与段之间一条细线（访达风格）。
  * 段名与折叠交互归公共 `GroupHeader`，段体的排布归调用方，这里只给容器、裁剪与过渡。
+ *
+ * 段头与上一段、与段体的距离都落成段头自己的内边距，段容器不再留间隙：
+ * 段头那一整行（含路径）因此长高，点击热区跟着大一圈。
  */
 
-/* 一个分组段：标题与段体之间 10px，收起后不留这段空隙 */
+/* 一个分组段：标题与段体之间那段空隙在段头的下内边距里，段容器不另留 gap */
 .group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
-/* 段与段之间用分割线隔开，线上线下各留 12px */
+/* 段头与段体之间：10px 落成段头的下内边距，收起时这段也归零（见 `.groupCollapsed`） */
+.group > :first-child {
+  padding-bottom: 10px;
+}
+
+/* 段与段之间用分割线隔开；线下那 12px 落成下一段段头的上内边距，线上留 12px */
 .group + .group {
   border-top: 1px solid var(--app-line);
   margin-top: 12px;
+}
+
+.group + .group > :first-child {
   padding-top: 12px;
 }
 
-.groupCollapsed {
-  gap: 0;
+/* 收起时不留段头与段体之间那段空隙 */
+.groupCollapsed > :first-child {
+  padding-bottom: 0;
 }
 
 /* 整段 hover：悬停段内边距与间隙也变色；只认段首直接子级的标题按钮，不带起瓦片 / 行里的操作按钮 */

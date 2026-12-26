@@ -84,6 +84,55 @@ const dockTrailKeys = (entry: DockEntry): readonly string[] | undefined =>
   entry.kind === 'markdown-preview' ? entry.snapshot.trailKeys : undefined;
 
 /**
+ * 文件夹段键的口径：分类层级键（`category:` + 逐层累进的目录名）或列键（目录名本身就是键）。
+ * 两种都由页面自己的建树函数拼，这里只是照抄口径，供没记键链的旧条目兜底。
+ */
+type FolderKeyStyle = 'category' | 'column';
+
+/**
+ * 路由 → 这一页文件夹段的键口径。只登记「键能纯从目录名推出来」的页：
+ * 学习页 / 语法页 / 技术方案三页是分类层级键（技术笔记还挂过父组时才推不准，眼下没有父组），
+ * 英语复习笔记是列键（目录名与分类键同一个；「已归档」这一格是虚拟列，那条会落到原分类上）。
+ * 推不准的页别登记——那几段宁可只展示，也不跳到错的地方。
+ */
+const FOLDER_KEY_STYLES: Readonly<Partial<Record<string, FolderKeyStyle>>> = {
+  '/english/grammar': 'category',
+  '/english/review-notes': 'column',
+  '/tech/frontier': 'category',
+  '/tech/interviews': 'category',
+  '/tech/solutions': 'category',
+  '/tech/study': 'category',
+};
+
+/**
+ * 文件夹链对应的层级键链：收坞时页面记过就照用，记过但比文件夹链短（这篇挪过目录）就当没有；
+ * 没记过（这份口径上线之前收的旧条目、分节条目）按页面登记的键口径推一遍，点文件夹仍能到那一层。
+ */
+const folderKeysOf = (
+  entry: DockEntry,
+  page: string,
+  folders: readonly DockFolder[],
+): readonly string[] | null => {
+  const recorded = dockTrailKeys(entry);
+
+  if (recorded !== undefined) {
+    return recorded.length >= folders.length ? recorded : null;
+  }
+
+  const style = FOLDER_KEY_STYLES[page];
+
+  if (style === undefined || folders.length === 0) {
+    return null;
+  }
+
+  const names = folders.map(({ label }) => label);
+
+  return style === 'column'
+    ? names
+    : names.map((_, index) => `category:${names.slice(0, index + 1).join('/')}`);
+};
+
+/**
  * 媒体条目所在的目录：快照只记 `activeId`（文件绝对路径），目录由它推。
  * 只认文件页收进来的那一条——别的页里看的图与机器目录无关，不该按目录分组。
  */
@@ -145,15 +194,11 @@ export const dockGroupTrail = (entry: DockEntry): DockGroupSegment[] => {
   /** 文件夹段的键带上完整前缀：同名文件夹落在不同层时仍是两段 */
   const folders = dockFolders(entry);
   /**
-   * 文件夹段能不能点：收坞时记过键链、且不比文件夹链短（这篇没被挪走）。
+   * 文件夹段能不能点：有键链（收坞时记过，或按页面口径推得出来）且不比文件夹链短。
    * 键链可以更长——技术笔记的分类还挂在 `group:` 父组下，路径里没有这一层；
    * 按尾部对齐各段（见下面的 `keyDepthOf`），短的说明这份快照对不上树，整段退回只展示。
    */
-  const trailKeys = dockTrailKeys(entry);
-  const folderKeys =
-    trailKeys !== undefined && trailKeys.length >= folders.length
-      ? trailKeys
-      : null;
+  const folderKeys = folderKeysOf(entry, pageRoute, folders);
   /**
    * 第 i 段文件夹在键链里的落位：键链比文件夹链多出来的那几层是上级（父组）。
    * 只有笔记篇按键链落位，文件页那几段用的是绝对目录。

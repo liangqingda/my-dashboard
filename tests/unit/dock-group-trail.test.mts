@@ -87,4 +87,80 @@ describe('程序坞页的分组路径', () => {
 
     assert.deepEqual(labelsOf(entry), ['公考']);
   });
+
+  it('没记过键链的旧条目按页面口径推出落点：点「句子成分」进那一层', () => {
+    const entry: DockEntry = {
+      createdAt: 1,
+      id: 'note:2',
+      kind: 'markdown-preview',
+      page: '/english/grammar',
+      snapshot: {
+        relativePath: 'grammar/句子基础/句子成分/找出主语和谓语.md',
+        storageScope: 'grammar',
+        title: '找出主语和谓语',
+      },
+      title: '找出主语和谓语',
+    };
+
+    const trail = dockGroupTrail(entry);
+
+    assert.deepEqual(
+      trail.map(({ label }) => label),
+      ['英语', '语法', '句子基础', '句子成分'],
+    );
+    assert.equal(trail[2]?.to, '/english/grammar?path=category:句子基础');
+    assert.equal(
+      trail[3]?.to,
+      '/english/grammar?path=category:句子基础%2Ccategory:句子基础/句子成分',
+    );
+  });
+
+  it('推不出键链的页面只展示文件夹段：宁可点不动，也不跳错地方', () => {
+    const entry: DockEntry = {
+      createdAt: 1,
+      id: 'note:3',
+      kind: 'markdown-preview',
+      page: '/gov-job/notes',
+      snapshot: {
+        relativePath: 'gov-job/言语理解/片段阅读/主旨题.md',
+        storageScope: 'gov-job',
+        title: '主旨题',
+      },
+      title: '主旨题',
+    };
+
+    const trail = dockGroupTrail(entry);
+
+    assert.deepEqual(trail.map(({ label }) => label), [
+      '公考',
+      '言语理解',
+      '片段阅读',
+    ]);
+    assert.equal(trail[1]?.to, undefined);
+    assert.equal(trail[2]?.to, undefined);
+  });
+
+  it('收坞时记过键链就照它来：父组那几层按尾部对齐', () => {
+    const entry: DockEntry = {
+      createdAt: 1,
+      id: 'note:4',
+      kind: 'markdown-preview',
+      page: '/tech/solutions',
+      snapshot: {
+        relativePath: 'solutions/react/并发与调度.md',
+        storageScope: 'tech-solutions',
+        title: '并发与调度',
+        trailKeys: ['group:interview', 'category:react'],
+      },
+      title: '并发与调度',
+    };
+
+    const trail = dockGroupTrail(entry);
+
+    assert.deepEqual(labelsOf(entry), ['技术', '解决方案', 'react']);
+    assert.equal(
+      trail[2]?.to,
+      '/tech/solutions?path=group:interview%2Ccategory:react',
+    );
+  });
 });
