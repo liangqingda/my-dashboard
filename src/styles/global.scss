@@ -272,17 +272,17 @@
    * 看不出是一枚标签，所以中性档比凹槽再深一档，语义色也比组件库的浅染再深一档。
    */
   --app-tag-bg-gray: #bfc8c3;
-  --app-tag-ink-gray: #26332e;
-  --app-tag-bg-teal: #b5dbca;
-  --app-tag-ink-teal: #06483a;
-  --app-tag-bg-blue: #c1dbf1;
-  --app-tag-ink-blue: #0e3f66;
-  --app-tag-bg-red: #f1c7c3;
-  --app-tag-ink-red: #7b211a;
-  --app-tag-bg-orange: #f1d6b1;
-  --app-tag-ink-orange: #6c400a;
-  --app-tag-bg-violet: #d6cdef;
-  --app-tag-ink-violet: #3b2866;
+  --app-tag-ink-gray: #2d3a35;
+  --app-tag-bg-teal: #b8d4c8;
+  --app-tag-ink-teal: #1a4e42;
+  --app-tag-bg-blue: #c0d4e1;
+  --app-tag-ink-blue: #204864;
+  --app-tag-bg-red: #e0c7c3;
+  --app-tag-ink-red: #72312a;
+  --app-tag-bg-orange: #e3d3b9;
+  --app-tag-ink-orange: #5e4214;
+  --app-tag-bg-violet: #cecbe0;
+  --app-tag-ink-violet: #423664;
   /* 自写 tag（不走 Badge）默认取中性档 */
   --app-tag-bg: var(--app-tag-bg-gray);
   --app-tag-ink: var(--app-tag-ink-gray);
@@ -465,16 +465,16 @@ html[data-mantine-color-scheme='dark'] {
    */
   --app-tag-bg-gray: #464c49;
   --app-tag-ink-gray: #e3e8e5;
-  --app-tag-bg-teal: #24493f;
-  --app-tag-ink-teal: #93e2c8;
-  --app-tag-bg-blue: #233f58;
-  --app-tag-ink-blue: #9dcbf0;
-  --app-tag-bg-red: #4a2725;
-  --app-tag-ink-red: #f0a9a2;
-  --app-tag-bg-orange: #4a3520;
-  --app-tag-ink-orange: #efc48c;
-  --app-tag-bg-violet: #362a52;
-  --app-tag-ink-violet: #c8b8f2;
+  --app-tag-bg-teal: #304a42;
+  --app-tag-ink-teal: #a7e4cf;
+  --app-tag-bg-blue: #2f4453;
+  --app-tag-ink-blue: #aed2ed;
+  --app-tag-bg-red: #493432;
+  --app-tag-ink-red: #edb9b3;
+  --app-tag-bg-orange: #493d2e;
+  --app-tag-ink-orange: #eccda2;
+  --app-tag-bg-violet: #3c364f;
+  --app-tag-ink-violet: #cfc4ef;
 
   /*
    * 暗色玻璃：提饱和收一档，免得彩色内容溢出；遮罩底色跟着翻成深色。
