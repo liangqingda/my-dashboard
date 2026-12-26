@@ -3,7 +3,7 @@
  *
  * `../learn-gov-job/contract.json` 由数据仓库自己声明本工作台依赖的那几件事，
  * 这里只读它、逐项比对本项目的常量：对不上就把差异说出来，而不是让页面「正常但为空」
- * （口径见 `docs/local-gov-job.md`）。
+ * （口径见 `src/pages/GovJobNotes/README.md`）。
  */
 
 import { readFile } from 'node:fs/promises';

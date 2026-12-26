@@ -159,7 +159,7 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/Ma
 ## 英语页
 
 英语菜单下有「语法」「复习」「知识库」。语法页按主题浏览 `../learn-english/grammar/`，
-在英语仓库用 `grammar:分类:主题` 写入，刷新页面即可读取。三个入口的数据来源见[英语数据说明](docs/local-english.md)。
+在英语仓库用 `grammar:分类:主题` 写入，刷新页面即可读取。三个入口的数据来源见[英语数据说明](src/pages/EnglishReviewNotes/README.md)。
 
 「复习」展示同级目录 `../learn-english` 仓库 `notes/<category>/` 下的
 Markdown 笔记（目录名与文件名前缀一致）：分列看板，一列一类，列有哪些、列标题与列顺序都由记录仓库的分类清单决定（见下），

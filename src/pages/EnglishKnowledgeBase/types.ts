@@ -1,7 +1,7 @@
 /**
  * 知识库模块的类型定义。
  * 数据来源为 learn-english 仓库的 `learning-records/` 与 `mastered-learning-records/`，
- * 由 Vite 中间件合并、按更新时间倒序后下发（见 `docs/local-english.md`）。
+ * 由 Vite 中间件合并、按更新时间倒序后下发（见 `src/pages/EnglishReviewNotes/README.md`）。
  */
 
 import type { SortState } from '@/hooks/useTableSort';

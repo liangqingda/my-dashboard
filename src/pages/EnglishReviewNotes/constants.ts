@@ -3,7 +3,7 @@
  *
  * 分类的键、中文标题与列顺序**不在这里定义**：唯一来源是记录仓库的
  * `notes/categories.json`，由 Vite 中间件随笔记一起读出来
- * （见 `docs/local-english.md`）。记录仓库加一个分类，页面自动多一列，
+ * （见 `src/pages/EnglishReviewNotes/README.md`）。记录仓库加一个分类，页面自动多一列，
  * 本项目不需要改代码。
  */
 

@@ -1,7 +1,7 @@
 /**
  * 列表里的一条笔记摘要：列表页只消费这些字段，正文不随列表下发。
  * 派生字段（分类键、知识点、更新时间、下次复习）由读盘侧的插件解析好，
- * 前端不再重复扫正文（口径见 `docs/local-english.md`）。
+ * 前端不再重复扫正文（口径见 `src/pages/EnglishReviewNotes/README.md`）。
  */
 export type NoteSummary = {
   /** 相对笔记目录的路径，如 errors/errors-back-west-spacing.md */

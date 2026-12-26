@@ -46,7 +46,7 @@ type PreviewDockActions = {
 视频的外部打开始终有 `@/utils/open-file` + 快照里的 `externalApp` 兜底。
 
 `blocked` 会在页面删除 / 墙纸 / 重命名二次确认开着时变 true，程序坞窗口据此收掉键位与底层交互；
-确认层层级已抬到程序坞窗口之上（见 `docs/dock.md` 的层级表）。
+确认层层级已抬到程序坞窗口之上（见 `src/dock/README.md` 的层级表）。
 
 ## 不负责
 

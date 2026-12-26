@@ -35,7 +35,7 @@
 | 复制图标按钮 | `@/components/buttons/CopyIconButton` |
 | 页面级刷新 | `@/utils/page-refresh` 的 `requestPageRefresh()` / `onPageRefresh(handler)` |
 | 懒加载 chunk 取不到（构建换了一版）时的整页重载 / 「拿最新一版」 | `@/utils/chunk-load` 的 `loadChunk(loader, { reloadOnFailure })` 与 `reloadPage()`（同一版只自动重载一次；后台预取传 `reloadOnFailure: false`，见 `docs/bundling.md`） |
-| 页面内容滚过一段后是否出「回到顶部」、并把当前滚动容器收回顶部 | `@/hooks/usePageBackToTop`（`visible` / `backToTop`；只认 `[data-page-scroll-root]` 内的滚动，行为见 `docs/dock.md`） |
+| 页面内容滚过一段后是否出「回到顶部」、并把当前滚动容器收回顶部 | `@/hooks/usePageBackToTop`（`visible` / `backToTop`；只认 `[data-page-scroll-root]` 内的滚动，行为见 `src/dock/README.md`） |
 | 本机媒体的取用地址（缩略图 / 图片 / 视频 / 播放器图标） | `@/utils/media-urls` 的 `fileThumbUrl` / `imageContentUrl` / `videoContentUrl` / `videoAppIconUrl`（路径整段编码，别在页面里手拼查询串）；网格缩略图要传第二参 `size`，取 `@/utils/thumb-size` 的 `thumbSizeFor(tileWidth)` |
 | 调起系统目录选择框 | `@/utils/pick-dir` 的 `pickDirPath`（只要路径，取消给 null）/ `pickDirResult`（要区分「取消」时用） |
 | 网格瓦片宽度的档位与吸附 | `@/utils/tile-width` 的 `TILE_WIDTHS` / `DEFAULT_TILE_WIDTH` / `snapTileWidth`（文件页用的名单） |

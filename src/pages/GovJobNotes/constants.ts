@@ -2,7 +2,7 @@
  * 公考页的常量。
  *
  * 分类的键、中文标题、图标与列顺序**不在这里定义**：唯一来源是数据仓库的
- * `notes/categories.json`，由中间件随快照一起下发（见 `docs/local-gov-job.md`）。
+ * `notes/categories.json`，由中间件随快照一起下发（见 `src/pages/GovJobNotes/README.md`）。
  */
 
 import type { SortDirection } from '@/hooks/useTableSort';

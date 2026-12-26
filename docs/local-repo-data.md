@@ -3,8 +3,8 @@
 ## 本机数据入口
 
 - 通过 Vite 中间件访问本机数据，不新增独立服务。dev 和 preview 共用接口，纯静态托管使用构建期快照。前端按 [本机能力](local-capability.md) 判定。
-- 修改业务时先查对应契约，包括 [英语笔记和知识库](local-english.md)、[技术笔记](local-tech-notes.md)、[公考](local-gov-job.md)。
-- 任意目录浏览与文件操作单独见 [本机文件](local-files.md)，不生成静态快照。
+- 修改业务时先查对应契约，包括 [英语笔记和知识库](../src/pages/EnglishReviewNotes/README.md)、[技术笔记](../src/tech/README.md)、[公考](../src/pages/GovJobNotes/README.md)。
+- 任意目录浏览与文件操作单独见 [本机文件](../src/pages/Files/README.md)，不生成静态快照。
 
 | 文件 | 职责 |
 | --- | --- |

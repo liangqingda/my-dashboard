@@ -219,7 +219,7 @@
 | `airdrop` | `boolean`：真则 header 固定操作组末尾（收坞按钮右边）多一颗隔空投送（投当前这支，条目 id 是文件绝对路径）。只由「条目是本地文件」的页面传；那颗按钮本体是公共的 [`PreviewAirDrop`](../../buttons/PreviewAirDrop/README.md)，非 macOS / 纯静态托管由它自己收掉 |
 | `externalApp` | 外部打开用的应用名（来自文件页设置的播放器列表）；只拼 tip，不参与打开动作 |
 | `dockId` / `dockOrigin` | 程序坞条目的稳定 id 与来源；`dock` 恢复窗不继承页面里存着的网页全屏 |
-| `keepMounted` | 关掉时把 `<video>` 留在 DOM、不卸载（只由程序坞「收坞不卸载」的窗传，见 `docs/dock.md`）；`opened` 翻假时组件自己 `pause()`，否则收进程序坞的视频会继续出声 |
+| `keepMounted` | 关掉时把 `<video>` 留在 DOM、不卸载（只由程序坞「收坞不卸载」的窗传，见 `src/dock/README.md`）；`opened` 翻假时组件自己 `pause()`，否则收进程序坞的视频会继续出声 |
 | `onMediaReady` | `(source: 'own' \| 'other') => void`：元数据到位、这一片能播了才回调（`loadedmetadata` / `loadeddata` / `canplay` 各一次，幂等），并说明是哪一支——`own` 是自己那条（锚点，它在后台解好也算热），`other` 是翻到的别片。程序坞拿它决定图标上的「点开即看」标记什么时候亮：「实例还留着」不等于「已经能播」 |
 
 弹窗**不知道**文件在哪、桌面在哪：路径、选择框与落盘都由调用方实现；组件只给「当前帧 + 目标目录」。
@@ -267,7 +267,7 @@
 - 本组件内部的键盘监听为**零**：能按的键都在 `FreeModal`（播放、静音、翻篇、方向键、全屏、删除）里判，
   业务层不自己 `addEventListener('keydown')`。
 - 视频流由 Vite 中间件 `GET /api/files/content` 按 Range 提供，截图由 `POST /api/files/capture`
-  写进设置里的目录（默认桌面）；两者都依赖本机能力（见 `docs/local-files.md`）。
+  写进设置里的目录（默认桌面）；两者都依赖本机能力（见 `src/pages/Files/README.md`）。
 - `utils/seek.ts` 只算「挪到哪个时间点」，写回 `currentTime` 留在弹窗，
   避免挪动逻辑（含 NaN 时长兜底）在控制栏与方向键两处各写一遍。
 
@@ -279,8 +279,8 @@
 `@/utils/open-file`，按钮不消失；`onCapture` 等页面能力清空，对应按钮与 `Enter` 截图不出现。
 **截图进坞是另一条独立条目**（`image-preview`，只收这一张的路径），与播放器的 `video-preview`
 条目并存：收起播放器不带走它，删播放器视频也不带走它；删掉那张截图文件时走程序坞的媒体删除
-广播（见 `docs/dock.md`）。整屏 / 网页全屏不再阻止收起：收起前先退出两种全屏，
-恢复窗按全站「打开即全屏」定初始尺寸；业务弹层或确认层开着时仍不可收起。契约见 `docs/dock.md`。
+广播（见 `src/dock/README.md`）。整屏 / 网页全屏不再阻止收起：收起前先退出两种全屏，
+恢复窗按全站「打开即全屏」定初始尺寸；业务弹层或确认层开着时仍不可收起。契约见 `src/dock/README.md`。
 
 ## 换条动效
 

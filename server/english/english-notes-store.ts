@@ -441,7 +441,7 @@ const mapWithLimit = async <T, R>(
 /**
  * 汇总笔记目录下的全部笔记**摘要**，按笔记更新时间倒序。
  *
- * 列表只要摘要：正文留到打开某一篇时再按名取（见 docs/local-english.md），
+ * 列表只要摘要：正文留到打开某一篇时再按名取（见 src/pages/EnglishReviewNotes/README.md），
  * 页面进首屏不再陪着几百篇正文一起下载；读盘也只取文件头、并限制并发，
  * 摘要这份内存不随笔记总数线性增长。
  */

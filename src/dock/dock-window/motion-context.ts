@@ -19,7 +19,7 @@ export const useDockWindowMotion = (): DockWindowMotion =>
   useContext(DockWindowMotionContext);
 
 /**
- * 这扇窗是否「收进程序坞但没卸载」（见 `docs/dock.md` 的「收坞不卸载」）。
+ * 这扇窗是否「收进程序坞但没卸载」（见 `src/dock/README.md` 的「收坞不卸载」）。
  *
  * 宿主在收起动画结束后把窗停在原地、只把框体藏起来；窗里的组件据此把 `opened` 传成假、
  * 并把 `keepMounted` 交给 `FreeModal`——媒体实例留在 DOM 里，再点图标接着用。

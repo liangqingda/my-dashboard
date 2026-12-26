@@ -122,7 +122,7 @@ const MarkdownPreviewModal = ({
   /**
    * 关闭请求：编辑态（含草稿预览）不关，只提示先退出编辑，其余照常关。
    * 引用层（header 带返回、坞窗里临时看另一篇）的「关闭」是回到上一层：
-   * 它不参与收录，走坞窗那一支会把被引用那篇收成新条目（见 `docs/dock.md`）。
+   * 它不参与收录，走坞窗那一支会把被引用那篇收成新条目（见 `src/dock/README.md`）。
    * 编辑态的拦截照样在这一层，先退出编辑再返回。
    */
   const requestClose = useCloseRequest({

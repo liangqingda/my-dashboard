@@ -1,6 +1,6 @@
-# 公考笔记和练习记录
+# GovJobNotes：公考笔记和练习记录
 
-跨仓库写入流程见 [本机仓库数据链路](local-repo-data.md)，运行时能力见 [本机能力](local-capability.md)。
+跨仓库写入流程见 [本机仓库数据链路](../../../docs/local-repo-data.md)，运行时能力见 [本机能力](../../../docs/local-capability.md)。
 
 ## 接口与实现
 

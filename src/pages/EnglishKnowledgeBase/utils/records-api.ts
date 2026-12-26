@@ -3,7 +3,7 @@
  * dev / preview 走 Vite 插件的 `/api/english/records`（实时读取 learn-english 仓库），
  * 纯静态托管走 `english-records.index.json`（列表索引）+ `english-records/<category>/<key>.json`（按条详情）。
  *
- * 列表只取摘要：详情按 ID 按需取，不在首屏陪跑一堆讲解正文（见 `docs/local-english.md`）。
+ * 列表只取摘要：详情按 ID 按需取，不在首屏陪跑一堆讲解正文（见 `src/pages/EnglishReviewNotes/README.md`）。
  */
 
 import { isLocalCapable } from '@/utils/app-mode';

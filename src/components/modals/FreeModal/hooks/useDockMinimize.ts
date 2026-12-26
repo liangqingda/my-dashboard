@@ -121,7 +121,7 @@ export const useDockMinimize = ({
    * （那时按钮已换成「最小化到程序坞」）。
    *
    * 程序坞窗口翻到坞外内容时同样走这里：加条目的是**窗里正在显示的那一条**，窗仍挂在原来的图标上
-   * （归属不改挂，见 `docs/dock.md`）。
+   * （归属不改挂，见 `src/dock/README.md`）。
    *
    * 不跑飞入动画（`sourceEl` 传 null）：窗还开着，从窗口飞一颗图标出去会像窗被收走了。
    * 满员拒收时返回 false，提示由 Provider 发；调用方不要接着关窗。
@@ -252,7 +252,7 @@ export const useDockMinimize = ({
 
   /*
    * 引用层（坞窗里临时看另一篇）不画收坞按钮、`M` 也不动作：
-   * 它不是这条窗口的内容，收录它的只有「回到下面那篇」这一步，见 `docs/dock.md`。
+   * 它不是这条窗口的内容，收录它的只有「回到下面那篇」这一步，见 `src/dock/README.md`。
    * 关闭口径仍按已收录走（`canRemove`），Esc / 遮罩 / 空格才收得掉这一层。
    */
   const isReference = dock?.reference === true;

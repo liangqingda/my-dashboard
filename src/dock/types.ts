@@ -172,7 +172,7 @@ export type DockContextValue = {
   /** 正在飞入、还没有长出图标的条目 id：程序坞里先画虚位 */
   receivingIds: readonly string[];
   /**
-   * 收进程序坞但实例还留着的那几条 id（见 `docs/dock.md` 的「收坞不卸载」）：
+   * 收进程序坞但实例还留着的那几条 id（见 `src/dock/README.md` 的「收坞不卸载」）：
    * 图标上挂次级暗点，再点不重新取数。
    * 实例有数量与时长上限，被挤掉 / 过期后自动从这里消失。
    */

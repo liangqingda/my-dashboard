@@ -98,7 +98,7 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
 - 选框存的是**相对图片显示区域的比例（0–1）**，窗口缩放 / 窗口改尺寸都不改变已选的范围；
 - 保存成功后按收口模式刷新：`replace` 给 `<img>` 的地址加版本参数重取（地址不变时浏览器可能复用旧帧），
   `copy` 重读当前目录，把新建的「`- 裁剪`」文件夹露出来；
-- 落盘细节（原子覆盖、目录与编号、80MB 上限）见 `docs/local-files.md` 的「图片裁剪」。
+- 落盘细节（原子覆盖、目录与编号、80MB 上限）见 `src/pages/Files/README.md` 的「图片裁剪」。
 
 ## 键盘
 
@@ -164,7 +164,7 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
   `interactive={false}`，先把倍率回 1；规格写在那份 README。
 - `ImageCropSettings/`：保存口径弹层（`IconPopoverButton` + `FreePanelGroup` + 分段选择：
   替换源文件 / 另存新目录；`copy` 档下补一行「路径 + 选择目录」），只出 `mode` 与 `cropDir`；
-  两种落点的规则写在本 README 与 `docs/local-files.md`，面板里不再铺说明文字。
+  两种落点的规则写在本 README 与 `src/pages/Files/README.md`，面板里不再铺说明文字。
 - `hooks/use-image-crop/`：裁剪会话状态（`active` / `rect` / `saving` / `supported` 与
   `start` / `cancel` / `setRect` / `save`），失败提示与「保存后通知页面」也在这里，规格见目录内 README。
 - `utils.ts` / `constants.ts`：裁剪纯函数（比例 → 像素、canvas 重编码、扩展名 → MIME）与偏好键
@@ -177,7 +177,7 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
 页面不在时由窗口用同一份页面 hook 的后备实例完成（动作不复写，只换数据源）。
 编辑（重命名）要页面那扇重命名弹窗，页面不在时窗口就不传这颗（与删除同一套能力桥）；
 裁剪或上层确认开着时不可收起；
-整屏全屏开着可以收起，收起前先退出，恢复窗按「打开即全屏」设置定初始尺寸。契约见 `docs/dock.md`。
+整屏全屏开着可以收起，收起前先退出，恢复窗按「打开即全屏」设置定初始尺寸。契约见 `src/dock/README.md`。
 
 ## 换图动效
 

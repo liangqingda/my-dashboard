@@ -3,7 +3,7 @@
  *
  * 开发 / preview 走 Vite 插件的 `/api/gov-job/notes`（实时读 learn-gov-job），
  * 纯静态托管走 `gov-job-notes.index.json`（列表）与 `gov-job-notes/<相对路径>`（正文）。
- * 列表只取摘要，正文按名按需取（见 `docs/local-gov-job.md`）。
+ * 列表只取摘要，正文按名按需取（见 `src/pages/GovJobNotes/README.md`）。
  */
 
 import { isLocalCapable } from '@/utils/app-mode';

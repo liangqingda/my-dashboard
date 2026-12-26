@@ -91,7 +91,7 @@
   音视频窗也一样（静音只有播放器控制栏的音量按钮）。`origin: 'dock'`
   再收起只回坞、不执行 `onClose`，否则页面状态会留一半。**页面里点开接管的坞窗例外**
   （`openedFrom: 'page'`）：它按页面口径关掉——框体缩回打开点（换过篇就是现在这一条那一格）、实例卸载、落回列表，
-  条目留在坞里但不进停泊表（`docs/dock.md`），关完就是回到页面而不是回到程序坞。
+  条目留在坞里但不进停泊表（`src/dock/README.md`），关完就是回到页面而不是回到程序坞。
   **页面弹窗只有程序坞里已有当前内容那条**（口径按描述符 `id`）才算收录，Esc / 遮罩 / 行尾 X
   才按「关闭这一窗、条目留着」收场（页面状态按 `onMinimize` 口径；空格另按 `closeOnSpace` / `spaceAction`）；
   未收录的页面弹窗照常 `onClose`。
@@ -100,10 +100,10 @@
   横线「从程序坞移除」摘的就是它挂着的那颗；展开时 Esc / 遮罩 / 行尾 X 缩回的是**窗里正显示的那颗**
   （在坞里时），不在坞里才先收成条目再缩回新图标。移除之后窗不跟着关：坞里还有别的条目就切到下一项，
   只剩这一条才淡出收场。**页面里点开接管的坞窗**与**收录后的页面弹窗**都只摘图标、窗留在原地、
-  内容不换（`docs/dock.md`）。
+  内容不换（`src/dock/README.md`）。
   收录判断（`canRemove`）按 owner：坞里还有它挂着的那颗就算已收录，翻篇不改变结论；
   条目的快照始终不动。
-  **翻到程序坞外时空格先装回自己那条**（与点那颗 hover 态的图标同口径，见 `docs/dock.md`），
+  **翻到程序坞外时空格先装回自己那条**（与点那颗 hover 态的图标同口径，见 `src/dock/README.md`），
   不收起、也不按 `spaceAction: 'close'` 真关；窗自己带空格去向设置的（视频预览）传
   `restoreOwnerOnSpace: false`，仍按设置走。
   **引用层（`dock.reference`，坞窗里临时看另一篇、header 带返回）不参与收录**：不画收坞按钮、
@@ -114,7 +114,7 @@
   只卸载内容框、根节点还留在 DOM 里，空壳带着标记会让下一次开窗先量到空壳、开合动画被跳过。
   描述符从挂载起就是同一份、不随 `loading` 变：它一变，根节点的坞窗标记与动画归属就跟着翻一次，
   同一扇窗会被当成两扇、开窗动画重播。正文加载中只是不许收起，用 `disabled` 表达。
-  描述符契约与哪些弹窗不接见 `docs/dock.md`。
+  描述符契约与哪些弹窗不接见 `src/dock/README.md`。
 
 - **键盘口径统一在这里**（`hooks/useModalShortcuts`），业务弹窗不各自补快捷键：
   - `Esc`：与最小化图标同一口径——已收录的弹窗先收回程序坞，未收录的 X / `onClose`；传了 `onRequestEscape`
@@ -188,7 +188,7 @@
 
 全站弹窗的开合只有一份（`hooks/useModalSurfaceMotion` + `hooks/useModalMotion`）：打开时从用户
 点的那一点由小长到大，关闭时缩回**同一个打开点**（换过篇才改按现在这一条那一格）。程序坞窗口（`origin: 'dock'`）不接这一层——那扇窗的开合
-由 Provider 按图标做，见 `docs/dock.md`。
+由 Provider 按图标做，见 `src/dock/README.md`。
 
 - **打开点**是应用级单例记录（`@/utils/pointer-origin`），`main.tsx` 启动时装监听：`pointerdown`
   捕获阶段记下最近点击的可点目标（`button` / `a` / `[role="button"]` / `[data-motion-anchor]`），
@@ -225,7 +225,7 @@
   是在挂载后的 effect 里，本组件的布局阶段还查不到它——开窗动画会整段被跳过、框体以终态直接露出。
   `hooks/useModalMotion.ts` 的 `watchForContent` 因此盯住 DOM，等框体出现（回调在绘制前跑完）
   再把它接进同一趟动画，观感与页面里打开完全一致。
-- **复用实例再打开**：收坞不卸载的窗（见 `docs/dock.md`）会带着上一趟收窗的 WAAPI 终态回来——
+- **复用实例再打开**：收坞不卸载的窗（见 `src/dock/README.md`）会带着上一趟收窗的 WAAPI 终态回来——
   框体的 `transform` / `opacity`、遮罩的 `opacity: 0` 都是 `fill: both` 停在原地。`animateEnter`
   起手先取消这些动画并清掉内联值，再播开窗；`prefers-reduced-motion` 直接放行的路径也因此不会
   停在半透明的收窗终态上。
@@ -246,7 +246,7 @@
 | prop | 说明 |
 | --- | --- |
 | `opened` / `onClose` | 开合。已收录（页面弹窗按当前内容的条目、坞窗按它挂着的图标）的弹窗 **Esc / 遮罩 / 行尾 X 先关闭这一窗**（条目保留、快照刷新；坞窗缩回窗里正显示的那颗图标，页面弹窗按 `onMinimize` 口径收场，没给就 `onClose`）；空格另按 `closeOnSpace` / `spaceAction`（`dismiss` 收起、`close` 与 X 同口径），**内容翻到程序坞外时先装回自己那条**（不收坞、不真关）。移除归 header 横线：已收录时它写「从程序坞移除」，只摘图标、窗不关。未收录的弹窗 X / Esc / 遮罩走 `onClose`。两条关闭动画都缩回打开点（换过篇按现在这一条那一格；页面没标 / 滚出视口仍退回打开点），只有 header 的「收起到程序坞」那一档飞向图标 |
-| `keepMounted` | 关掉时把内容留在 DOM、不卸载（只给程序坞「收坞不卸载」的窗用，见 `docs/dock.md`）。隐藏走 `display-none` 那一档而不是 React `Activity`：`Activity` 会停掉子树 effect，「收起时暂停视频」这条就跑了；键盘、焦点、锁滚动仍按 `opened` 停用 |
+| `keepMounted` | 关掉时把内容留在 DOM、不卸载（只给程序坞「收坞不卸载」的窗用，见 `src/dock/README.md`）。隐藏走 `display-none` 那一档而不是 React `Activity`：`Activity` 会停掉子树 effect，「收起时暂停视频」这条就跑了；键盘、焦点、锁滚动仍按 `opened` 停用 |
 | `beforeMinimize` | 收起前先做的动作（可异步）：全屏 / 网页全屏先退出，完成后再量落点；程序坞恢复窗因此总能回到普通尺寸 |
 | `title` | header 标题（`ReactNode`），通常是文件名 / 条目名 |
 | `nav` | `FreeModalNav`：`index`（从 1 起）、`total`、`onPrevious` / `onNext`（到头传 `null` 置灰）、`previousLabel` / `nextLabel`、`shortcutHint`（只进 tooltip）、`disabled`（整组禁用，如编辑中） |

@@ -423,7 +423,7 @@ header 固定操作组末尾那颗（`headerFixedTail`：排在收坞按钮右�
 不占阅读操作那一簇；**调用方传 `airdrop` 才出现**）：
 
 - 点一下把**这一篇本地文件**递进系统 AirDrop 面板：网页侧没有唤起 AirDrop 的 API，真正干活的是
-  本机中间件起的那支 Swift 助手（`POST /api/files/airdrop`，见 `docs/local-files.md`）；
+  本机中间件起的那支 Swift 助手（`POST /api/files/airdrop`，见 `src/pages/Files/README.md`）；
 - 笔记页只持有仓库内相对路径，所以给 `{ source, name }`（`english-notes` / `english-grammar` /
   `tech` / `gov-job`），由中间件按仓库根解析；文件页的 Markdown 给 `{ path }` 绝对路径；
 - **只在本地打开的那一份上出现**：草稿预览、没有对应文件的记录集不给 `airdrop`；宿主不是 macOS
@@ -432,7 +432,7 @@ header 固定操作组末尾那颗（`headerFixedTail`：排在收坞按钮右�
   「隔空投送 <文件名>」的标签都收在它那儿；颜色档跟随本窗的浅色默认档，不挂媒体浮层浅字），
   状态（发送中）、提示与错误文案归 [`AirDropButton`](../../buttons/AirDropButton/README.md)；
 - 收进程序坞后这颗按钮**跟着走**：页面这一份登记进 `DockActions`，恢复窗从快照的 `airdrop` 取
-  （见 [`docs/dock.md`](../../../../docs/dock.md)），否则同一篇笔记在页里能投、收坞后按钮消失。
+  （见 [`src/dock/README.md`](../../../../src/dock/README.md)），否则同一篇笔记在页里能投、收坞后按钮消失。
 
 ### 删除
 
@@ -776,7 +776,7 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 整扇只读（正文与复习排期由数据仓库自己的脚本写），双链同样压栈开引用层。
 英语筛选改用窗口自己的本地筛选状态，编辑沿用同一套 `Editor`，删除仍由窗口内的
 确认层完成。换页、刷新后打开坞窗，header 与翻篇都不会退回只读或指向已卸载页面的旧闭包。
-`M` 与层级见 `docs/dock.md`。
+`M` 与层级见 `src/dock/README.md`。
 
 **收进坞里后引用层归坞窗画**：页面弹窗只是隐藏（英语侧 `onMinimize`），页面容器这一层不再可见。
 若引用层仍由页面渲染，它会开在铺满的坞窗**后面**——用户点了双链，引用笔记其实已经打开，

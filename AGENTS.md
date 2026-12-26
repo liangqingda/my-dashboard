@@ -17,17 +17,17 @@
 | 想新装一个依赖，或想自己写一段「社区 / `@mantine/hooks` 好像也有」的函数、hook | `docs/dependencies.md` |
 | 新写任何 UI（含动画、过渡、入场退场、`transitionProps`）：直接用组件库还是封 `FreeXxx`、公共组件放哪个分类目录、业务表格 / 弹窗怎么落；或新增 / 改网格、列表、缩略图、视频 / 图片预览、逐条毛玻璃 | `docs/ui-components.md` / `docs/motion.md` / `docs/memory.md` |
 | 使用 Badge 或自写 tag、调整徽标 / tag 的底色与语义色（浅底深字、variant 取舍）；改网格瓦片末行的状态徽标（`GridTile` 统一渲染的 Badge） | `docs/badge.md` |
-| 给弹窗接「收起到程序坞」、改程序坞停靠 / 动画 / 层级、新增 / 改右下角悬浮按钮、新增可收起窗口类别 | `docs/dock.md` / `docs/dock-visuals.md` |
+| 给弹窗接「收起到程序坞」、改程序坞停靠 / 动画 / 层级、新增 / 改右下角悬浮按钮、新增可收起窗口类别 | `src/dock/README.md` |
 | 改全站设置（毛玻璃浓度、网站背景、收坞按钮口径、预览续读 / 续播）、动顶栏设置入口 | `src/settings/README.md` / `src/layouts/SystemSettings/README.md` |
 | 想抽公共 / 判一段 UI 与逻辑各自该不该提、提到哪一层（整块、只提 UI 壳、只提逻辑），或判两段「看着像」的东西该不该合成一个 | `docs/reuse-boundaries.md` |
 | 新建或改造任何 Markdown / 文档预览，动弹窗排版 / 标题导航 / 全屏 / header 操作 | `src/components/modals/MarkdownPreviewModal/README.md` |
 | 新建或改造某类文档的编辑器、改块解析与回写、跑 `pnpm check:md` | `best-markdown-editing` / `docs/markdown-editing.md` |
-| 新建或修改规范、记经验、判断规则归属 | `best-docs` / `docs/doc-writing.md` |
+| 新建或修改规范、判一条规则该落 `docs/` 还是某处 README、记经验 | `best-docs` / `docs/doc-writing.md` |
 | 新增或调整服务端模块、接口挂载、数据写入、能力判定、dev / preview 或构建快照 | `best-nodejs-code` / `docs/code-splitting.md` / `docs/local-capability.md` |
 | 编写、修改或审查 PostgreSQL 查询、表结构、索引、迁移、权限、事务或数据库访问，诊断数据库性能 | `best-postgres-practices` |
 | 新增或修改目标仓库能力、跨仓读写、自动提交、笔记数据修源头 | `docs/local-repo-data.md` |
-| 英语笔记与知识库、技术笔记、公考数据，按涉及的业务选读 | `docs/local-english.md` / `docs/local-tech-notes.md` / `docs/local-gov-job.md` |
-| 新增或修改本机目录浏览、文件操作、媒体接口与磁盘管理 | `docs/local-files.md` |
+| 英语笔记与知识库、技术笔记、公考数据，按涉及的业务选读 | `src/pages/EnglishReviewNotes/README.md` / `src/tech/README.md` / `src/pages/GovJobNotes/README.md` |
+| 新增或修改本机目录浏览、文件操作、媒体接口与磁盘管理 | `src/pages/Files/README.md` |
 | 收尾 / 提交 / 交付前 | `docs/self-check.md` |
 | 自审 / 开发中遇到工具兜不住、容易返工的常见小坑，对照已积累条目修复并补记 | `docs/lessons.md` |
 
@@ -46,7 +46,7 @@
 
 ## 维护入口与交付
 
-- 行为变更同步文档。组件、hook、页面规格跟随目录里的 `README.md`，跨文件约定按主题归入 `docs/`。
+- 行为变更同步文档。组件、hook、页面、功能模块的规格跟随目录里的 `README.md`；只有换一处仍成立的通用规则才进 `docs/`。
 - 每次改入口时合并重复项，机器检查覆盖的细节留在工具里。新增文档同步上表，触发条件覆盖新建场景。引用规则用标题或文件名。
 - 保持 `CLAUDE.md` 指向本文件的软链。入口上限 100 行，超限拆出细则。
 - 按 `best-react-code` 自检两轮，发现问题直接改，交付时报告第二轮结果。

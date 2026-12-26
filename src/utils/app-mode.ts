@@ -31,7 +31,7 @@ export const isLocalCapable = (): boolean => localCapable;
  * 隔空投送是否可用：只认 macOS + 本机接口。
  *
  * 隔空投送是 Apple 独有的系统能力，网页侧没有任何接口能唤起它，只能由本机中间件
- * 起一段原生助手（见 `docs/local-files.md`）；别的系统、纯静态托管一律不出这颗按钮。
+ * 起一段原生助手（见 `src/pages/Files/README.md`）；别的系统、纯静态托管一律不出这颗按钮。
  */
 export const canAirDrop = (): boolean =>
   localCapable && hostPlatform === 'darwin';

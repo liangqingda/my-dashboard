@@ -27,7 +27,7 @@ export type AppSettings = {
   dockButton: DockButtonMode;
   /**
    * 程序坞里最多留几个视频：图标格位与停泊保活份数是同一个数，
-   * 坞里有几个视频图标，就有几份内容保得住（见 `docs/dock.md`）
+   * 坞里有几个视频图标，就有几份内容保得住（见 `src/dock/README.md`）
    */
   dockVideoLimit: number;
   /** 预览换块的动效：`slide` 与程序坞换窗同一套左右滑动，`instant` 直接换内容 */

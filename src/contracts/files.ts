@@ -18,7 +18,7 @@ export type FolderEntry = {
 
 /**
  * 隔空投送的记录仓库来源：笔记页只知道「哪个仓库里的哪一篇」，
- * 由中间件按各仓库根目录解析成绝对路径（口径见 `docs/local-files.md`）。
+ * 由中间件按各仓库根目录解析成绝对路径（口径见 `src/pages/Files/README.md`）。
  */
 export type AirdropSource =
   | 'english-notes'
