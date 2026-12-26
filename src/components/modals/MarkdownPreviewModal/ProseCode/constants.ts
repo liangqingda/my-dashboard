@@ -19,6 +19,11 @@ export const LINE_NUMBER_MIN_LINES = 2;
 /** 没有语言角标时留给复制按钮的那一格宽度由 flex 撑开，这里只放文案 */
 export const COPY_CODE_LABEL = '复制代码';
 
+/** head 上折行开关的两档文案：未折行提示「换行展示」，折行中提示「取消换行」 */
+export const WRAP_CODE_LABEL = '换行展示';
+
+export const UNWRAP_CODE_LABEL = '取消换行';
+
 /** 围栏写了语言但没登记 grammar 时的说明：角标仍显示作者写的 token，后面跟这一句 */
 export const UNSUPPORTED_LANGUAGE_HINT = '未支持着色';
 

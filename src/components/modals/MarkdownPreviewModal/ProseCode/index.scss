@@ -57,10 +57,17 @@
   user-select: none;
 }
 
-/* 代码本体：独立横向滚动容器。槽与代码分属两个盒子，滚动只发生在代码盒内，
+/* 代码本体：wrapper 包住独立横向滚动容器。槽与代码分属两个盒子，滚动只发生在代码盒内，
    槽固定在左侧不跟随，也就不会盖住滚进来的行首字符；行高与槽同吃 `pre` 上的字号。
    容器左侧内边距是竖线与代码首字符之间的一口气——贴着实线起排读起来像被框住；
-   滚动后起始行同样留在这条余地内，不贴住槽竖线。 */
+   滚动后起始行同样留在这条余地内，不贴住槽竖线。左右边缘渐隐挂在 wrapper 伪元素上，
+   天然对齐代码盒左右缘，不压到行号槽。 */
+.scroll-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .block pre .code-scroll {
   flex: 1 1 auto;
   min-width: 0;
@@ -71,6 +78,53 @@
 .block pre code {
   display: block;
   min-width: max-content;
+}
+
+/* 折行档：长语句在盒内折行，不再撑出横向滚动；行号槽仍按源行数编号，视觉折行处不另起一行号 */
+.block pre .code-scroll.wrapped code {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 左右边缘渐隐：还没滚到两端时贴对应侧边压一道，提示另一侧还有内容；滚到两端、
+   或一屏装得下时由 `data-ping-left` / `data-ping-right` 收掉。渐变配方与底部折叠
+   渐隐同一份，只换方向。 */
+.scroll-wrap::before,
+.scroll-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms var(--app-ease-standard);
+}
+
+.scroll-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, var(--app-code-bg), transparent);
+}
+
+.scroll-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, var(--app-code-bg), transparent);
+}
+
+.scroll-wrap[data-ping-left]::before {
+  opacity: 1;
+}
+
+.scroll-wrap[data-ping-right]::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-wrap::before,
+  .scroll-wrap::after {
+    transition: none;
+  }
 }
 
 /* 折叠态要连纵向一起裁：只压 max-height 而不裁纵向，会换来一条竖向滚动条 */

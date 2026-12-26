@@ -72,14 +72,19 @@
 **代码块框体**（`ProseCode/`，经 `utils/prose-components.ts` 覆盖 `pre`）：`FreeMarkdown` 只渲染节点，
 这里接管 `pre` 之后才能拿到原文与行数——
 
-- **head 一条**：左边语言角标（`TypeScript` / `SQL` / `纯文本`），右边公共 `CopyIconButton` 复制整段代码；
-  没写语言的块只留复制按钮，角标不虚空位；角标文案表在 `ProseCode/constants.ts`，查不到就退回 token 本身。
+- **head 一条**：左边语言角标（`TypeScript` / `SQL` / `纯文本`），右边依次是折行开关与公共 `CopyIconButton`
+  复制整段代码；没写语言的块也留这两颗按钮，角标不虚空位；角标文案表在 `ProseCode/constants.ts`，查不到就退回 token 本身。
+- **折行开关**：默认长行横向滚动；点折行按钮后代码在盒内 `pre-wrap` 折行、不再出横向滚动条，按钮转主色提示已生效，
+  再点取消。折行只改排版，复制原文不受影响；视觉折行处不另起行号，行号槽仍按源行数编号。
 - **未登记语言**：角标仍显示作者写的 token（`go`），后面跟一句「未支持着色」——认不认识只问
   `FreeMarkdown/utils/syntax-highlight.ts` 的 `isCodeLanguageRegistered`，与着色同一条判断，不另列名单。
 - **行号**：两行起才给（单行块旁边挂个「1」只是噪音）；行号槽在 `pre` 里，与代码同吃一份字号行高，
   横向滚动只发生在代码盒内、槽固定左侧不跟随，编号不被长行推走。字号因此落在 `pre` 上、`code` 归 `1em`，
   改回 `code` 自带字号会让两列错行。槽竖线与代码首字符之间留 12px 余地（`.code-scroll` 左侧内边距），
   滚动后起始行也不贴住竖线。
+- **左右边缘影**：横向还没滚到两端时，对应侧边压一道 24px 渐隐提示另一侧还有内容（配方与底部折叠渐隐同源，只换方向）；
+  判定按 `scrollLeft` / `scrollWidth` 写到 wrapper 的 `data-ping-left` / `data-ping-right` 上，滚到两端或一屏装得下就收掉，
+  尺寸变化由 `ResizeObserver` 重算，滚动过程不进 state、不触发重渲染。
 - **超长折叠**：超过 24 行（`COLLAPSE_LINE_LIMIT`）默认折起，底部渐隐 + 「展开全部（共 N 行）」，
   展开后同一处变「收起」；折叠高度按 `pre` 自己的行高算（`calc(24lh + 24px)`），裁切走 `overflow: hidden`，
   否则 `overflow-x: auto` 会换来一条竖向滚动条。

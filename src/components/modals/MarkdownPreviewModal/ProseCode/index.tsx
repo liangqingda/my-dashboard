@@ -1,5 +1,5 @@
 /**
- * 正文里的代码块：一条 head（语言角标 + 复制）、行号槽、代码本体、超长时的折叠条。
+ * 正文里的代码块：一条 head（语言角标 + 折行开关 + 复制）、行号槽、代码本体、超长时的折叠条。
  *
  * `FreeMarkdown` 只渲染节点，这里通过它的 `components` 覆盖 `pre`——拿到 `pre` 的 children
  * （也就是那个 `code` 元素）后自己组织外框：行号要从文本里数出来，复制按钮要拿到原文，
@@ -10,11 +10,12 @@
  */
 
 import type { CSSProperties, ComponentType, ReactNode } from 'react';
-import { isValidElement, useState } from 'react';
+import { isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Group } from '@mantine/core';
-import { IconChevronDown, IconChevronUp } from '@tabler/icons-react';
+import { IconChevronDown, IconChevronUp, IconTextWrap } from '@tabler/icons-react';
 
 import CopyIconButton from '@/components/buttons/CopyIconButton';
+import FreeIconAction from '@/components/buttons/FreeIconAction';
 import { cx } from '@/utils/cx';
 
 import { readNodeText } from '../utils/node-text';
@@ -25,7 +26,9 @@ import {
   COPY_CODE_LABEL,
   EXPAND_CODE_LABEL,
   LINE_NUMBER_MIN_LINES,
+  UNWRAP_CODE_LABEL,
   UNSUPPORTED_LANGUAGE_HINT,
+  WRAP_CODE_LABEL,
 } from './constants';
 import { codeBlockLabel, countCodeLines, lineNumberText, readLanguageToken } from './utils';
 
@@ -42,6 +45,9 @@ type CodeElementProps = {
 
 const ProseCode = ({ children }: { children?: ReactNode }) => {
   const [expanded, setExpanded] = useState(false);
+  const [wrapped, setWrapped] = useState(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const edgeRef = useRef<HTMLDivElement | null>(null);
 
   const codeElement = isValidElement(children) ? children : null;
   const codeProps =
@@ -57,6 +63,67 @@ const ProseCode = ({ children }: { children?: ReactNode }) => {
   const collapsedStyle: CSSProperties | undefined = collapsed
     ? { maxHeight: COLLAPSED_MAX_HEIGHT }
     : undefined;
+
+  /**
+   * 左右边缘影：横向还没滚到两端时，对应侧边压一道渐隐提示还有内容。判定只读写 DOM
+   * 属性（`data-ping-left` / `data-ping-right`），不进 state，滚动过程中不触发重渲染；
+   * 容器与内容尺寸变化（折行切换、取数补排、窗口缩放）由 ResizeObserver 重算。
+   */
+  useLayoutEffect(() => {
+    const scrollEl = scrollRef.current;
+    const edgeEl = edgeRef.current;
+
+    if (scrollEl === null || edgeEl === null) {
+      return undefined;
+    }
+
+    let frame = 0;
+
+    const sync = () => {
+      const maxScroll = scrollEl.scrollWidth - scrollEl.clientWidth;
+
+      edgeEl.toggleAttribute('data-ping-left', scrollEl.scrollLeft > 1);
+      edgeEl.toggleAttribute(
+        'data-ping-right',
+        maxScroll > 1 && scrollEl.scrollLeft < maxScroll - 1,
+      );
+    };
+
+    const schedule = () => {
+      if (frame !== 0) {
+        return;
+      }
+
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        sync();
+      });
+    };
+
+    sync();
+    scrollEl.addEventListener('scroll', schedule, { passive: true });
+
+    const observer = new ResizeObserver(schedule);
+
+    observer.observe(scrollEl);
+    const codeEl = scrollEl.firstElementChild;
+
+    if (codeEl !== null) {
+      observer.observe(codeEl);
+    }
+
+    window.addEventListener('resize', schedule);
+
+    return () => {
+      scrollEl.removeEventListener('scroll', schedule);
+      observer.disconnect();
+      window.removeEventListener('resize', schedule);
+
+      if (frame !== 0) {
+        cancelAnimationFrame(frame);
+      }
+    };
+  }, []);
 
   return (
     <figure className={styles.block}>
@@ -74,7 +141,19 @@ const ProseCode = ({ children }: { children?: ReactNode }) => {
             <span className={styles.unsupported}>{UNSUPPORTED_LANGUAGE_HINT}</span>
           ) : null}
         </span>
-        <CopyIconButton iconSize={14} label={COPY_CODE_LABEL} size="xs" text={text} />
+        <Group gap={8} wrap="nowrap">
+          <FreeIconAction
+            label={wrapped ? UNWRAP_CODE_LABEL : WRAP_CODE_LABEL}
+            onClick={() => {
+              setWrapped((value) => !value);
+            }}
+            size="xs"
+            tone={wrapped ? 'accent' : 'normal'}
+          >
+            <IconTextWrap size={14} stroke={1.9} />
+          </FreeIconAction>
+          <CopyIconButton iconSize={14} label={COPY_CODE_LABEL} size="xs" text={text} />
+        </Group>
       </Group>
 
       <div className={styles.body}>
@@ -84,12 +163,17 @@ const ProseCode = ({ children }: { children?: ReactNode }) => {
               {lineNumberText(lineCount)}
             </span>
           ) : null}
-          <div className={styles.codeScroll}>
-            {codeProps === null ? (
-              children
-            ) : (
-              <code className={codeProps.className}>{codeProps.children}</code>
-            )}
+          <div className={styles.scrollWrap} ref={edgeRef}>
+            <div
+              className={cx(styles.codeScroll, wrapped && styles.wrapped)}
+              ref={scrollRef}
+            >
+              {codeProps === null ? (
+                children
+              ) : (
+                <code className={codeProps.className}>{codeProps.children}</code>
+              )}
+            </div>
           </div>
         </pre>
         {collapsed ? <span aria-hidden className={styles.fade} /> : null}
