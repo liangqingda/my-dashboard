@@ -139,6 +139,20 @@ const HeaderTitle = ({
       ) : null}
       {/* 固定组的开头位：与全屏 / 收坞同一组，贴在组间竖线右边 */}
       {headerFixedLeading}
+      {canMinimize ? (
+        <DockAction
+          collectOnly={collectOnly}
+          collected={collected}
+          disabled={dockDisabled}
+          iconSize={ICON_SIZE}
+          iconStroke={ICON_STROKE}
+          onClick={onDockAction}
+          tipDark={tipDark}
+        />
+      ) : null}
+      {/* 固定组的中段位：与收坞 / 全屏同一组，贴着收坞按钮右边 */}
+      {headerFixedTail}
+      {/* 全屏固定在整排最右（只隔着关闭前那条分界）：窗口形态里最常用的一颗 */}
       {fullscreen && fullscreenToggleVisible ? (
         <FreeIconAction
           label={fullscreen.active ? '退出全屏' : '全屏'}
@@ -153,19 +167,6 @@ const HeaderTitle = ({
           )}
         </FreeIconAction>
       ) : null}
-      {canMinimize ? (
-        <DockAction
-          collectOnly={collectOnly}
-          collected={collected}
-          disabled={dockDisabled}
-          iconSize={ICON_SIZE}
-          iconStroke={ICON_STROKE}
-          onClick={onDockAction}
-          tipDark={tipDark}
-        />
-      ) : null}
-      {/* 固定组的末尾位：与全屏 / 收坞同一组，贴着收坞按钮右边 */}
-      {headerFixedTail}
       {/* 关闭前只画一条分界；没有关闭按钮或右侧没图标时不画，免得留孤线 */}
       {closeButton && (hasCustomActions || hasFixedActions) ? (
         <GroupDivider isOnMedia={tipDark} />
