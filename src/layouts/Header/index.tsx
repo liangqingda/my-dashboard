@@ -25,7 +25,7 @@ import type { HeaderProps } from './types';
 import styles from './index.scss';
 
 /** 顶栏那颗设置入口的按钮边长：比页面标题栏的图标按钮大一圈，不与页面里的同类按钮长成一个样 */
-const ACTION_SIZE = 26;
+const ACTION_SIZE = 28;
 
 const Header = ({ menuOpened, collapsed, onToggleMenu }: HeaderProps) => {
   /** 整页重载：浏览器层面重新拉一遍文档与资源，不做任何「只更新部分数据」的处理 */

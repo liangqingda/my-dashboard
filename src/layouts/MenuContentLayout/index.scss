@@ -9,7 +9,7 @@
  * 正好占满外壳已经让出的那一段。
  */
 .page {
-  --page-pad-x: 12px;
+  --page-pad-x: var(--app-page-pad-x);
   --page-pad-y: 14px;
   --app-scroll-rail: var(--page-pad-x);
   /* 页面左侧那块固定面板的宽度（待拖拽区）：与侧栏展开态列宽同档，页面自己按它排版 */

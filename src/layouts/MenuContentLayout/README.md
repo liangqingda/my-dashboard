@@ -6,7 +6,8 @@
 
 1. 标题通过 `title` prop 传入（`ReactNode`）。标题样式固定在组件内（Mantine `Title order={2}`
    加统一字距），页面**不得**再自己写 `<Title>`、字号、字重。
-2. 内容区内边距固定 `14px 12px`（同时留成 `--page-pad-y` / `--page-pad-x` 两个自定义属性：
+2. 内容区内边距固定 `14px 12px`（横向值取全局令牌 `--app-page-pad-x`，纵向留成本地
+   `--page-pad-y`；两者同时挂成 `--page-pad-x` / `--page-pad-y` 自定义属性：
    页面里要贴到页面边缘的部分用自己的负外边距抵掉它，别在页面里再抄一遍这两个值），标题与内容的
    间距、纵向排列由组件负责。页面 `index.scss`
    **不得**定义 `.page` 选择器，也不得设置页面级 `padding` / `height`。

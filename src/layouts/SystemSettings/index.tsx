@@ -24,7 +24,7 @@ import {
 import type { SystemSettingsProps } from './types';
 
 /** 与顶栏同排图标一档的尺寸 / 线宽 */
-const ICON_SIZE = 15;
+const ICON_SIZE = 16;
 const ICON_STROKE = 1.8;
 
 const SystemSettings = ({

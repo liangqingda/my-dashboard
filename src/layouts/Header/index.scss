@@ -1,5 +1,9 @@
+/*
+ * 右内边距取内容区横向留白：顶栏右侧按钮的右缘与内容区标题栏按钮（全屏 / 刷新）落在同一条
+ * 竖线上；左侧仍按 chrome 间距档走，与品牌 / 侧栏顶层图标对齐，左右不必等宽。
+ */
 .inner {
-  padding: 0 var(--app-space-md);
+  padding: 0 var(--app-page-pad-x) 0 var(--app-space-md);
 }
 
 .title {
@@ -61,7 +65,7 @@
 
 @media (max-width: 48em) {
   .inner {
-    padding: 0 var(--app-space-sm);
+    padding: 0 var(--app-page-pad-x) 0 var(--app-space-sm);
     gap: 8px;
   }
 
