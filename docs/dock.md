@@ -289,7 +289,7 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
   **视频条目的 tip 末尾恒有一枚就绪 tag**，只有「已就绪（`teal`）/ 未就绪（`orange`）」两档：判据是这条内容现在能不能直接出画，
   **不看实例在不在**——实例被挤出、过期，或条目本来就从列表收进来（`openedFrom: 'page'` 的窗不进停泊表）的同样算「未就绪」；
   **开着的那一扇也带**，跟着窗里那份实例走：还没解出元数据时是「未就绪」，起播后同一枚翻成「已就绪」（`warmEntryIds` 因此把
-  开着的槽位也一起算进来，图标上那颗次级小点仍只落在停着的条目上）。形态与取色见 [徽标 / tag 样式](badge.md)「悬停提示里的 tag」。
+  开着的槽位也一起算进来，图标上那颗次级小点仍只落在停着的条目上）。取色按 [徽标 / tag 样式](badge.md)「语义色板」，形态见同篇「悬停提示里的 tag」。
   「已经能播」**在收起那一刻直接量**：`makeParked` 调 `isDockSurfacePlayable`（框体里有没有
   `readyState >= HAVE_METADATA` 的 `<video>`），量到就记成 `mediaReady: true`。不靠播放器事后上报——
   上报要跨组件树、要抢在槽位被换掉之前落进停泊表，任何一步错过图标就落成冷的；`reportMediaReady`
