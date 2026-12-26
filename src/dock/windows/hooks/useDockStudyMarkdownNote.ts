@@ -17,6 +17,7 @@ import type {
 import type { StudyRecord, StudyScope } from '@/utils/study-notes';
 import { useActiveStudy } from '@/study/hooks/useActiveStudy';
 import { useStudyNotes } from '@/study/hooks/useStudyNotes';
+import { recordFolderKey } from '@/study/utils/study';
 
 import type { DockMarkdownNote } from '../types';
 
@@ -40,20 +41,20 @@ export const useDockStudyMarkdownNote = ({
   relativePath,
 }: UseDockStudyMarkdownNoteOptions): DockMarkdownNote & { refresh: () => Promise<void> } => {
   const list = useStudyNotes({ preferCache: true, scope });
-  /** 后备窗口只在原分类内翻篇，引用层仍能查全部记录 */
+  /** 后备窗口只在当前篇所在文件夹内翻篇，引用层仍能查全部记录 */
   const target = useMemo<StudyRecord | undefined>(
     () =>
       list.records.find((record) => record.path === relativePath) ??
       list.records.find((record) => record.title === title),
     [list.records, relativePath, title],
   );
+  const folderKey = target === undefined ? undefined : recordFolderKey(target);
   const peers = useMemo(
     () =>
       list.records.filter(
-        (record) =>
-          target !== undefined && record.category === target.category,
+        (record) => folderKey !== undefined && recordFolderKey(record) === folderKey,
       ),
-    [list.records, target],
+    [list.records, folderKey],
   );
   const note = useActiveStudy({ notes: peers });
   const bootstrapped = useRef(false);
@@ -102,7 +103,7 @@ export const useDockStudyMarkdownNote = ({
   const baseOnPrevious = total > 1 ? note.previous : null;
 
   /**
-   * 文件列表：只在原分类内列这几篇，与页面预览同一套口径；点过去按记录路径打开。
+   * 文件列表：只在当前篇所在文件夹内列这几篇，与页面预览同一套口径；点过去按记录路径打开。
    */
   const documents = useMemo<MarkdownPreviewDocuments | undefined>(
     () =>

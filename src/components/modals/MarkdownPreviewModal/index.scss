@@ -164,10 +164,13 @@
   margin-bottom: 4px;
 }
 
-/* 加粗只换颜色、不加字重：用夹在正文与标题之间的 --app-ink-strong，避免和标题一样亮 */
+/*
+ * 加粗走 --app-ink-strong 与中等字重：颜色比正文深一档（浅色更黑 / 暗色更亮），
+ * 再加 500 字重，与普通正文拉开对比；仍比标题（ink + 600 字重）轻一档，不像小标题。
+ */
 .prose strong {
   color: var(--app-ink-strong);
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .prose a {

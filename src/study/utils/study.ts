@@ -13,6 +13,14 @@ import type { StudyRecord } from '@/utils/study-notes';
 export const isDirectoryNote = (record: StudyRecord): boolean =>
   record.path.endsWith('/目录.md') || record.title.trimEnd().endsWith('· 目录');
 
+/**
+ * 一篇笔记所在文件夹的路径键（去掉文件名）：`study/database/主题/实体.md` → `study/database/主题`。
+ * 后备窗拿不到页面当时的下钻层级，按这份目录键把翻篇 / 文件列表收窄到同一文件夹，
+ * 与页面弹窗「只在当前文件夹内翻篇」同一口径。
+ */
+export const recordFolderKey = (record: StudyRecord): string =>
+  record.path.split('/').slice(0, -1).join('/');
+
 /** 目录篇的徽标文案：与网格 / 表格同一套判定 */
 export const DIRECTORY_TAG_LABEL = '目录';
 
