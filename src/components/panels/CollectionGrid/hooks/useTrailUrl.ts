@@ -82,21 +82,31 @@ export const useTrailWithUrl = <Entry>(
     [navigate, param, pathname, search, storageKey],
   );
 
-  /** 兜底恢复的层级补写进地址栏（replace，不多攒历史）：刷新 / 分享链接仍回到这一层 */
-  const restored = raw === null && storedKeys.length > 0;
+  /**
+   * 兜底恢复的层级：挂载那一帧地址栏缺参且本地有值时，补写进地址栏（replace，不多攒历史）。
+   * 只在挂载帧判断一次——之后用户主动回根 / 摘参，地址栏再缺参也不能把本地层级弹回去。
+   */
+  const [restoreOnMount] = useState(
+    () => raw === null && storedKeys.length > 0,
+  );
   const restoreRef = useRef(false);
 
   useEffect(() => {
-    if (!restored || restoreRef.current) {
+    if (restoreRef.current) {
       return;
     }
 
     restoreRef.current = true;
+
+    if (!restoreOnMount) {
+      return;
+    }
+
     navigate(
       buildQueryUrl(pathname, search, param, encodeTrailKeys(storedKeys)),
       { replace: true },
     );
-  }, [navigate, param, pathname, restored, search, storedKeys]);
+  }, [navigate, param, pathname, restoreOnMount, search, storedKeys]);
 
   return useCollectionTrail(root, keys, onKeysChange);
 };
