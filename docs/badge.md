@@ -85,6 +85,20 @@
 | 字 | 中性 `--app-tag-ink`，语义色 `--app-tag-ink-<color>` | `--app-ink-faint` 当 tag 字色（那是弱化说明文字，不是标签字） |
 | 形 | 圆角 4px、左右 padding 4–7px、`line-height: 1.4`，与 Badge 同档 | 胶囊 `999px`、松垮 padding |
 
+## 悬停提示里的 tag
+
+tip 的底是**反转**的（`.app-tip`：`--app-ink` 68% 作底、`--app-surface` 作字，浅色主题深底浅字、
+暗色主题浅底深字），上面那张按页面面（白卡 / 画布 / 网格凹槽）定的色板在这里一律不成立：
+`light` 档套上来，浅色主题是白块压深底、暗色主题是暗块压浅底，都比正文还抢眼。
+
+- **底**取 tip 自己的字色低 alpha：`color-mix(in srgb, currentColor 16%, transparent)`，字色不动；
+  换了 `tipDark` 这类 tone 也跟着走，不另写一套。
+- **形**与 tag 同档：圆角 4px、左右 `5px`、字号 `11px`、`line-height: 1.45`，不写成胶囊。
+- **文案压到三个字**（现在只有「已就绪」「未就绪」两档）：它是状态词，解释句不塞进 tag；
+  一条提示里只放一枚，且只表状态、不兼表分类。
+- 落在 `src/dock/dock-bar/index.scss`（`entryTipTag`），与同一条 tip 里另外两段一起排：动作前缀退一档、
+  标题满色加半档字重、状态 tag 收尾，口径见 [程序坞布局与动画](dock-visuals.md)「视觉与位置」。
+
 ## 外观与尺寸
 
 - 圆角 `sm` = 4px、左右内边距 4px 由 `main.tsx` 的 theme 统一给，业务不传 `radius` / 自定义 padding。

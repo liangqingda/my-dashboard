@@ -36,29 +36,85 @@ import styles from './index.scss';
 /** 放大影响范围：以图标边长为基准，指针离得越远越接近原尺寸 */
 const MAGNIFY_REACH_RATIO = 2.4;
 
-/** 程序坞条目 tip 文案：编辑态是移除；否则按「恢复 / 收起 / 打开」取动作前缀，保活后缀单独挂 */
+/**
+ * 程序坞条目 tip 的三段文案：动作前缀、标题、保活状态。
+ *
+ * 分段是为了分开配色（前缀压一档、标题满色、状态收成一枚 tag），所以整句另拼一份给
+ * `aria-label`——读屏读不出分色，得拿完整的一句话。
+ */
+type DockEntryLabel = {
+  /** 动作前缀：编辑态是移除，否则是恢复 / 收起 / 打开 */
+  action: string;
+  /** tip 里提亮的那一段：条目标题 */
+  title: string;
+  /** 停着的那份实例还在时才有：点开要不要重读 */
+  status: string | null;
+  /** 整句说法：`aria-label` 用 */
+  ariaLabel: string;
+};
+
+/**
+ * 保活状态：只有「实例还停着、这一扇又没开着」的条目才带一枚——
+ * 说的就是点开它还要不要等那一下。
+ */
+const resolveStatus = ({
+  active,
+  parked,
+  warm,
+}: {
+  active: boolean;
+  parked: boolean;
+  warm: boolean;
+}): string | null => {
+  if (!parked || active) {
+    return null;
+  }
+
+  return warm ? '已就绪' : '未就绪';
+};
+
 const resolveEntryLabel = ({
   active,
   editActive,
   hovered,
-  keptHint,
+  parked,
   title,
+  warm,
 }: {
   active: boolean;
   editActive: boolean;
   hovered: boolean;
-  keptHint: string;
+  parked: boolean;
   title: string;
-}): string => {
+  warm: boolean;
+}): DockEntryLabel => {
   if (editActive) {
-    return `从程序坞移除「${title}」`;
+    return {
+      action: '从程序坞移除',
+      ariaLabel: `从程序坞移除「${title}」`,
+      status: null,
+      title,
+    };
   }
 
   if (hovered) {
-    return `恢复到「${title}」`;
+    return {
+      action: '恢复到',
+      ariaLabel: `恢复到「${title}」`,
+      status: null,
+      title,
+    };
   }
 
-  return `${active ? '收起' : '打开'}「${title}」${keptHint}`;
+  const status = resolveStatus({ active, parked, warm });
+  const action = active ? '收起' : '打开';
+
+  return {
+    action,
+    ariaLabel: `${action}「${title}」${status === null ? '' : `（${status}）`}`,
+    status,
+    title,
+  };
 };
 
 const DockBar = () => {
@@ -230,18 +286,13 @@ const DockBar = () => {
                 const parked = parkedEntryIds.includes(entry.id);
                 /** 停着的那份已经解出元数据、点开不用重读：才点亮就绪次级小点 */
                 const warm = warmEntryIds.includes(entry.id);
-                let keptHint = '';
-
-                if (parked && !active) {
-                  keptHint = warm ? '（已就绪，点开即看）' : '（保留中，未读取）';
-                }
-
-                const label = resolveEntryLabel({
+                const entryLabel = resolveEntryLabel({
                   active,
                   editActive,
                   hovered,
-                  keptHint,
+                  parked,
                   title: entry.title,
+                  warm,
                 });
                 /** 强行 hover 态：按满格 hover 倍率摆住并压过邻格，指针放大不覆盖它 */
                 const hoverStyle = hovered
@@ -254,14 +305,28 @@ const DockBar = () => {
                 return (
                   <Tooltip
                     key={entry.id}
-                    label={label}
+                    label={
+                      <>
+                        <span className={styles.entryTipAction}>
+                          {entryLabel.action}
+                        </span>
+                        <span className={styles.entryTipName}>
+                          {`「${entryLabel.title}」`}
+                        </span>
+                        {entryLabel.status === null ? null : (
+                          <span className={styles.entryTipTag}>
+                            {entryLabel.status}
+                          </span>
+                        )}
+                      </>
+                    }
                     position="top"
                     transitionProps={{ duration: 80 }}
                     withArrow
                     withinPortal
                   >
                     <UnstyledButton
-                      aria-label={label}
+                      aria-label={entryLabel.ariaLabel}
                       aria-pressed={editActive ? undefined : active}
                       className={styles.dockItem}
                       data-active={active ? 'true' : undefined}

@@ -285,7 +285,8 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 - **停着不算「开着」**：`windowSlot` 为空，图标不激活、`hoverEntryId` 为空、单键 `M` 也落不到它（modalStack 在
   `opened` 转假时已注销）。
 - **图标上的冷热标记分两层**：`parkedEntryIds` 是「实例还留着」，`warmEntryIds` 是「已经能播」。
-  两者都是压在激活主标记之下的次级提示：前者挂最暗的次级点、tip 写「（保留中，未读取）」；后者换半透明小点、tip 写「（已就绪，点开即看）」。
+  两者都是压在激活主标记之下的次级提示：前者挂最暗的次级点、tip 末尾一枚「未就绪」tag；
+  后者换半透明小点、tip 末尾换成「已就绪」tag（tag 的形态与取色见 [徽标 / tag 样式](badge.md)「悬停提示里的 tag」）。
   「已经能播」**在收起那一刻直接量**：`makeParked` 调 `isDockSurfacePlayable`（框体里有没有
   `readyState >= HAVE_METADATA` 的 `<video>`），量到就记成 `mediaReady: true`。不靠播放器事后上报——
   上报要跨组件树、要抢在槽位被换掉之前落进停泊表，任何一步错过图标就落成冷的；`reportMediaReady`

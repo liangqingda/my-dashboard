@@ -264,6 +264,40 @@
   transform: translateX(-50%);
 }
 
+/*
+ * 条目 tip 的三段分开配色：动作前缀压一档、标题满色加半档字重、保活状态收成一枚 tag。
+ *
+ * 状态 tag 不吃全站 tag 色板（`--app-tag-bg-*` / `--app-tag-ink-*` 是按页面白卡、画布、
+ * 网格凹槽这三种面定的）：tip 的底是反转的——浅色主题深底浅字、暗色主题浅底深字——
+ * 那套色板套上来两种主题各翻成一块比正文还抢眼的亮块 / 暗块，正是 `docs/badge.md` 里
+ * 禁的那一条。所以底色改取 tip 自己的字色按透明度分档：`currentColor` 跟着 tip 的色调走，
+ * 换了 `tipDark` 这类 tone 也不用再写一套。
+ *
+ * 前缀压到 74%：再淡（66%）浅色主题下压着 68% 墨底的对比就掉到 4.2，低于正文那一档；
+ * 深浅两档的差别交给字重一起撑——标题 600、前缀 400。
+ */
+.entryTipAction {
+  color: color-mix(in srgb, currentColor 74%, transparent);
+}
+
+/* 标题：tip 里唯一的满色，长文件名折行时也只有这一截铺宽 */
+.entryTipName {
+  font-weight: 600;
+}
+
+/* 状态：形态与 tag 同档（4px 圆角、紧凑内边距、11px），字色不动、只垫一层淡底 */
+.entryTipTag {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 4px;
+}
+
 /* 图标内容：飞入完成后由 0.24 长到 1 */
 .dockIcon {
   display: grid;

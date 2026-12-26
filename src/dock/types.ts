@@ -173,12 +173,12 @@ export type DockContextValue = {
   receivingIds: readonly string[];
   /**
    * 收进程序坞但实例还留着的那几条 id（见 `docs/dock.md` 的「收坞不卸载」）：
-   * 图标上挂次级暗点、tip 里注明「已保留」，再点不重新取数。
+   * 图标上挂次级暗点、tip 末尾一枚「未就绪」tag，再点不重新取数。
    * 实例有数量与时长上限，被挤掉 / 过期后自动从这里消失。
    */
   parkedEntryIds: readonly string[];
   /**
-   * 停着、且媒体已经就绪的那几条 id：图标上挂半透明小点，tip 写「点开即看」。
+   * 停着、且媒体已经就绪的那几条 id：图标上挂半透明小点，tip 末尾换成「已就绪」tag。
    * 只停着还没解出元数据的不在里面——「收进去」不等于「能播」。
    */
   warmEntryIds: readonly string[];
