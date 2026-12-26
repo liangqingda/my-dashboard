@@ -13,14 +13,14 @@
   overflow: clip;
 }
 
-/* 折起处的渐隐：贴住裁切边、渐到凹槽底色（分组段就铺在这块凹槽上） */
+/* 折起处的渐隐：贴住裁切边、渐到凹槽底色（分组段就铺在这块凹槽上）。
+   高度由组件按露出来的那截第三行给（内联 `height`），不在这里写死 */
 .fade {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  height: 48px;
-  background: linear-gradient(to bottom, transparent, var(--app-content-well-bg));
+  background: linear-gradient(to bottom, transparent 15%, var(--app-content-well-bg));
   pointer-events: none;
 }
 
