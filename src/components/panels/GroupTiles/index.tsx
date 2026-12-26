@@ -1,13 +1,13 @@
 /**
- * 分组段里的瓦片网格：一进来只摊满两行，第三行露出大半截、由下缘渐隐压住，
- * 再摆一条「展开」条——与技术笔记预览弹窗里代码块的收法同一套（裁到上限行数、贴裁切边渐隐、整条按钮摊开）。
+ * 分组段体里的瓦片网格：按「一屏」贪婪铺——剩余空间够几行就摊几行，摊不下的下一行被下缘渐隐压住，
+ * 再摆一条「展开」条（与技术笔记预览弹窗里代码块同一个意思：裁到边界、贴边渐隐、整条按钮摊开）。
  *
- * 裁切高度按实测算，不写死：瓦片高度随列宽变（16:10 图源位 + 名称 + 补充信息），
- * 列宽又由容器宽度折。这里量出每行的顶与底，裁到第 `rowLimit` 行的底再加下一行的 `PREVIEW_RATIO`。
- * 列数 / 字号变化（窗口缩放、侧栏开合、字体度量变化）由 ResizeObserver 与窗口 resize 共同重算；
- * 行数没超过上限时整块不裁，也不出那颗按钮。
+ * 裁切点按实测算，既不写死行数也不写死像素：段体铺在滚动视口里，一段最多占到「一屏」——
+ * 视口可视高减去展开条要占的那点高度；屏幕越高摊得越多，窗口一改就重量。
+ * 瓦片高度随列宽变（16:10 图源位 + 名称 + 补充信息），所以行按实测矩形归，不靠固定行高推算。
+ * 内容本来就装得下时整块不裁，也不出那颗按钮。
  *
- * 网格排布（列宽基准、间距）仍归调用方的 `.tileGrid`，这里只给裁切盒、渐隐与展开条。
+ * 网格排布（列宽基准、间距）仍归调用方那套网格类（`gridClassName`），这里只给裁切盒、渐隐与展开条。
  */
 
 import type { CSSProperties } from 'react';
@@ -21,34 +21,52 @@ import type { GroupTilesProps } from './types';
 
 import styles from './index.scss';
 
-/** 默认先摊两行：组多、条目多的页（程序坞页、笔记页）也不至于一进页面就铺出一长条 */
-const DEFAULT_ROW_LIMIT = 2;
+/** 展开条连同它的上间距：裁切点要给这条留住，否则按钮被推到视口外 */
+const TOGGLE_RESERVE = 40;
 
-/** 第三行露几成：留大半截在渐隐底下，看得出下面还有东西 */
-const PREVIEW_RATIO = 0.6;
+/** 被裁开的那一行露出不到这么多像素就干脆不露：一条细缝比看不见更闹心 */
+const MIN_PREVIEW = 16;
 
-/** 裁切盒：高度裁到哪、渐隐盖多高（渐隐正好盖住露出来的那截） */
+/** 一屏里连这么多像素都不剩时就不裁了（窗口小到放不下一行）：整页自己滚更清楚 */
+const MIN_CLIP = 120;
+
+/** 裁切盒：高度裁到哪、渐隐盖多高（渐隐正好盖住被裁开的那一截） */
 type TileClip = {
   fade: number;
   height: number;
+};
+
+/** 一段最多摊「一屏」：找到最近的滚动容器，按它的可视高算 */
+const findViewport = (from: HTMLElement): HTMLElement | null => {
+  let node = from.parentElement;
+
+  while (node !== null) {
+    const { overflowY } = window.getComputedStyle(node);
+
+    if ((overflowY === 'auto' || overflowY === 'scroll') && node.clientHeight > 0) {
+      return node;
+    }
+
+    node = node.parentElement;
+  }
+
+  return null;
 };
 
 const GroupTiles = ({
   children,
   count,
   gridClassName,
-  rowLimit = DEFAULT_ROW_LIMIT,
   unit,
 }: GroupTilesProps) => {
   const [expanded, setExpanded] = useState(false);
-  /** null = 行数没超过上限，整块照常铺开、不出展开条 */
+  /** null = 内容装得下，整块照常铺开、不出展开条 */
   const [clip, setClip] = useState<TileClip | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
 
   /**
-   * 量行：同一行的瓦片顶边相同（网格按行铺），只记每行的顶与最低的底边。
-   * 观察的是网格本身：换列数、换字号都会让它改尺寸，而外框的裁切不改网格自身的排版，不会自激。
-   * 窗口尺寸单独再听一道——布局宽度变了但网格尺寸恰好没动（快照、缩放档）时也能重算。
+   * 量行与视口：行按每块瓦片的实测顶、底归（同行的块顶相同），裁切点取「一屏高 − 展开条」。
+   * 观察网格（换列数、换字号）与滚动视口（窗口缩放、面板开合），外框的裁切不改网格排布，不会自激。
    */
   useLayoutEffect(() => {
     const frame = frameRef.current;
@@ -75,29 +93,64 @@ const GroupTiles = ({
         return [...acc, { bottom, top }];
       }, []);
 
-      const lastFullRow = rows.at(rowLimit - 1);
-      const nextRow = rows.at(rowLimit);
+      const viewport = findViewport(grid);
+      /**
+       * 这一段从段头往下占的地方（段头 + 段头与段体之间那段空隙）：一屏的预算要从这里起算，
+       * 否则第一段的裁切点加展开条会整体顶出视口下沿，按钮得滚一下才看得见。
+       */
+      const section = grid.closest('section');
+      const chrome =
+        section === null
+          ? 0
+          : Math.max(
+              Math.round(
+                grid.getBoundingClientRect().top -
+                  section.getBoundingClientRect().top,
+              ),
+              0,
+            );
+      /** 找不到滚动容器（整页在窗口里滚）时按窗口高估一档，扣掉页面头部与路径条 */
+      const available = Math.max(
+        (viewport === null ? window.innerHeight - 120 : viewport.clientHeight) -
+          chrome -
+          TOGGLE_RESERVE,
+        0,
+      );
+      const contentBottom = rows.at(-1)?.bottom ?? 0;
 
-      /** 只摊到上限行数（或更少）就没有可裁的；下一行整行在底下时才谈得上「露一截」 */
-      if (lastFullRow === undefined || nextRow === undefined) {
+      /** 装得下、或窗口小到连一行都放不进（不足一档）时都不裁，让整页自己滚 */
+      if (contentBottom <= available || available < MIN_CLIP) {
         setClip((prev) => (prev === null ? prev : null));
         return;
       }
 
-      const fade = Math.round((nextRow.bottom - nextRow.top) * PREVIEW_RATIO);
+      /** 最后一行完整收在裁切点上方的底边：渐隐从这里起，盖住被裁开的那一行 */
+      const lastFullBottom = rows.reduce(
+        (bottom, row) =>
+          row.bottom <= available ? Math.max(bottom, row.bottom) : bottom,
+        0,
+      );
+      const partial = available - lastFullBottom;
+      const height = partial < MIN_PREVIEW ? lastFullBottom : available;
 
       setClip((prev) =>
-        prev !== null && prev.fade === fade && prev.height === lastFullRow.bottom + fade
+        prev !== null && prev.fade === height - lastFullBottom && prev.height === height
           ? prev
-          : { fade, height: lastFullRow.bottom + fade },
+          : { fade: height - lastFullBottom, height },
       );
     };
 
     measure();
 
+    const viewport = findViewport(grid);
     const observer = new ResizeObserver(measure);
 
     observer.observe(grid);
+
+    if (viewport !== null) {
+      observer.observe(viewport);
+    }
+
     window.addEventListener('resize', measure);
 
     return () => {
@@ -105,13 +158,13 @@ const GroupTiles = ({
       window.removeEventListener('resize', measure);
     };
     /** 条目数变了要重量一次：块数没变、内容换了的情况由上面的观察兜住 */
-  }, [count, rowLimit]);
+  }, [count]);
 
   const clamped = !expanded && clip !== null;
   const frameStyle: CSSProperties | undefined = clamped
     ? { maxHeight: clip.height }
     : undefined;
-  /** 渐隐盖住露出来的那一截：从上缘透明渐到凹槽底色 */
+  /** 渐隐盖住被裁开的那一截：从上缘透明渐到凹槽底色 */
   const fadeStyle: CSSProperties = { height: clip?.fade ?? 0 };
 
   return (
