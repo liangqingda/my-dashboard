@@ -11,6 +11,7 @@ import type {
   GridTileMediaBox,
   GridTileTag,
 } from '@/components/panels/GridTile/types';
+import type { GroupOpenDefault } from '@/hooks/useGroupCollapse';
 
 /** 路径条上的一段：除最后一段（当前文件夹）外都可点回那一层 */
 export type CollectionTrailItem = {
@@ -164,6 +165,16 @@ export type CollectionGridProps = {
    * 传 `entries-first`，条目全在前、文件夹垫底。
    */
   groupOrder?: CollectionGroupOrder;
+  /**
+   * 分组时首次进来展开哪几段：`all` 全都摊开（默认），`first` 只展开顺序上的第一段。
+   * 组多、一屏摊不下的页面（程序坞页）传 `first`，进页面先只露第一组。
+   */
+  groupDefaultOpen?: GroupOpenDefault;
+  /**
+   * 分组时打开某一段是否收起其它已展开的段（手风琴）：默认否，各段各管各的。
+   * 只在分组展示下生效；值由页面给（程序坞页读系统设置）。
+   */
+  groupAccordion?: boolean;
   /** 内部滚动视口：换筛选后由页面把滚动位置拉回顶部 */
   viewportRef?: Ref<HTMLDivElement>;
   /** 正在读取：盖一层轻量遮罩，旧内容留在下面不清空闪烁 */

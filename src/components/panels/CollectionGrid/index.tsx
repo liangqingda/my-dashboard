@@ -57,12 +57,17 @@ const FOLDER_GROUP_LABEL = '文件夹';
 /** 分组段就是 `GroupSections` 认的 { 段键 / 段名 / 条数 / 段体 } 四件 */
 type TileSection = GroupSectionItem<string>;
 
+/** 平铺（不分组）时没有段键可给：用模块级常量，不为每帧新建一份空数组 */
+const EMPTY_GROUP_KEYS: string[] = [];
+
 const CollectionGrid = ({
   countUnit,
   empty,
   entries,
   folders,
   grouped = false,
+  groupAccordion = false,
+  groupDefaultOpen = 'all',
   groupOrder = 'folders-first',
   loading = false,
   onOpenEntry,
@@ -87,16 +92,40 @@ const CollectionGrid = ({
   const gridStyle = { '--tile-width': `${tileWidth}px` } as CSSProperties;
 
   /**
-   * 分组收起状态：只在会话内留着，下钻换层不清空——同一个类型段在每一层都保持同一档，
-   * 免得每进一个分类就重新展开一遍。
+   * 分组时把这一层的条目按类型归段；平铺时不算，段序与段内顺序见 `utils/group-entries`。
+   * 段落归并在折叠状态之前算：默认只展开第一段、打开一组收其它，都按这一份渲染顺序认。
    */
-  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
-
-  /** 分组时把这一层的条目按类型归段；平铺时不算，段序与段内顺序见 `utils/group-entries` */
   const sections = useMemo(
     () => (grouped ? groupCollectionEntries(entries) : []),
     [entries, grouped],
   );
+
+  /** 段键按渲染顺序排：与下面 `orderSections` 的先后同一口径，折叠口径才认得出「第一组」 */
+  const groupKeys = useMemo<string[]>(() => {
+    if (!grouped) {
+      return EMPTY_GROUP_KEYS;
+    }
+
+    const entryKeys = sections.map((section) => section.key);
+
+    if (folders.length === 0) {
+      return entryKeys;
+    }
+
+    return groupOrder === 'entries-first'
+      ? [...entryKeys, FOLDER_GROUP_KEY]
+      : [FOLDER_GROUP_KEY, ...entryKeys];
+  }, [folders.length, groupOrder, grouped, sections]);
+
+  /**
+   * 分组收起状态：只在会话内留着，下钻换层不清空——同一个类型段在每一层都保持同一档，
+   * 免得每进一个分类就重新展开一遍。初始展开与「只留一组」按页面给的入参走，不传就是全展开、各段独立。
+   */
+  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>({
+    accordion: groupAccordion,
+    defaultOpen: groupDefaultOpen,
+    keys: groupKeys,
+  });
 
   const renderFolderTile = (folder: CollectionFolder) => (
     <GridTile

@@ -11,6 +11,8 @@
  * 段头外观与页面路径条同一档，段前图标取侧栏那一枚；**每一段都能点**——点分组 / 页面去那一页，
  * 点文件夹去那一层（落点判据见 `./utils` 的 `dockGroupTrail`）。段头整行仍是折叠的点击区，
  * 但段名那一块（路径）自己接住点击：点路径只跳转，不会顺手把组折起来。
+ * 组多、一屏摊不下，所以**进页面只展开第一组**；打开一组时要不要收起其它组读系统设置
+ * （「程序坞 > 分组展开」，默认「只留一组」）。
  * 这一页不画坞条（`useDockBarHidden`）：页面本身就在展示坞里的东西，底部再压一条只是重复。
  *
  * 没有层级可退，所以不给路径条（`CollectionGrid` 的 `trail` 不传就不画），正文直接是一列分组瓦片。
@@ -38,6 +40,7 @@ import { sortDockEntriesByKind } from '@/dock/utils/dock-groups';
 import { dockSourceKey } from '@/dock/utils/dock-source-group';
 import { useMediaCover } from '@/hooks/useMediaCover';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
+import { useSettings } from '@/settings/hooks/useSettings';
 import { formatDateTime } from '@/utils/format';
 import { coverSlotFor } from '@/utils/media-cover';
 import { thumbSizeFor } from '@/utils/thumb-size';
@@ -81,6 +84,8 @@ const resolveEntryTag = (
 const Dock = () => {
   const { entries, remove, restore, warmEntryIds } = useDock();
   const navigate = useNavigate();
+  /** 分组展开口径：进页面只展开第一组，打开一组时收不收起其它组读系统设置（默认收） */
+  const { settings } = useSettings();
   /** 封面档与播放器名跟文件页设置面板同一份：那边改了，这一页的图当场换 */
   const { imageThumbStyle, videoApp, videoThumbStyle } = useMediaCover();
   /** 缩略图请求档位按一格宽度换算：列宽会被余量再摊宽一点，不为此多抬一档 */
@@ -190,6 +195,9 @@ const Dock = () => {
         }}
         entries={tiles}
         folders={NO_FOLDERS}
+        groupAccordion={settings.dockGroupAccordion}
+        /* 组多、一屏摊不下：进页面先只展开第一组，其余等点开再看 */
+        groupDefaultOpen="first"
         grouped
         onOpenEntry={restore}
         onOpenFolder={IGNORE_FOLDER}

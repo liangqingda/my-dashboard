@@ -1,6 +1,6 @@
 /**
  * 系统设置面板：外观（配色、毛玻璃浓度与网站背景）、
- * 程序坞（收坞按钮口径与视频缓存上限）、弹窗（预览续读 / 续播）、
+ * 程序坞（收坞按钮口径、视频缓存上限与分组展开）、弹窗（预览续读 / 续播）、
  * 预览（Markdown / 图片 / 视频打开即全屏）、全站快捷键速查。
  *
  * 字段外观与分组走 `FreePanelGroup` / `FreePanelField`，这里只排字段与取值范围；
@@ -33,6 +33,7 @@ import { baseNameOfPath } from '@/pages/Files/utils/files';
 import {
   COLOR_SCHEME_OPTIONS,
   DOCK_BUTTON_OPTIONS,
+  DOCK_GROUP_ACCORDION_OPTIONS,
   DOCK_STEP_SCOPE_OPTIONS,
   DOCK_VIDEO_LIMIT_OPTIONS,
   GLASS_STRENGTH_STEP,
@@ -155,6 +156,18 @@ const SettingsPanel = ({
             }
             size="xs"
             value={settings.dockStepScope}
+          />
+        </FreePanelField>
+        {/* 程序坞页的分组交互：打开一组时是否收起其它组（那一页默认只展开第一组） */}
+        <FreePanelField label="分组展开" wide>
+          <SegmentedControl
+            data={DOCK_GROUP_ACCORDION_OPTIONS}
+            fullWidth
+            onChange={(value) =>
+              onChange({ dockGroupAccordion: value === 'on' })
+            }
+            size="xs"
+            value={settings.dockGroupAccordion ? 'on' : 'off'}
           />
         </FreePanelField>
         {/* 选几个就留几个：坞里的视频图标格位与停泊保活份数是同一个数 */}

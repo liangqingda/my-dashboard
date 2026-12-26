@@ -29,6 +29,8 @@ export const DOCK_VIDEO_LIMIT_MAX = 4;
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   colorScheme: 'light',
   dockButton: 'collect',
+  /* 打开一组收其它：与程序坞页「默认只展开第一组」同一套口径，同时只留一组摊开 */
+  dockGroupAccordion: true,
   /* 跨组切整条程序坞：与加这项设置之前的口径一致，不动设置就还是原来那条路 */
   dockStepScope: 'all',
   dockVideoLimit: DOCK_VIDEO_LIMIT_MIN,

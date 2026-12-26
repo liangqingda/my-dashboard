@@ -94,6 +94,10 @@ export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
     return {
       colorScheme: readColorScheme(parsed.colorScheme),
       dockButton: readDockButton(parsed.dockButton),
+      dockGroupAccordion: readFlag(
+        parsed.dockGroupAccordion,
+        DEFAULT_APP_SETTINGS.dockGroupAccordion,
+      ),
       dockStepScope: readDockStepScope(parsed.dockStepScope),
       dockVideoLimit: readDockVideoLimit(parsed.dockVideoLimit),
       glassStrength: readGlassStrength(parsed.glassStrength),

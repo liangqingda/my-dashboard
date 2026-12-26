@@ -33,6 +33,12 @@ export type AppSettings = {
   /** header 收坞按钮点一下：`collect` 只加入程序坞、`minimize` 收进并关闭弹窗 */
   dockButton: DockButtonMode;
   /**
+   * 程序坞页的分组交互：打开某一组时是否收起其它展开的组。
+   * 默认开——那一页组多，默认只展开第一组，同一时刻只留一组摊开才说得通；
+   * 关掉就退回「各段各管各的」，想同时摊开几组都行。
+   */
+  dockGroupAccordion: boolean;
+  /**
    * 坞窗「上一个 / 下一个」（header 箭头、`←` / `→`、`[` / `]`、`⌘←` / `⌘→`）切哪份格子：
    * `all` 跨组切整条程序坞，`group` 只在程序坞页上它所在的那一组里绕
    */

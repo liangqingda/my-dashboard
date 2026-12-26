@@ -39,6 +39,12 @@ export const DOCK_STEP_SCOPE_OPTIONS = [
   { label: '全部', value: 'all' },
 ];
 
+/** 程序坞页分组展开的两档文案：打开一组时收起其它组，还是各段各管各的 */
+export const DOCK_GROUP_ACCORDION_OPTIONS = [
+  { label: '只留一组', value: 'on' },
+  { label: '可同时展开', value: 'off' },
+];
+
 /** 程序坞视频上限的档位：取值范围与设置里的校验同一份，选几个就留几个缓存 */
 export const DOCK_VIDEO_LIMIT_OPTIONS = Array.from(
   { length: DOCK_VIDEO_LIMIT_MAX - DOCK_VIDEO_LIMIT_MIN + 1 },
