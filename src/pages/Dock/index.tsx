@@ -20,7 +20,6 @@ import type {
   CollectionFolder,
 } from '@/components/panels/CollectionGrid/types';
 import type { GridTileTag } from '@/components/panels/GridTile/types';
-import { DOCK_KIND_LABEL } from '@/dock/constants';
 import { useDock } from '@/dock/hooks/useDock';
 import type { DockWindowKind } from '@/dock/types';
 import { sortDockEntriesByKind } from '@/dock/utils/dock-groups';
@@ -67,7 +66,7 @@ const Dock = () => {
   /** 缩略图请求档位按一格宽度换算：列宽会被余量再摊宽一点，不为此多抬一档 */
   const thumbSize = thumbSizeFor(DEFAULT_TILE_WIDTH);
 
-  /** 瓦片：一条坞条目一格，图源按封面档定，末行写种类与收起时间 */
+  /** 瓦片：一条坞条目一格，图源按封面档定，末行只写收起时间（种类已由图标与图源分开） */
   const tiles = useMemo<CollectionEntry[]>(
     () =>
       sortDockEntriesByKind(entries).map((entry) => {
@@ -92,7 +91,7 @@ const Dock = () => {
           ),
           key: entry.id,
           mediaBox: dockMediaBox(slot),
-          meta: `${DOCK_KIND_LABEL[entry.kind]} · ${formatDateTime(entry.createdAt)}`,
+          meta: formatDateTime(entry.createdAt),
           tag: resolveEntryTag(entry.kind, warm),
           title: entry.title,
         };

@@ -34,16 +34,6 @@ export const DOCK_KIND_ICON: Record<DockWindowKind, typeof IconFileText> = {
   'cli-commands': IconTerminal2,
 };
 
-/** 种类在条目瓦片上的中文名：一眼认出这一条是图、视频还是记录 */
-export const DOCK_KIND_LABEL: Record<DockWindowKind, string> = {
-  'markdown-preview': '文档',
-  'markdown-section': '区块',
-  'record-detail': '记录',
-  'image-preview': '图片',
-  'video-preview': '视频',
-  'cli-commands': '命令',
-};
-
 /** 程序坞条展开状态的存储键：刷新后按上次的展开 / 收起出现 */
 export const DOCK_OPEN_STORAGE_KEY = 'app:dock-open';
 
