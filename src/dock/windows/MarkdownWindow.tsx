@@ -11,7 +11,7 @@ import { useMemo } from 'react';
 
 import type { MarkdownPreviewMastered } from '@/components/modals/MarkdownPreviewModal';
 import { useMarkdownDockActions } from '@/components/modals/MarkdownPreviewModal/DockActions/hooks/useMarkdownDockActions';
-import { useSectionPreviewFilter } from '@/hooks/useSectionPreviewFilter';
+import { usePreviewKeywordFilter } from '@/hooks/usePreviewKeywordFilter';
 import { isLocalCapable } from '@/utils/app-mode';
 import {
   NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE,
@@ -159,8 +159,8 @@ const TechMarkdownFallbackBody = ({
   const { mastery } = note;
   const mastered = note.active?.mastered === true;
   const noteReady = note.active !== null;
-  /** 预览态正文筛选：与页面同一份条件（同一页面标识），后备路径也不丢 */
-  const filter = useSectionPreviewFilter(note.content ?? initialMarkdown ?? '', {
+  /** 关键词筛选：与页面同一份条件（同一页面标识），后备路径也不丢 */
+  const filter = usePreviewKeywordFilter({
     placeholder: TECH_PREVIEW_PLACEHOLDER,
     scope: entry.snapshot.storageScope,
   });
@@ -231,8 +231,8 @@ const StudyMarkdownFallbackBody = ({
     title: initialTitle ?? entry.snapshot.title,
     relativePath: entry.snapshot.relativePath,
   });
-  /** 预览态正文筛选：技术笔记与英语语法各按自己的页面标识记一套，与页面共用同一份条件 */
-  const filter = useSectionPreviewFilter(note.content ?? initialMarkdown ?? '', {
+  /** 关键词筛选：技术笔记与英语语法各按自己的页面标识记一套，与页面共用同一份词 */
+  const filter = usePreviewKeywordFilter({
     placeholder: STUDY_PREVIEW_PLACEHOLDER,
     scope,
   });

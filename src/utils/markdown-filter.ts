@@ -1,11 +1,9 @@
 /**
- * 预览正文的通用筛选：**全部 / 某个 `##` 小节** + 关键词，按标题块裁正文。
+ * 预览正文的通用筛选：按标题块裁正文，保留命中块与它们的祖先标题。
  *
- * 技术笔记、学习笔记、文件页这类「没有固定文档语义」的 Markdown 都用这一份：
- * 范围档取二级标题的标题原文（同名小节合并成一档），关键词按块内任意文本（含标题）匹配，
- * 两档同时生效即「与」。英语笔记（讲解 / 习题 / 错题）与公考（错题 / 练习历史）的语义档
- * 不进这里——那些在各自页面的 `utils/filter-markdown.ts`；公考只有「全部 / 某小节」这一档
- * 回来复用本文件，避免同一段裁块逻辑写第三份。
+ * 技术笔记、学习笔记、文件页只按关键词筛（不传 `scope`）；公考另有一档
+ * 「某个 `##` 小节」的范围，传 `scope` 复用同一份裁块遍历，免得同一段逻辑写两遍。
+ * 英语笔记（讲解 / 习题 / 错题）的语义档留在它自己的 `utils/filter-markdown.ts`，不进这里。
  *
  * 只删不改：返回的仍是合法 Markdown；编辑与保存始终用未筛选的原文。
  */
@@ -20,10 +18,10 @@ import type { MarkdownChunk } from '@/utils/markdown-chunks';
 /** 范围档「全部内容」的取值；其余档是小节标题原文 */
 export const MARKDOWN_ALL_SCOPE = 'all';
 
-/** 通用预览筛选条件：范围 + 关键词 */
-export type MarkdownSectionFilterCondition = {
-  /** `all` 或某个 `##` 小节的标题原文 */
-  scope: string;
+/** 通用预览筛选条件 */
+export type MarkdownFilterCondition = {
+  /** 只留这个 `##` 小节里的内容；不传或传 `all` 表示全部，只按关键词筛 */
+  scope?: string;
   keyword: string;
 };
 
@@ -58,8 +56,7 @@ const sectionTitleOf = (
 /**
  * 当前正文里能当范围档的小节标题：按出现顺序、同名合并。
  *
- * 下拉里除「全部内容」之外就列这一份；当前文档没有 `##` 小节时返回空数组，
- * 面板只留关键词一档。
+ * 给需要「按小节筛」的调用方（公考下拉）用；只按关键词筛的调用方不需要它。
  */
 export const listMarkdownSections = (markdown: string): string[] => {
   const sections: string[] = [];
@@ -80,30 +77,33 @@ export const listMarkdownSections = (markdown: string): string[] => {
 };
 
 /**
- * 按「范围 + 关键词」裁正文。
- *
- * 保留命中的块与它们的祖先标题（祖先只出标题、不出正文），没命中的同级正文一律不出现。
+ * 按条件裁正文。
  *
  * @param markdown 文档原文
- * @param condition 范围（`all` / 小节标题）+ 关键词
+ * @param condition 关键词；需要按小节收时再给 `scope`
  * @returns 只含命中内容的 Markdown；一条都不命中时返回空串
  */
-export const filterMarkdownSections = (
+export const filterMarkdown = (
   markdown: string,
-  condition: MarkdownSectionFilterCondition,
+  condition: MarkdownFilterCondition,
 ): string => {
   const keyword = condition.keyword.trim().toLowerCase();
   const { scope } = condition;
+  const section =
+    scope === undefined || scope === MARKDOWN_ALL_SCOPE ? null : scope;
 
-  if (scope === MARKDOWN_ALL_SCOPE && keyword === '') {
+  if (section === null && keyword === '') {
     return markdown;
   }
 
   const chunks = splitMarkdownChunks(markdown);
-  const sections = chunks.map((_, index) => sectionTitleOf(chunks, index));
+  const sections =
+    section === null
+      ? null
+      : chunks.map((_, index) => sectionTitleOf(chunks, index));
   const hit = chunks.map(
     (chunk, index) =>
-      (scope === MARKDOWN_ALL_SCOPE || sections[index] === scope) &&
+      (sections === null || sections[index] === section) &&
       (keyword === '' || chunkText(chunk).toLowerCase().includes(keyword)),
   );
 

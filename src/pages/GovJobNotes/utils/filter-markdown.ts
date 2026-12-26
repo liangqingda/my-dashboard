@@ -22,7 +22,7 @@ import {
   splitMarkdownChunks,
 } from '@/utils/markdown-chunks';
 import type { MarkdownChunk } from '@/utils/markdown-chunks';
-import { filterMarkdownSections } from '@/utils/markdown-filter';
+import { filterMarkdown } from '@/utils/markdown-filter';
 
 import {
   PREVIEW_HISTORY_SCOPE,
@@ -150,7 +150,7 @@ export const filterGovJobMarkdown = (
 
   /** 错题与练习历史是公考自己的语义档；其余（全部 / 某小节）走通用裁块 */
   if (scope !== PREVIEW_WRONG_SCOPE && scope !== PREVIEW_HISTORY_SCOPE) {
-    return filterMarkdownSections(markdown, { keyword, scope });
+    return filterMarkdown(markdown, { keyword, scope });
   }
 
   const chunks = splitMarkdownChunks(markdown);

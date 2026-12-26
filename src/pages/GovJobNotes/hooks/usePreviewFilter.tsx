@@ -113,11 +113,13 @@ export const usePreviewFilter = (
           navigation={navigation}
           onKeywordChange={setKeyword}
           onReset={reset}
-          onScopeChange={setScope}
           placeholder="标题、题目、步骤里搜"
-          scope={effectiveScope}
-          scopeData={scopeData}
-          scopeLabel="筛选范围"
+          range={{
+            data: scopeData,
+            label: '筛选范围',
+            onChange: setScope,
+            value: effectiveScope,
+          }}
         />
       ),
     }),

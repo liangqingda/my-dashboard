@@ -32,10 +32,12 @@ const NoteFilter = ({
       navigation={navigation}
       onKeywordChange={onKeywordChange}
       onReset={onReset}
-      onScopeChange={(value) => onScopeChange(FILTER_SCOPE_CODEC.decode(value))}
       placeholder="题目、答案、讲解里搜"
-      scope={scope}
-      scopeData={SCOPE_SELECT_DATA}
+      range={{
+        data: SCOPE_SELECT_DATA,
+        onChange: (value) => onScopeChange(FILTER_SCOPE_CODEC.decode(value)),
+        value: scope,
+      }}
     />
   );
 };

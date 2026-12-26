@@ -10,7 +10,7 @@ import type {
   MarkdownPreviewNoteLink,
 } from '@/components/modals/MarkdownPreviewModal';
 import type { FreeModalBack } from '@/components/modals/FreeModal/types';
-import { useSectionPreviewFilter } from '@/hooks/useSectionPreviewFilter';
+import { usePreviewKeywordFilter } from '@/hooks/usePreviewKeywordFilter';
 import type { StudyRecord, StudyScope } from '@/utils/study-notes';
 
 import { PREVIEW_FILTER_PLACEHOLDER } from '../constants';
@@ -91,10 +91,10 @@ const NotePreviewModal = ({
   );
 
   /**
-   * 预览态正文筛选（按 `##` 小节 + 关键词）：按这一篇正文现算，引用层开的另一篇也各算各的；
-   * 条件按来源（技术笔记 / 英语语法）各记一套，与页面 / 程序坞后备窗共用。
+   * 预览态正文的筛选：只按关键词，条件按来源（技术笔记 / 英语语法）各记一套，
+   * 与页面弹窗、程序坞后备窗共用同一份词。
    */
-  const filter = useSectionPreviewFilter(body ?? '', {
+  const filter = usePreviewKeywordFilter({
     placeholder: PREVIEW_FILTER_PLACEHOLDER,
     scope,
   });
