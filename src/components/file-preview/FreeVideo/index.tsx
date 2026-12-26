@@ -76,6 +76,7 @@ const FreeVideo = ({
   onDoubleClick,
   onHoverFrameGrabberReady,
   onMediaReady,
+  onFrameReadyChange,
   onControlsVisibleChange,
   onPlayingChange,
   onProgress,
@@ -150,6 +151,9 @@ const FreeVideo = ({
       setStatus('ready');
       setBuffering(false);
       onMediaReady?.();
+    },
+    onFrameReady: (ready) => {
+      onFrameReadyChange?.(ready);
     },
     onStatus: setStatus,
     onVolume: setVolume,

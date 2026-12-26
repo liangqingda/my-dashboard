@@ -33,6 +33,7 @@ import { useParkedMediaLoad } from './hooks/useParkedMediaLoad';
 import { useRestartOnOpen } from './hooks/useRestartOnOpen';
 import { useSaveProgressOnClose } from './hooks/useSaveProgressOnClose';
 import { useFrameCapture } from './hooks/useFrameCapture';
+import { useFrameReady } from './hooks/useFrameReady';
 import { useMediaGate } from './hooks/useMediaGate';
 import { useVideoResume } from './hooks/useVideoResume';
 import { useVideoOverlays } from './hooks/useVideoOverlays';
@@ -142,6 +143,9 @@ const VideoPreviewModal = ({
   /** 报播放态：旧支迟到的回报带着旧钥匙，不会按到新支头上 */
   const reportPlaying = (value: boolean) =>
     setPlayingReport({ key: playingKey, playing: value });
+
+  /** 可见那一支解出帧没有：截图按钮按这一档禁用 */
+  const { captureReady, handleOwnFrameReady, handleOtherFrameReady } = useFrameReady({ anchorVisible: anchor.visible, activeItemId });
 
   useParkedMediaLoad({ opened, videoRef });
   useRestartOnOpen({ opened, resumeInScope, resumePlayback, videoRef });
@@ -312,18 +316,15 @@ const VideoPreviewModal = ({
   const footerActions = (
     <VideoFooterActions
       activeId={activeItem.id}
+      captureDisabled={!captureReady}
       capturing={capturing}
       dockWindow={dockWindow}
       episodeOpen={episodeOpen}
       externalApp={externalApp}
       items={items}
-      onCapture={
-        onCapture ? () => void capture(settings.captureDir) : undefined
-      }
+      onCapture={onCapture ? () => void capture(settings.captureDir) : undefined}
       onEpisodeChangeOpened={setEpisodeOpen}
-      onOpenExternal={
-        onOpenExternal ? () => onOpenExternal(activeItem.id) : undefined
-      }
+      onOpenExternal={onOpenExternal ? () => onOpenExternal(activeItem.id) : undefined}
       onPickDir={onPickDir}
       onSelect={jumpToItem}
       onSettingsChangeOpened={setSettingsOpen}
@@ -403,9 +404,7 @@ const VideoPreviewModal = ({
         shortcutHint: dockWindow ? '' : navShortcutHint,
         total: items.length,
       }}
-      onCapture={
-        onCapture ? () => void capture(settings.captureDir) : undefined
-      }
+      onCapture={onCapture ? () => void capture(settings.captureDir) : undefined}
       onClose={requestClose}
       onRequestDelete={onRequestDelete ? requestDelete : null}
       /* 程序坞窗在播放中 / 全屏时由媒体吃方向键，暂停时让回切坞窗口；页面窗按设置 */
@@ -453,6 +452,7 @@ const VideoPreviewModal = ({
                 /* 只有露出来的那一支说得清控制栏此刻亮没亮 */
                 onControlsVisibleChange={anchor.visible ? onControlsVisibleChange : undefined}
                 onDoubleClick={blocked ? undefined : toggleFullscreen}
+                onFrameReadyChange={handleOwnFrameReady}
                 onHoverFrameGrabberReady={anchor.visible ? handleHoverFrameGrabberReady : undefined}
                 onMediaReady={() => mediaGate.handleReady('own')}
                 /* 露出来的那一支才报播放态：藏着的那支停住时不该把别人的状态改掉 */
@@ -485,6 +485,7 @@ const VideoPreviewModal = ({
                 onCloseOverlay={closeOverlay}
                 onControlsVisibleChange={onControlsVisibleChange}
                 onDoubleClick={blocked ? undefined : toggleFullscreen}
+                onFrameReadyChange={handleOtherFrameReady}
                 onHoverFrameGrabberReady={handleHoverFrameGrabberReady}
                 onMediaReady={() => mediaGate.handleReady('other')}
                 onPlayingChange={reportPlaying}

@@ -46,6 +46,11 @@ export type UseVideoElementOptions = {
   onVolume: (volume: number) => void;
   /** 元数据拿到后再解出画面：避免加载态一直挂着 */
   onReady: () => void;
+  /**
+   * 已经解出一帧可取的画面（`loadeddata` / `canplay`）报 `true`；
+   * 解不了（`error`）报 `false`。调用方据此决定截图这类「要取当前帧」的入口能不能用。
+   */
+  onFrameReady: (ready: boolean) => void;
   /** 元数据拿到后写回画面比例（宽 / 高） */
   onAspect: (ratio: number) => void;
   /** 续播点：解出元数据后跳一次，只在这一支元素的生命周期里生效一次 */
@@ -60,6 +65,7 @@ export const useVideoElement = ({
   onBuffering,
   onCurrentTime,
   onDuration,
+  onFrameReady,
   onMuted,
   onPlaying,
   onProgress,
@@ -133,14 +139,17 @@ export const useVideoElement = ({
 
   const handleCanPlay: ReactEventHandler<HTMLVideoElement> = () => {
     onReady();
+    onFrameReady(true);
   };
 
   const handleError: ReactEventHandler<HTMLVideoElement> = () => {
     onStatus('error');
+    onFrameReady(false);
   };
 
   const handleLoadedData: ReactEventHandler<HTMLVideoElement> = () => {
     onReady();
+    onFrameReady(true);
   };
 
   const handleLoadedMetadata: ReactEventHandler<HTMLVideoElement> = () => {

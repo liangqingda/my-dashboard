@@ -112,6 +112,7 @@
 | `resume` | 可选。`{ time, duration }`：上次离开的秒数与那次片源时长；元数据到位后核对时长一致才跳一次，差距 > 1 秒、落在片头 3 秒内或片尾 5 秒内都不跳 |
 | `onProgress` | 可选。`(seconds, duration) => void`：`timeupdate` 与续播跳转时回调；播放器只报数，不判断值不值得记 |
 | `onMediaReady` | 可选。元数据到位、能播了才回调（`loadedmetadata` / `loadeddata` / `canplay` 各一次，幂等）；只报「能播」，不夹带进度。容器用它区分「实例还在」与「实例已经热了」 |
+| `onFrameReadyChange` | 可选。解出一帧可取的画面（`loadeddata` / `canplay`）报 `true`，解不了（`error`）报 `false`；与 `onMediaReady` 的区别：只拿到元数据不算有画面。容器用它禁用截图这类「要取当前帧」的入口 |
 | `onPlayingChange` | 可选。`(playing) => void`：`play` / `pause` 事件各回调一次（含切源与 `detached` 停泊时的暂停）；容器拿它决定方向键归媒体还是归外壳 |
 | `onControlsVisibleChange` | 可选。`(visible) => void`：控制栏显隐变化各回调一次（弹层压着时按「可见」报）。容器拿它判断键盘唤出选集前要不要先把控制栏亮出来 |
 | `nav` | 可选。`{ onPrevious, onNext, previousLabel?, nextLabel? }`，一端到头传 `null` 置灰；label 同时当 aria-label 与 tip；不传则控制栏没有这两颗箭头 |

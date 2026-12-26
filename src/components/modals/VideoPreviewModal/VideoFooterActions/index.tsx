@@ -24,6 +24,7 @@ const ICON_STROKE = 1.8;
 
 const VideoFooterActions = ({
   activeId,
+  captureDisabled = false,
   capturing,
   dockWindow,
   episodeOpen,
@@ -63,6 +64,7 @@ const VideoFooterActions = ({
 
       {onCapture ? (
         <FreeIconAction
+          disabled={captureDisabled}
           label="截图当前画面（存到设置的目录）"
           loading={capturing}
           onClick={onCapture}

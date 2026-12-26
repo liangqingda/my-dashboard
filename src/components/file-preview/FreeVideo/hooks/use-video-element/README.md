@@ -20,7 +20,8 @@
 `handleCanPlay` / `handleError` / `handleLoadedData` / `handleLoadedMetadata` /
 `handlePause` / `handlePlaying` / `handleTimeUpdate` / `handleVolumeChange` / `handleWaiting`
 逐个对齐 `<video>` 同名事件，把元数据、当前时间、音量、播放 / 缓冲状态写回调用方给的 setter；
-`loadedmetadata` 同时把画面宽高比交回 `onAspect`。
+`loadedmetadata` 同时把画面宽高比交回 `onAspect`。`loadeddata` / `canplay` 解出帧、
+`error` 解不了，分别经 `onFrameReady` 上报帧就绪状态。
 
 ## 边界
 

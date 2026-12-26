@@ -63,6 +63,12 @@ export type FreeVideoProps = {
    */
   onMediaReady?: () => void;
   /**
+   * 帧就绪回报：这一片解出一帧可取的画面（`loadeddata` / `canplay`）报 `true`，
+   * 解不了（`error`）报 `false`。与 `onMediaReady` 的区别：元数据到位不等于有画面——
+   * 只拿到元数据时截图仍取不到帧。调用方用它禁用截图这类「要取当前帧」的入口。
+   */
+  onFrameReadyChange?: (ready: boolean) => void;
+  /**
    * 播放态回报：`play` / `pause` 事件各回调一次（含切源、停泊暂停），只报「此刻在不在放」。
    * 容器拿它区分方向键该归媒体还是归外壳（程序坞窗暂停时把 ← / → 让回切坞窗口）。
    */

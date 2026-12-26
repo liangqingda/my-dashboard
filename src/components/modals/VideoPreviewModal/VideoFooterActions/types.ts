@@ -16,6 +16,8 @@ export type VideoFooterActionsProps = {
   items: readonly VideoPreviewItem[];
   /** 正在播放的条目 id */
   activeId: string;
+  /** 截图还取不到当前帧（懒加载没放行 / 缓冲中 / 解不了）：相机按钮置灰不可点 */
+  captureDisabled?: boolean;
   /** 点选某一条（选集） */
   onSelect: (id: string) => void;
   /** 截图正在落盘：相机按钮转圈 */
