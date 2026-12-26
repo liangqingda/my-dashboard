@@ -22,6 +22,7 @@ import {
 } from '@/settings/constants';
 import type {
   ColorSchemePreference,
+  DockStepScope,
   ResumeScope,
   SwitchMotionMode,
 } from '@/settings/types';
@@ -32,6 +33,7 @@ import { baseNameOfPath } from '@/pages/Files/utils/files';
 import {
   COLOR_SCHEME_OPTIONS,
   DOCK_BUTTON_OPTIONS,
+  DOCK_STEP_SCOPE_OPTIONS,
   DOCK_VIDEO_LIMIT_OPTIONS,
   GLASS_STRENGTH_STEP,
   PLAYBACK_RESUME_OPTIONS,
@@ -141,6 +143,18 @@ const SettingsPanel = ({
             }
             size="xs"
             value={settings.switchMotion}
+          />
+        </FreePanelField>
+        {/* 上一个 / 下一个切哪份格子：坞窗的箭头、方向键、方括号与 ⌘← / ⌘→ 全受这一项控制 */}
+        <FreePanelField label="切换范围" wide>
+          <SegmentedControl
+            data={DOCK_STEP_SCOPE_OPTIONS}
+            fullWidth
+            onChange={(value) =>
+              onChange({ dockStepScope: value as DockStepScope })
+            }
+            size="xs"
+            value={settings.dockStepScope}
           />
         </FreePanelField>
         {/* 选几个就留几个：坞里的视频图标格位与停泊保活份数是同一个数 */}

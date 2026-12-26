@@ -44,7 +44,6 @@ import { thumbSizeFor } from '@/utils/thumb-size';
 import { DEFAULT_TILE_WIDTH } from '@/utils/tile-width';
 
 import TileMedia from './TileMedia';
-import DockSettings from './DockSettings';
 import type { DockGroupSegment } from './utils';
 import {
   dockGroupTrail,
@@ -176,8 +175,6 @@ const Dock = () => {
 
   return (
     <MenuContentLayout
-      /* 坞窗「上一个 / 下一个」切哪份格子：这一页就是程序坞的家，设置入口跟着放在标题栏 */
-      actions={<DockSettings />}
       fill
       /* 条目就在 App 层的程序坞状态里，收坞 / 移除当场就变：这一页没有可重新取一遍的数据 */
       refreshable={false}
