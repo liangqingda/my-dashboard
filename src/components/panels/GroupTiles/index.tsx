@@ -97,46 +97,48 @@ const GroupTiles = ({
       }, []);
 
       const viewport = findViewport(grid);
-      /**
-       * 这一段从段头往下占的地方（段头 + 段头与段体之间那段空隙）：一屏的预算要从这里起算，
-       * 否则第一段的裁切点加展开条会整体顶出视口下沿，按钮得滚一下才看得见。
-       */
+      const gridTop = grid.getBoundingClientRect().top;
       const section = grid.closest('section');
-      const chrome =
-        section === null
-          ? 0
-          : Math.max(
-              Math.round(
-                grid.getBoundingClientRect().top -
-                  section.getBoundingClientRect().top,
-              ),
-              0,
-            );
+      /** 段头那一行（段名 + 段头下内边距）：段体从网格顶起算，一屏的预算要先扣掉它 */
+      const sectionTop = section?.getBoundingClientRect().top ?? gridTop;
+      const chrome = Math.max(Math.round(gridTop - sectionTop), 0);
       /**
-       * 一屏按视口的**内容区**算：`clientHeight` 含内边距，凹槽上下各 12px 的内边距若不算进来，
-       * 展开条会正好压到视口下沿外面去。找不到滚动容器（整页在窗口里滚）时按窗口高估一档。
+       * 一屏 = 「容器内容区里、网格顶往下还能占多少」：
+       *
+       * - 容器可见高只取**矩形与窗口的交集**。站内骨架是 `min-height: 100vh` 撑的，凹槽会随内容一起长高、
+       *   滚动其实落在页面这一级，这时 `clientHeight` 等于整段内容高——拿它当一屏等于没裁，展开条被推到几屏之外。
+       * - 本段落在屏幕上半部时，把它上面已经占掉的一截（`leadIn`：凹槽内边距 + 段头）一并扣掉，否则裁切点
+       *   加展开条正好压到可视下沿下面，得滚一下才看得见；落在下半部的段按整屏算，滚到它时正好铺满一屏。
+       * - 再扣展开条要占的高度，以及后面还有组时要给下一段段头留的那一行。
+       *
+       * 找不到滚动容器（整页在窗口里滚）时按窗口高估一档。
        */
-      const viewportStyle =
-        viewport === null ? null : window.getComputedStyle(viewport);
-      const innerHeight =
-        viewport === null || viewportStyle === null
-          ? window.innerHeight - 120
-          : viewport.clientHeight -
-            (Number.parseFloat(viewportStyle.paddingTop) || 0) -
-            (Number.parseFloat(viewportStyle.paddingBottom) || 0);
-      /**
-       * 后面还有别的组时，把下一段的段头也留进这一屏：一屏的下沿是「本段的展开条 + 下一段的段头」，
-       * 用户一眼看得出下面还有组，而不是滚下去才发现。
-       */
-      const hasNextSection =
-        section !== null && section.nextElementSibling !== null;
-      const available = Math.max(
-        innerHeight -
-          chrome -
-          TOGGLE_RESERVE -
-          (hasNextSection ? NEXT_SECTION_PEEK : 0),
-        0,
-      );
+      const available = (() => {
+        if (viewport === null) {
+          return Math.max(window.innerHeight - 120 - chrome - TOGGLE_RESERVE, 0);
+        }
+
+        const rect = viewport.getBoundingClientRect();
+        const style = window.getComputedStyle(viewport);
+        const padTop = Number.parseFloat(style.paddingTop) || 0;
+        const padBottom = Number.parseFloat(style.paddingBottom) || 0;
+        const visibleTop = Math.max(rect.top, 0) + padTop;
+        const visibleBottom =
+          Math.min(rect.bottom, window.innerHeight) - padBottom;
+        const oneScreen = Math.max(visibleBottom - visibleTop, 0);
+        const leadIn = Math.max(sectionTop - visibleTop + padTop, 0);
+        const peek =
+          (section?.nextElementSibling ?? null) === null ? 0 : NEXT_SECTION_PEEK;
+
+        return Math.max(
+          oneScreen -
+            chrome -
+            TOGGLE_RESERVE -
+            peek -
+            (leadIn < oneScreen / 2 ? leadIn : 0),
+          0,
+        );
+      })();
       const contentBottom = rows.at(-1)?.bottom ?? 0;
 
       /** 装得下、或窗口小到连一行都放不进（不足一档）时都不裁，让整页自己滚 */
