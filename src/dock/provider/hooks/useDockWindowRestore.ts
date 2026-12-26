@@ -10,13 +10,13 @@ import { useRef } from 'react';
 import type { MutableRefObject } from 'react';
 
 import { handOffBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
+import { useSettings } from '@/settings/hooks/useSettings';
 import type { PointerOrigin } from '@/utils/pointer-origin';
-import { stepItem } from '@/utils/step-item';
 
 import type { UseDockModalStackResult } from '../../hooks/useDockModalStack';
 import type { DockWindowSlot } from '../../dock-window';
 import type { DockEntry, DockWindowOpenedFrom } from '../../types';
-import { dockStepIndex } from '../../utils/dock-window-target';
+import { dockStepTarget } from '../../utils/dock-window-target';
 import type { DockSlideDirection } from '../../utils/dock-motion';
 import {
   supportsWindowFullscreen,
@@ -70,6 +70,9 @@ export const useDockWindowRestore = ({
 }: Params) => {
   /** 每次恢复 +1：后一次恢复顶掉前一次还没落地的异步结果 */
   const seqRef = useRef(0);
+  /** 切换范围（整条程序坞 / 同一类窗口那一组）：系统设置一处控制，坞条与坞窗同一个口径 */
+  const { settings } = useSettings();
+  const stepScope = settings.dockStepScope;
 
   /**
    * 打开 / 切到一条条目。`openedFrom` 跟着这一次打开的方式走（页面点开接管 / 点图标），
@@ -165,15 +168,18 @@ export const useDockWindowRestore = ({
     });
   };
 
-  /** 前后翻篇：按程序坞顺序换了内容，窗本身不动；首尾贯穿按按下的方向播，不按条目先后猜 */
+  /**
+   * 前后翻篇：按设置里的切换范围换了内容，窗本身不动；首尾贯穿按按下的方向播，不按条目先后猜。
+   * 范围是「组内」时只在同一种窗口那一组里绕——组里只剩这一条就没有可切的，返回 false 让按键放行。
+   */
   const stepWindow = (delta: -1 | 1): boolean => {
-    const list = entriesRef.current;
-    const index = dockStepIndex(
-      list,
+    const target = dockStepTarget(
+      entriesRef.current,
       windowEntryIdRef.current,
       windowOwnerIdRef.current,
+      delta,
+      stepScope,
     );
-    const target = stepItem(list, index, delta);
 
     if (target === undefined) {
       return false;

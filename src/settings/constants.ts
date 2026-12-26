@@ -29,6 +29,8 @@ export const DOCK_VIDEO_LIMIT_MAX = 4;
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   colorScheme: 'light',
   dockButton: 'collect',
+  /* 跨组切整条程序坞：与加这项设置之前的口径一致，不动设置就还是原来那条路 */
+  dockStepScope: 'all',
   dockVideoLimit: DOCK_VIDEO_LIMIT_MIN,
   glassStrength: GLASS_STRENGTH_MAX,
   imageFullscreen: false,

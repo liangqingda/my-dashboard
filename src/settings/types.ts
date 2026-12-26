@@ -11,6 +11,12 @@ export type DockButtonMode = 'collect' | 'minimize';
 /** 预览换块（上一条 / 下一条）的动效：程序坞换窗那套左右滑动 / 直接原地换内容 */
 export type SwitchMotionMode = 'slide' | 'instant';
 
+/**
+ * 程序坞窗口「上一个 / 下一个」切哪一份格子：`all` 按整条程序坞的先后走，
+ * `group` 只在与它同一种窗口的那一组里走（坞条上画成一段、组间有分隔线的就是一组）。
+ */
+export type DockStepScope = 'group' | 'all';
+
 /** 续读 / 续播设置的作用范围：只对程序坞恢复窗生效，还是对所有弹窗（页面窗与坞窗）生效 */
 export type ResumeScope = 'dock' | 'all';
 
@@ -25,6 +31,11 @@ export type AppSettings = {
   glassStrength: number;
   /** header 收坞按钮点一下：`collect` 只加入程序坞、`minimize` 收进并关闭弹窗 */
   dockButton: DockButtonMode;
+  /**
+   * 坞窗「上一个 / 下一个」（header 箭头、`←` / `→`、`[` / `]`、`⌘←` / `⌘→`）切哪份格子：
+   * `all` 跨组切整条程序坞，`group` 只在同一种窗口那一组里绕
+   */
+  dockStepScope: DockStepScope;
   /**
    * 程序坞里最多留几个视频：图标格位与停泊保活份数是同一个数，
    * 坞里有几个视频图标，就有几份内容保得住（见 `src/dock/README.md`）

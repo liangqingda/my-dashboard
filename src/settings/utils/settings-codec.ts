@@ -19,6 +19,7 @@ import type {
   AppSettings,
   ColorSchemePreference,
   DockButtonMode,
+  DockStepScope,
   ResumeScope,
   SwitchMotionMode,
 } from '../types';
@@ -32,6 +33,10 @@ const readColorScheme = (value: unknown): ColorSchemePreference =>
 /** 收坞口径只有两档，脏值回落「只加入程序坞」 */
 const readDockButton = (value: unknown): DockButtonMode =>
   value === 'minimize' ? 'minimize' : 'collect';
+
+/** 坞窗切换范围只有两档，脏值回落默认（整条程序坞，与加这项设置之前一致） */
+const readDockStepScope = (value: unknown): DockStepScope =>
+  value === 'group' ? 'group' : DEFAULT_APP_SETTINGS.dockStepScope;
 
 /** 换块动效只有两档，脏值回落默认（滑动） */
 const readSwitchMotion = (value: unknown): SwitchMotionMode =>
@@ -89,6 +94,7 @@ export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
     return {
       colorScheme: readColorScheme(parsed.colorScheme),
       dockButton: readDockButton(parsed.dockButton),
+      dockStepScope: readDockStepScope(parsed.dockStepScope),
       dockVideoLimit: readDockVideoLimit(parsed.dockVideoLimit),
       glassStrength: readGlassStrength(parsed.glassStrength),
       imageFullscreen: readFlag(

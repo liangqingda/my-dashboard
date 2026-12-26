@@ -5,6 +5,9 @@
  * 所以收起落点、图标激活与切换格位都先看当前内容有没有收录，再退回这颗图标。
  */
 
+import type { DockStepScope } from '@/settings/types';
+import { stepItem } from '@/utils/step-item';
+
 import type { DockEntry } from '../types';
 
 /** 窗挂着的那颗图标条目；条目刚被删掉时退回窗口自己那一条 */
@@ -46,4 +49,53 @@ export const dockStepIndex = (
       : ownerId;
 
   return id === null ? -1 : entries.findIndex((entry) => entry.id === id);
+};
+
+/**
+ * 这一扇窗的「切换范围」：设置选 `all` 是整条程序坞，选 `group` 则是与它同一种窗口那一组
+ * （坞条上画成一段、组间有分隔线的就是一组）。返回这一份格子与当前落在第几格。
+ *
+ * header 计数与「上一个 / 下一个」都读它，所以计数报的是按下箭头真会走的那份，
+ * 不会出现「计数 3 / 7，按一下却跳去另一组」。
+ */
+export const dockStepShelf = (
+  entries: readonly DockEntry[],
+  shownId: string | null,
+  ownerId: string | null,
+  scope: DockStepScope,
+): { entries: readonly DockEntry[]; index: number } => {
+  const index = dockStepIndex(entries, shownId, ownerId);
+
+  /* 当前格位认不出来（窗正在关 / 坞里已没有它的格子）：没有范围可言 */
+  if (index < 0) {
+    return { entries: [], index: -1 };
+  }
+
+  const base = entries[index];
+  const shelf =
+    scope === 'group'
+      ? entries.filter((entry) => entry.kind === base.kind)
+      : entries;
+
+  return {
+    entries: shelf,
+    index: shelf.findIndex((entry) => entry.id === base.id),
+  };
+};
+
+/**
+ * 「上一个 / 下一个」这一下切到谁：范围为整条程序坞或同一类窗口那一组，
+ * 两端折回另一端由 `stepItem` 定；滑动方向仍由调用方按按下的那颗键给，不在这里按条目先后猜。
+ * 没有可去的地方（范围内只剩这一条）返回 `undefined`，调用方原地不动。
+ */
+export const dockStepTarget = (
+  entries: readonly DockEntry[],
+  shownId: string | null,
+  ownerId: string | null,
+  delta: -1 | 1,
+  scope: DockStepScope,
+): DockEntry | undefined => {
+  const shelf = dockStepShelf(entries, shownId, ownerId, scope);
+
+  return stepItem(shelf.entries, shelf.index, delta);
 };

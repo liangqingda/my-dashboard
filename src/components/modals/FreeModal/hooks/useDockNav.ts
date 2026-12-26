@@ -10,9 +10,13 @@
  *
  * 位置取值优先「窗里正在显示的那一条」，它没收录时退回「这扇窗挂着的图标」——
  * 窗内翻篇是这扇窗临时换了内容，计数仍要报它挂在哪颗图标上。
+ * **计数与「上一个 / 下一个」同读一份格子**（`dockStepShelf`）：系统设置把切换范围选成「组内」时，
+ * 计数也只数它那一组，按箭头走的就是这几格，不会「报整坞第 3 条、按下去却掉到另一组」。
  */
 
 import { useDockOptional } from '@/dock/hooks/useDock';
+import { dockStepShelf } from '@/dock/utils/dock-window-target';
+import { useSettings } from '@/settings/hooks/useSettings';
 
 import type { FreeModalDock, FreeModalNav } from '../types';
 
@@ -32,6 +36,7 @@ export const useDockNav = (
   usesDockNav = true,
 ): DockNav => {
   const context = useDockOptional();
+  const { settings } = useSettings();
 
   if (dock?.origin !== 'dock' || context === null || context.entries.length === 0) {
     return { arrowNav: undefined, headerNav: nav };
@@ -43,26 +48,28 @@ export const useDockNav = (
   }
 
   const { entries } = context;
-  const shownIndex = entries.findIndex((entry) => entry.id === dock.id);
-  const ownIndex = entries.findIndex(
-    (entry) =>
-      entry.id === (context.windowOwnerId ?? dock.surfaceId ?? dock.id),
+  const { index, entries: shelf } = dockStepShelf(
+    entries,
+    dock.id,
+    context.windowOwnerId ?? dock.surfaceId ?? dock.id,
+    settings.dockStepScope,
   );
-  const index = shownIndex !== -1 ? shownIndex : ownIndex;
+  /** 「组内」这一档切的就是同类那几格，文案与计数都别再按整条程序坞说 */
+  const inGroup = settings.dockStepScope === 'group';
   const stepNav: FreeModalNav = {
-    /* 两条都找不到时的占位：`arrowNav` 不显示计数，只有 `headerNav` 读它 */
+    /* 认不出格位时的占位：`arrowNav` 不显示计数，只有 `headerNav` 读它 */
     index: index === -1 ? 1 : index + 1,
-    disabled: entries.length < 2,
-    nextLabel: '下一个程序坞窗口',
+    disabled: shelf.length < 2,
+    nextLabel: inGroup ? '下一个同类窗口' : '下一个程序坞窗口',
     onNext: () => {
       context.stepWindow(1);
     },
     onPrevious: () => {
       context.stepWindow(-1);
     },
-    previousLabel: '上一个程序坞窗口',
+    previousLabel: inGroup ? '上一个同类窗口' : '上一个程序坞窗口',
     shortcutHint: arrowSteps ? '[ · ] · ← · →' : '[ · ] · ⌘← · ⌘→',
-    total: entries.length,
+    total: shelf.length,
   };
 
   return {

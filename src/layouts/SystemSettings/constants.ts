@@ -33,6 +33,12 @@ export const DOCK_BUTTON_OPTIONS = [
   { label: '加入并关闭弹窗', value: 'minimize' },
 ];
 
+/** 坞窗「上一个 / 下一个」的两档文案：只在同一类窗口那一组里绕，还是跨组切整条程序坞 */
+export const DOCK_STEP_SCOPE_OPTIONS = [
+  { label: '组内', value: 'group' },
+  { label: '全部', value: 'all' },
+];
+
 /** 程序坞视频上限的档位：取值范围与设置里的校验同一份，选几个就留几个缓存 */
 export const DOCK_VIDEO_LIMIT_OPTIONS = Array.from(
   { length: DOCK_VIDEO_LIMIT_MAX - DOCK_VIDEO_LIMIT_MIN + 1 },
