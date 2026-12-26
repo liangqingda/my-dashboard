@@ -4,11 +4,12 @@
  * 根用什么图标、有没有占位文案由调用方给。
  *
  * 另一档是标题形态（`variant="label"`）：分组段头把「技术 > 笔记 > 文件夹链」当标题用，
- * 不套 `nav`；段上给了 `onClick` 就逐段可点（末段也算），没给就纯展示。
+ * 不套 `nav`；段上给了 `onClick` 就逐段可点（末段也算），没给就纯展示。可点的段指到就报
+ * 「跳转至：段名」——前缀压一档、段名满色加粗，与坞条条目的 tip 同一份两截配色（全局 `.app-tip-*`）。
  */
 
 import type { MouseEvent } from 'react';
-import { UnstyledButton } from '@mantine/core';
+import { Tooltip, UnstyledButton } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 
 import { cx } from '@/utils/cx';
@@ -50,7 +51,7 @@ const renderSegmentContent = (
     item.onClick?.();
   };
 
-  return (
+  const button = (
     <UnstyledButton
       className={cx(tone, styles.clickable)}
       onClick={handleClick}
@@ -58,6 +59,30 @@ const renderSegmentContent = (
     >
       {content}
     </UnstyledButton>
+  );
+
+  /**
+   * 标题形态里可点的段就是「去那一页 / 那一层」，但段名本身只是一段路径文字，
+   * 不指出来看不出能点：指到就报去哪。导航形态不挂——那一条是常用回退路径，
+   * 每段都弹 tip 只是噪音。
+   */
+  return asLabel ? (
+    <Tooltip
+      label={
+        <>
+          <span className="app-tip-action">跳转至：</span>
+          <span className="app-tip-name">{item.label}</span>
+        </>
+      }
+      position="top"
+      transitionProps={{ duration: 80 }}
+      withArrow
+      withinPortal
+    >
+      {button}
+    </Tooltip>
+  ) : (
+    button
   );
 };
 

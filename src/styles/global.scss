@@ -356,6 +356,12 @@
   --app-space-md: 1rem;
   --app-space-lg: 1.5rem;
 
+  /*
+   * 内容区横向内边距：菜单页骨架的左右留白，顶栏右侧操作按钮的右缘按这条线与内容区
+   * （标题栏全屏 / 刷新按钮）对齐；页面里要贴边的部分仍用负外边距抵掉它，别再抄一遍数值。
+   */
+  --app-page-pad-x: 12px;
+
   /* layout：顶栏高度（与 BasicLayout 的 AppShell header 高度保持一改俱改），全屏模式下被内容区置为 0 */
   --app-header-height: 44px;
 
@@ -728,6 +734,23 @@ html::-webkit-scrollbar-thumb {
 
   -webkit-backdrop-filter: var(--app-tip-backdrop);
   backdrop-filter: var(--app-tip-backdrop);
+}
+
+/*
+ * tip 里「动作前缀 + 名字」两截的分工：前缀压一档、名字满色加半档字重。
+ * 坞条条目 tip 与程序坞分组路径的「跳转至：xxx」共用这一份，别在各自模块样式里再抄一遍；
+ * 与 `.app-tip` 同一份理由它是全局类——label 经 portal 渲染到浮层里，跟着走的是这条配方。
+ *
+ * 前缀压到 74%：再淡（66%）浅色主题下压着 68% 墨底的对比就掉到 4.2，低于正文那一档；
+ * 深浅两档的差别交给字重一起撑——名字 600、前缀 400。
+ */
+.app-tip-action {
+  color: color-mix(in srgb, currentColor 74%, transparent);
+}
+
+/* 名字：tip 里唯一的满色，长内容折行时也只有这一截铺宽 */
+.app-tip-name {
+  font-weight: 600;
 }
 
 /*

@@ -321,10 +321,10 @@ const DockBar = () => {
                     key={entry.id}
                     label={
                       <>
-                        <span className={styles.entryTipAction}>
+                        <span className="app-tip-action">
                           {entryLabel.action}
                         </span>
-                        <span className={styles.entryTipName}>
+                        <span className="app-tip-name">
                           {`「${entryLabel.title}」`}
                         </span>
                         {entryLabel.status === null ? null : (

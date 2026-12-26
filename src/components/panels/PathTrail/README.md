@@ -19,6 +19,9 @@
   分段全用 span。它给 `GroupHeader` 那类段头当段名用：外层不再是整行按钮时（`labelInteractive`）
   每段自己带 `onClick`，点了就去那一页 / 那一层；外层仍是整行按钮时不传 `onClick`，纯展示。
   程序坞页的段头就是可点的这一档（`技术 > 笔记 > 文件夹链`，菜单两段带侧栏那枚图标）。
+  可点的段一律带「跳转至：段名」的悬停 tip（前缀压一档、段名满色加粗，两截配色与坞条条目 tip
+  同一份全局 `.app-tip-action` / `.app-tip-name`）：段名只是一段路径文字，不提示看不出点了会去哪。
+  `nav` 形态不挂——那是常用回退路径，每段都弹 tip 只是噪音。
 
 ## Props（`types.ts`）
 
@@ -31,8 +34,10 @@
 
 ## 坑
 
-- 段是可点的 `UnstyledButton`，不要再套 `Tooltip` 或 `Anchor`：hover 变色由这里一处管。
-  `label` 形态的可点是 `.clickable`（cursor + hover 变主色、字号钉回本层档位），与 `nav` 同一串样式来源。
+- 段是可点的 `UnstyledButton`，调用方不要再套 `Tooltip` / `Anchor`：hover 变色与 `label` 形态的
+  跳转 tip 都由这里一处管（自己再包一层就是两个 tip 抢同一个指针）。
+  `label` 形态的可点是 `.clickable`（cursor + hover 变主色、字号钉回本层档位），与 `nav` 同一串样式来源；
+  它的 tip 只在可点的段上出现，没有 `onClick` 的段（只展示）不挂。
 - **路径自己停冒泡**：点段是「去那一页」，外层若还绑了整行的动作（`GroupHeader` 的折叠），不该跟着触发一次。
   所以可点段的点击在 `PathTrail` 内部就 `stopPropagation`；`label` 形态连整条路径一起兜住
   ——分隔符、段间空隙、没有去处的段都是路径自己那一块，点它们也不折叠，调用方不用再包一层。

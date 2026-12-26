@@ -265,26 +265,15 @@
 }
 
 /*
- * 条目 tip 的三段分开配色：动作前缀压一档、标题满色加半档字重、就绪状态收成一枚 tag。
+ * 条目 tip 的状态那段：动作前缀与标题的两截配色不在这一页，走全局 `.app-tip-action` /
+ * `.app-tip-name`（与程序坞分组路径的「跳转至：xxx」同一份），这里只画结尾那枚 tag。
  *
  * 状态 tag 走全站 tag 的成对取色（`--app-tag-bg-<color>` + `--app-tag-ink-<color>`，按语义板选色，
  * 见 `docs/badge.md`「语义色板」），**不因为 tip 的底是反转的另配一套**：tag 自带面与字，
  * 本来就是「一块自己带色的签」，与它压在哪块面上无关。试过按 30% 透明度把状态色垫在 tip 字色底下——
  * 冷色勉强，暖色一压就发暗发脏（橙压成橄榄棕），才改回成对取色。
  *
- * 前缀压到 74%：再淡（66%）浅色主题下压着 68% 墨底的对比就掉到 4.2，低于正文那一档；
- * 深浅两档的差别交给字重一起撑——标题 600、前缀 400。
- */
-.entryTipAction {
-  color: color-mix(in srgb, currentColor 74%, transparent);
-}
-
-/* 标题：tip 里唯一的满色，长文件名折行时也只有这一截铺宽 */
-.entryTipName {
-  font-weight: 600;
-}
-
-/* 状态：形态与 tag 同档（4px 圆角、紧凑内边距、11px），颜色由 `data-state` 挂上来 */
+ * 状态本身：形态与 tag 同档（4px 圆角、紧凑内边距、11px），颜色由 `data-state` 挂上来 */
 .entryTipTag {
   display: inline-block;
   margin-inline-start: 5px;
