@@ -28,7 +28,7 @@
 | `onSave` | `(markdown: string, original: string) => Promise<{ notice?: string }>`（可选） | original 固定为开始编辑时的原文，后台刷新不替换它。保存失败保留草稿，保存期间继续输入则以刚提交的正文为新基准。提供后才出现「编辑」；落盘由调用方实现，抛错则显示为保存失败，返回的 `notice` 追加在「已保存」提示后 |
 | `Editor` | `ComponentType<MarkdownEditorProps>`（可选） | 这一类文档的定制编辑器；不传则点「编辑」只给定制提示 |
 | `filter` | `MarkdownPreviewFilter`（可选） | 预览态的内容筛选槽：传了才出现 header 的筛选图标按钮与就近弹层；筛什么、怎么持久化由调用方给。编辑态与保存始终用未筛选的原文 |
-| `documents` | `MarkdownPreviewDocuments`（可选） | 当前篇所在分类 / 文件夹里的那几篇 Markdown：传了才出现**固定操作组**里的列表图标按钮（`headerFixedLeading`，与全屏 / 收坞同组、排在它们左边）与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
+| `documents` | `MarkdownPreviewDocuments`（可选） | 当前篇所在分类 / 文件夹里的那几篇 Markdown：传了才出现**固定操作组**里的列表图标按钮（`headerFixedLeading`，与收坞 / 隔空投送 / 全屏同组、排在它们左边）与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
 | `noteLink` | `MarkdownPreviewNoteLink`（可选） | 正文双链 `[[id|原文]]` 的打开回调：点指向另一篇笔记的内链时把目标 id 交回调用方，由调用方在记录集里命中并打开；组件不认识笔记记录集，未命中由调用方降级。**候选要给全部笔记，不是筛选后的可见列表**：列表筛选只决定展示哪些行，指向被筛掉那一篇的双链照样要能打开，否则用户看到的就是「点了没反应」；命中这一步四个笔记页共用 `utils/note-link.ts` 的 `createNoteLink`（随组件入口导出）。不传则点了不动作——双链的 `note://` 不是可访问 URL，无论传没传都拦住默认导航，不会让浏览器按未知协议跳成空白页 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
 | `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header 文档段末尾的「归档」勾选框（`FreeChoice`，排在复制路径、文档内交互之后，与它们同一组，不自带竖线）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
@@ -390,7 +390,7 @@ Markdown 文件列表、`[` `]` / ← → 翻篇、`c` 复制路径与 `Delete` 
 
 ### Markdown 文件列表
 
-**固定操作组的第一颗**图标（`IconFiles`，排在组间竖线右边、全屏之前——与全屏 / 收坞 / 关闭同一组；
+**固定操作组的第一颗**图标（`IconFiles`，排在组间竖线右边、收坞之前——与收坞 / 隔空投送 / 全屏 / 关闭同一组；
 编辑态收掉），由 `headerFixedLeading` 插槽交给外壳。
 **调用方传 `documents` 才出现**，`items` 为空时也不出现；引用层叠在主预览上、`documents` 为空，就没有这颗：
 
@@ -428,8 +428,9 @@ header 固定操作组末尾那颗（`headerFixedTail`：排在收坞按钮右�
   `tech` / `gov-job`），由中间件按仓库根解析；文件页的 Markdown 给 `{ path }` 绝对路径；
 - **只在本地打开的那一份上出现**：草稿预览、没有对应文件的记录集不给 `airdrop`；宿主不是 macOS
   或没有本机接口时，那颗按钮自己返回空，与「没传」同一个结果（不留孤线）；
-- 按钮本体是公共的 [`PreviewAirDrop`](../../buttons/PreviewAirDrop/README.md)（尺寸、`tipDark`、
-  「隔空投送 <文件名>」的标签都收在它那儿），状态（发送中）、提示与错误文案归 [`AirDropButton`](../../buttons/AirDropButton/README.md)；
+- 按钮本体是公共的 [`PreviewAirDrop`](../../buttons/PreviewAirDrop/README.md)（尺寸、
+  「隔空投送 <文件名>」的标签都收在它那儿；颜色档跟随本窗的浅色默认档，不挂媒体浮层浅字），
+  状态（发送中）、提示与错误文案归 [`AirDropButton`](../../buttons/AirDropButton/README.md)；
 - 收进程序坞后这颗按钮**跟着走**：页面这一份登记进 `DockActions`，恢复窗从快照的 `airdrop` 取
   （见 [`docs/dock.md`](../../../../docs/dock.md)），否则同一篇笔记在页里能投、收坞后按钮消失。
 

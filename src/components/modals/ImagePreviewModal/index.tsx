@@ -250,7 +250,7 @@ const ImagePreviewModal = ({
    * 条目 id 就是文件绝对路径，翻篇后跟着当前这张走；裁剪态与整组固定操作一起收起。
    */
   const airdropAction =
-    !cropping && airdrop ? <PreviewAirDrop target={{ path: activeItem.id }} /> : null;
+    !cropping && airdrop ? <PreviewAirDrop target={{ path: activeItem.id }} tipDark /> : null;
 
   return (
     <FreeModal

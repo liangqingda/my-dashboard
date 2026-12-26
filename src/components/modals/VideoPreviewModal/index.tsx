@@ -300,7 +300,7 @@ const VideoPreviewModal = ({
   const hasHeaderActions = Boolean(onRequestEdit || onRequestDelete);
 
   /* 隔空投送与全屏 / 收坞同一组（贴着收坞右边）；这支片就是文件本身，id 即绝对路径 */
-  const airdropAction = airdrop ? <PreviewAirDrop target={{ path: activeItem.id }} /> : null;
+  const airdropAction = airdrop ? <PreviewAirDrop target={{ path: activeItem.id }} tipDark /> : null;
 
   const previousItem = index > 0 ? items[index - 1] : null;
   const nextItem = index < items.length - 1 ? items[index + 1] : null;
