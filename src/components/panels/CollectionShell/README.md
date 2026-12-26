@@ -13,12 +13,14 @@
 - 内容撑满剩余高度、自己滚：`.area` 是 `flex: 1` 的纵向列，网格的凹槽与 `FreeTable` 的外框都在
   `children` 里各自带 `flex: 1`、`min-height: 0`，别再给它们补高度。
 - 路径条不滚：它固定在上，滚动只发生在下面那块浏览区内部。
+- **没有段序就不画**：`trail` 为空时这里不渲染 `PathTrail`，8px 间距也随之消失（单子项没有 gap），
+  不给调用方留一条空路径的位置。
 
 ## Props（`types.ts`）
 
 | prop | 作用 |
 | --- | --- |
-| `trail` | 从根到当前的段序（`CollectionTrailItem`）：末段（当前文件夹）不传 `onClick`，只展示 |
+| `trail` | 从根到当前的段序（`CollectionTrailItem`）：末段（当前文件夹）不传 `onClick`，只展示。不传或给空数组就整条不画（程序坞页没有层级可退，正文直接是瓦片） |
 | `children` | 浏览区：`CollectionGrid` 或业务表格 |
 
 ## 坑

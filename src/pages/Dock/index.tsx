@@ -8,6 +8,7 @@
  * 段头外观与页面路径条同一档，段前图标取侧栏那一枚（判据见 `./utils` 的 `dockGroupTrail`）。
  * 这一页不画坞条（`useDockBarHidden`）：页面本身就在展示坞里的东西，底部再压一条只是重复。
  *
+ * 没有层级可退，所以不给路径条（`CollectionGrid` 的 `trail` 不传就不画），正文直接是一列分组瓦片。
  * 瓦片走公共 `CollectionGrid`，与本页坞条上那 36px 小图标不是一套：那一套是坞条的固定规格，
  * 这里是浏览用的瓦片。图片 / 视频条目按文件页的封面档摆图（缩略图 / 视频帧 / 播放器图标），
  * 档位与映射归 `@/utils/media-cover`，两页读的是同一组设置。
@@ -164,7 +165,6 @@ const Dock = () => {
         onOpenEntry={restore}
         onOpenFolder={IGNORE_FOLDER}
         tileWidth={DEFAULT_TILE_WIDTH}
-        trail={[{ key: 'dock', label: '程序坞' }]}
       />
     </MenuContentLayout>
   );

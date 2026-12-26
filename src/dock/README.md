@@ -447,6 +447,8 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 条目摆的是缩略图，缩略图仍走 `@/hooks/useThumbImage` 的限流与离屏卸载，取不到回落种类图标（`TileMedia`）。
 一格宽度取文件页默认档（`tileWidth` 传 `DEFAULT_TILE_WIDTH`，180），不单独另开一档。
 
+**这一页不画路径条**：没有层级可退，`CollectionGrid` 的 `trail` 不传，正文直接是分好组的瓦片。
+
 **这一页不画坞条**，右下角那列按钮（含回到顶部）也不出来：页面本身就在展示坞里的东西，底部再压一条只是重复。
 判据只有一份 `useDockBarHidden`（路由等于 `DOCK_PAGE_PATH`），坞条渲染、`useDockBarShown`
 （坞窗「坞条上方那一块」的尺寸档）与单键 `J` 都读它。条目、窗口与开合偏好都不受影响——

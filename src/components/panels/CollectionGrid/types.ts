@@ -122,8 +122,11 @@ export type CollectionGroupOrder = 'folders-first' | 'entries-first';
 
 /** 集合网格的入参 */
 export type CollectionGridProps = {
-  /** 顶部路径：第一段是根，最后一段是当前文件夹 */
-  trail: CollectionTrailItem[];
+  /**
+   * 顶部路径：第一段是根，最后一段是当前文件夹。
+   * 不传就不画路径条（程序坞页没有层级可退）。
+   */
+  trail?: CollectionTrailItem[];
   /** 这一层的文件夹：分组模式下自成「文件夹」段，段位见 `groupOrder` */
   folders: CollectionFolder[];
   /** 这一层的条目 */
