@@ -361,10 +361,11 @@
 /*
  * 固定入口（程序坞这类工具页）：压在导航下方一条分隔线上，不跟上方列表一起滚。
  * 行样式、窄轨收成 32px 图标块、hover 浮层都沿用上面那套（它是同一份 `.list` + `.row`）。
+ * 本身是低频工具入口，弱一档处理：分隔线压淡、字色取淡墨，避免跟主列表入口争注意力。
  */
 .pinned {
   flex: 0 0 auto;
-  border-top: 1px solid var(--app-line);
+  border-top: 1px solid var(--app-panel-footer-line);
 }
 
 /* 底部这条列表只按内容排：上下留白比主列表收一点，不撑满剩余高度 */
@@ -372,4 +373,14 @@
   gap: 2px;
   min-height: 0;
   padding-block: 8px;
+}
+
+/* 常态字色 / 图标压到淡墨；hover、选中仍回到主色，交互反馈不跟着一起弱化 */
+.pinned .row,
+.pinned .row .groupLink {
+  color: var(--app-ink-faint);
+}
+
+.pinned .row .labelText {
+  color: inherit;
 }
