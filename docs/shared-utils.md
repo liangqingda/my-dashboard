@@ -57,7 +57,7 @@
 | 分组折叠状态（会话内收起集合，同页多视图共用） | `@/hooks/useGroupCollapse`（键类型由调用方给定，不持久化；可传 `keys`（按渲染顺序）+ `defaultOpen: 'first'` 只展开第一段、`accordion` 打开一组收起其它组，不传即全展开、各段独立；另带 `openState`（`all` / `some` / `none`）与 `expandAll` / `collapseAll`，标题栏「全部展开」这类三档开关读它） |
 | 笔记页的「分组展示」开关（默认开、显式关过才记住关，存储键由页面给） | `@/hooks/useGroupedPreference(storageKey)`（技术方案、技术笔记、英语笔记、知识库、公考共用；怎么分组归各页 `utils`） |
 | 分组视图里「屏幕上真正铺出来的行」（只铺未收起的段，翻篇 / 计数读这一份） | `@/utils/grouped-rows` 的 `visibleGroupRows(rows, groups, collapsedGroups)` |
-| 分组段收起 / 展开的高度过渡（按实测高度跑 `max-height`） | `@/hooks/useGroupBodyAnimation`（配 `GroupHeader` 用，收起即卸载条目的表格视图不接） |
+| 分组段收起 / 展开的高度过渡（按实测高度跑 `max-height`） | `@/hooks/useGroupBodyAnimation`（配 `GroupHeader` 用，收起即卸载条目的表格视图不接；折叠集合被外部一次改掉时——标题栏「全部展开」/「收齐」、手风琴顺手收掉的其它段——同样补一趟同一份过渡，段头点击那条路自己排过的不重演） |
 | 上一个 / 下一个是谁（越界折回另一端，围着一份列表循环翻篇） | `@/utils/step-item` 的 `stepItem(items, index, delta)`（`undefined` 表示没得可翻，调用方原地不动） |
 | 瓦片 hover 的玻璃遮罩 | `@/components/feedback/TileVeil`（透明度由调用方透传，显隐挂调用方的 `:hover`） |
 | 悬停 / 聚焦意图 | `@/hooks/useHoverIntent`（`onEnter` 同步跑测量；浮层要能被指针移进去时传 `{ closeDelay: HOVER_LAYER_GRACE_MS }`，把第三个返回值铺在浮层内容上） |
