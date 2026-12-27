@@ -219,6 +219,22 @@
   align-items: center;
 }
 
+/*
+ * 勾选 / 半选压一档：标题栏里它是开合开关，不该比标题和指标更抢眼。
+ * 组件库默认是主色实底 + 白勾（一枚绿块），这里换成与标签描边同档的浅线色实底 + 墨色勾；
+ * 勾的色只在 icon 那一格重声明变量——组件库把 `--checkbox-icon-color` 写在 root 的内联样式里，
+ * 声明在子元素上才压得住继承。只改这一处的取色，`FreeChoice` 的形态与别处分档取色都不动。
+ */
+.check input:checked,
+.check input[data-indeterminate] {
+  background-color: var(--app-line-strong);
+  border-color: transparent;
+}
+
+.check input + span {
+  --checkbox-icon-color: var(--app-ink);
+}
+
 .actions {
   display: flex;
   flex: 0 0 auto;
