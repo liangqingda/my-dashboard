@@ -54,14 +54,14 @@
 }
 
 /*
- * 指针压到列内某颗按钮本体上：把这一列所有可见按钮抬到实体不透明——透明度拉满、字色升到 ink，
- * 底色不用另换（常态那颗本身就是悬浮面），去掉半透明发虚的观感；相邻两颗之间的空隙算在它们身上，
- * 展开时预留的空白区才不进这一档；单颗 hover / 激活态仍走下面各自更实的一档。
+ * 指针压到列内某颗按钮本体上：把这一列所有可见按钮抬到实体不透明——只拉透明度，
+ * 去掉半透明发虚的观感。字色**不跟着升**：升到 ink 是单颗 hover 那一档的事，
+ * 整列一起升会让没指着的按钮也看着像被悬停（底色又不换，就只剩「图标全是 hover 色」）。
+ * 相邻两颗之间的空隙算在它们身上，展开时预留的空白区才不进这一档。
  * 收起叠在开关背后的按钮不收在这一档：它们弹出前不拦指针、也看不见，抬亮没有意义。
  */
 .dockControls[data-controls-hovered='true'] .dockControl:not([data-stacked='true']) {
   --dock-control-alpha: 1;
-  color: var(--app-ink);
 }
 
 .dockControls[data-controls-hovered='true'] .dockControl[data-danger='true']:not(
@@ -174,7 +174,6 @@
 .dockControls[data-controls-revealed='true'] .dockControl[data-stacked='true'],
 .dockControls[data-controls-pinned='true'] .dockControl[data-stacked='true'] {
   --dock-control-alpha: 1;
-  color: var(--app-ink);
   pointer-events: auto;
   scale: 1;
   translate: 0 0;
