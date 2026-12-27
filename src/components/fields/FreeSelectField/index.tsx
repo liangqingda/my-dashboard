@@ -17,6 +17,8 @@ import type { FreeSelectFieldProps } from './types';
 
 const FreeSelectField = ({
   data,
+  disabled,
+  hint,
   label,
   onChange,
   value,
@@ -26,6 +28,7 @@ const FreeSelectField = ({
       allowDeselect={false}
       comboboxProps={{ withinPortal: false }}
       data={data}
+      disabled={disabled}
       label={label}
       onChange={(next) => {
         // 已经关掉取消选择，null 只在清空态出现，不该把「清空」当成一档选择
@@ -35,6 +38,7 @@ const FreeSelectField = ({
       }}
       size="xs"
       styles={PANEL_FIELD_STYLES}
+      title={hint}
       value={value}
     />
   </Stack>

@@ -379,14 +379,12 @@ export type AnchorLinkBehavior = 'jump' | 'modal';
 export type AnchorNavScope = 'all' | 'section';
 
 /**
- * 折叠块子预览的前后切换口径。三档都按收集到的折叠块算：
+ * 折叠块子预览的前后切换口径。两档都按收集到的折叠块算：
  * - `all` 按正文顺序切换全文所有折叠块；
- * - `kind` 只切换**标题主干相同**的折叠块（去掉副标题与末尾序号再比），跨小节也认，
- *   例：不同小节里各有「场景对话原文」时它们互为同类；
  * - `section` 只切换「同一个标题小节下的那几个」折叠块，计数就是这一小节的块数，
  *   例：`## 看一套…场景对话` 下两个「场景对话原文」。
  */
-export type DetailsNavScope = 'all' | 'kind' | 'section';
+export type DetailsNavScope = 'all' | 'section';
 
 /**
  * 折叠块（`<details>`）里那段内容的点击行为：`expand` 在正文里直接展开，
@@ -445,11 +443,6 @@ export type MarkdownDetailBlock = MarkdownPreviewSection & {
    * 折叠块就是「它上面最近的那个 h1–h4」，同值即同一个分组，`section` 口径按它分组。
    */
   groupLine: number;
-  /**
-   * summary 的标题主干（如「场景对话原文 1 · 早高峰的闸机口」→「场景对话原文」）：
-   * 同值就是「同类折叠块」，`kind` 口径按它分组。
-   */
-  titleKey: string;
 };
 
 /**

@@ -140,10 +140,9 @@ export const DEFAULT_DETAILS_BLOCK_BEHAVIOR: DetailsBlockBehavior = 'expand';
  */
 export const DETAILS_NAV_SCOPE_FIELD = 'detailsNavScope';
 
-/** 可选的三种折叠块切换口径：全文所有折叠块 / 全文同类折叠块 / 同一小节 */
+/** 可选的两种折叠块切换口径：全文所有折叠块 / 同一小节 */
 export const DETAILS_NAV_SCOPES: readonly DetailsNavScope[] = [
   'all',
-  'kind',
   'section',
 ];
 

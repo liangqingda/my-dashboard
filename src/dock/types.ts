@@ -84,7 +84,7 @@ export type MarkdownSectionDockSnapshot = {
   variant: 'anchor' | 'details';
   /** 区块定位：锚点 id（anchor）或折叠块 key（`details-<下标>`） */
   blockKey: string;
-  /** 前后切换口径（anchor：`all` / `section`；details：`all` / `kind` / `section`） */
+  /** 前后切换口径（anchor：`all` / `section`；details：`all` / `section`） */
   scope: string;
   /** 区块标题：正文还没取回时 header 先用 */
   sectionTitle: string;

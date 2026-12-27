@@ -15,6 +15,9 @@
  * 2. 折叠块（`<details>`，各类讲解 / 演示 / 原文块）：点标题之后原地展开 / 弹窗读。
  *    只有一个折叠块里真有内容时这一组才有意义，所以文档里没有折叠块时整组不渲染。
  *
+ * 「切换范围」只在弹窗预览档下生效：原地展开 / 跳过去不切入子预览，前后切换谈不上，
+ * 这一档下拉置灰，避免读者误以为范围选择会作用在原地展开上。
+ *
  * 值怎么存归弹窗（`useAnchorLinkBehavior` / `useAnchorNavScope` / `useDetailsBlockBehavior`），
  * 这里只管按钮外观、弹层开合与把选中的值递上去。
  */
@@ -67,10 +70,9 @@ const DETAILS_BEHAVIOR_OPTIONS: Record<DetailsBlockBehavior, { label: string }> 
   modal: { label: '弹窗预览' },
 };
 
-/** 三种折叠块切换口径：档名进下拉 */
+/** 两种折叠块切换口径：档名进下拉 */
 const DETAILS_SCOPE_OPTIONS: Record<DetailsNavScope, { label: string }> = {
   all: { label: '切换全文所有折叠块' },
-  kind: { label: '切换全文同类折叠块' },
   section: { label: '只切换同一小节' },
 };
 
@@ -130,6 +132,9 @@ const InteractionControl = ({
   const active = anchorBehavior === 'modal' || detailsBehavior === 'modal';
   /** 正文里有没有锚点或折叠块：两类都没有时面板给空态，不留空白壳 */
   const hasContent = hasAnchorLinks || hasDetailBlocks;
+  /** 范围口径只在「弹窗预览」这一档下才有意义：原地展开 / 跳过去时不切入子预览，前后切换谈不上 */
+  const anchorScopeDisabled = anchorBehavior !== 'modal';
+  const detailsScopeDisabled = detailsBehavior !== 'modal';
 
   return (
     <IconPopoverButton
@@ -162,6 +167,8 @@ const InteractionControl = ({
                 />
                 <FreeSelectField
                   data={SCOPE_DATA}
+                  disabled={anchorScopeDisabled}
+                  hint={anchorScopeDisabled ? '先把「点锚点之后」改成弹窗打开该区块' : undefined}
                   label="区块预览切换范围"
                   onChange={(value) =>
                     pickValue(SCOPE_DATA, value, onAnchorScopeChange)
@@ -187,6 +194,8 @@ const InteractionControl = ({
                 />
                 <FreeSelectField
                   data={DETAILS_SCOPE_DATA}
+                  disabled={detailsScopeDisabled}
+                  hint={detailsScopeDisabled ? '先把「点标题之后」改成弹窗预览' : undefined}
                   label="折叠块预览切换范围"
                   onChange={(value) =>
                     pickValue(DETAILS_SCOPE_DATA, value, onDetailsScopeChange)

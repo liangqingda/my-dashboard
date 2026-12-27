@@ -40,12 +40,6 @@ const FENCE_PATTERN = /^(?:```|~~~)/u;
 /** 参与分组的标题层级：与标题目录、锚点区块一致（h1–h4） */
 const HEADING_PATTERN = /^#{1,4}\s+\S/u;
 
-/** summary 末尾的序号：`场景对话原文 2` 去掉之后才看得出它属于哪一类 */
-const TRAILING_ORDINAL = /(?:[\s·、#-]+|第\s*)(?:\d+|[０-９]+)\s*$/u;
-
-/** 标题里的副标题分隔符：`故事原文 · 五点十五分的卷帘门` 的「原文」在分隔符之前 */
-const TITLE_SEPARATOR = /\s*[·•—–｜|]\s*/u;
-
 /**
  * 把 `[startLine, endLine)` 这几行凑成一段折叠块内容。
  *
@@ -90,16 +84,6 @@ const toBlock = (
     return null;
   }
 
-  /**
-   * 认标题主干用的 summary 去掉副标题（`故事原文 · 五点十五分的卷帘门`）与末尾序号
-   * （`场景对话原文 1` → `场景对话原文`）：`kind` 口径按主干分组。
-   * 只留主干是必须的——带场景说明的 summary 多半整句都在变化，拿整句比永远归不上类。
-   */
-  const normalizedTitle = title
-    .split(TITLE_SEPARATOR)[0]
-    .replace(TRAILING_ORDINAL, '')
-    .trim();
-
   return {
     groupLine,
     headings: extractMarkdownOutline(markdown),
@@ -108,7 +92,6 @@ const toBlock = (
     // 没有 summary 的折叠块（浏览器默认显示「详细信息」）给个能看懂的说法
     parentTitle: '',
     title: title || `折叠块 ${index + 1}`,
-    titleKey: normalizedTitle,
   };
 };
 
@@ -118,8 +101,7 @@ const toBlock = (
  * 顺序必须与渲染出来的 `<details>` 一致：正文里点了 summary 之后，
  * 是靠「它是第几个最外层 details」回查这里的下标（见 `utils/prose-navigation`）。
  *
- * 每块还记下 `groupLine`（它上面最近的那个 h1–h4 的行号，`section` 口径按它分组）、
- * `titleKey`（summary 的标题主干：去掉副标题与末尾序号，`kind` 口径按它分组）。
+ * 每块还记下 `groupLine`（它上面最近的那个 h1–h4 的行号，`section` 口径按它分组）。
  *
  * @param markdown Markdown 原文（用屏上真正渲染的那一份，见 `useDocumentInteractions`）
  * @returns 折叠块内容；没有、或都没正文时为空数组
@@ -197,7 +179,6 @@ export const collectDetailBlocks = (
  *
  * 收集到的折叠块全部进这条序列：
  * - `all`：全文所有折叠块，按正文顺序；
- * - `kind`：只保留与当前块**标题相同**的折叠块（`titleKey` 相同），跨小节也认；
  * - `section`：只保留与当前块**同一个标题小节**下的折叠块（`groupLine` 相同），
  *   例：`## 看一套…场景对话` 下两个「场景对话原文」→ 计数只有 2，不会跳到「故事原文」。
  *
@@ -210,14 +191,9 @@ export const listDetailBlockPeers = (
   blocks: MarkdownDetailBlock[],
   index: number | null,
   scope: DetailsNavScope,
-): number[] => {
-  /** `kind` 按标题分组、`section` 按小节行号分组，两种都算「同组」 */
-  const keyOf = (at: number): string | number =>
-    scope === 'kind' ? blocks[at].titleKey : blocks[at].groupLine;
-
-  return listScopePeers(
-    blocks.map((_, at) => keyOf(at)),
-    index === null ? null : keyOf(index),
+): number[] =>
+  listScopePeers(
+    blocks.map((at) => at.groupLine),
+    index === null ? null : blocks[index].groupLine,
     scope === 'all' ? 'all' : 'section',
   );
-};

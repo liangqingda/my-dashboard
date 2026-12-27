@@ -8,7 +8,7 @@
 | 结构 | `Stack gap={4}`：`Select`（`size="xs"`、`allowDeselect={false}`） |
 | 字段间距 | 标题下 4px，取 `IconPopoverButton/constants.ts` 的 `PANEL_FIELD_STYLES`，不在本组件里另抄一份 |
 | 下拉门户 | 固定 `comboboxProps={{ withinPortal: false }}`：面板本身已在弹层里，列表再套一层 Portal 会被判成「点在外面」，点选项面板就没了 |
-| props | `label`、`data`（Mantine `SelectProps['data']`）、`value`、`onChange`（只回传档名，不会是 `null`） |
+| props | `label`、`data`（Mantine `SelectProps['data']`）、`value`、`onChange`（只回传档名，不会是 `null`）；`disabled` 置灰、`hint` 作 hover 提示 |
 | 不负责 | 编码解码（调用方在 `onChange` 里自己 `codec.decode`）、筛选口径、持久化 |
 
 ## 什么时候用它
