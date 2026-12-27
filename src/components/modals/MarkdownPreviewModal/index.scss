@@ -287,12 +287,14 @@
   border-bottom-right-radius: 8px;
 }
 
+/* 行内代码：只靠等宽字体与一层淡底跟正文区分——不描边（线框会把短关键字框成徽章），
+   字色压到正文那一档（--app-code-color 是代码块本体的最重墨色，不沿用到行内），底色往纸面压淡一档 */
 .prose code {
   padding: 1px 5px;
-  border: 1px solid var(--app-line);
+  border: 0;
   border-radius: 2px;
-  background: var(--app-code-bg);
-  color: var(--app-code-color);
+  background: color-mix(in srgb, var(--app-code-bg) 55%, transparent);
+  color: var(--app-ink-soft);
   font-family: var(--mantine-font-family-monospace);
   font-size: 0.9em;
 }
