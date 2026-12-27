@@ -22,7 +22,7 @@ import type { GroupTilesProps } from './types';
 import styles from './index.scss';
 
 /** 段内最多摊几行：超出的行由渐隐盖住，下面摆展开条 */
-const MAX_ROWS = 3;
+const MAX_ROWS = 4;
 
 /** 被裁开的那一行露出的比例：露头一行的一半多一点，提示下面还有内容 */
 const PEEK_RATIO = 0.55;
@@ -119,13 +119,13 @@ const GroupTiles = ({
       }
 
       const contentBottom = rows.length > 0 ? rows[rows.length - 1].bottom : 0;
-      const thirdRow = rows.length >= MAX_ROWS ? rows[MAX_ROWS - 1] : undefined;
-      const thirdRowBottom = thirdRow ? thirdRow.bottom : contentBottom;
-      /** 第四行露头一行的一半多一点：可见高度按实测下一行行高折比例，行高随列宽变也跟得上 */
-      const fourthRow = rows.length > MAX_ROWS ? rows[MAX_ROWS] : undefined;
-      const available = fourthRow
-        ? fourthRow.top + (fourthRow.bottom - fourthRow.top) * PEEK_RATIO
-        : thirdRowBottom;
+      const lastFullRow = rows.length >= MAX_ROWS ? rows[MAX_ROWS - 1] : undefined;
+      const lastFullBottom = lastFullRow ? lastFullRow.bottom : contentBottom;
+      /** 下一行（第 MAX_ROWS+1 行）露头一行的一半多一点：可见高度按实测行高折比例，行高随列宽变也跟得上 */
+      const peekRow = rows.length > MAX_ROWS ? rows[MAX_ROWS] : undefined;
+      const available = peekRow
+        ? peekRow.top + (peekRow.bottom - peekRow.top) * PEEK_RATIO
+        : lastFullBottom;
 
       /** 装得下时整块不裁，不出按钮 */
       if (contentBottom <= available) {
@@ -134,19 +134,19 @@ const GroupTiles = ({
       }
 
       /** 最后一行完整收在裁切点上方的底边：渐隐从这里起，盖住被裁开的那一行 */
-      const lastFullBottom = rows.reduce(
+      const clippedBottom = rows.reduce(
         (bottom, row) =>
           row.bottom <= available ? Math.max(bottom, row.bottom) : bottom,
         0,
       );
-      const partial = available - lastFullBottom;
-      /** 第四行露头不足 MIN_PREVIEW 就退回第三行底，不露细缝 */
-      const height = partial < MIN_PREVIEW ? lastFullBottom : available;
+      const partial = available - clippedBottom;
+      /** 露头不足 MIN_PREVIEW 就退回上一整行底，不露细缝 */
+      const height = partial < MIN_PREVIEW ? clippedBottom : available;
 
       setClip((prev) =>
-        prev !== null && prev.fade === height - lastFullBottom && prev.height === height
+        prev !== null && prev.fade === height - clippedBottom && prev.height === height
           ? prev
-          : { fade: height - lastFullBottom, height },
+          : { fade: height - clippedBottom, height },
       );
     };
 
