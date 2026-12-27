@@ -75,12 +75,14 @@ const ProseCode = ({ children }: { children?: ReactNode }) => {
   const collapsedStyle: CSSProperties | undefined = collapsed
     ? { maxHeight: COLLAPSED_MAX_HEIGHT }
     : undefined;
+  /** 折行开关的出现条件：未折行时按有没有横向溢出；已经折行就保留「取消换行」入口，不让它点完折行后消失 */
+  const showWrapToggle = wrapped || overflowing;
 
   /**
    * 横向溢出判定 + 左右边缘影：判定一起在这一趟 effect 里算，避免挂两套观察。
    * 边缘影只读写 DOM 属性（`data-ping-left` / `data-ping-right`），不进 state、滚动中不触发重渲染；
-   * 是否溢出进 state——折行开关的出现条件要靠它。容器与内容尺寸变化（折行切换、取数补排、
-   * 着色把节点补回来、窗口缩放）由 ResizeObserver + MutationObserver 重算。
+   * 是否溢出进 state——未折行时折行开关的出现条件要靠它；折行档下开关是「取消换行」入口，只要进过折行就一直留着。
+   * 容器与内容尺寸变化（折行切换、取数补排、着色把节点补回来、窗口缩放）由 ResizeObserver + MutationObserver 重算。
    */
   useLayoutEffect(() => {
     const scrollEl = scrollRef.current;
@@ -170,7 +172,7 @@ const ProseCode = ({ children }: { children?: ReactNode }) => {
           ) : null}
         </span>
         <Group gap={8} wrap="nowrap">
-          {overflowing ? (
+          {showWrapToggle ? (
             <FreeIconAction
               label={wrapped ? UNWRAP_CODE_LABEL : WRAP_CODE_LABEL}
               onClick={() => {

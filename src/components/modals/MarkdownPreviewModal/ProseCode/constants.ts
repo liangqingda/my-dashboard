@@ -19,7 +19,7 @@ export const LINE_NUMBER_MIN_LINES = 2;
 /** 没有语言角标时留给复制按钮的那一格宽度由 flex 撑开，这里只放文案 */
 export const COPY_CODE_LABEL = '复制代码';
 
-/** head 上折行开关的两档文案：未折行提示「换行展示」，折行中提示「取消换行」；按钮只在代码横向装不下时出现 */
+/** head 上折行开关的两档文案：未折行提示「换行展示」，折行中提示「取消换行」；未折行时按钮只在代码横向装不下时出现，折行后保留作为取消入口 */
 export const WRAP_CODE_LABEL = '换行展示';
 
 export const UNWRAP_CODE_LABEL = '取消换行';
