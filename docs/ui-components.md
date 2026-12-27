@@ -340,8 +340,10 @@
 - hover 底色取语义令牌（`--mantine-color-default-hover` 这类，随主题自动反转），不写死灰值；
   卡片本身带状态色（提示的红 / 青 / 橙）时也别拿主色兜底，底色只做「可以点」的暗示。
 - **整宽的文字条**（分组段体的展开条、代码块的折叠条）不靠组件库的默认 hover：`subtle` 自带的 hover 是主色 light，
-  铺满一整行会被读成选中态、把「展开」这种次要动作顶到主操作一档。就地在各自的 `.toggle` 上改
-  `--button-hover: var(--mantine-color-default-hover)`，只动这一个变量，文字色与按下 / 禁用仍归组件库算。
+  铺满一整行会被读成选中态、把「展开」这种次要动作顶到主操作一档。就地改 `--button-hover` 成
+  `var(--mantine-color-default-hover)`，只动这一个变量，文字色与按下 / 禁用仍归组件库算。
+  **这个变量只能行内给**（`style={…}`）：组件库把 `--button-*` 整组写在元素的行内样式上，写进 `.toggle` 类里会被它压掉，
+  编译不报错、界面照旧，只能靠实测 hover 背景色才看得出来。
 - 组件库在元素上写死内联 cursor 时（示例：通知卡片是 `cursor: default`），类选择器压不过内联样式，
   只能带 `!important` 改回来，并在注释里写明是被谁的内联样式压住。
 - 目标是组件库 / 布局写在 DOM 上的**全局类**（示例：`<Notifications className="app-notifications">`）时，
