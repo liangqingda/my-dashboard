@@ -93,6 +93,27 @@ export const getClickedSummary = (
 };
 
 /**
+ * 把正文里已经展开的折叠块全部收起。
+ *
+ * 切到「弹窗预览」档时，主正文里不再有原地展开的入口；在这之前于「原地展开」档点开的块
+ * 不会自己收回去，所以切档这一刻把当前正文里 `details[open]` 去掉 `open` 属性。
+ * 容器传不进来（正文还没挂载 / 编辑态不渲染正文）就直接跳过，不抛错。
+ *
+ * @param container 正文容器；null / 找不到折叠块时什么都不做
+ */
+export const collapseOpenDetails = (container: HTMLElement | null): void => {
+  if (!container) {
+    return;
+  }
+
+  const openDetails = container.querySelectorAll('details[open]');
+
+  openDetails.forEach((element) => {
+    element.removeAttribute('open');
+  });
+};
+
+/**
  * 点的这个 summary 是正文里第几个折叠块。
  *
  * 顺序按「最外层的 `<details>`」算，与 `collectDetailBlocks` 扫源文本时的口径一致；
