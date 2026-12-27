@@ -49,6 +49,15 @@ export const DIR_QUERY_PARAM = 'dir';
  */
 export const HOME_QUERY_VALUE = '~';
 
+/**
+ * 分组收起集合的存储键：收起哪几段（文件夹 / 应用 / 各文件类型）刷新后保持，
+ * 网格与表格读同一份。段键的全集就是下面的 `ENTRY_GROUP_KEYS`。
+ */
+export const GROUP_COLLAPSE_STORAGE_KEY = scopedStorageKey(
+  FILES_STORAGE_SCOPE,
+  'group-collapse',
+);
+
 /** 收藏的目录列表（路径 + 名字，刷新后保留） */
 export const FAVORITES_STORAGE_KEY = scopedStorageKey(
   FILES_STORAGE_SCOPE,
@@ -148,6 +157,12 @@ export const ENTRY_GROUP_LABELS: Record<EntryGroupKey, string> = {
   pdf: FILE_CATEGORY_LABELS.pdf,
   markdown: FILE_CATEGORY_LABELS.markdown,
   other: FILE_CATEGORY_LABELS.other,
+};
+
+/** 分组收起集合的绑定：按页存（网格 / 表格共用一份），全集是页面固定的那几类条目段 */
+export const FILES_GROUP_COLLAPSE = {
+  storageKey: GROUP_COLLAPSE_STORAGE_KEY,
+  universeKeys: ENTRY_GROUP_KEYS,
 };
 
 /** 展示形式（网格 / 表格）的存储键：刷新页面重新进入后保持上次切换到的形态 */

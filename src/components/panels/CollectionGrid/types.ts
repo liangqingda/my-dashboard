@@ -171,7 +171,7 @@ export type CollectionGridProps = {
   onOpenEntry: (key: string) => void;
   /**
    * 分组展示：文件夹自成「文件夹」段，条目按 `entries[].group` 切成可折叠段。
-   * 收起状态在会话内保留，不随下钻清空。
+   * 收起状态不随下钻清空；给了 `collapseStorageKey` 就按页记下来，刷新后保持。
    */
   grouped?: boolean;
   /**
@@ -195,6 +195,18 @@ export type CollectionGridProps = {
    * 页面在标题栏放「全部展开」勾选项时传（程序坞页）。不传则折叠只在本组件内，页面拿不到也改不动。
    */
   onGroupCollapseChange?: (collapse: CollectionGroupCollapse) => void;
+  /**
+   * 分组收起集合的本地存储键（拼法见 `@/utils/page-storage`）：给了就记进 localStorage，
+   * 刷新页面重新进入后还是上次收起的那几段；同一页的表格传同一个键，两档读同一份集合。
+   * 不传就只在本会话里记着。
+   */
+  collapseStorageKey?: string;
+  /**
+   * 这一页分组段的全集（条目段键，按整页的数据算）：存储里已经不在这份全集里的旧段键会被清掉
+   * （某个组从页面上没了，不把它的收起状态一直留着）。「文件夹」段由网格自己补，页面不必写。
+   * 数据还没读到时给空数组，这时不清；不传就不清。
+   */
+  groupKeyUniverse?: readonly string[];
   /** 内部滚动视口：换筛选后由页面把滚动位置拉回顶部 */
   viewportRef?: Ref<HTMLDivElement>;
   /** 正在读取：盖一层轻量遮罩，旧内容留在下面不清空闪烁 */

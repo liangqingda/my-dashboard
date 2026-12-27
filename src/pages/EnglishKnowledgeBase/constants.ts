@@ -50,6 +50,15 @@ export const TRAIL_STORAGE_KEY = scopedStorageKey(
   'trail',
 );
 
+/**
+ * 分组收起集合的存储键：收起哪几段（学习状态 / 文件夹段）刷新后保持。
+ * 网格与表格传同一个键，一份集合管两档。
+ */
+export const GROUP_COLLAPSE_STORAGE_KEY = scopedStorageKey(
+  KNOWLEDGE_STORAGE_SCOPE,
+  'group-collapse',
+);
+
 /** 状态文案 */
 export const STATUS_LABELS: Record<RecordStatus, string> = {
   familiar: '熟悉',

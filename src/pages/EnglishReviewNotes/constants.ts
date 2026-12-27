@@ -65,6 +65,14 @@ export const MASTERED_GROUP_LABEL = '已归档';
 export const NOTE_GROUP = { key: 'note', label: 'Markdown' } as const;
 
 /**
+ * 分组展示里「已归档」那一段的段键。
+ *
+ * 与看板上归档那一列（`MASTERED_GROUP_KEY`）不是同一个键：那一列是分类位置，这一段是条目类型；
+ * 网格段头、表格分段与收起集合全集都读这一份，别再写第三处字面量。
+ */
+export const ARCHIVED_SECTION_KEY = 'archived';
+
+/**
  * 归档勾选框的说明（hover 出 tooltip）：说清「挪到哪、什么不变、怎么改回来」。
  * 已归档与未归档各一句——勾上之后再点一次就是取消，所以两边都要说清会挪去哪。
  */
@@ -123,6 +131,15 @@ export const GROUPED_STORAGE_KEY = scopedStorageKey(
 export const TRAIL_STORAGE_KEY = scopedStorageKey(
   NOTES_STORAGE_SCOPE,
   'trail',
+);
+
+/**
+ * 分组收起集合的存储键：收起哪几段刷新后保持。
+ * 网格与表格传同一个键，一份集合管两档（在表格收起「已归档」，切回网格也还是收着的）。
+ */
+export const GROUP_COLLAPSE_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'group-collapse',
 );
 
 /**

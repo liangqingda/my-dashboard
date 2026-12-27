@@ -351,10 +351,12 @@ export type UseNotesPageStateResult = {
   rows: NoteRow[];
   /** 分组显示时表格的分段（按条目类型「Markdown / 已归档」切，段按段内最新更新倒序）；分组关闭时为 null */
   groups: NoteRowGroup[] | null;
-  /** 已收起的段键（会话内状态）：收起的段不渲染行，也不参与翻篇 */
+  /** 已收起的段键（按页存进 localStorage，网格与表格共用一份）：收起的段不渲染行，也不参与翻篇 */
   collapsedGroups: ReadonlySet<string>;
   /** 点段头切换这一段展开 / 收起 */
   toggleGroup: (key: string) => void;
+  /** 这一页分组段的全集（Markdown / 已归档、文件夹由网格自补）：存储里已经没有的段键会被清掉 */
+  groupKeyUniverse: readonly string[];
   /** 表格行对应的笔记，按屏幕上的行序排列（分组时按分段铺开的顺序） */
   rowNotes: NoteSummary[];
   /** 翻篇与计数的作用域：看板按本列、表格按整表行序、网格按当前文件夹 */

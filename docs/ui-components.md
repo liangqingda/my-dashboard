@@ -105,7 +105,9 @@
 
 **分组段头只有一颗**：任何视图（表格分组行、网格分组段、列表分段）的段头都从 `GroupHeader` 取，
 段名后的条数传 `count`，不收 / 展都靠它自带的箭头与整行点击。收起集合在
-`@/hooks/useGroupCollapse`（会话内状态，不持久化；同一页面多种视图共用同一份；
+`@/hooks/useGroupCollapse`（同一页面多种视图共用同一份；传 `storageKey` 按页存进
+localStorage、刷新后保持，再传 `universeKeys` 段键全集则组从页面没了就把它的状态清掉，
+不传只在会话内记着；
 要「进页面只展开第一段」或「打开一组收起其它组」，把按渲染顺序排好的段键与
 `defaultOpen` / `accordion` 传给它，程序坞页就是这一档），
 有段体的视图（网格、列表面板）再加 `useGroupBodyAnimation` 做高度过渡——表格按组拆

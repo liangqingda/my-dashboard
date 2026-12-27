@@ -10,10 +10,12 @@ export { EMPTY_CELL } from '@/utils/empty-cell';
 /**
  * 文件夹段的段键与段名：分组展示时文件夹自成一段（网格与表格同一档），
  * 段序在固定段（目录）之下、其余条目段之上。
+ * 段键只有 `CollectionGrid/constants` 那一份（网格、表格与收起集合全集都读它），这里只换成本页的名字。
  */
-export const FOLDER_GROUP_KEY = 'folder';
-
-export const FOLDER_GROUP_LABEL = '文件夹';
+export {
+  FOLDER_SECTION_KEY as FOLDER_GROUP_KEY,
+  FOLDER_SECTION_LABEL as FOLDER_GROUP_LABEL,
+} from '@/components/panels/CollectionGrid/constants';
 
 /**
  * 分组展示时笔记只有这一段：文件夹另成一段，这一层的笔记一律落在「Markdown」里，

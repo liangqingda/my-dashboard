@@ -6,6 +6,7 @@ import CollectionGrid from '@/components/panels/CollectionGrid';
 import { TRAIL_QUERY_PARAM } from '@/components/panels/CollectionGrid/constants';
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
+import { groupUniverseOf } from '@/components/panels/CollectionGrid/utils/group-universe';
 import CollectionShell from '@/components/panels/CollectionShell';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
@@ -27,6 +28,7 @@ import NotesTable from './NotesTable';
 import {
   DEFAULT_SORT,
   GROUPED_STORAGE_KEY,
+  GROUP_COLLAPSE_STORAGE_KEY,
   KIND_PARAM,
   SORT_DEFAULTS,
   TRAIL_STORAGE_KEY,
@@ -86,6 +88,11 @@ const GovJobNotes = () => {
   const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY, VIEW_MODES);
   /** 网格是否按条目类型分组成段：偏好记在 localStorage，默认分组（看板 / 表格不分段） */
   const grouping = useGroupedPreference(GROUPED_STORAGE_KEY);
+  /** 网格分组段的全集：按全部条目算哪几类还在（文件夹段一并算上）；条目还没读到给空数组，这时不清 */
+  const groupKeyUniverse = useMemo(
+    () => groupUniverseOf(items, (item) => item.kind),
+    [items],
+  );
   /** 列表设置弹层的开合 */
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** 表格排序：默认更新时间倒序；点同列反转、换列用该列自然默认 */
@@ -376,10 +383,12 @@ const GovJobNotes = () => {
             className={cx(styles.pane, viewMode.view !== 'grid' && styles.hiddenPane)}
           >
             <CollectionGrid
+              collapseStorageKey={GROUP_COLLAPSE_STORAGE_KEY}
               countUnit="条"
               empty={gridEmpty}
               entries={gridEntries}
               folders={gridTrail.node.folders}
+              groupKeyUniverse={groupKeyUniverse}
               grouped={grouping.grouped}
               loading={listLoading}
               onOpenEntry={openGridItem}

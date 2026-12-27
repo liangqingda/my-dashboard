@@ -44,6 +44,7 @@ import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { formatDateTime } from '@/utils/format';
 import { coverSlotFor } from '@/utils/media-cover';
+import { scopedStorageKey } from '@/utils/page-storage';
 import { thumbSizeFor } from '@/utils/thumb-size';
 import { DEFAULT_TILE_WIDTH } from '@/utils/tile-width';
 
@@ -68,6 +69,12 @@ const READY_TAGS: Record<'ready' | 'cold', GridTileTag> = {
 /** 这一页没有文件夹层级：网格仍要这两个入参，用模块级常量传，不为每帧新建一份 */
 const NO_FOLDERS: CollectionFolder[] = [];
 const IGNORE_FOLDER = () => undefined;
+
+/**
+ * 分组收起集合的存储键（拼法见 `@/utils/page-storage`，页面标识对应路由 `/dock`）：
+ * 收起哪几段刷新后保持，进页面「只展开第一组」只在还没人动过时生效。
+ */
+const GROUP_COLLAPSE_STORAGE_KEY = scopedStorageKey('dock', 'group-collapse');
 
 /** 末行徽标只有视频条目带：别的种类写出来只是重复种类名，没有「要不要等」这层信息 */
 const resolveEntryTag = (
@@ -103,6 +110,18 @@ const Dock = () => {
     groupCollapse !== null &&
     groupCollapse.groupCount > 0 &&
     groupCollapse.openState === 'all';
+
+  /**
+   * 分组段的全集：坞里现在还有哪些来源（某个来源的条目全移走了就不再算它）。
+   * 坞空着时给空数组，收起集合这时不清。
+   */
+  const groupKeyUniverse = useMemo(() => {
+    if (entries.length === 0) {
+      return [];
+    }
+
+    return [...new Set(entries.map((entry) => dockSourceKey(entry)))];
+  }, [entries]);
 
   /**
    * 分组段头的标签：一条能点进去的路径（菜单分组 > 页面 > 文件夹链），
@@ -220,6 +239,7 @@ const Dock = () => {
       title="程序坞"
     >
       <CollectionGrid
+        collapseStorageKey={GROUP_COLLAPSE_STORAGE_KEY}
         countUnit="条"
         empty={{
           description:
@@ -229,8 +249,9 @@ const Dock = () => {
         entries={tiles}
         folders={NO_FOLDERS}
         groupAccordion={settings.dockGroupAccordion}
-        /* 组多、一屏摊不下：进页面先只展开第一组，其余等点开再看 */
+        /* 组多、一屏摊不下：进页面先只展开第一组，其余等点开再看（用户收起过就按存下的来） */
         groupDefaultOpen="first"
+        groupKeyUniverse={groupKeyUniverse}
         grouped
         onGroupCollapseChange={setGroupCollapse}
         onOpenEntry={restore}

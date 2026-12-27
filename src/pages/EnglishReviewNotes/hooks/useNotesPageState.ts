@@ -11,7 +11,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TRAIL_QUERY_PARAM } from '@/components/panels/CollectionGrid/constants';
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
-import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
@@ -48,6 +47,7 @@ import { useActiveNote } from './useActiveNote';
 import { useEnglishNotes } from './useEnglishNotes';
 import { useNotePreviewFilter } from './useNotePreviewFilter';
 import { useNotesFilter } from './useNotesFilter';
+import { useNotesGroupCollapse } from './useNotesGroupCollapse';
 import { useReferenceStack } from './useReferenceStack';
 
 /** 稳定的空数组：当前打开的篇在算同源范围之前先空着，双链与兜底开的篇由正文响应摘要兜底 */
@@ -98,8 +98,9 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
 
   /** 分组显示偏好：按分类分组，归档的笔记自成一列 / 一段并固定最后 */
   const grouped = useGroupedPreference(GROUPED_STORAGE_KEY);
-  /** 段头折叠：会话内状态，表格分组时收起哪几段；收起的段不参与翻篇 */
-  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
+  /** 段头折叠：收起哪几段按页存进 localStorage（网格与表格共用一份），收起的段不渲染行也不参与翻篇 */
+  const { collapsedGroups, groupKeyUniverse, toggleGroup } =
+    useNotesGroupCollapse(notes);
 
   /** 预览窗是否只是收进了程序坞：保留 active 正文，恢复时同一套操作还能用 */
   const [previewMinimized, setPreviewMinimized] = useState(false);
@@ -357,6 +358,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     groups,
     collapsedGroups,
     toggleGroup,
+    groupKeyUniverse,
     rowNotes,
     scopeNotes,
     pageNotes,

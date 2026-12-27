@@ -64,6 +64,12 @@ export const TRAIL_STORAGE_KEY = scopedStorageKey(
   'trail',
 );
 
+/** 网格分组收起集合的存储键：收起哪几段（知识点 / 错题 / 练习记录、文件夹段）刷新后保持 */
+export const GROUP_COLLAPSE_STORAGE_KEY = scopedStorageKey(
+  NOTES_STORAGE_SCOPE,
+  'group-collapse',
+);
+
 /**
  * 筛选面板与标题指标的地址栏参数名：关键词 / 分类沿用全站拼法，
  * 复习状态与类型是本页专属档位。条件全部记在 query 上，缺省档不写参数。

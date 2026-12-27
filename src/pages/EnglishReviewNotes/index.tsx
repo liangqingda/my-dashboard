@@ -12,7 +12,14 @@ import { cx } from '@/utils/cx';
 import { formatDateTime } from '@/utils/format';
 import { isoMs } from '@/utils/group-recency';
 
-import { MASTERED_GROUP_KEY, NOTE_GROUP, NOTES_STORAGE_SCOPE } from './constants';
+import {
+  ARCHIVED_SECTION_KEY,
+  GROUP_COLLAPSE_STORAGE_KEY,
+  MASTERED_GROUP_KEY,
+  MASTERED_GROUP_LABEL,
+  NOTE_GROUP,
+  NOTES_STORAGE_SCOPE,
+} from './constants';
 import NotesBoard from './NotesBoard';
 import NotesFilter from './NotesFilter';
 import NotesSettings from './NotesSettings';
@@ -83,7 +90,7 @@ const EnglishReviewNotes = () => {
 
         return {
           group: note.mastered
-            ? { key: 'archived', label: '已归档' }
+            ? { key: ARCHIVED_SECTION_KEY, label: MASTERED_GROUP_LABEL }
             : NOTE_GROUP,
           tag:
             note.mastered && gridTrail.node.key !== MASTERED_GROUP_KEY
@@ -227,10 +234,12 @@ const EnglishReviewNotes = () => {
             )}
           >
             <CollectionGrid
+              collapseStorageKey={GROUP_COLLAPSE_STORAGE_KEY}
               countUnit="篇"
               empty={gridEmpty}
               entries={gridEntries}
               folders={gridTrail.node.folders}
+              groupKeyUniverse={state.groupKeyUniverse}
               grouped={grouped.grouped}
               loading={listLoading}
               onOpenEntry={state.openPreview}

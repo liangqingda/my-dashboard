@@ -31,6 +31,7 @@ import { useSkeletonTileCount } from '@/hooks/useSkeletonTileCount';
 import { cx } from '@/utils/cx';
 import { DEFAULT_TILE_WIDTH } from '@/utils/tile-width';
 
+import { FOLDER_SECTION_KEY, FOLDER_SECTION_LABEL } from './constants';
 import type {
   CollectionEntry,
   CollectionFolder,
@@ -52,10 +53,6 @@ const ENTRY_ICON_SIZE = 72;
 /** 操作条里的图标尺寸：与文件页瓦片操作条同一档 */
 const ACTION_ICON_SIZE = 16;
 
-/** 文件夹段的键与段名：分组模式下文件夹自成一段，与条目段同一套折叠外壳 */
-const FOLDER_GROUP_KEY = 'folder';
-const FOLDER_GROUP_LABEL = '文件夹';
-
 /** 分组段就是 `GroupSections` 认的 { 段键 / 段名 / 条数 / 段体 } 四件 */
 type TileSection = GroupSectionItem<string>;
 
@@ -63,6 +60,7 @@ type TileSection = GroupSectionItem<string>;
 const EMPTY_GROUP_KEYS: string[] = [];
 
 const CollectionGrid = ({
+  collapseStorageKey,
   countUnit,
   empty,
   entries,
@@ -70,6 +68,7 @@ const CollectionGrid = ({
   grouped = false,
   groupAccordion = false,
   groupDefaultOpen = 'all',
+  groupKeyUniverse,
   groupOrder = 'folders-first',
   loading = false,
   onGroupCollapseChange,
@@ -116,12 +115,25 @@ const CollectionGrid = ({
     }
 
     return groupOrder === 'entries-first'
-      ? [...entryKeys, FOLDER_GROUP_KEY]
-      : [FOLDER_GROUP_KEY, ...entryKeys];
+      ? [...entryKeys, FOLDER_SECTION_KEY]
+      : [FOLDER_SECTION_KEY, ...entryKeys];
   }, [folders.length, groupOrder, grouped, sections]);
 
   /**
-   * 分组收起状态：只在会话内留着，下钻换层不清空——同一个类型段在每一层都保持同一档，
+   * 收起集合要清的段键全集：页面给的是条目段（这一页的数据里还会出现哪些类型），
+   * 「文件夹」段是网格自己的结构段，由这里补上——页面不必记着还有这一段。
+   */
+  const collapseUniverse = useMemo<string[] | undefined>(
+    () =>
+      groupKeyUniverse === undefined
+        ? undefined
+        : [FOLDER_SECTION_KEY, ...groupKeyUniverse],
+    [groupKeyUniverse],
+  );
+
+  /**
+   * 分组收起状态：传了 `collapseStorageKey` 就按页存进 localStorage（刷新后保持，同页网格与表格共用一份），
+   * 不传只在会话内留着；下钻换层不清空——同一个类型段在每一层都保持同一档，
    * 免得每进一个分类就重新展开一遍。初始展开与「只留一组」按页面给的入参走，不传就是全展开、各段独立。
    */
   const {
@@ -134,6 +146,8 @@ const CollectionGrid = ({
     accordion: groupAccordion,
     defaultOpen: groupDefaultOpen,
     keys: groupKeys,
+    storageKey: collapseStorageKey,
+    universeKeys: collapseUniverse,
   });
 
   /**
@@ -248,8 +262,8 @@ const CollectionGrid = ({
             </GroupTiles>
           ),
           count: folders.length,
-          key: FOLDER_GROUP_KEY,
-          label: FOLDER_GROUP_LABEL,
+          key: FOLDER_SECTION_KEY,
+          label: FOLDER_SECTION_LABEL,
         };
   const entrySections: TileSection[] = sections.map((section) => ({
     content: (

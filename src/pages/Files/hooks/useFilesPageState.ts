@@ -12,6 +12,7 @@ import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useUrlFilterParam } from '@/hooks/useUrlFilterParam';
 import { KEYWORD_PARAM, QUERY_TEXT_CODEC } from '@/utils/filter-query';
 
+import { FILES_GROUP_COLLAPSE } from '../constants';
 import type { FilesActionsPanel } from '../FilesActions/types';
 import type { EntryGroupKey } from '../types';
 import { describeFilesList } from '../utils/entries-view';
@@ -73,8 +74,8 @@ export const useFilesPageState = () => {
     typeFilter;
   /** 展示形式：网格 / 表格，切换入口在设置面板外观组里 */
   const { isGridView, setView, view } = useFilesViewMode();
-  /** 分组折叠：会话内状态，网格 / 表格共用同一份收起集合 */
-  const { collapsedGroups, toggleGroup } = useGroupCollapse<EntryGroupKey>();
+  /** 分组折叠：收起哪几段按页存进 localStorage（两档共用一份），某一类条目全没了就清掉它的状态 */
+  const { collapsedGroups, toggleGroup } = useGroupCollapse<EntryGroupKey>(FILES_GROUP_COLLAPSE);
   /** 文件页设置：点视频的去向、两扇预览是否默认全屏、页面安全锁 */
   const settings = useFilesSettings();
   /** 本次停留是否已经输对过密码：只在会话内有效，离开页面重新进就再问一次 */

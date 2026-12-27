@@ -8,6 +8,7 @@ import CollectionGrid from '@/components/panels/CollectionGrid';
 import { TRAIL_QUERY_PARAM } from '@/components/panels/CollectionGrid/constants';
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
+import { groupUniverseOf } from '@/components/panels/CollectionGrid/utils/group-universe';
 import CollectionShell from '@/components/panels/CollectionShell';
 import { useRecordDock } from '@/dock/hooks/useRecordDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
@@ -24,6 +25,7 @@ import { onPageRefresh } from '@/utils/page-refresh';
 import {
   DEFAULT_KNOWLEDGE_SORT,
   GROUPED_STORAGE_KEY,
+  GROUP_COLLAPSE_STORAGE_KEY,
   KNOWLEDGE_SORT_DEFAULTS,
   LIST_LIMIT,
   SORT_LABELS,
@@ -163,8 +165,16 @@ const Review = () => {
 
   /** 分组开关：默认开启。两档都按学习状态切段（分类是文件夹，平铺在段之上） */
   const grouping = useGroupedPreference(GROUPED_STORAGE_KEY);
-  /** 各段折叠状态：会话内记，刷新后重新展开 */
-  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
+  /** 分组段的全集：按全部记录算哪几个学习状态还在（文件夹段一并算上）；记录还没读到给空数组，这时不清 */
+  const groupKeyUniverse = useMemo(
+    () => groupUniverseOf(records, (record) => record.status),
+    [records],
+  );
+  /** 各段折叠状态：表格与网格读同一份集合，收起哪几段按页存进 localStorage */
+  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>({
+    storageKey: GROUP_COLLAPSE_STORAGE_KEY,
+    universeKeys: groupKeyUniverse,
+  });
 
   /** 表格分段：按条目类型（学习状态）切，段按段内最新更新倒序；入参已是排序 + 截断后的记录 */
   const groups = useMemo(
@@ -358,10 +368,12 @@ const Review = () => {
         {/* 网格：首屏骨架瓦片、已有旧内容盖遮罩都由 `CollectionGrid` 自己判 */}
         {isGridView ? (
           <CollectionGrid
+            collapseStorageKey={GROUP_COLLAPSE_STORAGE_KEY}
             countUnit="条"
             empty={gridEmpty}
             entries={gridEntries}
             folders={gridTrail.node.folders}
+            groupKeyUniverse={groupKeyUniverse}
             grouped={grouping.grouped}
             loading={loading}
             onOpenEntry={openGridRecord}

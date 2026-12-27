@@ -7,3 +7,12 @@
 
 /** 下钻层级的 query 参数名 */
 export const TRAIL_QUERY_PARAM = 'path';
+
+/**
+ * 分组展示时「文件夹」那一段的段键与段名：文件夹自成一段，不是条目类型。
+ *
+ * 网格、表格与各页的收起集合全集都读这一份——段键写两处，清旧状态时就会漏掉一个。
+ */
+export const FOLDER_SECTION_KEY = 'folder';
+
+export const FOLDER_SECTION_LABEL = '文件夹';

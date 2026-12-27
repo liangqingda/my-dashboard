@@ -16,6 +16,7 @@ import type {
   NotesSort,
 } from '../types';
 import {
+  ARCHIVED_SECTION_KEY,
   MASTERED_GROUP_KEY,
   MASTERED_GROUP_LABEL,
   NOTE_GROUP,
@@ -229,11 +230,15 @@ export const sortNoteRows = (
   });
 };
 
+/** 一篇笔记落在哪一段：归档的进「已归档」，其余进「Markdown」——网格条目段、表格分组与段键全集共用 */
+export const sectionOfNote = (note: NoteSummary): { key: string; label: string } =>
+  note.mastered
+    ? { key: ARCHIVED_SECTION_KEY, label: MASTERED_GROUP_LABEL }
+    : NOTE_GROUP;
+
 /** 一篇笔记的类型段：网格的条目类型段与表格分组同一套（「Markdown / 已归档」） */
 export const rowTag = (row: NoteRow): { key: string; label: string } =>
-  row.note.mastered
-    ? { key: 'archived', label: MASTERED_GROUP_LABEL }
-    : NOTE_GROUP;
+  sectionOfNote(row.note);
 
 /** 只留某一层里的笔记行：按笔记名匹配，顺序沿用入参（入参已按表头排序） */
 export const pickLevelRows = (

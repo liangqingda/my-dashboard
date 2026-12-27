@@ -498,7 +498,9 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
 一屏摊不下，全都摊开时想看的第二组在一屏之外。打开一组时要不要收起其它组按系统设置
 「程序坞 > 分组展开」（`dockGroupAccordion`，默认「只留一组」）：关掉就退回各段各管各的，
 想同时摊开几组都行。初始收起只落在「还没点过」的那一档上，用户一动就按他手上的状态走，
-条目被移走导致段减少也不会自己弹回第一组；这一页只有从这里进来，重新进页面回到「只展开第一组」。
+条目被移走导致段减少也不会自己弹回第一组；收起集合存进 `localStorage`
+（`src/pages/Dock/index.tsx` 的 `GROUP_COLLAPSE_STORAGE_KEY`，`<scope>:group-collapse`），
+点过一次之后重新进页面、刷新都按存下的来，没某个来源的条目了就把它的段键清掉。
 
 **标题栏那枚「全部展开」管一次看全 / 收齐**（`MenuContentLayout` 的 `checks`，紧跟在「条目 N 条」后面，
 与指标同一行同一档小字）：网格通过 `onGroupCollapseChange` 把 `openState` 递出来，页面按它画三档——

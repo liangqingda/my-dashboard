@@ -7,7 +7,8 @@
 - **全站唯一的分组段头**：段名、可选条数、折叠箭头与「整行可点」都在这里；任何视图要分组，
   都从这里取，不另写一行标题（`check-structure` 扫「逐段铺行却不用它」，命中即失败）。
 - 整行可点切换展开 / 收起，箭头随状态旋转；段 / 行的容器、底色与内边距由调用方各自给，本层只画标题。
-- 折叠状态集合与切换动作在 `@/hooks/useGroupCollapse`（会话内状态，不持久化）；有段体的视图
+- 折叠状态集合与切换动作在 `@/hooks/useGroupCollapse`（默认只在会话内；调用方传 `storageKey`
+  就按页存进 localStorage、刷新后保持，再传 `universeKeys` 则组从页面上没了就连状态一起清掉）；有段体的视图
   （网格、列表面板）再叠 `useGroupBodyAnimation` 做高度过渡，表格行折叠就是整段不渲染。
 - props：`label`（必填，文字或节点）、`labelInteractive`、`collapsed`、`onToggle`、`count`
   （可选，画成段名后的 `(n)`，淡色等宽）。

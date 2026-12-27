@@ -8,6 +8,7 @@ import CollectionGrid from '@/components/panels/CollectionGrid';
 import { TRAIL_QUERY_PARAM } from '@/components/panels/CollectionGrid/constants';
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
+import { groupUniverseOf } from '@/components/panels/CollectionGrid/utils/group-universe';
 import CollectionShell from '@/components/panels/CollectionShell';
 import { useNoteDock } from '@/dock/hooks/useNoteDock';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
@@ -91,8 +92,21 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
   /** 展示形态：文件夹网格 / 表格，偏好记在 localStorage，默认网格 */
   const viewMode = useNotesViewMode(scopedStorageKey(scope, 'view-mode'), VIEW_MODES);
   const isGridView = viewMode.view === 'grid';
-  /** 段头折叠：会话内状态，分组时收起哪几段；收起祖先时整棵子树都不铺 */
-  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>();
+  /**
+   * 分组段的全集：这一页只有「Markdown」与「文件夹」两段，不随层级增减，
+   * 只按整页数据判 Markdown 还在不在（还没有笔记时给空数组，收起集合这时不清）。
+   */
+  const groupKeyUniverse = useMemo(
+    () => groupUniverseOf(records, () => MARKDOWN_GROUP.key),
+    [records],
+  );
+  /** 分组收起集合的存储键：网格与表格读同一份，刷新后保持 */
+  const groupCollapseStorageKey = scopedStorageKey(scope, 'group-collapse');
+  /** 段头折叠：收起的段不铺行；收起哪几段按页存在 localStorage，收起祖先时整棵子树都不铺 */
+  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>({
+    storageKey: groupCollapseStorageKey,
+    universeKeys: groupKeyUniverse,
+  });
   /** 列表设置弹层是否打开：由页面持有，关掉页面时不留一个悬着的弹层 */
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -338,10 +352,12 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
 
             {isGridView ? (
               <CollectionGrid
+                collapseStorageKey={groupCollapseStorageKey}
                 countUnit="篇"
                 empty={gridEmpty}
                 entries={gridEntries}
                 folders={gridTrail.node.folders}
+                groupKeyUniverse={groupKeyUniverse}
                 groupOrder="entries-first"
                 grouped={grouping.grouped}
                 loading={listLoading}
