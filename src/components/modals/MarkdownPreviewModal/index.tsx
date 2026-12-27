@@ -402,6 +402,8 @@ const MarkdownPreviewModal = ({
             : null
         }
         opened={opened}
+        /* 笔记窗自带内容列表：坞起点的窗 header 与方向键都跟这份笔记走，不切程序坞条目 */
+        ownContentNav={back === undefined && position !== undefined}
         shortcutsEnabled={!loading && !interactions.subPreviewOpen}
         surfaceId={dockOrigin === 'dock' ? dockId : undefined}
         title={title}

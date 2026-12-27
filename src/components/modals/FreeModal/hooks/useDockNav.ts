@@ -7,6 +7,7 @@
  * **页面里点开、由坞窗接管的这一扇例外**（`usesDockNav: false`）：它是从页面唤起的，
  * 上一个 / 下一个就该切页面这份列表——header 报内容自己的计数与箭头，与页面弹窗同口径；
  * 切程序坞条目仍走图标点击与 `⌘←` / `⌘→`。只有点图标打开的窗才按程序坞条目排。
+ * 自带内容翻篇的阅读窗（`ownContentNav`）同此口径：点图标从坞里打开也跟内容走。
  *
  * 位置取值优先「窗里正在显示的那一条」，它没收录时退回「这扇窗挂着的图标」——
  * 窗内翻篇是这扇窗临时换了内容，计数仍要报它挂在哪颗图标上。
@@ -34,6 +35,8 @@ export const useDockNav = (
   arrowSteps = true,
   /** 这扇坞窗的翻篇是否按程序坞条目切（页面里点开接管的窗传 false，跟着内容列表） */
   usesDockNav = true,
+  /** 阅读类窗自带内容翻篇：header 与方向键都跟内容走，不切坞条目 */
+  ownContentNav = false,
 ): DockNav => {
   const context = useDockOptional();
   const { settings } = useSettings();
@@ -42,8 +45,8 @@ export const useDockNav = (
     return { arrowNav: undefined, headerNav: nav };
   }
 
-  /* 页面唤起的窗：与页面弹窗同一套计数与箭头，方向键也留给内容 */
-  if (!usesDockNav) {
+  /* 页面唤起的窗、或自带内容列表的阅读窗：与页面弹窗同一套计数与箭头，方向键也留给内容 */
+  if (!usesDockNav || ownContentNav) {
     return { arrowNav: undefined, headerNav: nav };
   }
 
