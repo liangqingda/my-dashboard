@@ -12,7 +12,7 @@
  *
  * 两组偏好（都是跨篇记住的阅读偏好，写在 localStorage）：
  * 1. 同文档锚点（`[文字](#锚点)`）：点锚点之后滚过去 / 弹窗读那一节；子区域预览能前后切到哪些锚点；
- * 2. 折叠块（`<details>`，笔记里的场景对话原文、故事原文）：点标题之后原地展开 / 弹窗读。
+ * 2. 折叠块（`<details>`，各类讲解 / 演示 / 原文块）：点标题之后原地展开 / 弹窗读。
  *    只有一个折叠块里真有内容时这一组才有意义，所以文档里没有折叠块时整组不渲染。
  *
  * 值怎么存归弹窗（`useAnchorLinkBehavior` / `useAnchorNavScope` / `useDetailsBlockBehavior`），
@@ -67,10 +67,10 @@ const DETAILS_BEHAVIOR_OPTIONS: Record<DetailsBlockBehavior, { label: string }> 
   modal: { label: '弹窗预览' },
 };
 
-/** 两种折叠块切换口径：档名进下拉 */
+/** 三种折叠块切换口径：档名进下拉 */
 const DETAILS_SCOPE_OPTIONS: Record<DetailsNavScope, { label: string }> = {
-  all: { label: '切换全文所有原文' },
-  kind: { label: '切换全文同类原文' },
+  all: { label: '切换全文所有折叠块' },
+  kind: { label: '切换全文同类折叠块' },
   section: { label: '只切换同一小节' },
 };
 

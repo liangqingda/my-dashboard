@@ -46,9 +46,6 @@ const TRAILING_ORDINAL = /(?:[\s·、#-]+|第\s*)(?:\d+|[０-９]+)\s*$/u;
 /** 标题里的副标题分隔符：`故事原文 · 五点十五分的卷帘门` 的「原文」在分隔符之前 */
 const TITLE_SEPARATOR = /\s*[·•—–｜|]\s*/u;
 
-/** 「原文类」折叠块的后缀：笔记里的「场景对话原文」「故事原文」都以此结尾 */
-const ORIGINAL_SUFFIX = '原文';
-
 /**
  * 把 `[startLine, endLine)` 这几行凑成一段折叠块内容。
  *
@@ -94,9 +91,9 @@ const toBlock = (
   }
 
   /**
-   * 认「原文类」用的标题主干：先切掉副标题（`故事原文 · 五点十五分的卷帘门`），
-   * 再去掉末尾序号（`场景对话原文 1` → `场景对话原文`）。
-   * 只留主干是必须的——原文类笔记的 summary 多半带一句场景说明，拿整句判结尾永远认不出来。
+   * 认标题主干用的 summary 去掉副标题（`故事原文 · 五点十五分的卷帘门`）与末尾序号
+   * （`场景对话原文 1` → `场景对话原文`）：`kind` 口径按主干分组。
+   * 只留主干是必须的——带场景说明的 summary 多半整句都在变化，拿整句比永远归不上类。
    */
   const normalizedTitle = title
     .split(TITLE_SEPARATOR)[0]
@@ -106,7 +103,6 @@ const toBlock = (
   return {
     groupLine,
     headings: extractMarkdownOutline(markdown),
-    isOriginal: normalizedTitle.endsWith(ORIGINAL_SUFFIX),
     key: `details-${index}`,
     markdown,
     // 没有 summary 的折叠块（浏览器默认显示「详细信息」）给个能看懂的说法
@@ -123,8 +119,7 @@ const toBlock = (
  * 是靠「它是第几个最外层 details」回查这里的下标（见 `utils/prose-navigation`）。
  *
  * 每块还记下 `groupLine`（它上面最近的那个 h1–h4 的行号，`section` 口径按它分组）、
- * `titleKey`（summary 的标题主干：去掉副标题与末尾序号，`kind` 口径按它分组）与 `isOriginal`
- * （是不是「原文类」，只有这类块参与折叠块预览的配置与前后切换）。
+ * `titleKey`（summary 的标题主干：去掉副标题与末尾序号，`kind` 口径按它分组）。
  *
  * @param markdown Markdown 原文（用屏上真正渲染的那一份，见 `useDocumentInteractions`）
  * @returns 折叠块内容；没有、或都没正文时为空数组
@@ -200,11 +195,10 @@ export const collectDetailBlocks = (
 /**
  * 按切换口径取「这一次能前后切换到的折叠块」在列表里的下标。
  *
- * **只算「原文类」折叠块**（`isOriginal`）：练习题的「知识点讲解」「错题讲解」不进这条序列，
- * 它们的点击也归浏览器原地展开。
- * - `all`：全文所有原文类折叠块，按正文顺序（场景对话原文 1 / 2 → 故事原文）；
- * - `kind`：只保留与当前块**标题相同**的原文类折叠块（`titleKey` 相同），跨小节也认；
- * - `section`：只保留与当前块**同一个标题小节**下的原文类折叠块（`groupLine` 相同），
+ * 收集到的折叠块全部进这条序列：
+ * - `all`：全文所有折叠块，按正文顺序；
+ * - `kind`：只保留与当前块**标题相同**的折叠块（`titleKey` 相同），跨小节也认；
+ * - `section`：只保留与当前块**同一个标题小节**下的折叠块（`groupLine` 相同），
  *   例：`## 看一套…场景对话` 下两个「场景对话原文」→ 计数只有 2，不会跳到「故事原文」。
  *
  * @param blocks 整篇的折叠块列表（`collectDetailBlocks` 的结果）
@@ -217,21 +211,13 @@ export const listDetailBlockPeers = (
   index: number | null,
   scope: DetailsNavScope,
 ): number[] => {
-  /** 只有原文类块参与：练习题的讲解块即使被点开也不该进切换序列 */
-  const eligible = blocks.flatMap((block, at) =>
-    block.isOriginal ? [at] : [],
-  );
-
   /** `kind` 按标题分组、`section` 按小节行号分组，两种都算「同组」 */
   const keyOf = (at: number): string | number =>
     scope === 'kind' ? blocks[at].titleKey : blocks[at].groupLine;
 
-  const current = index !== null && blocks[index]?.isOriginal ? index : null;
-
-  // 先在原文类里按这一档的分组键算，再把结果映射回 `sections` 的下标
   return listScopePeers(
-    eligible.map(keyOf),
-    current === null ? null : keyOf(current),
+    blocks.map((_, at) => keyOf(at)),
+    index === null ? null : keyOf(index),
     scope === 'all' ? 'all' : 'section',
-  ).map((at) => eligible[at]);
+  );
 };
