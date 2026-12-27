@@ -122,10 +122,11 @@ const CollectionGrid = ({
   /**
    * 收起集合要清的段键全集：页面给的是条目段（这一页的数据里还会出现哪些类型），
    * 「文件夹」段是网格自己的结构段，由这里补上——页面不必记着还有这一段。
+   * 页面给空数组（数据还没到）时这里也不补：只补出 `folder` 会把刚存下的段键当成「已经没有」清掉。
    */
   const collapseUniverse = useMemo<string[] | undefined>(
     () =>
-      groupKeyUniverse === undefined
+      groupKeyUniverse === undefined || groupKeyUniverse.length === 0
         ? undefined
         : [FOLDER_SECTION_KEY, ...groupKeyUniverse],
     [groupKeyUniverse],
