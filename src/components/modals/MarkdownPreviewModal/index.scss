@@ -288,13 +288,13 @@
 }
 
 /* 行内代码：只靠等宽字体与一层淡底跟正文区分——不描边（线框会把短关键字框成徽章），
-   字色压到正文那一档（--app-code-color 是代码块本体的最重墨色，不沿用到行内），底色往纸面压淡一档 */
+   字色比正文深一档但不回到代码块本体的最重墨色（--app-code-color），底色是压淡后的浅底 */
 .prose code {
   padding: 1px 5px;
   border: 0;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--app-code-bg) 55%, transparent);
-  color: var(--app-ink-soft);
+  background: color-mix(in srgb, var(--app-code-bg) 70%, transparent);
+  color: var(--app-ink-strong);
   font-family: var(--mantine-font-family-monospace);
   font-size: 0.9em;
 }
