@@ -11,7 +11,7 @@ import type {
   GridTileMediaBox,
   GridTileTag,
 } from '@/components/panels/GridTile/types';
-import type { GroupOpenDefault } from '@/hooks/useGroupCollapse';
+import type { GroupOpenDefault, GroupOpenState } from '@/hooks/useGroupCollapse';
 
 /** 路径条上的一段：除最后一段（当前文件夹）外都可点回那一层 */
 export type CollectionTrailItem = {
@@ -132,6 +132,21 @@ export type CollectionEntry = {
 /** 分组展示时段与段的先后：文件夹段在条目段之前，还是条目段全在前、文件夹段垫底 */
 export type CollectionGroupOrder = 'folders-first' | 'entries-first';
 
+/**
+ * 分组折叠的对外读数与命令：页面要在标题栏放「全部展开」这类开关时用（现只有程序坞页）。
+ * 折叠状态仍住在网格里（`useGroupCollapse`），页面只拿这份读数算勾选态、按命令摊平 / 收齐。
+ */
+export type CollectionGroupCollapse = {
+  /** 当下有几段可开合：零段时页面那枚开关置灰，别给一个点了没事发生的控件 */
+  groupCount: number;
+  /** 摊开到什么程度：全都摊开 / 只开了一部分（半选）/ 全都收着 */
+  openState: GroupOpenState;
+  /** 全部展开：用户明说要全摊开，不再按「只留一组」逐段点 */
+  expandAll: () => void;
+  /** 全部收起 */
+  collapseAll: () => void;
+};
+
 /** 集合网格的入参 */
 export type CollectionGridProps = {
   /**
@@ -175,6 +190,11 @@ export type CollectionGridProps = {
    * 只在分组展示下生效；值由页面给（程序坞页读系统设置）。
    */
   groupAccordion?: boolean;
+  /**
+   * 折叠状态一变（含首次挂载、段增减）就把读数与「全部展开 / 收齐」交给页面：
+   * 页面在标题栏放「全部展开」勾选项时传（程序坞页）。不传则折叠只在本组件内，页面拿不到也改不动。
+   */
+  onGroupCollapseChange?: (collapse: CollectionGroupCollapse) => void;
   /** 内部滚动视口：换筛选后由页面把滚动位置拉回顶部 */
   viewportRef?: Ref<HTMLDivElement>;
   /** 正在读取：盖一层轻量遮罩，旧内容留在下面不清空闪烁 */

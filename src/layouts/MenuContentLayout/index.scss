@@ -210,6 +210,15 @@
   color: var(--app-status-danger);
 }
 
+/* 勾选项（标题右侧的开合开关）：与指标同一行，但指标按基线摆、方框按中线居中——
+   给这一格自己一条中线的对齐，方框才不会被文字基线拽高一截 */
+.check {
+  display: flex;
+  flex: 0 0 auto;
+  align-self: center;
+  align-items: center;
+}
+
 .actions {
   display: flex;
   flex: 0 0 auto;

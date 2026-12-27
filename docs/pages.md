@@ -120,7 +120,7 @@ layout 管的是**页面骨架**：容器与滚动区、标题区、内边距、
 
 ## 菜单页骨架的契约
 
-骨架锁了什么——标题样式、内容区内边距与滚动让位、`fill` / `leadingInset` 这类开口、右侧指标、
+骨架锁了什么——标题样式、内容区内边距与滚动让位、`fill` / `leadingInset` 这类开口、右侧指标与勾选项、
 页面级键位回调、下钻层级与筛选进地址栏——逐条写在
 [`src/layouts/MenuContentLayout/README.md`](../src/layouts/MenuContentLayout/README.md)。
 改骨架（或改它递给页面的 prop）时连同那份 README 一起改；页面侧只记一条硬约束：

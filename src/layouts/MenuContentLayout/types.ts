@@ -26,6 +26,26 @@ export type MenuContentStat = {
   active?: boolean;
 };
 
+/**
+ * 标题右侧的一条勾选项（如程序坞页的「全部展开」）：与 `stats` 同一行、同一档小字，
+ * 前面多一枚复选框。它表达的是「开合到哪一档」，不是一组选项里勾了哪些，
+ * 所以三档由 `checked` / `indeterminate` 给出，切换口径归页面。
+ */
+export type MenuContentCheck = {
+  /** 这一项的名字（一个词，排在方框右侧） */
+  label: string;
+  /** 勾选态；与 `indeterminate` 一起给出选中 / 半选 / 未选三档 */
+  checked: boolean;
+  /** 半选（一部分展开、一部分收着）：只对复选框有效 */
+  indeterminate?: boolean;
+  /** 勾选变化：组件只回传新状态，摊平还是收齐由页面决定 */
+  onChange: (checked: boolean) => void;
+  /** 悬停解释：口径与坑放这里，不往标题行铺长句 */
+  hint?: string;
+  /** 当前不可切换（一屏上没有可开合的段）：不给热区与小手 */
+  disabled?: boolean;
+};
+
 /** 菜单内容页外壳的入参 */
 export type MenuContentLayoutProps = {
   /** 页面标题：样式由本组件统一，页面只负责传标题内容 */
@@ -36,6 +56,11 @@ export type MenuContentLayoutProps = {
    * 每条可带 `hint`，悬停标签时由本组件弹一条解释
    */
   stats?: MenuContentStat[];
+  /**
+   * 标题右侧的勾选项（页面级开合开关，如程序坞页的「全部展开」）：排在 `stats` 之后、
+   * 与它们同一行同一档小字，条间同样隔一条竖线；勾选 / 半选态由页面按自己的状态算
+   */
+  checks?: MenuContentCheck[];
   /** 标题右侧的页面级操作（如服务页的「重启 agent」）；刷新与全屏按钮由本组件内置 */
   actions?: ReactNode;
   /** 内容区是否撑满视口高度并禁止外层滚动（滚动交给内部子区域，如英语看板各列） */

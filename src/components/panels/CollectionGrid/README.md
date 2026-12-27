@@ -94,6 +94,11 @@ hover 底色与图标放大一档）。打开「分组展示」时按条目类�
   `groupDefaultOpen` 定首次展开哪几段（默认全展开）、用 `groupAccordion` 定打开一组是否收起其它组（默认否）。
   两档都要按段在页面上的渲染顺序认，所以钩子拿的是这里排好的段键（`folder` 段与条目段按 `groupOrder` 拼）。
   初始收起只在用户还没动过时生效，一改就落成显式集合，条目被移走导致段增减也不会把手上开着的那组弹回去。
+- **页面要在标题栏放「全部展开」时才把折叠读数递出去**：传 `onGroupCollapseChange`，组件在折叠状态一变
+  （含首次挂载、段增减）回调一份 `{ groupCount, openState, expandAll, collapseAll }`——`openState` 是
+  「全都摊开 / 只开了一部分 / 全都收着」三档（页面按它画选中 / 半选 / 未选），两个命令直接摊平 / 收齐。
+  状态仍住在组件里（`useGroupCollapse`），页面只读不持有；不传就还是各页原来的「自己点自己」，
+  不因为这一档变成受控组件。`openState` 只数当下还在的段，段被移走后集合里残留的旧键不算。
 - 下钻层的地址口径只有一份：`constants.ts` 的 `TRAIL_QUERY_PARAM`（`'path'`）与
   `utils/trail-url.ts` 的 `trailUrlOf(pathname, keys)`（空链就是页面本身）。页面把它传给
   `useTrailWithUrl`，页面之外（程序坞页段头）拼「直达某一层」的链接也读它——别在两处各写一个字面量。

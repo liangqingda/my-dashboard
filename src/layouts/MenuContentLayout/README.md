@@ -95,7 +95,14 @@
    数值的弱化墨色（`--app-ink-soft` 再稀释一档）、条间 `GroupDivider` 竖线与单值放不下时的尾部省略都由外壳统一
    （`FreeTruncatedText` / `Tooltip`），页面不要给这段内容再写样式，也不要另挂提示。
    标签只写名字，口径与常见错认写进 `hint`，不往标题行铺长句；要放进按钮或徽标请走 `actions`。
-10. **下钻层级提现到地址栏 query**：本地文件页的所在目录、笔记 / 知识库页的分类层级都写进 URL，
+   指标里想表达「某一档筛选开着」用 `onToggle` + `active`（整条成为可点按钮），不要自己拼开关。
+10. 标题右侧还能再挂一组**勾选项** `checks`（示例：程序坞页的「全部展开」）：与 `stats` 同一行、
+    同一档小字，排在指标之后、条间同样一条 `GroupDivider`。每条是 `{ label, checked, indeterminate?, onChange, hint?, disabled? }`，
+    三档勾选态由页面按自己的状态算（全都开 → 选中、开了一部分 → 半选、全收起 → 未选），
+    外壳只把新状态回传给 `onChange`，摊平还是收齐归页面。外观、热区与 `hint` 的 tooltip 走全站
+    那一份 `FreeChoice`（`control="checkbox"`，`size="xs"`），页面不要自己拼 `Checkbox`。
+    它表达的是「开合到哪一档」，不是一组选项里勾了哪些——需要「开 / 关立即生效」的开关仍用 `Switch`。
+11. **下钻层级提现到地址栏 query**：本地文件页的所在目录、笔记 / 知识库页的分类层级都写进 URL，
     刷新 / 复制链接 / 新标签页能回到同一层。**打开的弹窗不进地址栏**（见下文）。
     - 层级走 `useTrailWithUrl(root, 'path', storageKey?)`（`CollectionGrid/hooks/useTrailUrl`），键链以 URL 为唯一持有处、
       编解码收口在 `@/utils/route-query`。传入 `storageKey` 时叠加一层本地兜底：地址栏没带该参数（从菜单

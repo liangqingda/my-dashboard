@@ -13,7 +13,7 @@
  */
 
 import type { CSSProperties, ReactNode } from 'react';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { ScrollArea, Skeleton } from '@mantine/core';
 import { IconFileText, IconFolderFilled } from '@tabler/icons-react';
 
@@ -72,6 +72,7 @@ const CollectionGrid = ({
   groupDefaultOpen = 'all',
   groupOrder = 'folders-first',
   loading = false,
+  onGroupCollapseChange,
   onOpenEntry,
   onOpenFolder,
   tileWidth = DEFAULT_TILE_WIDTH,
@@ -123,11 +124,31 @@ const CollectionGrid = ({
    * 分组收起状态：只在会话内留着，下钻换层不清空——同一个类型段在每一层都保持同一档，
    * 免得每进一个分类就重新展开一遍。初始展开与「只留一组」按页面给的入参走，不传就是全展开、各段独立。
    */
-  const { collapsedGroups, toggleGroup } = useGroupCollapse<string>({
+  const {
+    collapseAll,
+    collapsedGroups,
+    expandAll,
+    openState,
+    toggleGroup,
+  } = useGroupCollapse<string>({
     accordion: groupAccordion,
     defaultOpen: groupDefaultOpen,
     keys: groupKeys,
   });
+
+  /**
+   * 折叠读数与命令交给页面（标题栏那枚「全部展开」）：状态仍住在这里，
+   * 页面按 `openState` 算勾选 / 半选，按 `expandAll` / `collapseAll` 摊平 / 收齐。
+   * 只在真的变了时才回调，页面的再渲染不会反过来把这里推一圈。
+   */
+  useEffect(() => {
+    onGroupCollapseChange?.({
+      collapseAll,
+      expandAll,
+      groupCount: groupKeys.length,
+      openState,
+    });
+  }, [collapseAll, expandAll, groupKeys.length, onGroupCollapseChange, openState]);
 
   const renderFolderTile = (folder: CollectionFolder) => (
     <GridTile

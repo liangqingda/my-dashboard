@@ -9,6 +9,7 @@ import { IconMaximize, IconMinimize, IconRefresh } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import GroupDivider from '@/components/buttons/GroupDivider';
+import FreeChoice from '@/components/fields/FreeChoice';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { useStoredState } from '@/hooks/useStoredState';
 import { cx } from '@/utils/cx';
@@ -18,7 +19,11 @@ import { pageFullscreenKey } from '@/utils/page-fullscreen';
 import { usePageActionShortcuts } from './hooks/usePageActionShortcuts';
 import { PageFullscreenContext } from './hooks/usePageFullscreen';
 import { usePageRefresh } from './hooks/usePageRefresh';
-import type { MenuContentLayoutProps, MenuContentStat } from './types';
+import type {
+  MenuContentCheck,
+  MenuContentLayoutProps,
+  MenuContentStat,
+} from './types';
 
 import styles from './index.scss';
 
@@ -48,6 +53,9 @@ import styles from './index.scss';
  * ——标签只说名字，口径与坑放在 tip 里；值用 `--app-ink-soft` 再稀释一档的墨色（补充信息不与标题
  * 抢亮度）、放不下才尾部省略并弹 tip，`tone` 可把值切成运行绿 / 异常红；这套样式与截断统一由
  * 本组件决定，页面只拼指标数组。
+ * 指标后面还能再挂一组 `checks`（页面级开合开关，如程序坞页的「全部展开」）：
+ * 与指标同一行、同一档小字，前面多一枚复选框，勾选 / 半选 / 未选三档由页面给，
+ * 外观走全站那一份 `FreeChoice`——别在页面里自己拼 `Checkbox`。
  *
  * 全屏状态同时经 `PageFullscreenContext` 递给内容区：页面里要在全屏时换形态的部分读
  * `usePageFullscreen()`（见本文件末尾的导出），不要自己去读那份存储——它只在挂载时读一次，
@@ -119,8 +127,27 @@ const renderStat = (stat: MenuContentStat) => {
   );
 };
 
+/**
+ * 一条勾选项：复选框 + 一词标签，三档勾选态、热区与悬停解释都交给全站那一份 `FreeChoice`。
+ * 外面这层只做基线对齐（`.stats` 按基线摆指标，方框不跟着文字基线走）。
+ */
+const renderCheck = (check: MenuContentCheck) => (
+  <span className={styles.check}>
+    <FreeChoice
+      checked={check.checked}
+      control="checkbox"
+      disabled={check.disabled}
+      hint={check.hint}
+      indeterminate={check.indeterminate}
+      label={check.label}
+      onChange={check.onChange}
+    />
+  </span>
+);
+
 const MenuContentLayout = ({
   actions,
+  checks = [],
   children,
   fill = false,
   leadingInset = false,
@@ -201,12 +228,18 @@ const MenuContentLayout = ({
               title
             )}
           </Title>
-          {stats.length > 0 ? (
+          {stats.length > 0 || checks.length > 0 ? (
             <div className={styles.stats}>
               {stats.map((stat, index) => (
-                <Fragment key={stat.label}>
+                <Fragment key={`stat:${stat.label}`}>
                   {index > 0 ? <GroupDivider /> : null}
                   {renderStat(stat)}
+                </Fragment>
+              ))}
+              {checks.map((check, index) => (
+                <Fragment key={`check:${check.label}`}>
+                  {stats.length > 0 || index > 0 ? <GroupDivider /> : null}
+                  {renderCheck(check)}
                 </Fragment>
               ))}
             </div>
@@ -255,4 +288,4 @@ export default MenuContentLayout;
 /** 页面内部要跟着全屏换一套形态（不受外壳统一排版约束的部分）时读它 */
 export { usePageFullscreen } from './hooks/usePageFullscreen';
 
-export type { MenuContentStat } from './types';
+export type { MenuContentCheck, MenuContentStat } from './types';

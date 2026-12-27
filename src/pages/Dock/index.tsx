@@ -23,13 +23,14 @@
  */
 
 import type { ReactNode } from 'react';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import CollectionGrid from '@/components/panels/CollectionGrid';
 import type {
   CollectionEntry,
   CollectionFolder,
+  CollectionGroupCollapse,
 } from '@/components/panels/CollectionGrid/types';
 import type { GridTileTag } from '@/components/panels/GridTile/types';
 import PathTrail from '@/components/panels/PathTrail';
@@ -90,6 +91,18 @@ const Dock = () => {
   const { imageThumbStyle, videoApp, videoThumbStyle } = useMediaCover();
   /** 缩略图请求档位按一格宽度换算：列宽会被余量再摊宽一点，不为此多抬一档 */
   const thumbSize = thumbSizeFor(DEFAULT_TILE_WIDTH);
+
+  /**
+   * 分组折叠的读数：网格在折叠状态一变时递出来（状态仍住在网格里），
+   * 标题栏那枚「全部展开」只按它显示选中 / 半选，按它摊平 / 收齐。
+   */
+  const [groupCollapse, setGroupCollapse] =
+    useState<CollectionGroupCollapse | null>(null);
+  /** 全都摊开才算选中；只开了一部分（半选）与全都收着都按未选画，切换方向由页面给 */
+  const allGroupsOpen =
+    groupCollapse !== null &&
+    groupCollapse.groupCount > 0 &&
+    groupCollapse.openState === 'all';
 
   /**
    * 分组段头的标签：一条能点进去的路径（菜单分组 > 页面 > 文件夹链），
@@ -180,6 +193,26 @@ const Dock = () => {
 
   return (
     <MenuContentLayout
+      /* 分组多、一屏摊不下：标题栏给一枚「全部展开」，一眼看全 / 收齐，按组开合仍是段头那一份 */
+      checks={[
+        {
+          checked: allGroupsOpen,
+          /* 一屏上没有可开合的段（坞里空的）：不给一个点了没事发生的控件 */
+          disabled: groupCollapse !== null && groupCollapse.groupCount === 0,
+          hint: '一次摊开所有分组；只开了一部分时显示半选',
+          indeterminate: groupCollapse?.openState === 'some',
+          label: '全部展开',
+          onChange: (checked) => {
+            if (checked) {
+              groupCollapse?.expandAll();
+
+              return;
+            }
+
+            groupCollapse?.collapseAll();
+          },
+        },
+      ]}
       fill
       /* 条目就在 App 层的程序坞状态里，收坞 / 移除当场就变：这一页没有可重新取一遍的数据 */
       refreshable={false}
@@ -199,6 +232,7 @@ const Dock = () => {
         /* 组多、一屏摊不下：进页面先只展开第一组，其余等点开再看 */
         groupDefaultOpen="first"
         grouped
+        onGroupCollapseChange={setGroupCollapse}
         onOpenEntry={restore}
         onOpenFolder={IGNORE_FOLDER}
         tileWidth={DEFAULT_TILE_WIDTH}

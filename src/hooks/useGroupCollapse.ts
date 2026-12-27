@@ -4,6 +4,12 @@ import { useCallback, useMemo, useState } from 'react';
 export type GroupOpenDefault = 'all' | 'first';
 
 /**
+ * 当下摊开到什么程度：全都摊开 / 只开了一部分 / 全都收着。
+ * 标题栏那枚「全部展开」勾选项的选中 / 半选 / 未选三档就按它算（见 `pages/Dock`）。
+ */
+export type GroupOpenState = 'all' | 'none' | 'some';
+
+/**
  * 分组折叠的口径：默认是「全展开、各段独立」——不传就是原来那一份行为。
  * 组多、一屏放不下的页面（程序坞页）才改口径：只展开第一段，或打开一组时收起其它组。
  */
@@ -46,6 +52,44 @@ export const useGroupCollapse = <K extends string>(
 
   const collapsedGroups = collapsed ?? initialCollapsed;
 
+  /**
+   * 全都摊开 / 只开了一部分 / 全都收着：只数当下还在的段——
+   * 某一段的条目被移走后，收起集合里残留的旧键不该把「全部展开」判成半选。
+   */
+  const openState = useMemo<GroupOpenState>(() => {
+    if (keys === undefined || keys.length === 0) {
+      return collapsedGroups.size === 0 ? 'all' : 'none';
+    }
+
+    let open = 0;
+
+    for (const key of keys) {
+      if (!collapsedGroups.has(key)) {
+        open += 1;
+      }
+    }
+
+    if (open === 0) {
+      return 'none';
+    }
+
+    return open === keys.length ? 'all' : 'some';
+  }, [collapsedGroups, keys]);
+
+  /** 全部摊开：清空收起集合；「只留一组」只管逐段点击，这一下是用户明说要全摊开 */
+  const expandAll = useCallback(() => {
+    setCollapsed(new Set<K>());
+  }, []);
+
+  /** 全部收齐：按当前渲染顺序收起每一段；没有段键可用时无从收起，保持原状 */
+  const collapseAll = useCallback(() => {
+    if (keys === undefined) {
+      return;
+    }
+
+    setCollapsed(new Set(keys));
+  }, [keys]);
+
   const toggleGroup = useCallback(
     (key: K) => {
       setCollapsed((prev) => {
@@ -75,5 +119,11 @@ export const useGroupCollapse = <K extends string>(
     [accordion, initialCollapsed, keys],
   );
 
-  return { collapsedGroups, toggleGroup };
+  return {
+    collapseAll,
+    collapsedGroups,
+    expandAll,
+    openState,
+    toggleGroup,
+  };
 };
