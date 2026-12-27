@@ -175,6 +175,11 @@
   text-underline-offset: 2px;
 }
 
+/* 同文档锚点：只在本页定位小节，不开新窗、也不切到另一篇，不留下划线；双链内链与外链的下划线仍各自保留 */
+.prose a[href^="#"] {
+  text-decoration: none;
+}
+
 /* 双链内链：指向另一篇笔记，与外链同一档主色；下划线收成细实线，把内链与外链拉开一档 */
 .prose a.noteLink {
   text-decoration: underline;
