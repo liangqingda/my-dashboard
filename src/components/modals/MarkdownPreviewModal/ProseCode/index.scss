@@ -143,7 +143,8 @@
   pointer-events: none;
 }
 
-/* 折叠条：与外框同宽的一整条，上缘一道细线把它和代码分开 */
+/* 折叠条：与外框同宽的一整条，上缘一道细线把它和代码分开；
+   hover 的中性浅底在组件上按行内变量给（组件库的 `[data-variant]` 规则特异性高过类选择器） */
 .toggle {
   border-top: 1px solid var(--app-line);
   border-radius: 0;

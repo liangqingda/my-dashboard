@@ -37,6 +37,14 @@ import styles from './index.scss';
 /** 折叠时留出的高度：`COLLAPSE_LINE_LIMIT` 行 + 上下各 12px 内边距；`lh` 按 `pre` 自己的行高算 */
 const COLLAPSED_MAX_HEIGHT = `calc(${COLLAPSE_LINE_LIMIT}lh + 24px)`;
 
+/**
+ * 折叠条的 hover 只铺中性浅底，与分组段体的展开条同一档：`subtle` 自带的 hover 是主色 light，
+ * 整宽铺开像选中态。这条只能行内给——组件库把 `--button-*` 写在元素的行内样式上，类选择器压不过。
+ */
+const TOGGLE_STYLE = {
+  '--button-hover': 'var(--mantine-color-default-hover)',
+} as CSSProperties;
+
 /** `code` 元素上用得着的两个字段：语言在 `className` 的 `language-*` 里，原文是 children */
 type CodeElementProps = {
   className?: string;
@@ -191,6 +199,7 @@ const ProseCode = ({ children }: { children?: ReactNode }) => {
             setExpanded((value) => !value);
           }}
           size="compact-xs"
+          style={TOGGLE_STYLE}
           variant="subtle"
         >
           {expanded ? COLLAPSE_CODE_LABEL : `${EXPAND_CODE_LABEL}（共 ${lineCount} 行）`}
