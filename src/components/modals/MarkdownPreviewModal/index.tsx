@@ -2,7 +2,7 @@
  * Markdown 预览弹窗（公共组件）。
  *
  * 全站所有 Markdown 弹窗预览都用它，别处不再各自拼 Modal 与渲染器：文档排版、翻篇、
- * 左侧标题目录、header 那排图标操作（文件列表归固定组，复制路径 / 文档内交互 / 归档 / 筛选 /
+ * 左侧标题目录、header 那排图标操作（文件列表归固定组，复制路径 / 归档 / 筛选 / 文档内交互 /
  * 字号 / 刷新在业务组，全屏 / 删除另算）与编辑流程都在这里统一。组件只做组装：
  * - 弹窗外壳与键位 → `@/components/modals/FreeModal`
  * - header 两组操作 → `DocumentActions` / `HeaderActions`

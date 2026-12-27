@@ -13,7 +13,7 @@ import type {
   MarkdownPreviewFilter,
 } from '../types/filter';
 
-/** 预览态 header 第一组操作（阅读类）的入参：复制 / 文档内交互 / 归档 / 筛选 / 字号 / 刷新 */
+/** 预览态 header 第一组操作的入参：复制 / 归档（文档段），筛选 / 文档内交互 / 字号 / 刷新（阅读段） */
 export type DocumentActionsProps = {
   /** 文档段末尾的附加操作（如归档）：与列表、复制同属「这一篇」，不并进阅读段；不传就没有 */
   documentTail?: ReactNode;

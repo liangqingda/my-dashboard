@@ -32,7 +32,7 @@
 | `documents` | `MarkdownPreviewDocuments`（可选） | 当前篇所在分类 / 文件夹里的那几篇 Markdown：传了才出现**固定操作组**里的列表图标按钮（`headerFixedLeading`，与收坞 / 隔空投送 / 全屏同组、排在它们左边）与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现 |
 | `noteLink` | `MarkdownPreviewNoteLink`（可选） | 正文双链 `[[id|原文]]` 的打开回调：点指向另一篇笔记的内链时把目标 id 交回调用方，由调用方在记录集里命中并打开；组件不认识笔记记录集，未命中由调用方降级。**候选要给全部笔记，不是筛选后的可见列表**：列表筛选只决定展示哪些行，指向被筛掉那一篇的双链照样要能打开，否则用户看到的就是「点了没反应」；命中这一步四个笔记页共用 `utils/note-link.ts` 的 `createNoteLink`（随组件入口导出）。不传则点了不动作——双链的 `note://` 不是可访问 URL，无论传没传都拦住默认导航，不会让浏览器按未知协议跳成空白页 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
-| `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header 文档段末尾的「归档」勾选框（`FreeChoice`，排在复制路径、文档内交互之后，与它们同一组，不自带竖线）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
+| `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header 文档段末尾的「归档」勾选框（`FreeChoice`，排在复制路径之后，与它同一组，不自带竖线）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
 | `sectionFocus` | `MarkdownPreviewSectionFocus`（可选） | 子区域预览 header 里的那个勾选框（如「只看错题」）：传了才出现，勾上后按 `apply` 裁这一段正文。`label` / `hint` / `apply` / `emptyHint` 由调用方给，`available(section)` 决定这一段出不出现——**组件不认识「错题」这类语义**；勾选态按入口记进这一层的偏好，只作用于「读」 |
 | `storageScope` | `string` | 这一页在 localStorage 里的页面标识（路由，如 `english-review-notes`，见 `@/utils/page-storage`）。字号 / 目录收起这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存：**同一个弹窗挂在不同页面时由页面传各自的标识**，组件不写死页面，否则两页会共用同一份偏好。全屏不在这里记，见下面的「全屏预览」 |
 | `dockable` | `boolean`（可选，默认 `true`） | 是否允许收起到程序坞。传 `false` 时主预览与子区域预览都不出收坞按钮、也不登记坞窗动作，阅读偏好仍按 `storageScope` 记。给正文没有对应坞窗后备能力的调用方用（如文件页的内置 Markdown 预览），避免收进去的窗恢复成读不到正文的空壳 |
@@ -119,7 +119,7 @@ GFM 表格不带列宽信息，列宽由 ProseTable 按内容量现算，不要�
 
 ### 筛选（内容由调用方定义）
 
-header 阅读段里的筛选图标按钮（这一段的头一颗，排在字号、刷新之前；编辑态随整组收掉），
+header 阅读段里的筛选图标按钮（这一段的头一颗，排在交互、字号、刷新之前；编辑态随整组收掉），
 点一下在图标下方就近弹出面板（`src/components/buttons/FilterButton`：`bottom-end`、宽 272、带箭头；
 英语页 header 的「筛选笔记」用的是同一个按钮组件）。
 **弹窗不知道「错题」「习题」这类文档语义**：
@@ -146,8 +146,8 @@ header 阅读段里的筛选图标按钮（这一段的头一颗，排在字号�
 
 ### 文档内交互（同文档锚点 / 折叠块）
 
-header 文档段里的「文档内交互方式」图标按钮（`InteractionControl`，图标 `IconHandClick`，
-排在复制路径之后、那一段与阅读段之间的竖线之前；编辑态随整组收掉）管三件「点一下之后会发生什么」的设置，
+header 阅读段里的「文档内交互方式」图标按钮（`InteractionControl`，图标 `IconHandClick`，
+排在筛选之后、正文字号之前；编辑态随整组收掉）管三件「点一下之后会发生什么」的设置，
 三件都是**跨篇、跨会话记住的阅读偏好**（存在 `mainPreviewStorageKey(storageScope)` 那个对象里，
 即 `<页面标识>:markdown-preview`（英语笔记页是 `english-review-notes:markdown-preview`），
 字段名见 `constants.ts`；括号里是默认值）：
@@ -183,7 +183,7 @@ header 文档段里的「文档内交互方式」图标按钮（`InteractionCont
 统一由 `src/components/fields/FreeSelectField` 给，本组件只提供分组与选项，不再自己拼
 `Select` + 字段间距常量。
 
-**按钮出现条件**：交互按钮在每篇 Markdown 预览里常驻（正文就位、非 `loading` 时出现，编辑态随整组收掉）；
+**按钮出现条件**：交互按钮在阅读段每篇 Markdown 预览里常驻（正文就位、非 `loading` 时出现，编辑态随整组收掉）；
 面板分组仍按正文内容渲染——没有哪一组内容时那一组整组不渲染（只剩一组时不画 `Divider`），
 两类都没有时面板给一句空态提示，不留一块空白壳。
 
@@ -503,8 +503,8 @@ tooltip），**调用方传 `mastered` 才出现**，编辑态与加载中随整
   所以同一个勾选框在两个方向上问的话不一样；
 - **为什么不是开关**：它表达的是「这一篇归进归档那一档」，与「选中了哪些」同一类语义，
   所以用勾选框而不是 `Switch`；
-- **与复制路径、文档内交互同一段，不带自己的竖线**：归档讲的是「这一篇」的状态，所以并进文档段
-  （`DocumentActions` 的 `documentTail` 插槽）；文档段与右边「筛选 / 字号 / 刷新」的阅读段之间
+- **与复制路径同一段，不带自己的竖线**：归档讲的是「这一篇」的状态，所以并进文档段
+  （`DocumentActions` 的 `documentTail` 插槽）；文档段与右边「筛选 / 文档内交互 / 字号 / 刷新」的阅读段之间
   只有一条由 `DocumentActions` 画的竖线。线取**常规线色档**（不带 `isOnMedia`）：本窗不是压在画面上的
   媒体浮层，与外壳那条竖线同一档；`FreeModal/HeaderDivider` 固定按媒体档出线，只给图片 / 视频预览用。
   归档在编辑态、加载中收掉，文档段其余按钮还在，那条竖线不会因为归档不见而成孤线；
@@ -629,7 +629,7 @@ header 右侧的图标按钮（排在刷新之后、编辑操作之前；编辑�
 
 ### 正文字号
 
-header 阅读段里的字号图标（排在筛选之后、刷新之前；编辑态随整组收掉），点一下在图标下方就近弹出
+header 阅读段里的字号图标（排在交互之后、刷新之前；编辑态随整组收掉），点一下在图标下方就近弹出
 面板（`ProseFontControl`：`bottom-end`、宽 208、带箭头；与 `FilterButton` 同一套按钮外观）：
 
 - 面板里「减 / 加」各一档（步长 1px、范围 −2～+6px，到边界按钮置灰），「恢复默认」把偏移清零；
@@ -683,8 +683,8 @@ header 阅读段里的字号图标（排在筛选之后、刷新之前；编辑�
   不写 `min-height: 0` 时内边距怎么压 header 都还是 60px。所以这条规则写成 `.content .header` 双类名，
   不依赖 CSS 的加载顺序；单类名会被 Mantine 那套 padding / min-height 顶回来；
 - 未编辑时是「编辑（铅笔）」；进入编辑态换成「退出编辑（返回箭头）/ 预览草稿（眼睛）/ 保存（对勾，主色）」；
-- 右侧图标分成四段：**文档段**（复制路径 / 文档内交互方式 / 归档；交互按钮常驻，复制路径与归档随这一篇变）
-  与 **阅读段**（筛选正文 / 正文字号 / 刷新正文——每扇 Markdown 预览都有）同在 `headerActions` 这一插槽，
+- 右侧图标分成四段：**文档段**（复制路径 / 归档——随这一篇变）
+  与 **阅读段**（筛选正文 / 文档内交互方式 / 正文字号 / 刷新正文——每扇 Markdown 预览都有）同在 `headerActions` 这一插槽，
   两段之间由 `DocumentActions` 自己画一条竖线；**编辑流程**在 `headerSecondary`、**删除**排在第二组末尾的
   `headerTail`（删除挨着编辑，与阅读段之间由外壳画一条竖线）；
   **外壳固定操作**（Markdown 文件列表在 `headerFixedLeading`，隔空投送在 `headerFixedTail`，全屏、
@@ -768,7 +768,7 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 `FreeModal` 没有 dock 描述符、`useDockPreviewActions` 拿到的 id 是 `undefined`、子区域预览也不派生 dock，
 按下 `M` 不会收进程序坞。
 
-**程序坞内外同一套 header 操作**：页面侧通过 `useDockPreviewActions` 把 Markdown 文件列表 / 复制路径 / 筛选 / 字号 /
+**程序坞内外同一套 header 操作**：页面侧通过 `useDockPreviewActions` 把 Markdown 文件列表 / 复制路径 / 筛选 / 文档内交互 / 字号 /
 刷新 / 编辑 / 删除 / 全屏 / 隔空投送等能力按 dock id 登记到 `DockActions/Registry`（模块级 store，用
 `useSyncExternalStore` 订阅）；`MarkdownWindow` 按同一个 id 取回整套 props，所以两边的按钮顺序、
 可用态与动作一致，唯一差异是页面弹窗可能走 `onMinimize`、坞窗只回坞。

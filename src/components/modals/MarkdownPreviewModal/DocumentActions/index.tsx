@@ -1,8 +1,7 @@
 /**
  * 预览弹窗 header 的第一组操作，按「随文档变 / 每扇都有」分两段：
- * - 文档段：复制相对路径 / 文档内交互方式（同文档锚点 + 折叠块）——
- *   交互按钮每扇 Markdown 预览都常驻，面板里的分组仍按正文有没有锚点 / 折叠块渲染；
- * - 阅读段：筛选正文 / 正文字号 / 刷新正文——每扇 Markdown 预览都有（加载中只剩刷新），
+ * - 文档段：复制相对路径 / 归档——这几颗取决于这一篇是什么；
+ * - 阅读段：筛选正文 / 文档内交互方式 / 正文字号 / 刷新正文——每扇 Markdown 预览都有（加载中只剩刷新），
  *   讲的是「怎么看这篇正文」，与文档段之间画一条竖线。
  *
  * 只管排布与出现条件；每个按钮自己带弹层与状态。编辑与删除另成一组，不在这一组里
@@ -56,13 +55,12 @@ const DocumentActions = ({
   refreshing,
   relativePath,
 }: DocumentActionsProps) => {
-  /** 文档段有没有内容：复制 / 归档由调用方给，交互按钮正文就位后常驻，空着就别画那条组间竖线 */
-  const hasDocumentActions =
-    Boolean(documentTail) || Boolean(relativePath) || !loading;
-  /** 阅读段在每扇窗都有：加载中筛选与字号跟着收掉，刷新那颗还在（它自己转圈） */
+  /** 文档段有没有内容：复制 / 归档由调用方给，空着就别画那条组间竖线 */
+  const hasDocumentActions = Boolean(documentTail) || Boolean(relativePath);
+  /** 阅读段在每扇窗都有：加载中筛选 / 交互 / 字号跟着收掉，刷新那颗还在（它自己转圈） */
   const hasReadingActions = !loading || onRefresh !== null;
 
-  /* 两段都空（没有列表 / 路径 / 交互、又在加载中且没给刷新）就整块不渲染，免得留两个空槽 */
+  /* 两段都空（没有复制 / 归档、又在加载中且没给刷新）就整块不渲染，免得留两个空槽 */
   if (!hasDocumentActions && !hasReadingActions) {
     return null;
   }
@@ -77,27 +75,6 @@ const DocumentActions = ({
             label="复制相对路径（C）"
             size="sm"
             text={relativePath}
-          />
-        ) : null}
-        {/*
-         * 文档内交互方式：链接与折叠块各一组，值都是跨篇记住的阅读偏好。
-         * 按钮常驻；正文里两类都没有时面板给一句空态，分组仍按内容渲染
-         */}
-        {!loading ? (
-          <InteractionControl
-            anchorBehavior={anchorBehavior}
-            anchorScope={anchorScope}
-            detailsBehavior={detailsBehavior}
-            detailsScope={detailsScope}
-            hasAnchorLinks={hasAnchorLinks}
-            hasDetailBlocks={hasDetailBlocks}
-            onAnchorBehaviorChange={onAnchorBehaviorChange}
-            onAnchorScopeChange={onAnchorScopeChange}
-            onChange={(next) => onPanelChange(next ? 'interaction' : null)}
-            onDetailsBehaviorChange={onDetailsBehaviorChange}
-            onDetailsScopeChange={onDetailsScopeChange}
-            opened={panel === 'interaction'}
-            zIndex={POPOVER_Z_INDEX}
           />
         ) : null}
         {/* 文档段末尾的附加操作（归档）：由调用方给节点，排布归这里 */}
@@ -121,6 +98,27 @@ const DocumentActions = ({
               navigation: highlightNavigation,
             })}
           </FilterButton>
+        ) : null}
+        {/*
+         * 文档内交互方式：链接与折叠块各一组，值都是跨篇记住的阅读偏好。
+         * 按钮常驻；正文里两类都没有时面板给一句空态，分组仍按内容渲染
+         */}
+        {!loading ? (
+          <InteractionControl
+            anchorBehavior={anchorBehavior}
+            anchorScope={anchorScope}
+            detailsBehavior={detailsBehavior}
+            detailsScope={detailsScope}
+            hasAnchorLinks={hasAnchorLinks}
+            hasDetailBlocks={hasDetailBlocks}
+            onAnchorBehaviorChange={onAnchorBehaviorChange}
+            onAnchorScopeChange={onAnchorScopeChange}
+            onChange={(next) => onPanelChange(next ? 'interaction' : null)}
+            onDetailsBehaviorChange={onDetailsBehaviorChange}
+            onDetailsScopeChange={onDetailsScopeChange}
+            opened={panel === 'interaction'}
+            zIndex={POPOVER_Z_INDEX}
+          />
         ) : null}
         {/* 正文字号：调的是阅读偏好（跨篇记住） */}
         {loading ? null : (
