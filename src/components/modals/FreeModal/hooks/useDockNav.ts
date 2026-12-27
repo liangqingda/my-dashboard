@@ -10,15 +10,17 @@
  *
  * 位置取值优先「窗里正在显示的那一条」，它没收录时退回「这扇窗挂着的图标」——
  * 窗内翻篇是这扇窗临时换了内容，计数仍要报它挂在哪颗图标上。
- * **计数与「上一个 / 下一个」同读一份格子**（`dockStepShelf`）：系统设置把切换范围选成「组内」时，
- * 计数也只数它那一组，按箭头走的就是这几格，不会「报整坞第 3 条、按下去却掉到另一组」。
+ * **计数与「上一个 / 下一个」同读一份格子**（`dockStepShelf`，经 `useDockShelf`）：
+ * 系统设置把切换范围选成「组内」时，计数也只数它那一组，按箭头走的就是这几格，
+ * 不会「报整坞第 3 条、按下去却掉到另一组」。文件目录列表也读这同一份格子。
  */
 
 import { useDockOptional } from '@/dock/hooks/useDock';
-import { dockStepShelf } from '@/dock/utils/dock-window-target';
 import { useSettings } from '@/settings/hooks/useSettings';
 
 import type { FreeModalDock, FreeModalNav } from '../types';
+
+import { useDockShelf } from './useDockShelf';
 
 type DockNav = {
   /** `←` / `→` 的去向：程序坞窗口切程序坞条目（方向键被媒体占去的窗不生效） */
@@ -37,6 +39,7 @@ export const useDockNav = (
 ): DockNav => {
   const context = useDockOptional();
   const { settings } = useSettings();
+  const { entries: shelf, index } = useDockShelf(dock);
 
   if (dock?.origin !== 'dock' || context === null || context.entries.length === 0) {
     return { arrowNav: undefined, headerNav: nav };
@@ -47,13 +50,6 @@ export const useDockNav = (
     return { arrowNav: undefined, headerNav: nav };
   }
 
-  const { entries } = context;
-  const { index, entries: shelf } = dockStepShelf(
-    entries,
-    dock.id,
-    context.windowOwnerId ?? dock.surfaceId ?? dock.id,
-    settings.dockStepScope,
-  );
   /** 「组内」这一档切的就是程序坞页上同一段（同页面、同文件夹链）那几条，文案与计数都别再按整条程序坞说 */
   const inGroup = settings.dockStepScope === 'group';
   const stepNav: FreeModalNav = {

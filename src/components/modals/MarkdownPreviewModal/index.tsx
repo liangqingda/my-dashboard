@@ -38,6 +38,7 @@ import { mainPreviewStorageKey } from './constants';
 import { useCloseRequest } from './hooks/useCloseRequest';
 import { useDocumentInteractions } from './hooks/useDocumentInteractions';
 import { useDockPreviewActions } from './hooks/useDockPreviewActions';
+import { useDockListDocuments } from './hooks/useDockListDocuments';
 import { useNoteEditing } from './hooks/useNoteEditing';
 import { usePreviewHeaderActions } from './hooks/usePreviewHeaderActions';
 import { useProseFontScale } from './hooks/useProseFontScale';
@@ -195,14 +196,6 @@ const MarkdownPreviewModal = ({
   /** 编辑态（含草稿预览）收掉阅读类操作与全屏入口（铺满外观保留，见 `fullscreen.showToggle`） */
   const documentActionsVisible = !editing.editing;
   /*
-   * 列表快捷键（`L`）：键位归外壳，这里只给开合动作——与点那颗列表按钮同一条路，
-   * 已开列表就收起、开着别的弹层就切到列表。没有可列的文档时不挂这个键。
-   */
-  const toggleListShortcut =
-    documentActionsVisible && documents !== undefined && documents.items.length > 0
-      ? () => setPanel(panel === 'list' ? null : 'list')
-      : undefined;
-  /*
    * 编辑与删除自成一组（组前一条竖线）：有落盘能力、正文也回来了才给「编辑」入口；
    * 没有这个入口又不在编辑态时，这组一个按钮都没有，整组不渲染——空壳会让那条竖线变成孤线。
    */
@@ -238,6 +231,9 @@ const MarkdownPreviewModal = ({
           surfaceId: dockOrigin === 'dock' ? dockId : undefined,
           title,
         };
+
+  /** 点图标打开的坞窗：目录与计数读同一份坞条目；引用层 / 页面唤起回退内容列表。 */
+  const { listDocuments, toggleListShortcut } = useDockListDocuments({ dock, documents, dockWindow, hasBack: back !== undefined, visible: documentActionsVisible, onToggleList: () => setPanel(panel === 'list' ? null : 'list') });
 
   useDockPreviewActions({
     Editor,
@@ -327,7 +323,7 @@ const MarkdownPreviewModal = ({
         /* 文件列表归固定组（与全屏 / 收坞同组、排在它们左边）：图片预览的列表也在这里，三类预览入口一致 */
         headerFixedLeading={
           documentActionsVisible ? (
-            <DocumentListEntry documents={documents} onPanelChange={setPanel} panel={panel} />
+            <DocumentListEntry documents={listDocuments} onPanelChange={setPanel} panel={panel} />
           ) : undefined
         }
         /* 隔空投送归固定操作那一组（贴着收坞右边）：三颗都是「这扇窗往外走」，不占阅读操作那组 */
