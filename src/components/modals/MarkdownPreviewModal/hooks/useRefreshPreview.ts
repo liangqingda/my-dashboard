@@ -6,7 +6,7 @@
  * 盘上的内容没取到。刷新过程中按钮显示 loading，结束后无论成败都收起。
  */
 
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
@@ -29,7 +29,11 @@ export const useRefreshPreview = (
   /** 连点 / 连按时挡住后一次：state 更新是异步的，拿它当闸门挡不住同一帧里的第二次 */
   const busy = useRef(false);
 
-  const refresh = () => {
+  /**
+   * 引用要稳定：这个回调既挂在按钮上，也挂进 `useHeaderActionShortcuts`（快捷键 effect 的依赖），
+   * 每次渲染换一个新函数会让监听反复重建。
+   */
+  const refresh = useCallback(() => {
     if (!onRefresh || busy.current) {
       return;
     }
@@ -58,7 +62,7 @@ export const useRefreshPreview = (
         busy.current = false;
         setRefreshing(false);
       });
-  };
+  }, [onRefresh]);
 
   return { refreshing, refresh };
 };

@@ -455,6 +455,8 @@ const MarkdownPreviewModal = ({
         documents={documents}
         nestedIn={dockable ? dockIdentity : undefined}
         onOpenNote={noteLink?.onOpen}
+        /* 子区块层刷的是它所属的整篇笔记：这一份是「重取正文」本身，不带「先收子预览」 */
+        onRefresh={onRefresh}
         relativePath={relativePath}
         removal={removal}
         remove={remove}

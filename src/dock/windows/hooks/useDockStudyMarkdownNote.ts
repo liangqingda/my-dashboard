@@ -39,7 +39,7 @@ export const useDockStudyMarkdownNote = ({
   scope,
   title,
   relativePath,
-}: UseDockStudyMarkdownNoteOptions): DockMarkdownNote & { refresh: () => Promise<void> } => {
+}: UseDockStudyMarkdownNoteOptions): DockMarkdownNote => {
   const list = useStudyNotes({ preferCache: true, scope });
   /** 后备窗口只在当前篇所在文件夹内翻篇，引用层仍能查全部记录 */
   const target = useMemo<StudyRecord | undefined>(

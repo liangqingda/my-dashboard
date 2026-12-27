@@ -37,6 +37,7 @@ const PreviewOverlays = ({
   documents,
   nestedIn,
   onOpenNote,
+  onRefresh,
   remove,
   relativePath,
   removal,
@@ -130,6 +131,7 @@ const PreviewOverlays = ({
         onClose={anchorBlock.close}
         onIndexChange={anchorBlock.setIndex}
         onOpenNote={onOpenNote}
+        onRefresh={onRefresh}
         peers={anchorPeers}
         previousLabel="上一个锚点区块"
         sectionFocus={sectionFocus}
@@ -150,6 +152,7 @@ const PreviewOverlays = ({
         onClose={detailBlock.close}
         onIndexChange={detailBlock.setIndex}
         onOpenNote={onOpenNote}
+        onRefresh={onRefresh}
         peers={detailPeers}
         previousLabel="上一个折叠块"
         sectionFocus={sectionFocus}

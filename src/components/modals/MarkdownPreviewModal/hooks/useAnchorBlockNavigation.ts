@@ -49,9 +49,24 @@ export const useAnchorBlockNavigation = ({
   behavior,
   beforeOpen,
 }: AnchorBlockNavigationOptions): AnchorBlockNavigationState => {
-  const [index, setIndex] = useState<number | null>(null);
+  /**
+   * 记的是**区块 key**（锚点 id），不是下标：正文刷新后区块重新解析，
+   * 同一块可能换了位置，记下标就会读到隔壁那一块。下标每次现算，
+   * key 不在了说明这一块已经不在正文里，按关着处理（不把这一段悄悄换成别的）。
+   */
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const foundKey =
+    openKey === null ? -1 : blocks.findIndex((block) => block.key === openKey);
+  const index = foundKey < 0 ? null : foundKey;
 
-  const close = useCallback(() => setIndex(null), []);
+  const setIndex = useCallback(
+    (next: number | null) => {
+      setOpenKey(next === null ? null : (blocks[next]?.key ?? null));
+    },
+    [blocks],
+  );
+
+  const close = useCallback(() => setOpenKey(null), []);
 
   const handleBodyClick = (event: MouseEvent<HTMLElement>) => {
     const anchor = getClickedAnchor(event.target);

@@ -16,9 +16,12 @@
  * 勾选态按入口记在这一层的偏好里，换块、关掉重开都沿用。
  *
  * 快捷键分两层：翻页（`[` / ← 上一段、`]` / → 下一段）、`F` 全屏、空格 / Esc 关窗由
- * `FreeModal` 统一接管；字号 `A` 走与主预览同一份 `useHeaderActionShortcuts`（这一层只挂
- * 字号这一个能力）。主预览在这一层开着的这段时间把整套键收掉（`shortcutsEnabled={false}`），
+ * `FreeModal` 统一接管；字号 `A` 与刷新 `R` 走与主预览同一份 `useHeaderActionShortcuts`
+ * （这一层只挂这两个能力）。主预览在这一层开着的这段时间把整套键收掉（`shortcutsEnabled={false}`），
  * 所以两组键不会打架。
+ *
+ * **刷新刷的是这一段所属的整篇笔记**：这一段只是整篇里的一块，没有自己的正文可取；
+ * 调用方重取整篇并回灌 `sections`，这一段按区块 key 找回自己（区块没了就收起这一层）。
  *
  * **文件列表复用主预览的 `documents`**：固定操作组同一颗列表按钮（`L` 开合），点一条换篇
  * 仍落到底层那篇；主预览没传列表时这一层也不出现。
@@ -27,7 +30,9 @@
 import { useCallback, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
 import { Text } from '@mantine/core';
+import { IconRefresh } from '@tabler/icons-react';
 
+import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeChoice from '@/components/fields/FreeChoice';
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
 import FreeModal from '@/components/modals/FreeModal';
@@ -47,6 +52,7 @@ import { useActiveHeadingIndex } from '../hooks/useActiveHeadingIndex';
 import { useDocumentScrollMemory } from '../hooks/useDocumentScrollMemory';
 import { useHeaderActionShortcuts } from '../hooks/useHeaderActionShortcuts';
 import { useProseFontScale } from '../hooks/useProseFontScale';
+import { useRefreshPreview } from '../hooks/useRefreshPreview';
 import {
   getClickedAnchor,
   getClickedNoteTarget,
@@ -71,6 +77,7 @@ const SectionPreview = ({
   onClose,
   onIndexChange,
   onOpenNote,
+  onRefresh,
   memoryScope,
   peers,
   previousLabel = '上一个区块',
@@ -202,11 +209,19 @@ const SectionPreview = ({
   });
 
   /**
-   * 字号快捷键 `A`：与主预览同一套键位。筛选 / 复制 / 刷新这些能力这一层没有，
+   * 刷新按钮：这一段自己没有正文可刷——它只是整篇里的一块，刷的是**它所属的那篇笔记**。
+   * 调用方重取整篇后回灌，这一段由 `sections` 重新解析出来（按区块 key 找回自己）。
+   * loading 与成败提示与主预览同一套 hook（同一个固定通知 id，连按不叠一屏）。
+   */
+  const { refresh, refreshing } = useRefreshPreview(onRefresh);
+
+  /**
+   * 字号 `A` 与刷新 `R`：与主预览同一套键位。筛选 / 复制这些能力这一层没有，
    * hook 按回调可选挂接，不传的按键不动作；翻篇与 `F` 全屏归外壳 `FreeModal`。
    */
   useHeaderActionShortcuts({
     enabled: section !== null,
+    onRefresh: onRefresh ? refresh : null,
     onToggleFont: toggleFontPanel,
   });
 
@@ -279,6 +294,17 @@ const SectionPreview = ({
             shortcut="A"
             zIndex={popoverZIndex}
           />
+          {/* 刷新的是这一段所属的整篇笔记（排在字号之后，与主预览阅读段的次序一致） */}
+          {onRefresh ? (
+            <FreeIconAction
+              label="刷新所属笔记内容"
+              loading={refreshing}
+              onClick={refresh}
+              tooltipLabel="刷新所属笔记内容（R）"
+            >
+              <IconRefresh size={15} stroke={1.9} />
+            </FreeIconAction>
+          ) : null}
         </>
       }
       headerFixedLeading={

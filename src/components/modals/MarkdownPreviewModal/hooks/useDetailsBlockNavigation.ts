@@ -54,9 +54,23 @@ export const useDetailsBlockNavigation = ({
   behavior,
   beforeOpen,
 }: DetailsBlockNavigationOptions): DetailsBlockNavigationState => {
-  const [index, setIndex] = useState<number | null>(null);
+  /**
+   * 记的是**区块 key**（`details-下标`），不是下标本身：正文刷新后区块重新解析，
+   * 记下标同样会读到别的那一块；key 不在了就是没这块了，按关着处理。
+   */
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const foundKey =
+    openKey === null ? -1 : blocks.findIndex((block) => block.key === openKey);
+  const index = foundKey < 0 ? null : foundKey;
 
-  const close = useCallback(() => setIndex(null), []);
+  const setIndex = useCallback(
+    (next: number | null) => {
+      setOpenKey(next === null ? null : (blocks[next]?.key ?? null));
+    },
+    [blocks],
+  );
+
+  const close = useCallback(() => setOpenKey(null), []);
 
   const handleBodyClick = (event: MouseEvent<HTMLElement>): boolean => {
     if (behavior !== 'modal') {

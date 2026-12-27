@@ -565,6 +565,12 @@ export type SectionPreviewProps = {
    */
   documents?: MarkdownPreviewDocuments;
   /**
+   * header 的刷新按钮：这一段是整篇里的一块，刷的只能是**它所属的那篇笔记**——
+   * 调用方重取整篇正文并回灌，这一段按区块 key 找回自己（区块没了就收起这一层）。
+   * 返回 Promise 时按钮显示 loading；不提供则不出现刷新按钮。
+   */
+  onRefresh?: (() => Promise<void> | void) | null;
+  /**
    * 程序坞描述：给了它 header 才出现收坞按钮；不传则这一层不可收起。
    * 快照与稳定 id 由调用方按当前区块派生。
    */

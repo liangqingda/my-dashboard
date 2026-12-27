@@ -93,7 +93,11 @@ const SectionBodyShared = ({
   sectionFocus?: MarkdownPreviewSectionFocus;
 }) => {
   const { snapshot } = entry;
-  const [pickedIndex, setPickedIndex] = useState<number | null>(null);
+  /**
+   * 用户在可切换列表里挑中的那一段：记的是**区块 key**，不是下标——
+   * 刷新（重读这一篇）后区块重新解析，同一个 key 可能换了位置，记下标会读到隔壁那一块。
+   */
+  const [pickedKey, setPickedKey] = useState<string | null>(null);
   const dockContext = useDockOptional();
   /** 坞里同一篇的整篇预览（同页面标识 + 同笔记名）：有它就切过去，没有就现收一条 */
   const parentNote = dockContext?.entries.find((item) =>
@@ -172,14 +176,12 @@ const SectionBodyShared = ({
   }, [note.content, snapshot.variant, snapshot.blockKey, snapshot.scope]);
 
   const resolvedIndex = resolved?.index ?? null;
-  /** 用户在可切换列表里挑中的下标；解析结果变了但挑中的段还在就沿用，否则回到当前段 */
-  const index =
-    pickedIndex !== null &&
-    resolved !== null &&
-    pickedIndex >= 0 &&
-    pickedIndex < resolved.sections.length
-      ? pickedIndex
-      : resolvedIndex;
+  /** 挑中的 key 在新解析结果里的位置；解析结果变了仍按 key 找回同一段，找不到才回到当前段 */
+  const pickedIndex =
+    pickedKey === null || resolved === null
+      ? -1
+      : resolved.sections.findIndex((section) => section.key === pickedKey);
+  const index = pickedIndex >= 0 ? pickedIndex : resolvedIndex;
 
   /** 正文取到却定位不到这一段（笔记被删 / 区块被改掉）：不留一扇空窗，收回程序坞 */
   useEffect(() => {
@@ -211,7 +213,11 @@ const SectionBodyShared = ({
       )}
       onBack={backToNote}
       onClose={onRequestClose}
-      onIndexChange={setPickedIndex}
+      onIndexChange={(next) =>
+        setPickedKey(resolved?.sections[next]?.key ?? null)
+      }
+      /* 刷新刷的是这一段所属的那篇笔记：后备 adapter 重读整篇，再按区块 key 切回这一段 */
+      onRefresh={note.active === null ? null : note.refresh}
       peers={resolved?.peers ?? []}
       sectionFocus={sectionFocus}
       sections={resolved?.sections ?? []}
