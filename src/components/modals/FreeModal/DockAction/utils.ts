@@ -12,7 +12,7 @@ export type DockActionText = {
 };
 
 type DockActionTextOptions = {
-  /** 窗里正在显示的内容已在坞里：再点就是从程序坞摘掉它（坞窗连窗一起关，页面弹窗只摘图标） */
+  /** 窗里正在显示的内容已在坞里：再点就是只把这颗图标摘掉，窗留在原地 */
   collected: boolean;
 };
 

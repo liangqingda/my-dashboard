@@ -288,6 +288,8 @@ export const useDockWindowController = ({
     receiveEntry,
     releaseAllParked: parking.releaseAll,
     restore,
+    /** 摘掉一条之后切哪一格与箭头同一个口径（见系统设置「切换范围」） */
+    stepScope: settings.dockStepScope,
     videoLimit,
     windowRef,
     writeEntries,
@@ -297,12 +299,6 @@ export const useDockWindowController = ({
   const removeFromDock = (id: string, deleted?: 'content') => {
     parking.release(id);
     (deleted === 'content' ? disposal.removeDeleted : disposal.remove)(id);
-  };
-
-  /** 坞窗自己的「从程序坞移除」：同样先释放停泊实例，再摘条目、关掉这一窗 */
-  const removeWindowEntry = (id: string) => {
-    parking.release(id);
-    disposal.removeWindowEntry(id);
   };
 
   return {
@@ -318,7 +314,6 @@ export const useDockWindowController = ({
     openIfDocked,
     ...receiving,
     remove: removeFromDock,
-    removeWindowEntry,
     reportMediaReady,
     reportWindowEntry,
     requestCloseWindow: disposal.requestCloseWindow,

@@ -20,23 +20,6 @@ export const dockOwnerEntry = (
 ): DockEntry => entries.find((entry) => entry.id === ownerId) ?? fallback;
 
 /**
- * 从程序坞里摘掉 `id` 之后，这一扇窗该切到哪一条：按坞里的顺序取它的下一格（末尾回第一格）。
- * 坞里没有别的条目可切时返回 `null`——那时窗只能按关闭收场。
- */
-export const dockNeighborId = (
-  entries: readonly DockEntry[],
-  id: string,
-): string | null => {
-  const index = entries.findIndex((entry) => entry.id === id);
-
-  if (index < 0 || entries.length < 2) {
-    return null;
-  }
-
-  return entries[(index + 1) % entries.length].id;
-};
-
-/**
  * `←` / `→` 的起跳格位：窗里正显示的那条在程序坞里就用它，
  * 否则退回窗挂着的图标（翻到程序坞外内容时按图标位置切换），都没有返回 `-1`。
  */
@@ -104,4 +87,20 @@ export const dockStepTarget = (
   const shelf = dockStepShelf(entries, shownId, ownerId, scope);
 
   return stepItem(shelf.entries, shelf.index, delta);
+};
+
+/**
+ * 从程序坞里摘掉 `id` 之后，这一扇窗该切到哪一条：按「切换范围」取它的下一格
+ * （`all` 是整条程序坞，`group` 是程序坞页上它所在的那一组），末尾折回另一端。
+ * 范围内没有别的条目可切时返回 `null`——那时窗只能按关闭收场。
+ */
+export const dockNeighborId = (
+  entries: readonly DockEntry[],
+  id: string,
+  scope: DockStepScope,
+): string | null => {
+  const shelf = dockStepShelf(entries, id, id, scope);
+  const next = stepItem(shelf.entries, shelf.index, 1);
+
+  return next === undefined ? null : next.id;
 };
