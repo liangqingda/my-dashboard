@@ -48,6 +48,7 @@ import DocumentListEntry from '../DocumentListEntry';
 import OutlineNav from '../OutlineNav';
 import { PROSE_COMPONENTS } from '../utils/prose-components';
 import ProseFontControl from '../ProseFontControl';
+import RefreshMask from '../RefreshMask';
 import { sectionPreviewStorageKey } from '../constants';
 import { useActiveHeadingIndex } from '../hooks/useActiveHeadingIndex';
 import { useDocumentScrollMemory } from '../hooks/useDocumentScrollMemory';
@@ -347,6 +348,8 @@ const SectionPreview = ({
       title={heading}
       zIndex={zIndex}
     >
+      {/* 刷新所属整篇期间：盖住这一整扇，这一段的正文留在下面不撤 */}
+      <RefreshMask visible={refreshing} />
       {/* 工作区与主预览同一套：左侧目录占一列、右侧正文各自滚动 */}
       <div className={previewStyles.workspace}>
         <OutlineNav

@@ -34,6 +34,7 @@ import DocumentListEntry from './DocumentListEntry';
 import PreviewHeaderActions from './HeaderActions';
 import PreviewOverlays from './PreviewOverlays';
 import PreviewWorkspace from './PreviewWorkspace';
+import RefreshMask from './RefreshMask';
 import { mainPreviewStorageKey } from './constants';
 import { useCloseRequest } from './hooks/useCloseRequest';
 import { useDocumentInteractions } from './hooks/useDocumentInteractions';
@@ -406,6 +407,8 @@ const MarkdownPreviewModal = ({
         trapFocus={!interactions.subPreviewOpen}
         zIndex={zIndex}
       >
+        {/* 刷新中：盖住整扇弹窗，正文留在下面不撤（撤掉再铺回来会闪一屏） */}
+        <RefreshMask visible={refreshing} />
         {/* 正文工作区：左侧目录 + 右侧阅读 / 编辑区；筛选 / 渲染 / 目录定位都归它 */}
         <PreviewWorkspace
           Editor={Editor}

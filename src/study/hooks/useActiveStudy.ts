@@ -102,11 +102,26 @@ export const useActiveStudy = ({
     setLoading(false);
   }, []);
 
+  /**
+   * 弹窗 header 的刷新：只重取当前这一篇，拿到就原地换正文。
+   * 不清空、不铺骨架——刷新期间整扇弹窗盖一层遮罩（`RefreshMask`），正文留在下面；
+   * 失败原样抛出，由弹窗切成「刷新失败」提示；途中换篇 / 关窗则这次结果作废。
+   */
   const refresh = useCallback(async () => {
-    if (active !== null) {
-      await load(active);
+    if (active === null) {
+      return;
     }
-  }, [active, load]);
+
+    const { current } = requestId;
+    const markdown = await fetchStudyNote(active.path);
+
+    if (requestId.current !== current) {
+      return;
+    }
+
+    writeStudyCache(active.path, markdown);
+    setBody(markdown);
+  }, [active]);
 
   /** 翻篇按页面当前铺出来的顺序走（筛选与排序之后的那一份） */
   const index =

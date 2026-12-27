@@ -1,0 +1,12 @@
+/*
+ * 刷新遮罩铺满整扇弹窗（含 header）。
+ * 定位按 `.content` 算：`.body` 不设定位，这一层虽然写在 body 里，含块仍是 `.content`，
+ * 所以能盖到 header 上；中间隔着的 `.body` 有 overflow，但不裁它（含块在它外面）。
+ * 层级取 6，压在浮层 header（3）与正文之上；指针落在遮罩上，底下按钮与正文都不响应，
+ * 刷新期间只有居中那枚转圈与键盘（Esc 仍可关窗）在动作。
+ */
+.mask {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+}
