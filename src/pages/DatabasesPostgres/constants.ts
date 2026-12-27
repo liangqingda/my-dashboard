@@ -34,12 +34,12 @@ export const STATEMENT_KIND_LABELS: Record<DbStatementKind, string> = {
   write: '写',
 };
 
-/** 语句大类 → 徽章色：读灰、写蓝、结构橙、运维紫 */
+/** 语句大类 → 徽章色：读灰、写中性灰、结构橙、运维注意橙 */
 export const STATEMENT_KIND_COLORS: Record<DbStatementKind, string> = {
-  admin: 'violet',
+  admin: 'orange',
   ddl: 'orange',
   read: 'gray',
-  write: 'blue',
+  write: 'gray',
 };
 
 /** SQL 台最多留几条历史：够翻回去点一下，不撑内存 */

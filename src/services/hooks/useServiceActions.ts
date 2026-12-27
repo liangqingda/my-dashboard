@@ -100,7 +100,7 @@ export function useServiceActions({
           notify({
             title: `${label}中`,
             message: `「${serviceName}」重启期间页面会短暂断开，恢复后自动刷新`,
-            color: 'blue',
+            color: 'orange',
             autoClose: 4000,
           });
         }

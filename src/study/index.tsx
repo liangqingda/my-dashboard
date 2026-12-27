@@ -256,7 +256,7 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
         key: record.path,
         meta: updatedAtLabel(record.updatedAt) || undefined,
         tag: isDirectoryNote(record)
-          ? { label: DIRECTORY_TAG_LABEL, color: 'blue' }
+          ? { label: DIRECTORY_TAG_LABEL, color: 'gray' }
           : undefined,
         title: record.title,
         updatedMs: isoMs(record.updatedAt),
