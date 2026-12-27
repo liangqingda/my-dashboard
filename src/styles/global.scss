@@ -18,10 +18,11 @@
   /* hover 要同时压过内容区与纯白卡片：跟着内容区一起调深，否则落在画布上几乎看不出来 */
   --app-surface-hover: #ccd9d2;
   /*
-   * 悬浮玻璃面：压在正文上的图标按钮（弹窗右下角回到顶部）专用的一对底。
-   * 它落的那块纸面就是画布（`--app-bg`），所以两张面都得跟纸面比：底比纸面亮一档才浮得起来，
-   * hover 再往纸面方向压一档算「抬实」。hover 不能取 `--app-surface-hover`——那档比纸面还深，
-   * 悬停时按钮会直接融进画布，看着像被按下去了。
+   * 悬浮玻璃面：压在正文上的图标按钮（弹窗右下角回到顶部、程序坞那列控制钮）专用的一对底。
+   * 它落的那块纸面就是画布（`--app-bg`），所以两张面都得跟纸面比：
+   * 底约比纸面亮 30 级（#fafcfb ↔ #d9dfdb）才浮得起来，hover 再往纸面方向压一档算「抬实」。
+   * hover 不能取 `--app-surface-hover`——那档比纸面还深，悬停时按钮会直接融进画布、像被按下去。
+   * 暗色块那份按同一个「比纸面亮 30 级」定，不是沿用常规面阶（那边最亮也只到 +26）。
    */
   --app-float-bg: color-mix(in srgb, var(--app-surface) 88%, transparent);
   --app-float-hover-bg: #eaf0ed;
@@ -406,12 +407,13 @@ html[data-mantine-color-scheme='dark'] {
   /* `--app-surface-subtle` 那档面上的行 hover：暗色里「越亮越靠前」，比底面亮一档 */
   --app-surface-subtle-hover: #333736;
   /*
-   * 悬浮玻璃面（与浅色块同一份口径：比纸面亮、hover 再抬一档）。暗色里 `--app-surface`
-   * 只比纸面亮十来级，88% 压上去几乎和纸面同色，所以底取外壳 chrome 那档；
-   * hover 抬到 `--app-surface-subtle-hover`——暗色「越亮越靠前」，抬亮才是抬实。
+   * 悬浮玻璃面（与浅色块同一份口径：底比纸面亮约 30 级、hover 再抬一档）。
+   * 常规面阶不够：`--app-surface-subtle-hover` 已是最亮的一档面（比纸面 +26），88% 压上去
+   * 只剩 +16，暗色里看着和纸面糊在一起——实测亮色那颗（纸面 +33）才拉开。所以这里不取面阶，
+   * 直接给一档比纸面亮 30 级的中性炭灰；hover 再亮一截（暗色「越亮越靠前」，抬亮才是抬实）。
    */
-  --app-float-bg: color-mix(in srgb, var(--app-surface-subtle) 88%, transparent);
-  --app-float-hover-bg: var(--app-surface-subtle-hover);
+  --app-float-bg: color-mix(in srgb, #3d4341 88%, transparent);
+  --app-float-hover-bg: #474d4a;
   /* 浮层行 hover：比外壳 dark-6 亮 4 级的中性炭灰，绿相压到 4%，不靠主色染色 */
   --app-panel-row-hover: #363a38;
   /* 浮层下拉外壳：比面板外壳 dark-6 只亮一点点（与行 hover 仍差一档），
