@@ -57,8 +57,10 @@ const notifyMastery = (result: TechMasteryResult): void => {
 
 /** 入参 */
 type UseActiveNoteOptions = {
-  /** 列表里的全部摘要：打开时按路径找它，拿到标题与分类归属 */
+  /** 同源条目范围：文件列表、计数与翻篇都按这一份；调用方在算好范围后传入 */
   notes: TechRecord[];
+  /** 全量记录：双链 / 兜底开的篇不在 `notes` 内时也能保留正文，不被误关；不传就只用 `notes` */
+  fallback?: TechRecord[];
   /** 归档状态变过之后调：页面重拉索引，列表与缓存跟着对齐 */
   onMastered?: () => void;
 };
@@ -103,6 +105,7 @@ export type UseActiveNoteResult = {
  */
 export const useActiveNote = ({
   notes,
+  fallback,
   onMastered,
 }: UseActiveNoteOptions): UseActiveNoteResult => {
   const [active, setActive] = useState<TechRecord | null>(null);
@@ -289,13 +292,17 @@ export const useActiveNote = ({
   );
 
   /**
-   * 开着的那条若已被筛掉，立刻关掉：列表重算（换筛选 / 搜索）属于外部同步输入，
-   * 直接关窗避免弹窗挂在一条看不见的记录上。
+   * 开着的那条若已被筛掉，只离开本组翻篇，不主动关窗：双链 / 兜底开的篇仍保留正文。
+   * 只在既不在同源 `notes`、也不在全量 `fallback` 时才清空（记录确实已被删除）。
    */
   if (active !== null && !notes.some((item) => item.id === active.id)) {
-    setActive(null);
-    setContent(null);
-    setLoading(false);
+    const stillExists = (fallback ?? []).some((item) => item.id === active.id);
+
+    if (!stillExists) {
+      setActive(null);
+      setContent(null);
+      setLoading(false);
+    }
   }
 
   return {

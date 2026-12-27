@@ -7,7 +7,7 @@
  * 不实例化这份后备状态。
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { createNoteLink } from '@/components/modals/MarkdownPreviewModal';
 import type {
@@ -59,28 +59,6 @@ export const useDockStudyMarkdownNote = ({
   const note = useActiveStudy({ notes: peers });
   const bootstrapped = useRef(false);
 
-  /**
-   * 正文内链打开的引用栈：栈底是这扇窗原本那篇，每点一条内链把当前篇压进去再开目标。
-   * 引用层只收返回按钮，不挂索引列表的翻篇箭头与计数；返回时弹出栈顶按路径找回那篇。
-   */
-  const [referenceStack, setReferenceStack] = useState<string[]>([]);
-  const referenceMode = referenceStack.length > 0;
-  const goBack = useCallback(() => {
-    if (referenceStack.length === 0) {
-      return;
-    }
-
-    const backPath = referenceStack[referenceStack.length - 1];
-
-    setReferenceStack(referenceStack.slice(0, -1));
-
-    const backRecord = list.records.find((record) => record.path === backPath);
-
-    if (backRecord !== undefined) {
-      note.open(backRecord);
-    }
-  }, [list.records, note, referenceStack]);
-
   /*
    * 索引回来之前挂载：记录还没取到就先不开；索引到位后 effect 重跑补上，
    * 不在首帧空等一个完整往返。
@@ -98,7 +76,7 @@ export const useDockStudyMarkdownNote = ({
   const index = peers.findIndex((record) => record.path === activeNotePath);
   const total = peers.length;
 
-  /** 索引列表口径的翻篇动作：引用层不收，只在栈空时交给壳层 */
+  /** 列表口径的翻篇动作 */
   const baseOnNext = total > 1 ? note.next : null;
   const baseOnPrevious = total > 1 ? note.previous : null;
 
@@ -121,7 +99,6 @@ export const useDockStudyMarkdownNote = ({
               );
 
               if (targetRecord !== undefined) {
-                setReferenceStack([]);
                 note.open(targetRecord);
               }
             },
@@ -131,7 +108,7 @@ export const useDockStudyMarkdownNote = ({
 
   /**
    * 正文内链：学习笔记的内链按**文件路径**命中（与页面预览同一份 `createNoteLink` 口径），
-   * 命中后压栈打开目标篇；引用层的翻篇 / 计数由返回值按 `referenceMode` 收掉，只留返回按钮。
+   * 后备窗不挂引用层返回，双链直接替换当前篇。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink | undefined>(
     () =>
@@ -141,11 +118,10 @@ export const useDockStudyMarkdownNote = ({
             list.records,
             (record) => record.path,
             (record) => {
-              setReferenceStack((prev) => [...prev, activeNotePath]);
               note.open(record);
             },
           ),
-    [activeNotePath, list.records, note],
+    [list.records, note],
   );
 
   return {
@@ -158,17 +134,9 @@ export const useDockStudyMarkdownNote = ({
     /** 索引还在读也算加载中：这扇窗要等索引到位才知道该开哪一篇 */
     indexLoading: list.loading,
     loading: note.loading || list.loading,
-    /*
-     * 引用层不跟索引列表走：翻篇箭头、计数都收掉，只留返回按钮；
-     * 栈空（底层篇）才恢复列表口径的翻篇与位置。
-     */
-    back: referenceMode
-      ? { label: '返回上一篇', onClick: goBack }
-      : undefined,
-    onNext: referenceMode ? null : baseOnNext,
-    onPrevious: referenceMode ? null : baseOnPrevious,
-    position:
-      referenceMode || index < 0 ? undefined : { index: index + 1, total },
+    onNext: baseOnNext,
+    onPrevious: baseOnPrevious,
+    position: index < 0 ? undefined : { index: index + 1, total },
     /** 只重读这一篇正文：学习笔记在页面上也没有别的写动作 */
     refresh: note.refresh,
     relativePath: note.active?.path ?? relativePath,

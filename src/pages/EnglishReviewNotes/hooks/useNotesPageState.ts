@@ -50,7 +50,7 @@ import { useNotePreviewFilter } from './useNotePreviewFilter';
 import { useNotesFilter } from './useNotesFilter';
 import { useReferenceStack } from './useReferenceStack';
 
-/** 稳定的空数组，避免每次渲染都换新引用 */
+/** 稳定的空数组：当前打开的篇在算同源范围之前先空着，双链与兜底开的篇由正文响应摘要兜底 */
 const NO_NOTES: NoteSummary[] = [];
 
 export const useNotesPageState = (): UseNotesPageStateResult => {
@@ -81,8 +81,9 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   }, [reload]);
 
   /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除、归档都在这个 hook 里；打开的那篇只留在内存里 */
+  /** 当前打开的笔记与它的正文：取正文、翻篇、保存、刷新、删除、归档都在这个 hook 里；打开的那篇只留在内存里 */
   const activeNote = useActiveNote({
-    notes,
+    notes: NO_NOTES,
     onDeleted: removeSummary,
     onMastered: handleMastered,
     onSummary: applySummary,
@@ -90,14 +91,8 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   const { active, open: openNote } = activeNote;
 
   /**
-   * 正文双链点开的引用层栈：一层层叠在主预览之上，关栈顶回到上一层；
-   * 取正文 / 回灌摘要与主预览同一套口径。主预览关闭时整份栈一并清掉。
+   * 展示形式：分列看板 / 表格平铺 / 文件夹网格，切换偏好记在 localStorage
    */
-  const referenceStack = useReferenceStack({
-    onSummary: applySummary,
-  });
-
-  /** 展示形式：分列看板 / 表格平铺 / 文件夹网格，切换偏好记在 localStorage */
   const viewMode = useNotesViewMode(VIEW_MODE_STORAGE_KEY, VIEW_MODES);
   const { view } = viewMode;
 
@@ -112,6 +107,14 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   const { sort, sortBy } = useTableSort(DEFAULT_NOTE_SORT, NOTE_SORT_DEFAULTS);
   /** 列表筛选弹层是否打开：由页面持有，切视图、刷新时不留下一个悬着的面板 */
   const [notesFilterOpen, setNotesFilterOpen] = useState(false);
+
+  /**
+   * 正文双链点开的引用层栈：一层层叠在主预览之上，关栈顶回到上一层；
+   * 取正文 / 回灌摘要与主预览同一套口径。主预览关闭时整份栈一并清掉。
+   */
+  const referenceStack = useReferenceStack({
+    onSummary: applySummary,
+  });
 
   /**
    * 分类方案一次算好：列有哪些、标题、顺序都由记录仓库的分类清单决定，
@@ -142,7 +145,6 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     [applyNotesFilter, notes],
   );
 
-  /** 各列一次算好，看板与翻页共用同一份结果（每列只排一次；只看筛选后的笔记） */
   const columns = useMemo(
     () => groupNotesByCategory(filteredNotes, plan, grouped.grouped),
     [filteredNotes, grouped.grouped, plan],
@@ -177,7 +179,9 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   );
   const gridTrail = useTrailWithUrl(gridTree, TRAIL_QUERY_PARAM, TRAIL_STORAGE_KEY);
 
-  /** 表格视图的行：一行一篇，按当前排序状态排好 */
+  /**
+   * 表格视图的行：一行一篇，按当前排序状态排好
+   */
   const rows = useMemo(
     () => sortNoteRows(toNoteRows(filteredNotes, plan), sort, plan),
     [filteredNotes, plan, sort],
@@ -209,10 +213,11 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
    * 看板按本列走（计数是「本篇在本列第几 / 本列共几」，不跨分类跳），
    * 表格按整表的更新时间倒序走（和屏幕上从上到下的顺序一致），
    * 网格按当前打开的文件夹走（与格子里的顺序一致）。
+   * 这一份同时是文件列表、翻篇与计数的范围，三者严格同源。
    */
-  const scopeNotes = useMemo(() => {
-    if (!active) {
-      return NO_NOTES;
+  const scopeNotes = useMemo<NoteSummary[]>(() => {
+    if (active === null) {
+      return [];
     }
 
     if (view === 'table') {
@@ -230,14 +235,14 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     return (
       columns.find((column) =>
         column.notes.some((note) => note.name === active.name),
-      )?.notes ?? NO_NOTES
+      )?.notes ?? []
     );
   }, [active, columns, gridTrail.node.entries, rowNotes, view]);
 
   /**
-   * 预览 header 文件列表用的那几篇：只在当前这一篇所在的那一列 / 文件夹里走，
+   * 预览 header 文件列表用的那几篇：与翻篇 / 计数同一份（`scopeNotes`），
    * 不跨分类铺开。表格按当前排序的行序，网格按当前文件夹里的笔记，
-   * 看板按这一篇所在的那一列（归档篇归「已归档」列，与翻篇 / 计数同一口径）。
+   * 看板按这一篇所在的那一列（归档篇归「已归档」列）。
    */
   const pageNotes = scopeNotes;
 

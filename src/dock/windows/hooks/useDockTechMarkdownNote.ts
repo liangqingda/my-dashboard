@@ -7,7 +7,7 @@
  * `MarkdownDockActions`，不实例化这份后备状态。
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { createNoteLink } from '@/components/modals/MarkdownPreviewModal';
 import type {
@@ -52,33 +52,12 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
   );
   const note = useActiveNote({
     notes: peers,
+    fallback: list.records,
     onMastered: () => {
       void list.reload();
     },
   });
   const bootstrapped = useRef(false);
-
-  /**
-   * 正文双链打开的引用栈：栈底是这扇窗原本那篇，每点一条双链把当前篇压进去再开目标。
-   * 引用层只收返回按钮，不挂索引列表的翻篇箭头与计数；返回时弹出栈顶按路径找回那篇。
-   */
-  const [referenceStack, setReferenceStack] = useState<string[]>([]);
-  const referenceMode = referenceStack.length > 0;
-  const goBack = useCallback(() => {
-    if (referenceStack.length === 0) {
-      return;
-    }
-
-    const backPath = referenceStack[referenceStack.length - 1];
-
-    setReferenceStack(referenceStack.slice(0, -1));
-
-    const backRecord = list.records.find((record) => record.note === backPath);
-
-    if (backRecord !== undefined) {
-      note.open(backRecord);
-    }
-  }, [list.records, note, referenceStack]);
 
   /*
    * 索引回来之前挂载：记录还没取到就先不开；索引到位后 effect 重跑补上，
@@ -97,7 +76,7 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
   const index = peers.findIndex((record) => record.note === activeNoteId);
   const total = peers.length;
 
-  /** 索引列表口径的翻篇动作：引用层不收，只在栈空时交给壳层 */
+  /** 列表口径的翻篇动作 */
   const baseOnNext = total > 1 ? () => note.step(1) : null;
   const baseOnPrevious = total > 1 ? () => note.step(-1) : null;
 
@@ -118,7 +97,6 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
               const targetRecord = peers.find((record) => record.note === id);
 
               if (targetRecord !== undefined) {
-                setReferenceStack([]);
                 note.open(targetRecord);
               }
             },
@@ -127,8 +105,8 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
   );
 
   /**
-   * 正文双链：在本仓库全部记录里按记录 id 命中后压栈打开目标篇（窗口没有列表筛选，
-   * 本来就是全量）；引用层的翻篇 / 计数由返回值按 `referenceMode` 收掉，只留返回按钮。
+   * 正文双链：在本仓库全部记录里按记录 id 命中后直接打开目标篇（窗口没有列表筛选，
+   * 本来就是全量）；后备窗不挂引用层返回，双链直接替换当前篇。
    */
   const noteLink = useMemo<MarkdownPreviewNoteLink | undefined>(
     () =>
@@ -138,11 +116,10 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
             list.records,
             (record) => record.id,
             (record) => {
-              setReferenceStack((prev) => [...prev, activeNoteId]);
               note.open(record);
             },
           ),
-    [activeNoteId, list.records, note],
+    [list.records, note],
   );
 
   return {
@@ -157,15 +134,9 @@ export const useDockTechMarkdownNote = ({ title, relativePath }: Params) => {
     loading: note.loading || list.loading,
     /** 归档状态：技术侧唯一的写动作，窗里按它画勾选框 */
     mastery: note.mastery,
-    /*
-     * 引用层不跟索引列表走：翻篇箭头、计数都收掉，只留返回按钮；
-     * 栈空（底层篇）才恢复列表口径的翻篇与位置。
-     */
-    back: referenceMode ? { label: '返回上一篇', onClick: goBack } : undefined,
-    onNext: referenceMode ? null : baseOnNext,
-    onPrevious: referenceMode ? null : baseOnPrevious,
-    position:
-      referenceMode || index < 0 ? undefined : { index: index + 1, total },
+    onNext: baseOnNext,
+    onPrevious: baseOnPrevious,
+    position: index < 0 ? undefined : { index: index + 1, total },
     /** 只重读这一篇正文；技术侧除归档外不改任何东西 */
     refresh: note.refresh,
     relativePath: note.active?.note ?? relativePath,

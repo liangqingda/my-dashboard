@@ -126,12 +126,13 @@ const GovJobNotes = () => {
     [gridTrail.node.entries, maps],
   );
 
-  /** 打开的条目、正文与翻篇：只留在内存里，双链引用层压到栈上 */
-  const activeNote = useActiveNote({ items: visibleItems });
+  /** 打开的条目、正文与翻篇：只留在内存里，双链引用层压到栈上；翻篇与列表同源 pageItems */
+  const activeNote = useActiveNote({ items: gridTrail.node.entries, fallback: visibleItems });
 
   /**
    * 预览翻篇、计数与文件列表的范围：只在当前这一篇所在的那一列 / 文件夹里走，
    * 不跨分类铺开。看板按这一篇所在的那一列，网格与表格按当前文件夹里的条目。
+   * 这一份同时是文件列表、翻篇与计数的范围，三者严格同源。
    */
   const pageItems = useMemo(() => {
     const scope = gridTrail.node.entries;
@@ -144,6 +145,10 @@ const GovJobNotes = () => {
       column.items.some((item) => item.name === activeNote.active?.name),
     )?.items ?? scope;
   }, [activeNote.active, columns, gridTrail.node.entries, viewMode.view]);
+
+  /** 翻篇函数按同源 pageItems 重算：与文件列表、计数同一份，看板时落到当前篇所在那一列 */
+  const pageStep = activeNote.makeStep(pageItems);
+
   /**
    * 正文双链点开的引用层栈：一层层叠在主预览之上，关栈顶回到上一层；
    * 主预览关闭时整份栈一并清掉，不留下悬空的引用层。
@@ -395,10 +400,10 @@ const GovJobNotes = () => {
           activeNote.close();
           referenceStack.closeAll();
         }}
-        onNext={pageItems.length > 1 ? () => activeNote.step(1) : null}
+        onNext={pageItems.length > 1 ? () => pageStep(1) : null}
         onOpen={activeNote.open}
         onOpenNote={openReferenceByName}
-        onPrevious={pageItems.length > 1 ? () => activeNote.step(-1) : null}
+        onPrevious={pageItems.length > 1 ? () => pageStep(-1) : null}
         onRefresh={activeNote.refresh}
         opened={activeNote.active !== null}
         position={position}

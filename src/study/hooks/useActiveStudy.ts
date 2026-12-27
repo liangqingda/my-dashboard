@@ -24,7 +24,7 @@ export type UseActiveStudyResult = {
 
 /** 入参 */
 type UseActiveStudyOptions = {
-  /** 当前列表：打开时按路径找它，翻篇也按它走 */
+  /** 同源条目范围：文件列表、计数与翻篇都按这一份；调用方在算好范围后传入 */
   notes: StudyRecord[];
 };
 

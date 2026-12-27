@@ -126,6 +126,7 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
   /** 详情的开合、取正文与翻篇；归档写成功后重拉索引，让列表徽标跟上。打开的那篇只留在内存里 */
   const activeNote = useActiveNote({
     notes: levelRecords,
+    fallback: records,
     onMastered: reload,
   });
   /**

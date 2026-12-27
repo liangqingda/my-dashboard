@@ -43,7 +43,7 @@ const READ_ERROR_FALLBACK = '读取笔记正文失败';
 
 /** 入参 */
 type UseActiveNoteOptions = {
-  /** 列表里的全部摘要：打开时按名找它，拿到标题与分类归属 */
+  /** 当前视图可见的摘要：文件列表、翻篇与计数都按这一份走，打开时按名找它补标题与分类归属 */
   notes: NoteSummary[];
   /** 摘要可能变了（保存后分类 / 知识点 / 时间会变），交回列表去替换那一条 */
   onSummary: (summary: NoteSummary) => void;

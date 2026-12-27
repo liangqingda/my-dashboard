@@ -126,8 +126,10 @@ export type UseActiveNoteResult = {
   open: (name: string) => void;
   close: () => void;
   refresh: () => Promise<void>;
-  /** 在当前作用域里循环切上一篇 / 下一篇 */
+  /** 在当前作用域里循环切上一篇 / 下一篇；作用域列表由调用方在页面算好后传给 `makeStep` */
   step: (delta: 1 | -1) => void;
+  /** 按给定同源列表重算翻篇作用域（看板当前篇所在列等），返回新的翻篇函数 */
+  makeStep: (items: GovJobItem[]) => (delta: 1 | -1) => void;
 };
 
 /** 接口原始 payload（字段类型未知，需要归一化） */

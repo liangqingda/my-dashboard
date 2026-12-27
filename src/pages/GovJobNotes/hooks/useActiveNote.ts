@@ -22,12 +22,15 @@ export const MISSING_BODY = '> 这篇笔记已经不在了，可能刚被移动�
 
 /** 入参 */
 type UseActiveNoteOptions = {
-  /** 当前列表：打开时按路径找它，翻篇也按它走 */
+  /** 翻篇 / 命中的同源条目范围：与文件列表、计数同一份；调用方在算好范围后传入 */
   items: GovJobItem[];
+  /** 全量条目：按名兜底找回摘要，当前篇不在 `items` 内（双链 / 筛选收窄）也能开出窗；不传就只用 `items` */
+  fallback?: GovJobItem[];
 };
 
 export const useActiveNote = ({
   items,
+  fallback,
 }: UseActiveNoteOptions): UseActiveNoteResult => {
   const [active, setActive] = useState<GovJobItem | null>(null);
   const [content, setContent] = useState<string | null>(null);
@@ -44,7 +47,9 @@ export const useActiveNote = ({
 
   const open = useCallback(
     (name: string) => {
-      const item = items.find((candidate) => candidate.name === name);
+      const item =
+        items.find((candidate) => candidate.name === name) ??
+        (fallback ?? []).find((candidate) => candidate.name === name);
 
       if (item === undefined) {
         return;
@@ -91,9 +96,8 @@ export const useActiveNote = ({
           setLoading(false);
         });
     },
-    [items],
+    [items, fallback],
   );
-
   const close = useCallback(() => {
     openSeq.current += 1;
     setActive(null);
@@ -121,29 +125,30 @@ export const useActiveNote = ({
     setContent(body ?? MISSING_BODY);
   }, [active]);
 
-  /** 翻篇：按当前可见顺序循环，最后一篇继续往下就是第一篇 */
-  const step = useCallback(
-    (delta: 1 | -1) => {
+  /** 翻篇：按给定同源列表顺序循环，最后一篇继续往下就是第一篇 */
+  const makeStep = useCallback(
+    (scope: GovJobItem[]) => (delta: 1 | -1) => {
       if (active === null) {
         return;
       }
 
-      const index = items.findIndex((item) => item.name === active.name);
-      const target = stepItem(items, index, delta);
+      const index = scope.findIndex((item) => item.name === active.name);
+      const target = stepItem(scope, index, delta);
 
       if (target !== undefined) {
         open(target.name);
       }
     },
-    [active, items, open],
+    [active, open],
   );
 
-  /** 开着的那条若已被筛掉，立刻关掉：弹窗不该挂在一条看不见的记录上 */
-  if (active !== null && !items.some((item) => item.name === active.name)) {
-    setActive(null);
-    setContent(null);
-    setLoading(false);
-  }
+  const step = useCallback(
+    (delta: 1 | -1) => {
+      makeStep(items)(delta);
+    },
+    [items, makeStep],
+  );
 
-  return { active, close, content, loading, open, refresh, step };
+  /** 当前篇不在 `items`（被筛掉 / 移出当前分组）时不主动关窗：双链与兜底开的篇仍能保留正文，只不再参与本组翻篇 */
+  return { active, close, content, loading, open, refresh, step, makeStep };
 };
