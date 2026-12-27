@@ -1,6 +1,6 @@
 /**
  * 「回到顶部」：只认给定作用域里的滚动，滚过一段距离后给出 `visible`，
- * `backToTop()` 把最后触发滚动的那一个容器平滑收回顶部。
+ * `backToTop()` 把最后触发滚动的那一个容器直接收回顶部。
  *
  * 为什么不用 `window` 的滚动位置：页面基本是 `fill`（整页高度锁死在视口内），真正的滚动发生在
  * 内部的 `ScrollArea` / `FreeTable` / `article` 里，document 自己不动；弹窗同理，正文自己滚。
@@ -14,8 +14,6 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { prefersReducedMotion } from '@/utils/motion-geometry';
 
 /** 滚过这段距离才算「离开了顶部」：约半屏，只滚两下就弹按钮会显得太急 */
 const SCROLLED_DISTANCE = 320;
@@ -38,8 +36,7 @@ type UseBackToTopOptions = {
 };
 
 /**
- * 作用域内滚过阈值后返回 `visible: true`；`backToTop()` 把当前那一个滚动容器平滑收回顶部
- * （系统要求减少动效时直接到位）。
+ * 作用域内滚过阈值后返回 `visible: true`；`backToTop()` 把当前那一个滚动容器直接收回顶部。
  */
 export const useBackToTop = ({
   getRoot,
@@ -157,10 +154,7 @@ export const useBackToTop = ({
       return;
     }
 
-    scroller.scrollTo({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      top: 0,
-    });
+    scroller.scrollTo({ top: 0 });
   }, []);
 
   return { backToTop, visible };
