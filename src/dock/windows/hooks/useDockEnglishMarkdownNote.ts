@@ -154,15 +154,7 @@ export const useDockEnglishMarkdownNote = ({ title }: Params) => {
     noteLink,
     /** 摘要列表读失败的原因：窗里据此区分「笔记没了」和「没读到」 */
     error: list.error,
-    /**
-     * 摘要列表不影响「开哪一篇」：英语侧一挂载就按快照名字取正文，列表只为翻篇范围与位置，
-     * 所以索引态不进加载、也不算「未匹配」。
-     */
-    indexLoading: false,
-    /*
-     * 只算正文那一段：加载中正文区必须是骨架，压到正文到位为止；
-     * 摘要列表只影响翻篇范围与位置，不该拖着骨架不放。
-     */
+    /** 只算正文那一段：加载中正文区必须是骨架，压到正文到位为止；摘要列表只影响翻篇范围与位置，不该拖着骨架不放。 */
     loading: note.loading,
     /** 归档：勾选态、确认层与挪文件动作都由窗口自己的 `useActiveNote` 给 */
     mastery: note.mastery,

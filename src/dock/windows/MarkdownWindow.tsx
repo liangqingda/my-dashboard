@@ -209,7 +209,7 @@ const TechMarkdownFallbackBody = ({
 
 /**
  * 技术笔记和英语语法讲解共用的只读后备窗。
- * 保留文件列表、刷新、筛选与内链引用栈；不挂编辑 / 保存 / 删除 / 归档 / 章节定位。
+ * 保留文件列表、刷新、筛选与内链；不挂编辑 / 保存 / 删除 / 归档 / 章节定位。
  */
 const StudyMarkdownFallbackBody = ({
   scope,
@@ -252,7 +252,7 @@ const StudyMarkdownFallbackBody = ({
 
 /**
  * 公考后备窗：只读——正文、复习排期与掌握状态都由数据仓库自己的脚本写。
- * 保留文件列表、筛选、刷新与双链引用栈；不挂编辑 / 保存 / 删除 / 归档。
+ * 保留文件列表、筛选、刷新与双链；不挂编辑 / 保存 / 删除 / 归档。
  */
 const GovJobMarkdownFallbackBody = ({
   entry,

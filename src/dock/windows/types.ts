@@ -21,8 +21,6 @@ export type DockMarkdownNote = {
   active: DockMarkdownActive | null;
   /** 正文；null 表示还在取 */
   content: string | null;
-  /** 索引是否还在取：索引回来之前，「匹配不到」只是暂时的，不能按「笔记已不在仓库」兜底 */
-  indexLoading: boolean;
   /** 文件列表（当前索引这几篇） */
   documents: MarkdownPreviewDocuments | undefined;
   /** 正文双链内链：按记录 id 打开指向的那篇；没有可用记录集时为 undefined */

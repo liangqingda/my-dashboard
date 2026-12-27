@@ -27,7 +27,7 @@ type Params = {
 /**
  * 按快照定位恢复一扇只读的公考预览窗。
  *
- * @returns 当前条目、正文、位置与翻篇 / 刷新动作，以及双链引用栈的返回按钮
+ * @returns 当前条目、正文、位置与翻篇 / 刷新动作
  */
 export const useDockGovJobMarkdownNote = ({ title, relativePath }: Params) => {
   const list = useGovJobNotes({ preferCache: true });
@@ -117,7 +117,6 @@ export const useDockGovJobMarkdownNote = ({ title, relativePath }: Params) => {
     /** 索引读失败的原因：窗里据此区分「条目没了」和「没读到」 */
     error: list.error,
     /** 索引还在读也算加载中：这扇窗要等摘要到位才知道该开哪一篇 */
-    indexLoading: list.loading,
     loading: note.loading || list.loading,
     onNext: baseOnNext,
     onPrevious: baseOnPrevious,
