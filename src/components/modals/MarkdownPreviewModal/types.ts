@@ -462,8 +462,8 @@ export type MarkdownDetailBlock = MarkdownPreviewSection & {
 
 /**
  * 「文档内交互方式」图标按钮的入参：同文档锚点一组、折叠块一组。
- *
- * 文档里只有其中一类时，另一组不渲染——没有可点的东西，那一档设置也无从验证。
+ * 按钮常驻；面板分组按正文内容渲染，文档里只有其中一类时另一组不渲染，
+ * 两类都没有时面板给一句空态提示。
  */
 export type InteractionControlProps = {
   /** 同文档锚点的点击行为 */

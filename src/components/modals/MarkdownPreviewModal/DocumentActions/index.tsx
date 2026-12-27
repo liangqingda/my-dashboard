@@ -1,7 +1,7 @@
 /**
  * 预览弹窗 header 的第一组操作，按「随文档变 / 每扇都有」分两段：
  * - 文档段：复制相对路径 / 文档内交互方式（同文档锚点 + 折叠块）——
- *   这几颗取决于这一篇是什么、能点什么，换一篇就可能不在；
+ *   交互按钮每扇 Markdown 预览都常驻，面板里的分组仍按正文有没有锚点 / 折叠块渲染；
  * - 阅读段：筛选正文 / 正文字号 / 刷新正文——每扇 Markdown 预览都有（加载中只剩刷新），
  *   讲的是「怎么看这篇正文」，与文档段之间画一条竖线。
  *
@@ -56,11 +56,9 @@ const DocumentActions = ({
   refreshing,
   relativePath,
 }: DocumentActionsProps) => {
-  /** 文档段有没有内容：三段出现条件是各自的，空着就别画那条组间竖线 */
+  /** 文档段有没有内容：复制 / 归档由调用方给，交互按钮正文就位后常驻，空着就别画那条组间竖线 */
   const hasDocumentActions =
-    Boolean(documentTail) ||
-    Boolean(relativePath) ||
-    ((hasAnchorLinks || hasDetailBlocks) && !loading);
+    Boolean(documentTail) || Boolean(relativePath) || !loading;
   /** 阅读段在每扇窗都有：加载中筛选与字号跟着收掉，刷新那颗还在（它自己转圈） */
   const hasReadingActions = !loading || onRefresh !== null;
 
@@ -83,9 +81,9 @@ const DocumentActions = ({
         ) : null}
         {/*
          * 文档内交互方式：链接与折叠块各一组，值都是跨篇记住的阅读偏好。
-         * 文档里两类都没有就不出这个按钮——没有可点的东西，设置也无从验证
+         * 按钮常驻；正文里两类都没有时面板给一句空态，分组仍按内容渲染
          */}
-        {(hasAnchorLinks || hasDetailBlocks) && !loading ? (
+        {!loading ? (
           <InteractionControl
             anchorBehavior={anchorBehavior}
             anchorScope={anchorScope}

@@ -1,5 +1,7 @@
 /**
  * 「文档内交互方式」的图标按钮：点一下在图标下方弹出两组与「点一下会怎样」有关的设置。
+ * 按钮在每篇 Markdown 预览里常驻；面板分组仍按正文内容渲染——
+ * 两类内容都没有时给一句空态提示，不留一块空白。
  *
  * 字段都走公共的 `FreeSelectField`（标题在上、下拉在下），
  * 与筛选面板是同一套外观与同一条「下拉不进门户」的规矩——都收在那一个组件里，
@@ -126,6 +128,8 @@ const InteractionControl = ({
 
   /** 有一组真按「弹窗预览」走时图标换主色，与筛选生效同一个表达 */
   const active = anchorBehavior === 'modal' || detailsBehavior === 'modal';
+  /** 正文里有没有锚点或折叠块：两类都没有时面板给空态，不留空白壳 */
+  const hasContent = hasAnchorLinks || hasDetailBlocks;
 
   return (
     <IconPopoverButton
@@ -139,58 +143,64 @@ const InteractionControl = ({
       zIndex={zIndex}
     >
       <FreePanelBody>
-        <Stack gap={16}>
-        {hasAnchorLinks ? (
-          <Stack gap={8}>
-            <Group gap={6} wrap="nowrap">
-              <Box className={styles.groupMark} />
-              <Text className={styles.groupTitle}>同文档锚点</Text>
-              <Box className={styles.groupRule} />
-            </Group>
-            <FreeSelectField
-              data={ANCHOR_BEHAVIOR_DATA}
-              label="点锚点之后"
-              onChange={(value) =>
-                pickValue(ANCHOR_BEHAVIOR_DATA, value, onAnchorBehaviorChange)
-              }
-              value={anchorBehavior}
-            />
-            <FreeSelectField
-              data={SCOPE_DATA}
-              label="区块预览切换范围"
-              onChange={(value) =>
-                pickValue(SCOPE_DATA, value, onAnchorScopeChange)
-              }
-              value={anchorScope}
-            />
+        {hasContent ? (
+          <Stack gap={16}>
+            {hasAnchorLinks ? (
+              <Stack gap={8}>
+                <Group gap={6} wrap="nowrap">
+                  <Box className={styles.groupMark} />
+                  <Text className={styles.groupTitle}>同文档锚点</Text>
+                  <Box className={styles.groupRule} />
+                </Group>
+                <FreeSelectField
+                  data={ANCHOR_BEHAVIOR_DATA}
+                  label="点锚点之后"
+                  onChange={(value) =>
+                    pickValue(ANCHOR_BEHAVIOR_DATA, value, onAnchorBehaviorChange)
+                  }
+                  value={anchorBehavior}
+                />
+                <FreeSelectField
+                  data={SCOPE_DATA}
+                  label="区块预览切换范围"
+                  onChange={(value) =>
+                    pickValue(SCOPE_DATA, value, onAnchorScopeChange)
+                  }
+                  value={anchorScope}
+                />
+              </Stack>
+            ) : null}
+            {hasDetailBlocks ? (
+              <Stack gap={8}>
+                <Group gap={6} wrap="nowrap">
+                  <Box className={styles.groupMark} />
+                  <Text className={styles.groupTitle}>折叠块</Text>
+                  <Box className={styles.groupRule} />
+                </Group>
+                <FreeSelectField
+                  data={DETAILS_BEHAVIOR_DATA}
+                  label="点标题之后"
+                  onChange={(value) =>
+                    pickValue(DETAILS_BEHAVIOR_DATA, value, onDetailsBehaviorChange)
+                  }
+                  value={detailsBehavior}
+                />
+                <FreeSelectField
+                  data={DETAILS_SCOPE_DATA}
+                  label="折叠块预览切换范围"
+                  onChange={(value) =>
+                    pickValue(DETAILS_SCOPE_DATA, value, onDetailsScopeChange)
+                  }
+                  value={detailsScope}
+                />
+              </Stack>
+            ) : null}
           </Stack>
-        ) : null}
-        {hasDetailBlocks ? (
-          <Stack gap={8}>
-            <Group gap={6} wrap="nowrap">
-              <Box className={styles.groupMark} />
-              <Text className={styles.groupTitle}>折叠块</Text>
-              <Box className={styles.groupRule} />
-            </Group>
-            <FreeSelectField
-              data={DETAILS_BEHAVIOR_DATA}
-              label="点标题之后"
-              onChange={(value) =>
-                pickValue(DETAILS_BEHAVIOR_DATA, value, onDetailsBehaviorChange)
-              }
-              value={detailsBehavior}
-            />
-            <FreeSelectField
-              data={DETAILS_SCOPE_DATA}
-              label="折叠块预览切换范围"
-              onChange={(value) =>
-                pickValue(DETAILS_SCOPE_DATA, value, onDetailsScopeChange)
-              }
-              value={detailsScope}
-            />
-          </Stack>
-        ) : null}
-      </Stack>
+        ) : (
+          <Text c="dimmed" size="sm">
+            这篇正文没有可设置的锚点或折叠块。
+          </Text>
+        )}
       </FreePanelBody>
     </IconPopoverButton>
   );
