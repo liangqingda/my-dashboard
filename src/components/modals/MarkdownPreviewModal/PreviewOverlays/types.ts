@@ -6,6 +6,7 @@ import type {
   DetailsNavScope,
   MarkdownAnchorBlock,
   MarkdownDetailBlock,
+  MarkdownPreviewDocuments,
   MarkdownPreviewRemove,
   MarkdownPreviewSectionFocus,
 } from '../types';
@@ -53,4 +54,9 @@ export type PreviewOverlaysProps = {
   removal: RemoveRequestState;
   /** 正文双链内链：子预览里点 `[[id|原文]]` 同样打开指向的那篇；不传则不挂 */
   onOpenNote?: (target: string) => void;
+  /**
+   * 主预览的文件列表：两层子预览与主预览共用同一份，叠在主预览之上仍能切到分类内其它篇；
+   * 不传则子预览不出现列表按钮。
+   */
+  documents?: MarkdownPreviewDocuments;
 };

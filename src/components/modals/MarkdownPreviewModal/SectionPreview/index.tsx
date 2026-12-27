@@ -19,6 +19,9 @@
  * `FreeModal` 统一接管；字号 `A` 走与主预览同一份 `useHeaderActionShortcuts`（这一层只挂
  * 字号这一个能力）。主预览在这一层开着的这段时间把整套键收掉（`shortcutsEnabled={false}`），
  * 所以两组键不会打架。
+ *
+ * **文件列表复用主预览的 `documents`**：固定操作组同一颗列表按钮（`L` 开合），点一条换篇
+ * 仍落到底层那篇；主预览没传列表时这一层也不出现。
  */
 
 import { useCallback, useRef, useState } from 'react';
@@ -34,7 +37,8 @@ import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModal
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { cx } from '@/utils/cx';
 
-import type { SectionPreviewProps } from '../types';
+import type { MarkdownPreviewDocuments, PreviewPanel, SectionPreviewProps } from '../types';
+import DocumentListEntry from '../DocumentListEntry';
 import OutlineNav from '../OutlineNav';
 import { PROSE_COMPONENTS } from '../utils/prose-components';
 import ProseFontControl from '../ProseFontControl';
@@ -61,6 +65,7 @@ const SectionPreview = ({
   dock,
   dockId,
   dockOrigin = 'page',
+  documents,
   nextLabel = '下一个区块',
   onBack,
   onClose,
@@ -95,6 +100,19 @@ const SectionPreview = ({
     ? peers[cursor === peers.length - 1 ? 0 : cursor + 1]
     : null;
   const [slideDirection, stepWithDirection] = useSlideDirection();
+
+  /**
+   * header 就近弹层：这一层只挂文件列表一颗；同一时刻只开一块。
+   * 字号面板归 `ProseFontControl` 自己持有，与列表面板互斥靠 `panel` 口径复用。
+   */
+  const [panel, setPanel] = useState<PreviewPanel | null>(null);
+  const listDocuments: MarkdownPreviewDocuments | undefined =
+    documents !== undefined && documents.items.length > 0 ? documents : undefined;
+  const listToggle =
+    listDocuments !== undefined
+      ? { onToggle: () => setPanel(panel === 'list' ? null : 'list') }
+      : undefined;
+  const panelOpen = panel === 'list';
 
   /**
    * 字号 / 目录收起是「怎么看」的偏好，按入口各记一套；
@@ -138,6 +156,19 @@ const SectionPreview = ({
   /** 开合字号弹层，同时记下它属于哪一段 */
   const setFontOpened = (open: boolean) => {
     setFontPanel({ key: section ? section.key : '', opened: open });
+
+    if (open) {
+      setPanel(null);
+    }
+  };
+
+  /** 开合列表弹层；字号面板开着时先收掉它（与主预览同一时刻只开一块） */
+  const setListOpened = (open: boolean) => {
+    setPanel(open ? 'list' : null);
+
+    if (open) {
+      setFontPanel({ key: '', opened: false });
+    }
   };
 
   /** 快捷键开合字号面板：已开就收起，否则打开（与点字号按钮同一条路） */
@@ -226,7 +257,7 @@ const SectionPreview = ({
       back={{ hint: backHint, label: '返回整篇预览', onClick: onBack }}
       closeLabel="关闭区块预览"
       /* 字号面板开着时 Esc 只收面板，不连这一层预览一起关（与主预览同一口径） */
-      closeOnEscape={!fontOpened}
+      closeOnEscape={!fontOpened && !panelOpen}
       dock={dock}
       fullscreen={{ active: fullscreen, onToggle: toggle }}
       headerActions={
@@ -250,6 +281,16 @@ const SectionPreview = ({
           />
         </>
       }
+      headerFixedLeading={
+        listDocuments !== undefined ? (
+          <DocumentListEntry
+            documents={listDocuments}
+            onPanelChange={(next) => setListOpened(next !== null)}
+            panel={panel}
+          />
+        ) : undefined
+      }
+      listToggle={listToggle}
       nav={
         cursor < 0
           ? undefined

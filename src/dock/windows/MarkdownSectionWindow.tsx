@@ -203,6 +203,7 @@ const SectionBodyShared = ({
       dock={dock}
       dockId={entry.id}
       dockOrigin="dock"
+      documents={note.documents}
       index={index}
       memoryScope={sectionReadMemoryScope(
         snapshot.storageScope,

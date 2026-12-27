@@ -34,6 +34,7 @@ const PreviewOverlays = ({
   detailsScope,
   dockable,
   dockOrigin = 'page',
+  documents,
   nestedIn,
   onOpenNote,
   remove,
@@ -122,6 +123,7 @@ const PreviewOverlays = ({
       <SectionPreview
         dock={anchorDock}
         dockOrigin={dockOrigin}
+        documents={documents}
         index={anchorBlock.index}
         memoryScope={sectionReadMemoryScope(storageScope, title)}
         nextLabel="下一个锚点区块"
@@ -141,6 +143,7 @@ const PreviewOverlays = ({
       <SectionPreview
         dock={detailDock}
         dockOrigin={dockOrigin}
+        documents={documents}
         index={detailBlock.index}
         memoryScope={sectionReadMemoryScope(storageScope, title)}
         nextLabel="下一个折叠块"

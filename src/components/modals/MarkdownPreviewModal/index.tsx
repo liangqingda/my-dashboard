@@ -456,6 +456,7 @@ const MarkdownPreviewModal = ({
         detailsScope={interactions.detailsScope.scope}
         dockOrigin={dockOrigin}
         dockable={dockable}
+        documents={documents}
         nestedIn={dockable ? dockIdentity : undefined}
         onOpenNote={noteLink?.onOpen}
         relativePath={relativePath}

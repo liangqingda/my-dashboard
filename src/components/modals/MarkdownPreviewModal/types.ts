@@ -559,6 +559,12 @@ export type SectionPreviewProps = {
   /** 正文双链内链：点 `[[id|原文]]` 打开指向的那篇；不传则子预览里双链不挂点击行为 */
   onOpenNote?: (target: string) => void;
   /**
+   * 这一篇所在分类 / 文件夹里的那几篇：传了才出现固定操作组里的列表图标按钮。
+   * 与主预览同一份 `documents`，子预览只是叠在主预览之上的一层，换篇仍落到底层那篇。
+   * 不传或 `items` 为空时按钮不出现。
+   */
+  documents?: MarkdownPreviewDocuments;
+  /**
    * 程序坞描述：给了它 header 才出现收坞按钮；不传则这一层不可收起。
    * 快照与稳定 id 由调用方按当前区块派生。
    */
