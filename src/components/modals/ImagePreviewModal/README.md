@@ -139,7 +139,9 @@ header 与 hover 显隐），展示层与视频侧的 `FreeVideo` 对称：舞�
   `cropImage`）；
 - `onPickCropDir` 调系统目录选择框挑另存父目录（返回 `null` 表示取消）；不传则设置面板里的
   路径没有「选择目录」，另存回落源文件同级；
-- `items` 的 `id` 用文件路径，与页面的删除、选中状态同一套标识；
+- `items` 的 `id` 用文件路径，与页面的删除、选中状态同一套标识；**点图标从程序坞打开的窗**例外：
+  图片列表下拉改列与 header 计数同一份坞条目格子（`useDockShelfItems`），点一条切到对应坞窗，
+  页面唤起接管的窗仍按这份 `items`；
 - `src` 由页面用 `imageContentUrl` 拼（`/api/files/image?path=`），弹窗只负责显示；
 - `activeId` 不在 `items` 里时组件整块不渲染（条目被删或换了目录）。
 

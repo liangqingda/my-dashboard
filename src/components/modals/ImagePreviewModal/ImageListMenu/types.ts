@@ -2,12 +2,12 @@
  * 图片列表弹层的契约：按钮在 header 里，弹层开在按钮正下方，列当前目录的全部图片。
  */
 
-import type { ImagePreviewItem } from '../types';
+import type { PreviewItem } from '@/components/panels/PreviewItemList/types';
 
 /** 图片列表弹层的入参 */
 export type ImageListMenuProps = {
-  /** 当前目录里的图片（顺序即翻篇顺序） */
-  items: readonly ImagePreviewItem[];
+  /** 当前目录里的图片（顺序即翻篇顺序）；坞恢复窗可能是坞条目格子 */
+  items: readonly PreviewItem[];
   /** 正在预览的条目 id */
   activeId: string;
   /** 弹层是否打开（开合归弹窗：开着时 header 恒可见） */

@@ -13,6 +13,13 @@ import { useSettings } from '@/settings/hooks/useSettings';
 
 import type { FreeModalDock } from '../types';
 
+/** 解析格子只需要的身份字段：origin / 图标 id / 归属窗 id */
+type DockIdentity = {
+  origin?: FreeModalDock['origin'];
+  id?: string;
+  surfaceId?: string;
+};
+
 export type DockShelf = {
   /** 计数与目录同读的这一组坞条目；不可用时为空数组 */
   entries: readonly DockEntry[];
@@ -24,7 +31,7 @@ export type DockShelf = {
   onSelect: (id: string) => void;
 };
 
-export const useDockShelf = (dock: FreeModalDock | undefined): DockShelf => {
+export const useDockShelf = (dock: DockIdentity | undefined): DockShelf => {
   const context = useDockOptional();
   const { settings } = useSettings();
 
@@ -39,8 +46,8 @@ export const useDockShelf = (dock: FreeModalDock | undefined): DockShelf => {
   const ownerId = context.windowOwnerId ?? dock.surfaceId ?? dock.id;
   const { entries: shelf, index } = dockStepShelf(
     context.entries,
-    dock.id,
-    ownerId,
+    dock.id ?? null,
+    ownerId ?? null,
     settings.dockStepScope,
   );
 

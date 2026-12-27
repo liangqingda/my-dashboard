@@ -204,7 +204,7 @@
 | prop | 说明 |
 | --- | --- |
 | `opened` | 是否打开 |
-| `items` | 当前目录的视频：`{ id, name, src }`，`id` 由页面给（文件页用路径） |
+| `items` | 当前目录的视频：`{ id, name, src }`，`id` 由页面给（文件页用路径）；**点图标从程序坞打开的窗**例外：选集下拉改列与 header 计数同一份坞条目格子（`useDockShelfItems`，条目只取 `id / name`），点一条切到对应坞窗，页面唤起接管的窗仍按这份 `items` |
 | `activeId` | 当前条目；不在 `items` 里时组件不渲染内容（调用方应同时关窗） |
 | `storageScope` | 页面标识（对应路由），拼设置项的存储键；组件不写死是哪一页 |
 | `switchTick` | 计数浮标的切换序号：由持有 `activeId` 的那一层（文件页是 `usePreviewList`）在翻篇 / 选集点选 / 删除后顺位切换时加一；打开与关窗归零 |

@@ -12,7 +12,7 @@
  * 坞窗的保活实例已经读过的不受影响（地址挂上就不再摘，见 `FreeVideo` 与 `hooks/useMediaGate`）。
  */
 
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import PreviewCounter from '@/components/feedback/PreviewCounter';
 import FreeVideo from '@/components/file-preview/FreeVideo';
@@ -20,7 +20,7 @@ import { VIDEO_CONTROLS_SELECTOR } from '@/components/file-preview/FreeVideo/con
 import PreviewAirDrop from '@/components/buttons/PreviewAirDrop';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
 import FreeModal, { MODAL_HEADER_SELECTOR, useDockWindowFromIcon } from '@/components/modals/FreeModal';
-import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
+import { useDockShelfItems } from '@/components/modals/FreeModal/hooks/useDockShelfItems';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useSettings } from '@/settings/hooks/useSettings';
@@ -30,6 +30,7 @@ import { useAnchorPlayer } from './hooks/useAnchorPlayer';
 import { useCaptureDock } from './hooks/useCaptureDock';
 import { useDeletePause } from './hooks/useDeletePause';
 import { useParkedMediaLoad } from './hooks/useParkedMediaLoad';
+import { usePlaybackControls } from './hooks/usePlaybackControls';
 import { useRestartOnOpen } from './hooks/useRestartOnOpen';
 import { useSaveProgressOnClose } from './hooks/useSaveProgressOnClose';
 import { useFrameCapture } from './hooks/useFrameCapture';
@@ -42,7 +43,6 @@ import { useVideoStepNav } from './hooks/useVideoStepNav';
 import { useVideoViewport } from './hooks/useVideoViewport';
 import type { VideoPreviewModalProps } from './types';
 import { createVideoDock } from './utils/dock';
-import { seekTargetTime } from './utils/seek';
 import VideoFooterActions from './VideoFooterActions';
 import VideoHeaderActions from './VideoHeaderActions';
 
@@ -95,6 +95,8 @@ const VideoPreviewModal = ({
   const { resumePlayback, resumeScope, videoFullscreen } = useSettings().settings;
   /** 只有点图标打开的才是坞窗口径；页面点开接管的按页面窗算（翻篇切页面列表、方括号照常） */
   const dockWindow = useDockWindowFromIcon(dockOrigin);
+  /** 点图标恢复的坞窗：目录下拉与计数同一份坞格子；页面唤起回退媒体批次 */
+  const shelfList = useDockShelfItems({ origin: dockOrigin, id: dockId, surfaceId: dockId }, dockWindow);
   /** 当前这一窗是否被续播设置覆盖：限程序坞时只有坞窗接得上旧进度 */
   const resumeInScope = resumeScope === 'all' || dockWindow;
   /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕；停泊（框体藏着）时不认领会话 */
@@ -179,21 +181,12 @@ const VideoPreviewModal = ({
     toggleFullscreen: toggleBrowserFullscreen,
   });
 
-  /**
-   * `←` / `→`：按设置的步长快进 / 后退。程序坞窗只在播放中或全屏时吃媒体，
-   * 暂停且非全屏时让回切坞窗口（`⌘←` / `⌘→` 任何时候都能切）；
-   * 页面窗把方向键交给它之后翻篇只剩方括号。
-   */
-  const seekBy = (direction: FreeModalSeekDirection) => {
-    const element = videoRef.current;
-
-    /* 懒加载还没挂地址：挪不动，这一下只负责把片子读起来（时长都没解出来，没有可去的时间点） */
-    if (element === null || mediaGate.takeIdle(element, false)) {
-      return;
-    }
-
-    element.currentTime = seekTargetTime(element, direction, settings.seekStep);
-  };
+  /** 方向键快进 / 后退与空格暂停，跟当前那支 `<video>` 和懒加载闸门打交道 */
+  const { seekBy, togglePlay } = usePlaybackControls({
+    mediaGate,
+    seekStep: settings.seekStep,
+    videoRef,
+  });
 
   /**
    * 截图后是否显示这一张：设置里可以关掉，默认显示；关掉时只把条目收进程序坞（若「加入程序坞」开着），
@@ -218,24 +211,6 @@ const VideoPreviewModal = ({
    * 选集快捷键（`L`）与控制栏的先亮后开：时序在 `useVideoOverlays` 里，
    * 这里拿到的是已经排好序的开合动作。
    */
-
-  /** 空格 / 按钮共用：视频还没解出画面时按了不动 */
-  const togglePlay = useCallback(() => {
-    const element = videoRef.current;
-
-    /* 懒加载还没挂地址：这一下只记「要播」，等这一片就绪再真的放起来 */
-    if (!element || mediaGate.takeIdle(element, true)) {
-      return;
-    }
-
-    if (element.paused) {
-      void element.play().catch(() => undefined);
-
-      return;
-    }
-
-    element.pause();
-  }, [mediaGate]);
 
   /** 删除确认开着期间先暂停；取消后按原来的状态恢复：之前就在放才继续放 */
   const { pauseForDelete } = useDeletePause({ blocked, videoRef });
@@ -312,21 +287,31 @@ const VideoPreviewModal = ({
     ? playing || paintedFullscreen
     : settings.arrowMode === 'seek';
 
+  /*
+   * 程序坞描述：整个目录与当前段都进快照，换页 / 刷新后仍能重开；
+   * 业务弹层与删除确认开着时不让收；全屏时允许收，收起前由 `beforeMinimize` 先退全屏。
+   */
+  const dock = createVideoDock({
+    activeId: activeItem.id, disabled: blocked || settingsOpen || episodeOpen,
+    externalApp, items, origin: dockOrigin, storageScope, surfaceId: dockId,
+    title: activeItem.name,
+  });
+
   /** 控制栏右侧那组业务按钮：两支播放器共用同一份，只有可见的那支真的挂出来 */
   const footerActions = (
     <VideoFooterActions
-      activeId={activeItem.id}
+      activeId={shelfList?.activeId ?? activeItem.id}
       captureDisabled={!captureReady}
       capturing={capturing}
       dockWindow={dockWindow}
       episodeOpen={episodeOpen}
       externalApp={externalApp}
-      items={items}
+      items={shelfList?.items ?? items}
       onCapture={onCapture ? () => void capture(settings.captureDir) : undefined}
       onEpisodeChangeOpened={setEpisodeOpen}
       onOpenExternal={onOpenExternal ? () => onOpenExternal(activeItem.id) : undefined}
       onPickDir={onPickDir}
-      onSelect={jumpToItem}
+      onSelect={shelfList ? shelfList.onSelect : jumpToItem}
       onSettingsChangeOpened={setSettingsOpen}
       onToggleViewportFullscreen={toggleViewportFullscreen}
       popoverZIndex={popoverZIndex}
@@ -337,16 +322,6 @@ const VideoPreviewModal = ({
       viewportFullscreen={viewportFullscreen}
     />
   );
-
-  /**
-   * 程序坞描述：整个目录与当前段都进快照，换页 / 刷新后仍能重开；
-   * 业务弹层与删除确认开着时不让收；全屏时允许收，收起前由 `beforeMinimize` 先退全屏。
-   */
-  const dock = createVideoDock({
-    activeId: activeItem.id, disabled: blocked || settingsOpen || episodeOpen,
-    externalApp, items, origin: dockOrigin, storageScope, surfaceId: dockId,
-    title: activeItem.name,
-  });
 
   /*
    * header 是浮层：设置面板 / 删除确认开着时暂停唤出，免得面板跟着 header 一起藏起来；

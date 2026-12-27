@@ -4,12 +4,12 @@
  * 条目与高亮由调用方给。
  */
 
-import type { VideoPreviewItem } from '../types';
+import type { PreviewItem } from '@/components/panels/PreviewItemList/types';
 
 /** 选集弹层入参 */
 export type VideoEpisodeMenuProps = {
-  /** 当前目录里的视频（顺序即翻篇顺序） */
-  items: readonly VideoPreviewItem[];
+  /** 当前目录里的视频（顺序即翻篇顺序）；坞恢复窗可能是坞条目格子 */
+  items: readonly PreviewItem[];
   /** 正在播放的条目 id */
   activeId: string;
   /** 点选某一条 */

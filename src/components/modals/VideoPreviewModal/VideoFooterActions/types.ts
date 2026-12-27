@@ -4,16 +4,17 @@
  * 动作与弹层归属都在弹窗这一层，这里只把按钮按固定顺序排好，并把设置的值与改法转给设置面板。
  */
 
+import type { PreviewItem } from '@/components/panels/PreviewItemList/types';
+
 import type {
   VideoPreviewSettings,
   VideoSettingsSetters,
 } from '../hooks/useVideoSettings';
-import type { VideoPreviewItem } from '../types';
 
 /** 控制栏右侧操作组入参 */
 export type VideoFooterActionsProps = {
-  /** 当前目录里的视频（选集列表，顺序即翻篇顺序） */
-  items: readonly VideoPreviewItem[];
+  /** 当前目录里的视频（选集列表，顺序即翻篇顺序）；坞恢复窗可能是坞条目格子 */
+  items: readonly PreviewItem[];
   /** 正在播放的条目 id */
   activeId: string;
   /** 截图还取不到当前帧（懒加载没放行 / 缓冲中 / 解不了）：相机按钮置灰不可点 */

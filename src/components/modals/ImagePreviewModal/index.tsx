@@ -34,9 +34,10 @@ import PreviewAirDrop from '@/components/buttons/PreviewAirDrop';
 import FreeImage from '@/components/file-preview/FreeImage';
 import FreeImageSelection from '@/components/file-preview/FreeImageSelection';
 import PreviewCounter from '@/components/feedback/PreviewCounter';
-import FreeModal from '@/components/modals/FreeModal';
+import FreeModal, { useDockWindowFromIcon } from '@/components/modals/FreeModal';
 import HeaderDivider from '@/components/modals/FreeModal/HeaderDivider';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import { useDockShelfItems } from '@/components/modals/FreeModal/hooks/useDockShelfItems';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
@@ -82,6 +83,10 @@ const ImagePreviewModal = ({
   switchTick,
 }: ImagePreviewModalProps) => {
   const { settings } = useSettings();
+  /** 只有点图标打开的才是坞窗口径：页面点开接管的按页面窗算 */
+  const dockWindow = useDockWindowFromIcon(dockOrigin);
+  /** 点图标恢复的坞窗：目录下拉与计数同一份坞格子；页面唤起回退媒体批次 */
+  const shelfList = useDockShelfItems({ origin: dockOrigin, id: dockId, surfaceId: dockId }, dockWindow);
   const { active: fullscreen, exit, toggle, userExitTick } = useBrowserFullscreen({
     /* 全站「打开即全屏」对页面预览与程序坞恢复窗同一口径：打开即尝试进整屏，浏览器不给手势就静默放弃 */
     autoEnter: opened && settings.imageFullscreen,
@@ -300,10 +305,10 @@ const ImagePreviewModal = ({
       headerFixedLeading={
         cropping ? undefined : (
           <ImageListMenu
-            activeId={activeItem.id}
-            items={items}
+            activeId={shelfList?.activeId ?? activeItem.id}
+            items={shelfList?.items ?? items}
             onChangeOpened={(next) => setPanel(next ? 'list' : null)}
-            onSelect={jumpToItem}
+            onSelect={shelfList ? shelfList.onSelect : jumpToItem}
             opened={panel === 'list'}
             tipDark
             zIndex={popoverZIndex}
