@@ -24,8 +24,8 @@ import styles from './index.scss';
 /** 段内最多摊几行：超出的行由渐隐盖住，下面摆展开条 */
 const MAX_ROWS = 3;
 
-/** 被裁开的那一行露出的高度：第四行露头一截，提示下面还有内容（已扣行间距，可见瓦片仍有一截） */
-const PREVIEW_ROW = 40;
+/** 被裁开的那一行露出的比例：露头一行的一半多一点，提示下面还有内容 */
+const PEEK_RATIO = 0.55;
 
 /** 露出来的一截不到这么多像素就干脆不露：一条细缝比看不见更闹心 */
 const MIN_PREVIEW = 16;
@@ -121,10 +121,10 @@ const GroupTiles = ({
       const contentBottom = rows.length > 0 ? rows[rows.length - 1].bottom : 0;
       const thirdRow = rows.length >= MAX_ROWS ? rows[MAX_ROWS - 1] : undefined;
       const thirdRowBottom = thirdRow ? thirdRow.bottom : contentBottom;
-      /** 第四行露头一截：露出部分不足 MIN_PREVIEW 就退回只露第三行 */
+      /** 第四行露头一行的一半多一点：可见高度按实测下一行行高折比例，行高随列宽变也跟得上 */
       const fourthRow = rows.length > MAX_ROWS ? rows[MAX_ROWS] : undefined;
       const available = fourthRow
-        ? Math.min(thirdRowBottom + PREVIEW_ROW, fourthRow.bottom)
+        ? fourthRow.top + (fourthRow.bottom - fourthRow.top) * PEEK_RATIO
         : thirdRowBottom;
 
       /** 装得下时整块不裁，不出按钮 */
