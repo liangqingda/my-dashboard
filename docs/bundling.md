@@ -36,6 +36,47 @@
 
 Express 使用共享的资源处理逻辑发出带 hash 的文件。Vite 构建插件负责过期清理。
 
+## 第三方库分包（`vite.config.ts` 的 `build.rolldownOptions`）
+
+外壳首屏就用到的那几组库单独成 chunk，入口块里只留 `src/` 的代码：改一行业务代码时
+它们的 hash 不动、浏览器继续命中 `immutable` 缓存，只重下入口块与改到的那一页。
+
+| 组名（即 chunk 名） | 收哪些模块 | priority |
+| --- | --- | --- |
+| `vendor-react` | `react` / `react-dom` / `scheduler` | 100 |
+| `vendor-router` | `react-router` | 90 |
+| `vendor-mantine` | `@mantine/*` / `@tabler/*`（图标） | 80 |
+
+判据不是「第三方库都要单独打包」，而是**这个库是不是每次安装都逃不掉**：
+
+- **成组**：入口直接依赖、且几乎每个页面都在用的库（上面三组）。只在这一处配，别在页面里
+  手工 `import()` 造第二套分包。
+- **不成组**：只在某一类懒加载页面里才用到的库（Markdown 解析栈 remark / micromark、视频相关等）。
+  它们跟着自己的页面 chunk 走；拆成一个「node_modules 全收」的大 vendor，会把首屏根本用不到的
+  代码提到首次加载——那和路由懒加载互相打架。
+- **不拆也完全合规**：库很小、或业务代码极少变动时，单入口块更省请求。要动这条配置先看下面的体积对照。
+
+实测（本仓 2026-12 的构建，raw / gzip）：
+
+| 块 | 拆前 | 拆后 |
+| --- | --- | --- |
+| `index`（应用代码） | 559.58 / 177.47 kB | 134.68 / 45.80 kB |
+| `vendor-react` | —（含在 index 里） | 218.76 / 68.26 kB |
+| `vendor-mantine` | — | 442.01 / 130.22 kB |
+| `vendor-router` | — | 37.78 / 13.59 kB |
+| 全部 JS 合计 | 1750.0 / 583.1 kB | 1750.9 / 578.2 kB |
+
+- **总量不变**（gzip 反而少 5 kB），说明没有把模块打成两份；
+- **首屏略涨**：`index.html` 的 modulepreload 由「index + http」变成
+  「index + 三个 vendor + http」，gzip 约 236 → 260 kB——少数只在某些页面用的 Mantine 组件
+  被提到首次加载了；
+- **每次改动变便宜**：再改业务代码只重下 `index`（约 46 kB gzip），拆前是 177 kB。
+  本机高频部署的收益就在这一条，代价是首访多 ~24 kB gzip。
+
+验收：改一行业务代码后再 `pnpm build`，`index-*.js` 的 hash 变、`vendor-*` 三个 hash 不变，
+且 `dist/index.html` 的 preload 里仍只有这几个块（Markdown 解析栈所在的 `content-cache-*`
+不应被提前预加载）。
+
 ## 版本端点（`scripts/vite/build-version.ts`）
 
 - `define` 注入 `__BUILD_ID__`（dev 固定 `dev`），包里的值就是这一版的身份；

@@ -109,6 +109,35 @@ export default defineConfig({
      * 过期产物由 `scripts/vite/assets.ts` 按时间清理（保留 3 天）。
      */
     emptyOutDir: false,
+    /*
+     * 第三方库按「多久才变一次」拆成独立 chunk：入口块里只剩 `src/` 的代码，
+     * 改一行业务代码不必让浏览器把 React / Mantine / router 一起重下（它们的 hash 不动就命中缓存）。
+     * 只拆外壳首屏就用到的那几组，其余依赖（Markdown 解析栈等）仍跟着自己的懒加载页走——
+     * 拆成一个大 vendor 会把只在开预览时才用的库塞进首屏。组名即 chunk 名，体积对照见 `docs/bundling.md`。
+     */
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 100,
+            },
+            {
+              name: 'vendor-router',
+              test: /node_modules[\\/]react-router/,
+              priority: 90,
+            },
+            {
+              name: 'vendor-mantine',
+              test: /node_modules[\\/](@mantine|@tabler)[\\/]/,
+              priority: 80,
+            },
+          ],
+        },
+      },
+    },
   },
   css: {
     modules: {
