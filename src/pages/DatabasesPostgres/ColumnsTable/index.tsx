@@ -49,7 +49,7 @@ const ColumnsTable = ({ table }: ColumnsTableProps) => (
               <Group gap={8} wrap="nowrap">
                 <Text size="sm">{column.name}</Text>
                 {column.primary ? (
-                  <Badge color="gray" size="xs" variant="light">
+                  <Badge color="blue" size="xs" variant="light">
                     主键
                   </Badge>
                 ) : null}

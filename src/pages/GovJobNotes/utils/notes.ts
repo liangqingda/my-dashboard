@@ -27,10 +27,10 @@ export const KIND_LABELS: Record<GovJobKind, string> = {
   practice: '练习记录',
 };
 
-/** 类型徽标的色系：错题用红、知识点用中性灰、练习记录用灰 */
-export const KIND_BADGE_COLORS: Record<GovJobKind, 'gray' | 'red' | 'gray'> = {
+/** 类型徽标的色系：错题用红、知识点用信息蓝、练习记录用灰 */
+export const KIND_BADGE_COLORS: Record<GovJobKind, 'blue' | 'red' | 'gray'> = {
   error: 'red',
-  note: 'gray',
+  note: 'blue',
   practice: 'gray',
 };
 

@@ -58,7 +58,7 @@ const IndexesTable = ({ onCopy, table }: IndexesTableProps) => (
                 <Group gap={8} wrap="nowrap">
                   <Text size="sm">{index.name}</Text>
                   {index.primary ? (
-                    <Badge color="gray" size="xs" variant="light">
+                    <Badge color="blue" size="xs" variant="light">
                       主键
                     </Badge>
                   ) : null}

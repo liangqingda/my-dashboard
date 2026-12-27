@@ -57,9 +57,9 @@ export const STATUS_LABELS: Record<RecordStatus, string> = {
   mastered: '已掌握',
 };
 
-/** 状态徽标颜色：学习中低调、熟悉中性灰、已掌握用成功色 */
+/** 状态徽标颜色：学习中低调、熟悉信息蓝、已掌握用成功色 */
 export const STATUS_COLORS: Record<RecordStatus, MantineColor> = {
-  familiar: 'gray',
+  familiar: 'blue',
   learning: 'gray',
   mastered: 'teal',
 };

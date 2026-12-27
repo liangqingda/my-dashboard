@@ -77,7 +77,7 @@ const StudyTable = memo(
             {isDirectoryNote(record) ? (
               <Badge
                 className={styles.badge}
-                color="gray"
+                color="blue"
                 size="xs"
                 variant="light"
               >
