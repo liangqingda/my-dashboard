@@ -94,6 +94,12 @@
    */
   --app-content-panel-bg: var(--app-surface);
   --app-content-well-bg: var(--app-surface-subtle);
+  /*
+   * `--app-surface-subtle` 那档面（内容凹槽、代码块底）上的行 hover：往墨色方向压一档。
+   * 不取偏白的 `--mantine-color-default-hover`（#f8f9fa）——它铺在凹槽上比底面还亮，
+   * 整条亮带像选中块；也不取 `--app-surface-hover`，那档与凹槽底几乎同亮度，等于没反馈。
+   */
+  --app-surface-subtle-hover: #c3cdc7;
   /* 表头下沿：比数据行略重一点、但不是 chrome 描线那一档，避免表头下面压一条显眼的实线 */
   --app-table-head-line: color-mix(
     in srgb,
@@ -412,6 +418,8 @@ html[data-mantine-color-scheme='dark'] {
   --app-surface: #222524;
   --app-surface-subtle: #282b2a;
   --app-surface-hover: #2e3130;
+  /* `--app-surface-subtle` 那档面上的行 hover：暗色里「越亮越靠前」，比底面亮一档 */
+  --app-surface-subtle-hover: #333736;
   /* 浮层行 hover：比外壳 dark-6 亮 4 级的中性炭灰，绿相压到 4%，不靠主色染色 */
   --app-panel-row-hover: #363a38;
   /* 浮层下拉外壳：比面板外壳 dark-6 只亮一点点（与行 hover 仍差一档），

@@ -24,15 +24,19 @@ import styles from './index.scss';
 /** 段内最多摊几行：超出的行由渐隐盖住，下面摆展开条 */
 const MAX_ROWS = 3;
 
-/** 被裁开的那一行露出不到这么多像素就干脆不露：一条细缝比看不见更闹心 */
+/** 被裁开的那一行露出的高度：第四行露头一截，提示下面还有内容 */
+const PREVIEW_ROW = 24;
+
+/** 露出来的一截不到这么多像素就干脆不露：一条细缝比看不见更闹心 */
 const MIN_PREVIEW = 16;
 
 /**
- * 展开条的 hover 只铺中性浅底：`subtle` 自带的 hover 是主色 light（整宽铺满会被读成选中态）。
+ * 展开条的 hover 铺「凹槽面那档」的中性浅底：`subtle` 自带的 hover 是主色 light（整宽铺满像选中块），
+ * 组件库的偏白 `--mantine-color-default-hover` 又比凹槽底还亮、整条亮带更抢眼，两档都不用。
  * 这条只能行内给——组件库把 `--button-*` 那组变量写在元素的行内样式上，类选择器压不过它。
  */
 const TOGGLE_STYLE = {
-  '--button-hover': 'var(--mantine-color-default-hover)',
+  '--button-hover': 'var(--app-surface-subtle-hover)',
 } as CSSProperties;
 
 /** 裁切盒：高度裁到哪、渐隐盖多高（渐隐正好盖住被裁开的那一截） */
@@ -114,8 +118,14 @@ const GroupTiles = ({
         return;
       }
 
-      const contentBottom = rows.at(-1)?.bottom ?? 0;
-      const available = rows[MAX_ROWS - 1]?.bottom ?? contentBottom;
+      const contentBottom = rows.length > 0 ? rows[rows.length - 1].bottom : 0;
+      const thirdRow = rows.length >= MAX_ROWS ? rows[MAX_ROWS - 1] : undefined;
+      const thirdRowBottom = thirdRow ? thirdRow.bottom : contentBottom;
+      /** 第四行露头一截：露出部分不足 MIN_PREVIEW 就退回只露第三行 */
+      const fourthRow = rows.length > MAX_ROWS ? rows[MAX_ROWS] : undefined;
+      const available = fourthRow
+        ? Math.min(thirdRowBottom + PREVIEW_ROW, fourthRow.bottom)
+        : thirdRowBottom;
 
       /** 装得下时整块不裁，不出按钮 */
       if (contentBottom <= available) {
@@ -130,6 +140,7 @@ const GroupTiles = ({
         0,
       );
       const partial = available - lastFullBottom;
+      /** 第四行露头不足 MIN_PREVIEW 就退回第三行底，不露细缝 */
       const height = partial < MIN_PREVIEW ? lastFullBottom : available;
 
       setClip((prev) =>

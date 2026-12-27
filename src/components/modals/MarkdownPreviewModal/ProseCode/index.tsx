@@ -38,11 +38,12 @@ import styles from './index.scss';
 const COLLAPSED_MAX_HEIGHT = `calc(${COLLAPSE_LINE_LIMIT}lh + 24px)`;
 
 /**
- * 折叠条的 hover 只铺中性浅底，与分组段体的展开条同一档：`subtle` 自带的 hover 是主色 light，
- * 整宽铺开像选中态。这条只能行内给——组件库把 `--button-*` 写在元素的行内样式上，类选择器压不过。
+ * 折叠条的 hover 与分组段体的展开条同一档：代码块底就是 `--app-code-bg`（`--app-surface-subtle`），
+ * 所以取那档面上的中性浅底，不用 `subtle` 自带的主色 light，也不用偏白的 default-hover。
+ * 这条只能行内给——组件库把 `--button-*` 写在元素的行内样式上，类选择器压不过。
  */
 const TOGGLE_STYLE = {
-  '--button-hover': 'var(--mantine-color-default-hover)',
+  '--button-hover': 'var(--app-surface-subtle-hover)',
 } as CSSProperties;
 
 /** `code` 元素上用得着的两个字段：语言在 `className` 的 `language-*` 里，原文是 children */
