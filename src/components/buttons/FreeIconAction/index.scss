@@ -20,11 +20,10 @@
 
 /*
  * 悬浮档：按钮压在正文上（弹窗右下角的回到顶部），透明图标会和文字混在一起，
- * 所以垫一层玻璃底 + 描边 + 软影，把它从画布上托起来——与程序坞那颗控制钮同一份配方。
- * 底与 hover 都取 `--app-float-bg` / `--app-float-hover-bg` 这一对：
- * 亮暗两套主题各自保证「比纸面亮一档、悬停再抬一档」，不拿 `--app-surface` 自己算——
- * 亮色下 white 88% 已是纸面之上最高的一档、再往 surface 抬等于没变化；
- * 暗色下 surface 又几乎和纸面同色，同样看不出悬停。悬停仍不铺主色：它一直挂在内容边角，
+ * 所以垫一层玻璃底 + 描边 + 软影把形状框出来——与程序坞那颗控制钮同一份配方。
+ * 底取 `--app-float-bg`：亮暗两套主题都只比纸面亮十来级，看着和正文同一个调子，
+ * 不拿 `--app-surface` 自己算（亮色 88% 白会垫成一块白片，比正文还抢眼）。
+ * 悬停只抬描线与字色、不换底色，两套主题同一条口径；也不铺主色——它一直挂在内容边角，
  * 染成主色比正文还抢眼。
  * 优先级靠多一档 `.floating`，不必依赖样式加载顺序。
  */
@@ -40,7 +39,8 @@
 
 .button.floating:hover:not(:disabled):not([data-loading]),
 .button.floating[data-keep-hover]:not(:disabled):not([data-loading]) {
-  background: var(--app-float-hover-bg);
+  /* 底原样钉住：不写这一行就被上面常规档那层最浅主色接管，悬停会泛主色 */
+  background: var(--app-float-bg);
   border-color: var(--app-line-strong);
   color: var(--app-ink);
 }

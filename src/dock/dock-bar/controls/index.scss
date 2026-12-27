@@ -62,7 +62,6 @@
 .dockControls[data-controls-hovered='true'] .dockControl:not([data-stacked='true']) {
   --dock-control-alpha: 1;
   color: var(--app-ink);
-  background: var(--app-float-bg);
 }
 
 .dockControls[data-controls-hovered='true'] .dockControl[data-danger='true']:not(
@@ -75,8 +74,8 @@
  * 单个控制按钮：最下面的开关收起时是程序坞图标，展开后变成向下收起的箭头。
  * 字色 / 底色 / 描线全走站点令牌，跟着亮暗主题反转——早先写死白字 + 半透明白玻璃，
  * 亮色画布上白图标压在白玻璃里只剩轮廓，几乎看不见。
- * 底色与 hover 取弹窗那颗回到顶部同一对令牌（`--app-float-bg` / `--app-float-hover-bg`）：
- * 两颗都压在画布上，亮暗两套主题各自「比纸面亮一档、悬停再抬一档」，暗色下也能看出悬停变了。
+ * 底取弹窗那颗回到顶部同一档 `--app-float-bg`：亮暗都只比纸面亮十来级，看着和画布同一个调子；
+ * 悬停不换底、只抬描线与字色，与那颗同一条口径。
  * 描线取 `--app-line`，再压一层墨色软影把按钮从画布上托出来。
  */
 .dockControl {
@@ -176,7 +175,6 @@
 .dockControls[data-controls-pinned='true'] .dockControl[data-stacked='true'] {
   --dock-control-alpha: 1;
   color: var(--app-ink);
-  background: var(--app-float-bg);
   pointer-events: auto;
   scale: 1;
   translate: 0 0;
@@ -185,14 +183,12 @@
 .dockControl:hover:not(:disabled) {
   --dock-control-alpha: 1;
   color: var(--app-ink);
-  background: var(--app-float-hover-bg);
   border-color: var(--app-line-strong);
   transform: translateY(-1px);
 }
 
 .dockControl[data-active='true'] {
   color: var(--app-ink);
-  background: var(--app-float-hover-bg);
   border-color: var(--app-line-strong);
   opacity: 0.88;
 }
