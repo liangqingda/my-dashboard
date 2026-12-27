@@ -149,8 +149,8 @@
 
 - 遮罩按背后的内容分三档：普通弹窗 `--app-glass-overlay`、列表加载 `--app-glass-overlay-soft`、
   媒体预览 `--app-glass-overlay-media`（图片 / 视频的 `FreeModal` 传 `overlayTone="dark"`）；
-- 浮层（浮动 header、播放器控制栏、进度预览）用 `--app-glass-panel` 或
-  `--app-glass-float`，虚化与饱和都取 `--app-glass-blur-*` / `--app-glass-saturate`；
+- 浮层（浮动 header、播放器控制栏、进度预览）用 `--app-glass-float`，
+  虚化与饱和都取 `--app-glass-blur-*` / `--app-glass-saturate`；
 - 瓦片 veil 只做半透明底 + 高光边，**不挂 `backdrop-filter`**：它逐条渲染、数量随条目线性涨，
   每层都是一张合成层纹理，而背后就是这张缩略图（见 `docs/memory.md`）；
 - 同样逐条渲染的小底片（瓦片操作条）在 `TileActionBar`：半透明深底 `--app-glass-chip-media` + `tipDark` 浅图标，

@@ -92,7 +92,6 @@
    * 不再加 `backdrop-filter`——背景层已经整张虚化过（8px），内容面再模糊一次既糊不出新细节，
    * 还会给 `position: fixed` 的后代换掉包含块（全屏页、拖拽层都靠视口定位）。
    */
-  --app-content-panel-bg: var(--app-surface);
   --app-content-well-bg: var(--app-surface-subtle);
   /*
    * `--app-surface-subtle` 那档面（内容凹槽、代码块底）上的行 hover：往墨色方向压一档。
@@ -192,27 +191,8 @@
    * 两种主题同值，与媒体浮层的深底同一套口径。
    */
   --app-glass-chip-media: rgb(16 20 19 / 55%);
-  --app-glass-panel: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--app-surface) 62%, transparent)
-      var(--app-glass-strength),
-    transparent
-  );
   --app-glass-float: rgb(255 255 255 / 7%);
   --app-glass-edge: rgb(255 255 255 / 14%);
-  /* 上下收边的 chrome 渐变（浮动 header / 播放器控制栏共用）：跟着 chrome 档走，不另挑颜色 */
-  --app-glass-fade-strong: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--app-surface-subtle) 72%, transparent)
-      var(--app-glass-strength),
-    transparent
-  );
-  --app-glass-fade-weak: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--app-surface-subtle) 28%, transparent)
-      var(--app-glass-strength),
-    transparent
-  );
   /*
    * 媒体浮层（图片 / 视频预览的浮动 header 与播放器控制栏）压在画面上：两种主题都固定浅字，
    * 不跟主题反转。浅色下玻璃底是浅灰，主题深色图标压上去对比度不足；这一组浅字与一档
@@ -281,14 +261,10 @@
   --app-tag-ink-gray: #2d3a35;
   --app-tag-bg-teal: #b8d4c8;
   --app-tag-ink-teal: #1a4e42;
-  --app-tag-bg-blue: #c0d4e1;
-  --app-tag-ink-blue: #204864;
   --app-tag-bg-red: #e0c7c3;
   --app-tag-ink-red: #72312a;
   --app-tag-bg-orange: #e3d3b9;
   --app-tag-ink-orange: #5e4214;
-  --app-tag-bg-violet: #cecbe0;
-  --app-tag-ink-violet: #423664;
   /* 自写 tag（不走 Badge）默认取中性档 */
   --app-tag-bg: var(--app-tag-bg-gray);
   --app-tag-ink: var(--app-tag-ink-gray);
@@ -401,7 +377,6 @@
   --app-table-head-backdrop: blur(var(--app-glass-blur-soft))
     saturate(var(--app-glass-saturate));
   /* 内容区容器不另挑色：与顶栏同一条「图上只叠一道浅色」的口径，底图仍看得见 */
-  --app-content-panel-bg: var(--app-glass-overlay-soft);
   --app-content-well-bg: var(--app-glass-overlay-soft);
 }
 
@@ -481,14 +456,10 @@ html[data-mantine-color-scheme='dark'] {
   --app-tag-ink-gray: #e3e8e5;
   --app-tag-bg-teal: #304a42;
   --app-tag-ink-teal: #a7e4cf;
-  --app-tag-bg-blue: #2f4453;
-  --app-tag-ink-blue: #aed2ed;
   --app-tag-bg-red: #493432;
   --app-tag-ink-red: #edb9b3;
   --app-tag-bg-orange: #493d2e;
   --app-tag-ink-orange: #eccda2;
-  --app-tag-bg-violet: #3c364f;
-  --app-tag-ink-violet: #cfc4ef;
 
   /*
    * 暗色玻璃：提饱和收一档，免得彩色内容溢出；遮罩底色跟着翻成深色。
