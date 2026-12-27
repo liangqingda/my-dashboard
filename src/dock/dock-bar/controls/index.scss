@@ -54,15 +54,15 @@
 }
 
 /*
- * 指针压到列内某颗按钮本体上：把这一列所有可见按钮抬到实体不透明——透明度拉满、字色升到 ink、
- * 底色压到接近实色，去掉半透明发虚的观感；相邻两颗之间的空隙算在它们身上，展开时预留的
- * 空白区才不进这一档；单颗 hover / 激活态仍走下面各自更实的一档。
+ * 指针压到列内某颗按钮本体上：把这一列所有可见按钮抬到实体不透明——透明度拉满、字色升到 ink，
+ * 底色不用另换（常态那颗本身就是悬浮面），去掉半透明发虚的观感；相邻两颗之间的空隙算在它们身上，
+ * 展开时预留的空白区才不进这一档；单颗 hover / 激活态仍走下面各自更实的一档。
  * 收起叠在开关背后的按钮不收在这一档：它们弹出前不拦指针、也看不见，抬亮没有意义。
  */
 .dockControls[data-controls-hovered='true'] .dockControl:not([data-stacked='true']) {
   --dock-control-alpha: 1;
   color: var(--app-ink);
-  background: color-mix(in srgb, var(--app-surface) 92%, transparent);
+  background: var(--app-float-bg);
 }
 
 .dockControls[data-controls-hovered='true'] .dockControl[data-danger='true']:not(
@@ -75,7 +75,9 @@
  * 单个控制按钮：最下面的开关收起时是程序坞图标，展开后变成向下收起的箭头。
  * 字色 / 底色 / 描线全走站点令牌，跟着亮暗主题反转——早先写死白字 + 半透明白玻璃，
  * 亮色画布上白图标压在白玻璃里只剩轮廓，几乎看不见。
- * 底色取 `--app-surface` 的不透明玻璃、描线取 `--app-line`，再压一层墨色软影把按钮从画布上托出来。
+ * 底色与 hover 取弹窗那颗回到顶部同一对令牌（`--app-float-bg` / `--app-float-hover-bg`）：
+ * 两颗都压在画布上，亮暗两套主题各自「比纸面亮一档、悬停再抬一档」，暗色下也能看出悬停变了。
+ * 描线取 `--app-line`，再压一层墨色软影把按钮从画布上托出来。
  */
 .dockControl {
   --dock-control-alpha: 0.42;
@@ -86,7 +88,7 @@
   color: var(--app-ink-soft);
   pointer-events: auto;
   place-items: center;
-  background: color-mix(in srgb, var(--app-surface) 72%, transparent);
+  background: var(--app-float-bg);
   border: 1px solid var(--app-line);
   border-radius: 12px;
   box-shadow:
@@ -174,7 +176,7 @@
 .dockControls[data-controls-pinned='true'] .dockControl[data-stacked='true'] {
   --dock-control-alpha: 1;
   color: var(--app-ink);
-  background: color-mix(in srgb, var(--app-surface) 92%, transparent);
+  background: var(--app-float-bg);
   pointer-events: auto;
   scale: 1;
   translate: 0 0;
@@ -183,14 +185,14 @@
 .dockControl:hover:not(:disabled) {
   --dock-control-alpha: 1;
   color: var(--app-ink);
-  background: var(--app-surface);
+  background: var(--app-float-hover-bg);
   border-color: var(--app-line-strong);
   transform: translateY(-1px);
 }
 
 .dockControl[data-active='true'] {
   color: var(--app-ink);
-  background: var(--app-surface);
+  background: var(--app-float-hover-bg);
   border-color: var(--app-line-strong);
   opacity: 0.88;
 }
