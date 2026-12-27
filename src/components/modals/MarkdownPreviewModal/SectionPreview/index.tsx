@@ -33,6 +33,7 @@ import { Text } from '@mantine/core';
 import { IconRefresh } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import GroupDivider from '@/components/buttons/GroupDivider';
 import FreeChoice from '@/components/fields/FreeChoice';
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
 import FreeModal from '@/components/modals/FreeModal';
@@ -277,15 +278,19 @@ const SectionPreview = ({
       fullscreen={{ active: fullscreen, onToggle: toggle }}
       headerActions={
         <>
-          {/* 聚焦勾选框（如「只看错题」）：这一段不适用时整颗不出现，不露一个勾了也不变的开关 */}
+          {/* 聚焦勾选框（如「只看错题」）：这一段不适用时整颗不出现，不露一个勾了也不变的开关。
+              它随「这一段」变，字号 / 刷新每段都有——两段之间画一条竖线（与主预览的文档段同档线色） */}
           {focus.visible ? (
-            <FreeChoice
-              checked={focus.checked}
-              control="checkbox"
-              hint={sectionFocus?.hint}
-              label={sectionFocus?.label ?? ''}
-              onChange={focus.setChecked}
-            />
+            <>
+              <FreeChoice
+                checked={focus.checked}
+                control="checkbox"
+                hint={sectionFocus?.hint}
+                label={sectionFocus?.label ?? ''}
+                onChange={focus.setChecked}
+              />
+              <GroupDivider />
+            </>
           ) : null}
           <ProseFontControl
             onChange={setFontOpened}
