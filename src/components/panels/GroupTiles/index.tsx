@@ -63,6 +63,29 @@ const findViewport = (from: HTMLElement): HTMLElement | null => {
   return null;
 };
 
+/**
+ * 后面还有没有可见的组（带高度、看得见的段）。
+ * 最后一个组不收：它下面是页尾，收起来只是白留一屏空、再给一颗点了没处看的按钮；
+ * 组被页内的占位空块隔开也算，只看有没有下一段真内容。
+ */
+const hasFollowingGroup = (section: Element | null): boolean => {
+  let node = section?.nextElementSibling ?? null;
+
+  while (node !== null) {
+    if (
+      node instanceof HTMLElement &&
+      node.tagName === 'SECTION' &&
+      node.getBoundingClientRect().height > 0
+    ) {
+      return true;
+    }
+
+    node = node.nextElementSibling;
+  }
+
+  return false;
+};
+
 const GroupTiles = ({
   children,
   count,
@@ -109,6 +132,15 @@ const GroupTiles = ({
       /** 段头那一行（段名 + 段头下内边距）：按整屏算时要从一屏里扣掉它 */
       const sectionTop = section?.getBoundingClientRect().top ?? gridTop;
       const chrome = Math.max(Math.round(gridTop - sectionTop), 0);
+      /** 后面还有可见的组才需要收：末尾那组整块摊开，由页面 / 凹槽自己滚 */
+      const followed = hasFollowingGroup(section);
+
+      /** 最后一组不收：它下面就是页尾，收起只会白留一屏空 + 一颗点了没处看的按钮 */
+      if (!followed) {
+        setClip((prev) => (prev === null ? prev : null));
+        return;
+      }
+
       /**
        * 一段能占多高：
        *
@@ -117,13 +149,16 @@ const GroupTiles = ({
        * - 本段落在屏幕上半部时，直接按「这段此刻在屏幕上还能占多少」（可见底 − 网格顶）算，不留白：
        *   裁切点加展开条正好收进可视区，按钮不用滚就看得见，下面也不多出一截空。
        * - 落在下半部的段按整屏算（一屏 − 段头），滚到它时正好铺满一屏。
-       * - 再扣展开条要占的高度；后面确实还有一组（可见的段）时，才多留下一段段头那一行。
+       * - 再扣展开条要占的高度，以及下一组段头那一行（走到这里就说明后面还有可见的组）。
        *
        * 找不到滚动容器（整页在窗口里滚）时按窗口高估一档。
        */
       const available = (() => {
         if (viewport === null) {
-          return Math.max(window.innerHeight - 120 - chrome - TOGGLE_RESERVE, 0);
+          return Math.max(
+            window.innerHeight - 120 - chrome - TOGGLE_RESERVE - NEXT_SECTION_PEEK,
+            0,
+          );
         }
 
         const rect = viewport.getBoundingClientRect();
@@ -146,16 +181,8 @@ const GroupTiles = ({
           leadIn < oneScreen / 2
             ? Math.min(visibleBottom - gridTop, Math.max(oneScreen - chrome, 0))
             : Math.max(oneScreen - chrome, 0);
-        /** 后面真的还有一组（可见的段）才给下一段段头留位：末尾的占位空块不算 */
-        const nextSection = section?.nextElementSibling ?? null;
-        const peek =
-          nextSection instanceof HTMLElement &&
-          nextSection.tagName === 'SECTION' &&
-          nextSection.getBoundingClientRect().height > 0
-            ? NEXT_SECTION_PEEK
-            : 0;
 
-        return Math.max(room - TOGGLE_RESERVE - peek, 0);
+        return Math.max(room - TOGGLE_RESERVE - NEXT_SECTION_PEEK, 0);
       })();
       const contentBottom = rows.at(-1)?.bottom ?? 0;
 
