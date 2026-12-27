@@ -112,7 +112,6 @@ const RecordDetailModal = ({
       onClose={onClose}
       onRequestDelete={onRequestDelete ?? null}
       opened={recordId !== null}
-      ownContentNav={recordId !== null && nav !== undefined}
       title={title ?? '记录详情'}
     >
       {recordId === null ? null : (
