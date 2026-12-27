@@ -473,6 +473,9 @@ Provider 只维护一个 `windowSlot`，它自己带 `phase`（`opening` / `clos
   判据只在 `pages/Dock/utils.ts`：`dockGroupTrail` 拼段，`dockFolders` 从快照的 `relativePath`
   去掉首段内容根与文件名取文件夹链，菜单那两段（含图标）按 `entry.page` 反查 `layouts/Sidebar` 的 `NAV_ITEMS`，
   **改菜单名或换图标，这一页的段头跟着变**，不另存一张表。
+  `entry.page` 是**来源页**（这扇窗从哪一页打开），不是「收起时所在路由」：坞窗里新收的条目沿用
+  窗自己那条的 `page`（见 `dock-minimize.ts`），否则在程序坞页里打开窗、窗里换到坞外的一篇再收回，
+  路径会写成「程序坞 > phrases」，与内容实际所在的页对不上。
 - 文件夹段按仓库里的名字原样写（ASCII 分类键就是 `python` / `database`，不映射索引里的中文标签）——
   这一页不拉索引，为了几个段名去取整份索引不值。
 - **文件夹链有两个来源**：Markdown 系列取快照的仓库相对路径；文件页的图片 / 视频只有机器绝对路径，

@@ -64,11 +64,13 @@ export const minimizeDockWindow = ({
     let shownEntry = entries.find((entry) => entry.id === descriptor.id);
 
     if (shownEntry === undefined) {
-      const created = toDockEntry(
-        descriptor,
-        window.location.pathname,
-        Date.now(),
-      );
+      /*
+       * 来源页沿用**窗自己那条**（挂在哪颗图标上，那一条记着内容来自哪一页），
+       * 不拿当前路由：窗是从坞里打开的，此刻路由可能是程序坞页自己，
+       * 记成它分组路径就成了「程序坞 > phrases」，与内容实际所在的页对不上。
+       * 翻篇只在同一页的列表里走，来源页不跟着内容变。
+       */
+      const created = toDockEntry(descriptor, current.entry.page, Date.now());
       const result = upsertDockEntry(entries, created, videoLimit);
 
       if (!result.accepted) {
