@@ -238,7 +238,7 @@ header 阅读段里的「文档内交互方式」图标按钮（`InteractionCont
 | `expand`（默认） | 什么都不拦，交给浏览器原地展开（等于旧行为） |
 | `modal` | `preventDefault()` 后把这一段正文单独开窗（`SectionPreview`），正文里的折叠块保持收着 |
 
-切到 `modal` 那一刻，在 `expand` 档已经点开、还摊在主正文上的折叠块一并收起（`collapseOpenDetails` 收主预览 `.prose` 里的 `details[open]`）；这一档之后主正文里没有原地展开的入口，换篇 / 刷新重挂载的块浏览器默认就是收着的，不需要再约束。
+切到 `modal` 那一刻，在 `expand` 档已经点开、还摊在主正文上的折叠块一并收起（`collapseOpenDetails` 对主正文节点收 `details[open]`；主正文与子预览共用 `.prose` 类，不走全局 `document.querySelector`）；这一档之后主正文里没有原地展开的入口，换篇 / 刷新重挂载的块浏览器默认就是收着的，不需要再约束。
 
 - 解析口径（`utils/details-blocks.ts`，纯文本行扫描、跳代码围栏）：只取**最外层** `<details>`
   （嵌套的留给内层自己展开）；`<summary>` 只认块内第一行非空内容那一行，正文从它之后开始，

@@ -23,12 +23,6 @@ const BEHAVIOR_CODEC = createChoiceFieldCodec(
   DEFAULT_DETAILS_BLOCK_BEHAVIOR,
 );
 
-/**
- * 主预览正文的选择器：`.prose` 同时是主预览与子区域预览正文的类名，
- * 这里只收最外层那一扇主预览，子预览窗叠在上面、它自己的折叠块按默认收着，不归这一档管。
- */
-const PROSE_SELECTOR = '.prose';
-
 /** header 的按钮与弹窗正文共用同一份行为值 */
 export type DetailsBlockBehaviorState = {
   /** 当前点击行为 */
@@ -41,10 +35,12 @@ export type DetailsBlockBehaviorState = {
  * 管理折叠块里那段内容的点击行为。
  *
  * @param storageKey 主预览的偏好命名空间（这一项只挂在主预览上）
+ * @param bodyElement 主正文节点；切到弹窗预览时收折它里面已展开的折叠块，不传则跳过
  * @returns 当前行为与切换动作（`DetailsBlockBehaviorState`）
  */
 export const useDetailsBlockBehavior = (
   storageKey: string,
+  bodyElement: HTMLElement | null,
 ): DetailsBlockBehaviorState => {
   const [behavior, rawSetBehavior] = useStoredField(
     storageKey,
@@ -55,13 +51,11 @@ export const useDetailsBlockBehavior = (
   /**
    * 切到「弹窗预览」时，把在「原地展开」档点开、还摊在主正文上的折叠块一并收起：
    * 这一档之后主正文里没有原地展开的入口，残留的摊开块只属于上一档的历史状态。
-   * 主正文还没挂载（编辑态 / 加载中）时选择器找不到节点，跳过即可。
+   * 主正文还没挂载（编辑态 / 加载中）时节点为 null，跳过即可。
    */
   const setBehavior = (next: DetailsBlockBehavior) => {
     if (next === 'modal') {
-      const mainProse = document.querySelector<HTMLElement>(PROSE_SELECTOR);
-
-      collapseOpenDetails(mainProse);
+      collapseOpenDetails(bodyElement);
     }
 
     rawSetBehavior(next);

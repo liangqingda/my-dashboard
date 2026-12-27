@@ -53,6 +53,8 @@ export type DocumentInteractionsOptions = {
   noteLink?: MarkdownPreviewNoteLink;
   /** 这四份阅读偏好的命名空间：由主预览给（子预览不读它们） */
   storageKey: string;
+  /** 主正文节点：切到弹窗预览档时收折它里面已展开的折叠块；不传则跳过 */
+  bodyElement: HTMLElement | null;
 };
 
 /** 正文交互的状态与动作 */
@@ -87,6 +89,7 @@ export type DocumentInteractionsState = {
  */
 export const useDocumentInteractions = ({
   beforeOpen,
+  bodyElement,
   filter,
   filtering,
   markdown,
@@ -111,7 +114,7 @@ export const useDocumentInteractions = ({
   /** 子区域预览的前后切换口径：同样是跨篇记住的阅读偏好 */
   const anchorScope = useAnchorNavScope(storageKey);
   /** 折叠块里那段内容的点击行为：同样是跨篇记住的阅读偏好 */
-  const detailsBlock = useDetailsBlockBehavior(storageKey);
+  const detailsBlock = useDetailsBlockBehavior(storageKey, bodyElement);
   /** 折叠块子预览的前后切换口径：同上，跨篇记住 */
   const detailsScope = useDetailsNavScope(storageKey);
 

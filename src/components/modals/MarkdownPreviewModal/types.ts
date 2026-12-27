@@ -633,6 +633,11 @@ export type PreviewWorkspaceProps = {
   Editor?: ComponentType<MarkdownEditorProps>;
   /** 正文里的点击（同文档锚点在弹窗这一层接管） */
   onBodyClick: (event: MouseEvent<HTMLElement>) => void;
+  /**
+   * 主正文节点挂载 / 卸载时回传：弹窗这一层把它交给折叠块行为 hook，
+   * 切档收折时直接对这一个节点操作，不走全局 `document.querySelector`（主正文与子预览共用 `.prose` 类）。
+   */
+  onBodyElementChange?: (element: HTMLElement | null) => void;
 };
 
 /** header 操作组的入参：编辑 / 预览 / 保存 / 放弃改动与状态提示所需的状态 */

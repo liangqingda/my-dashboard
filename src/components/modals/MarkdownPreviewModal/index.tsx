@@ -139,14 +139,11 @@ const MarkdownPreviewModal = ({
   const renderedMarkdown =
     showingDraftPreview && editing.draft !== null ? editing.draft : markdown;
 
+  const [bodyElement, setBodyElement] = useState<HTMLElement | null>(null);
   /** 正文里的两类交互（链接 / 折叠块）：内容、偏好、两层子预览与正文点击都收在这个 hook 里 */
   const interactions = useDocumentInteractions({
-    beforeOpen: () => setPanel(null),
-    filter,
-    filtering: !editing.editing,
-    markdown: renderedMarkdown,
-    noteLink,
-    storageKey,
+    beforeOpen: () => setPanel(null), bodyElement, filter, filtering: !editing.editing,
+    markdown: renderedMarkdown, noteLink, storageKey,
   });
 
   /** 翻篇 / 刷新 / 进编辑 / 关弹窗前先收起浮层：它们说的都是「当前这一篇」 */
@@ -421,6 +418,7 @@ const MarkdownPreviewModal = ({
           loading={loading}
           markdown={renderedMarkdown}
           onBodyClick={interactions.handleBodyClick}
+          onBodyElementChange={setBodyElement}
           onHighlightNavigation={header.setHighlightNavigation}
           opened={opened}
           scrollMemoryKey={dockIdentity}

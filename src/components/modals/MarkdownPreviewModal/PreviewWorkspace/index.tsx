@@ -43,6 +43,7 @@ const PreviewWorkspace = ({
   loading,
   markdown,
   onBodyClick,
+  onBodyElementChange,
   onHighlightNavigation,
   opened,
   scrollMemoryKey,
@@ -133,14 +134,12 @@ const PreviewWorkspace = ({
     return () => onHighlightNavigation?.(null);
   }, [highlightEnabled, highlightNavigation, onHighlightNavigation]);
 
-  /**
-   * 正文节点的 callback ref：ref 对象给需要即时读取的地方（弹窗找锚点）用，
-   * state 负责在节点挂载 / 卸载时触发依赖它的 effect 重建。
-   */
+  /** 正文节点的 callback ref：ref 给即时读取的地方用，state 触发依赖它的 effect 重建 */
   const attachBody = useCallback((node: HTMLElement | null) => {
     bodyRef.current = node;
     setBodyElement(node);
-  }, []);
+    onBodyElementChange?.(node);
+  }, [onBodyElementChange]);
 
   /** 编辑器交上来的句柄只放 ref：目录点击时读，不需要触发重渲染 */
   const attachEditorHandle = useCallback(
