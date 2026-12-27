@@ -40,3 +40,27 @@ export const locateNavPage = (pathname: string): NavLocation | null => {
 
   return null;
 };
+
+/**
+ * 按入口键找页面入口：程序坞页要按「内容属于哪一页」拼来源段，
+ * 它手上只有内容的存储域（与入口键同名），没有路由。
+ */
+export const locateNavKey = (key: string): NavLinkItem | null => {
+  for (const item of NAV_ITEMS) {
+    if (isGroup(item)) {
+      const page = item.children.find((child) => child.key === key);
+
+      if (page !== undefined) {
+        return page;
+      }
+
+      continue;
+    }
+
+    if (item.key === key) {
+      return item;
+    }
+  }
+
+  return null;
+};

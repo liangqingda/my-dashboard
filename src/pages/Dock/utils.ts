@@ -12,7 +12,7 @@ import type { NavLinkItem } from '@/layouts/Sidebar/types';
 import { buildQueryUrl } from '@/utils/route-query';
 import type { MediaCoverKind, MediaCoverSlot } from '@/utils/media-cover';
 import type { DockSourceFolder } from '@/dock/utils/dock-source-group';
-import { dockSourceFolders } from '@/dock/utils/dock-source-group';
+import { dockSourceFolders, dockSourcePage } from '@/dock/utils/dock-source-group';
 
 import { DIR_QUERY_PARAM } from '@/pages/Files/constants';
 
@@ -125,9 +125,14 @@ const folderKeysOf = (
  * 设置里的「切换范围 = 组内」读的是同一份，所以视觉上的分组就是按箭头会走的那一组。
  */
 export const dockGroupTrail = (entry: DockEntry): DockGroupSegment[] => {
-  const nav = locateNavPage(entry.page);
+  /**
+   * 来源页按**内容归属**算（`dockSourcePage`），不拿条目记的收起路由：
+   * 坞窗里收回来的条目可能是在程序坞页上收的，那段就会显示成「程序坞」。
+   */
+  const sourcePage = dockSourcePage(entry);
+  const nav = locateNavPage(sourcePage);
   /** 落地页：菜单页取登记的路由，没登记的页面就用路由原文——段照样能点回它自己 */
-  const pageRoute = nav === null ? entry.page : nav.page.to;
+  const pageRoute = nav === null ? sourcePage : nav.page.to;
   /** 文件夹段的键带上完整前缀：同名文件夹落在不同层时仍是两段 */
   const folders = dockSourceFolders(entry);
   /**
@@ -161,7 +166,7 @@ export const dockGroupTrail = (entry: DockEntry): DockGroupSegment[] => {
 
   const pageSegment: DockGroupSegment =
     nav === null
-      ? { key: `page:${entry.page}`, label: entry.page, to: pageRoute }
+      ? { key: `page:${sourcePage}`, label: sourcePage, to: pageRoute }
       : {
           icon: nav.page.icon,
           key: `page:${nav.page.key}`,
