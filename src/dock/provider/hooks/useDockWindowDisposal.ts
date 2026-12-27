@@ -17,6 +17,9 @@ import { closeExitOf } from '../../utils/dock-exit';
 import { minimizeDockWindow } from '../../utils/dock-minimize';
 import { dockNeighborId } from '../../utils/dock-window-target';
 
+/** 摘掉一条的两种来源：移某一格（编辑模式 / 瓦片 / 列表行），还是坞窗 header 摘它眼前这条 */
+type DockRemoveMode = 'entry' | 'window';
+
 type DisposalOptions = {
   beginClosing: (
     slot: DockWindowSlot,
@@ -80,13 +83,16 @@ export const useDockWindowDisposal = ({
   };
 
   /**
-   * X / 编辑模式移除 / 瓦片上的「从程序坞移除」：摘掉这一颗图标。
-   *
-   * 正开着的那扇窗挂着它（或正显示着它）时，窗不跟着关——坞里还有别的条目就按顺序切到下一项，
-   * 删一条只让窗换一条接着看；坞里只剩这一条时没有可切的，才按原来的淡出收场、连条目一起删。
-   * 窗没挂着的条目（别的图标）照旧直接删，窗不动。
+   * 摘掉一条。两种来源共用前置（窗没开着 / 与这条无关 / 正在收 / 页面接管的窗），
+   * 差别只在「窗里正显示的这条被摘掉」之后怎么收场：
+   * - `window`：坞窗自己 header 的「从程序坞移除」与单键 `M`。摘的就是它眼前这条，
+   *   这一扇窗跟着按弹窗默认淡出关掉——不按坞顺序切到下一项：用户拿走的是眼前这份内容，
+   *   替他把下一条顶上就是「我没让你换」。坞里其它条目仍在，点图标再开。
+   * - `entry`：编辑模式点图标、程序坞页瓦片与各列表行上的「从程序坞移除」。移的是某一格，
+   *   窗不跟着关——坞里还有别的条目就按顺序切到下一项，只剩这一条才淡出收场、连条目一起删。
+   * 窗没挂着的条目（别的图标）两种来源都直接删，窗不动。
    */
-  const remove = (id: string) => {
+  const removeEntry = (id: string, mode: DockRemoveMode) => {
     const { current } = windowRef;
 
     const attached =
@@ -106,8 +112,8 @@ export const useDockWindowDisposal = ({
     }
 
     /*
-     * 页面里点开接管的窗：X 只是把这颗图标从坞里摘掉——窗继续按页面口径开着、
-     * 内容不换，不按程序坞顺序切到下一项，也不关窗。
+     * 页面里点开接管的窗：只把这颗图标从坞里摘掉——窗继续按页面口径开着、内容不换，
+     * 不按程序坞顺序切到下一项，也不关窗（它关窗的口径是回列表）。
      */
     if (current.openedFrom === 'page') {
       removeDeleted(id);
@@ -115,7 +121,9 @@ export const useDockWindowDisposal = ({
       return;
     }
 
-    const nextId = dockNeighborId(entriesRef.current, id);
+    /* 坞窗自己那一档没有「下一项」：摘掉眼前这条就是关窗；条目那一档才顺位换窗 */
+    const nextId =
+      mode === 'entry' ? dockNeighborId(entriesRef.current, id) : null;
 
     if (nextId === null) {
       beginClosing({ ...current, removeId: id }, true, 'dismiss');
@@ -126,6 +134,10 @@ export const useDockWindowDisposal = ({
     writeEntries(removeDockEntry(entriesRef.current, id));
     restore(nextId, current.openedFrom);
   };
+
+  const remove = (id: string) => removeEntry(id, 'entry');
+
+  const removeWindowEntry = (id: string) => removeEntry(id, 'window');
 
   /**
    * 内容源头被删掉、且这扇窗是从列表点开接管的（`openedFrom: 'page'`）：条目跟着内容摘，
@@ -180,5 +192,12 @@ export const useDockWindowDisposal = ({
     });
   };
 
-  return { clear, minimize, remove, removeDeleted, requestCloseWindow };
+  return {
+    clear,
+    minimize,
+    remove,
+    removeDeleted,
+    removeWindowEntry,
+    requestCloseWindow,
+  };
 };

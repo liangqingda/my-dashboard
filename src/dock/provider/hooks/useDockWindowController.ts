@@ -299,6 +299,12 @@ export const useDockWindowController = ({
     (deleted === 'content' ? disposal.removeDeleted : disposal.remove)(id);
   };
 
+  /** 坞窗自己的「从程序坞移除」：同样先释放停泊实例，再摘条目、关掉这一窗 */
+  const removeWindowEntry = (id: string) => {
+    parking.release(id);
+    disposal.removeWindowEntry(id);
+  };
+
   return {
     activeEntryId:
       windowEntryId !== null && entries.some((entry) => entry.id === windowEntryId)
@@ -312,6 +318,7 @@ export const useDockWindowController = ({
     openIfDocked,
     ...receiving,
     remove: removeFromDock,
+    removeWindowEntry,
     reportMediaReady,
     reportWindowEntry,
     requestCloseWindow: disposal.requestCloseWindow,

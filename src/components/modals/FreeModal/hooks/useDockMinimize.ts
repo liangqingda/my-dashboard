@@ -233,7 +233,13 @@ export const useDockMinimize = ({
     dockContext !== null &&
     dockContext.entries.some((entry) => entry.id === dock.id);
 
-  /** header 横线移除的是这一窗挂着的图标（程序坞窗口），页面弹窗移除当前内容那条 */
+  /**
+   * header 横线移除的是这一窗挂着的图标（程序坞窗口），页面弹窗移除当前内容那条。
+   *
+   * 坞窗这一下**连窗一起关掉**：摘掉的是它挂着的那颗（也就是眼前这条），接下来没有内容可显示，
+   * 按坞里顺序切到下一项等于替用户决定「换一条接着看」（见 `src/dock/README.md`）。
+   * 页面弹窗只摘图标、窗留在原地继续用。
+   */
   const remove = useCallback(() => {
     const descriptor = dockRef.current;
     const context = dockContextRef.current;
@@ -242,11 +248,15 @@ export const useDockMinimize = ({
       return;
     }
 
-    context.remove(
-      descriptor.origin === 'dock'
-        ? context.windowOwnerId ?? descriptor.surfaceId ?? descriptor.id
-        : descriptor.id,
-    );
+    if (descriptor.origin === 'dock') {
+      context.removeWindowEntry(
+        context.windowOwnerId ?? descriptor.surfaceId ?? descriptor.id,
+      );
+
+      return;
+    }
+
+    context.remove(descriptor.id);
   }, []);
 
   /*
