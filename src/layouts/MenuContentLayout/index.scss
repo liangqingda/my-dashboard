@@ -220,15 +220,28 @@
 }
 
 /*
- * 勾选 / 半选压一档：标题栏里它是开合开关，不该比标题和指标更抢眼。
- * 组件库默认是主色实底 + 白勾（一枚绿块），这里换成与标签描边同档的浅线色实底 + 墨色勾；
+ * 勾选 / 半选 / 未选都压一档：标题栏里它是开合开关，不该比标题和指标更抢眼。
+ * 组件库默认是「白底细框 + 主色实底白勾」——白底在这条灰绿标题行里像贴了张白纸，
+ * 勾上又是一枚绿块。这里改成同一套取色：框底跟着这一行的面走（不铺白），
+ * 未勾只留一圈与标签描边同档的细线，勾上 / 半选换成同档浅线色实底 + 墨色勾。
  * 勾的色只在 icon 那一格重声明变量——组件库把 `--checkbox-icon-color` 写在 root 的内联样式里，
  * 声明在子元素上才压得住继承。只改这一处的取色，`FreeChoice` 的形态与别处分档取色都不动。
  */
+.check input {
+  background-color: transparent;
+  border-color: var(--app-line-strong);
+}
+
 .check input:checked,
 .check input[data-indeterminate] {
   background-color: var(--app-line-strong);
   border-color: transparent;
+}
+
+/* 没有可开合的段：整项已置灰，框也退到最弱，别在标题行里仍显一块底 */
+.check input:disabled {
+  background-color: transparent;
+  border-color: var(--app-line);
 }
 
 .check input + span {
