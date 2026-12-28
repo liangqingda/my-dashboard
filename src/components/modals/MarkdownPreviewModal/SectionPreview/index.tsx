@@ -33,6 +33,7 @@ import { Text } from '@mantine/core';
 import { IconRefresh } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import FilterButton from '@/components/buttons/FilterButton';
 import GroupDivider from '@/components/buttons/GroupDivider';
 import FreeChoice from '@/components/fields/FreeChoice';
 import FreeMarkdown from '@/components/file-preview/FreeMarkdown';
@@ -43,7 +44,12 @@ import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModal
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { cx } from '@/utils/cx';
 
-import type { MarkdownPreviewDocuments, PreviewPanel, SectionPreviewProps } from '../types';
+import type {
+  MarkdownPreviewDocuments,
+  PreviewPanel,
+  SectionPreviewProps,
+} from '../types';
+import type { MarkdownPreviewFilter } from '../types/filter';
 import DocumentListEntry from '../DocumentListEntry';
 import OutlineNav from '../OutlineNav';
 import { PROSE_COMPONENTS } from '../utils/prose-components';
@@ -53,6 +59,7 @@ import { sectionPreviewStorageKey } from '../constants';
 import { useActiveHeadingIndex } from '../hooks/useActiveHeadingIndex';
 import { useDocumentScrollMemory } from '../hooks/useDocumentScrollMemory';
 import { useHeaderActionShortcuts } from '../hooks/useHeaderActionShortcuts';
+import { useKeywordHighlight } from '../hooks/useKeywordHighlight';
 import { useProseFontScale } from '../hooks/useProseFontScale';
 import { useRefreshPreview } from '../hooks/useRefreshPreview';
 import {
@@ -74,6 +81,7 @@ const SectionPreview = ({
   dockId,
   dockOrigin = 'page',
   documents,
+  keywordFilter,
   nextLabel = '下一个区块',
   onBack,
   onClose,
@@ -117,11 +125,13 @@ const SectionPreview = ({
   const [panel, setPanel] = useState<PreviewPanel | null>(null);
   const listDocuments: MarkdownPreviewDocuments | undefined =
     documents !== undefined && documents.items.length > 0 ? documents : undefined;
+  /** 关键词检索槽：只接主预览 `filter` 的关键词一半，整篇裁剪 `apply` 不下沉 */
+  const keywordFilterSlot: MarkdownPreviewFilter | undefined = keywordFilter;
   const listToggle =
     listDocuments !== undefined
       ? { onToggle: () => setPanel(panel === 'list' ? null : 'list') }
       : undefined;
-  const panelOpen = panel === 'list';
+  const panelOpen = panel === 'list' || panel === 'filter';
 
   /**
    * 字号 / 目录收起是「怎么看」的偏好，按入口各记一套；
@@ -162,7 +172,7 @@ const SectionPreview = ({
   const fontOpened =
     section !== null && fontPanel.key === section.key && fontPanel.opened;
 
-  /** 开合字号弹层，同时记下它属于哪一段 */
+  /** 开合字号面板：换段之后自然算作收起 */
   const setFontOpened = (open: boolean) => {
     setFontPanel({ key: section ? section.key : '', opened: open });
 
@@ -180,6 +190,20 @@ const SectionPreview = ({
     }
   };
 
+  /** 开合筛选（关键词）弹层；字号面板开着时先收掉它（同一时刻只开一块） */
+  const setFilterOpened = (open: boolean) => {
+    setPanel(open ? 'filter' : null);
+
+    if (open) {
+      setFontPanel({ key: '', opened: false });
+    }
+  };
+
+  /** 快捷键开合筛选面板：已开就收起，否则打开（与点筛选按钮同一条路） */
+  const toggleFilterPanel = useCallback(() => {
+    setPanel((current) => (current === 'filter' ? null : 'filter'));
+  }, []);
+
   /** 快捷键开合字号面板：已开就收起，否则打开（与点字号按钮同一条路） */
   const toggleFontPanel = useCallback(() => {
     setFontPanel((current) => ({
@@ -195,6 +219,17 @@ const SectionPreview = ({
     enabled: section !== null,
     headings: focus.headings,
   });
+
+  /**
+   * 关键词命中高亮：只在这一段自己的正文节点上打标，命中导航也只在这段里前后跳。
+   * 主预览的整篇裁剪 `apply` 不在这里用——`focus.markdown` 已经是这一段该显示的正文。
+   */
+  const highlightNavigation = useKeywordHighlight(
+    bodyElement,
+    keywordFilterSlot?.keyword ?? '',
+    focus.markdown,
+    section !== null && keywordFilterSlot !== undefined,
+  );
 
   /** 正文就位上报：段落解析出来后再解除宿主开窗动画等待；页面弹窗不传回调 */
 
@@ -224,6 +259,7 @@ const SectionPreview = ({
   useHeaderActionShortcuts({
     enabled: section !== null,
     onRefresh: onRefresh ? refresh : null,
+    onToggleFilter: keywordFilterSlot !== undefined ? toggleFilterPanel : null,
     onToggleFont: toggleFontPanel,
   });
 
@@ -300,6 +336,22 @@ const SectionPreview = ({
             shortcut="A"
             zIndex={popoverZIndex}
           />
+          {/* 关键词检索：复用主预览筛选槽的关键词一半，面板与命中导航只作用于这一段正文 */}
+          {keywordFilterSlot !== undefined ? (
+            <FilterButton
+              active={keywordFilterSlot.active}
+              label="筛选这一段"
+              onChange={setFilterOpened}
+              opened={panel === 'filter'}
+              shortcut="S"
+              zIndex={popoverZIndex}
+            >
+              {keywordFilterSlot.render({
+                close: () => setFilterOpened(false),
+                navigation: highlightNavigation,
+              })}
+            </FilterButton>
+          ) : null}
           {/* 刷新的是这一段所属的整篇笔记（排在字号之后，与主预览阅读段的次序一致） */}
           {onRefresh ? (
             <FreeIconAction

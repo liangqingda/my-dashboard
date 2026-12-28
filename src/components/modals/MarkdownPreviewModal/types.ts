@@ -558,6 +558,11 @@ export type SectionPreviewProps = {
    */
   documents?: MarkdownPreviewDocuments;
   /**
+   * 关键词检索槽：只把主预览那份 `filter` 的关键词一半下沉到这一层（高亮 + 命中导航），
+   * 整篇裁剪 `apply` 不下沉。不传则子预览不出筛选按钮；`render` 拿到的导航只作用于这一段正文。
+   */
+  keywordFilter?: MarkdownPreviewFilter;
+  /**
    * header 的刷新按钮：这一段是整篇里的一块，刷的只能是**它所属的那篇笔记**——
    * 调用方重取整篇正文并回灌，这一段按区块 key 找回自己（区块没了就收起这一层）。
    * 返回 Promise 时按钮显示 loading；不提供则不出现刷新按钮。

@@ -200,12 +200,9 @@ const MarkdownPreviewModal = ({
   const canEdit = Boolean(onSave) && !loading;
   const editActionsVisible = editing.editing || canEdit;
 
-  /*
+  /**
    * 程序坞描述：只收定位信息（标题 / 相对路径 / 页面标识），正文不进快照——
-   * 恢复窗按笔记名从仓库重读，取不到时给一句「笔记已不在仓库里」。
-   * 编辑 / 删除确认 / 未加载时不让收。
-   */
-  /*
+   * 恢复窗按笔记名从仓库重读，取不到时给一句「笔记已不在仓库里」；编辑 / 删除确认 / 未加载时不让收。
    * 程序坞描述从挂载起就是同一个身份，不跟 loading 走：它一变，框体的坞窗标记与开合动画
    * 的归属就跟着翻一次，同一扇窗会被当成两扇、动画重播一遍（冷唤起那一下的闪）。
    * 加载中只是不许收起（恢复窗会重新取一次正文，此刻收起没有意义）。
@@ -234,26 +231,9 @@ const MarkdownPreviewModal = ({
   const { listDocuments, toggleListShortcut } = useDockListDocuments({ dock, documents, dockWindow, hasBack: back !== undefined, visible: documentActionsVisible, onToggleList: () => setPanel(panel === 'list' ? null : 'list') });
 
   useDockPreviewActions({
-    Editor,
-    airdrop,
-    documents,
-    filter,
-    id: dockOrigin === 'page' && dockable ? dockIdentity : undefined,
-    loading,
-    markdown,
-    mastered,
-    noteLink,
-    reference,
-    onClose: handleClose,
-    onNext,
-    onPrevious,
-    onRefresh,
-    onSave,
-    position,
-    relativePath,
-    remove,
-    storageScope,
-    title,
+    Editor, airdrop, documents, filter, id: dockOrigin === 'page' && dockable ? dockIdentity : undefined,
+    loading, markdown, mastered, noteLink, reference, onClose: handleClose,
+    onNext, onPrevious, onRefresh, onSave, position, relativePath, remove, storageScope, title,
   });
 
   return (
@@ -454,6 +434,7 @@ const MarkdownPreviewModal = ({
         dockOrigin={dockOrigin}
         dockable={dockable}
         documents={documents}
+        keywordFilter={filter}
         nestedIn={dockable ? dockIdentity : undefined}
         onOpenNote={noteLink?.onOpen}
         /* 子区块层刷的是它所属的整篇笔记：这一份是「重取正文」本身，不带「先收子预览」 */
