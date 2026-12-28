@@ -552,12 +552,6 @@ export type SectionPreviewProps = {
   /** 正文双链内链：点 `[[id|原文]]` 打开指向的那篇；不传则子预览里双链不挂点击行为 */
   onOpenNote?: (target: string) => void;
   /**
-   * 这一篇所在分类 / 文件夹里的那几篇：传了才出现固定操作组里的列表图标按钮。
-   * 与主预览同一份 `documents`，子预览只是叠在主预览之上的一层，换篇仍落到底层那篇。
-   * 不传或 `items` 为空时按钮不出现。
-   */
-  documents?: MarkdownPreviewDocuments;
-  /**
    * header 的刷新按钮：这一段是整篇里的一块，刷的只能是**它所属的那篇笔记**——
    * 调用方重取整篇正文并回灌，这一段按区块 key 找回自己（区块没了就收起这一层）。
    * 返回 Promise 时按钮显示 loading；不提供则不出现刷新按钮。

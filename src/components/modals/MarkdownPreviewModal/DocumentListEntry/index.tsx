@@ -17,20 +17,27 @@ type DocumentListEntryProps = {
   panel: PreviewPanel | null;
   /** 开合 header 弹层 */
   onPanelChange: (panel: PreviewPanel | null) => void;
+  /** 按钮名与计数单位，透传给弹层；缺省由 Menu 兜底 */
+  label?: string;
+  unit?: string;
 };
 
 const DocumentListEntry = ({
   documents,
+  label,
   onPanelChange,
   panel,
+  unit,
 }: DocumentListEntryProps) =>
   documents === undefined || documents.items.length === 0 ? null : (
     <DocumentListMenu
       activeId={documents.activeId}
       items={documents.items}
+      label={label}
       onChangeOpened={(next) => onPanelChange(next ? 'list' : null)}
       onSelect={documents.onSelect}
       opened={panel === 'list'}
+      unit={unit}
       zIndex={DOCK_POPOVER_Z_INDEX}
     />
   );

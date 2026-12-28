@@ -24,16 +24,18 @@ const MENU_WIDTH = 260;
 const DocumentListMenu = ({
   activeId,
   items,
+  label = 'Markdown 文件列表',
   onChangeOpened,
   onSelect,
   opened,
+  unit = '篇',
   zIndex,
 }: DocumentListMenuProps) => (
   <IconPopoverButton
     active={opened}
-    hint={`Markdown 文件列表（共 ${items.length} 篇）`}
+    hint={`${label}（共 ${items.length} ${unit}）`}
     icon={<IconFiles size={ICON_SIZE} stroke={ICON_STROKE} />}
-    label="Markdown 文件列表"
+    label={label}
     offset={4}
     onChange={onChangeOpened}
     opened={opened}

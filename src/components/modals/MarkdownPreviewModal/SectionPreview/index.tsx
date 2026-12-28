@@ -23,8 +23,8 @@
  * **刷新刷的是这一段所属的整篇笔记**：这一段只是整篇里的一块，没有自己的正文可取；
  * 调用方重取整篇并回灌 `sections`，这一段按区块 key 找回自己（区块没了就收起这一层）。
  *
- * **文件列表复用主预览的 `documents`**：固定操作组同一颗列表按钮（`L` 开合），点一条换篇
- * 仍落到底层那篇；主预览没传列表时这一层也不出现。
+ * **文件列表与计数同一份区块序列**：固定操作组同一颗列表按钮（`L` 开合），下拉只列这一次
+ * 能前后切到的那几块（`peers`），点一条切到对应区块；不铺主预览的整篇笔记篇目。
  */
 
 import { useCallback, useRef, useState } from 'react';
@@ -43,7 +43,11 @@ import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModal
 import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { cx } from '@/utils/cx';
 
-import type { MarkdownPreviewDocuments, PreviewPanel, SectionPreviewProps } from '../types';
+import type {
+  MarkdownPreviewDocuments,
+  PreviewPanel,
+  SectionPreviewProps,
+} from '../types';
 import DocumentListEntry from '../DocumentListEntry';
 import OutlineNav from '../OutlineNav';
 import { PROSE_COMPONENTS } from '../utils/prose-components';
@@ -73,7 +77,6 @@ const SectionPreview = ({
   dock,
   dockId,
   dockOrigin = 'page',
-  documents,
   nextLabel = '下一个区块',
   onBack,
   onClose,
@@ -115,8 +118,28 @@ const SectionPreview = ({
    * 字号面板归 `ProseFontControl` 自己持有，与列表面板互斥靠 `panel` 口径复用。
    */
   const [panel, setPanel] = useState<PreviewPanel | null>(null);
+  /**
+   * 文件列表与 header 计数同一份区块序列（`peers`）：下拉只列这一次能前后切到的那几块，
+   * 高亮当前块、点一条切过去；不再铺主预览的整篇笔记篇目。
+   */
   const listDocuments: MarkdownPreviewDocuments | undefined =
-    documents !== undefined && documents.items.length > 0 ? documents : undefined;
+    section === null || peers.length === 0
+      ? undefined
+      : {
+          activeId: section.key,
+          items: peers.map((peer) => {
+            const item = sections[peer];
+
+            return { id: item.key, name: sectionHeading(item) };
+          }),
+          onSelect: (id) => {
+            const next = peers.find((peer) => sections[peer].key === id);
+
+            if (next !== undefined) {
+              onIndexChange(next);
+            }
+          },
+        };
   const listToggle =
     listDocuments !== undefined
       ? { onToggle: () => setPanel(panel === 'list' ? null : 'list') }
@@ -317,8 +340,10 @@ const SectionPreview = ({
         listDocuments !== undefined ? (
           <DocumentListEntry
             documents={listDocuments}
+            label="区块列表"
             onPanelChange={(next) => setListOpened(next !== null)}
             panel={panel}
+            unit="块"
           />
         ) : undefined
       }
