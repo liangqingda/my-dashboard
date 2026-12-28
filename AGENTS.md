@@ -8,14 +8,14 @@
 
 | 场景 | 读 |
 | --- | --- |
-| 写 / 改 / 审 React 代码：分层、公共化、依赖、性能、两轮自检、UI 交互 | `best-react-code` / `best-ui-interactions` |
+| 写 / 改 / 审 React 代码：分层、公共化、依赖、渲染与内存预算、两轮自检、UI 交互与加载态 | `best-react-code` / `best-ui-interactions` |
 | 设计新界面或进行重大视觉改版，涉及配色、排版、视觉层级与整体风格 | `frontend-design` |
 | 新增 / 改名或改路由 / 改菜单页，动 `MenuContentLayout`、页面标题与内边距、页面呈现；想新提一层 layout 包页面骨架；或动路由懒加载、第三方库分包、构建产物托管与缓存头、版本提示 | `docs/pages.md` / `docs/bundling.md` |
-| 新增 / 调整加载态：首屏骨架、遮罩、居中转圈、条目级小转圈，或想写「正在读取…」这类占位文案 | `docs/loading-states.md` |
-| 新增 / 拆分文件、决定函数 / 类型 / 常量放哪、import 分组；给变量 / 类型 / 回调 / 常量起名或改名 | `docs/code-splitting.md` / `docs/naming.md` |
+| 新增 / 调整加载态：首屏骨架、遮罩、居中转圈、条目级小转圈，或想写「正在读取…」这类占位文案 | `best-ui-interactions`（加载态一节） / `docs/loading-states.md` |
+| 新增 / 拆分文件、决定函数 / 类型 / 常量放哪、import 分组；给变量 / 类型 / 回调 / 常量起名或改名 | `docs/code-splitting.md` / `best-naming` / `docs/naming.md` |
 | 想写一段「好像别处也有」的工具函数（错误文案、时间、class、复制） | `docs/shared-utils.md` |
-| 想新装一个依赖，或想自己写一段「社区 / `@mantine/hooks` 好像也有」的函数、hook | `docs/dependencies.md` |
-| 新写任何 UI（含动画、过渡、入场退场、`transitionProps`）：直接用组件库还是封 `FreeXxx`、公共组件放哪个分类目录、业务表格 / 弹窗怎么落；或新增 / 改网格、列表、缩略图、视频 / 图片预览、逐条毛玻璃 | `docs/ui-components.md` / `best-motion` / `docs/motion.md` / `docs/memory.md` |
+| 想新装一个依赖，或想自己写一段「社区 / `@mantine/hooks` 好像也有」的函数、hook | `best-dependencies` / `docs/dependencies.md` |
+| 新写任何 UI（含动画、过渡、入场退场、`transitionProps`）：直接用组件库还是封 `FreeXxx`、公共组件放哪个分类目录、业务表格 / 弹窗怎么落；或新增 / 改网格、列表、缩略图、视频 / 图片预览、逐条毛玻璃 | `docs/ui-components.md` / `best-ui-interactions`（动效一节） / `docs/motion.md` / `docs/memory.md` |
 | 使用 Badge 或自写 tag、调整徽标 / tag 的底色与语义色（浅底深字、variant 取舍）；改网格瓦片末行的状态徽标（`GridTile` 统一渲染的 Badge） | `docs/badge.md` |
 | 给弹窗接「收起到程序坞」、改程序坞停靠 / 动画 / 层级、新增 / 改右下角悬浮按钮、新增可收起窗口类别 | `src/dock/README.md` |
 | 改全站设置（毛玻璃浓度、网站背景、收坞按钮口径、预览续读 / 续播）、动顶栏设置入口 | `src/settings/README.md` / `src/layouts/SystemSettings/README.md` |
