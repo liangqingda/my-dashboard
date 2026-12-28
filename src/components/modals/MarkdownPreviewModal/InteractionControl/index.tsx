@@ -130,10 +130,10 @@ const InteractionControl = ({
     }
   };
 
-  /** 有一组真按「弹窗预览」走时图标换主色，与筛选生效同一个表达 */
-  const active = anchorBehavior === 'modal' || detailsBehavior === 'modal';
   /** 正文里有没有锚点或折叠块：两类都没有时按钮置灰，弹层只给一句空态 */
   const hasContent = hasAnchorLinks || hasDetailBlocks;
+  /** 有一组真按「弹窗预览」走时图标换主色，与筛选生效同一个表达；空态禁用时不算生效 */
+  const active = hasContent && (anchorBehavior === 'modal' || detailsBehavior === 'modal');
   /** 范围口径只在「弹窗预览」这一档下才有意义：原地展开 / 跳过去时不切入子预览，前后切换谈不上 */
   const anchorScopeDisabled = anchorBehavior !== 'modal';
   const detailsScopeDisabled = detailsBehavior !== 'modal';
@@ -141,10 +141,10 @@ const InteractionControl = ({
   /** 空态下提示文案落在按钮 tooltip 上，不再画一层主色激活态 */
   let buttonHint = '文档内交互方式';
 
-  if (active) {
-    buttonHint = '文档内交互方式（有弹窗预览）';
-  } else if (!hasContent) {
+  if (!hasContent) {
     buttonHint = '这篇正文没有可设置的锚点或折叠块';
+  } else if (active) {
+    buttonHint = '文档内交互方式（有弹窗预览）';
   }
 
   return (
