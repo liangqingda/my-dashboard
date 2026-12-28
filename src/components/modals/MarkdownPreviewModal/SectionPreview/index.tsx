@@ -40,7 +40,7 @@ import FreeModal from '@/components/modals/FreeModal';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
-import { DOCK_NESTED_MODAL_Z_INDEX } from '@/dock/constants';
+import { DOCK_NESTED_MODAL_Z_INDEX, DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { useDockWindowHosted } from '@/dock/dock-window/host-context';
 import { cx } from '@/utils/cx';
 
@@ -309,11 +309,13 @@ const SectionPreview = ({
               <GroupDivider />
             </>
           ) : null}
+          {/* 就近弹层抬到 1020：这一层弹窗本身在坞窗内是 1001，弹层走门户默认档（300）会被本层压住 */}
           <ProseFontControl
             onChange={setFontOpened}
             opened={fontOpened}
             scale={proseFont}
             shortcut="A"
+            zIndex={DOCK_POPOVER_Z_INDEX}
           />
           {/* 刷新的是这一段所属的整篇笔记（排在字号之后，与主预览阅读段的次序一致） */}
           {onRefresh ? (
