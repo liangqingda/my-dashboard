@@ -31,3 +31,5 @@
 - 面板里的日历控件（`@mantine/dates` 的 `DatePicker`）是内联渲染、不带自己的弹层，
   同样是为了避开这层嵌套判定。
 - 同一屏开多块面板时，互斥（同时只开一块）由调用方维护，本组件不管。
+- 面板固定 `hideDetached={false}`：触发按钮是 header 常驻图标，不会脱离视口；组件库默认在「参考元素脱离裁剪容器」时把面板判成 detached 并 `display: none`，弹窗的 `overflow` 裁剪上下文会让它误判，导致点开后面板完全不露。
+- 面板过渡时长归零（`transitionProps={{ duration: 0, exitDuration: 0 }}`）：组件库 fade 的进入帧在弹窗宿主内 rAF 链路会卡，面板停在 opacity 0 不露；归零走 Transition 的直接显隐分支，不跑进入/退出帧。

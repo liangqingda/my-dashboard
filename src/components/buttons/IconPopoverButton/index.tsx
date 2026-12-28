@@ -46,10 +46,20 @@ const IconPopoverButton = ({
   return (
     <Popover
       arrowPosition="center"
+      /*
+       * 触发按钮是 header 常驻图标，不会脱离视口：组件库默认在「参考元素脱离裁剪容器」时把面板
+       * 判成 detached 并 `display: none`，弹窗的 `overflow` 裁剪上下文会让它误判，这里关掉。
+       */
+      hideDetached={false}
       offset={offset}
       onChange={onChange}
       opened={opened}
       position={position}
+      /*
+       * 组件库 fade 的进入帧在弹窗宿主内 rAF 链路会卡（面板停在 opacity 0 不露），这里把过渡时长
+       * 归零，走 Transition 的直接显隐分支，不跑进入/退出帧。
+       */
+      transitionProps={{ duration: 0, exitDuration: 0 }}
       width={width}
       withArrow
       withinPortal
