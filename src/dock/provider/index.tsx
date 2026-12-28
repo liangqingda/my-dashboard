@@ -351,7 +351,7 @@ const DockProvider = ({ children }: { children: ReactNode }) => {
     .map((slot) => slot.entry.id);
 
   /*
-   * 内容被删掉：坞里指向它的条目一起消失（笔记可能连着它的子区块）。
+   * 内容被删掉：坞里指向它的条目一起消失。
    * 正在显示的那一条之后去哪，看这扇窗从哪来：
    * - 从列表点开接管（`openedFrom: 'page'`）：只摘条目，窗自己按内容列表收尾
    *   （媒体顺位切下一张，笔记 / 记录窗关窗）；

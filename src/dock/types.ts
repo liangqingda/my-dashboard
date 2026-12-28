@@ -65,39 +65,13 @@ export type VideoDockSnapshot = {
  */
 export type CliCommandsDockSnapshot = Record<string, never>;
 
-/**
- * Markdown 子区块预览窗口的快照：只留定位信息，整篇正文按 `noteTitle` 从仓库重读，
- * 再用与页面同一套纯解析函数切出这一段。正文不进 localStorage。
- */
-export type MarkdownSectionDockSnapshot = {
-  /** 来源笔记标题：后备路径按它取回整篇 */
-  noteTitle: string;
-  /**
-   * 来源笔记的相对路径：这一篇的整篇条目 id 按它派生，
-   * 于是「返回整篇预览」现收的那一条与页面收进来的是同一条，不会在坞里落成两个图标。
-   * 老条目不迁移，缺席时按标题派生。
-   */
-  relativePath?: string;
-  /** 页面偏好命名空间（路由标识）：子预览的全屏 / 字号 / 目录收起按它分组 */
-  storageScope: string;
-  /** 子预览入口：锚点区块 / 折叠块正文 */
-  variant: 'anchor' | 'details';
-  /** 区块定位：锚点 id（anchor）或折叠块 key（`details-<下标>`） */
-  blockKey: string;
-  /** 前后切换口径（anchor：`all` / `section`；details：`all` / `section`） */
-  scope: string;
-  /** 区块标题：正文还没取回时 header 先用 */
-  sectionTitle: string;
-};
-
 /** 按窗口种类分派的载荷（kind 与快照一一对应，渲染器靠它收窄类型） */
 export type DockWindowPayload =
   | { kind: 'markdown-preview'; snapshot: MarkdownDockSnapshot }
   | { kind: 'record-detail'; snapshot: RecordDockSnapshot }
   | { kind: 'image-preview'; snapshot: ImageDockSnapshot }
   | { kind: 'video-preview'; snapshot: VideoDockSnapshot }
-  | { kind: 'cli-commands'; snapshot: CliCommandsDockSnapshot }
-  | { kind: 'markdown-section'; snapshot: MarkdownSectionDockSnapshot };
+  | { kind: 'cli-commands'; snapshot: CliCommandsDockSnapshot };
 
 /** 可收起的窗口种类 */
 export type DockWindowKind = DockWindowPayload['kind'];
@@ -142,12 +116,6 @@ export type DockDescriptor = DockWindowPayload & {
   origin?: 'page' | 'dock';
   /** 当前不可收起（编辑中 / 上层确认开着）：按钮保留但禁用 */
   disabled?: boolean;
-  /**
-   * 这一层开在哪扇窗里（二层弹窗，如整篇预览里点开的子区块预览）：
-   * 值等于宿主窗登记进弹窗栈的 id。点宿主窗的图标时先收掉这一层、窗留在原地，
-   * 不把宿主窗连同它一起收进程序坞。
-   */
-  nestedIn?: string;
   /**
    * 窗里此刻显示的只是**引用层**（坞窗里点双链临时看另一篇，header 带返回）：
    * 它不是这条窗口的内容，不参与收录——不画收坞按钮、`M` 不动作，
@@ -279,7 +247,7 @@ export type DockContextValue = {
    */
   clear: () => void;
   /**
-   * 内容源头被删掉（删笔记 / 记录 / 文件）后摘掉指向它的条目：笔记连同它的子区块、
+   * 内容源头被删掉（删笔记 / 记录 / 文件）后摘掉指向它的条目：
    * 记录、图片 / 视频；删除文件夹按路径前缀带走整棵子树里的条目。
    * 正在展开的那一条按弹窗淡出收尾后删除，其余直接从存储里摘掉。
    */
@@ -309,11 +277,6 @@ export type DockModalRegistration = {
   origin: 'dock' | 'page';
   /** 点图标 / 同 id 恢复：把这一扇收回程序坞（条目保留） */
   minimize: () => void;
-  /**
-   * 这一层开在哪扇窗里（二层弹窗）：点宿主窗的图标时先收掉这一层，宿主窗留着。
-   * 只有二层弹窗传，宿主窗前的一层不传。
-   */
-  nestedIn?: string;
   /**
    * 同一内容改由程序坞窗口显示：页面这一扇就地收掉（不跑飞入、不动条目）。
    * 坞窗自己返回空动作。

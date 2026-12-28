@@ -33,8 +33,7 @@ export type DockMarkdownNote = {
   onPrevious: (() => void) | null;
   position: { index: number; total: number } | undefined;
   /**
-   * 重读这一篇正文：子区块窗的刷新按钮也走它——刷的是区块所属的那篇笔记，
-   * 再由解析函数切回同一段。
+   * 重读这一篇正文：刷新按钮也走它——刷的是区块所属的那篇笔记。
    */
   refresh: () => Promise<void>;
   relativePath: string | undefined;

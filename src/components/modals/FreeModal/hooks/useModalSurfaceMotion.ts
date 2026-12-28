@@ -62,8 +62,8 @@ export const useModalSurfaceMotion = ({
    * 同一套动画，取数慢只是这一趟内部骨架换正文；宿主自己滑窗换窗 / 原地换内容时传 `host`，
    * 这里就完全让位，不叠第二趟。
    *
-   * `host` 接管只针对顶层坞窗自己的框体；挂在宿主子树里的二层弹窗（整篇预览里点开的子区块
-   * 预览等）宿主从不摆它的几何，必须始终自播，否则换窗 / 接管那一趟上下文是 `host`，
+   * `host` 接管只针对顶层坞窗自己的框体；挂在宿主子树里的二层弹窗宿主从不摆它的几何，
+   * 必须始终自播，否则换窗 / 接管那一趟上下文是 `host`，
    * 二层弹窗关闭会整段跳过缩回动画。判顶层只认 `origin: 'dock'`。
    */
   const dockMotion = useDockWindowMotion();
@@ -120,8 +120,7 @@ export const useModalSurfaceMotion = ({
 
     /*
      * 程序坞窗口自己的框体再挂一道：同一内容可能页面弹窗与坞窗各开一扇（id 相同），
-     * 宿主只能量到自己这一扇。二层弹窗（宿主子树里的子区块预览）也带 `surfaceId`，
-     * 但不带 `origin: 'dock'`，不算坞窗框体。
+     * 宿主只能量到自己这一扇。二层弹窗也带 `surfaceId`，但不带 `origin: 'dock'`，不算坞窗框体。
      */
     if (dock?.origin === 'dock') {
       surfaceProps['data-dock-window'] = '';

@@ -19,7 +19,7 @@ export type DocumentListMenuProps = {
   onSelect: (id: string) => void;
   /** 弹层层级：这排按钮都在预览弹窗里，恢复出来的程序坞窗层次更高，弹层要显式抬上去 */
   zIndex?: number;
-  /** 按钮名与计数单位：缺省是「Markdown 文件列表 / 篇」，子区块窗传「区块列表 / 块」 */
+  /** 按钮名与计数单位：缺省是「Markdown 文件列表 / 篇」，区块预览传「区块列表 / 块」 */
   label?: string;
   unit?: string;
 };

@@ -5,7 +5,7 @@
 import type { ComponentType, MouseEvent } from 'react';
 
 import type { AirdropTarget } from '@/contracts/files';
-import type { FreeModalBack, FreeModalDock } from '@/components/modals/FreeModal/types';
+import type { FreeModalBack } from '@/components/modals/FreeModal/types';
 import type {
   MarkdownOutlineHeading,
   MarkdownOutlineNode,
@@ -515,9 +515,8 @@ export type SectionPreviewProps = {
   /** 页面标识（路由）：这一层的偏好存在 `<标识>:anchor-section-preview` 这类命名空间里 */
   storageScope: string;
   /**
-   * 阅读位置的记忆域：`markdown-section:<页面标识>:<笔记名>`，同一篇的各区块共用这一层前缀。
-   * 位置按「记忆域 + 区块 key」记，页面弹窗与程序坞恢复窗共用；存在 localStorage，
-   * 跨刷新沿用（一天没更新即失效）。
+   * 阅读位置的记忆域：`<页面标识>:<笔记名>`，同一篇的各区块共用这一层前缀。
+   * 位置按「记忆域 + 区块 key」记；存在 localStorage，跨刷新沿用（一天没更新即失效）。
    */
   memoryScope: string;
   /** 可切换的全部区块（锚点区块 / 折叠块），按正文顺序 */
@@ -534,17 +533,6 @@ export type SectionPreviewProps = {
   previousLabel?: string;
   /** 下一个按钮的文案，默认「下一个区块」 */
   nextLabel?: string;
-  /**
-   * 返回按钮的 tooltip 补充（`label` 仍是「返回整篇预览」）：坞里那颗要顺手说清
-   * 「坞里没有就收进一条」，不靠事后弹通知解释。
-   */
-  backHint?: string;
-  /**
-   * 「返回整篇预览」点下去做什么：不给就收掉这一层（与行尾 X 同一口径）。
-   * 页面里那两层靠默认；程序坞里的子区块窗恒传——坞里有同一篇的整篇预览就切过去，
-   * 没有就现收一条整篇再切过去（见 `MarkdownSectionWindow`）。
-   */
-  onBack?: () => void;
   /** 关闭子预览 */
   onClose: () => void;
   /** 换到第 index 段 */
@@ -558,24 +546,10 @@ export type SectionPreviewProps = {
    */
   onRefresh?: (() => Promise<void> | void) | null;
   /**
-   * 程序坞描述：给了它 header 才出现收坞按钮；不传则这一层不可收起。
-   * 快照与稳定 id 由调用方按当前区块派生。
-   */
-  dock?: FreeModalDock;
-  /**
    * header 里的那个勾选框（如「只看错题」）：勾选态按入口各记一套，裁剪口径由调用方给。
    * 不传就没有这个勾选框。
    */
   sectionFocus?: MarkdownPreviewSectionFocus;
-  /** 这一窗是谁：页面弹窗（默认）收起时要关掉页面状态；程序坞恢复窗再收起只回坞 */
-  dockOrigin?: 'page' | 'dock';
-  /** 程序坞窗口根节点 id：恢复窗传收坞条目 id，窗内换段不换根节点 */
-  dockId?: string;
-  /**
-   * 层级：父窗是程序坞恢复窗时由调用方抬到二层弹窗档，压过所属坞窗；
-   * 不传走组件库弹窗档（页面弹窗之间按挂载顺序叠放）。
-   */
-  zIndex?: number;
 };
 
 /**

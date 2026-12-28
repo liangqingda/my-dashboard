@@ -20,10 +20,8 @@ const isDeletedContent = (
   switch (deleted.kind) {
     case 'note':
       return (
-        (entry.kind === 'markdown-preview' &&
-          entry.snapshot.title === deleted.noteTitle) ||
-        (entry.kind === 'markdown-section' &&
-          entry.snapshot.noteTitle === deleted.noteTitle)
+        entry.kind === 'markdown-preview' &&
+        entry.snapshot.title === deleted.noteTitle
       );
     case 'record':
       return (
@@ -38,7 +36,7 @@ const isDeletedContent = (
   }
 };
 
-/** 要摘掉的条目 id：同一份内容在坞里只一条，但笔记可能连着它的子区块一起走 */
+/** 要摘掉的条目 id：同一份内容在坞里只一条 */
 export const dockEntryIdsOfDeletedContent = (
   entries: readonly DockEntry[],
   deleted: DockDeletedContent,

@@ -8,7 +8,6 @@ import {
   IconFileText,
   IconNotes,
   IconPhoto,
-  IconSection,
   IconTerminal2,
   IconVideo,
 } from '@tabler/icons-react';
@@ -27,7 +26,6 @@ export const DOCK_PAGE_PATH = '/dock';
  */
 export const DOCK_KIND_ICON: Record<DockWindowKind, typeof IconFileText> = {
   'markdown-preview': IconFileText,
-  'markdown-section': IconSection,
   'record-detail': IconNotes,
   'image-preview': IconPhoto,
   'video-preview': IconVideo,
@@ -44,7 +42,7 @@ export const DOCK_Z_INDEX = 1010;
 export const DOCK_WINDOW_Z_INDEX = 1000;
 
 /**
- * 坞窗里再开的二层弹窗（整篇预览内点开的子区块预览）：压过所属坞窗（1000），
+ * 坞窗里再开的二层弹窗（坞窗内由引用层叠出的预览）：压过所属坞窗（1000），
  * 仍低于程序坞条（1010）与窗内就近弹层（1020）；二层弹窗自己的 header 弹层走 1020。
  */
 export const DOCK_NESTED_MODAL_Z_INDEX = 1001;

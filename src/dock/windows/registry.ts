@@ -61,7 +61,7 @@ export const usesBrowserFullscreen = (kind: DockWindowKind): boolean =>
 
 /**
  * 打开即全屏（全站设置）能作用到的种类：图片 / 视频整屏、Markdown 框体铺满。
- * 子区块预览与记录详情没有对应的全站开关，恢复窗仍从普通尺寸开始。
+ * 记录详情没有对应的全站开关，恢复窗仍从普通尺寸开始。
  */
 const DEFAULT_FULLSCREEN_KINDS = new Set<DockWindowKind>([
   ...BROWSER_FULLSCREEN_KINDS,
@@ -99,7 +99,6 @@ export const defaultFullscreenSetting = (
 const WINDOW_FULLSCREEN_KINDS = new Set<DockWindowKind>([
   ...BROWSER_FULLSCREEN_KINDS,
   'markdown-preview',
-  'markdown-section',
   'record-detail',
 ]);
 
@@ -116,7 +115,6 @@ const DOCK_WINDOW_LOADERS: Record<
   'image-preview': () => import('./ImageWindow'),
   'video-preview': () => import('./VideoWindow'),
   'cli-commands': () => import('./CliCommandsWindow'),
-  'markdown-section': () => import('./MarkdownSectionWindow'),
 };
 
 /** 载入中的渲染器：同一种窗只 import 一次，恢复时直接拿到已就绪的组件 */

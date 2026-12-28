@@ -31,7 +31,7 @@ const dockStorageScope = (entry: DockEntry): string | undefined =>
 
 /** 笔记篇的仓库相对路径首段（`study/…`、`solutions/…`）：技术记录页靠它分到四个入口 */
 const noteRootDir = (entry: DockEntry): string | undefined => {
-  if (entry.kind !== 'markdown-preview' && entry.kind !== 'markdown-section') {
+  if (entry.kind !== 'markdown-preview') {
     return undefined;
   }
 
@@ -87,7 +87,7 @@ export type DockSourceFolder = {
 
 /** 条目能报出的仓库相对路径：只有 Markdown 系列的快照记了它（正文不进存储，定位才进） */
 const dockRelativePath = (entry: DockEntry): string | undefined => {
-  if (entry.kind === 'markdown-preview' || entry.kind === 'markdown-section') {
+  if (entry.kind === 'markdown-preview') {
     return entry.snapshot.relativePath;
   }
 

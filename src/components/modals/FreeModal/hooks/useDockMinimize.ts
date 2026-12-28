@@ -193,13 +193,10 @@ export const useDockMinimize = ({
       dismiss,
       id: dockId,
       minimize,
-      // 二层弹窗带上宿主窗的 id：点宿主窗图标时先收这一层，窗不跟着收起
-      nestedIn: dock?.nestedIn,
       origin: dock?.origin ?? 'page',
     });
   }, [
     dismiss,
-    dock?.nestedIn,
     dock?.origin,
     dockDisabled,
     dockId,

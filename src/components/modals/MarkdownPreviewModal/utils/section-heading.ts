@@ -1,5 +1,5 @@
 /**
- * 子区块标题行的派生口径：区块标题 + 上级小节，子预览 header 与程序坞条目标题共用。
+ * 区块标题行的派生口径：区块标题 + 上级小节，子预览 header 与条目标题共用。
  */
 
 import type { MarkdownPreviewSection } from '../types';

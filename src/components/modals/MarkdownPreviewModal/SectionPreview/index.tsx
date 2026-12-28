@@ -40,7 +40,6 @@ import FreeModal from '@/components/modals/FreeModal';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
-import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
 import { cx } from '@/utils/cx';
 
 import type {
@@ -73,12 +72,7 @@ import previewStyles from '../index.scss';
 
 /** 两个入口各记一套阅读偏好：锚点预览与折叠块预览互不影响 */
 const SectionPreview = ({
-  backHint,
-  dock,
-  dockId,
-  dockOrigin = 'page',
   nextLabel = '下一个区块',
-  onBack,
   onClose,
   onIndexChange,
   onOpenNote,
@@ -91,11 +85,7 @@ const SectionPreview = ({
   sectionFocus,
   storageScope,
   variant,
-  zIndex,
 }: SectionPreviewProps) => {
-  /* 挂在坞窗里（恢复窗本体，或坞窗内点开的二层预览）：header 就近弹层抬到 1020，不被所属坞窗压住 */
-  const inDockWindow = dockOrigin === 'dock' || zIndex !== undefined;
-  const popoverZIndex = inDockWindow ? DOCK_POPOVER_Z_INDEX : undefined;
   const section =
     index !== null && index < sections.length ? sections[index] : null;
   /** 这一段自己的阅读位置键：同一篇的各区块各记一套，换块 / 重开不互相串 */
@@ -149,13 +139,11 @@ const SectionPreview = ({
   /**
    * 字号 / 目录收起是「怎么看」的偏好，按入口各记一套；
    * 全屏不记——每次打开都固定从普通尺寸开始，这一次点开只属于这一次。
-   * 程序坞恢复窗（`dockOrigin: 'dock'`）的全屏改走这一扇窗的会话态，换一段也照样铺满。
    */
   const storageKey = sectionPreviewStorageKey(storageScope, variant);
   const { fullscreen, toggle } = useModalFullscreen({
     defaultActive: false,
     opened: section !== null,
-    session: dockOrigin === 'dock',
   });
   const proseFont = useProseFontScale(storageKey);
   const proseStyle = { '--prose-extra': `${proseFont.offset}px` } as CSSProperties;
@@ -227,7 +215,7 @@ const SectionPreview = ({
    */
   useDocumentScrollMemory({
     container: bodyElement,
-    dockWindow: inDockWindow,
+    dockWindow: false,
     enabled: section !== null,
     memoryKey,
     opened: section !== null,
@@ -294,11 +282,9 @@ const SectionPreview = ({
 
   return (
     <FreeModal
-      back={{ hint: backHint, label: '返回整篇预览', onClick: onBack }}
       closeLabel="关闭区块预览"
       /* 字号面板开着时 Esc 只收面板，不连这一层预览一起关（与主预览同一口径） */
       closeOnEscape={!fontOpened && !panelOpen}
-      dock={dock}
       fullscreen={{ active: fullscreen, onToggle: toggle }}
       headerActions={
         <>
@@ -321,7 +307,6 @@ const SectionPreview = ({
             opened={fontOpened}
             scale={proseFont}
             shortcut="A"
-            zIndex={popoverZIndex}
           />
           {/* 刷新的是这一段所属的整篇笔记（排在字号之后，与主预览阅读段的次序一致） */}
           {onRefresh ? (
@@ -369,9 +354,7 @@ const SectionPreview = ({
       }
       onClose={onClose}
       opened={section !== null}
-      surfaceId={dockOrigin === 'dock' ? dockId : undefined}
       title={heading}
-      zIndex={zIndex}
     >
       {/* 刷新所属整篇期间：盖住这一整扇，这一段的正文留在下面不撤 */}
       <RefreshMask visible={refreshing} />

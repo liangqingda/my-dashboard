@@ -84,7 +84,7 @@ export const useActiveNote = ({
   const [mastering, setMastering] = useState(false);
   /** 打开请求的序号：连点两篇时只认最后一次 */
   const openSeq = useRef(0);
-  /** 程序坞里指向这篇笔记的条目（含它的子区块）随删除一起摘掉 */
+  /** 程序坞里指向这篇笔记的条目随删除一起摘掉 */
   const dock = useDockOptional();
 
   /** 取当前这一篇的最新正文；摘要一起回来的话顺手回灌列表 */
@@ -261,7 +261,7 @@ export const useActiveNote = ({
       dropNoteCache(name);
 
       /*
-       * 笔记连同它在程序坞里的子区块一起摘掉：正文已经取不回来，图标留着只会点开一片占位。
+       * 笔记在程序坞里的条目一起摘掉：正文已经取不回来，图标留着只会点开一片占位。
        * 只删记录时 md 还在，坞条目继续有效，不动。
        */
       if (deleted.noteDeleted) {

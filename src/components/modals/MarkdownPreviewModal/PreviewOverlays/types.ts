@@ -17,8 +17,6 @@ import type {
 export type PreviewOverlaysProps = {
   /** 当前这篇的标题 */
   title: string;
-  /** 当前这篇的相对路径：子预览收进坞后，返回整篇时按它找到（或现收）同一篇的整篇条目 */
-  relativePath?: string;
   /** 锚点区块子预览的导航状态 */
   anchorBlock: AnchorBlockNavigationState;
   /** 当前这篇的锚点区块（正文里 h1–h4 切出来） */
@@ -38,15 +36,6 @@ export type PreviewOverlaysProps = {
   sectionFocus?: MarkdownPreviewSectionFocus;
   /** 页面标识（路由）：两层子预览的阅读偏好按 `<标识>:…` 各记一套 */
   storageScope: string;
-  /** 是否允许子区域预览收进程序坞；主预览传 false 时这里一并关掉 */
-  dockable: boolean;
-  /** 主预览是不是程序坞恢复窗：是则两层子预览抬到二层弹窗档，压过所属坞窗 */
-  dockOrigin?: 'page' | 'dock';
-  /**
-   * 主预览登记进弹窗栈的那条 id：两层子预览据此说明「开在哪扇窗里」，
-   * 点主预览的图标时先收这一层，主预览留着。不传（不可收起）时子预览也不登记这层关系。
-   */
-  nestedIn?: string;
   /** 删除配置：不传就没有删除确认层 */
   remove?: MarkdownPreviewRemove;
   /** 删除确认层的状态 */
