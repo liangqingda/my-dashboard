@@ -143,8 +143,6 @@ const InteractionControl = ({
 
   if (!hasContent) {
     buttonHint = '这篇正文没有可设置的锚点或折叠块';
-  } else if (active) {
-    buttonHint = '文档内交互方式（有弹窗预览）';
   }
 
   return (
