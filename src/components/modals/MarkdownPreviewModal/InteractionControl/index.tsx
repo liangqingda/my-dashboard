@@ -18,6 +18,8 @@
  * 「切换范围」只在弹窗预览档下生效：原地展开 / 跳过去不切入子预览，前后切换谈不上，
  * 这一档下拉置灰，避免读者误以为范围选择会作用在原地展开上。
  *
+ * 正文两类内容都没有时按钮整体置灰：弹层只剩一句空态，不该再露主色激活态。
+ *
  * 值怎么存归弹窗（`useAnchorLinkBehavior` / `useAnchorNavScope` / `useDetailsBlockBehavior`），
  * 这里只管按钮外观、弹层开合与把选中的值递上去。
  */
@@ -130,16 +132,26 @@ const InteractionControl = ({
 
   /** 有一组真按「弹窗预览」走时图标换主色，与筛选生效同一个表达 */
   const active = anchorBehavior === 'modal' || detailsBehavior === 'modal';
-  /** 正文里有没有锚点或折叠块：两类都没有时面板给空态，不留空白壳 */
+  /** 正文里有没有锚点或折叠块：两类都没有时按钮置灰，弹层只给一句空态 */
   const hasContent = hasAnchorLinks || hasDetailBlocks;
   /** 范围口径只在「弹窗预览」这一档下才有意义：原地展开 / 跳过去时不切入子预览，前后切换谈不上 */
   const anchorScopeDisabled = anchorBehavior !== 'modal';
   const detailsScopeDisabled = detailsBehavior !== 'modal';
 
+  /** 空态下提示文案落在按钮 tooltip 上，不再画一层主色激活态 */
+  let buttonHint = '文档内交互方式';
+
+  if (active) {
+    buttonHint = '文档内交互方式（有弹窗预览）';
+  } else if (!hasContent) {
+    buttonHint = '这篇正文没有可设置的锚点或折叠块';
+  }
+
   return (
     <IconPopoverButton
       active={active}
-      hint={active ? '文档内交互方式（有弹窗预览）' : '文档内交互方式'}
+      disabled={!hasContent}
+      hint={buttonHint}
       icon={<IconHandClick size={ICON_SIZE} stroke={ICON_STROKE} />}
       label="文档内交互方式"
       onChange={onChange}
