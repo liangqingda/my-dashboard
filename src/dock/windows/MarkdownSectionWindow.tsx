@@ -32,6 +32,7 @@ import {
 } from '@/components/modals/MarkdownPreviewModal/utils/details-blocks';
 import type { FreeModalDock } from '@/components/modals/FreeModal/types';
 import { NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE } from '@/tech/records/constants';
+import { isStudyScope, type StudyScope } from '@/utils/study-notes';
 
 import { NOTE_SECTION_FOCUS } from '@/pages/EnglishReviewNotes/utils/section-focus';
 import { NOTES_STORAGE_SCOPE as GOV_JOB_NOTES_SCOPE } from '@/pages/GovJobNotes/constants';
@@ -43,6 +44,7 @@ import { isSameDockedNote, markdownDockDraft } from '../utils/dock-content';
 
 import { useDockEnglishMarkdownNote } from './hooks/useDockEnglishMarkdownNote';
 import { useDockGovJobMarkdownNote } from './hooks/useDockGovJobMarkdownNote';
+import { useDockStudyMarkdownNote } from './hooks/useDockStudyMarkdownNote';
 import { useDockTechMarkdownNote } from './hooks/useDockTechMarkdownNote';
 import type { DockMarkdownNote } from './types';
 
@@ -270,10 +272,26 @@ const GovJobSectionBody = ({ entry, onRequestClose }: BodyProps) => {
   );
 };
 
+/** 学习笔记子区块窗：只读，保留文件列表、刷新与内链，不带编辑 / 归档 / 章节定位 */
+const StudySectionBody = ({ entry, onRequestClose }: BodyProps) => {
+  const { snapshot } = entry;
+  const note = useDockStudyMarkdownNote({
+    scope: snapshot.storageScope as StudyScope,
+    title: snapshot.noteTitle,
+    relativePath: snapshot.relativePath,
+  });
+
+  return <SectionBodyShared entry={entry} note={note} onRequestClose={onRequestClose} />;
+};
+
 /** 后备路径按仓库分派 */
 const MarkdownSectionWindowBody = ({ entry, ...rest }: BodyProps) => {
   if (entry.snapshot.storageScope === TECH_NOTES_SCOPE) {
     return <TechSectionBody entry={entry} {...rest} />;
+  }
+
+  if (isStudyScope(entry.snapshot.storageScope)) {
+    return <StudySectionBody entry={entry} {...rest} />;
   }
 
   if (entry.snapshot.storageScope === GOV_JOB_NOTES_SCOPE) {
