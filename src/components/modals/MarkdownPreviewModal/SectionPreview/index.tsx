@@ -40,6 +40,8 @@ import FreeModal from '@/components/modals/FreeModal';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
+import { DOCK_NESTED_MODAL_Z_INDEX } from '@/dock/constants';
+import { useDockWindowHosted } from '@/dock/dock-window/host-context';
 import { cx } from '@/utils/cx';
 
 import type {
@@ -86,6 +88,11 @@ const SectionPreview = ({
   storageScope,
   variant,
 }: SectionPreviewProps) => {
+  /**
+   * 挂在坞窗子树里时，这层子预览叠在所属坞窗（1000）之上：抬到二层弹窗档（1001），
+   * 否则被铺满的坞窗压住，表现就是「点开了却看不见、点了没反应」。页面弹窗保持默认档。
+   */
+  const hostedInDockWindow = useDockWindowHosted();
   const section =
     index !== null && index < sections.length ? sections[index] : null;
   /** 这一段自己的阅读位置键：同一篇的各区块各记一套，换块 / 重开不互相串 */
@@ -360,6 +367,7 @@ const SectionPreview = ({
        * 快捷键与焦点陷阱让位，一次按键只收这一层；与引用层、确认层同一口径。
        */
       topLayer
+      zIndex={hostedInDockWindow ? DOCK_NESTED_MODAL_Z_INDEX : undefined}
     >
       {/* 刷新所属整篇期间：盖住这一整扇，这一段的正文留在下面不撤 */}
       <RefreshMask visible={refreshing} />
