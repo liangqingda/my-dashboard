@@ -15,11 +15,11 @@
 | 新增 / 拆分文件、决定函数 / 类型 / 常量放哪、import 分组；给变量 / 类型 / 回调 / 常量起名或改名 | `docs/code-splitting.md` / `docs/naming.md` |
 | 想写一段「好像别处也有」的工具函数（错误文案、时间、class、复制） | `docs/shared-utils.md` |
 | 想新装一个依赖，或想自己写一段「社区 / `@mantine/hooks` 好像也有」的函数、hook | `docs/dependencies.md` |
-| 新写任何 UI（含动画、过渡、入场退场、`transitionProps`）：直接用组件库还是封 `FreeXxx`、公共组件放哪个分类目录、业务表格 / 弹窗怎么落；或新增 / 改网格、列表、缩略图、视频 / 图片预览、逐条毛玻璃 | `docs/ui-components.md` / `docs/motion.md` / `docs/memory.md` |
+| 新写任何 UI（含动画、过渡、入场退场、`transitionProps`）：直接用组件库还是封 `FreeXxx`、公共组件放哪个分类目录、业务表格 / 弹窗怎么落；或新增 / 改网格、列表、缩略图、视频 / 图片预览、逐条毛玻璃 | `docs/ui-components.md` / `best-motion` / `docs/motion.md` / `docs/memory.md` |
 | 使用 Badge 或自写 tag、调整徽标 / tag 的底色与语义色（浅底深字、variant 取舍）；改网格瓦片末行的状态徽标（`GridTile` 统一渲染的 Badge） | `docs/badge.md` |
 | 给弹窗接「收起到程序坞」、改程序坞停靠 / 动画 / 层级、新增 / 改右下角悬浮按钮、新增可收起窗口类别 | `src/dock/README.md` |
 | 改全站设置（毛玻璃浓度、网站背景、收坞按钮口径、预览续读 / 续播）、动顶栏设置入口 | `src/settings/README.md` / `src/layouts/SystemSettings/README.md` |
-| 想抽公共 / 判一段 UI 与逻辑各自该不该提、提到哪一层（整块、只提 UI 壳、只提逻辑），或判两段「看着像」的东西该不该合成一个 | `docs/reuse-boundaries.md` |
+| 想抽公共 / 判一段 UI 与逻辑各自该不该提、提到哪一层（整块、只提 UI 壳、只提逻辑），或判两段「看着像」的东西该不该合成一个 | `best-reuse-boundaries` / `docs/reuse-boundaries.md` |
 | 新建或改造任何 Markdown / 文档预览，动弹窗排版 / 标题导航 / 全屏 / header 操作 | `src/components/modals/MarkdownPreviewModal/README.md` |
 | 新建或改造某类文档的编辑器、改块解析与回写、跑 `pnpm check:md` | `best-markdown-editing` / `docs/markdown-editing.md` |
 | 新建或修改规范、判一条规则该落 `docs/` 还是某处 README、记经验 | `best-docs` / `docs/doc-writing.md` |
