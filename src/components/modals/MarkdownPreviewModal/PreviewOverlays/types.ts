@@ -10,7 +10,6 @@ import type {
   MarkdownPreviewRemove,
   MarkdownPreviewSectionFocus,
 } from '../types';
-import type { MarkdownPreviewFilter } from '../types/filter';
 
 /**
  * 预览上层两层浮窗（删除确认 / 子区域预览）的入参：
@@ -60,11 +59,6 @@ export type PreviewOverlaysProps = {
    * 不传则子预览不出现列表按钮。
    */
   documents?: MarkdownPreviewDocuments;
-  /**
-   * 主预览筛选槽的关键词一半：两层子预览在自己正文上打标 + 命中导航，不接整篇裁剪。
-   * 不传则子预览不出筛选按钮。
-   */
-  keywordFilter?: MarkdownPreviewFilter;
   /**
    * 正文的重新取数动作（主预览的那一份，不先收子预览）：子预览 header 的刷新按钮刷的是
    * 这一段所属的整篇笔记，重取后 `anchorBlocks` / `detailBlocks` 重新解析，这一段按区块 key

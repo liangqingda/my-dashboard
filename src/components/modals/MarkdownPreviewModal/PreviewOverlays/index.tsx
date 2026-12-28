@@ -35,7 +35,6 @@ const PreviewOverlays = ({
   dockable,
   dockOrigin = 'page',
   documents,
-  keywordFilter,
   nestedIn,
   onOpenNote,
   onRefresh,
@@ -127,7 +126,6 @@ const PreviewOverlays = ({
         dockOrigin={dockOrigin}
         documents={documents}
         index={anchorBlock.index}
-        keywordFilter={keywordFilter}
         memoryScope={sectionReadMemoryScope(storageScope, title)}
         nextLabel="下一个锚点区块"
         onClose={anchorBlock.close}
@@ -149,7 +147,6 @@ const PreviewOverlays = ({
         dockOrigin={dockOrigin}
         documents={documents}
         index={detailBlock.index}
-        keywordFilter={keywordFilter}
         memoryScope={sectionReadMemoryScope(storageScope, title)}
         nextLabel="下一个折叠块"
         onClose={detailBlock.close}
