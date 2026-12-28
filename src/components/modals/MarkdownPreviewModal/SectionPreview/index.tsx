@@ -355,6 +355,11 @@ const SectionPreview = ({
       onClose={onClose}
       opened={section !== null}
       title={heading}
+      /*
+       * 子区块弹窗叠在主预览（及其引用层栈）之上：登记为最上层，底下各层把 Esc / 空格 /
+       * 快捷键与焦点陷阱让位，一次按键只收这一层；与引用层、确认层同一口径。
+       */
+      topLayer
     >
       {/* 刷新所属整篇期间：盖住这一整扇，这一段的正文留在下面不撤 */}
       <RefreshMask visible={refreshing} />
