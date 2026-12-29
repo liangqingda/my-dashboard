@@ -29,7 +29,7 @@
 | 英语笔记与知识库、技术笔记、公考数据，按涉及的业务选读 | `src/pages/EnglishReviewNotes/README.md` / `src/tech/README.md` / `src/pages/GovJobNotes/README.md` |
 | 新增或修改本机目录浏览、文件操作、媒体接口与磁盘管理 | `src/pages/Files/README.md` |
 | 收尾 / 提交 / 交付前 | `docs/self-check.md` |
-| 自审 / 开发中遇到工具兜不住、容易返工的常见小坑，对照已积累条目修复并补记 | `docs/lessons.md` |
+| 自审 / 开发中遇到工具兜不住、容易返工的常见小坑，对照已积累条目修复并补记 | `docs/lessons.md`（收录判据见 `best-docs`「经验记录」） |
 
 ## 硬约束速览
 
