@@ -6,9 +6,11 @@
  * 磁盘上。浏览器报 `Failed to fetch dynamically imported module`，`React.lazy` 的 promise
  * 直接 reject，没有兜底就是整页白屏。
  *
- * 这里只做「判定 + 整页重载一次」：文件名本身已经不存在，重试同一个 URL 没有意义，唯一的
- * 出路是拿一份新 `index.html`；同一版只自动重载一次，第二次失败原样抛给
- * `AppErrorBoundary` 显示兜底页，避免坏产物把页面刷成无限循环。
+ * 这里只做「判定 + 提示 + 整页重载一次」：文件名本身已经不存在，重试同一个 URL 没有意义，
+ * 唯一的出路是拿一份新 `index.html`。重载前先把「正在刷新」的提示翻给 `StaleChunkNotice`
+ * 并留一小段时间让它落到屏幕上——直接 reload 的话用户看到的是页面闪一下，看不出为什么。
+ * 同一版只自动重载一次，第二次失败原样抛给 `AppErrorBoundary` 显示兜底页，避免坏产物把页面
+ * 刷成无限循环。
  */
 
 import { getErrorMessage } from '@/utils/error';
@@ -24,6 +26,45 @@ const CHUNK_ERROR_PATTERNS = [
 
 /** 自动重载的去重键：一版构建只重载一次，换一版构建键自然就不同 */
 const RELOAD_MARKER = `app:chunk-reload:${__BUILD_ID__}`;
+
+/**
+ * 提示落到屏幕上之后才整页重载：留这一小段，用户至少知道「是页面更新了」，
+ * 而不是看着页面闪一下就没了。
+ */
+export const STALE_CHUNK_RELOAD_DELAY_MS = 1000;
+
+/** 是否正有一次「产物过期」的整页重载在路上；`StaleChunkNotice` 靠它决定要不要出提示 */
+let staleChunkPending = false;
+
+/** 看这个状态的订阅者（提示组件挂载 / 卸载时进出） */
+const staleChunkListeners = new Set<() => void>();
+
+/**
+ * 订阅「正在为过期产物重载」。函数本身是模块级常量，可以直接交给 `useSyncExternalStore`。
+ */
+export const subscribeStaleChunk = (listener: () => void): (() => void) => {
+  staleChunkListeners.add(listener);
+
+  return () => {
+    staleChunkListeners.delete(listener);
+  };
+};
+
+/** 读当前状态，作 `useSyncExternalStore` 的快照函数 */
+export const isStaleChunkPending = (): boolean => staleChunkPending;
+
+/** 翻起提示：一次页面加载里最多翻一次，重载后整棵树重来 */
+const markStaleChunkPending = (): void => {
+  if (staleChunkPending) {
+    return;
+  }
+
+  staleChunkPending = true;
+
+  for (const listener of staleChunkListeners) {
+    listener();
+  }
+};
 
 /** 整页重载，拿最新一版构建：chunk 失效兜底与「有新版本」提示共用这一个动作 */
 export const reloadPage = (): void => {
@@ -43,7 +84,7 @@ export const isChunkLoadError = (error: unknown): boolean => {
 };
 
 /**
- * 整页重载一次，返回是否真的发起了重载。
+ * 记录一次自动重载、翻起提示，返回是否真的发起了重载。
  *
  * 存储不可用（隐私模式 / 禁用存储）时不重载：拿不到去重标记就无从判断自己会不会循环，
  * 宁可停在兜底页让人手动刷。
@@ -59,7 +100,8 @@ const reloadOnceForStaleChunk = (): boolean => {
     return false;
   }
 
-  reloadPage();
+  markStaleChunkPending();
+  window.setTimeout(reloadPage, STALE_CHUNK_RELOAD_DELAY_MS);
 
   return true;
 };
@@ -74,7 +116,7 @@ export type ChunkLoadOptions = {
 };
 
 /**
- * 包一层「chunk 失效就整页重载一次」的加载器，供 `React.lazy` 与程序坞窗口注册表共用。
+ * 包一层「chunk 失效就先提示、再整页重载一次」的加载器，供 `React.lazy` 与程序坞窗口注册表共用。
  *
  * @param load 真正发起动态 import 的函数
  * @param options 见 `ChunkLoadOptions`

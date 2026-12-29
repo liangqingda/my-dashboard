@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 
 import BuildUpdateNotice from '@/components/feedback/BuildUpdateNotice';
 import PageLoading from '@/components/feedback/PageLoading';
+import StaleChunkNotice from '@/components/feedback/StaleChunkNotice';
 import PreviewDockActionsProvider from '@/dock/preview-actions/provider';
 import DockProvider from '@/dock/provider';
 import BasicLayout from '@/layouts/BasicLayout';
@@ -77,6 +78,7 @@ const App = () => (
             </Suspense>
           </BasicLayout>
           <BuildUpdateNotice />
+          <StaleChunkNotice />
         </DockProvider>
       </PreviewDockActionsProvider>
     </SettingsProvider>

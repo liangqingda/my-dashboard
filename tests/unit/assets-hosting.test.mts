@@ -5,15 +5,13 @@ import path from 'node:path';
 import { after, describe, it } from 'node:test';
 
 import {
-  RETAIN_MS,
   isAssetRequest,
-  isExpiredAsset,
-  pruneExpiredAssets,
+  pruneStaleAssets,
   resolveAssetContentType,
   resolveAssetFilePath,
 } from '../../server/shared/assets.ts';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 
 describe('产物路径与类型', () => {
   it('只接管 /assets/ 下的请求', () => {
@@ -40,29 +38,22 @@ describe('产物路径与类型', () => {
     assert.equal(resolveAssetFilePath('/repo/dist', '/assets/../../etc/passwd'), null);
     assert.equal(resolveAssetFilePath('/repo/dist', '/assets/%E0%A4%A'), null);
   });
-
-  it('保留窗口按 RETAIN_MS 算', () => {
-    const now = 1_800_000_000_000;
-
-    assert.equal(isExpiredAsset(now - DAY_MS, now), false);
-    assert.equal(isExpiredAsset(now - RETAIN_MS - 1, now), true);
-  });
 });
 
-describe('过期产物清理', () => {
+describe('上一版产物清理', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'dashboard-assets-'));
 
   after(() => {
     rmSync(dir, { force: true, recursive: true });
   });
 
-  it('删掉超出窗口的文件、留下刚写的与更深的目录', () => {
+  it('删掉构建开始前写的文件，本次写出的与更深目录同一口径', () => {
     const assetsDir = path.join(dir, 'assets');
     const nestedDir = path.join(assetsDir, 'chunks');
 
     mkdirSync(nestedDir, { recursive: true });
 
-    const now = Date.now();
+    const builtAt = Date.now();
     const stale = path.join(assetsDir, 'old-hash.js');
     const fresh = path.join(assetsDir, 'new-hash.js');
     const nestedStale = path.join(nestedDir, 'old-hash.css');
@@ -71,11 +62,11 @@ describe('过期产物清理', () => {
       writeFileSync(file, '');
     }
 
-    const old = new Date(now - RETAIN_MS - DAY_MS);
+    const old = new Date(builtAt - HOUR_MS);
     utimesSync(stale, old, old);
     utimesSync(nestedStale, old, old);
 
-    const removed = pruneExpiredAssets(dir, now);
+    const removed = pruneStaleAssets(dir, builtAt);
 
     assert.deepEqual(removed.toSorted(), ['old-hash.css', 'old-hash.js']);
     assert.equal(existsSync(stale), false);
@@ -83,7 +74,26 @@ describe('过期产物清理', () => {
     assert.equal(existsSync(fresh), true);
   });
 
+  it('mtime 正好等于构建开始时刻的文件保留（不算上一版）', () => {
+    const own = mkdtempSync(path.join(tmpdir(), 'dashboard-assets-equal-'));
+    const assetsDir = path.join(own, 'assets');
+
+    mkdirSync(assetsDir, { recursive: true });
+
+    const builtAt = Date.now();
+    const file = path.join(assetsDir, 'same-ms.js');
+    const sameMs = new Date(builtAt);
+
+    writeFileSync(file, '');
+    utimesSync(file, sameMs, sameMs);
+
+    assert.deepEqual(pruneStaleAssets(own, builtAt), []);
+    assert.equal(existsSync(file), true);
+
+    rmSync(own, { force: true, recursive: true });
+  });
+
   it('没有 assets 目录时什么都不做', () => {
-    assert.deepEqual(pruneExpiredAssets(path.join(dir, 'missing'), Date.now()), []);
+    assert.deepEqual(pruneStaleAssets(path.join(dir, 'missing'), Date.now()), []);
   });
 });

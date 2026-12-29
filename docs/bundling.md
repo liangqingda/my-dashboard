@@ -6,15 +6,19 @@
 
 ## 为什么旧标签页会白屏
 
-- 构建按内容重算文件名，`index.html` 换一批新名单，旧文件在 `dist/assets` 里消失；
-- 已经打开的标签页手里还是旧名单，切页 / 开程序坞窗口时请求的 chunk 已经不在了；
+- 构建按内容重算文件名，`index.html` 换一批新名单；
+- `dist/assets` 只留最新一版（上一版在构建结束时就被删掉），已经打开的标签页手里还是旧名单，
+  切页 / 开程序坞窗口时请求的 chunk 已经不在磁盘上；
 - `React.lazy` 的 promise reject，没有错误边界时 React 卸载整棵树——白屏，连顶栏都没了。
+
+旧产物不留是明确选择：按天保留会随构建次数堆成几百兆（本仓每天几十次构建），而旧标签页真正的
+需求窗口只有几分钟。代价由下面第一层兜底消化。
 
 ## 三层兜底
 
 | 层 | 落点 | 行为 |
 | --- | --- | --- |
-| chunk 取不到 | `@/utils/chunk-load` 的 `loadChunk` | 认出「模块加载失败」就整页重载一次拿新名单；同一版只刷一次，第二次失败原样抛出 |
+| chunk 取不到 | `@/utils/chunk-load` 的 `loadChunk` + `src/components/feedback/StaleChunkNotice` | 认出「模块加载失败」就铺满整屏提示「页面资源已更新，正在自动刷新…」，1 秒后整页重载一次拿新名单；同一版只刷一次，第二次失败原样抛出 |
 | 渲染出错 | `src/components/feedback/AppErrorBoundary` | 只换内容区，外壳与侧栏还在；`BasicLayout` 用 `key={pathname}` 挂它，换页即复位 |
 | 有新版本 | `src/components/feedback/BuildUpdateNotice` | 页面重新可见 / 窗口聚焦时比一次 `/version.json`，不一致弹常驻提示，**不自动刷新** |
 
@@ -29,12 +33,13 @@
 
 | 项 | 口径 |
 | --- | --- |
-| 保留旧产物 | `build.emptyOutDir = false`，构建不再清空 `dist/assets`；清空等于让旧标签页必然 404 |
-| 过期清理 | 每次构建结束（`closeBundle`）删掉 mtime 超过 3 天的文件，只碰 `dist/assets` |
+| 保留旧产物 | **不保留**：每次构建结束（`closeBundle`）删掉 mtime 早于本次构建开始的产物，`dist/assets` 里只剩这一版 |
+| 为什么还要 `emptyOutDir = false` | 删旧必须等整次构建写完之后：构建开始时清空，构建期间站点取不到文件，构建失败时连旧版本也没了 |
+| 只碰 `dist/assets` | 笔记快照目录（`dist/study` 等）由各自的快照插件清掉「这次没产出」的篇目，两者互不越界 |
 | 缺失资源 | `/assets/*` 找不到时回 `404 text/plain`，**不回 `index.html`**——SPA 回落会把 HTML 当模块发出去，报错指向 HTML，根本看不出是产物缺文件 |
 | 缓存头 | `/assets/*`（带内容 hash）→ `immutable` 一年；`index.html` / `/version.json` → `no-cache` |
 
-Express 使用共享的资源处理逻辑发出带 hash 的文件。Vite 构建插件负责过期清理。
+Express 使用共享的资源处理逻辑发出带 hash 的文件。Vite 构建插件在 `closeBundle` 删掉上一版产物。
 
 ## 第三方库分包（`vite.config.ts` 的 `build.rolldownOptions`）
 
@@ -86,7 +91,8 @@ Express 使用共享的资源处理逻辑发出带 hash 的文件。Vite 构建�
 ## 验证
 
 1. `pnpm build` → 打开页面 → 改任一页面文件 → 再 `pnpm build`；
-2. 在**没刷新**的页面切到刚改过的那页：应直接渲染成功（旧 chunk 还在），Network 里旧 chunk 是
-   `200` 而不是 `text/html`；
-3. 手动删掉一个在用的 chunk 再切页：应自动重载一次并恢复；同一版再失败才落到兜底页；
-4. `curl -I https://dashboard.com/assets/not-exists.js` 应是 `404` + `content-type: text/plain`。
+2. 构建完 `ls dist/assets | wc -l` 应只剩这一版的文件（百来个），不随构建次数增长；
+3. 在**没刷新**的页面切到刚改过的那页：应先出现「页面资源已更新，正在自动刷新…」，
+   约 1 秒后自动重载并渲染成功；同一版再失败才落到兜底页；
+4. 手动删掉一个在用的 chunk 再切页：同上，不出现白屏，Network 里旧 chunk 是 `404` 而不是 `text/html`；
+5. `curl -I https://dashboard.com/assets/not-exists.js` 应是 `404` + `content-type: text/plain`。

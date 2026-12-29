@@ -13,7 +13,8 @@
 
 ## 为什么不是「自动刷新」
 
-懒加载 chunk 真的取不到时，`@/utils/chunk-load` 会自己整页重载一次（那时页面已经不能用了）。
+懒加载 chunk 真的取不到时，`@/utils/chunk-load` 会先出 `StaleChunkNotice` 提示、
+1 秒后整页重载（那时页面已经不能用了）。
 这里的情况相反：页面还能用，只是有更新的版本。这一档必须交给用户，不能替他丢掉正在做的事。
 
 端点与构建标识由 `scripts/vite/build-version.ts` 提供，`/version.json` 不缓存（preview 默认

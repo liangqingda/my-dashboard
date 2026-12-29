@@ -104,9 +104,10 @@ const implicitScssModules = (): Plugin => ({
 export default defineConfig({
   build: {
     /*
-     * 不清空 `dist/assets`：构建按内容重算文件名并整体换一遍 `index.html`，
-     * 旧文件一删，已经打开的标签页切页时就请求不到自己的 chunk。
-     * 过期产物由 `scripts/vite/assets.ts` 按时间清理（保留 3 天）。
+     * 不在构建开始时清空 `dist`：产物只留最新一版，但删旧放在整次构建写完之后
+     * （`scripts/vite/assets.ts` 的 `closeBundle`）——中途清空等于构建期间站点取不到文件，
+     * 构建失败时连旧版本也没了。旧标签页手里的 chunk 消失后先出提示、1 秒再整页重载，
+     * 见 `@/utils/chunk-load` 与 `docs/bundling.md`。
      */
     emptyOutDir: false,
     /*

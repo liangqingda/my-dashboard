@@ -14,9 +14,6 @@ const ASSETS_DIR = 'assets';
 /** 带 hash 的文件内容不会变，可以直接让浏览器一年内不再回源 */
 const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
 
-/** 旧产物的保留窗口：撑住「页面开着不关」的那一两天，再久就让兜底页去重载 */
-export const RETAIN_MS = 3 * 24 * 60 * 60 * 1000;
-
 /** 产物扩展名 → Content-Type；不在表里的一律按二进制给 */
 const CONTENT_TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
@@ -41,10 +38,6 @@ const CONTENT_TYPES: Record<string, string> = {
 /** 按扩展名给 Content-Type */
 export const resolveAssetContentType = (filePath: string): string =>
   CONTENT_TYPES[path.extname(filePath).toLowerCase()] ?? 'application/octet-stream';
-
-/** 这个产物是否已经超出保留窗口 */
-export const isExpiredAsset = (mtimeMs: number, nowMs: number): boolean =>
-  nowMs - mtimeMs > RETAIN_MS;
 
 /** 请求的是不是 `/assets/` 下的产物 */
 export const isAssetRequest = (url: string): boolean => url.startsWith(ASSETS_PREFIX);
@@ -160,15 +153,16 @@ export const serveAsset = (
 };
 
 /**
- * 删掉超出保留窗口的产物，返回被删掉的文件名。
+ * 删掉不是本次构建写出的产物，返回被删掉的文件名。
  *
- * 只碰 `dist/assets/`，且只按修改时间判：本次构建写出的文件 mtime 就是现在，
- * 不会被自己删掉。
+ * 判定只看 mtime：本次构建写出的文件 mtime 不早于构建开始时刻，比它早的一律算上一版。
+ * 只在整次构建写完之后（`closeBundle`）调用——构建中途删文件等于把站点清空，
+ * 万一这次构建失败，旧页面也跟着没了。
  *
  * @param distDir 构建输出目录的绝对路径
- * @param nowMs 当前时间戳，测试里注入固定值
+ * @param builtAtMs 本次构建开始的时刻
  */
-export const pruneExpiredAssets = (distDir: string, nowMs: number): string[] => {
+export const pruneStaleAssets = (distDir: string, builtAtMs: number): string[] => {
   const assetsDir = path.join(distDir, ASSETS_DIR);
 
   if (!existsSync(assetsDir)) {
@@ -186,7 +180,7 @@ export const pruneExpiredAssets = (distDir: string, nowMs: number): string[] => 
         continue;
       }
 
-      if (!isExpiredAsset(statSync(fullPath).mtimeMs, nowMs)) {
+      if (statSync(fullPath).mtimeMs >= builtAtMs) {
         continue;
       }
 
