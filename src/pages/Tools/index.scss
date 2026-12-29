@@ -1,0 +1,41 @@
+/* 工具页：页面骨架（标题、内边距、整页不滚动）由 MenuContentLayout 负责，
+   命令条目与日志块归 ToolCard，这里只铺分组与凹槽底 */
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-lg);
+  min-width: 0;
+  border: 1px solid var(--app-line);
+  border-radius: var(--mantine-radius-md);
+  background: var(--app-content-well-bg);
+  padding: var(--app-space-lg);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-sm);
+}
+
+/* 折叠收起动画：max-height 由 useGroupBodyAnimation 按实测高度钉住再过渡（与服务页共用） */
+.body {
+  display: grid;
+  min-height: 0;
+  overflow: hidden;
+  transition: max-height 200ms var(--app-ease-exit);
+}
+
+.bodyCollapsed {
+  max-height: 0;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-sm);
+}
+
+.empty {
+  padding: var(--app-space-sm) 0;
+}

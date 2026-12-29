@@ -36,6 +36,10 @@ export const isLocalCapable = (): boolean => localCapable;
 export const canAirDrop = (): boolean =>
   localCapable && hostPlatform === 'darwin';
 
+/** 当前宿主是不是 macOS 本机接口：Apple 链路（真机安装等）只在这一档出可执行入口 */
+export const isDarwinLocal = (): boolean =>
+  localCapable && hostPlatform === 'darwin';
+
 /**
  * 设定能力状态。
  *

@@ -21,6 +21,7 @@ import {
   IconRepeat,
   IconSchool,
   IconServer,
+  IconTools,
 } from '@tabler/icons-react';
 
 import type { NavItem } from './types';
@@ -95,5 +96,6 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   /* 工具入口固定到侧栏底部：本身是一个菜单页，照样留在这一份里参与页面校验 */
+  { key: 'tools', label: '工具', to: '/tools', icon: IconTools, pinned: true },
   { key: 'dock', label: '程序坞', to: '/dock', icon: IconApps, pinned: true },
 ];

@@ -42,6 +42,7 @@ const TechFrontier = lazy(() =>
   loadChunk(() => import('@/pages/TechFrontier')),
 );
 const GovJobNotes = lazy(() => loadChunk(() => import('@/pages/GovJobNotes')));
+const Tools = lazy(() => loadChunk(() => import('@/pages/Tools')));
 
 const App = () => (
   <BrowserRouter>
@@ -55,6 +56,7 @@ const App = () => (
                 <Route element={<Services />} path="/services" />
                 <Route element={<Files />} path="/files" />
                 <Route element={<DockPage />} path="/dock" />
+                <Route element={<Tools />} path="/tools" />
                 <Route
                   element={<DatabasesPostgres />}
                   path="/databases/postgres"

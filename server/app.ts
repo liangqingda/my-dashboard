@@ -11,6 +11,7 @@ import { agentProxy } from './shared/agent-proxy.ts';
 import { localAgent } from './shared/local-agent.ts';
 import { techNotes } from './tech-notes/tech-notes.ts';
 import { studyNotes } from './study/study-notes.ts';
+import { tools } from './tools/tools.ts';
 
 /** 创建本机 API，供独立 HTTP 宿主使用。 */
 export const createApi = (root: string, mode: 'dev' | 'preview') => {
@@ -29,6 +30,7 @@ export const createApi = (root: string, mode: 'dev' | 'preview') => {
   app.use(studyNotes(root, 'grammar'));
   app.use(files(root));
   app.use(databases());
+  app.use(tools(root));
   app.use(agentProxy());
 
   return app;

@@ -1,0 +1,31 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-xs);
+  border: 1px solid var(--app-line);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  padding: var(--app-space-md);
+}
+
+.log {
+  max-height: 180px;
+  overflow: auto;
+  border: 1px solid var(--app-line);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--app-content-well-bg);
+  padding: var(--app-space-sm);
+
+  &[data-ok='false'] {
+    border-color: var(--mantine-color-red-light-border);
+  }
+}
+
+.logText {
+  margin: 0;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
