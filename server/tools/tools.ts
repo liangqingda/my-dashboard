@@ -13,6 +13,7 @@ import type { ServerResponse } from 'node:http';
 import { Router } from 'express';
 
 import { isSameOrigin } from '../shared/middleware-host.ts';
+import { readToolIcon, sendToolIcon } from './icon.ts';
 import { findToolCommand, listToolEntries } from './registry.ts';
 import { findLastRun, findToolRun, hasRunningTool, startToolRun } from './runs.ts';
 
@@ -68,6 +69,27 @@ export const tools = (_root: string): Router => {
     }
 
     sendJson(res, 200, run);
+  });
+
+  /* 卡片上的 App 图标：注册表写死的 PNG，文件没改就只回 304 */
+  router.get('/api/tools/:id/icon', async (req, res) => {
+    const tool = findToolCommand(req.params.id ?? '');
+
+    if (tool?.iconPath === undefined) {
+      sendJson(res, 404, { message: '这条命令没有图标' });
+
+      return;
+    }
+
+    const icon = await readToolIcon(tool.iconPath);
+
+    if (icon === null) {
+      sendJson(res, 404, { message: '图标文件不存在' });
+
+      return;
+    }
+
+    sendToolIcon(req, res, icon);
   });
 
   router.post('/api/tools/:id/run', (req, res) => {

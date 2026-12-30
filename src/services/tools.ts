@@ -65,7 +65,7 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
       return [];
     }
 
-    const { id, group, title, description, platform } = item;
+    const { id, group, title, description, iconUrl, platform } = item;
 
     if (
       typeof id !== 'string' ||
@@ -84,6 +84,8 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
         title,
         description,
         platform: platform as ToolEntry['platform'],
+        /* 老后端不认这个字段时给 null，页面按「没有自己的图标」用分组图标兜底 */
+        iconUrl: typeof iconUrl === 'string' ? iconUrl : null,
       },
     ];
   });

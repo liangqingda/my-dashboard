@@ -1,6 +1,7 @@
 /*
- * 工具卡片：白卡浮在凹槽上。左上角分组图标、标题与说明、底部状态一行，
- * 右上角压着两颗动作（日志 / 安装）。整块正文是触发入口，动作是它的兄弟节点。
+ * 工具卡片：白卡浮在凹槽上。左上角一枚大图标，图标右边是标题（顶边与图标对齐），
+ * 下面说明与底部状态一行，右上角压着两颗动作（日志 / 安装）。整块正文是触发入口，
+ * 动作是它的兄弟节点，所以标题那一行要给右上角留出宽度。
  */
 
 .card {
@@ -25,7 +26,7 @@
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   border-radius: inherit;
   padding: 14px var(--app-space-md) var(--app-space-md);
@@ -37,22 +38,48 @@
   cursor: not-allowed;
 }
 
-/* 分组图标：一枚方底圆角小片，染主色软底，与侧栏图标同一档观感 */
+/* 图标与标题并排：顶部对齐，标题吃掉剩下的宽度；右侧留出两颗动作的位置 */
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding-right: 52px;
+}
+
+/* 没有 App 图标时的兜底：一枚方底圆角小片，染主色软底，与侧栏图标同一档观感 */
 .chip {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
   background: var(--app-accent-soft);
   color: var(--app-accent);
 }
 
+/* 有 App 图标：满铺成品图标（自带圆角与底色），不再垫软底，避免两套底色叠在一起 */
+.chipApp {
+  overflow: hidden;
+  border-radius: 12px;
+  background: transparent;
+}
+
+.chipImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* 名称：单行尾部省略交给 FreeTruncatedText，这里只给字号与版式 */
 .name {
-  max-width: 100%;
-  margin-top: 10px;
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
   color: var(--app-ink);
   font-size: 0.9375rem;
   font-weight: 600;

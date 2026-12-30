@@ -17,12 +17,17 @@ export type ToolEntry = {
   id: string;
   /** 分组：归到哪一类工具 */
   group: ToolGroupKey;
-  /** 页面上的条目标题（如「Documents」） */
+  /** 页面上的条目标题（如「Documents App」） */
   title: string;
   /** 一句话说明：命令做什么、目标是什么 */
   description: string;
   /** 触发条件：只有 macOS 才渲染可执行入口（真机安装是 Apple 链路） */
   platform: 'darwin' | 'any';
+  /**
+   * 卡片上的放大图标（被操作 App 的成品图标）：同源取图地址，可直接当 `img` 的 `src`。
+   * `null` 表示这条命令没有自己的图标，页面用分组图标兜底。
+   */
+  iconUrl: string | null;
 };
 
 /** 一次运行的阶段：还在跑 / 成功退出 / 失败退出 */

@@ -1,5 +1,6 @@
 /**
- * 工具卡片：白卡浮在凹槽上——左上角一枚分组图标，下面标题与说明，右上角两颗动作（日志 / 安装）。
+ * 工具卡片：白卡浮在凹槽上——左上角一枚大图标（有 App 图标就用 App 的，没有用分组图标），
+ * 图标右边是标题、与图标顶边对齐，下面说明与状态一行，右上角两颗动作（日志 / 安装）。
  *
  * 整块卡片都是「点一下就装」的入口，所以正文那一块是 `UnstyledButton`；两颗动作是它的兄弟节点、
  * 压在右上角，点动作不会穿透到正文（兄弟之间不冒泡）。安装进行中安装按钮转圈，
@@ -12,6 +13,7 @@ import { IconDeviceMobileDown, IconHistory } from '@tabler/icons-react';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { isDarwinLocal } from '@/utils/app-mode';
+import { cx } from '@/utils/cx';
 
 import { GROUP_ICONS } from '../constants';
 
@@ -33,6 +35,8 @@ const ToolCard = ({
   const installDisabled = blocked || running || anotherRunning;
   const meta = resolveRunMeta(run, blocked);
   const GroupIcon = GROUP_ICONS[entry.group];
+  /** 成品图标地址；`null` 就退回分组图标 */
+  const { iconUrl } = entry;
 
   return (
     <div className={styles.card}>
@@ -43,15 +47,21 @@ const ToolCard = ({
         onClick={onInstall}
         type="button"
       >
-        <span className={styles.chip}>
-          <GroupIcon aria-hidden="true" size={20} />
+        <span className={styles.head}>
+          <span className={cx(styles.chip, iconUrl !== null && styles.chipApp)}>
+            {iconUrl === null ? (
+              <GroupIcon aria-hidden="true" size={24} />
+            ) : (
+              <img alt="" className={styles.chipImage} draggable={false} src={iconUrl} />
+            )}
+          </span>
+          <FreeTruncatedText
+            className={styles.name}
+            ellipsis="end"
+            position="top"
+            text={entry.title}
+          />
         </span>
-        <FreeTruncatedText
-          className={styles.name}
-          ellipsis="end"
-          position="top"
-          text={entry.title}
-        />
         <Text className={styles.description} component="span">
           {entry.description}
         </Text>

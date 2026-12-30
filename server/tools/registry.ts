@@ -20,6 +20,8 @@ export type ToolCommand = {
   description: string;
   /** 触发条件：只有 macOS 才渲染可执行入口 */
   platform: 'darwin' | 'any';
+  /** 卡片上放大图标：指向被操作 App 的 1024 PNG，缺省则页面用分组图标兜底 */
+  iconPath?: string;
   /** 子进程工作目录：命令里的相对路径、脚本自身的 cd 都落到这一层 */
   cwd: string;
   /** 可执行文件（按 PATH 解析，如 `bash`） */
@@ -34,14 +36,17 @@ export type ToolCommand = {
  * `documents-app` 是本机 iPhone 文件管理器 App：`bin/install` 生成工程 → 签名构建 →
  * 装到真机并启动。签名要用登录钥匙串里的开发者私钥，所以这条命令在受限环境下可能报
  * `errSecInternalComponent`；结果由回包带回，页面如实展示。
+ *
+ * `iconPath` 直接指 App 仓库里的 1024 底图：图标跟着 App 走，这里不另存副本。
  */
 const TOOL_REGISTRY: readonly ToolCommand[] = [
   {
     id: 'documents-install',
     group: 'install',
-    title: 'Documents',
+    title: 'Documents App',
     description: '把 documents-app 签名构建后安装到已配对的 iPhone，并启动',
     platform: 'darwin',
+    iconPath: '/Users/lqd/projects/documents-app/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png',
     cwd: '/Users/lqd/projects/documents-app',
     command: 'bash',
     args: ['bin/install'],
@@ -52,12 +57,16 @@ const TOOL_REGISTRY: readonly ToolCommand[] = [
 export const findToolCommand = (id: string): ToolCommand | undefined =>
   TOOL_REGISTRY.find((item) => item.id === id);
 
-/** 注册表对外的展示清单：去掉可执行文件与工作目录，只留页面要展示的字段 */
+/**
+ * 注册表对外的展示清单：去掉可执行文件与工作目录，只留页面要展示的字段。
+ * 图标给同源的取图地址（而非本机路径），页面直接拿去当 `img` 的 `src`。
+ */
 export const listToolEntries = (): ToolEntry[] =>
-  TOOL_REGISTRY.map(({ id, group, title, description, platform }) => ({
+  TOOL_REGISTRY.map(({ id, group, title, description, platform, iconPath }) => ({
     id,
     group,
     title,
     description,
     platform,
+    iconUrl: iconPath === undefined ? null : `/api/tools/${encodeURIComponent(id)}/icon`,
   }));
