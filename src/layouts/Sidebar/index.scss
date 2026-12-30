@@ -46,7 +46,7 @@
 
 .rail .list {
   gap: 6px;
-  padding-inline: 6px;
+  padding-inline: 5px;
 }
 
 /* 窄轨行：整行纵向居中，图标与标题上下排，槽宽按内容自适应 */
@@ -95,19 +95,20 @@
 }
 
 /*
- * 轨态状态口径：hover（非激活）只把标题提到主色，图标保持常态墨色；
- * 激活后图标与标题一起染主色。不铺底色、不挂左标线。
+ * 轨态常态：图标与标题压到淡一档的墨色（ink-soft），比展开态的标题墨色弱一档；
+ * hover 与激活都把图标和标题一起染主色。不铺底色、不挂左标线。
  * 悬停浮层（flyout）不在 `.rail` 下，仍走导航行只染字色的选中口径。
  * 选择器与下方 `.list .row` 各档同属三类、靠源码顺序与 `.rail` 多一档压过后者；
  * 只写 `.rail .row` 会被 `.list .row:hover` / `.list .row.active` 的底色盖回去。
  */
+.rail .row,
+.rail .row .groupLink {
+  color: var(--app-ink-soft);
+}
+
 .rail .list .row:hover {
   background: transparent;
   box-shadow: none;
-  color: inherit;
-}
-
-.rail .list .row:hover .labelText {
   color: var(--app-accent);
 }
 
@@ -117,27 +118,15 @@
   color: var(--app-accent);
 }
 
-.rail .list .row.active .labelText {
-  color: var(--app-accent);
-}
-
 .rail .list .row.active:hover {
   background: transparent;
   box-shadow: none;
   color: var(--app-accent);
 }
 
-.rail .list .row.active:hover .labelText {
-  color: var(--app-accent);
-}
-
-/* 轨态分组标题 hover：整行不提主色，只染标题文字，图标保持常态墨色 */
+/* 轨态分组标题 hover：图标与标题一起提到主色 */
 .rail .row .groupLink:hover {
   background: transparent;
-  color: var(--app-ink);
-}
-
-.rail .row .groupLink:hover .labelText {
   color: var(--app-accent);
 }
 
@@ -296,7 +285,7 @@
 .rail .groupLink .labelText {
   transform: none;
   opacity: 1;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   line-height: 1.2;
   white-space: nowrap;
 }
