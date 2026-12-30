@@ -5,8 +5,9 @@
  * 失败（最常见是密码不对）留在窗里就地重输，不把用户打回卡片重来。
  */
 
-import { useState } from 'react';
-import { Alert, Text } from '@mantine/core';
+import type { KeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Box, Text } from '@mantine/core';
 
 import FreeInput from '@/components/fields/FreeInput';
 import ConfirmModal from '@/components/modals/ConfirmModal';
@@ -29,36 +30,68 @@ const SigningAuthModal = ({
    */
   const [typedState, setTypedState] = useState({ opened: false, value: '' });
   const typed = typedState.opened === opened ? typedState.value : '';
+  /** 输入框本体：正文可能晚一拍挂载，聚焦自己来做（不靠 `autoFocus` 赌时机） */
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const setTyped = (value: string) => {
     setTypedState({ opened, value });
+  };
+
+  /* 打开即聚焦：这扇窗关了焦点陷阱，正文走过渡层挂载，所以下一拍再补一次聚焦 */
+  useEffect(() => {
+    if (!opened) {
+      return undefined;
+    }
+
+    inputRef.current?.focus();
+    const timer = window.setTimeout(() => inputRef.current?.focus());
+
+    return () => window.clearTimeout(timer);
+  }, [opened]);
+
+  /**
+   * 回车＝「授权并安装」：焦点就在输入框里，外壳那套键位会放过正在输入的元素，
+   * 所以这一下自己在字段上接。输入法组词中的回车是在确认候选词，不算提交。
+   */
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) {
+      return;
+    }
+
+    if (loading || typed === '') {
+      return;
+    }
+
+    event.preventDefault();
+    onConfirm(typed);
   };
 
   return (
     <ConfirmModal
       confirmDisabled={typed === ''}
       confirmLabel="授权并安装"
-      description="签名要用登录钥匙串里的开发者私钥。这里输一次登录密码：后端拿它解锁钥匙串、把 codesign 加进可信名单，之后系统不再弹窗。密码不写盘、不进运行日志。"
+      description="签名要用登录钥匙串里的私钥。输一次登录密码就交给后端授权，系统不再弹窗。"
       loading={loading}
       onCancel={onCancel}
       onConfirm={() => onConfirm(typed)}
       opened={opened}
       title={title}
+      trapFocus={false}
     >
-      <Text c="dimmed" mb={6} size="xs">
-        就是开机 / 锁屏解锁那个密码
-      </Text>
-      <FreeInput
-        ariaLabel="登录钥匙串密码"
-        autoFocus
-        onChange={setTyped}
-        placeholder="登录密码"
-        type="password"
-        value={typed}
-        width="100%"
-      />
+      <Box mt="sm">
+        <FreeInput
+          ariaLabel="登录钥匙串密码"
+          inputRef={inputRef}
+          onChange={setTyped}
+          onKeyDown={handleKeyDown}
+          placeholder="登录密码，回车即授权"
+          type="password"
+          value={typed}
+          width="100%"
+        />
+      </Box>
       {error === null ? null : (
-        <Alert color="red" mt={10} title="没有授权" variant="light">
+        <Alert color="red" mt="sm" title="没有授权" variant="light">
           <Text className={styles.errorText} size="sm">
             {error}
           </Text>
