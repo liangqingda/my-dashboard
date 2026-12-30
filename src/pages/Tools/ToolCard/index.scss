@@ -29,7 +29,8 @@
   gap: 8px;
   min-width: 0;
   border-radius: inherit;
-  padding: 14px var(--app-space-md) var(--app-space-md);
+  /* 上下比左右小 2px：大图标顶边对齐，竖向留白少一档更紧凑 */
+  padding: 12px 14px;
   color: inherit;
   text-align: left;
 }
