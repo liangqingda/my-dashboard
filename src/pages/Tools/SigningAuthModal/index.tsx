@@ -17,6 +17,7 @@ import type { SigningAuthModalProps } from './types';
 import styles from './index.scss';
 
 const SigningAuthModal = ({
+  confirmLabel,
   error,
   loading,
   onCancel,
@@ -50,7 +51,7 @@ const SigningAuthModal = ({
   }, [opened]);
 
   /**
-   * 回车＝「授权并安装」：焦点就在输入框里，外壳那套键位会放过正在输入的元素，
+   * 回车＝点确认：焦点就在输入框里，外壳那套键位会放过正在输入的元素，
    * 所以这一下自己在字段上接。输入法组词中的回车是在确认候选词，不算提交。
    */
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -69,7 +70,7 @@ const SigningAuthModal = ({
   return (
     <ConfirmModal
       confirmDisabled={typed === ''}
-      confirmLabel="授权并安装"
+      confirmLabel={confirmLabel}
       description="签名要用登录钥匙串里的私钥。输一次登录密码就交给后端授权，系统不再弹窗。"
       loading={loading}
       onCancel={onCancel}

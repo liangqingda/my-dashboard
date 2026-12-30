@@ -8,11 +8,18 @@
  *
  * 密码只经环境变量下发：命令行参数会出现在 `ps` 里，环境变量不会；密码也不进日志、不落盘，
  * 用完只留在这一次函数调用里。
+ *
+ * 补过的分区列表会留在钥匙串条目上，所以授权只值得做一次：成了一次就在仓库外记一笔标记
+ * （`~/.config/my-dashboard/signing.json`，只有时间戳、没有密码），之后点安装不再问密码。
+ * 标记丢了、或系统窗又冒出来，页面上的「重新授权签名」会再走一遍这条路。
  */
 
 import { spawn } from 'node:child_process';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
+
+import { isObject } from '../shared/is-object.ts';
 
 /** 登录钥匙串：开发者私钥放在这里，解锁与改分区列表都对着它 */
 const LOGIN_KEYCHAIN = path.join(homedir(), 'Library', 'Keychains', 'login.keychain-db');
@@ -32,6 +39,9 @@ const OUTPUT_TAIL_CHARS = 2_000;
 
 /** 给用户看的一句话原因上限，避免把路径糊满提示 */
 const FAILURE_MESSAGE_CHARS = 160;
+
+/** 授权标记的落点：跟运行记录同一处配置目录，都不进仓库 */
+const AUTH_FILE = path.join(homedir(), '.config', 'my-dashboard', 'signing.json');
 
 /** 授权结果：成了就起进程，没成把原因回给页面就地显示 */
 export type SigningAuthResult = { ok: true } | { ok: false; message: string };
@@ -119,7 +129,7 @@ const describeFailure = (output: string, fallback: string): string => {
  * 用登录密码把签名授权办好：解锁钥匙串 → 给签名工具补上分区列表。
  *
  * 两步都不改用户资料以外的东西：分区列表是钥匙串条目本来的授权口径，补上之后
- * codesign 不用每次问密码；重复执行结果相同，所以每次安装都跑一遍也无副作用。
+ * codesign 不用每次问密码；重复执行结果相同，所以标记没建上时跑第二遍也无副作用。
  *
  * @param password 页面收下来的登录密码
  */
@@ -146,4 +156,40 @@ export const authorizeSigning = async (password: string): Promise<SigningAuthRes
   }
 
   return { ok: true };
+};
+
+/**
+ * 之前授权过没有：读落盘标记，读不到或内容不像就当没有。
+ *
+ * 标记只说明「这台机器上跑过一次成功的授权」，不代表钥匙串此刻还认那套授权——
+ * 换钥匙串、重装系统之后标记还在但授权已失效，所以它只用来省掉重复输密码，
+ * 真出问题时走页面上的「重新授权签名」重来一次。
+ */
+export const hasSigningAuth = async (): Promise<boolean> => {
+  try {
+    const parsed: unknown = JSON.parse(await readFile(AUTH_FILE, 'utf8'));
+
+    return isObject(parsed) && typeof parsed.authorizedAt === 'number';
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * 记下「授权过了」：只写时间戳，不写密码。
+ *
+ * 写不进去不影响这次的安装——授权本身已经在钥匙串里生效了，只是下次还得再输一遍密码，
+ * 所以在服务端留一行痕迹就够了，不把这条成功变成失败。
+ */
+export const rememberSigningAuth = async (): Promise<void> => {
+  try {
+    await mkdir(path.dirname(AUTH_FILE), { mode: 0o700, recursive: true });
+    await writeFile(AUTH_FILE, JSON.stringify({ authorizedAt: Date.now() }), {
+      mode: 0o600,
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+
+    process.stderr.write(`[tools] 签名授权标记落盘失败：${reason}\n`);
+  }
 };

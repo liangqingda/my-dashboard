@@ -33,6 +33,11 @@ export type ToolEntry = {
    * 密码框改成在站点里收（而不是 macOS 的系统弹窗），页面据此决定点安装时先开授权窗。
    */
   needsKeychain: boolean;
+  /**
+   * 这台机器上已经授权过签名：授权成功的标记留在仓库外，之后点安装不再问密码。
+   * 页面据 `needsKeychain && !keychainAuthorized` 判断这次要不要先开授权窗。
+   */
+  keychainAuthorized: boolean;
 };
 
 /**

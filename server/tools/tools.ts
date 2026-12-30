@@ -5,6 +5,9 @@
  * 真机安装共用 Xcode 构建产物，两条并发会互相覆盖。命令与路径来自注册表，
  * 请求体只带一样东西：签名类命令的登录钥匙串密码（其余命令不吃请求体）。
  *
+ * 密码只在授权那一步要：授权成功会在仓库外记一笔标记，之后点安装不再问密码；
+ * 标记丢了或系统窗又冒出来，走 `POST /api/tools/:id/keychain` 单独重授权一次。
+ *
  * 触发只负责起进程并回 202：装真机要跑几分钟，页面关掉弹窗后还得继续跑，
  * 进度走 `GET /api/tools/runs/:runId` 轮询，不把这个请求挂到进程结束。
  */
@@ -18,7 +21,7 @@ import { readJsonBody } from '../shared/read-json-body.ts';
 import { readToolIcon, sendToolIcon } from './icon.ts';
 import { findToolCommand, listToolEntries } from './registry.ts';
 import { findLastRun, findToolRun, hasRunningTool, startToolRun } from './runs.ts';
-import { authorizeSigning } from './signing.ts';
+import { authorizeSigning, hasSigningAuth, rememberSigningAuth } from './signing.ts';
 
 /**
  * 钥匙串密码不对 / 没给时的业务码：页面据此把原因留在授权窗里就地重输，
@@ -66,8 +69,8 @@ const readKeychainPassword = async (req: IncomingMessage): Promise<string> => {
 export const tools = (_root: string): Router => {
   const router = Router();
 
-  router.get('/api/tools', (_req, res) => {
-    sendJson(res, 200, { tools: listToolEntries() });
+  router.get('/api/tools', async (_req, res) => {
+    sendJson(res, 200, { tools: await listToolEntries() });
   });
 
   /* 按运行 id 查进度：弹窗里按固定间隔轮询的就是它，跑完那一刻也仍能查到 */
@@ -151,31 +154,81 @@ export const tools = (_root: string): Router => {
       const keychainPassword = await readKeychainPassword(req);
 
       if (keychainPassword === '') {
-        sendJson(res, 400, {
-          code: KEYCHAIN_PASSWORD_CODE,
-          message: '签名安装要先给登录钥匙串密码',
-        });
+        /* 授权过一次就不再问密码：标记在就照常起进程，省掉每次输密码那一步 */
+        if (!(await hasSigningAuth())) {
+          sendJson(res, 400, {
+            code: KEYCHAIN_PASSWORD_CODE,
+            message: '签名安装要先给登录钥匙串密码',
+          });
 
-        return;
-      }
+          return;
+        }
+      } else {
+        const auth = await authorizeSigning(keychainPassword);
 
-      const auth = await authorizeSigning(keychainPassword);
+        if (!auth.ok) {
+          sendJson(res, 401, { code: KEYCHAIN_PASSWORD_CODE, message: auth.message });
 
-      if (!auth.ok) {
-        sendJson(res, 401, { code: KEYCHAIN_PASSWORD_CODE, message: auth.message });
+          return;
+        }
 
-        return;
-      }
+        await rememberSigningAuth();
 
-      /* 授权这一两秒里可能有人又点了一次：起进程前再确认一次单飞 */
-      if (hasRunningTool()) {
-        sendJson(res, 409, { message: '正在执行工具命令，请稍候' });
+        /* 授权这一两秒里可能有人又点了一次：起进程前再确认一次单飞 */
+        if (hasRunningTool()) {
+          sendJson(res, 409, { message: '正在执行工具命令，请稍候' });
 
-        return;
+          return;
+        }
       }
     }
 
     sendJson(res, 202, startToolRun(tool));
+  });
+
+  /* 只补签名授权、不起进程：系统窗又冒出来时，卡片上的「重新授权签名」走这里 */
+  router.post('/api/tools/:id/keychain', async (req, res) => {
+    const tool = findToolCommand(req.params.id ?? '');
+
+    if (!tool) {
+      sendJson(res, 404, { message: '未找到这条工具命令' });
+
+      return;
+    }
+
+    if (!isSameOrigin(req)) {
+      sendJson(res, 403, { message: '来源不可信' });
+
+      return;
+    }
+
+    if (!tool.needsKeychain) {
+      sendJson(res, 400, { message: '这条命令不用签名授权' });
+
+      return;
+    }
+
+    const keychainPassword = await readKeychainPassword(req);
+
+    if (keychainPassword === '') {
+      sendJson(res, 400, {
+        code: KEYCHAIN_PASSWORD_CODE,
+        message: '签名授权要先给登录钥匙串密码',
+      });
+
+      return;
+    }
+
+    const auth = await authorizeSigning(keychainPassword);
+
+    if (!auth.ok) {
+      sendJson(res, 401, { code: KEYCHAIN_PASSWORD_CODE, message: auth.message });
+
+      return;
+    }
+
+    await rememberSigningAuth();
+    sendJson(res, 200, { keychainAuthorized: true });
   });
 
   return router;

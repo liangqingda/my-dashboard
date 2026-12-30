@@ -8,8 +8,9 @@
  * 触发是「起进程 + 回一条运行记录」，进度靠轮询：弹窗只是这份日志的一扇窗，
  * 关掉它命令照跑、卡片上的安装按钮继续转圈（运行状态由 `useToolRuns` 在页面这一层持有）。
  *
- * 签名类命令（`needsKeychain`）点安装时先开一窗收登录钥匙串密码：密码在站内给，
+ * 签名类命令（`needsKeychain`）只在还没授权过时先开一窗收登录钥匙串密码：密码在站内给，
  * 后端拿它先解锁钥匙串并给 codesign 补上授权，起进程后才不会停下来弹 macOS 系统窗。
+ * 授权成功会记在仓库外，之后点安装直接起进程；系统窗又冒出来时走卡片上的「重新授权签名」。
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -22,6 +23,7 @@ import type { ToolEntry, ToolGroupKey } from '@/contracts/tools';
 import { useGroupBodyAnimation } from '@/hooks/useGroupBodyAnimation';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
+import { authorizeToolSigning } from '@/services/tools';
 import { isLocalCapable } from '@/utils/app-mode';
 import { cx } from '@/utils/cx';
 import { getErrorMessage } from '@/utils/error';
@@ -46,10 +48,15 @@ type LogView = {
   mode: 'live' | 'last';
 };
 
+/** 授权窗这次办的事：装之前顺手授权，还是只补授权（卡片上的「重新授权签名」） */
+type SigningMode = 'install' | 'authorize';
+
 /** 授权窗给的是哪一条命令：关窗只把 `opened` 翻成 false，留下它给退场动画继续用 */
 type SigningView = {
   /** 等着授权的命令 */
   entry: ToolEntry;
+  /** 这次是「授权并安装」还是「只授权」 */
+  mode: SigningMode;
   /** 是否开着 */
   opened: boolean;
 };
@@ -116,11 +123,16 @@ const Tools = () => {
     setSigningError(null);
   };
 
-  /** 点卡片或右上角安装按钮：签名类先收密码，其余直接起进程 */
+  /** 开授权窗：先清掉上一次的报错与转圈 */
+  const openSigning = (entry: ToolEntry, mode: SigningMode) => {
+    setSigningError(null);
+    setSigningView({ entry, mode, opened: true });
+  };
+
+  /** 点卡片或右上角安装按钮：没授权过的签名类先收密码，其余（含已授权）直接起进程 */
   const handleInstall = (entry: ToolEntry) => {
-    if (entry.needsKeychain) {
-      setSigningError(null);
-      setSigningView({ entry, opened: true });
+    if (entry.needsKeychain && !entry.keychainAuthorized) {
+      openSigning(entry, 'install');
 
       return;
     }
@@ -135,34 +147,60 @@ const Tools = () => {
     });
   };
 
-  /** 授权窗点「授权并安装」：后端拿密码先解锁钥匙串并给 codesign 授权，成了才起进程 */
+  /** 卡片上的「重新授权签名」：只补授权、不起进程，办完让清单重读一次把标记带回来 */
+  const handleAuthorize = (entry: ToolEntry) => {
+    openSigning(entry, 'authorize');
+  };
+
+  /** 授权窗点确认：装之前顺手授权，或者只补授权 */
   const handleSigningConfirm = (password: string) => {
     if (signingView === null || !signingView.opened) {
       return;
     }
 
-    const { entry } = signingView;
+    const { entry, mode } = signingView;
 
     setSigningLoading(true);
     setSigningError(null);
 
+    /* 两种模式共用收场：密码不对留在窗里重输，其它原因收窗弹提示 */
+    const settle = (err: unknown, fallback: string, title: string): void => {
+      const message = getErrorMessage(err, fallback);
+
+      if (err instanceof HttpError && err.code === KEYCHAIN_PASSWORD_CODE) {
+        setSigningError(message);
+
+        return;
+      }
+
+      closeSigning();
+      notify({ autoClose: false, color: 'red', message, title });
+    };
+
+    if (mode === 'authorize') {
+      void authorizeToolSigning(entry.id, password)
+        .then(() => {
+          closeSigning();
+          notify({
+            color: 'green',
+            message: '之后点安装不再问密码',
+            title: '签名授权已更新',
+          });
+          void refresh();
+        })
+        .catch((err: unknown) => settle(err, '授权签名失败', '授权未完成'))
+        .finally(() => setSigningLoading(false));
+
+      return;
+    }
+
     void startInstall(entry, password)
       .then(() => {
         closeSigning();
+        /* 授权成了，清单里的 `keychainAuthorized` 跟着变：重读一次，下次点安装不再问密码 */
+        void refresh();
       })
-      .catch((err: unknown) => {
-        const message = getErrorMessage(err, '触发安装失败');
-
-        /* 密码不对就留在窗里重输；其它原因（另一条在跑、网络不通）收回窗子弹提示 */
-        if (err instanceof HttpError && err.code === KEYCHAIN_PASSWORD_CODE) {
-          setSigningError(message);
-
-          return;
-        }
-
-        closeSigning();
-        notify({ autoClose: false, color: 'red', message, title: '安装未触发' });
-      })
+      .catch((err: unknown) => settle(err, '触发安装失败', '安装未触发'))
       .finally(() => {
         setSigningLoading(false);
       });
@@ -233,6 +271,7 @@ const Tools = () => {
                       }
                       entry={entry}
                       key={entry.id}
+                      onAuthorize={() => handleAuthorize(entry)}
                       onInstall={() => handleInstall(entry)}
                       onOpenLog={() => handleOpenLog(entry)}
                       run={runs[entry.id]}
@@ -262,6 +301,7 @@ const Tools = () => {
 
       {signingView === null ? null : (
         <SigningAuthModal
+          confirmLabel={signingView.mode === 'install' ? '授权并安装' : '授权'}
           error={signingError}
           loading={signingLoading}
           onCancel={closeSigning}
