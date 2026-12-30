@@ -28,3 +28,48 @@
   color: var(--app-ink-soft);
   font-size: 0.78rem;
 }
+
+/* 跑着时跟在日志末尾的三点：只表达「还在处理」，按循环指示那一档 1600ms 呼吸 */
+.waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.waitingDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: run-waiting-dot 1600ms var(--app-ease-standard) infinite;
+}
+
+/* 三点错开一拍：看起来像往前推，而不是整排一起闪 */
+.waitingDot:nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.waitingDot:nth-child(3) {
+  animation-delay: 400ms;
+}
+
+@keyframes run-waiting-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+/* 系统要求减少动态效果时不再呼吸，三点常亮照样说明「还在跑」 */
+@media (prefers-reduced-motion: reduce) {
+  .waitingDot {
+    animation: none;
+    opacity: 1;
+  }
+}

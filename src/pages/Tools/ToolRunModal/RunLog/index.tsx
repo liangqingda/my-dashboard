@@ -20,6 +20,8 @@ const RunLog = ({ loading, run }: RunLogProps) => {
   const stickRef = useRef(true);
 
   const output = run?.output ?? '';
+  /** 命令还在跑：日志末尾跟一枚呼吸的三点，说明「还在处理」而不是卡住了 */
+  const isRunning = run?.status === 'running';
 
   // 输出追加时追底；命令跑完不再变，这一段自然空转
   useEffect(() => {
@@ -30,7 +32,7 @@ const RunLog = ({ loading, run }: RunLogProps) => {
     }
 
     element.scrollTop = element.scrollHeight;
-  }, [output]);
+  }, [isRunning, output]);
 
   const handleScroll = () => {
     const element = logRef.current;
@@ -66,6 +68,13 @@ const RunLog = ({ loading, run }: RunLogProps) => {
       tabIndex={0}
     >
       {output === '' ? '（命令还没有输出）' : output}
+      {isRunning ? (
+        <span aria-label="安装进行中" className={styles.waiting} role="status">
+          <span className={styles.waitingDot} />
+          <span className={styles.waitingDot} />
+          <span className={styles.waitingDot} />
+        </span>
+      ) : null}
     </pre>
   );
 };
