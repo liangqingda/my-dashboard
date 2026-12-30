@@ -1,13 +1,14 @@
 /**
  * 工具卡片：白卡浮在凹槽上——左上角一枚大图标（有 App 图标就用 App 的，没有用分组图标），
- * 图标右边是标题、与图标顶边对齐，下面说明与状态一行，右上角两颗动作（日志 / 安装）。
+ * 图标右边是标题、与图标顶边对齐；标题下面一行「最近安装：时间 + 阶段徽标」，再下面是说明；
+ * 右上角两颗动作（日志 / 安装）。
  *
  * 整块卡片都是「点一下就装」的入口，所以正文那一块是 `UnstyledButton`；两颗动作是它的兄弟节点、
  * 压在右上角，点动作不会穿透到正文（兄弟之间不冒泡）。安装进行中安装按钮转圈，
  * 日志按钮照常可点：它看的是最近一次记录，正在跑的那次就是最新一条。
  */
 
-import { Text, UnstyledButton } from '@mantine/core';
+import { Badge, Text, UnstyledButton } from '@mantine/core';
 import { IconDeviceMobileDown, IconHistory } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
@@ -15,7 +16,7 @@ import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { isDarwinLocal } from '@/utils/app-mode';
 import { cx } from '@/utils/cx';
 
-import { GROUP_ICONS } from '../constants';
+import { GROUP_ICONS, STATUS_BADGES } from '../constants';
 
 import type { ToolCardProps } from './types';
 import { resolveRunMeta } from './utils';
@@ -37,6 +38,8 @@ const ToolCard = ({
   const GroupIcon = GROUP_ICONS[entry.group];
   /** 成品图标地址；`null` 就退回分组图标 */
   const { iconUrl } = entry;
+  /** 最近一次运行的阶段徽标；「跑不了」与「还没跑过」都没有阶段 */
+  const badge = meta?.kind === 'recent' ? STATUS_BADGES[meta.status] : null;
 
   return (
     <div className={styles.card}>
@@ -62,15 +65,19 @@ const ToolCard = ({
             text={entry.title}
           />
         </span>
+        {meta === null ? null : (
+          <span className={styles.meta}>
+            {meta.kind === 'blocked' ? meta.text : `最近安装：${meta.time}`}
+            {badge === null ? null : (
+              <Badge color={badge.color} size="xs" variant="light">
+                {badge.label}
+              </Badge>
+            )}
+          </span>
+        )}
         <Text className={styles.description} component="span">
           {entry.description}
         </Text>
-        {meta === null ? null : (
-          <span className={styles.meta}>
-            <span className={styles.dot} data-status={meta.status} />
-            {meta.text}
-          </span>
-        )}
       </UnstyledButton>
 
       <div className={styles.actions}>

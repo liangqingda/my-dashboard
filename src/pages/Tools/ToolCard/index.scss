@@ -93,7 +93,7 @@
   overflow-wrap: anywhere;
 }
 
-/* 底部状态一行：一枚状态点 + 一句话，放不下就折行（详细结果在日志弹窗里） */
+/* 标题下面那行：最近一次安装的时间与阶段徽标（没跑过就整行不出现） */
 .meta {
   display: flex;
   align-items: center;
@@ -102,26 +102,6 @@
   color: var(--app-ink-faint);
   font-size: 0.72rem;
   line-height: 1.4;
-}
-
-.dot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--app-line-strong);
-}
-
-.dot[data-status='running'] {
-  background: var(--app-accent);
-}
-
-.dot[data-status='success'] {
-  background: var(--app-status-ok);
-}
-
-.dot[data-status='failed'] {
-  background: var(--app-status-danger);
 }
 
 /* 右上角两颗动作：压在正文之上，日志在左、安装在右 */

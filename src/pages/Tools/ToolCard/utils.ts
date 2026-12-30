@@ -1,16 +1,18 @@
-import type { ToolRun } from '@/contracts/tools';
-import { formatDateTime, formatDuration } from '@/utils/format';
-
-/** 卡片底部那行状态：颜色档 + 一句话 */
-export type ToolRunMeta = {
-  /** 状态点颜色档：跟着最近一次的结果走，没跑过是中性档 */
-  status: 'running' | 'success' | 'failed' | 'idle';
-  /** 一句话：上次结果与时间，或还没跑过 */
-  text: string;
-};
+import type { ToolRun, ToolRunStatus } from '@/contracts/tools';
+import { formatDateTime } from '@/utils/format';
 
 /**
- * 卡片底部状态那一行；`null` 表示这行根本不出现（还没跑过的命令不占位置）。
+ * 卡片上的「最近安装」一行：
+ * - `blocked`：这台机器跑不了，只说明原因（没有时间可报）；
+ * - `recent`：最近一次运行的时间与阶段，阶段由卡片渲染成一枚徽标。
+ * 压根没跑过时不出现这一行（`resolveRunMeta` 回 `null`）。
+ */
+export type ToolRunMeta =
+  | { kind: 'blocked'; text: string }
+  | { kind: 'recent'; status: ToolRunStatus; time: string };
+
+/**
+ * 卡片上「最近安装」那一行。
  *
  * @param run 最近一次运行；`undefined` 表示还没跑过
  * @param blocked 当前宿主机跑不了这条命令：文案优先说这件事，别让用户点空
@@ -20,22 +22,12 @@ export const resolveRunMeta = (
   blocked: boolean,
 ): ToolRunMeta | null => {
   if (blocked) {
-    return { status: 'idle', text: '这条命令只能在 macOS 上执行' };
+    return { kind: 'blocked', text: '这条命令只能在 macOS 上执行' };
   }
 
   if (run === undefined) {
     return null;
   }
 
-  if (run.status === 'running') {
-    return {
-      status: 'running',
-      text: `正在安装 · ${formatDuration(run.durationMs / 1000)}`,
-    };
-  }
-
-  return {
-    status: run.status,
-    text: `${run.status === 'success' ? '上次成功' : '上次失败'} · ${formatDateTime(run.startedAt)}`,
-  };
+  return { kind: 'recent', status: run.status, time: formatDateTime(run.startedAt) };
 };

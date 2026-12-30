@@ -10,7 +10,8 @@ import { Badge, Button, Text } from '@mantine/core';
 
 import FreeModal from '@/components/modals/FreeModal';
 
-import { STATUS_BADGES } from './constants';
+import { STATUS_BADGES } from '../constants';
+
 import RunLog from './RunLog';
 import type { ToolRunModalProps } from './types';
 import { resolveRunMetaText } from './utils';
