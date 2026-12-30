@@ -75,11 +75,20 @@
   object-fit: cover;
 }
 
-/* 名称：单行尾部省略交给 FreeTruncatedText，这里只给字号与版式 */
-.name {
+/* 图标右边那一列：标题在上，「最近安装 · 时间 + 徽标」紧贴标题下面，整列与图标顶边对齐 */
+.titleBlock {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   min-width: 0;
   padding-top: 4px;
+}
+
+/* 名称：单行尾部省略交给 FreeTruncatedText，这里只给字号与版式 */
+.name {
+  width: 100%;
   color: var(--app-ink);
   font-size: 0.9375rem;
   font-weight: 600;

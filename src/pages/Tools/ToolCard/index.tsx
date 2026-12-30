@@ -58,23 +58,26 @@ const ToolCard = ({
               <img alt="" className={styles.chipImage} draggable={false} src={iconUrl} />
             )}
           </span>
-          <FreeTruncatedText
-            className={styles.name}
-            ellipsis="end"
-            position="top"
-            text={entry.title}
-          />
-        </span>
-        {meta === null ? null : (
-          <span className={styles.meta}>
-            {meta.kind === 'blocked' ? meta.text : `最近安装：${meta.time}`}
-            {badge === null ? null : (
-              <Badge color={badge.color} size="xs" variant="light">
-                {badge.label}
-              </Badge>
+          {/* 图标右侧那一列：标题在上，最近一次安装的时间与徽标紧贴标题下面 */}
+          <span className={styles.titleBlock}>
+            <FreeTruncatedText
+              className={styles.name}
+              ellipsis="end"
+              position="top"
+              text={entry.title}
+            />
+            {meta === null ? null : (
+              <span className={styles.meta}>
+                {meta.kind === 'blocked' ? meta.text : `最近安装：${meta.time}`}
+                {badge === null ? null : (
+                  <Badge color={badge.color} size="xs" variant="light">
+                    {badge.label}
+                  </Badge>
+                )}
+              </span>
             )}
           </span>
-        )}
+        </span>
         <Text className={styles.description} component="span">
           {entry.description}
         </Text>
