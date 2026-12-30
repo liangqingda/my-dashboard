@@ -42,7 +42,7 @@ export type NavItem = NavLinkItem | NavGroupItem;
 
 /** 侧栏入参 */
 export type SidebarProps = {
-  /** 是否收起：收起后收成只露图标的窄轨，文字与子项隐藏 */
+  /** 是否收起：收起后收成窄轨，条目纵向排图标 + 标题，子项收进 hover 浮层 */
   collapsed: boolean;
   /**
    * 单项悬停浮层是否启用：轨道单项 hover 浮出自身；

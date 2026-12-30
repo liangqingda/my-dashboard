@@ -26,46 +26,44 @@
 }
 
 /*
- * 图标轨态：标签作为整体横向滑出 / 滑入，不在收窄的盒子里被挤压。
- * body 在轨道态脱离布局、绝对叠在图标槽右侧，行内只留固定左槽里的顶层图标；
- * 标签只动 transform 与透明度，自身宽度不参与收缩。子项引导线与分组箭头一并撤掉。
+ * 图标轨态：条目纵向排布——图标在上、标题在下，整列居中；行高按内容撑开，
+ * 不再收成见方的图标块。body 回到正常布局，标签始终可见。子项引导线与分组箭头一并撤掉。
  */
 .row .body {
   min-width: 0;
 }
 
 .rail .body {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 36px;
+  position: static;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  overflow: hidden;
-  opacity: 0;
-  visibility: hidden;
+  min-width: 0;
+  overflow: visible;
+  opacity: 1;
+  visibility: visible;
 }
 
 .rail .list {
-  gap: 4px;
-  padding-inline: 5px;
+  gap: 6px;
+  padding-inline: 6px;
 }
 
-/*
- * 窄轨行：收成 32px 见方的图标块、水平居中；面板还在变宽 / 变窄时图标不跟着整行甩来甩去，
- * 只在这条轨宽内定位。槽宽与块同宽，图标在块内居中。
- */
+/* 窄轨行：整行纵向居中，图标与标题上下排，槽宽按内容自适应 */
 .rail .row {
-  width: 32px;
-  height: 32px;
+  width: 100%;
+  height: auto;
   margin-inline: auto;
-  padding-inline: 0;
+  padding: 6px 2px;
   border-radius: 8px;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  text-align: center;
 }
 
 .rail .row .iconSlot[data-position='left'] {
-  flex: 0 0 32px;
+  flex: 0 0 auto;
   margin-inline-end: 0;
 }
 
@@ -77,13 +75,28 @@
   display: none;
 }
 
-/* 轨道上分组只留图标：开合箭头不占位，主区图标走上面那条固定左槽 */
+/* 轨道上分组只留标题：开合箭头不占位，外层分组行与内层标题链接都收成纵向一列 */
 .rail .groupToggle {
   display: none;
 }
 
+.rail .groupRow {
+  flex-direction: column;
+  gap: 5px;
+  padding-inline: 2px;
+}
+
+.rail .groupRow .groupLink {
+  width: 100%;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  text-align: center;
+}
+
 /*
- * 轨道上 hover / 激活都不铺底色，只把图标染主色；激活靠绿色图标本身区分。
+ * 轨态状态口径：hover（非激活）只把标题提到主色，图标保持常态墨色；
+ * 激活后图标与标题一起染主色。不铺底色、不挂左标线。
  * 悬停浮层（flyout）不在 `.rail` 下，仍走导航行只染字色的选中口径。
  * 选择器与下方 `.list .row` 各档同属三类、靠源码顺序与 `.rail` 多一档压过后者；
  * 只写 `.rail .row` 会被 `.list .row:hover` / `.list .row.active` 的底色盖回去。
@@ -91,6 +104,10 @@
 .rail .list .row:hover {
   background: transparent;
   box-shadow: none;
+  color: inherit;
+}
+
+.rail .list .row:hover .labelText {
   color: var(--app-accent);
 }
 
@@ -100,9 +117,27 @@
   color: var(--app-accent);
 }
 
+.rail .list .row.active .labelText {
+  color: var(--app-accent);
+}
+
 .rail .list .row.active:hover {
   background: transparent;
   box-shadow: none;
+  color: var(--app-accent);
+}
+
+.rail .list .row.active:hover .labelText {
+  color: var(--app-accent);
+}
+
+/* 轨态分组标题 hover：整行不提主色，只染标题文字，图标保持常态墨色 */
+.rail .row .groupLink:hover {
+  background: transparent;
+  color: var(--app-ink);
+}
+
+.rail .row .groupLink:hover .labelText {
   color: var(--app-accent);
 }
 
@@ -256,10 +291,14 @@
     opacity 160ms var(--app-ease-standard);
 }
 
-/* 轨道态标签向左滑出并淡出；展开时反向滑回原位 */
-.rail .labelText {
-  transform: translateX(-16px);
-  opacity: 0;
+/* 轨态标题：字号单独压一档，单行居中排在图标下方 */
+.rail .labelText,
+.rail .groupLink .labelText {
+  transform: none;
+  opacity: 1;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 /*
@@ -360,7 +399,7 @@
 
 /*
  * 固定入口（程序坞这类工具页）：压在导航下方一条分隔线上，不跟上方列表一起滚。
- * 行样式、窄轨收成 32px 图标块、hover 浮层都沿用上面那套（它是同一份 `.list` + `.row`）。
+ * 行样式、窄轨纵向排图标 + 标题、hover 浮层都沿用上面那套（它是同一份 `.list` + `.row`）。
  * 本身是低频工具入口，弱一档处理：分隔线沿用侧栏边框色、字色取淡墨，
  * 保留分区感但不跟主列表入口争注意力；不用全局 footer 线，那枚令牌压在近白面板底上需要更浅一档。
  */

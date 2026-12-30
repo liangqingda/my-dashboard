@@ -1,7 +1,7 @@
 /**
  * 主导航列的收起状态：列宽固定为默认宽度，点右边缘的按钮在展开 / 收起之间对切。
  *
- * 收起态不是整条归零：收成 `SIDEBAR_RAIL_WIDTH` 宽的图标轨（只露图标）。
+ * 收起态不是整条归零：收成 `SIDEBAR_RAIL_WIDTH` 宽的图标轨（图标 + 标题纵向排布）。
  * 收起状态写进 localStorage（`app:sidebar`，值就是开关本身）；宽度落到 AppShell 根元素的
  * 两个 CSS 变量（`--app-shell-navbar-width` / `--app-shell-navbar-offset`），由 navbar 与
  * main 各自继承。窄屏（< `sm`）是抽屉，宽度归 AppShell 的媒体规则，这里把内联变量撤掉。

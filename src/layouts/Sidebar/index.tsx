@@ -28,6 +28,7 @@ import styles from './index.scss';
  *
  * 行级外观与预览弹窗的标题目录同一套：hover / 选中都走 `--app-nav-row-*` 令牌
  * （不铺底色、不挂左侧标线，选中靠主色字色区分），组件库默认的灰底与选中态不用。
+ * 窄轨条目纵向排布：图标在上、标题在下；hover 只高亮标题，激活后图标与标题一起高亮。
  */
 
 /** 固定到底部的那几条：与主列表分开渲染，主列表照旧只装可以滚的页面入口 */
@@ -50,11 +51,11 @@ const LINK_CLASS_NAMES = {
 };
 
 /**
- * 图标尺寸三档：窄轨里没有文字、只靠图标指路，比展开态放大一档；
+ * 图标尺寸三档：窄轨里图标独自指路，比展开态放大一档；
  * 展开态顶层与子项各一档，子项不跟顶层争重量。
  */
 export const SIDEBAR_ICON_SIZE = {
-  rail: 20,
+  rail: 28,
   parent: 15,
   child: 13,
 } as const;
@@ -323,7 +324,7 @@ const Sidebar = ({
           className={cx(styles.pinned, rail && styles.rail)}
           component="nav"
         >
-          {/* 与主列表同一份行样式：窄轨里同样收成 32px 图标块、hover 浮层照常 */}
+          {/* 与主列表同一份行样式：窄轨里同样纵向排图标 + 标题、hover 浮层照常 */}
           <div className={cx(styles.list, styles.pinnedList)}>
             {PINNED_NAV_ITEMS.map((item) => renderLeaf(item, false))}
           </div>
