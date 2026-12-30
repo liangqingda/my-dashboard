@@ -1,13 +1,13 @@
 /**
- * 工具卡片：一条命令的标题、说明、执行按钮与尾部输出。
+ * 工具卡片：一张可点的命令入口——标题、说明、平台标记与尾部输出。
  *
- * 命令跑完即退出：执行中按钮转 loading，结束后把退出码与尾部输出留在卡片下方；
- * 成功 / 失败另弹一条提示。同一时刻只跑一条，另一条在跑时本卡片按钮禁用。
+ * 整块卡片就是触发按钮：点卡片任意位置执行命令，不再单放一颗按钮；执行中卡片转 loading，
+ * 结束后把退出码与尾部输出留在卡片下方。同一时刻只跑一条，另一条在跑时本卡片禁用。
  */
 
 import { useState } from 'react';
-import { Badge, Button, Group, Text, Tooltip } from '@mantine/core';
-import { IconDownload } from '@tabler/icons-react';
+import { Badge, Group, UnstyledButton, Text } from '@mantine/core';
+import { IconDeviceMobile, IconLoader } from '@tabler/icons-react';
 
 import type { ToolRunOutcome } from '@/contracts/tools';
 import { runToolCommand } from '@/services/tools';
@@ -61,8 +61,23 @@ const ToolCard = ({ entry, running, anotherRunning, onStart, onEnd }: ToolCardPr
 
   const runDisabled = running || anotherRunning || blocked;
 
+  let actionHint = '点击执行安装';
+
+  if (blocked) {
+    actionHint = '这条命令只能在 macOS 上执行';
+  } else if (running) {
+    actionHint = '正在执行';
+  }
+
   return (
-    <div className={styles.card}>
+    <UnstyledButton
+      aria-label={`${entry.title}：${actionHint}`}
+      className={styles.card}
+      data-blocked={blocked}
+      disabled={runDisabled}
+      onClick={() => void handleRun()}
+      type="button"
+    >
       <Group justify="space-between" wrap="nowrap">
         <Group gap="sm" wrap="nowrap">
           <Text fw={600} size="sm">
@@ -73,18 +88,9 @@ const ToolCard = ({ entry, running, anotherRunning, onStart, onEnd }: ToolCardPr
           </Badge>
         </Group>
 
-        <Tooltip label={blocked ? '这条命令只能在 macOS 上执行' : undefined}>
-          <Button
-            disabled={runDisabled}
-            leftSection={<IconDownload size={14} />}
-            loading={running}
-            onClick={() => void handleRun()}
-            size="xs"
-            variant="light"
-          >
-            {running ? '执行中' : '执行'}
-          </Button>
-        </Tooltip>
+        <span className={styles.action}>
+          {running ? <IconLoader aria-hidden="true" className={styles.busy} size={16} /> : <IconDeviceMobile aria-hidden="true" size={16} />}
+        </span>
       </Group>
 
       <Text c="dimmed" size="xs">
@@ -96,7 +102,7 @@ const ToolCard = ({ entry, running, anotherRunning, onStart, onEnd }: ToolCardPr
           <pre className={styles.logText}>{outcome.output || outcome.message}</pre>
         </div>
       ) : null}
-    </div>
+    </UnstyledButton>
   );
 };
 
