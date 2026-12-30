@@ -271,11 +271,11 @@
 /*
  * 三态配色：展开列表、窄轨、悬停浮层共用这一份，三处不再各写一遍。
  * 1）常态：图标与标题一起压到 ink-soft（比展开态的标题墨色弱一档）；
- * 2）hover（未激活）：只有标题字提回墨色 ink，图标保持常态；
+ * 2）hover（未激活）：图标与标题一起提到墨色 ink（暗色主题下即那档偏白的亮色）；
  * 3）激活：图标染主色、标题字仍用墨色——选中项只绿图标，文字不上色。
  * 不铺底色、不挂左标线。浮层走 portal 拿不到 `.list` 的选择器，所以每条都并列写一份 `.flyout`。
  * 特异性：`.list .row:hover` 一类压掉组件库自带的灰底 hover，`.iconSlot` 是 `color: inherit`，
- * 行色变了图标才跟着变，标题由 `.labelText` 单独提色。
+ * 行色变了图标与标题一起跟着变。
  */
 .row,
 .row .groupLink {
@@ -285,11 +285,6 @@
 .list .row:hover,
 .flyout .row:hover {
   background: transparent;
-  color: var(--app-ink-soft);
-}
-
-.list .row:hover .labelText,
-.flyout .row:hover .labelText {
   color: var(--app-ink);
 }
 
@@ -309,13 +304,9 @@
   background: transparent;
 }
 
-/* 分组标题：hover 只提标题字、图标留在常态墨色；激活分组只绿图标 */
+/* 分组标题 hover：图标与标题一起提到墨色 ink；激活分组只绿图标 */
 .row .groupLink:hover {
   background: transparent;
-  color: var(--app-ink-soft);
-}
-
-.row .groupLink:hover .labelText {
   color: var(--app-ink);
 }
 
