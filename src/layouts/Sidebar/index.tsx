@@ -274,15 +274,7 @@ const Sidebar = ({
         >
           <HoverCard.Target>{trigger}</HoverCard.Target>
           <HoverCard.Dropdown className={styles.flyout}>
-            {/* 父项一行同样点入第一个子页；子项缩进挂在引导线下，层级与侧栏一致 */}
-            <Link
-              className={cx(styles.flyoutLink, styles.flyoutParent)}
-              onClick={onNavigate}
-              to={first.to}
-            >
-              <Icon size={15} stroke={1.9} />
-              <span className={styles.labelText}>{label}</span>
-            </Link>
+            {/* 浮层只列子项；子项缩进挂在引导线下，层级与侧栏一致 */}
             <div className={styles.flyoutChildren}>
               {children.map((child) => renderFlyoutLink(child, true))}
             </div>

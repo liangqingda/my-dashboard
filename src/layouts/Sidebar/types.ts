@@ -45,7 +45,7 @@ export type SidebarProps = {
   /** 是否收起：收起后收成窄轨，条目纵向排图标 + 标题，子项收进 hover 浮层 */
   collapsed: boolean;
   /**
-   * 悬停浮层是否启用：窄轨里分组 hover 浮出父项一行连同子项；
+   * 悬停浮层是否启用：窄轨里分组 hover 浮出子项；
    * 叶子项标题在轨内已可见，不浮出自身。
    */
   flyout: boolean;

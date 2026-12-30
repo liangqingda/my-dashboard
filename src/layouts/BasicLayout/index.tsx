@@ -40,7 +40,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
   const { collapsed, isDesktop, toggle: toggleSidebar } =
     useSidebarCollapse(shellRef);
   /**
-   * 悬停浮层：仅在桌面档、已收起时开——窄轨分组 hover 浮出父项与子级。
+   * 悬停浮层：仅在桌面档、已收起时开——窄轨分组 hover 浮出子项。
    */
   const flyout = collapsed && isDesktop;
 

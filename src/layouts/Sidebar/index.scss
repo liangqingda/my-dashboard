@@ -254,14 +254,6 @@
   text-decoration: none;
 }
 
-/* 分组浮层里的父项：同样点入第一个子页，字号与侧栏分组行看齐 */
-.flyoutParent {
-  padding: 6px 8px;
-  border-radius: var(--app-nav-row-radius);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
 /* 浮层里的子项：缩进挂在引导线下，与侧栏的父子层级同一个语言 */
 .flyoutChildren {
   margin-left: 10px;
@@ -277,11 +269,9 @@
  * 不铺底色、不挂左标线。浮层走 portal 拿不到 `.list` 的选择器，所以每条都并列写一份 `.flyout`。
  * 特异性：`.list .row:hover` 一类压掉组件库自带的灰底 hover，`.iconSlot` 是 `color: inherit`，
  * 行色变了图标才跟着变，标题由 `.labelText` 单独提色。
- * 浮层里的分组父项没挂 `.row`（它只有 `.flyoutLink` + `.flyoutParent`），常态色单独列一条。
  */
 .row,
-.row .groupLink,
-.flyout .flyoutParent {
+.row .groupLink {
   color: var(--app-ink-soft);
 }
 
@@ -313,14 +303,12 @@
 }
 
 /* 分组标题：hover 只提标题字、图标留在常态墨色；激活分组只绿图标 */
-.row .groupLink:hover,
-.flyout .flyoutParent:hover {
+.row .groupLink:hover {
   background: transparent;
   color: var(--app-ink-soft);
 }
 
-.row .groupLink:hover .labelText,
-.flyout .flyoutParent:hover .labelText {
+.row .groupLink:hover .labelText {
   color: var(--app-ink);
 }
 
