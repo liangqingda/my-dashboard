@@ -1,15 +1,20 @@
-/* 工具页：页面骨架（标题、内边距、整页不滚动）由 MenuContentLayout 负责，
+/* 工具页：页面骨架（标题、内边距、整页固定高度）由 MenuContentLayout 的 `fill` 负责，
    命令条目与日志块归 ToolCard，这里只铺分组与凹槽底 */
 
+/* 凹槽占满标题以下的剩余高度：只消一条命令时底边也落在页面底上，
+   不再缩成一个贴着内容的矮块；命令多到放不下时在这一块里滚，页面本身不滚 */
 .board {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--app-space-lg);
   min-width: 0;
+  min-height: 0;
   border: 1px solid var(--app-line);
   border-radius: var(--mantine-radius-md);
   background: var(--app-content-well-bg);
   padding: var(--app-space-lg);
+  overflow-y: auto;
 }
 
 .group {

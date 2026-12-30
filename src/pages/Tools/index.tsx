@@ -126,7 +126,8 @@ const Tools = () => {
   }
 
   return (
-    <MenuContentLayout title="工具">
+    /* 整页高度占满视口、命令多到放不下时在凹槽内部滚：与英语、文件、PG 这些页面同一档骨架 */
+    <MenuContentLayout fill title="工具">
       <div className={styles.board}>
         {loading ? <ContentLoader label="正在读取工具命令" /> : null}
 
