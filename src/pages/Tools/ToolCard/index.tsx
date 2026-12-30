@@ -65,10 +65,12 @@ const ToolCard = ({
         <Text className={styles.description} component="span">
           {entry.description}
         </Text>
-        <span className={styles.meta}>
-          <span className={styles.dot} data-status={meta.status} />
-          {meta.text}
-        </span>
+        {meta === null ? null : (
+          <span className={styles.meta}>
+            <span className={styles.dot} data-status={meta.status} />
+            {meta.text}
+          </span>
+        )}
       </UnstyledButton>
 
       <div className={styles.actions}>

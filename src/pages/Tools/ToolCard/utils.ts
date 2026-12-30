@@ -10,7 +10,7 @@ export type ToolRunMeta = {
 };
 
 /**
- * 卡片底部状态那一行。
+ * 卡片底部状态那一行；`null` 表示这行根本不出现（还没跑过的命令不占位置）。
  *
  * @param run 最近一次运行；`undefined` 表示还没跑过
  * @param blocked 当前宿主机跑不了这条命令：文案优先说这件事，别让用户点空
@@ -18,13 +18,13 @@ export type ToolRunMeta = {
 export const resolveRunMeta = (
   run: ToolRun | undefined,
   blocked: boolean,
-): ToolRunMeta => {
+): ToolRunMeta | null => {
   if (blocked) {
     return { status: 'idle', text: '这条命令只能在 macOS 上执行' };
   }
 
   if (run === undefined) {
-    return { status: 'idle', text: '还没运行过' };
+    return null;
   }
 
   if (run.status === 'running') {
