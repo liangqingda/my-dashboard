@@ -7,6 +7,9 @@
  *
  * 触发是「起进程 + 回一条运行记录」，进度靠轮询：弹窗只是这份日志的一扇窗，
  * 关掉它命令照跑、卡片上的安装按钮继续转圈（运行状态由 `useToolRuns` 在页面这一层持有）。
+ *
+ * 签名类命令（`needsKeychain`）点安装时先开一窗收登录钥匙串密码：密码在站内给，
+ * 后端拿它先解锁钥匙串并给 codesign 补上授权，起进程后才不会停下来弹 macOS 系统窗。
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -22,12 +25,14 @@ import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
 import { cx } from '@/utils/cx';
 import { getErrorMessage } from '@/utils/error';
+import { HttpError } from '@/utils/http';
 import { notify } from '@/utils/notify';
 import { onPageRefresh } from '@/utils/page-refresh';
 
-import { GROUP_LABELS } from './constants';
+import { GROUP_LABELS, KEYCHAIN_PASSWORD_CODE } from './constants';
 import { useTools } from './hooks/useTools';
 import { useToolRuns } from './hooks/useToolRuns';
+import SigningAuthModal from './SigningAuthModal';
 import ToolCard from './ToolCard';
 import ToolRunModal from './ToolRunModal';
 
@@ -41,6 +46,14 @@ type LogView = {
   mode: 'live' | 'last';
 };
 
+/** 授权窗给的是哪一条命令：关窗只把 `opened` 翻成 false，留下它给退场动画继续用 */
+type SigningView = {
+  /** 等着授权的命令 */
+  entry: ToolEntry;
+  /** 是否开着 */
+  opened: boolean;
+};
+
 const Tools = () => {
   const { tools, loading, error, refresh } = useTools();
   const { loadingLastId, runs, start, loadLast } = useToolRuns(tools);
@@ -48,6 +61,13 @@ const Tools = () => {
   /** 弹窗看的是哪条命令哪一档；关窗只翻 `opened`，留下它给退场动画继续用 */
   const [logView, setLogView] = useState<LogView | null>(null);
   const [logOpened, setLogOpened] = useState(false);
+
+  /** 授权窗给的是哪条命令；`null` 表示这次没点签名类安装 */
+  const [signingView, setSigningView] = useState<SigningView | null>(null);
+  /** 授权请求进行中：授权窗锁住、按钮转圈，期间关不掉 */
+  const [signingLoading, setSigningLoading] = useState(false);
+  /** 密码不对这类原因：留在授权窗里就地重输，不把用户打回卡片 */
+  const [signingError, setSigningError] = useState<string | null>(null);
 
   useEffect(() => onPageRefresh(refresh), [refresh]);
 
@@ -79,27 +99,73 @@ const Tools = () => {
       }
     };
 
-  /** 点卡片或右上角安装按钮：先开进度弹窗再触发，命令一起来日志就有落处 */
+  /** 触发安装：回包时运行记录已经在手，进度弹窗直接开在这次上 */
+  const startInstall = async (
+    entry: ToolEntry,
+    keychainPassword?: string,
+  ): Promise<void> => {
+    await start(entry.id, keychainPassword);
+
+    setLogView({ mode: 'live', toolId: entry.id });
+    setLogOpened(true);
+  };
+
+  /** 关授权窗：只翻 `opened`，留下 `entry` 给退场动画继续用；密码随组件一起作废 */
+  const closeSigning = () => {
+    setSigningView((prev) => (prev === null ? prev : { ...prev, opened: false }));
+    setSigningError(null);
+  };
+
+  /** 点卡片或右上角安装按钮：签名类先收密码，其余直接起进程 */
   const handleInstall = (entry: ToolEntry) => {
-    const trigger = async () => {
-      setLogView({ mode: 'live', toolId: entry.id });
-      setLogOpened(true);
+    if (entry.needsKeychain) {
+      setSigningError(null);
+      setSigningView({ entry, opened: true });
 
-      try {
-        await start(entry.id);
-      } catch (err) {
-        /* 触发就没起来（另一条在跑、后端报错、网络不通）：收回空窗并说清原因 */
-        setLogOpened(false);
-        notify({
-          autoClose: false,
-          color: 'red',
-          message: getErrorMessage(err, '触发安装失败'),
-          title: '安装未触发',
-        });
-      }
-    };
+      return;
+    }
 
-    void trigger();
+    void startInstall(entry).catch((err: unknown) => {
+      notify({
+        autoClose: false,
+        color: 'red',
+        message: getErrorMessage(err, '触发安装失败'),
+        title: '安装未触发',
+      });
+    });
+  };
+
+  /** 授权窗点「授权并安装」：后端拿密码先解锁钥匙串并给 codesign 授权，成了才起进程 */
+  const handleSigningConfirm = (password: string) => {
+    if (signingView === null || !signingView.opened) {
+      return;
+    }
+
+    const { entry } = signingView;
+
+    setSigningLoading(true);
+    setSigningError(null);
+
+    void startInstall(entry, password)
+      .then(() => {
+        closeSigning();
+      })
+      .catch((err: unknown) => {
+        const message = getErrorMessage(err, '触发安装失败');
+
+        /* 密码不对就留在窗里重输；其它原因（另一条在跑、网络不通）收回窗子弹提示 */
+        if (err instanceof HttpError && err.code === KEYCHAIN_PASSWORD_CODE) {
+          setSigningError(message);
+
+          return;
+        }
+
+        closeSigning();
+        notify({ autoClose: false, color: 'red', message, title: '安装未触发' });
+      })
+      .finally(() => {
+        setSigningLoading(false);
+      });
   };
 
   /** 点日志按钮：内存里已有记录就直接开，没有再去后端捞最近一次 */
@@ -191,6 +257,17 @@ const Tools = () => {
           opened={logOpened}
           run={runs[logView.toolId]}
           title={`${viewedEntry.title} · ${logView.mode === 'live' ? '安装进度' : '最近一次日志'}`}
+        />
+      )}
+
+      {signingView === null ? null : (
+        <SigningAuthModal
+          error={signingError}
+          loading={signingLoading}
+          onCancel={closeSigning}
+          onConfirm={handleSigningConfirm}
+          opened={signingView.opened}
+          title={`${signingView.entry.title} · 授权签名`}
         />
       )}
     </MenuContentLayout>

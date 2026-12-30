@@ -22,6 +22,11 @@ export type ToolCommand = {
   platform: 'darwin' | 'any';
   /** 卡片上放大图标：指向被操作 App 的 1024 PNG，缺省则页面用分组图标兜底 */
   iconPath?: string;
+  /**
+   * 起进程前要不要先拿登录钥匙串密码：签名类命令为 `true`。
+   * 前端据此在点安装时先开授权窗，后端据此在触发时先授权再起进程。
+   */
+  needsKeychain: boolean;
   /** 子进程工作目录：命令里的相对路径、脚本自身的 cd 都落到这一层 */
   cwd: string;
   /** 可执行文件（按 PATH 解析，如 `bash`） */
@@ -34,8 +39,9 @@ export type ToolCommand = {
  * 工具命令清单。
  *
  * `documents-app` 是本机 iPhone 文件管理器 App：`bin/install` 生成工程 → 签名构建 →
- * 装到真机并启动。签名要用登录钥匙串里的开发者私钥，所以这条命令在受限环境下可能报
- * `errSecInternalComponent`；结果由回包带回，页面如实展示。
+ * 装到真机并启动。签名要用登录钥匙串里的开发者私钥，所以这条命令标了 `needsKeychain`：
+ * 页面先把密码收在站内，后端用 `signing.ts` 解锁钥匙串并把 codesign 补进分区列表，
+ * 免得 codesign 每次都让 macOS 弹窗要密码。
  *
  * `iconPath` 直接指 App 仓库里的 1024 底图：图标跟着 App 走，这里不另存副本。
  */
@@ -50,6 +56,7 @@ const TOOL_REGISTRY: readonly ToolCommand[] = [
     cwd: '/Users/lqd/projects/documents-app',
     command: 'bash',
     args: ['bin/install'],
+    needsKeychain: true,
   },
 ];
 
@@ -62,11 +69,12 @@ export const findToolCommand = (id: string): ToolCommand | undefined =>
  * 图标给同源的取图地址（而非本机路径），页面直接拿去当 `img` 的 `src`。
  */
 export const listToolEntries = (): ToolEntry[] =>
-  TOOL_REGISTRY.map(({ id, group, title, description, platform, iconPath }) => ({
+  TOOL_REGISTRY.map(({ id, group, title, description, platform, iconPath, needsKeychain }) => ({
     id,
     group,
     title,
     description,
     platform,
     iconUrl: iconPath === undefined ? null : `/api/tools/${encodeURIComponent(id)}/icon`,
+    needsKeychain,
   }));

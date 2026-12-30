@@ -28,6 +28,20 @@ export type ToolEntry = {
    * `null` 表示这条命令没有自己的图标，页面用分组图标兜底。
    */
   iconUrl: string | null;
+  /**
+   * 执行前要先拿到登录钥匙串密码：带签名的那类命令要读登录钥匙串里的开发者私钥，
+   * 密码框改成在站点里收（而不是 macOS 的系统弹窗），页面据此决定点安装时先开授权窗。
+   */
+  needsKeychain: boolean;
+};
+
+/**
+ * 触发一条命令时带的请求体：只有 `needsKeychain` 的命令会带密码。
+ * 密码只用于解锁钥匙串并给 codesign 授权，后端不落盘、不进运行日志。
+ */
+export type ToolRunRequest = {
+  /** 登录钥匙串密码；`undefined` 表示这次没给 */
+  keychainPassword?: string;
 };
 
 /** 一次运行的阶段：还在跑 / 成功退出 / 失败退出 */

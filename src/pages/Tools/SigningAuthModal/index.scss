@@ -1,0 +1,4 @@
+/* 后端给的失败原因（密码不对 / `security` 的原话）要能断行：长路径与整段报错都不该撑破弹窗 */
+.errorText {
+  word-break: break-word;
+}

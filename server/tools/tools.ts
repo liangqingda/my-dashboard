@@ -3,19 +3,28 @@
  *
  * 与构建端点同口径：只校验同源，不走 agent 令牌；同一时刻只跑一条命令——
  * 真机安装共用 Xcode 构建产物，两条并发会互相覆盖。命令与路径来自注册表，
- * 请求体不带参数。
+ * 请求体只带一样东西：签名类命令的登录钥匙串密码（其余命令不吃请求体）。
  *
  * 触发只负责起进程并回 202：装真机要跑几分钟，页面关掉弹窗后还得继续跑，
  * 进度走 `GET /api/tools/runs/:runId` 轮询，不把这个请求挂到进程结束。
  */
 
-import type { ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Router } from 'express';
 
+import { isObject } from '../shared/is-object.ts';
 import { isSameOrigin } from '../shared/middleware-host.ts';
+import { readJsonBody } from '../shared/read-json-body.ts';
 import { readToolIcon, sendToolIcon } from './icon.ts';
 import { findToolCommand, listToolEntries } from './registry.ts';
 import { findLastRun, findToolRun, hasRunningTool, startToolRun } from './runs.ts';
+import { authorizeSigning } from './signing.ts';
+
+/**
+ * 钥匙串密码不对 / 没给时的业务码：页面据此把原因留在授权窗里就地重输，
+ * 而不是当成「安装没触发」弹走。与前端 `pages/Tools/constants.ts` 的同名常量是一对，改一边要一起改。
+ */
+const KEYCHAIN_PASSWORD_CODE = 'KEYCHAIN_PASSWORD';
 
 /** 统一的 JSON 回包：与其它中间件一样只回 `{ message }` 形状的错误 */
 const sendJson = (res: ServerResponse, status: number, body: unknown): void => {
@@ -23,6 +32,30 @@ const sendJson = (res: ServerResponse, status: number, body: unknown): void => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   res.end(JSON.stringify(body));
+};
+
+/**
+ * 读触发请求里的钥匙串密码：只有签名类命令会带。
+ *
+ * 没有请求体、不是合法 JSON、字段不是字符串，都按「没给密码」处理——
+ * 由路由层回 400 讲清要什么，而不是把解析错误当成密码错报出去。
+ */
+const readKeychainPassword = async (req: IncomingMessage): Promise<string> => {
+  let payload: unknown;
+
+  try {
+    payload = await readJsonBody(req);
+  } catch {
+    return '';
+  }
+
+  if (!isObject(payload)) {
+    return '';
+  }
+
+  const { keychainPassword } = payload;
+
+  return typeof keychainPassword === 'string' ? keychainPassword : '';
 };
 
 /**
@@ -92,7 +125,7 @@ export const tools = (_root: string): Router => {
     sendToolIcon(req, res, icon);
   });
 
-  router.post('/api/tools/:id/run', (req, res) => {
+  router.post('/api/tools/:id/run', async (req, res) => {
     const tool = findToolCommand(req.params.id ?? '');
 
     if (!tool) {
@@ -111,6 +144,35 @@ export const tools = (_root: string): Router => {
       sendJson(res, 409, { message: '正在执行工具命令，请稍候' });
 
       return;
+    }
+
+    /* 签名类命令先拿密码把授权办好再起进程：不先办好，codesign 会停下来弹 macOS 系统窗等人 */
+    if (tool.needsKeychain) {
+      const keychainPassword = await readKeychainPassword(req);
+
+      if (keychainPassword === '') {
+        sendJson(res, 400, {
+          code: KEYCHAIN_PASSWORD_CODE,
+          message: '签名安装要先给登录钥匙串密码',
+        });
+
+        return;
+      }
+
+      const auth = await authorizeSigning(keychainPassword);
+
+      if (!auth.ok) {
+        sendJson(res, 401, { code: KEYCHAIN_PASSWORD_CODE, message: auth.message });
+
+        return;
+      }
+
+      /* 授权这一两秒里可能有人又点了一次：起进程前再确认一次单飞 */
+      if (hasRunningTool()) {
+        sendJson(res, 409, { message: '正在执行工具命令，请稍候' });
+
+        return;
+      }
     }
 
     sendJson(res, 202, startToolRun(tool));

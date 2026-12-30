@@ -26,3 +26,9 @@ export const STATUS_BADGES: Record<
   success: { color: 'teal', label: '成功' },
   failed: { color: 'red', label: '失败' },
 };
+
+/**
+ * 钥匙串密码不对 / 没给时后端回的业务码：页面据此把原因留在授权窗里就地重输，
+ * 而不是当成「安装没触发」弹走。与后端 `server/tools/tools.ts` 的同名常量是一对，改一边要一起改。
+ */
+export const KEYCHAIN_PASSWORD_CODE = 'KEYCHAIN_PASSWORD';

@@ -5,7 +5,7 @@
  * 只要求同源。命令与路径来自后端注册表，这里不传参数。
  */
 
-import type { ToolEntry, ToolRun, ToolRunStatus } from '@/contracts/tools';
+import type { ToolEntry, ToolRun, ToolRunRequest, ToolRunStatus } from '@/contracts/tools';
 import { isObject } from '@/utils/is-object';
 import { isLocalCapable } from '@/utils/app-mode';
 import {
@@ -65,7 +65,7 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
       return [];
     }
 
-    const { id, group, title, description, iconUrl, platform } = item;
+    const { id, group, title, description, iconUrl, platform, needsKeychain } = item;
 
     if (
       typeof id !== 'string' ||
@@ -86,6 +86,8 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
         platform: platform as ToolEntry['platform'],
         /* 老后端不认这个字段时给 null，页面按「没有自己的图标」用分组图标兜底 */
         iconUrl: typeof iconUrl === 'string' ? iconUrl : null,
+        /* 老后端不认这个字段时按「不需要密码」处理，点安装照常直达 */
+        needsKeychain: needsKeychain === true,
       },
     ];
   });
@@ -119,13 +121,26 @@ export const fetchTools = async (): Promise<ToolEntry[]> => {
 /**
  * 触发一条命令：立刻回一条运行记录（状态为 `running`），进度随后轮询。
  *
- * @throws HTTP 409（另一条命令在跑）、网络失败与后端报错，文案可直接给用户看
+ * 签名类命令要带上登录钥匙串密码：后端拿它解锁钥匙串、给 codesign 补上授权，
+ * 后端的授权在起进程之前完成，所以密码不对时这里会抛 401，命令一步都没跑。
+ *
+ * @param id 命令 id（注册表里的那条）
+ * @param keychainPassword 登录钥匙串密码；不给就不带请求体（不需要签名的命令）
+ * @throws HTTP 401（密码不对）、409（另一条命令在跑）、网络失败与后端报错，文案可直接给用户看
  */
-export const startToolRun = async (id: string): Promise<ToolRun> => {
+export const startToolRun = async (
+  id: string,
+  keychainPassword?: string,
+): Promise<ToolRun> => {
   assertLocalCapable('当前宿主没有本机接口，无法执行命令');
 
   return fetchJson(`/api/tools/${encodeURIComponent(id)}/run`, {
     ...runRequestOptions('触发命令失败'),
+    /* 没给密码就不发请求体：不需要签名的命令不必带一个空对象 */
+    body:
+      keychainPassword === undefined
+        ? undefined
+        : ({ keychainPassword } satisfies ToolRunRequest),
     headers: WRITE_HEADERS,
     method: 'POST',
     parse: parseToolRun,
