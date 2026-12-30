@@ -94,70 +94,6 @@
   text-align: center;
 }
 
-/*
- * 轨态配色三档：
- * 1）常态：图标与标题一起压到 ink-soft，比展开态的墨色弱一档；
- * 2）hover（未激活）：只有标题字提回墨色（暗色主题下就是那档偏白的 ink），图标保持常态；
- * 3）激活：图标染主色、标题字仍用墨色——选中项只绿图标，文字不上色（见参照图）。
- * 不铺底色、不挂左标线。悬停浮层（flyout）不在 `.rail` 下，仍走导航行只染字色的选中口径。
- * 每条都写全 `.rail …` 前缀：`.list .row:hover` / `.row.active .groupLink` 那几档
- * 与这里同权重或更靠后，少一档就会被它们的底色 / 主色盖回去。
- */
-.rail .row,
-.rail .row .groupLink {
-  color: var(--app-ink-soft);
-}
-
-/* hover 只把标题字提回墨色：行本身保持常态墨色，图标跟着不动 */
-.rail .list .row:hover {
-  background: transparent;
-  box-shadow: none;
-}
-
-.rail .list .row:hover .labelText {
-  color: var(--app-ink);
-}
-
-.rail .list .row.active {
-  background: transparent;
-  box-shadow: none;
-  color: var(--app-accent);
-}
-
-.rail .list .row.active .labelText {
-  color: var(--app-ink);
-}
-
-.rail .list .row.active:hover {
-  background: transparent;
-  box-shadow: none;
-  color: var(--app-accent);
-}
-
-.rail .list .row.active:hover .labelText {
-  color: var(--app-ink);
-}
-
-/* 分组标题：hover 只提标题字、图标留在常态墨色；激活分组同样只绿图标 */
-.rail .row .groupLink:hover {
-  background: transparent;
-  color: var(--app-ink-soft);
-}
-
-.rail .row .groupLink:hover .labelText {
-  color: var(--app-ink);
-}
-
-/* 内层链接被 `data-active` 单独染主色，激活分组要连它一起压住，图标才绿得稳 */
-.rail .row.active .groupLink {
-  background: transparent;
-  color: var(--app-accent);
-}
-
-.rail .row.active .groupLink .labelText {
-  color: var(--app-ink);
-}
-
 /* 行：底色 / 文字色统一 120ms 过渡，节奏与目录行一致 */
 .row {
   position: relative;
@@ -169,15 +105,9 @@
     color var(--app-nav-row-transition);
 }
 
-/* 顶层入口：墨色、稍大字号（分组主区同为一级，字号在 `.groupLink` 上给同一档） */
+/* 顶层入口：稍大字号（三态字色在文末「三态配色」一节统一给，分组主区同为一级） */
 .parent {
-  color: var(--app-ink);
   font-size: 0.85rem;
-}
-
-/* 分组行底色与文字色；字号不在这里给，避免和 `.groupLink` 两处各写一份 */
-.group {
-  color: var(--app-ink);
 }
 
 /*
@@ -199,8 +129,6 @@
   min-width: 0;
   padding: 0;
   background: transparent;
-  /* 显式基准墨色：不继承行 hover 的主色，悬停右侧开合空白时标题不会跟着变绿 */
-  color: var(--app-ink);
   /* 与 `.parent` 同一档：字号显式落在分组行的根节点，label 从这里继承，和顶层入口等大 */
   font-size: 0.85rem;
 }
@@ -208,20 +136,6 @@
 /* label 自带组件库的 14px，这里按父级显式压回同一档，两级不会差半个号 */
 .row .groupLink .labelText {
   font-size: 0.85rem;
-}
-
-/* 标题链接 hover：只把标题自己的文字 / 图标提到主色，不带动整行 */
-.row .groupLink:hover {
-  background: transparent;
-  color: var(--app-accent);
-}
-
-/*
- * 激活分组行的内层链接：组件库 `data-active` 会把文字 / 图标染成 `--nl-color` 浅色，
- * 盖过外层 `.row.active` 继承下来的主色；这里显式回到主色，图标槽 `color: inherit` 跟着绿。
- */
-.row.active .groupLink {
-  color: var(--app-accent);
 }
 
 /*
@@ -258,28 +172,7 @@
 /* 分组子项降一档：挂在父项下面，不跟顶层争同等的重量 */
 .child {
   padding: 4px 8px;
-  color: var(--app-ink-soft);
   font-size: 0.805rem;
-}
-
-/*
- * 组件库默认 hover 是灰底（gray-0 / dark-6），这里压掉底色，hover 只把文字染主色；
- * 加 `.list` 多一档特异性，才盖得住 NavLink 自带的那条 :hover 规则。
- */
-.list .row:hover {
-  background: transparent;
-  color: var(--app-accent);
-}
-
-/* 当前路由：不铺底色，文字与图标一起提到主色，不叠背景或标线 */
-.list .row.active {
-  background: transparent;
-  color: var(--app-accent);
-}
-
-/* 选中的行被 hover 时保持选中字色，不退回常态 */
-.list .row.active:hover {
-  background: transparent;
 }
 
 /* 图标与文字的距离收一档（组件库默认 12px，在紧凑侧栏里太松） */
@@ -352,21 +245,6 @@
   box-shadow: var(--app-float-shadow-popover);
 }
 
-.flyout .row:hover {
-  background: transparent;
-  color: var(--app-accent);
-}
-
-/* 当前路由：浮层走 portal，拿不到 `.list` 那条，这里补同一条选中口径 */
-.flyout .row.active {
-  background: transparent;
-  color: var(--app-accent);
-}
-
-.flyout .row.active:hover {
-  background: transparent;
-}
-
 /* 浮层里的链接行：整行可点，图标与文字留一档间距 */
 .flyoutLink {
   display: flex;
@@ -380,14 +258,8 @@
 .flyoutParent {
   padding: 6px 8px;
   border-radius: var(--app-nav-row-radius);
-  color: var(--app-ink);
   font-size: 0.85rem;
   font-weight: 500;
-}
-
-.flyoutParent:hover {
-  background: transparent;
-  color: var(--app-accent);
 }
 
 /* 浮层里的子项：缩进挂在引导线下，与侧栏的父子层级同一个语言 */
@@ -395,6 +267,73 @@
   margin-left: 10px;
   padding-left: 8px;
   border-left: 1px solid var(--app-line);
+}
+
+/*
+ * 三态配色：展开列表、窄轨、悬停浮层共用这一份，三处不再各写一遍。
+ * 1）常态：图标与标题一起压到 ink-soft（比展开态的标题墨色弱一档）；
+ * 2）hover（未激活）：只有标题字提回墨色 ink，图标保持常态；
+ * 3）激活：图标染主色、标题字仍用墨色——选中项只绿图标，文字不上色。
+ * 不铺底色、不挂左标线。浮层走 portal 拿不到 `.list` 的选择器，所以每条都并列写一份 `.flyout`。
+ * 特异性：`.list .row:hover` 一类压掉组件库自带的灰底 hover，`.iconSlot` 是 `color: inherit`，
+ * 行色变了图标才跟着变，标题由 `.labelText` 单独提色。
+ * 浮层里的分组父项没挂 `.row`（它只有 `.flyoutLink` + `.flyoutParent`），常态色单独列一条。
+ */
+.row,
+.row .groupLink,
+.flyout .flyoutParent {
+  color: var(--app-ink-soft);
+}
+
+.list .row:hover,
+.flyout .row:hover {
+  background: transparent;
+  color: var(--app-ink-soft);
+}
+
+.list .row:hover .labelText,
+.flyout .row:hover .labelText {
+  color: var(--app-ink);
+}
+
+.list .row.active,
+.flyout .row.active {
+  background: transparent;
+  color: var(--app-accent);
+}
+
+.list .row.active .labelText,
+.flyout .row.active .labelText {
+  color: var(--app-ink);
+}
+
+.list .row.active:hover,
+.flyout .row.active:hover {
+  background: transparent;
+}
+
+/* 分组标题：hover 只提标题字、图标留在常态墨色；激活分组只绿图标 */
+.row .groupLink:hover,
+.flyout .flyoutParent:hover {
+  background: transparent;
+  color: var(--app-ink-soft);
+}
+
+.row .groupLink:hover .labelText,
+.flyout .flyoutParent:hover .labelText {
+  color: var(--app-ink);
+}
+
+/*
+ * 激活分组的内层链接：组件库 `data-active` 会把文字 / 图标染成 `--nl-color` 浅色，
+ * 盖过外层 `.row.active` 继承下来的主色；这里显式回到主色，图标槽 `color: inherit` 跟着绿。
+ */
+.row.active .groupLink {
+  color: var(--app-accent);
+}
+
+.row.active .groupLink .labelText {
+  color: var(--app-ink);
 }
 
 /* 系统开启「减少动态效果」时不做过渡：折叠图标直接换方向，行状态直接切换 */

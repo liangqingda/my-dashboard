@@ -26,10 +26,9 @@ import styles from './index.scss';
  * 菜单数据（分组、先后、图标）在 `constants.ts`，这里只画；分组与链接共用一个数组类型，
  * 渲染时靠 `children` 区分。
  *
- * 行级外观与预览弹窗的标题目录同一套：hover / 选中都走 `--app-nav-row-*` 令牌
- * （不铺底色、不挂左侧标线，选中靠主色字色区分），组件库默认的灰底与选中态不用。
- * 窄轨条目纵向排布：图标在上、标题在下；常态压到淡一档墨色，hover 只把标题字提回墨色，
- * 激活后图标染主色、标题字仍是墨色。
+ * 行级外观：三态配色只有一份，写在 `index.scss` 末尾——常态压淡墨、hover 只提标题字、
+ * 激活只绿图标，展开列表 / 窄轨 / 悬停浮层共用；底色与阴影一律不铺，组件库默认的灰底与选中态不用。
+ * 窄轨条目纵向排布：图标在上、标题在下。
  */
 
 /** 固定到底部的那几条：与主列表分开渲染，主列表照旧只装可以滚的页面入口 */
@@ -221,12 +220,7 @@ const Sidebar = ({
 
     const trigger = (
       <div
-        className={cx(
-          styles.row,
-          styles.group,
-          styles.groupRow,
-          parentActive && styles.active,
-        )}
+        className={cx(styles.row, styles.groupRow, parentActive && styles.active)}
       >
         <NavLink
           active={parentActive}
