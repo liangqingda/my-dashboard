@@ -1,0 +1,30 @@
+/* 日志区：固定高度的输出窗口与两种等待位；高度写死是为了跑着时不随日志长高抖动 */
+
+.log {
+  margin: 10px 0 0;
+  padding: var(--app-space-sm) var(--app-space-md);
+  height: min(46vh, 360px);
+  overflow: auto;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--app-code-bg);
+  color: var(--app-code-color);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 等待位：读记录时转圈、没跑过给空态，盒子与日志同高，换态时不跳 */
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-sm);
+  margin-top: 10px;
+  height: min(46vh, 360px);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--app-code-bg);
+  color: var(--app-ink-soft);
+  font-size: 0.78rem;
+}

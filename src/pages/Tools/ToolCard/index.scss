@@ -1,77 +1,108 @@
-/* 工具卡片：整块是一条可点命令，hover / 按下态与禁用态随卡片一起走 */
+/*
+ * 工具卡片：白卡浮在凹槽上。左上角分组图标、标题与说明、底部状态一行，
+ * 右上角压着两颗动作（日志 / 安装）。整块正文是触发入口，动作是它的兄弟节点。
+ */
 
 .card {
+  position: relative;
   display: flex;
+  min-width: 0;
+  border: 1px solid var(--app-line);
+  border-radius: 10px;
+  background: var(--app-surface);
+  transition:
+    border-color 120ms var(--app-ease-standard),
+    background 120ms var(--app-ease-standard);
+}
+
+/* hover 只抬描边：卡片本身就是白面，再铺一档底色会和凹槽糊在一起 */
+.card:hover {
+  border-color: var(--app-line-strong);
+}
+
+.body {
+  display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--app-space-sm);
-  width: 100%;
-  border: 1px solid var(--app-line);
-  border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-body);
-  padding: var(--app-space-md);
-  text-align: left;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  border-radius: inherit;
+  padding: 14px var(--app-space-md) var(--app-space-md);
   color: inherit;
-  cursor: pointer;
-
-  &:hover:not(:disabled),
-  &:focus-visible:not(:disabled) {
-    background: var(--app-surface-hover);
-  }
-
-  &:active:not(:disabled) {
-    background: var(--app-content-well-bg);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
-
-  &[data-blocked='true'] {
-    cursor: not-allowed;
-  }
+  text-align: left;
 }
 
-.action {
+.body:disabled {
+  cursor: not-allowed;
+}
+
+/* 分组图标：一枚方底圆角小片，染主色软底，与侧栏图标同一档观感 */
+.chip {
   display: inline-flex;
-  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+
+/* 名称：单行尾部省略交给 FreeTruncatedText，这里只给字号与版式 */
+.name {
+  max-width: 100%;
+  margin-top: 10px;
+  color: var(--app-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.description {
   color: var(--app-ink-soft);
-}
-
-.busy {
-  animation: tools-card-spin 1s linear infinite;
-}
-
-@keyframes tools-card-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .busy {
-    animation: none;
-  }
-}
-
-.log {
-  max-height: 180px;
-  overflow: auto;
-  border: 1px solid var(--app-line);
-  border-radius: var(--mantine-radius-sm);
-  background: var(--app-content-well-bg);
-  padding: var(--app-space-sm);
-
-  &[data-ok='false'] {
-    border-color: var(--mantine-color-red-light-border);
-  }
-}
-
-.logText {
-  margin: 0;
-  font-family: var(--mantine-font-family-monospace);
-  font-size: var(--mantine-font-size-xs);
-  line-height: var(--mantine-line-height-sm);
-  white-space: pre-wrap;
+  font-size: 0.78rem;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+/* 底部状态一行：一枚状态点 + 一句话，放不下就折行（详细结果在日志弹窗里） */
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--app-ink-faint);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--app-line-strong);
+}
+
+.dot[data-status='running'] {
+  background: var(--app-accent);
+}
+
+.dot[data-status='success'] {
+  background: var(--app-status-ok);
+}
+
+.dot[data-status='failed'] {
+  background: var(--app-status-danger);
+}
+
+/* 右上角两颗动作：压在正文之上，日志在左、安装在右 */
+.actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }

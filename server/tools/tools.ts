@@ -1,9 +1,12 @@
 /**
- * 工具页路由：返回命令清单，以及按 id 触发一条一次性命令。
+ * 工具页路由：命令清单、触发一条命令、按运行 id 查进度、按命令 id 读最近一次记录。
  *
  * 与构建端点同口径：只校验同源，不走 agent 令牌；同一时刻只跑一条命令——
  * 真机安装共用 Xcode 构建产物，两条并发会互相覆盖。命令与路径来自注册表，
  * 请求体不带参数。
+ *
+ * 触发只负责起进程并回 202：装真机要跑几分钟，页面关掉弹窗后还得继续跑，
+ * 进度走 `GET /api/tools/runs/:runId` 轮询，不把这个请求挂到进程结束。
  */
 
 import type { ServerResponse } from 'node:http';
@@ -11,10 +14,7 @@ import { Router } from 'express';
 
 import { isSameOrigin } from '../shared/middleware-host.ts';
 import { findToolCommand, listToolEntries } from './registry.ts';
-import { runTool } from './runner.ts';
-
-/** 全局单飞：同一时刻只允许一条工具命令在跑，重复触发回 409 */
-let busy = false;
+import { findLastRun, findToolRun, hasRunningTool, startToolRun } from './runs.ts';
 
 /** 统一的 JSON 回包：与其它中间件一样只回 `{ message }` 形状的错误 */
 const sendJson = (res: ServerResponse, status: number, body: unknown): void => {
@@ -36,6 +36,40 @@ export const tools = (_root: string): Router => {
     sendJson(res, 200, { tools: listToolEntries() });
   });
 
+  /* 按运行 id 查进度：弹窗里按固定间隔轮询的就是它，跑完那一刻也仍能查到 */
+  router.get('/api/tools/runs/:runId', (req, res) => {
+    const run = findToolRun(req.params.runId ?? '');
+
+    if (run === undefined) {
+      sendJson(res, 404, { message: '没有这次运行的记录' });
+
+      return;
+    }
+
+    sendJson(res, 200, run);
+  });
+
+  /* 最近一次记录：进页面读一次，卡片上的状态与「查看最近一次日志」都靠它 */
+  router.get('/api/tools/:id/last-run', async (req, res) => {
+    const tool = findToolCommand(req.params.id ?? '');
+
+    if (!tool) {
+      sendJson(res, 404, { message: '未找到这条工具命令' });
+
+      return;
+    }
+
+    const run = await findLastRun(tool.id);
+
+    if (run === undefined) {
+      sendJson(res, 404, { message: '这条命令还没有运行记录' });
+
+      return;
+    }
+
+    sendJson(res, 200, run);
+  });
+
   router.post('/api/tools/:id/run', (req, res) => {
     const tool = findToolCommand(req.params.id ?? '');
 
@@ -51,20 +85,13 @@ export const tools = (_root: string): Router => {
       return;
     }
 
-    if (busy) {
+    if (hasRunningTool()) {
       sendJson(res, 409, { message: '正在执行工具命令，请稍候' });
 
       return;
     }
 
-    busy = true;
-    void runTool(tool.command, tool.args, tool.cwd)
-      .then((outcome) => {
-        sendJson(res, outcome.ok ? 200 : 500, outcome);
-      })
-      .finally(() => {
-        busy = false;
-      });
+    sendJson(res, 202, startToolRun(tool));
   });
 
   return router;

@@ -9,7 +9,7 @@
 import type { ToolEntry, ToolGroupKey } from '../../src/contracts/tools.ts';
 
 /** 一条命令的内部登记项：比页面展示项多持有可执行文件与工作目录 */
-type ToolCommand = {
+export type ToolCommand = {
   /** 稳定标识，触发命令与前后端匹配都用它 */
   id: string;
   /** 分组：归到哪一类工具 */

@@ -1,108 +1,82 @@
 /**
- * 工具卡片：一张可点的命令入口——标题、说明、平台标记与尾部输出。
+ * 工具卡片：白卡浮在凹槽上——左上角一枚分组图标，下面标题与说明，右上角两颗动作（日志 / 安装）。
  *
- * 整块卡片就是触发按钮：点卡片任意位置执行命令，不再单放一颗按钮；执行中卡片转 loading，
- * 结束后把退出码与尾部输出留在卡片下方。同一时刻只跑一条，另一条在跑时本卡片禁用。
+ * 整块卡片都是「点一下就装」的入口，所以正文那一块是 `UnstyledButton`；两颗动作是它的兄弟节点、
+ * 压在右上角，点动作不会穿透到正文（兄弟之间不冒泡）。安装进行中安装按钮转圈，
+ * 日志按钮照常可点：它看的是最近一次记录，正在跑的那次就是最新一条。
  */
 
-import { useState } from 'react';
-import { Badge, Group, UnstyledButton, Text } from '@mantine/core';
-import { IconDeviceMobile, IconLoader } from '@tabler/icons-react';
+import { Text, UnstyledButton } from '@mantine/core';
+import { IconDeviceMobileDown, IconHistory } from '@tabler/icons-react';
 
-import type { ToolRunOutcome } from '@/contracts/tools';
-import { runToolCommand } from '@/services/tools';
+import FreeIconAction from '@/components/buttons/FreeIconAction';
+import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { isDarwinLocal } from '@/utils/app-mode';
-import { getErrorMessage } from '@/utils/error';
-import { notify } from '@/utils/notify';
+
+import { GROUP_ICONS } from '../constants';
 
 import type { ToolCardProps } from './types';
+import { resolveRunMeta } from './utils';
 
 import styles from './index.scss';
 
-const ToolCard = ({ entry, running, anotherRunning, onStart, onEnd }: ToolCardProps) => {
-  const [outcome, setOutcome] = useState<ToolRunOutcome | null>(null);
-
-  /** 仅 macOS 链路的命令在非 macOS 本机上不出可执行入口 */
+const ToolCard = ({
+  anotherRunning,
+  entry,
+  onInstall,
+  onOpenLog,
+  run,
+  running,
+}: ToolCardProps) => {
+  /** 仅 macOS 链路的命令在别的本机上不给可执行入口（日志照旧能看） */
   const blocked = entry.platform === 'darwin' && !isDarwinLocal();
-
-  const handleRun = async () => {
-    setOutcome(null);
-    onStart(entry.id);
-
-    try {
-      const result = await runToolCommand(entry.id);
-
-      setOutcome(result);
-
-      if (result.ok) {
-        notify({
-          title: '执行完成',
-          message: result.message || '命令已成功退出',
-          color: 'teal',
-          autoClose: 4000,
-        });
-      } else {
-        notify({
-          title: '执行失败',
-          message: result.message || '命令未成功退出',
-          color: 'red',
-          autoClose: false,
-        });
-      }
-    } catch (err) {
-      const message = getErrorMessage(err, '执行工具命令失败');
-
-      setOutcome({ ok: false, exitCode: null, durationMs: 0, output: '', message });
-      notify({ title: '执行失败', message, color: 'red', autoClose: false });
-    } finally {
-      onEnd();
-    }
-  };
-
-  const runDisabled = running || anotherRunning || blocked;
-
-  let actionHint = '点击执行安装';
-
-  if (blocked) {
-    actionHint = '这条命令只能在 macOS 上执行';
-  } else if (running) {
-    actionHint = '正在执行';
-  }
+  const installDisabled = blocked || running || anotherRunning;
+  const meta = resolveRunMeta(run, blocked);
+  const GroupIcon = GROUP_ICONS[entry.group];
 
   return (
-    <UnstyledButton
-      aria-label={`${entry.title}：${actionHint}`}
-      className={styles.card}
-      data-blocked={blocked}
-      disabled={runDisabled}
-      onClick={() => void handleRun()}
-      type="button"
-    >
-      <Group justify="space-between" wrap="nowrap">
-        <Group gap="sm" wrap="nowrap">
-          <Text fw={600} size="sm">
-            {entry.title}
-          </Text>
-          <Badge color="gray" size="xs" variant="light">
-            {entry.platform === 'darwin' ? '仅 macOS' : '本机'}
-          </Badge>
-        </Group>
-
-        <span className={styles.action}>
-          {running ? <IconLoader aria-hidden="true" className={styles.busy} size={16} /> : <IconDeviceMobile aria-hidden="true" size={16} />}
+    <div className={styles.card}>
+      <UnstyledButton
+        aria-label={`${entry.title}：${blocked ? '只能在 macOS 上执行' : '点击开始安装'}`}
+        className={styles.body}
+        disabled={installDisabled}
+        onClick={onInstall}
+        type="button"
+      >
+        <span className={styles.chip}>
+          <GroupIcon aria-hidden="true" size={20} />
         </span>
-      </Group>
+        <FreeTruncatedText
+          className={styles.name}
+          ellipsis="end"
+          position="top"
+          text={entry.title}
+        />
+        <Text className={styles.description} component="span">
+          {entry.description}
+        </Text>
+        <span className={styles.meta}>
+          <span className={styles.dot} data-status={meta.status} />
+          {meta.text}
+        </span>
+      </UnstyledButton>
 
-      <Text c="dimmed" size="xs">
-        {entry.description}
-      </Text>
-
-      {outcome ? (
-        <div className={styles.log} data-ok={outcome.ok}>
-          <pre className={styles.logText}>{outcome.output || outcome.message}</pre>
-        </div>
-      ) : null}
-    </UnstyledButton>
+      <div className={styles.actions}>
+        <FreeIconAction label="查看最近一次日志" onClick={onOpenLog}>
+          <IconHistory aria-hidden="true" size={16} />
+        </FreeIconAction>
+        <FreeIconAction
+          ariaBusy={running}
+          disabled={installDisabled}
+          label={running ? '正在安装' : '安装到真机'}
+          loading={running}
+          onClick={onInstall}
+          tone="accent"
+        >
+          <IconDeviceMobileDown aria-hidden="true" size={16} />
+        </FreeIconAction>
+      </div>
+    </div>
   );
 };
 

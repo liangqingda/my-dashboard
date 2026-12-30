@@ -4,6 +4,9 @@
  * 命令清单来自后端注册表（`server/tools/registry.ts`），页面只按 id 触发；
  * 后续新增 app 安装或别的工具动作，往注册表补一条，页面分组自动带出来。
  * 命令是一次性跑完即退出的子进程，非常驻服务，状态跟踪与服务页分开。
+ *
+ * 触发是「起进程 + 回一条运行记录」，进度靠轮询：弹窗只是这份日志的一扇窗，
+ * 关掉它命令照跑、卡片上的安装按钮继续转圈（运行状态由 `useToolRuns` 在页面这一层持有）。
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -12,24 +15,39 @@ import { Alert, Text } from '@mantine/core';
 
 import ContentLoader from '@/components/feedback/ContentLoader';
 import GroupHeader from '@/components/panels/GroupHeader';
-import MenuContentLayout from '@/layouts/MenuContentLayout';
 import type { ToolEntry, ToolGroupKey } from '@/contracts/tools';
 import { useGroupBodyAnimation } from '@/hooks/useGroupBodyAnimation';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
-import { cx } from '@/utils/cx';
+import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
+import { cx } from '@/utils/cx';
+import { getErrorMessage } from '@/utils/error';
+import { notify } from '@/utils/notify';
 import { onPageRefresh } from '@/utils/page-refresh';
 
-import ToolCard from './ToolCard';
 import { GROUP_LABELS } from './constants';
 import { useTools } from './hooks/useTools';
+import { useToolRuns } from './hooks/useToolRuns';
+import ToolCard from './ToolCard';
+import ToolRunModal from './ToolRunModal';
 
 import styles from './index.scss';
 
+/** 日志弹窗看的是哪一条：安装进度跟着正在跑的那条，最近一次日志翻的是上一次 */
+type LogView = {
+  /** 命令 id */
+  toolId: string;
+  /** `live` 是刚点出来的这次安装，`last` 是卡片上的日志按钮 */
+  mode: 'live' | 'last';
+};
+
 const Tools = () => {
   const { tools, loading, error, refresh } = useTools();
-  /** 当前正在跑的命令 id：这期间其它命令按钮禁用（后端同样单飞） */
-  const [runningId, setRunningId] = useState<string | null>(null);
+  const { loadingLastId, runs, start, loadLast } = useToolRuns(tools);
+
+  /** 弹窗看的是哪条命令哪一档；关窗只翻 `opened`，留下它给退场动画继续用 */
+  const [logView, setLogView] = useState<LogView | null>(null);
+  const [logOpened, setLogOpened] = useState(false);
 
   useEffect(() => onPageRefresh(refresh), [refresh]);
 
@@ -46,6 +64,10 @@ const Tools = () => {
     return [...byGroup.entries()];
   }, [tools]);
 
+  /** 后端单飞：有一条在跑，其它卡片的安装入口一起禁用 */
+  const runningToolId =
+    Object.values(runs).find((run) => run.status === 'running')?.toolId ?? null;
+
   const { collapsedGroups, toggleGroup } = useGroupCollapse<ToolGroupKey>();
   const groupBodyAnimation = useGroupBodyAnimation(collapsedGroups, toggleGroup);
 
@@ -56,6 +78,42 @@ const Tools = () => {
         groupBodyAnimation.onBodyTransitionEnd(key);
       }
     };
+
+  /** 点卡片或右上角安装按钮：先开进度弹窗再触发，命令一起来日志就有落处 */
+  const handleInstall = (entry: ToolEntry) => {
+    const trigger = async () => {
+      setLogView({ mode: 'live', toolId: entry.id });
+      setLogOpened(true);
+
+      try {
+        await start(entry.id);
+      } catch (err) {
+        /* 触发就没起来（另一条在跑、后端报错、网络不通）：收回空窗并说清原因 */
+        setLogOpened(false);
+        notify({
+          autoClose: false,
+          color: 'red',
+          message: getErrorMessage(err, '触发安装失败'),
+          title: '安装未触发',
+        });
+      }
+    };
+
+    void trigger();
+  };
+
+  /** 点日志按钮：内存里已有记录就直接开，没有再去后端捞最近一次 */
+  const handleOpenLog = (entry: ToolEntry) => {
+    setLogView({ mode: 'last', toolId: entry.id });
+    setLogOpened(true);
+
+    if (!Object.hasOwn(runs, entry.id)) {
+      void loadLast(entry.id);
+    }
+  };
+
+  const viewedEntry =
+    logView === null ? undefined : tools.find((item) => item.id === logView.toolId);
 
   if (!isLocalCapable()) {
     return (
@@ -103,12 +161,15 @@ const Tools = () => {
                 <div className={styles.cards}>
                   {entries.map((entry) => (
                     <ToolCard
-                      anotherRunning={runningId !== null && runningId !== entry.id}
+                      anotherRunning={
+                        runningToolId !== null && runningToolId !== entry.id
+                      }
                       entry={entry}
                       key={entry.id}
-                      onEnd={() => setRunningId(null)}
-                      onStart={(id) => setRunningId(id)}
-                      running={runningId === entry.id}
+                      onInstall={() => handleInstall(entry)}
+                      onOpenLog={() => handleOpenLog(entry)}
+                      run={runs[entry.id]}
+                      running={runningToolId === entry.id}
                     />
                   ))}
                 </div>
@@ -117,6 +178,20 @@ const Tools = () => {
           );
         })}
       </div>
+
+      {viewedEntry === undefined || logView === null ? null : (
+        <ToolRunModal
+          /* 刚点安装时记录还在路上（触发请求一回来就有）：这一小段按「读日志」转圈，不出空态 */
+          loading={
+            loadingLastId === logView.toolId ||
+            (logView.mode === 'live' && !Object.hasOwn(runs, logView.toolId))
+          }
+          onClose={() => setLogOpened(false)}
+          opened={logOpened}
+          run={runs[logView.toolId]}
+          title={`${viewedEntry.title} · ${logView.mode === 'live' ? '安装进度' : '最近一次日志'}`}
+        />
+      )}
     </MenuContentLayout>
   );
 };

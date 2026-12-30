@@ -1,17 +1,58 @@
 /**
- * 工具页接口访问层：读取命令清单，按 id 触发一次性命令。
+ * 工具页接口访问层：读取命令清单、触发一条命令、按运行 id 轮询进度、读最近一次记录。
  *
  * 与构建端点同链路：走 Express 中间件应答，不经过 agent，不带会话令牌；
  * 只要求同源。命令与路径来自后端注册表，这里不传参数。
  */
 
-import type { ToolEntry, ToolRunOutcome } from '@/contracts/tools';
+import type { ToolEntry, ToolRun, ToolRunStatus } from '@/contracts/tools';
 import { isObject } from '@/utils/is-object';
 import { isLocalCapable } from '@/utils/app-mode';
-import { fetchResponse } from '@/utils/http';
+import {
+  fetchJson,
+  fetchResponse,
+  readJson,
+  type RequestOptions,
+} from '@/utils/http';
 
-/** 命令执行上限：略大于后端 300 秒收口，给回包留一点余量 */
-const RUN_TIMEOUT_MS = 320_000;
+/**
+ * 触发与轮询的超时：这些都是「立刻回一条记录」的短请求，命令本身跑多久由后端管；
+ * 给 20 秒是给本机中间件冷启动留余量，超了按网络失败提示，不假装命令没跑。
+ */
+const RUN_REQUEST_TIMEOUT_MS = 20_000;
+
+/** 触发请求要带的同源标记头（与写入类端点同一口径） */
+const WRITE_HEADERS = { 'X-Dashboard-Request': '1' };
+
+/** 后端只会给这三种阶段，认不出的当格式不对 */
+const isRunStatus = (value: unknown): value is ToolRunStatus =>
+  value === 'running' || value === 'success' || value === 'failed';
+
+/** 解析运行记录：字段齐全才收下，缺一个就当格式不认识 */
+const parseToolRun = (payload: unknown): ToolRun | null => {
+  if (!isObject(payload)) {
+    return null;
+  }
+
+  const { durationMs, endedAt, exitCode, id, message, output, startedAt, status, toolId } =
+    payload;
+
+  if (
+    typeof id !== 'string' ||
+    typeof toolId !== 'string' ||
+    !isRunStatus(status) ||
+    typeof startedAt !== 'number' ||
+    typeof durationMs !== 'number' ||
+    typeof output !== 'string' ||
+    typeof message !== 'string' ||
+    (endedAt !== null && typeof endedAt !== 'number') ||
+    (exitCode !== null && typeof exitCode !== 'number')
+  ) {
+    return null;
+  }
+
+  return { durationMs, endedAt, exitCode, id, message, output, startedAt, status, toolId };
+};
 
 /** 解析清单回包：认 `{ tools: [...] }`，条目字段齐全才收下 */
 const parseToolEntries = (payload: unknown): ToolEntry[] => {
@@ -48,32 +89,78 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
   });
 };
 
+/** 本机接口不可用时统一抛这一句：纯静态托管读不到也跑不了 */
+const assertLocalCapable = (message: string): void => {
+  if (!isLocalCapable()) {
+    throw new Error(message);
+  }
+};
+
+/** 轮询 / 触发这类短请求共用的选项 */
+const runRequestOptions = (failureMessage: string): RequestOptions => ({
+  failureMessage,
+  signal: AbortSignal.timeout(RUN_REQUEST_TIMEOUT_MS),
+});
+
 /** 读取工具命令清单 */
 export const fetchTools = async (): Promise<ToolEntry[]> => {
-  if (!isLocalCapable()) {
-    throw new Error('当前宿主没有本机接口，无法读取工具命令');
-  }
+  assertLocalCapable('当前宿主没有本机接口，无法读取工具命令');
 
-  const response = await fetchResponse('/api/tools', {
-    failureMessage: '读取工具命令失败',
-    method: 'GET',
-  });
+  const response = await fetchResponse(
+    '/api/tools',
+    runRequestOptions('读取工具命令失败'),
+  );
 
   return parseToolEntries(await response.json());
 };
 
-/** 触发一条工具命令：跑完即退出，回包带成功与否、退出码与尾部输出 */
-export const runToolCommand = async (id: string): Promise<ToolRunOutcome> => {
-  if (!isLocalCapable()) {
-    throw new Error('当前宿主没有本机接口，无法执行命令');
-  }
+/**
+ * 触发一条命令：立刻回一条运行记录（状态为 `running`），进度随后轮询。
+ *
+ * @throws HTTP 409（另一条命令在跑）、网络失败与后端报错，文案可直接给用户看
+ */
+export const startToolRun = async (id: string): Promise<ToolRun> => {
+  assertLocalCapable('当前宿主没有本机接口，无法执行命令');
 
-  const response = await fetchResponse(`/api/tools/${encodeURIComponent(id)}/run`, {
-    failureMessage: '执行工具命令失败',
-    headers: { 'X-Dashboard-Request': '1' },
+  return fetchJson(`/api/tools/${encodeURIComponent(id)}/run`, {
+    ...runRequestOptions('触发命令失败'),
+    headers: WRITE_HEADERS,
     method: 'POST',
-    signal: AbortSignal.timeout(RUN_TIMEOUT_MS),
+    parse: parseToolRun,
+    payloadLabel: '运行记录',
+  });
+};
+
+/** 按运行 id 读一次进度 */
+export const fetchToolRun = async (runId: string): Promise<ToolRun> =>
+  fetchJson(`/api/tools/runs/${encodeURIComponent(runId)}`, {
+    ...runRequestOptions('读取执行进度失败'),
+    method: 'GET',
+    parse: parseToolRun,
+    payloadLabel: '运行记录',
   });
 
-  return (await response.json()) as ToolRunOutcome;
+/**
+ * 读一条命令最近一次记录；还没跑过返回 `null`（后端 404 属于正常分支）。
+ */
+export const fetchLastToolRun = async (id: string): Promise<ToolRun | null> => {
+  assertLocalCapable('当前宿主没有本机接口，无法读取运行记录');
+
+  const response = await fetchResponse(`/api/tools/${encodeURIComponent(id)}/last-run`, {
+    ...runRequestOptions('读取最近一次日志失败'),
+    allowNotFound: true,
+    method: 'GET',
+  });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  const parsed = parseToolRun(await readJson(response, '运行记录'));
+
+  if (parsed === null) {
+    throw new Error('运行记录格式不符合预期');
+  }
+
+  return parsed;
 };

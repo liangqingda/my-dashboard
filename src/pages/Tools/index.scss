@@ -30,9 +30,10 @@
   max-height: 0;
 }
 
+/* 卡片按列铺：宽屏一行两三张，窄屏折成一列；列宽基准与网格瓦片同一档观感 */
 .cards {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--app-space-sm);
 }
 
