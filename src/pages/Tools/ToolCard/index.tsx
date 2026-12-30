@@ -68,7 +68,7 @@ const ToolCard = ({
             />
             {meta === null ? null : (
               <span className={styles.meta}>
-                {meta.kind === 'blocked' ? meta.text : `最近安装：${meta.time}`}
+                {meta.kind === 'blocked' ? meta.text : meta.time}
                 {badge === null ? null : (
                   <Badge color={badge.color} size="xs" variant="light">
                     {badge.label}
