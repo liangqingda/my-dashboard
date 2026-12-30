@@ -102,12 +102,17 @@
   overflow-wrap: anywhere;
 }
 
-/* 标题下面那行：最近一次安装的时间与阶段徽标（没跑过就整行不出现） */
+/*
+ * 标题下面那一行：时间在左、阶段徽标紧跟它右边，强制同一行，不许折到下一行。
+ * 右上角两颗动作只占标题那一行的高度，这一行已经在它们下面，所以往右借回被
+ * `.head` 让给动作的那 52px：时间 + 徽标才有一整行的宽度可用。
+ */
 .meta {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
+  margin-right: -52px;
   color: var(--app-ink-faint);
   font-size: 0.72rem;
   line-height: 1.4;

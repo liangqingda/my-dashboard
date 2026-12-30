@@ -58,7 +58,7 @@ const ToolCard = ({
               <img alt="" className={styles.chipImage} draggable={false} src={iconUrl} />
             )}
           </span>
-          {/* 图标右侧那一列：标题在上，最近一次安装的时间与徽标紧贴标题下面 */}
+          {/* 图标右侧那一列：标题与图标顶边对齐，时间 + 徽标紧贴标题下面 */}
           <span className={styles.titleBlock}>
             <FreeTruncatedText
               className={styles.name}
