@@ -240,9 +240,14 @@
  */
 .flyout {
   min-width: 160px;
-  padding: 6px;
+  padding: 5px;
   background: var(--app-panel-overlay-bg);
   box-shadow: var(--app-float-shadow-popover);
+}
+
+/* 浮层行左侧留白收窄：行内左右不再跟侧栏列表同档 */
+.flyout .row {
+  padding-inline: 6px;
 }
 
 /* 浮层里的链接行：整行可点，图标与文字留一档间距 */
@@ -254,11 +259,13 @@
   text-decoration: none;
 }
 
-/* 浮层里的子项：缩进挂在引导线下，与侧栏的父子层级同一个语言 */
+/*
+ * 浮层子项：当前只平铺一层，不挂缩进引导线；将来出现孙子层级，才按父子层级挂线缩进。
+ */
 .flyoutChildren {
-  margin-left: 10px;
-  padding-left: 8px;
-  border-left: 1px solid var(--app-line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 /*
