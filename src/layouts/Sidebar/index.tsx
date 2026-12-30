@@ -28,7 +28,8 @@ import styles from './index.scss';
  *
  * 行级外观与预览弹窗的标题目录同一套：hover / 选中都走 `--app-nav-row-*` 令牌
  * （不铺底色、不挂左侧标线，选中靠主色字色区分），组件库默认的灰底与选中态不用。
- * 窄轨条目纵向排布：图标在上、标题在下；hover 与激活都把图标和标题一起染主色。
+ * 窄轨条目纵向排布：图标在上、标题在下；常态压到淡一档墨色，hover 只把标题字提回墨色，
+ * 激活后图标染主色、标题字仍是墨色。
  */
 
 /** 固定到底部的那几条：与主列表分开渲染，主列表照旧只装可以滚的页面入口 */
@@ -69,10 +70,10 @@ const iconSize = (rail: boolean, nested: boolean) => {
   return nested ? SIDEBAR_ICON_SIZE.child : SIDEBAR_ICON_SIZE.parent;
 };
 
-/** 单项浮层宽度：标签在条目内省略，浮层里看全 */
+/** 分组浮层宽度：子项标签在条目内省略，浮层里看全 */
 const FLYOUT_WIDTH = 180;
 
-/** 单项浮层层级：与其它就近弹层同一档，低于弹窗 */
+/** 分组浮层层级：与其它就近弹层同一档，低于弹窗 */
 const FLYOUT_Z_INDEX = 1020;
 
 /** 一条可点击的菜单项：当前路由命中即高亮 */
@@ -156,11 +157,11 @@ const Sidebar = ({
     );
   };
 
-  /** 叶子项：不开浮层时直出导航行；开了就用 HoverCard 包一层，浮层里放同一条链接 */
+  /** 叶子项：直出导航行；窄轨里标题在轨内已可见，不再浮出自身，子项入口仍走分组浮层 */
   const renderLeaf = (item: NavLinkItem, nested: boolean) => {
     const link = renderLink(item, pathname, onNavigate, nested, rail);
 
-    if (!flyout) {
+    if (!flyout || rail) {
       return link;
     }
 
@@ -324,7 +325,7 @@ const Sidebar = ({
           className={cx(styles.pinned, rail && styles.rail)}
           component="nav"
         >
-          {/* 与主列表同一份行样式：窄轨里同样纵向排图标 + 标题、hover 浮层照常 */}
+          {/* 与主列表同一份行样式：窄轨里同样纵向排图标 + 标题，叶子项不浮层 */}
           <div className={cx(styles.list, styles.pinnedList)}>
             {PINNED_NAV_ITEMS.map((item) => renderLeaf(item, false))}
           </div>

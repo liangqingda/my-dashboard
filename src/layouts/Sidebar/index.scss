@@ -95,21 +95,27 @@
 }
 
 /*
- * 轨态常态：图标与标题压到淡一档的墨色（ink-soft），比展开态的标题墨色弱一档；
- * hover 与激活都把图标和标题一起染主色。不铺底色、不挂左标线。
- * 悬停浮层（flyout）不在 `.rail` 下，仍走导航行只染字色的选中口径。
- * 选择器与下方 `.list .row` 各档同属三类、靠源码顺序与 `.rail` 多一档压过后者；
- * 只写 `.rail .row` 会被 `.list .row:hover` / `.list .row.active` 的底色盖回去。
+ * 轨态配色三档：
+ * 1）常态：图标与标题一起压到 ink-soft，比展开态的墨色弱一档；
+ * 2）hover（未激活）：只有标题字提回墨色（暗色主题下就是那档偏白的 ink），图标保持常态；
+ * 3）激活：图标染主色、标题字仍用墨色——选中项只绿图标，文字不上色（见参照图）。
+ * 不铺底色、不挂左标线。悬停浮层（flyout）不在 `.rail` 下，仍走导航行只染字色的选中口径。
+ * 每条都写全 `.rail …` 前缀：`.list .row:hover` / `.row.active .groupLink` 那几档
+ * 与这里同权重或更靠后，少一档就会被它们的底色 / 主色盖回去。
  */
 .rail .row,
 .rail .row .groupLink {
   color: var(--app-ink-soft);
 }
 
+/* hover 只把标题字提回墨色：行本身保持常态墨色，图标跟着不动 */
 .rail .list .row:hover {
   background: transparent;
   box-shadow: none;
-  color: var(--app-accent);
+}
+
+.rail .list .row:hover .labelText {
+  color: var(--app-ink);
 }
 
 .rail .list .row.active {
@@ -118,16 +124,38 @@
   color: var(--app-accent);
 }
 
+.rail .list .row.active .labelText {
+  color: var(--app-ink);
+}
+
 .rail .list .row.active:hover {
   background: transparent;
   box-shadow: none;
   color: var(--app-accent);
 }
 
-/* 轨态分组标题 hover：图标与标题一起提到主色 */
+.rail .list .row.active:hover .labelText {
+  color: var(--app-ink);
+}
+
+/* 分组标题：hover 只提标题字、图标留在常态墨色；激活分组同样只绿图标 */
 .rail .row .groupLink:hover {
   background: transparent;
+  color: var(--app-ink-soft);
+}
+
+.rail .row .groupLink:hover .labelText {
+  color: var(--app-ink);
+}
+
+/* 内层链接被 `data-active` 单独染主色，激活分组要连它一起压住，图标才绿得稳 */
+.rail .row.active .groupLink {
+  background: transparent;
   color: var(--app-accent);
+}
+
+.rail .row.active .groupLink .labelText {
+  color: var(--app-ink);
 }
 
 /* 行：底色 / 文字色统一 120ms 过渡，节奏与目录行一致 */
@@ -388,7 +416,7 @@
 
 /*
  * 固定入口（程序坞这类工具页）：压在导航下方一条分隔线上，不跟上方列表一起滚。
- * 行样式、窄轨纵向排图标 + 标题、hover 浮层都沿用上面那套（它是同一份 `.list` + `.row`）。
+ * 行样式、窄轨纵向排图标 + 标题沿用上面那套（它是同一份 `.list` + `.row`），叶子项不浮层。
  * 本身是低频工具入口，弱一档处理：分隔线沿用侧栏边框色、字色取淡墨，
  * 保留分区感但不跟主列表入口争注意力；不用全局 footer 线，那枚令牌压在近白面板底上需要更浅一档。
  */
