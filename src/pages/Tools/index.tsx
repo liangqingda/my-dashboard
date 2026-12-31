@@ -5,7 +5,7 @@
  * 后续新增 app 安装或别的工具动作，往注册表补一条，页面分组自动带出来。
  * 命令是一次性跑完即退出的子进程，非常驻服务，状态跟踪与服务页分开。
  *
- * 触发是「起进程 + 回一条运行记录」，进度靠轮询：弹窗只是这份日志的一扇窗，
+ * 触发是「起进程 + 回一条运行记录」，进度靠轮询：弹窗只是这份记录的一扇窗，
  * 关掉它命令照跑、卡片上的安装按钮继续转圈（运行状态由 `useToolRuns` 在页面这一层持有）。
  *
  * 签名类命令（`needsKeychain`）点安装时先开一窗收登录钥匙串密码：密码在站内给，
@@ -38,11 +38,11 @@ import ToolRunModal from './ToolRunModal';
 
 import styles from './index.scss';
 
-/** 日志弹窗看的是哪一条：安装进度跟着正在跑的那条，最近一次日志翻的是上一次 */
+/** 进度弹窗看的是哪一条：安装进度跟着正在跑的那条，最近一次记录翻的是上一次 */
 type LogView = {
   /** 命令 id */
   toolId: string;
-  /** `live` 是刚点出来的这次安装，`last` 是卡片上的日志按钮 */
+  /** `live` 是刚点出来的这次安装，`last` 是卡片上的记录按钮 */
   mode: 'live' | 'last';
 };
 
@@ -168,7 +168,7 @@ const Tools = () => {
       });
   };
 
-  /** 点日志按钮：内存里已有记录就直接开，没有再去后端捞最近一次 */
+  /** 点记录按钮：内存里已有记录就直接开，没有再去后端捞最近一次 */
   const handleOpenLog = (entry: ToolEntry) => {
     setLogView({ mode: 'last', toolId: entry.id });
     setLogOpened(true);
@@ -248,7 +248,7 @@ const Tools = () => {
 
       {viewedEntry === undefined || logView === null ? null : (
         <ToolRunModal
-          /* 刚点安装时记录还在路上（触发请求一回来就有）：这一小段按「读日志」转圈，不出空态 */
+          /* 刚点安装时记录还在路上（触发请求一回来就有）：这一小段按「读记录」转圈，不出空态 */
           loading={
             loadingLastId === logView.toolId ||
             (logView.mode === 'live' && !Object.hasOwn(runs, logView.toolId))
@@ -256,7 +256,7 @@ const Tools = () => {
           onClose={() => setLogOpened(false)}
           opened={logOpened}
           run={runs[logView.toolId]}
-          title={`${viewedEntry.title} · ${logView.mode === 'live' ? '安装进度' : '最近一次日志'}`}
+          title={`${viewedEntry.title} · ${logView.mode === 'live' ? '安装进度' : '最近一次记录'}`}
         />
       )}
 

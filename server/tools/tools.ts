@@ -83,7 +83,7 @@ export const tools = (_root: string): Router => {
     sendJson(res, 200, run);
   });
 
-  /* 最近一次记录：进页面读一次，卡片上的状态与「查看最近一次日志」都靠它 */
+  /* 最近一次记录：进页面读一次，卡片上的状态与「查看最近一次记录」都靠它 */
   router.get('/api/tools/:id/last-run', async (req, res) => {
     const tool = findToolCommand(req.params.id ?? '');
 

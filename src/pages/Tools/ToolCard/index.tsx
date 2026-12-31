@@ -1,11 +1,11 @@
 /**
  * 工具卡片：白卡浮在凹槽上——左上角一枚大图标（有 App 图标就用 App 的，没有用分组图标），
  * 图标右边是标题、与图标顶边对齐；标题下面一行是最近一次运行的时间 + 阶段徽标，再下面是说明；
- * 右上角两颗动作（日志 / 安装）。
+ * 右上角两颗动作（记录 / 安装）。
  *
  * 整块卡片都是「点一下就装」的入口，所以正文那一块是 `UnstyledButton`；两颗动作是它的兄弟节点、
  * 压在右上角，点动作不会穿透到正文（兄弟之间不冒泡）。安装进行中安装按钮转圈，
- * 日志按钮照常可点：它看的是最近一次记录，正在跑的那次就是最新一条。
+ * 记录按钮照常可点：它看的是最近一次记录，正在跑的那次就是最新一条。
  */
 
 import { Badge, Text, UnstyledButton } from '@mantine/core';
@@ -31,7 +31,7 @@ const ToolCard = ({
   run,
   running,
 }: ToolCardProps) => {
-  /** 仅 macOS 链路的命令在别的本机上不给可执行入口（日志照旧能看） */
+  /** 仅 macOS 链路的命令在别的本机上不给可执行入口（记录照旧能看） */
   const blocked = entry.platform === 'darwin' && !isDarwinLocal();
   const installDisabled = blocked || running || anotherRunning;
   const meta = resolveRunMeta(run, blocked);
@@ -84,7 +84,7 @@ const ToolCard = ({
       </UnstyledButton>
 
       <div className={styles.actions}>
-        <FreeIconAction label="查看最近一次日志" onClick={onOpenLog}>
+        <FreeIconAction label="查看最近一次记录" onClick={onOpenLog}>
           <IconHistory aria-hidden="true" size={16} />
         </FreeIconAction>
         <FreeIconAction

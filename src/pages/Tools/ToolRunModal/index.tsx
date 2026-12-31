@@ -1,8 +1,8 @@
 /**
- * 运行日志弹窗：一次安装的进度与结果，也用来翻最近一次的安装日志。
+ * 运行进度弹窗：一次安装的进度与结果，也用来翻最近一次的安装记录。
  *
  * 关掉弹窗不会停命令：进程与进度都归后端，页面这一层照常轮询，
- * 卡片右上角的安装按钮继续转圈，重新打开拿到的还是这份日志。
+ * 卡片右上角的安装按钮继续转圈，重新打开拿到的还是这份记录。
  * 底部只留一颗「关闭」——重跑回卡片点，这里不重复放动作。
  */
 
@@ -14,7 +14,6 @@ import { STATUS_BADGES } from '../constants';
 
 import RunLog from './RunLog';
 import type { ToolRunModalProps } from './types';
-import { resolveRunMetaText } from './utils';
 
 import styles from './index.scss';
 
@@ -23,7 +22,8 @@ const ToolRunModal = ({ loading, onClose, opened, run, title }: ToolRunModalProp
 
   return (
     <FreeModal
-      closeLabel="关闭运行日志"
+      backToTop={false}
+      closeLabel="关闭运行进度"
       frame="fixed"
       onClose={onClose}
       opened={opened}
@@ -35,9 +35,6 @@ const ToolRunModal = ({ loading, onClose, opened, run, title }: ToolRunModalProp
           <Badge color={badge.color} size="xs" variant="light">
             {badge.label}
           </Badge>
-          <Text c="dimmed" size="xs">
-            {resolveRunMetaText(run)}
-          </Text>
         </div>
       )}
 

@@ -12,6 +12,6 @@ export type ToolCardProps = {
   anotherRunning: boolean;
   /** 点卡片正文或右上角安装按钮：触发安装并打开进度弹窗 */
   onInstall: () => void;
-  /** 点右上角日志按钮：看这条命令最近一次运行的日志 */
+  /** 点右上角记录按钮：看这条命令最近一次运行的记录 */
   onOpenLog: () => void;
 };

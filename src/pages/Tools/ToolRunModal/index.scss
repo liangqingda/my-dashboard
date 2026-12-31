@@ -1,4 +1,4 @@
-/* 运行日志弹窗：状态行、失败原因与收口行；日志区归 RunLog，框体 / header 归 FreeModal */
+/* 运行进度弹窗：状态行、失败原因与收口行；进度区归 RunLog，框体 / header 归 FreeModal */
 
 /* 状态行：徽标 + 用时 / 退出码 / 开始时间 */
 .head {
@@ -8,7 +8,7 @@
   gap: var(--app-space-sm);
 }
 
-/* 失败原因：红字一行，压在日志上方；成功与进行中不画 */
+/* 失败原因：红字一行，压在进度区上方；成功与进行中不画 */
 .reason {
   margin-top: 8px;
   color: var(--app-status-danger);
@@ -16,7 +16,7 @@
   overflow-wrap: anywhere;
 }
 
-/* 收口行：一条细线把日志与出口分开，底部只有一颗关闭 */
+/* 收口行：一条细线把进度区与出口分开，底部只有一颗关闭 */
 .footer {
   display: flex;
   justify-content: flex-end;
