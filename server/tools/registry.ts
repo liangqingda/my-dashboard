@@ -7,7 +7,6 @@
  */
 
 import type { ToolEntry, ToolGroupKey } from '../../src/contracts/tools.ts';
-import { hasSigningAuth } from './signing.ts';
 
 /** 一条命令的内部登记项：比页面展示项多持有可执行文件与工作目录 */
 export type ToolCommand = {
@@ -41,8 +40,8 @@ export type ToolCommand = {
  *
  * `documents-app` 是本机 iPhone 文件管理器 App：`bin/install` 生成工程 → 签名构建 →
  * 装到真机并启动。签名要用登录钥匙串里的开发者私钥，所以这条命令标了 `needsKeychain`：
- * 首次点安装时页面先把密码收在站内，后端用 `signing.ts` 解锁钥匙串并把 codesign 补进分区列表，
- * 免得 codesign 每次都让 macOS 弹窗要密码；授权成功后不再问，只在标记里记一笔。
+ * 页面先把密码收在站内，后端用 `signing.ts` 解锁钥匙串并把 codesign 补进分区列表，
+ * 免得 codesign 每次都让 macOS 弹窗要密码。
  *
  * `iconPath` 直接指 App 仓库里的 1024 底图：图标跟着 App 走，这里不另存副本。
  */
@@ -68,22 +67,14 @@ export const findToolCommand = (id: string): ToolCommand | undefined =>
 /**
  * 注册表对外的展示清单：去掉可执行文件与工作目录，只留页面要展示的字段。
  * 图标给同源的取图地址（而非本机路径），页面直接拿去当 `img` 的 `src`。
- *
- * `keychainAuthorized` 带上「这台机器已经授权过签名」：页面据此只在头一次点安装时问密码。
  */
-export const listToolEntries = async (): Promise<ToolEntry[]> => {
-  const authorized = await hasSigningAuth();
-
-  return TOOL_REGISTRY.map(
-    ({ id, group, title, description, platform, iconPath, needsKeychain }) => ({
-      id,
-      group,
-      title,
-      description,
-      platform,
-      iconUrl: iconPath === undefined ? null : `/api/tools/${encodeURIComponent(id)}/icon`,
-      needsKeychain,
-      keychainAuthorized: needsKeychain && authorized,
-    }),
-  );
-};
+export const listToolEntries = (): ToolEntry[] =>
+  TOOL_REGISTRY.map(({ id, group, title, description, platform, iconPath, needsKeychain }) => ({
+    id,
+    group,
+    title,
+    description,
+    platform,
+    iconUrl: iconPath === undefined ? null : `/api/tools/${encodeURIComponent(id)}/icon`,
+    needsKeychain,
+  }));

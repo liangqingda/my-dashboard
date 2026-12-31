@@ -65,8 +65,7 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
       return [];
     }
 
-    const { id, group, title, description, iconUrl, platform, needsKeychain, keychainAuthorized } =
-      item;
+    const { id, group, title, description, iconUrl, platform, needsKeychain } = item;
 
     if (
       typeof id !== 'string' ||
@@ -89,8 +88,6 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
         iconUrl: typeof iconUrl === 'string' ? iconUrl : null,
         /* 老后端不认这个字段时按「不需要密码」处理，点安装照常直达 */
         needsKeychain: needsKeychain === true,
-        /* 老后端不认这个字段时按「没授权过」处理，页面临时问一次密码也不会误伤 */
-        keychainAuthorized: keychainAuthorized === true,
       },
     ];
   });
@@ -148,33 +145,6 @@ export const startToolRun = async (
     method: 'POST',
     parse: parseToolRun,
     payloadLabel: '运行记录',
-  });
-};
-
-/**
- * 只补签名授权、不起进程：系统窗又冒出来时，卡片上的「重新授权签名」走这里。
- *
- * 授权成功会刷新后端的授权标记，之后点安装就不用再输密码。
- *
- * @param id 命令 id（注册表里的那条）
- * @param keychainPassword 登录钥匙串密码
- * @throws HTTP 401（密码不对）、网络失败与后端报错，文案可直接给用户看
- */
-export const authorizeToolSigning = async (
-  id: string,
-  keychainPassword: string,
-): Promise<void> => {
-  assertLocalCapable('当前宿主没有本机接口，无法授权签名');
-
-  await fetchJson(`/api/tools/${encodeURIComponent(id)}/keychain`, {
-    ...runRequestOptions('授权签名失败'),
-    body: { keychainPassword } satisfies ToolRunRequest,
-    headers: WRITE_HEADERS,
-    method: 'POST',
-    /* 回包只有一句「已经授权」；形状不对按格式问题报出去 */
-    parse: (payload: unknown): true | null =>
-      isObject(payload) && payload.keychainAuthorized === true ? true : null,
-    payloadLabel: '授权结果',
   });
 };
 

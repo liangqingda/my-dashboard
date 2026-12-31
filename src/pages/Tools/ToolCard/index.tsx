@@ -1,15 +1,15 @@
 /**
  * 工具卡片：白卡浮在凹槽上——左上角一枚大图标（有 App 图标就用 App 的，没有用分组图标），
  * 图标右边是标题、与图标顶边对齐；标题下面一行是最近一次运行的时间 + 阶段徽标，再下面是说明；
- * 右上角动作：日志 / 安装，签名类命令最左边多一颗「重新授权签名」。
+ * 右上角两颗动作（日志 / 安装）。
  *
- * 整块卡片都是「点一下就装」的入口，所以正文那一块是 `UnstyledButton`；动作是它的兄弟节点、
+ * 整块卡片都是「点一下就装」的入口，所以正文那一块是 `UnstyledButton`；两颗动作是它的兄弟节点、
  * 压在右上角，点动作不会穿透到正文（兄弟之间不冒泡）。安装进行中安装按钮转圈，
  * 日志按钮照常可点：它看的是最近一次记录，正在跑的那次就是最新一条。
  */
 
 import { Badge, Text, UnstyledButton } from '@mantine/core';
-import { IconDeviceMobileDown, IconHistory, IconKey } from '@tabler/icons-react';
+import { IconDeviceMobileDown, IconHistory } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
@@ -26,7 +26,6 @@ import styles from './index.scss';
 const ToolCard = ({
   anotherRunning,
   entry,
-  onAuthorize,
   onInstall,
   onOpenLog,
   run,
@@ -85,16 +84,6 @@ const ToolCard = ({
       </UnstyledButton>
 
       <div className={styles.actions}>
-        {/* 签名类命令：授权只在没办过时自动问一次，钥匙按钮是不问自答的补授权入口 */}
-        {entry.needsKeychain ? (
-          <FreeIconAction
-            disabled={blocked || running}
-            label="重新授权签名"
-            onClick={onAuthorize}
-          >
-            <IconKey aria-hidden="true" size={16} />
-          </FreeIconAction>
-        ) : null}
         <FreeIconAction label="查看最近一次日志" onClick={onOpenLog}>
           <IconHistory aria-hidden="true" size={16} />
         </FreeIconAction>
