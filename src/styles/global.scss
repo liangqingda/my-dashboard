@@ -106,9 +106,10 @@
    */
   --app-content-well-bg: var(--app-surface-subtle);
   /*
-   * `--app-surface-subtle` 那档面（内容凹槽、代码块底）上的行 hover：往墨色方向压一档。
+   * `--app-surface-subtle` 那档面（内容凹槽、代码块底）上的整宽条 hover：往墨色方向压一档。
    * 不取偏白的 `--mantine-color-default-hover`（#f8f9fa）——它铺在凹槽上比底面还亮，
-   * 整条亮带像选中块；也不取 `--app-surface-hover`，那档与凹槽底几乎同亮度，等于没反馈。
+   * 整条亮带像选中块；也不取 `--app-surface-hover`，那是卡片 / 行的抬亮档，铺在凹槽整宽条上
+   * 会泛成一片浅白，与选中态分不清。
    */
   --app-surface-subtle-hover: #c3cdc7;
   /* 表头下沿：比数据行略重一点、但不是 chrome 描线那一档，避免表头下面压一条显眼的实线 */
