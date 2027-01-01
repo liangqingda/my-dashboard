@@ -1,7 +1,7 @@
 /*
  * 页面侧栏：行级外观与预览弹窗的标题目录共用 `--app-nav-row-*` 这组令牌。
  * 不用 NavLink 自带的灰底 hover 与选中态——灰底落在软色侧栏上偏冷；
- * 导航行 hover 与选中都不铺底色，靠主色字色区分。
+ * hover 不铺底色，选中铺一层最浅主色底、图标与标题一起染主色。
  */
 
 /* 侧栏列本身：窄轨与浮层都不让内容溢到正文上；导航滚动占满整列 */
@@ -272,8 +272,10 @@
  * 三态配色：展开列表、窄轨、悬停浮层共用这一份，三处不再各写一遍。
  * 1）常态：图标与标题一起压到 ink-soft（比展开态的标题墨色弱一档）；
  * 2）hover（未激活）：图标与标题一起提到墨色 ink（暗色主题下即那档偏白的亮色）；
- * 3）激活：图标染主色、标题字仍用墨色——选中项只绿图标，文字不上色。
- * 不铺底色、不挂左标线。浮层走 portal 拿不到 `.list` 的选择器，所以每条都并列写一份 `.flyout`。
+ * 3）激活：铺一层最浅主色底，图标与标题一起染主色。
+ * 激活态不靠「只绿图标」：亮色下深墨绿图标落在灰绿侧栏底上对比偏弱，文字又是墨色，
+ * 选中项容易和常态灰项混成一档；补一层主色软底 + 标题同走主色，亮暗两套主题识别度对齐。
+ * 不挂左标线。浮层走 portal 拿不到 `.list` 的选择器，所以每条都并列写一份 `.flyout`。
  * 特异性：`.list .row:hover` 一类压掉组件库自带的灰底 hover，`.iconSlot` 是 `color: inherit`，
  * 行色变了图标与标题一起跟着变。
  */
@@ -290,21 +292,21 @@
 
 .list .row.active,
 .flyout .row.active {
-  background: transparent;
+  background: var(--app-accent-soft);
   color: var(--app-accent);
 }
 
 .list .row.active .labelText,
 .flyout .row.active .labelText {
-  color: var(--app-ink);
+  color: var(--app-accent);
 }
 
 .list .row.active:hover,
 .flyout .row.active:hover {
-  background: transparent;
+  background: var(--app-accent-soft);
 }
 
-/* 分组标题 hover：图标与标题一起提到墨色 ink；激活分组只绿图标 */
+/* 分组标题 hover：图标与标题一起提到墨色 ink；激活分组同行铺主色软底、一起染主色 */
 .row .groupLink:hover {
   background: transparent;
   color: var(--app-ink);
@@ -319,7 +321,7 @@
 }
 
 .row.active .groupLink .labelText {
-  color: var(--app-ink);
+  color: var(--app-accent);
 }
 
 /* 系统开启「减少动态效果」时不做过渡：折叠图标直接换方向，行状态直接切换 */
