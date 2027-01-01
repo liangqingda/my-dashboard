@@ -15,7 +15,7 @@ export const GROUP_ICONS: Record<ToolGroupKey, TablerIcon> = {
 };
 
 /**
- * 运行阶段的徽标：卡片上的「最近安装」与日志弹窗头部共用这一份。
+ * 运行阶段的徽标：日志弹窗头部用这一份。
  * 三种阶段只差颜色，尺寸与变体同一档（浅底深字）。
  */
 export const STATUS_BADGES: Record<

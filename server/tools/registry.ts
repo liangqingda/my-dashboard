@@ -6,7 +6,10 @@
  * 后续加新 app 安装或别的工具动作，往 `TOOL_REGISTRY` 里补一条即可。
  */
 
+import path from 'node:path';
+
 import type { ToolEntry, ToolGroupKey } from '../../src/contracts/tools.ts';
+import { readBundleSize } from './app-size.ts';
 
 /** 一条命令的内部登记项：比页面展示项多持有可执行文件与工作目录 */
 export type ToolCommand = {
@@ -29,6 +32,8 @@ export type ToolCommand = {
   needsKeychain: boolean;
   /** 子进程工作目录：命令里的相对路径、脚本自身的 cd 都落到这一层 */
   cwd: string;
+  /** 构建产物包目录（相对 cwd）：卡片上展示它的体积；缺省或还没构建过就不显示体积 */
+  appBundle?: string;
   /** 可执行文件（按 PATH 解析，如 `bash`） */
   command: string;
   /** 传给可执行文件的参数（不含命令名本身） */
@@ -58,6 +63,7 @@ const TOOL_REGISTRY: readonly ToolCommand[] = [
     command: 'bash',
     args: ['bin/install'],
     needsKeychain: true,
+    appBundle: '.build/device/Build/Products/Debug-iphoneos/Documents.app',
   },
 ];
 
@@ -67,15 +73,22 @@ export const findToolCommand = (id: string): ToolCommand | undefined =>
 
 /**
  * 注册表对外的展示清单：去掉可执行文件与工作目录，只留页面要展示的字段。
- * 图标给同源的取图地址（而非本机路径），页面直接拿去当 `img` 的 `src`。
+ * 图标给同源的取图地址（而非本机路径），页面直接拿去当 `img` 的 `src`；
+ * 产物包体积在这一层顺手读出来，读不到给 `null`，页面隐藏体积段。
  */
-export const listToolEntries = (): ToolEntry[] =>
-  TOOL_REGISTRY.map(({ id, group, title, description, platform, iconPath, needsKeychain }) => ({
-    id,
-    group,
-    title,
-    description,
-    platform,
-    iconUrl: iconPath === undefined ? null : `/api/tools/${encodeURIComponent(id)}/icon`,
-    needsKeychain,
-  }));
+export const listToolEntries = async (): Promise<ToolEntry[]> =>
+  Promise.all(
+    TOOL_REGISTRY.map(
+      async ({ id, group, title, description, platform, iconPath, needsKeychain, appBundle, cwd }) => ({
+        id,
+        group,
+        title,
+        description,
+        platform,
+        iconUrl: iconPath === undefined ? null : `/api/tools/${encodeURIComponent(id)}/icon`,
+        needsKeychain,
+        sizeBytes:
+          appBundle === undefined ? null : await readBundleSize(path.join(cwd, appBundle)),
+      }),
+    ),
+  );

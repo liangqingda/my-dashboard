@@ -1,6 +1,6 @@
 /**
  * 工具卡片：白卡浮在凹槽上——左上角一枚大图标（有 App 图标就用 App 的，没有用分组图标），
- * 图标右边是标题、与图标顶边对齐；标题下面一行是最近一次运行的时间 + 阶段徽标，再下面是说明；
+ * 图标右边是标题、与图标顶边对齐；标题下面一行是产物包体积 + 最近一次运行的时间，再下面是说明；
  * 右上角两颗动作（日志 / 安装）。
  *
  * 整块卡片都是「点一下就装」的入口，所以正文那一块是 `UnstyledButton`；两颗动作是它的兄弟节点、
@@ -8,15 +8,17 @@
  * 日志按钮照常可点：它看的是最近一次记录，正在跑的那次就是最新一条。
  */
 
-import { Badge, Text, UnstyledButton } from '@mantine/core';
+import { Text, UnstyledButton } from '@mantine/core';
 import { IconDeviceMobileDown, IconHistory } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
+import TileMetaDivider from '@/components/panels/TileMetaDivider';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import { isDarwinLocal } from '@/utils/app-mode';
 import { cx } from '@/utils/cx';
+import { formatBytes } from '@/utils/format';
 
-import { GROUP_ICONS, STATUS_BADGES } from '../constants';
+import { GROUP_ICONS } from '../constants';
 
 import type { ToolCardProps } from './types';
 import { resolveRunMeta } from './utils';
@@ -37,9 +39,7 @@ const ToolCard = ({
   const meta = resolveRunMeta(run, blocked);
   const GroupIcon = GROUP_ICONS[entry.group];
   /** 成品图标地址；`null` 就退回分组图标 */
-  const { iconUrl } = entry;
-  /** 最近一次运行的阶段徽标；「跑不了」与「还没跑过」都没有阶段 */
-  const badge = meta?.kind === 'recent' ? STATUS_BADGES[meta.status] : null;
+  const { iconUrl, sizeBytes } = entry;
 
   return (
     <div className={styles.card}>
@@ -58,7 +58,7 @@ const ToolCard = ({
               <img alt="" className={styles.chipImage} draggable={false} src={iconUrl} />
             )}
           </span>
-          {/* 图标右侧那一列：标题与图标顶边对齐，时间 + 徽标紧贴标题下面 */}
+          {/* 图标右侧那一列：标题与图标顶边对齐，体积 + 时间紧贴标题下面 */}
           <span className={styles.titleBlock}>
             <FreeTruncatedText
               className={styles.name}
@@ -68,12 +68,13 @@ const ToolCard = ({
             />
             {meta === null ? null : (
               <span className={styles.meta}>
+                {sizeBytes !== null && sizeBytes > 0 ? (
+                  <>
+                    <span>{formatBytes(sizeBytes)}</span>
+                    <TileMetaDivider />
+                  </>
+                ) : null}
                 {meta.kind === 'blocked' ? meta.text : meta.time}
-                {badge === null ? null : (
-                  <Badge color={badge.color} size="xs" variant="light">
-                    {badge.label}
-                  </Badge>
-                )}
               </span>
             )}
           </span>

@@ -1,15 +1,15 @@
-import type { ToolRun, ToolRunStatus } from '@/contracts/tools';
+import type { ToolRun } from '@/contracts/tools';
 import { formatDateTime } from '@/utils/format';
 
 /**
  * 卡片上的「最近安装」一行：
  * - `blocked`：这台机器跑不了，只说明原因（没有时间可报）；
- * - `recent`：最近一次运行的时间与阶段，阶段由卡片渲染成一枚徽标。
+ * - `recent`：最近一次运行的时间。
  * 压根没跑过时不出现这一行（`resolveRunMeta` 回 `null`）。
  */
 export type ToolRunMeta =
   | { kind: 'blocked'; text: string }
-  | { kind: 'recent'; status: ToolRunStatus; time: string };
+  | { kind: 'recent'; time: string };
 
 /**
  * 卡片上「最近安装」那一行。
@@ -29,5 +29,5 @@ export const resolveRunMeta = (
     return null;
   }
 
-  return { kind: 'recent', status: run.status, time: formatDateTime(run.startedAt) };
+  return { kind: 'recent', time: formatDateTime(run.startedAt) };
 };

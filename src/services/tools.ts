@@ -65,7 +65,8 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
       return [];
     }
 
-    const { id, group, title, description, iconUrl, platform, needsKeychain } = item;
+    const { id, group, title, description, iconUrl, needsKeychain, platform, sizeBytes } =
+      item;
 
     if (
       typeof id !== 'string' ||
@@ -88,6 +89,8 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
         iconUrl: typeof iconUrl === 'string' ? iconUrl : null,
         /* 老后端不认这个字段时按「不需要密码」处理，点安装照常直达 */
         needsKeychain: needsKeychain === true,
+        /* 老后端或包还没构建过时给 null，页面隐藏体积段 */
+        sizeBytes: typeof sizeBytes === 'number' && Number.isFinite(sizeBytes) ? sizeBytes : null,
       },
     ];
   });

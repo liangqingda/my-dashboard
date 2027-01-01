@@ -66,8 +66,8 @@ const readKeychainPassword = async (req: IncomingMessage): Promise<string> => {
 export const tools = (_root: string): Router => {
   const router = Router();
 
-  router.get('/api/tools', (_req, res) => {
-    sendJson(res, 200, { tools: listToolEntries() });
+  router.get('/api/tools', async (_req, res) => {
+    sendJson(res, 200, { tools: await listToolEntries() });
   });
 
   /* 按运行 id 查进度：弹窗里按固定间隔轮询的就是它，跑完那一刻也仍能查到 */
