@@ -39,7 +39,8 @@ export type ToolCommand = {
  * 工具命令清单。
  *
  * `documents-app` 是本机 iPhone 文件管理器 App：`bin/install` 生成工程 → 签名构建 →
- * 装到真机并启动。签名要用登录钥匙串里的开发者私钥，所以这条命令标了 `needsKeychain`：
+ * 装到真机（装完不自动启动，由人回手机点开）。签名要用登录钥匙串里的开发者私钥，
+ * 所以这条命令标了 `needsKeychain`：
  * 页面先把密码收在站内，后端用 `signing.ts` 解锁钥匙串并把 codesign 补进分区列表，
  * 免得 codesign 每次都让 macOS 弹窗要密码。
  *
@@ -50,7 +51,7 @@ const TOOL_REGISTRY: readonly ToolCommand[] = [
     id: 'documents-install',
     group: 'install',
     title: 'Documents App',
-    description: '把 documents-app 签名构建后安装到已配对的 iPhone，并启动',
+    description: '把 documents-app 签名构建后安装到已配对的 iPhone（装完不自动启动）',
     platform: 'darwin',
     iconPath: '/Users/lqd/projects/documents-app/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png',
     cwd: '/Users/lqd/projects/documents-app',
