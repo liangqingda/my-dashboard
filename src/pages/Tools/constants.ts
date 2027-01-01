@@ -22,7 +22,7 @@ export const STATUS_BADGES: Record<
   ToolRunStatus,
   { color: MantineColor; label: string }
 > = {
-  running: { color: 'blue', label: '进行中' },
+  running: { color: 'gray', label: '进行中' },
   success: { color: 'teal', label: '成功' },
   failed: { color: 'red', label: '失败' },
 };

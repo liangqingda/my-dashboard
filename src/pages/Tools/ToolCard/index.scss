@@ -16,9 +16,10 @@
     background 120ms var(--app-ease-standard);
 }
 
-/* hover 只抬描边：卡片本身就是白面，再铺一档底色会和凹槽糊在一起 */
+/* hover 铺中性抬亮底，与网格瓦片 / 表格行同一档 `--app-surface-hover`；描边同时抬一档 */
 .card:hover {
   border-color: var(--app-line-strong);
+  background: var(--app-surface-hover);
 }
 
 .body {
