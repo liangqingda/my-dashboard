@@ -1,4 +1,4 @@
-/* 进度区：固定高度的输出窗口与等待位；高度写死是为了跑着时不随内容长高抖动 */
+/* 日志区：固定高度的输出窗口与两种等待位；高度写死是为了跑着时不随日志长高抖动 */
 
 .log {
   margin: 10px 0 0;
@@ -15,7 +15,7 @@
   overflow-wrap: anywhere;
 }
 
-/* 等待位：读记录转圈、跑着三点呼吸、没跑过空态，盒子与输出同高，换态时不跳 */
+/* 等待位：读记录时转圈、没跑过给空态，盒子与日志同高，换态时不跳 */
 .placeholder {
   display: flex;
   align-items: center;
@@ -29,11 +29,13 @@
   font-size: 0.78rem;
 }
 
-/* 跑着时居中的三点：只表达「还在处理」，按循环指示那一档 1600ms 呼吸 */
+/* 跑着时跟在日志末尾的三点：只表达「还在处理」，按循环指示那一档 1600ms 呼吸 */
 .waiting {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
 }
 
 .waitingDot {

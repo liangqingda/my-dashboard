@@ -37,7 +37,7 @@ export const useToolRuns = (entries: readonly ToolEntry[]) => {
   const [runs, setRuns] = useState<Record<string, ToolRun>>({});
   /** 正在跑的运行 id：只有它在，轮询才转 */
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
-  /** 正在从后端读「最近一次」的命令 id：进度弹窗据此给就地转圈 */
+  /** 正在从后端读「最近一次」的命令 id：日志弹窗据此给就地转圈 */
   const [loadingLastId, setLoadingLastId] = useState<string | null>(null);
 
   /** 按开始时间取新：触发与补读会并发，后到的旧记录不许盖掉新记录 */
@@ -108,7 +108,7 @@ export const useToolRuns = (entries: readonly ToolEntry[]) => {
     [mergeRun],
   );
 
-  /** 读一条命令「最近一次」：进度弹窗在内存里没有记录时用它补一次 */
+  /** 读一条命令「最近一次」：日志弹窗在内存里没有记录时用它补一次 */
   const loadLast = useCallback(
     async (toolId: string): Promise<void> => {
       setLoadingLastId(toolId);
@@ -129,8 +129,8 @@ export const useToolRuns = (entries: readonly ToolEntry[]) => {
         notify({
           color: 'red',
           autoClose: false,
-          message: getErrorMessage(error, '读取最近一次记录失败'),
-          title: '读取最近一次记录失败',
+          message: getErrorMessage(error, '读取最近一次日志失败'),
+          title: '读取最近一次日志失败',
         });
       } finally {
         setLoadingLastId(null);

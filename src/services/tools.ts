@@ -164,7 +164,7 @@ export const fetchLastToolRun = async (id: string): Promise<ToolRun | null> => {
   assertLocalCapable('当前宿主没有本机接口，无法读取运行记录');
 
   const response = await fetchResponse(`/api/tools/${encodeURIComponent(id)}/last-run`, {
-    ...runRequestOptions('读取最近一次记录失败'),
+    ...runRequestOptions('读取最近一次日志失败'),
     allowNotFound: true,
     method: 'GET',
   });
