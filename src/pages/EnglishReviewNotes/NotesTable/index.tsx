@@ -38,10 +38,10 @@ const NotesTable = memo(({
   collapsedGroups,
   loading,
   filtered,
-  dockedNoteKeys,
+  shelvedNoteKeys,
   onOpen,
   onSort,
-  onToggleDock,
+  onToggleShelf,
   onToggleGroup,
   sort,
 }: NotesTableProps) => {
@@ -76,7 +76,7 @@ const NotesTable = memo(({
       void onOpen(row.note.name);
     };
 
-    /** 这一篇在仓库里的相对路径：行锚点、复制与程序坞条目都用它 */
+    /** 这一篇在仓库里的相对路径：行锚点、复制与置物架条目都用它 */
     const relativePath = getNoteRelativePath(row.note.name);
     const masteredLabel =
       row.note.mastered && !hideCategory ? (
@@ -133,11 +133,11 @@ const NotesTable = memo(({
             <NoteRowActions
               airdrop={{ name: row.note.name, source: 'english-notes' }}
               bare
-              docked={dockedNoteKeys.has(row.note.name)}
-              onToggleDock={(sourceEl) =>
-                onToggleDock(row.note.name, sourceEl)
+              onToggleShelf={(sourceEl) =>
+                onToggleShelf(row.note.name, sourceEl)
               }
               relativePath={relativePath}
+              shelved={shelvedNoteKeys.has(row.note.name)}
             />
           </FreeTable.ActionGroup>
         </FreeTable.ActionTd>

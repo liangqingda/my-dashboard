@@ -8,7 +8,7 @@ import type { PreviewItem } from '@/components/panels/PreviewItemList/types';
 
 /** 选集弹层入参 */
 export type VideoEpisodeMenuProps = {
-  /** 当前目录里的视频（顺序即翻篇顺序）；坞恢复窗可能是坞条目格子 */
+  /** 当前目录里的视频（顺序即翻篇顺序）；架恢复窗可能是架条目格子 */
   items: readonly PreviewItem[];
   /** 正在播放的条目 id */
   activeId: string;
@@ -20,6 +20,6 @@ export type VideoEpisodeMenuProps = {
   onChangeOpened: (opened: boolean) => void;
   /** 条目省略 tip 固定深底浅字、不随主题反转 */
   tipDark?: boolean;
-  /** 弹层层级：程序坞窗口层级更高时由调用方抬高 */
+  /** 弹层层级：置物架窗口层级更高时由调用方抬高 */
   zIndex?: number;
 };

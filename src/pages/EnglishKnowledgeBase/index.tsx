@@ -10,7 +10,7 @@ import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTra
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import { groupUniverseOf } from '@/components/panels/CollectionGrid/utils/group-universe';
 import CollectionShell from '@/components/panels/CollectionShell';
-import { useRecordDock } from '@/dock/hooks/useRecordDock';
+import { useRecordShelf } from '@/shelf/hooks/useRecordShelf';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
@@ -219,7 +219,7 @@ const Review = () => {
     resetList();
   }, [resetConditions, resetList]);
 
-  /** 删除编排：确认框、请求态与提交提示与程序坞详情窗共用 */
+  /** 删除编排：确认框、请求态与提交提示与置物架详情窗共用 */
   const deletion = useRecordDelete({
     onDeleted: (id) => {
       removeRecord(id);
@@ -227,13 +227,13 @@ const Review = () => {
     },
   });
 
-  /** 条目的程序坞能力：与详情弹窗 header 同一份判据（`useRecordDock`），身份只有记录 ID */
-  const { dockedRecordIds, toggleRecordDock } = useRecordDock();
+  /** 条目的置物架能力：与详情弹窗 header 同一份判据（`useRecordShelf`），身份只有记录 ID */
+  const { shelvedRecordIds, toggleRecordShelf } = useRecordShelf();
 
   /**
    * 网格里这一层的条目：标题 + 更新时间，末行跟着一句复习状态；
    * 记录没有笔记路径可抄，悬停复制的是记录 ID（`<分类>:<键>`，详情弹窗认的那一个），
-   * 旁边那颗与表格行同一份口径，把这条记录的详情收进 / 移出程序坞。
+   * 旁边那颗与表格行同一份口径，把这条记录的详情收进 / 移出置物架。
    * 分组展示时按学习状态切段（学习中 / 熟悉 / 已掌握），段序按段内最新更新倒序。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
@@ -248,10 +248,10 @@ const Review = () => {
           color: STATUS_COLORS[record.status],
         },
         copy: { label: '复制记录 ID', text: record.id },
-        dock: {
-          docked: dockedRecordIds.has(record.id),
+        shelf: {
+          shelved: shelvedRecordIds.has(record.id),
           onToggle: (sourceEl) =>
-            toggleRecordDock(
+            toggleRecordShelf(
               { recordId: record.id, title: record.title },
               sourceEl,
             ),
@@ -261,7 +261,7 @@ const Review = () => {
         title: record.title,
         updatedMs: isoMs(record.updatedAt),
       })),
-    [dockedRecordIds, levelRecords, toggleRecordDock],
+    [shelvedRecordIds, levelRecords, toggleRecordShelf],
   );
 
   /** 网格里点开一条：键 → 记录，再走与表格同一套打开逻辑 */

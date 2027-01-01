@@ -1,13 +1,13 @@
 /**
- * 笔记操作组：程序坞、复制与隔空投送。表格行、看板行与笔记网格的条目共用这一份，
+ * 笔记操作组：置物架、复制与隔空投送。表格行、看板行与笔记网格的条目共用这一份，
  * 外观、图标、文案与冒泡口径只在这里定义。
  *
- * 程序坞那颗按「这一篇在不在坞里」换去向：没收录是「加入程序坞」（`IconWindowMinimize`），
- * 已收录换成「从程序坞移除」（`IconWindowOff`）并取 `ok` 标记绿——与预览弹窗 header 同一套图标、
+ * 置物架那颗按「这一篇在不在架里」换去向：没收录是「加入置物架」（`IconWindowMinimize`），
+ * 已收录换成「从置物架移除」（`IconWindowOff`）并取 `ok` 标记绿——与预览弹窗 header 同一套图标、
  * 文案与颜色口径。
  * 隔空投送那颗按「这一篇是不是本地文件」出现：笔记页给仓库键 + 相对路径，由中间件解析成绝对路径；
  * 记录集这类没有文件可投的条目不传，不支持的宿主（非 macOS / 纯静态托管）由那颗按钮自己收掉。
- * 其余几颗各自按「给不给」出现：网格里的条目有的只给复制（没有路径可收坞），有的全给。
+ * 其余几颗各自按「给不给」出现：网格里的条目有的只给复制（没有路径可收架），有的全给。
  * 点击吞掉冒泡（整行 / 文件名 / 整张瓦片本身就是打开入口），并把按钮本体交给调用方当飞入起点。
  * 压在瓦片操作条的深底片上时传 `tipDark`，两颗一起换浅图标。
  */
@@ -32,9 +32,9 @@ const NoteRowActions = ({
   bare = false,
   className,
   copyLabel = DEFAULT_COPY_LABEL,
-  docked = false,
+  shelved = false,
   iconSize = 15,
-  onToggleDock,
+  onToggleShelf,
   relativePath,
   tipDark = false,
 }: NoteRowActionsProps) => {
@@ -54,7 +54,7 @@ const NoteRowActions = ({
 
   /** 一颗都没给就不占位置 */
   if (
-    onToggleDock === undefined &&
+    onToggleShelf === undefined &&
     relativePath === undefined &&
     airDropAction === null
   ) {
@@ -63,18 +63,18 @@ const NoteRowActions = ({
 
   return (
     <div className={cx(styles.actions, bare && styles.bare, className)}>
-      {onToggleDock === undefined ? null : (
+      {onToggleShelf === undefined ? null : (
         <FreeIconAction
-          label={docked ? '从程序坞移除' : '加入程序坞'}
+          label={shelved ? '从置物架移除' : '加入置物架'}
           onClick={(event) => {
             event.stopPropagation();
-            onToggleDock(event.currentTarget);
+            onToggleShelf(event.currentTarget);
           }}
           size="sm"
           tipDark={tipDark}
-          tone={docked ? 'ok' : 'normal'}
+          tone={shelved ? 'ok' : 'normal'}
         >
-          {docked ? (
+          {shelved ? (
             <IconWindowOff size={iconSize} stroke={1.9} />
           ) : (
             <IconWindowMinimize size={iconSize} stroke={1.9} />

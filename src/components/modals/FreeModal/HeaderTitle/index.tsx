@@ -1,5 +1,5 @@
 /**
- * 弹窗 header 的一行：返回、翻页与计数、标题、业务操作组、全屏 / 收坞 / 关闭。
+ * 弹窗 header 的一行：返回、翻页与计数、标题、业务操作组、全屏 / 收架 / 关闭。
  *
  * 顺序、组间竖线与「有内容才画线」的规则只在这里写一次（见 `../README.md` 的
  * 「header 的顺序与间距」）；外壳只管把状态与动作交进来，业务侧不拼这一行。
@@ -17,7 +17,7 @@ import GroupDivider from '@/components/buttons/GroupDivider';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 
 import CloseAction from '../CloseAction';
-import DockAction from '../DockAction';
+import ShelfAction from '../ShelfAction';
 import HeaderNav from '../HeaderNav';
 import type {
   FreeModalBack,
@@ -37,13 +37,13 @@ const NAV_SHORTCUT_HINT = '[ / ← · ] / →';
 type HeaderTitleProps = {
   /** 叠在父弹窗之上的那一层才给：最左的「返回上一层」 */
   back?: FreeModalBack;
-  /** 收坞按钮画不画（有 `dock` 描述符才算） */
+  /** 收架按钮画不画（有 `shelf` 描述符才算） */
   canMinimize: boolean;
   closeButton: boolean;
   closeLabel: string;
-  /** 窗里正显示的那一条在不在坞里 */
+  /** 窗里正显示的那一条在不在架里 */
   collected: boolean;
-  dockDisabled: boolean;
+  shelfDisabled: boolean;
   fullscreen?: FreeModalFullscreen;
   headerActions?: ReactNode;
   headerSecondary?: ReactNode;
@@ -54,7 +54,7 @@ type HeaderTitleProps = {
   nav?: FreeModalNav;
   /** 行尾 X 的收场动作（与 Esc / 遮罩同一份编排） */
   onClose: () => void;
-  onDockAction: () => void;
+  onShelfAction: () => void;
   tipDark: boolean;
   title: string;
 };
@@ -65,7 +65,7 @@ const HeaderTitle = ({
   closeButton,
   closeLabel,
   collected,
-  dockDisabled,
+  shelfDisabled,
   fullscreen,
   headerActions,
   headerSecondary,
@@ -74,7 +74,7 @@ const HeaderTitle = ({
   headerTail,
   nav,
   onClose,
-  onDockAction,
+  onShelfAction,
   tipDark,
   title,
 }: HeaderTitleProps) => {
@@ -134,19 +134,19 @@ const HeaderTitle = ({
       {hasCustomActions && hasFixedActions ? (
         <GroupDivider isOnMedia={tipDark} />
       ) : null}
-      {/* 固定组的开头位：与全屏 / 收坞同一组，贴在组间竖线右边 */}
+      {/* 固定组的开头位：与全屏 / 收架同一组，贴在组间竖线右边 */}
       {headerFixedLeading}
       {canMinimize ? (
-        <DockAction
+        <ShelfAction
           collected={collected}
-          disabled={dockDisabled}
+          disabled={shelfDisabled}
           iconSize={ICON_SIZE}
           iconStroke={ICON_STROKE}
-          onClick={onDockAction}
+          onClick={onShelfAction}
           tipDark={tipDark}
         />
       ) : null}
-      {/* 固定组的中段位：与收坞 / 全屏同一组，贴着收坞按钮右边 */}
+      {/* 固定组的中段位：与收架 / 全屏同一组，贴着收架按钮右边 */}
       {headerFixedTail}
       {/* 全屏固定在整排最右（只隔着关闭前那条分界）：窗口形态里最常用的一颗 */}
       {fullscreen && fullscreenToggleVisible ? (

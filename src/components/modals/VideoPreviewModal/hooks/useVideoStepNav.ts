@@ -4,7 +4,7 @@
  * 参数在弹窗「没有当前条就什么都不画」之前就齐了，所以按 hook 放在提前返回之上调用；
  * 两件事收在一起，是因为它们是同一组键位的两种语义，标题也跟着一起换：
  * - 翻篇方向由按下的那一下明说（`stepWithDirection`），这里不按序号猜；
- * - 程序坞窗里方括号不翻篇（那套键位切程序坞窗口去了），提示串直接给空，标签里也就不带括号。
+ * - 置物架窗里方括号不翻篇（那套键位切置物架窗口去了），提示串直接给空，标签里也就不带括号。
  */
 
 import type { FreeModalSeekDirection } from '@/components/modals/FreeModal/types';
@@ -16,8 +16,8 @@ import type { VideoPreviewItem } from '../types';
 type UseVideoStepNavOptions = {
   /** 方向键归媒体还是翻篇 */
   arrowMode: VideoArrowMode;
-  /** 点图标打开的坞窗：方括号切程序坞窗口，不翻篇 */
-  dockWindow: boolean;
+  /** 点图标打开的架窗：方括号切置物架窗口，不翻篇 */
+  shelfWindow: boolean;
   /** 当前条在列表里的位置 */
   index: number;
   items: readonly VideoPreviewItem[];
@@ -30,7 +30,7 @@ type UseVideoStepNavOptions = {
 
 export const useVideoStepNav = ({
   arrowMode,
-  dockWindow,
+  shelfWindow,
   index,
   items,
   onSelect,
@@ -42,7 +42,7 @@ export const useVideoStepNav = ({
   const previousItem = index > 0 ? items[index - 1] : null;
   const nextItem = index < items.length - 1 ? items[index + 1] : null;
   const stepSeek = arrowMode === 'seek';
-  const bracketHint = (keys: string) => (dockWindow ? '' : `（${keys}）`);
+  const bracketHint = (keys: string) => (shelfWindow ? '' : `（${keys}）`);
 
   /** 翻篇的方向跟着这一下：下一条给 `next`，上一条给 `prev` */
   const navBackward = previousItem

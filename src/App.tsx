@@ -4,8 +4,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import BuildUpdateNotice from '@/components/feedback/BuildUpdateNotice';
 import PageLoading from '@/components/feedback/PageLoading';
 import StaleChunkNotice from '@/components/feedback/StaleChunkNotice';
-import PreviewDockActionsProvider from '@/dock/preview-actions/provider';
-import DockProvider from '@/dock/provider';
+import PreviewShelfActionsProvider from '@/shelf/preview-actions/provider';
+import ShelfProvider from '@/shelf/provider';
 import BasicLayout from '@/layouts/BasicLayout';
 import SettingsProvider from '@/settings/provider';
 import { loadChunk } from '@/utils/chunk-load';
@@ -27,7 +27,7 @@ const EnglishKnowledgeBase = lazy(() =>
 );
 const Services = lazy(() => loadChunk(() => import('@/pages/Services')));
 const Files = lazy(() => loadChunk(() => import('@/pages/Files')));
-const DockPage = lazy(() => loadChunk(() => import('@/pages/Dock')));
+const ShelfPage = lazy(() => loadChunk(() => import('@/pages/Shelf')));
 const DatabasesPostgres = lazy(() =>
   loadChunk(() => import('@/pages/DatabasesPostgres')),
 );
@@ -47,15 +47,15 @@ const Tools = lazy(() => loadChunk(() => import('@/pages/Tools')));
 const App = () => (
   <BrowserRouter>
     <SettingsProvider>
-      <PreviewDockActionsProvider>
-        <DockProvider>
+      <PreviewShelfActionsProvider>
+        <ShelfProvider>
           <BasicLayout>
             <Suspense fallback={<PageLoading />}>
               <Routes>
                 <Route element={<Navigate replace to="/services" />} path="/" />
                 <Route element={<Services />} path="/services" />
                 <Route element={<Files />} path="/files" />
-                <Route element={<DockPage />} path="/dock" />
+                <Route element={<ShelfPage />} path="/shelf" />
                 <Route element={<Tools />} path="/tools" />
                 <Route
                   element={<DatabasesPostgres />}
@@ -81,8 +81,8 @@ const App = () => (
           </BasicLayout>
           <BuildUpdateNotice />
           <StaleChunkNotice />
-        </DockProvider>
-      </PreviewDockActionsProvider>
+        </ShelfProvider>
+      </PreviewShelfActionsProvider>
     </SettingsProvider>
   </BrowserRouter>
 );

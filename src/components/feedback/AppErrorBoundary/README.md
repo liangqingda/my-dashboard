@@ -5,7 +5,7 @@
 | 项 | 约定 |
 | --- | --- |
 | 锁什么 | 兜底页的版式：居中一列（图标 / 标题 / 说明 / 刷新按钮 / 原始报错），报错等宽可复制、超长在框内滚动 |
-| 挂在哪 | 两处：`src/main.tsx` 包住 `ServicesProvider` + `App`（工作台起不来时）；`src/layouts/BasicLayout` 包住内容区（页面崩了，顶栏 / 侧栏 / 程序坞还在） |
+| 挂在哪 | 两处：`src/main.tsx` 包住 `ServicesProvider` + `App`（工作台起不来时）；`src/layouts/BasicLayout` 包住内容区（页面崩了，顶栏 / 侧栏 / 置物架还在） |
 | 为什么不在 `App.tsx` 逐路由包 | 逐路由包要改 `<Route element>` 的形状，`scripts/check-structure.mjs` 靠 `<Route element={<X />}>` 解析菜单页；且新加页面容易漏包。外壳那层包一次覆盖所有页面 |
 | 复位 | `BasicLayout` 用 `key={pathname}` 挂它：换路由即重挂，错误状态自动清掉，不必再点一次刷新 |
 | 不负责 | 数据加载失败（那种在页面里给错误态 / 重试），也不吞错误——只展示，不改业务分支 |

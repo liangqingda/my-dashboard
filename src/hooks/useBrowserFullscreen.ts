@@ -12,9 +12,9 @@
  * 关窗）——就算一次用户按 Esc，记进 `userExitTick` 交给外壳按 Esc 口径收场。
  * 主动退出、会话交接与卸载都不计数。
  *
- * 整屏是**页面级会话**，不属于某一扇弹窗：坞窗之间切换时，同一个会话要交给新窗。
+ * 整屏是**页面级会话**，不属于某一扇弹窗：架窗之间切换时，同一个会话要交给新窗。
  * 否则旧窗卸载的兜底退出、或恢复动作里的「先退出整屏」会把全屏一起退掉——切过去就掉全屏。
- * 会话归属见下面的 `fullscreenOwner`，切坞时由 `handOffBrowserFullscreen` 主动交接。
+ * 会话归属见下面的 `fullscreenOwner`，切架时由 `handOffBrowserFullscreen` 主动交接。
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -46,14 +46,14 @@ export type UseBrowserFullscreenOptions = {
   autoEnter?: boolean;
   /**
    * 是否认领现有的整屏会话，默认 `true`。
-   * 收进程序坞、实例还留着但框体藏起来的窗（视频停泊）传 `false`：
+   * 收进置物架、实例还留着但框体藏起来的窗（视频停泊）传 `false`：
    * 它不是当前看得见的那一扇，不能在换窗后把会话从新窗手里抢回来。
    */
   claim?: boolean;
 };
 
 /**
- * 同一时刻只允许一次 `requestFullscreen`：页面弹窗与程序坞窗口可能同时挂着，
+ * 同一时刻只允许一次 `requestFullscreen`：页面弹窗与置物架窗口可能同时挂着，
  * 两个 hook 各收到一次 F 会把请求叠在一起，后一次直接报 `Permissions check failed`。
  */
 let fullscreenRequestInFlight = false;
@@ -66,7 +66,7 @@ let fullscreenOwner: object | null = null;
 
 /**
  * 把整屏会话交给下一扇即将挂载的窗：清空归属，旧窗卸载不再退出；新窗挂载后认领。
- * 坞内换一条内容前调用（目标窗也用 Fullscreen API 时）。
+ * 架内换一条内容前调用（目标窗也用 Fullscreen API 时）。
  */
 export const handOffBrowserFullscreen = (): void => {
   if (document.fullscreenElement !== null) {
@@ -91,7 +91,7 @@ export const useBrowserFullscreen = (
   const scriptExitRef = useRef(false);
   /** 整屏会话是不是归这一扇窗：交接出去、别人接手后不再算 */
   const ownsSessionRef = useRef(false);
-  /** 认不认领现有会话（停泊的坞窗不认） */
+  /** 认不认领现有会话（停泊的架窗不认） */
   const claim = options.claim !== false;
 
   useEffect(() => {

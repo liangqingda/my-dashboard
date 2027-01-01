@@ -160,7 +160,7 @@ export const deleteEntry = (pathValue: string): Promise<void> =>
 
 /**
  * 把一帧 PNG 截图写进 `dir`（缺省桌面），返回文件名与落盘绝对路径。
- * 绝对路径用于把这张截图直接收进程序坞：坞条目只存路径，名称与取图地址由路径推导。
+ * 绝对路径用于把这张截图直接收进置物架：架条目只存路径，名称与取图地址由路径推导。
  */
 export const captureVideoFrame = (
   dataUrl: string,

@@ -36,7 +36,7 @@ const THUMB_CACHE_DIR = path.join(tmpdir(), 'my-dashboard-thumbs');
  */
 export const THUMB_SIZE_TIERS: readonly number[] = [128, 256, 384, 512];
 
-/** 缺省档：不传 size 时按它出图（预览弹窗 poster、程序坞快照这类大图） */
+/** 缺省档：不传 size 时按它出图（预览弹窗 poster、置物架快照这类大图） */
 export const DEFAULT_THUMB_SIZE = 512;
 
 /** 转码超时：`qlmanage` 起 QuickLook 比 `sips` 慢，给到 30s 免得大视频卡死请求 */

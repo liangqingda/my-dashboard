@@ -6,7 +6,7 @@ import type { PreviewItem } from '@/components/panels/PreviewItemList/types';
 
 /** 图片列表弹层的入参 */
 export type ImageListMenuProps = {
-  /** 当前目录里的图片（顺序即翻篇顺序）；坞恢复窗可能是坞条目格子 */
+  /** 当前目录里的图片（顺序即翻篇顺序）；架恢复窗可能是架条目格子 */
   items: readonly PreviewItem[];
   /** 正在预览的条目 id */
   activeId: string;
@@ -18,6 +18,6 @@ export type ImageListMenuProps = {
   onSelect: (id: string) => void;
   /** 条目省略 tip 固定深底浅字、不随主题反转 */
   tipDark?: boolean;
-  /** 弹层层级：程序坞窗口里抬到窗口之上 */
+  /** 弹层层级：置物架窗口里抬到窗口之上 */
   zIndex?: number;
 };

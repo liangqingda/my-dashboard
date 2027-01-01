@@ -36,8 +36,8 @@ export type UseFrameCaptureResult = {
  *
  * @param video 视频元素引用：没有悬停帧时读它当前显示的那一帧
  * @param onCapture 把 data URL 与目标目录交给页面落盘，并返回成功提示文案；
- *   不传时截图直接不做事（程序坞恢复出来的窗口没有页面落盘能力）
- * @param onCaptured 落盘成功后把同一份 data URL 与回执交出去（截图后收进程序坞用）；
+ *   不传时截图直接不做事（置物架恢复出来的窗口没有页面落盘能力）
+ * @param onCaptured 落盘成功后把同一份 data URL 与回执交出去（截图后收进置物架用）；
  *   在提示之外单独走一趟，失败或被拒都不影响这张图已经写进磁盘
  * @param ensureFrame 开始截之前先等这一片能取帧（懒加载时一打开就按截图，片子可还没挂地址）；
  *   等不到也照常往下走，由下面的就绪判定给提示

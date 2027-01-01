@@ -35,7 +35,7 @@
 这些是判据在本仓的实现，新增同类能力照这个方向落，别另起一套：
 
 - **换块方向只有一个声明口**：`PreviewSwitch/hooks/useSlideDirection`，宿主不传方向就编译不过。
-  舞台、程序坞、各弹窗曾各按序号反推，结果互相矛盾——按序号反推在「只有两条」时必反。
+  舞台、置物架、各弹窗曾各按序号反推，结果互相矛盾——按序号反推在「只有两条」时必反。
 - **默认行为跟着共享件走**：`FreeTable`、`FreeModal` 的关窗 / 翻篇 / 全屏键位与时长收在壳里，
   业务只传数据与触发事件；业务层不得监听 `keydown`。
 - **能机器兜的就落到 `scripts/check-structure.mjs`**：已有键位归属、`Free` 层唯一入口、`notify`
@@ -49,7 +49,7 @@
 | ② | `ConfirmModal`、`FilterButton`、`IconPopoverButton` | 外壳与开合是同一套；筛什么、说明写什么各页不同 |
 | ③ | `@/hooks/useStoredState`、`@/utils/format` | 逻辑能共用，界面上放哪、长什么样归页面 |
 | ④ | `NoteFilter` 的筛选口径、`NoteEditor` 的块编辑 | 语义只属于这一页 |
-| 不该合 | `PreviewSwitch` 的换块（旧块先离场）与程序坞换窗（新旧同速推） | 都是滑动，但编排规则不同：一个先走完旧块，一个两块同速；只共用 `@/utils/motion-slide` 的时长与曲线 |
+| 不该合 | `PreviewSwitch` 的换块（旧块先离场）与置物架换窗（新旧同速推） | 都是滑动，但编排规则不同：一个先走完旧块，一个两块同速；只共用 `@/utils/motion-slide` 的时长与曲线 |
 
 ## 自检
 

@@ -49,7 +49,7 @@ export type ImageCropSettingsProps = {
   onPickDir?: () => Promise<string | null>;
   /** 压在媒体画面上，提示固定深底浅字 */
   tipDark?: boolean;
-  /** 弹层层级：程序坞窗口里抬到窗口之上 */
+  /** 弹层层级：置物架窗口里抬到窗口之上 */
   zIndex?: number;
 };
 

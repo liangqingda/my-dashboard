@@ -45,13 +45,13 @@ export type CollectionEntryCopy = {
 };
 
 /**
- * 条目的程序坞入口：在不在坞里、点下去做什么都由页面给
+ * 条目的置物架入口：在不在架里、点下去做什么都由页面给
  * （`onToggle` 收到的就是那颗按钮本体，当飞入动画的起点），组件只画这一颗。
  */
-export type CollectionEntryDock = {
-  /** 这一篇已经在程序坞里：那颗按钮换成「从程序坞移除」 */
-  docked: boolean;
-  /** 加入 / 移出程序坞 */
+export type CollectionEntryShelf = {
+  /** 这一篇已经在置物架里：那颗按钮换成「从置物架移除」 */
+  shelved: boolean;
+  /** 加入 / 移出置物架 */
   onToggle: (sourceEl: HTMLElement | null) => void;
 };
 
@@ -61,7 +61,7 @@ export type CollectionEntryGroup = {
   key: string;
   /**
    * 段名，画在段头上：一段文字（类型名），或一段只展示的分段路径
-   * （程序坞页给「技术 > 笔记 > 文件夹链」，带菜单图标）。
+   * （置物架页给「技术 > 笔记 > 文件夹链」，带菜单图标）。
    */
   label: ReactNode;
   /**
@@ -70,7 +70,7 @@ export type CollectionEntryGroup = {
    */
   hideTag?: boolean;
   /**
-   * 段名里自带可点控件（程序坞页那条能跳转的路径）：段头不再是整行按钮，
+   * 段名里自带可点控件（置物架页那条能跳转的路径）：段头不再是整行按钮，
    * 折叠只由左侧箭头承担，点段名里的路径去对应位置。
    */
   labelInteractive?: boolean;
@@ -83,13 +83,13 @@ export type CollectionEntry = {
   /** 名称：两行封顶，放不下时省略、悬停弹全文 */
   title: string;
   /**
-   * 图源图标：条目不是「一篇笔记」时由页面按类型给一枚（程序坞页的图片 / 视频 / 记录 / 命令），
+   * 图源图标：条目不是「一篇笔记」时由页面按类型给一枚（置物架页的图片 / 视频 / 记录 / 命令），
    * 样式由页面自己给。不给走默认的文档图标。
    */
   icon?: ReactNode;
   /**
    * 图源盒形态（`GridTile` 的四档，默认铺满 16:10）：条目摆的不一定是图标——
-   * 程序坞页的图片 / 视频条目摆的是缩略图、播放器图标，盒形态得跟着文件页的封面档走，
+   * 置物架页的图片 / 视频条目摆的是缩略图、播放器图标，盒形态得跟着文件页的封面档走，
    * 摆种类图标时收成小方盒、摆播放器图标时走方盒，两页才是同一套观感。
    */
   mediaBox?: GridTileMediaBox;
@@ -102,7 +102,7 @@ export type CollectionEntry = {
    */
   tag?: GridTileTag;
   /**
-   * 这一条在页面上的「那一格」叫什么（`data-content-anchor`）：弹窗 / 程序坞窗关掉时按它
+   * 这一条在页面上的「那一格」叫什么（`data-content-anchor`）：弹窗 / 置物架窗关掉时按它
    * 现查「现在这一条」此刻的位置，缩回的是这一格（见 `@/utils/content-anchor`）。
    * 值给内容键（文件路径 / 笔记相对路径 / 记录 id / 媒体路径），不给就没有这个标记。
    */
@@ -120,8 +120,8 @@ export type CollectionEntry = {
   updatedMs?: number;
   /** 悬停浮在右上角的复制按钮，不传就没有 */
   copy?: CollectionEntryCopy;
-  /** 悬停浮在右上角的程序坞入口，不传就没有（与复制并排） */
-  dock?: CollectionEntryDock;
+  /** 悬停浮在右上角的置物架入口，不传就没有（与复制并排） */
+  shelf?: CollectionEntryShelf;
   /**
    * 悬停浮在右上角的隔空投送目标：这一条是本地文件才给（文件绝对路径，或记录仓库 + 相对路径），
    * 不给就没有这一颗；非 macOS / 纯静态托管由按钮自己收掉。
@@ -133,7 +133,7 @@ export type CollectionEntry = {
 export type CollectionGroupOrder = 'folders-first' | 'entries-first';
 
 /**
- * 分组折叠的对外读数与命令：页面要在标题栏放「全部展开」这类开关时用（现只有程序坞页）。
+ * 分组折叠的对外读数与命令：页面要在标题栏放「全部展开」这类开关时用（现只有置物架页）。
  * 折叠状态仍住在网格里（`useGroupCollapse`），页面只拿这份读数算勾选态、按命令摊平 / 收齐。
  */
 export type CollectionGroupCollapse = {
@@ -151,7 +151,7 @@ export type CollectionGroupCollapse = {
 export type CollectionGridProps = {
   /**
    * 顶部路径：第一段是根，最后一段是当前文件夹。
-   * 不传就不画路径条（程序坞页没有层级可退）。
+   * 不传就不画路径条（置物架页没有层级可退）。
    */
   trail?: CollectionTrailItem[];
   /** 这一层的文件夹：分组模式下自成「文件夹」段，段位见 `groupOrder` */
@@ -182,17 +182,17 @@ export type CollectionGridProps = {
   groupOrder?: CollectionGroupOrder;
   /**
    * 分组时首次进来展开哪几段：`all` 全都摊开（默认），`first` 只展开顺序上的第一段。
-   * 组多、一屏摊不下的页面（程序坞页）传 `first`，进页面先只露第一组。
+   * 组多、一屏摊不下的页面（置物架页）传 `first`，进页面先只露第一组。
    */
   groupDefaultOpen?: GroupOpenDefault;
   /**
    * 分组时打开某一段是否收起其它已展开的段（手风琴）：默认否，各段各管各的。
-   * 只在分组展示下生效；值由页面给（程序坞页读系统设置）。
+   * 只在分组展示下生效；值由页面给（置物架页读系统设置）。
    */
   groupAccordion?: boolean;
   /**
    * 折叠状态一变（含首次挂载、段增减）就把读数与「全部展开 / 收齐」交给页面：
-   * 页面在标题栏放「全部展开」勾选项时传（程序坞页）。不传则折叠只在本组件内，页面拿不到也改不动。
+   * 页面在标题栏放「全部展开」勾选项时传（置物架页）。不传则折叠只在本组件内，页面拿不到也改不动。
    */
   onGroupCollapseChange?: (collapse: CollectionGroupCollapse) => void;
   /**
@@ -213,7 +213,7 @@ export type CollectionGridProps = {
   loading?: boolean;
   /**
    * 瓦片宽度基准（px）：列数按容器宽度折，列宽不小于它。默认与文件页默认档一致（180）；
-   * 图源要看得清、一格的内容比笔记多时（程序坞页）传更宽的一档。
+   * 图源要看得清、一格的内容比笔记多时（置物架页）传更宽的一档。
    */
   tileWidth?: number;
 };

@@ -1,0 +1,352 @@
+/**
+ * 置物架里的 Markdown 阅读窗：页面还在时复用页面登记的最新正文与操作能力，
+ * 页面已经卸载时由窗口自己按快照恢复正文与同一套动作，header 与翻篇不会因为换页少一块。
+ *
+ * 两条路只差数据源：页面路径用登记的 `MarkdownShelfActions`；后备路径按快照 `storageScope`
+ * 分派到英语 / 技术方案 / 技术笔记 / 公考各自的后备 adapter——英语可读写，其余只读，
+ * 四套仓库的身份口径不混用。
+ */
+
+import { useMemo } from 'react';
+
+import type { MarkdownPreviewMastered } from '@/components/modals/MarkdownPreviewModal';
+import { useMarkdownShelfActions } from '@/components/modals/MarkdownPreviewModal/ShelfActions/hooks/useMarkdownShelfActions';
+import { usePreviewKeywordFilter } from '@/hooks/usePreviewKeywordFilter';
+import { isLocalCapable } from '@/utils/app-mode';
+import {
+  NOTES_STORAGE_SCOPE as TECH_NOTES_SCOPE,
+  PREVIEW_FILTER_PLACEHOLDER as TECH_PREVIEW_PLACEHOLDER,
+  TECH_MASTERED_HINTS,
+  TECH_MASTER_CONFIRM,
+  TECH_RESTORE_CONFIRM,
+} from '@/tech/records/constants';
+import { PREVIEW_FILTER_PLACEHOLDER as STUDY_PREVIEW_PLACEHOLDER } from '@/study/constants';
+import { isStudyScope, type StudyScope } from '@/utils/study-notes';
+
+import NoteEditor from '@/pages/EnglishReviewNotes/NoteEditor';
+import {
+  NOTE_MASTERED_HINTS,
+  NOTE_MASTER_CONFIRM,
+  NOTE_RESTORE_CONFIRM,
+} from '@/pages/EnglishReviewNotes/constants';
+import { useNotePreviewFilter } from '@/pages/EnglishReviewNotes/hooks/useNotePreviewFilter';
+import type { NoteDeleteMode } from '@/pages/EnglishReviewNotes/types';
+import { createNoteRemove } from '@/pages/EnglishReviewNotes/utils/delete-note';
+import { NOTE_SECTION_FOCUS } from '@/pages/EnglishReviewNotes/utils/section-focus';
+import { NOTES_STORAGE_SCOPE as GOV_JOB_NOTES_SCOPE } from '@/pages/GovJobNotes/constants';
+import { usePreviewFilter as useGovJobPreviewFilter } from '@/pages/GovJobNotes/hooks/usePreviewFilter';
+import { GOV_JOB_SECTION_FOCUS } from '@/pages/GovJobNotes/utils/section-focus';
+
+import type { ShelfEntry, ShelfWindowProps } from '../types';
+
+import FallbackMarkdownModal from './fallback-markdown-modal';
+import { useShelfEnglishMarkdownNote } from './hooks/useShelfEnglishMarkdownNote';
+import { useShelfGovJobMarkdownNote } from './hooks/useShelfGovJobMarkdownNote';
+import { useShelfStudyMarkdownNote } from './hooks/useShelfStudyMarkdownNote';
+import { useShelfTechMarkdownNote } from './hooks/useShelfTechMarkdownNote';
+import MarkdownLiveBody from './MarkdownLiveBody';
+
+/** 收窄到 Markdown 条目：kind 判别后快照才是这一份 */
+type MarkdownEntry = Extract<ShelfEntry, { kind: 'markdown-preview' }>;
+
+/** 英语后备窗：可读写，保留编辑器 / 筛选 / 章节定位 / 删除 / 保存 / 刷新 */
+const EnglishMarkdownFallbackBody = ({
+  entry,
+  initialMarkdown,
+  initialRelativePath,
+  initialTitle,
+  onRequestClose,
+}: {
+  entry: MarkdownEntry;
+  initialMarkdown?: string;
+  initialRelativePath?: string;
+  initialTitle?: string;
+  onRequestClose: () => void;
+}) => {
+  const canWrite = isLocalCapable();
+  const filter = useNotePreviewFilter();
+  const title = initialTitle ?? entry.snapshot.title;
+  const note = useShelfEnglishMarkdownNote({ title });
+  const noteReady = note.active !== null;
+  const { mastery, remove: removeNote } = note;
+  const mastered = note.active?.mastered === true;
+  /** 这一篇有没有关联记录：没有就只删原文，确认层不给「删哪一边」的勾选 */
+  const hasRecord = (note.active?.recordId ?? '') !== '';
+
+  const remove = useMemo(
+    () =>
+      canWrite && noteReady
+        ? createNoteRemove(async (mode: NoteDeleteMode) => {
+            await removeNote(mode);
+            onRequestClose();
+          }, hasRecord)
+        : undefined,
+    [canWrite, hasRecord, noteReady, onRequestClose, removeNote],
+  );
+
+  /**
+   * 归档：窗口自己那一份 `useActiveNote` 已经带齐勾选态、确认层与挪文件动作，
+   * 这里只按页面同一套文案拼成预览弹窗要的形状（确认层由弹窗自己画）。
+   * 挪成功后跟着关窗，与删除那条后备路径同一口径；失败留住确认层重试。
+   */
+  const masteryControl = useMemo<MarkdownPreviewMastered | undefined>(
+    () =>
+      canWrite && noteReady
+        ? {
+            checked: mastered,
+            confirming: mastery.confirming,
+            dialog: {
+              ...(mastered ? NOTE_RESTORE_CONFIRM : NOTE_MASTER_CONFIRM),
+              confirmLabel: mastered
+                ? NOTE_RESTORE_CONFIRM.label
+                : NOTE_MASTER_CONFIRM.label,
+            },
+            disabled: mastery.mastering,
+            hint: mastered ? NOTE_MASTERED_HINTS.done : NOTE_MASTERED_HINTS.pending,
+            mastering: mastery.mastering,
+            onCancel: mastery.cancel,
+            onConfirm: () => {
+              void mastery.confirm().then((ok) => {
+                if (ok) {
+                  onRequestClose();
+                }
+              });
+            },
+            onRequest: mastery.request,
+          }
+        : undefined,
+    [canWrite, mastered, mastery, noteReady, onRequestClose],
+  );
+
+  return (
+    <FallbackMarkdownModal
+      Editor={NoteEditor}
+      entry={entry}
+      filter={filter}
+      initialMarkdown={initialMarkdown}
+      initialRelativePath={initialRelativePath}
+      mastered={masteryControl}
+      note={note}
+      onRefresh={canWrite && noteReady ? note.refresh : null}
+      onRequestClose={onRequestClose}
+      onSave={canWrite && noteReady ? note.save : undefined}
+      remove={remove}
+      sectionFocus={NOTE_SECTION_FOCUS}
+    />
+  );
+};
+
+/** 技术后备窗：除归档外只读；不挂保存 / 删除 / 编辑器 / 章节定位，保留筛选与刷新 */
+const TechMarkdownFallbackBody = ({
+  entry,
+  initialMarkdown,
+  initialRelativePath,
+  initialTitle,
+  onRequestClose,
+}: {
+  entry: MarkdownEntry;
+  initialMarkdown?: string;
+  initialRelativePath?: string;
+  initialTitle?: string;
+  onRequestClose: () => void;
+}) => {
+  const canWrite = isLocalCapable();
+  const title = initialTitle ?? entry.snapshot.title;
+  const note = useShelfTechMarkdownNote({
+    title,
+    relativePath: entry.snapshot.relativePath,
+  });
+  const { mastery } = note;
+  const mastered = note.active?.mastered === true;
+  const noteReady = note.active !== null;
+  /** 关键词筛选：与页面同一份条件（同一页面标识），后备路径也不丢 */
+  const filter = usePreviewKeywordFilter({
+    placeholder: TECH_PREVIEW_PLACEHOLDER,
+    scope: entry.snapshot.storageScope,
+  });
+
+  /**
+   * 归档：技术侧不挪文件，勾完原地变状态、窗不关；失败留住确认层重试。
+   * 文案与页面弹窗同一套（`TECH_*`），确认层仍由预览弹窗自己画。
+   */
+  const masteryControl = useMemo<MarkdownPreviewMastered | undefined>(
+    () =>
+      canWrite && noteReady
+        ? {
+            checked: mastered,
+            confirming: mastery.confirming,
+            dialog: {
+              ...(mastered ? TECH_RESTORE_CONFIRM : TECH_MASTER_CONFIRM),
+            },
+            disabled: mastery.mastering,
+            hint: mastered
+              ? TECH_MASTERED_HINTS.done
+              : TECH_MASTERED_HINTS.pending,
+            mastering: mastery.mastering,
+            onCancel: mastery.cancel,
+            onConfirm: () => {
+              void mastery.confirm();
+            },
+            onRequest: mastery.request,
+          }
+        : undefined,
+    [canWrite, mastered, mastery, noteReady],
+  );
+
+  return (
+    <FallbackMarkdownModal
+      entry={entry}
+      filter={filter}
+      initialMarkdown={initialMarkdown}
+      initialRelativePath={initialRelativePath}
+      mastered={masteryControl}
+      note={note}
+      onRefresh={note.active === null ? null : note.refresh}
+      onRequestClose={onRequestClose}
+    />
+  );
+};
+
+/**
+ * 技术笔记和英语语法讲解共用的只读后备窗。
+ * 保留文件列表、刷新、筛选与内链；不挂编辑 / 保存 / 删除 / 归档 / 章节定位。
+ */
+const StudyMarkdownFallbackBody = ({
+  scope,
+  entry,
+  initialMarkdown,
+  initialRelativePath,
+  initialTitle,
+  onRequestClose,
+}: {
+  scope: StudyScope;
+  entry: MarkdownEntry;
+  initialMarkdown?: string;
+  initialRelativePath?: string;
+  initialTitle?: string;
+  onRequestClose: () => void;
+}) => {
+  const note = useShelfStudyMarkdownNote({
+    scope,
+    title: initialTitle ?? entry.snapshot.title,
+    relativePath: entry.snapshot.relativePath,
+  });
+  /** 关键词筛选：技术笔记与英语语法各按自己的页面标识记一套，与页面共用同一份词 */
+  const filter = usePreviewKeywordFilter({
+    placeholder: STUDY_PREVIEW_PLACEHOLDER,
+    scope,
+  });
+
+  return (
+    <FallbackMarkdownModal
+      entry={entry}
+      filter={filter}
+      initialMarkdown={initialMarkdown}
+      initialRelativePath={initialRelativePath}
+      note={note}
+      onRefresh={note.active === null ? null : note.refresh}
+      onRequestClose={onRequestClose}
+    />
+  );
+};
+
+/**
+ * 公考后备窗：只读——正文、复习排期与掌握状态都由数据仓库自己的脚本写。
+ * 保留文件列表、筛选、刷新与双链；不挂编辑 / 保存 / 删除 / 归档。
+ */
+const GovJobMarkdownFallbackBody = ({
+  entry,
+  initialMarkdown,
+  initialRelativePath,
+  initialTitle,
+  onRequestClose,
+}: {
+  entry: MarkdownEntry;
+  initialMarkdown?: string;
+  initialRelativePath?: string;
+  initialTitle?: string;
+  onRequestClose: () => void;
+}) => {
+  const note = useShelfGovJobMarkdownNote({
+    title: initialTitle ?? entry.snapshot.title,
+    relativePath: entry.snapshot.relativePath,
+  });
+  /* 筛选条件按这一篇正文现算：正文没回来时先按初始快照兜住，档位口径与页面同一份 */
+  const filter = useGovJobPreviewFilter(
+    note.content ?? initialMarkdown ?? '',
+    note.active?.kind ?? 'note',
+  );
+
+  return (
+    <FallbackMarkdownModal
+      entry={entry}
+      filter={filter}
+      initialMarkdown={initialMarkdown}
+      initialRelativePath={initialRelativePath}
+      note={note}
+      onRefresh={note.active === null ? null : note.refresh}
+      onRequestClose={onRequestClose}
+      sectionFocus={GOV_JOB_SECTION_FOCUS}
+    />
+  );
+};
+
+/** 后备路径按仓库分派：技术方案 / 技术笔记 / 公考都走各自只读的 adapter，其余按英语可读写 adapter */
+const MarkdownFallbackBody = ({
+  entry,
+  ...rest
+}: Parameters<typeof EnglishMarkdownFallbackBody>[0]) => {
+  if (entry.snapshot.storageScope === TECH_NOTES_SCOPE) {
+    return <TechMarkdownFallbackBody entry={entry} {...rest} />;
+  }
+
+  if (isStudyScope(entry.snapshot.storageScope)) {
+    return <StudyMarkdownFallbackBody entry={entry} scope={entry.snapshot.storageScope} {...rest} />;
+  }
+
+  if (entry.snapshot.storageScope === GOV_JOB_NOTES_SCOPE) {
+    return <GovJobMarkdownFallbackBody entry={entry} {...rest} />;
+  }
+
+  return <EnglishMarkdownFallbackBody entry={entry} {...rest} />;
+};
+
+const MarkdownWindowBody = ({
+  entry,
+  onRequestClose,
+}: {
+  entry: MarkdownEntry;
+  onRequestClose: () => void;
+}) => {
+  const actions = useMarkdownShelfActions(entry.id);
+
+  if (actions?.live === true) {
+    return (
+      <MarkdownLiveBody
+        actions={actions}
+        entryId={entry.id}
+        onRequestClose={onRequestClose}
+      />
+    );
+  }
+
+  return (
+    <MarkdownFallbackBody
+      entry={entry}
+      initialMarkdown={actions?.markdown || undefined}
+      initialRelativePath={actions?.relativePath || undefined}
+      initialTitle={actions?.title || undefined}
+      onRequestClose={onRequestClose}
+    />
+  );
+};
+
+const MarkdownWindow = ({ entry, onRequestClose }: ShelfWindowProps) =>
+  entry.kind === 'markdown-preview' ? (
+    <MarkdownWindowBody
+      entry={entry}
+      onRequestClose={onRequestClose}
+    />
+  ) : null;
+
+export default MarkdownWindow;

@@ -40,8 +40,8 @@ import FreeModal from '@/components/modals/FreeModal';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
-import { DOCK_NESTED_MODAL_Z_INDEX, DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
-import { useDockWindowHosted } from '@/dock/dock-window/host-context';
+import { SHELF_NESTED_MODAL_Z_INDEX, SHELF_POPOVER_Z_INDEX } from '@/shelf/constants';
+import { useShelfWindowHosted } from '@/shelf/shelf-window/host-context';
 import { cx } from '@/utils/cx';
 
 import type {
@@ -89,10 +89,10 @@ const SectionPreview = ({
   variant,
 }: SectionPreviewProps) => {
   /**
-   * 挂在坞窗子树里时，这层子预览叠在所属坞窗（1000）之上：抬到二层弹窗档（1001），
-   * 否则被铺满的坞窗压住，表现就是「点开了却看不见、点了没反应」。页面弹窗保持默认档。
+   * 挂在架窗子树里时，这层子预览叠在所属架窗（1000）之上：抬到二层弹窗档（1001），
+   * 否则被铺满的架窗压住，表现就是「点开了却看不见、点了没反应」。页面弹窗保持默认档。
    */
-  const hostedInDockWindow = useDockWindowHosted();
+  const hostedInShelfWindow = useShelfWindowHosted();
   const section =
     index !== null && index < sections.length ? sections[index] : null;
   /** 这一段自己的阅读位置键：同一篇的各区块各记一套，换块 / 重开不互相串 */
@@ -218,11 +218,11 @@ const SectionPreview = ({
 
   /**
    * 阅读位置记忆：这一段读到哪儿记在 localStorage 里（键是记忆域 + 区块 key；一天没更新即失效）。
-   * 换块落到那一块自己的位置、没记过才回顶部；关窗 / 收进程序坞 / 换页 / 刷新后再打开同一块都继续。
+   * 换块落到那一块自己的位置、没记过才回顶部；关窗 / 收进置物架 / 换页 / 刷新后再打开同一块都继续。
    */
   useDocumentScrollMemory({
     container: bodyElement,
-    dockWindow: false,
+    shelfWindow: false,
     enabled: section !== null,
     memoryKey,
     opened: section !== null,
@@ -309,13 +309,13 @@ const SectionPreview = ({
               <GroupDivider />
             </>
           ) : null}
-          {/* 就近弹层抬到 1020：这一层弹窗本身在坞窗内是 1001，弹层走门户默认档（300）会被本层压住 */}
+          {/* 就近弹层抬到 1020：这一层弹窗本身在架窗内是 1001，弹层走门户默认档（300）会被本层压住 */}
           <ProseFontControl
             onChange={setFontOpened}
             opened={fontOpened}
             scale={proseFont}
             shortcut="A"
-            zIndex={DOCK_POPOVER_Z_INDEX}
+            zIndex={SHELF_POPOVER_Z_INDEX}
           />
           {/* 刷新的是这一段所属的整篇笔记（排在字号之后，与主预览阅读段的次序一致） */}
           {onRefresh ? (
@@ -369,7 +369,7 @@ const SectionPreview = ({
        * 快捷键与焦点陷阱让位，一次按键只收这一层；与引用层、确认层同一口径。
        */
       topLayer
-      zIndex={hostedInDockWindow ? DOCK_NESTED_MODAL_Z_INDEX : undefined}
+      zIndex={hostedInShelfWindow ? SHELF_NESTED_MODAL_Z_INDEX : undefined}
     >
       {/* 刷新所属整篇期间：盖住这一整扇，这一段的正文留在下面不撤 */}
       <RefreshMask visible={refreshing} />

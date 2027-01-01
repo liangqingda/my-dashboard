@@ -42,7 +42,7 @@ export const locateNavPage = (pathname: string): NavLocation | null => {
 };
 
 /**
- * 按入口键找页面入口：程序坞页要按「内容属于哪一页」拼来源段，
+ * 按入口键找页面入口：置物架页要按「内容属于哪一页」拼来源段，
  * 它手上只有内容的存储域（与入口键同名），没有路由。
  */
 export const locateNavKey = (key: string): NavLinkItem | null => {

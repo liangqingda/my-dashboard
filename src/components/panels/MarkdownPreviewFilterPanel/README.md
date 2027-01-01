@@ -58,4 +58,4 @@ range={{
 - 英语页的范围语义：`src/pages/EnglishReviewNotes/NoteFilter/`
 - 公考页的范围语义：`src/pages/GovJobNotes/utils/filter-markdown.ts`
 - 通用「关键词」档：`src/hooks/usePreviewKeywordFilter.tsx` 与 `src/utils/markdown-filter.ts`
-  （技术笔记 / 学习笔记 / 文件页及其程序坞后备窗都用这一份；需要按 `##` 小节收的调用方复用同一份裁块逻辑）
+  （技术笔记 / 学习笔记 / 文件页及其置物架后备窗都用这一份；需要按 `##` 小节收的调用方复用同一份裁块逻辑）

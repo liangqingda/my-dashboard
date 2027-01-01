@@ -1,11 +1,11 @@
 /**
  * 固定操作组里的「Markdown 文件列表」入口：把调用方给的 `documents` 接到 `DocumentListMenu`。
  *
- * 列表归固定组（与全屏 / 收坞同一组，排在它们左边）——图片预览的图片列表也在那一处，
+ * 列表归固定组（与全屏 / 收架同一组，排在它们左边）——图片预览的图片列表也在那一处，
  * 三类预览的列表入口因此位置一致；开合状态仍由弹窗的 `panel` 持有，这里只转交。
  */
 
-import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
+import { SHELF_POPOVER_Z_INDEX } from '@/shelf/constants';
 
 import DocumentListMenu from '../DocumentListMenu';
 import type { MarkdownPreviewDocuments, PreviewPanel } from '../types';
@@ -38,7 +38,7 @@ const DocumentListEntry = ({
       onSelect={documents.onSelect}
       opened={panel === 'list'}
       unit={unit}
-      zIndex={DOCK_POPOVER_Z_INDEX}
+      zIndex={SHELF_POPOVER_Z_INDEX}
     />
   );
 

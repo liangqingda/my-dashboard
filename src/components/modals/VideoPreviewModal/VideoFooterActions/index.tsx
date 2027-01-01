@@ -26,7 +26,7 @@ const VideoFooterActions = ({
   activeId,
   captureDisabled = false,
   capturing,
-  dockWindow,
+  shelfWindow,
   episodeOpen,
   externalApp,
   items,
@@ -89,14 +89,13 @@ const VideoFooterActions = ({
         captureCardScale={settings.captureCardScale}
         captureDir={settings.captureDir}
         capturePreview={settings.capturePreview}
-        captureToDock={settings.captureToDock}
-        dockWindow={dockWindow}
+        captureToShelf={settings.captureToShelf}
         hoverPreview={settings.hoverPreview}
         onArrowModeChange={settingsSetters.setArrowMode}
         onCaptureCardScaleChange={settingsSetters.setCaptureCardScale}
         onCaptureDirChange={settingsSetters.setCaptureDir}
         onCapturePreviewChange={settingsSetters.setCapturePreview}
-        onCaptureToDockChange={settingsSetters.setCaptureToDock}
+        onCaptureToShelfChange={settingsSetters.setCaptureToShelf}
         onChangeOpened={onSettingsChangeOpened}
         onHoverPreviewChange={settingsSetters.setHoverPreview}
         onPickDir={onPickDir}
@@ -106,6 +105,7 @@ const VideoFooterActions = ({
         opened={settingsOpen}
         previewScale={settings.previewScale}
         seekStep={settings.seekStep}
+        shelfWindow={shelfWindow}
         spaceMode={settings.spaceMode}
         tipDark={tipDark}
         zIndex={popoverZIndex}

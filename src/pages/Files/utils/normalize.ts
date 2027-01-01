@@ -177,7 +177,7 @@ export const normalizeRenamedEntry = (
     : null;
 };
 
-/** 归一化 `{ capture }` 截图回执：文件名必填；落盘路径缺失时调用方不收进程序坞 */
+/** 归一化 `{ capture }` 截图回执：文件名必填；落盘路径缺失时调用方不收进置物架 */
 export const normalizeCaptureResponse = (
   payload: unknown,
 ): { name: string; path: string } | null => {

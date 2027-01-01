@@ -1,6 +1,6 @@
 /**
  * 英语笔记页的状态编排：把列表取数、筛选、视图、排序、预览翻篇、
- * 预览最小化与程序坞联动这几组 hook 接到一起，页面组件只做拼装。
+ * 预览最小化与置物架联动这几组 hook 接到一起，页面组件只做拼装。
  *
  * 这里只做组合与派生，不新增业务判定；各能力的口径仍归各自专属 hook
  * （见同目录其它文件与 `utils/`）。
@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { TRAIL_QUERY_PARAM } from '@/components/panels/CollectionGrid/constants';
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
-import { useNoteDock } from '@/dock/hooks/useNoteDock';
+import { useNoteShelf } from '@/shelf/hooks/useNoteShelf';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
@@ -102,7 +102,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   const { collapsedGroups, groupKeyUniverse, toggleGroup } =
     useNotesGroupCollapse(notes);
 
-  /** 预览窗是否只是收进了程序坞：保留 active 正文，恢复时同一套操作还能用 */
+  /** 预览窗是否只是收进了置物架：保留 active 正文，恢复时同一套操作还能用 */
   const [previewMinimized, setPreviewMinimized] = useState(false);
   /** 表格视图的排序状态：默认按更新时间倒序；点同列反转、换列用该列自然默认 */
   const { sort, sortBy } = useTableSort(DEFAULT_NOTE_SORT, NOTE_SORT_DEFAULTS);
@@ -255,49 +255,49 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
   const previewFilter = useNotePreviewFilter();
 
   /**
-   * 列表行上的程序坞能力：与预览弹窗 header 同一份判据（`@/dock/hooks/useNoteDock`），
-   * 页面只把「笔记名 + 相对路径」交过去，不另写收坞判定。
+   * 列表行上的置物架能力：与预览弹窗 header 同一份判据（`@/shelf/hooks/useNoteShelf`），
+   * 页面只把「笔记名 + 相对路径」交过去，不另写收架判定。
    */
-  const noteDock = useNoteDock(NOTES_STORAGE_SCOPE);
-  const { dockedNoteKeys } = noteDock;
+  const noteShelf = useNoteShelf(NOTES_STORAGE_SCOPE);
+  const { shelvedNoteKeys } = noteShelf;
 
   /**
-   * 列表行上的「加入 / 移出程序坞」：行里只有笔记名，相对路径按本页拼法补上。
+   * 列表行上的「加入 / 移出置物架」：行里只有笔记名，相对路径按本页拼法补上。
    * 不打开预览，只按这一篇的整篇预览条目收进去，恢复出来仍是完整预览。
-   * `sourceEl` 是被点的那颗图标，用作飞入程序坞的起点。
+   * `sourceEl` 是被点的那颗图标，用作飞入置物架的起点。
    */
-  const toggleNoteDock = useCallback(
+  const toggleNoteShelf = useCallback(
     (name: string, sourceEl: HTMLElement | null) => {
-      noteDock.toggleNoteDock(
+      noteShelf.toggleNoteShelf(
         {
           relativePath: getNoteRelativePath(name),
           title: name,
-          /* 这一篇就在当前这一层：层级的键链顺手记进快照，程序坞页的段头才点得回这一层 */
+          /* 这一篇就在当前这一层：层级的键链顺手记进快照，置物架页的段头才点得回这一层 */
           trailKeys: gridTrail.actualKeys,
         },
         sourceEl,
       );
     },
-    [gridTrail.actualKeys, noteDock],
+    [gridTrail.actualKeys, noteShelf],
   );
 
   // 页面头部「刷新当前页面」按钮：重新读取仓库里的笔记
   useEffect(() => onPageRefresh(reload), [reload]);
 
   /**
-   * 从列表 / 翻篇打开预览：任何新打开都要先取消「收在程序坞」的隐藏态。
-   * 这篇笔记已经收在程序坞里时不开第二扇：先由程序坞把那一扇接回来（快照换成当前这篇），
+   * 从列表 / 翻篇打开预览：任何新打开都要先取消「收在置物架」的隐藏态。
+   * 这篇笔记已经收在置物架里时不开第二扇：先由置物架把那一扇接回来（快照换成当前这篇），
    * 还在页面里的那扇弹窗（含收起来藏着的）仍归页面自己装回，交给下面的原路径。
    */
   const openPreview = useCallback(
     async (name: string) => {
       /*
        * 页面里本来就有一扇（含收起来藏着的）：翻篇 / 换条归页面自己，
-       * 交给程序坞会把「这一次打开」变成「又接回来一扇」，两扇同屏。
+       * 交给置物架会把「这一次打开」变成「又接回来一扇」，两扇同屏。
        */
       if (
         active === null &&
-        noteDock.openIfDocked({
+        noteShelf.openIfShelved({
           relativePath: getNoteRelativePath(name),
           title: name,
           trailKeys: gridTrail.actualKeys,
@@ -309,7 +309,7 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
       setPreviewMinimized(false);
       await openNote(name);
     },
-    [active, gridTrail.actualKeys, noteDock, openNote],
+    [active, gridTrail.actualKeys, noteShelf, openNote],
   );
 
   const closePreview = useCallback(() => {
@@ -379,8 +379,8 @@ export const useNotesPageState = (): UseNotesPageStateResult => {
     openPreview,
     openFromDocuments,
     step,
-    dockedNoteKeys,
-    toggleNoteDock,
+    shelvedNoteKeys,
+    toggleNoteShelf,
     previewFilter,
   };
 };

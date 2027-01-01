@@ -49,7 +49,7 @@ type NotePreviewModalProps = {
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
   back?: FreeModalBack;
-  /** 这一篇所在的层级键链（不含根）：收进程序坞后，程序坞页的段头靠它直达那一层 */
+  /** 这一篇所在的层级键链（不含根）：收进置物架后，置物架页的段头靠它直达那一层 */
   trailKeys?: readonly string[];
 };
 
@@ -98,7 +98,7 @@ const NotePreviewModal = ({
 
     return {
       checked: active.mastered,
-      // 收坞走的是关闭页面弹窗：这扇整体卸载，确认层由坞窗后备状态自己画
+      // 收架走的是关闭页面弹窗：这扇整体卸载，确认层由架窗后备状态自己画
       confirming: mastery.confirming,
       dialog: {
         ...(active.mastered ? TECH_RESTORE_CONFIRM : TECH_MASTER_CONFIRM),
@@ -139,7 +139,7 @@ const NotePreviewModal = ({
 
   /**
    * 预览态正文的筛选：只按关键词，条件按技术笔记这一套页面标识记一份，
-   * 与页面弹窗、程序坞后备窗共用同一份词。
+   * 与页面弹窗、置物架后备窗共用同一份词。
    */
   const filter = usePreviewKeywordFilter({
     placeholder: PREVIEW_FILTER_PLACEHOLDER,
@@ -150,7 +150,6 @@ const NotePreviewModal = ({
     <MarkdownPreviewModal
       airdrop={active ? { name: active.note, source: 'tech' } : undefined}
       back={back}
-      dockable={!standalone}
       documents={documents}
       filter={filter}
       loading={loading}
@@ -164,6 +163,7 @@ const NotePreviewModal = ({
       opened={opened}
       position={position}
       relativePath={active?.note}
+      shelvable={!standalone}
       storageScope={NOTES_STORAGE_SCOPE}
       title={active?.title ?? ''}
       topLayer={standalone}

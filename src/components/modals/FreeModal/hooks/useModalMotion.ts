@@ -7,7 +7,7 @@
  * 组件直接 `return null`」的写法不用改——动画期间框体与内容都还活着（视频也还是活画面），
  * 动画结束才随 `onClose` 一起卸。代价是 `onClose` 晚一拍生效，页面状态晚一拍清空。
  *
- * 分工：程序坞窗（`DockWindowMotionContext` 为 `self`）与页面弹窗跑同一趟动画，宿主只在坞内
+ * 分工：置物架窗（`ShelfWindowMotionContext` 为 `self`）与页面弹窗跑同一趟动画，宿主只在架内
  * 换窗、收起回图标时接管（那时传 `host`，这里整个不播）；全屏时不做几何位移（100vw 从一个小点
  * 长出来太夸张），只淡入淡出。动画本身在 `modal-motion.ts`。
  */
@@ -20,7 +20,7 @@ import { readPointerOrigin } from '@/utils/pointer-origin';
 import { animateEnter, playExit, watchForContent } from './useModalMotionAnimations';
 
 type UseModalMotionOptions = {
-  /** 这一层是否自己播开合：程序坞窗口交给 Provider，传 false */
+  /** 这一层是否自己播开合：置物架窗口交给 Provider，传 false */
   enabled: boolean;
   /** 是否允许「缩放 + 位移」：全屏时传 false，只做淡入淡出 */
   geometryEnabled: boolean;
@@ -31,7 +31,7 @@ type UseModalMotionOptions = {
   /** 找框体用的根节点 id（与根节点上的 `data-motion-surface` 同值） */
   surfaceId: string;
   /**
-   * 窗里此刻显示的那一条的内容键（`dockContentKey`）：关窗落点按它现查页面里那一格。
+   * 窗里此刻显示的那一条的内容键（`shelfContentKey`）：关窗落点按它现查页面里那一格。
    * 不参与开窗动画的 id——翻篇换内容不该把开窗动画重播一遍。
    */
   contentKey?: string;

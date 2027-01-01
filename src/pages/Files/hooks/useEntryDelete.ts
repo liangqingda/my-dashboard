@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import { useDockOptional } from '@/dock/hooks/useDock';
+import { useShelfOptional } from '@/shelf/hooks/useShelf';
 import { useMounted } from '@/hooks/useMounted';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
@@ -21,10 +21,10 @@ export type DeletingEntry = {
 export type EntryDeleteOptions = {
   /**
    * 按路径取确认层要展示的条目；路径已不在当前列表里时返回 null。
-   * 文件页从目录清单里取，坞窗从快照条目的本地列表里取，两边共用同一套删除流程。
+   * 文件页从目录清单里取，架窗从快照条目的本地列表里取，两边共用同一套删除流程。
    */
   resolveEntry: (path: string) => DeletingEntry | null;
-  /** 删除成功后的数据刷新；坞窗已在 `onDeleted` 更新本地列表时传空实现 */
+  /** 删除成功后的数据刷新；架窗已在 `onDeleted` 更新本地列表时传空实现 */
   reload: () => Promise<void> | void;
   /** 删除成功、刷新之前通知一次：预览层据此切到下一条，而不是等列表刷新后自己关窗 */
   onDeleted?: (path: string) => void;
@@ -34,7 +34,7 @@ export type EntryDeleteOptions = {
  * 条目删除编排：记录等待确认删除的条目与请求态，确认后调删除接口并静默刷新列表。
  * 同名冲突 / 不存在等失败由接口收口，这里弹通知；弹窗开关与确认动作都交回页面层接线。
  *
- * 文件页与程序坞预览窗共用这一份：区别只在「路径从哪份列表解析」和「删除后怎么刷新」。
+ * 文件页与置物架预览窗共用这一份：区别只在「路径从哪份列表解析」和「删除后怎么刷新」。
  */
 export const useEntryDelete = ({
   resolveEntry,
@@ -44,8 +44,8 @@ export const useEntryDelete = ({
   const [deletingPath, setDeletingPath] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const mounted = useMounted();
-  /** 程序坞里指向这条路径的条目随删除一起摘掉（删文件夹按路径前缀带走子树） */
-  const dock = useDockOptional();
+  /** 置物架里指向这条路径的条目随删除一起摘掉（删文件夹按路径前缀带走子树） */
+  const shelf = useShelfOptional();
 
   /** 等待删除的条目；路径已不在列表里时按 null 收口，弹窗随之关闭 */
   const deletingEntry =
@@ -72,8 +72,8 @@ export const useEntryDelete = ({
 
     try {
       await deleteEntry(deletingPath);
-      // 源头已经没了：坞里指向它的条目先摘掉；展开的坞窗切到坞里下一项，页面窗自己顺位收尾
-      dock?.removeDeletedContent({ kind: 'media', path: deletingPath });
+      // 源头已经没了：架里指向它的条目先摘掉；展开的架窗切到架里下一项，页面窗自己顺位收尾
+      shelf?.removeDeletedContent({ kind: 'media', path: deletingPath });
       // 先按旧顺序把预览挪到下一条，再重读：那时列表里还有这一条，位置一定找得到
       onDeleted?.(deletingPath);
       await reload();

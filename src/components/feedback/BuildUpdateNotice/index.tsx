@@ -38,7 +38,9 @@ const markDismissedBuildId = (buildId: string): void => {
 };
 
 /** 读一次远端版本；端点缺失 / 断网 / 被取消都回 null（查不到就当没有新版本） */
-const readRemoteBuildId = async (signal: AbortSignal): Promise<string | null> => {
+const readRemoteBuildId = async (
+  signal: AbortSignal,
+): Promise<string | null> => {
   try {
     const response = await fetch(VERSION_ENDPOINT, {
       cache: 'no-store',
@@ -107,7 +109,7 @@ const showUpdateNotice = (buildId: string): void => {
  *
  * 只在页面重新可见、窗口重新聚焦时查一次版本端点（不做后台轮询，见 AGENTS.md 的轮询纪律）：
  * 构建完成时用户多半在别的标签页或别的窗口，回到这个页面才需要决定要不要刷新。
- * 不自动刷新——程序坞窗口、视频进度都活在这份内存里，刷不刷由用户决定。
+ * 不自动刷新——置物架窗口、视频进度都活在这份内存里，刷不刷由用户决定。
  */
 const BuildUpdateNotice = () => {
   /**

@@ -135,7 +135,7 @@ const failureMessage = async (response: Response): Promise<string> => {
   return `读取技术笔记失败（HTTP ${response.status}）`;
 };
 
-/** 取索引：三个页面与程序坞共用 */
+/** 取索引：三个页面与置物架共用 */
 export const fetchTechIndex = async (): Promise<TechNotesIndex> => {
   const response = await fetch(
     isLocalCapable() ? INDEX_ENDPOINT : STATIC_INDEX,

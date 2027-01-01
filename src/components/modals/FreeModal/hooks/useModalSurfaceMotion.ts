@@ -2,7 +2,7 @@
  * 弹窗根节点的动画标记与开合装配：`FreeModal` 只调这一处，不再自己算 id、拼属性。
  *
  * 两个属性分开挂：
- * - `data-dock-surface` 只给程序坞的开合动画找框体，且只在开着时挂——关掉的弹窗组件库会留下
+ * - `data-shelf-surface` 只给置物架的开合动画找框体，且只在开着时挂——关掉的弹窗组件库会留下
  *   空壳根节点，空壳带标记会让下一次开窗先量到空壳、整段动画被跳过；
  * - `data-motion-surface` 一直挂着，它自己在查找时挑「还挂着内容框」的那个根节点，且不跟
  *   「当前内容那条」的 id 走（翻篇重播开窗动画就出在这）。
@@ -10,16 +10,16 @@
 
 import { useCallback, useEffect, useId, useRef } from 'react';
 
-import { useDockWindowHosted } from '@/dock/dock-window/host-context';
-import { useDockWindowMotion } from '@/dock/dock-window/motion-context';
-import type { DockDescriptor } from '@/dock/types';
-import { dockContentKey } from '@/dock/utils/dock-content';
+import { useShelfWindowHosted } from '@/shelf/shelf-window/host-context';
+import { useShelfWindowMotion } from '@/shelf/shelf-window/motion-context';
+import type { ShelfDescriptor } from '@/shelf/types';
+import { shelfContentKey } from '@/shelf/utils/shelf-content';
 
 import { useModalMotion } from './useModalMotion';
 
 type UseModalSurfaceMotionOptions = {
-  /** 程序坞描述：给了就用它算窗的身份（同一扇窗的动画按同一个 id 找框体） */
-  dock?: DockDescriptor;
+  /** 置物架描述：给了就用它算窗的身份（同一扇窗的动画按同一个 id 找框体） */
+  shelf?: ShelfDescriptor;
   /** 当前是否全屏：全屏时不做几何位移 */
   fullscreenActive: boolean;
   /** 只做淡入淡出、不做缩放 / 位移：叠在父弹窗之上的引用层传，原地切换 */
@@ -28,7 +28,7 @@ type UseModalSurfaceMotionOptions = {
   onClose: () => void;
   /** 是否打开 */
   opened: boolean;
-  /** 没有程序坞描述时，业务直接交代窗的身份（正文加载中也能开合） */
+  /** 没有置物架描述时，业务直接交代窗的身份（正文加载中也能开合） */
   surfaceId?: string;
 };
 
@@ -42,7 +42,7 @@ type UseModalSurfaceMotionResult = {
 };
 
 export const useModalSurfaceMotion = ({
-  dock,
+  shelf,
   fullscreenActive,
   fadeOnly = false,
   onClose,
@@ -51,28 +51,28 @@ export const useModalSurfaceMotion = ({
 }: UseModalSurfaceMotionOptions): UseModalSurfaceMotionResult => {
   const fallbackId = useId();
   /*
-   * 开合动画的 id 只认「窗自己」：业务给的 `surfaceId` → 程序坞窗口自己的条目 → 实例 id。
-   * 不跟 `dock.id`（当前内容那条）走：翻篇一换内容，id 就换，开窗动画会被重播一遍。
-   * `dock.id` 只交给关窗落点用（`contentId`）——同一扇窗里换条，落点要跟着换。
+   * 开合动画的 id 只认「窗自己」：业务给的 `surfaceId` → 置物架窗口自己的条目 → 实例 id。
+   * 不跟 `shelf.id`（当前内容那条）走：翻篇一换内容，id 就换，开窗动画会被重播一遍。
+   * `shelf.id` 只交给关窗落点用（`contentId`）——同一扇窗里换条，落点要跟着换。
    */
-  const motionSurfaceId = surfaceId ?? dock?.surfaceId ?? fallbackId;
+  const motionSurfaceId = surfaceId ?? shelf?.surfaceId ?? fallbackId;
 
   /*
-   * 开窗动画归谁看宿主：坞窗冷唤起（从图标长出来）也走这一层——和页面里打开的弹窗
+   * 开窗动画归谁看宿主：架窗冷唤起（从图标长出来）也走这一层——和页面里打开的弹窗
    * 同一套动画，取数慢只是这一趟内部骨架换正文；宿主自己滑窗换窗 / 原地换内容时传 `host`，
    * 这里就完全让位，不叠第二趟。
    *
-   * `host` 接管只针对顶层坞窗自己的框体；挂在宿主子树里的二层弹窗宿主从不摆它的几何，
+   * `host` 接管只针对顶层架窗自己的框体；挂在宿主子树里的二层弹窗宿主从不摆它的几何，
    * 必须始终自播，否则换窗 / 接管那一趟上下文是 `host`，
-   * 二层弹窗关闭会整段跳过缩回动画。判顶层只认 `origin: 'dock'`。
+   * 二层弹窗关闭会整段跳过缩回动画。判顶层只认 `origin: 'shelf'`。
    */
-  const dockMotion = useDockWindowMotion();
-  const hostedInDockWindow = useDockWindowHosted();
+  const shelfMotion = useShelfWindowMotion();
+  const hostedInShelfWindow = useShelfWindowHosted();
   const selfMotion =
-    dockMotion === 'self' || (hostedInDockWindow && dock?.origin !== 'dock');
+    shelfMotion === 'self' || (hostedInShelfWindow && shelf?.origin !== 'shelf');
 
   const { isClosing, requestClose: playClose } = useModalMotion({
-    contentKey: dock === undefined ? undefined : dockContentKey(dock.id),
+    contentKey: shelf === undefined ? undefined : shelfContentKey(shelf.id),
     enabled: selfMotion,
     geometryEnabled: !fullscreenActive && !fadeOnly,
     onClose,
@@ -81,20 +81,20 @@ export const useModalSurfaceMotion = ({
   });
 
   const onCloseRef = useRef(onClose);
-  const dockOrigin = dock?.origin;
+  const shelfOrigin = shelf?.origin;
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
   /**
-   * 坞窗（`origin: 'dock'`）的关闭动画归宿主：收起回图标、淡出关窗都由它按框体播，
+   * 架窗（`origin: 'shelf'`）的关闭动画归宿主：收起回图标、淡出关窗都由它按框体播，
    * 这里再跑一遍 `playExit` 就是两段收场（先缩回点击点，再被宿主缩一次）。
-   * 只有页面弹窗才在这一层播关闭；坞窗只保留开窗（从图标长出来）那一趟。
+   * 只有页面弹窗才在这一层播关闭；架窗只保留开窗（从图标长出来）那一趟。
    */
   const requestClose = useCallback(
     (after?: () => void) => {
-      if (dockOrigin === 'dock') {
+      if (shelfOrigin === 'shelf') {
         (after ?? onCloseRef.current)();
 
         return;
@@ -102,28 +102,28 @@ export const useModalSurfaceMotion = ({
 
       playClose(after);
     },
-    [dockOrigin, playClose],
+    [shelfOrigin, playClose],
   );
 
   /*
-   * 宿主按这个属性找框体（收起回图标、坞内滑窗）。加载期 `dock` 还没给，
+   * 宿主按这个属性找框体（收起回图标、架内滑窗）。加载期 `shelf` 还没给，
    * 用业务交代的 `surfaceId` 兜住，属性从第一帧就挂上。
    */
-  const dockSurfaceId = dock?.surfaceId ?? dock?.id ?? surfaceId;
+  const shelfSurfaceId = shelf?.surfaceId ?? shelf?.id ?? surfaceId;
 
   const surfaceProps: Record<string, string> = {
     'data-motion-surface': motionSurfaceId,
   };
 
-  if (dockSurfaceId !== undefined && opened) {
-    surfaceProps['data-dock-surface'] = dockSurfaceId;
+  if (shelfSurfaceId !== undefined && opened) {
+    surfaceProps['data-shelf-surface'] = shelfSurfaceId;
 
     /*
-     * 程序坞窗口自己的框体再挂一道：同一内容可能页面弹窗与坞窗各开一扇（id 相同），
-     * 宿主只能量到自己这一扇。二层弹窗也带 `surfaceId`，但不带 `origin: 'dock'`，不算坞窗框体。
+     * 置物架窗口自己的框体再挂一道：同一内容可能页面弹窗与架窗各开一扇（id 相同），
+     * 宿主只能量到自己这一扇。二层弹窗也带 `surfaceId`，但不带 `origin: 'shelf'`，不算架窗框体。
      */
-    if (dock?.origin === 'dock') {
-      surfaceProps['data-dock-window'] = '';
+    if (shelf?.origin === 'shelf') {
+      surfaceProps['data-shelf-window'] = '';
     }
   }
 

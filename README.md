@@ -228,7 +228,7 @@ header 里的返回箭头，退出后关闭才恢复。
 ## 生产构建（pnpm preview）
 
 `pnpm build && pnpm preview` 是日常可用的形态：没有 HMR 与 sourcemap，前端是 production 构建，
-本机接口、笔记读写、程序坞能力与 dev 一致。
+本机接口、笔记读写、置物架能力与 dev 一致。
 
 前端不再用 `import.meta.env.DEV` 判断能力，改为启动时探测 `GET /api/capabilities`：
 带本机中间件的宿主回 `{ local: true }`，纯静态托管探测失败即按只读处理。

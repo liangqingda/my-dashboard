@@ -28,29 +28,29 @@
 | 字节数转可读体积 | `@/utils/format` 的 `formatBytes(bytes)`（B / KB / MB / GB / TB，别在页面里再写一份） |
 | 多 class 拼接 | `@/utils/cx` 的 `cx(...)`（不要手写模板串拼 class） |
 | 键盘事件落点是不是输入框 / 可编辑区 | `@/utils/typing-target` 的 `isTypingTarget(target)`（全局快捷键先问它） |
-| 全站快捷键的键位与速查文案 | `@/utils/global-shortcuts` 的 `DOCK_TOGGLE_KEY` / `GLOBAL_SHORTCUTS`（布局监听与顶栏设置同读一份；弹窗内键位不登记在这里） |
+| 全站快捷键的键位与速查文案 | `@/utils/global-shortcuts` 的 `SHELF_TOGGLE_KEY` / `GLOBAL_SHORTCUTS`（布局监听与顶栏设置同读一份；弹窗内键位不登记在这里） |
 | 剪贴板复制 | `@/utils/clipboard` 的 `copyText(text)` 与 `COPY_FEEDBACK_DURATION` |
 | 一次性提示（toast） | `@/utils/notify` 的 `notify(data)`（包住 Mantine 的 `notifications.show`：会自动收起的提示与 red 终态错误点整条即关，其余常驻提示只走关闭按钮） |
 | 跑一次动作 + 一条结果提示（成功 / 失败文案、挂载守卫） | `@/hooks/useRunWithNotice` 的 `useRunWithNotice()`：返回执行函数，外部打开 / 访达 / VSCode 那一组共用 |
 | 复制图标按钮 | `@/components/buttons/CopyIconButton` |
 | 页面级刷新 | `@/utils/page-refresh` 的 `requestPageRefresh()` / `onPageRefresh(handler)` |
 | 懒加载 chunk 取不到（构建换了一版）时的整页重载 / 「拿最新一版」 | `@/utils/chunk-load` 的 `loadChunk(loader, { reloadOnFailure })` 与 `reloadPage()`（同一版只自动重载一次；后台预取传 `reloadOnFailure: false`，见 `docs/bundling.md`） |
-| 页面内容滚过一段后是否出「回到顶部」、并把当前滚动容器收回顶部 | `@/hooks/usePageBackToTop`（`visible` / `backToTop`；只认 `[data-page-scroll-root]` 内的滚动，行为见 `src/dock/README.md`） |
+| 页面内容滚过一段后是否出「回到顶部」、并把当前滚动容器收回顶部 | `@/hooks/usePageBackToTop`（`visible` / `backToTop`；只认 `[data-page-scroll-root]` 内的滚动，行为见 `src/shelf/README.md`） |
 | 本机媒体的取用地址（缩略图 / 图片 / 视频 / 播放器图标） | `@/utils/media-urls` 的 `fileThumbUrl` / `imageContentUrl` / `videoContentUrl` / `videoAppIconUrl`（路径整段编码，别在页面里手拼查询串）；网格缩略图要传第二参 `size`，取 `@/utils/thumb-size` 的 `thumbSizeFor(tileWidth)` |
 | 调起系统目录选择框 | `@/utils/pick-dir` 的 `pickDirPath`（只要路径，取消给 null）/ `pickDirResult`（要区分「取消」时用） |
 | 网格瓦片宽度的档位与吸附 | `@/utils/tile-width` 的 `TILE_WIDTHS` / `DEFAULT_TILE_WIDTH` / `snapTileWidth`（文件页用的名单） |
 | 缩略图请求限流与离屏卸载（进视口才申请槽位，离屏 3 秒撤 `src`） | `@/hooks/useThumbImage`（配 `@/utils/thumb-slots`，同时最多 2 条在途） |
-| 媒体瓦片封面档（视频帧 / 播放器图标 / 种类图标、图片缩略图 / 种类图标）与播放器名的读写 | `@/hooks/useMediaCover`：档位、键名、脏值回落与「哪一档摆哪种图源 / 盒收哪一档」归 `@/utils/media-cover`；设置面板在文件页，程序坞页读同一份 |
+| 媒体瓦片封面档（视频帧 / 播放器图标 / 种类图标、图片缩略图 / 种类图标）与播放器名的读写 | `@/hooks/useMediaCover`：档位、键名、脏值回落与「哪一档摆哪种图源 / 盒收哪一档」归 `@/utils/media-cover`；设置面板在文件页，置物架页读同一份 |
 | Markdown 标题目录 | `@/utils/markdown-outline` 的 `extractMarkdownOutline` |
 | Markdown 按标题切块（块 = 标题 + 正文、父块下标、代码围栏内不算标题） | `@/utils/markdown-chunks` 的 `splitMarkdownChunks` / `chunkText` / `markdownHeadingText`（预览正文筛选共用，别再在页面里自己写 `#` 正则） |
-| 把本机文件 / 文件夹交给外部应用打开 | `@/utils/open-file` 的 `openFileExternally(path, appName?)`（播放器）、`openInVSCode(path, kind)`（文本文件 / 文件夹）、`openFolderInFinder(path)`（页面与程序坞窗口共用） |
-| 开合动画的几何算式（`from` / `to` 两个矩形 → 平移 + 等比缩放）、是否要减少动效 | `@/utils/motion-geometry` 的 `shiftBetweenRects(from, to)` / `prefersReducedMotion()`（程序坞与弹窗共用） |
+| 把本机文件 / 文件夹交给外部应用打开 | `@/utils/open-file` 的 `openFileExternally(path, appName?)`（播放器）、`openInVSCode(path, kind)`（文本文件 / 文件夹）、`openFolderInFinder(path)`（页面与置物架窗口共用） |
+| 开合动画的几何算式（`from` / `to` 两个矩形 → 平移 + 等比缩放）、是否要减少动效 | `@/utils/motion-geometry` 的 `shiftBetweenRects(from, to)` / `prefersReducedMotion()`（置物架与弹窗共用） |
 | 等一段 Web Animation 收场（`finished` 可能永不 settle，按「时长 + 余量」兜底放行） | `@/utils/motion-settle` 的 `settleAnimation(animation, duration, keepTerminal?)`（新写带 `fill: both` 的动画，收尾清理都挂它） |
 | 过渡 / 动画的缓动曲线（Web Animations 用） | `@/utils/motion-easing` 的 `MOTION_EASING`（与 `--app-ease-*` 同值；新写动画不许裸写 `cubic-bezier`，选档见 `docs/motion.md`） |
-| 左右换位滑动的时长、起步遮挡、方向几何与动画（程序坞换窗与预览换块同一份） | `@/utils/motion-slide` 的 `playSlideIn` / `playSlideOut` / `settleSlide` / `slideEnterOffset` / `slideExitOffset` / `clearSlideStyles`，常量 `SLIDE_IN_DURATION` · `SLIDE_OUT_DURATION` · `SLIDE_EDGE` · `SLIDE_EXIT_PAD` · `SLIDE_IN_EASING`（起步遮挡可按调用方给，程序坞压得更宽） |
+| 左右换位滑动的时长、起步遮挡、方向几何与动画（置物架换窗与预览换块同一份） | `@/utils/motion-slide` 的 `playSlideIn` / `playSlideOut` / `settleSlide` / `slideEnterOffset` / `slideExitOffset` / `clearSlideStyles`，常量 `SLIDE_IN_DURATION` · `SLIDE_OUT_DURATION` · `SLIDE_EDGE` · `SLIDE_EXIT_PAD` · `SLIDE_IN_EASING`（起步遮挡可按调用方给，置物架压得更宽） |
 | 「用户从哪一点打开的」记录（`pointerdown` / 键盘回退、过期判定） | `@/utils/pointer-origin` 的 `readPointerOrigin()` / `resolveOriginRect(origin)` |
-| 关窗时「缩回落点」的曲线（回弹 → 收到目标 → 透明度退；弹窗与程序坞共用） | `@/utils/motion-shrink` 的 `shrinkToRectAnimation(content, target, { duration, minScale? })`（时长与收尾归调用方） |
-| 关窗落点（没换过内容 → 打开点；换过内容 → 页面上标了 `data-content-anchor` 的瓦片 / 行） | `@/utils/content-anchor` 的 `resolveCloseAnchorRect(origin, switchedContentKey?)`（两个关窗路径共用；内容键由 `@/dock/utils/dock-content` 的 `dockContentKey(id)` 取） |
+| 关窗时「缩回落点」的曲线（回弹 → 收到目标 → 透明度退；弹窗与置物架共用） | `@/utils/motion-shrink` 的 `shrinkToRectAnimation(content, target, { duration, minScale? })`（时长与收尾归调用方） |
+| 关窗落点（没换过内容 → 打开点；换过内容 → 页面上标了 `data-content-anchor` 的瓦片 / 行） | `@/utils/content-anchor` 的 `resolveCloseAnchorRect(origin, switchedContentKey?)`（两个关窗路径共用；内容键由 `@/shelf/utils/shelf-content` 的 `shelfContentKey(id)` 取） |
 | 单行 / 两行省略文本（默认中间省略，尾部省略传 `ellipsis="end"`）、截断才提示 | `@/components/texts/FreeTruncatedText` |
 | 设置面板里的快捷键清单（动作在左、键帽在右，双列 / 单列） | `@/components/panels/FreeShortcutList`（顶栏设置面板传 `columns={1}`） |
 | 可折叠的分组标题（网格段 / 表格分组行 / 列表分组段） | `@/components/panels/GroupHeader`（文件页、服务页与两张笔记表格共用；段名旁的条数传 `count`，段容器与底色归调用方） |
@@ -89,8 +89,8 @@
   `english-review-notes:fullscreen`、
   `files:current-dir`、`files:favorites`、`files:view-mode`、
   `files:video-preview`（视频预览的一组偏好）、`files:video-open-mode`、`files:video-app`。
-- **应用级偏好**（整个工作台共用、不属于某一页，如主导航收起、程序坞）用 `app:<能力>`：
-  `app:dock`、`app:dock-open`、`app:sidebar`、`app:markdown-scroll`、`app:video-progress`。
+- **应用级偏好**（整个工作台共用、不属于某一页，如主导航收起、置物架）用 `app:<能力>`：
+  `app:shelf`、`app:shelf-open`、`app:sidebar`、`app:markdown-scroll`、`app:video-progress`。
 - **同一个公共组件挂在不同页面必须各记一套**：页面把标识传给组件（如 `MarkdownPreviewModal` 的
   `storageScope`），组件内部再拼 `<标识>:<组件>`；组件不许自己写死页面标识，否则两页会共用同一份
   字号 / 目录收起。

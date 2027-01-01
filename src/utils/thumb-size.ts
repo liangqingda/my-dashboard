@@ -8,7 +8,7 @@
 /** 服务端可出的四档（长边像素，升序）：128 给 1x 小瓦片，512 给 2x 大瓦片 */
 export const THUMB_SIZE_TIERS: readonly number[] = [128, 256, 384, 512];
 
-/** 不传 `size` 时服务端的缺省档：预览弹窗的 poster、程序坞快照这类大图用它 */
+/** 不传 `size` 时服务端的缺省档：预览弹窗的 poster、置物架快照这类大图用它 */
 export const DEFAULT_THUMB_SIZE = 512;
 
 /**

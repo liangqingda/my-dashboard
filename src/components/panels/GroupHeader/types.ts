@@ -8,11 +8,11 @@ import type { ReactNode } from 'react';
 export type GroupHeaderProps = {
   /**
    * 分组名：一段文字（文件夹 / 应用 / 视频 / 图片 …），或一段只展示的节点
-   * （程序坞页给「技术 > 笔记 > 文件夹链」那条路径，外观走 `PathTrail` 的 `label` 形态）。
+   * （置物架页给「技术 > 笔记 > 文件夹链」那条路径，外观走 `PathTrail` 的 `label` 形态）。
    */
   label: ReactNode;
   /**
-   * 段名里自带可点控件（程序坞页那条能跳转的路径）时为 `true`：整行不再是按钮，
+   * 段名里自带可点控件（置物架页那条能跳转的路径）时为 `true`：整行不再是按钮，
    * 折叠只由左侧箭头那颗按钮承担——段内按钮 / 链接不能嵌进另一枚按钮里。
    */
   labelInteractive?: boolean;

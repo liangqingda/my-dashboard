@@ -27,7 +27,7 @@ export type MenuContentStat = {
 };
 
 /**
- * 标题右侧的一条勾选项（如程序坞页的「全部展开」）：与 `stats` 同一行、同一档小字，
+ * 标题右侧的一条勾选项（如置物架页的「全部展开」）：与 `stats` 同一行、同一档小字，
  * 前面多一枚复选框。它表达的是「开合到哪一档」，不是一组选项里勾了哪些，
  * 所以三档由 `checked` / `indeterminate` 给出，切换口径归页面。
  */
@@ -57,7 +57,7 @@ export type MenuContentLayoutProps = {
    */
   stats?: MenuContentStat[];
   /**
-   * 标题右侧的勾选项（页面级开合开关，如程序坞页的「全部展开」）：排在 `stats` 之后、
+   * 标题右侧的勾选项（页面级开合开关，如置物架页的「全部展开」）：排在 `stats` 之后、
    * 与它们同一行同一档小字，条间同样隔一条竖线；勾选 / 半选态由页面按自己的状态算
    */
   checks?: MenuContentCheck[];
@@ -68,8 +68,8 @@ export type MenuContentLayoutProps = {
   /**
    * 这一页有没有可重新读取的数据（默认 `true`）：传 `false` 就不画「刷新当前页面」那颗、
    * `R` 不动作、标题也不再是刷新入口。
-   * 现在只有程序坞页传 `false`——条目是 App 层上下文里的 localStorage 状态，
-   * 收坞 / 移除当场就变，这一页没有能重新取一遍的东西。
+   * 现在只有置物架页传 `false`——条目是 App 层上下文里的 localStorage 状态，
+   * 收架 / 移除当场就变，这一页没有能重新取一遍的东西。
    */
   refreshable?: boolean;
   /**

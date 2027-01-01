@@ -8,7 +8,7 @@
 - **`docs/` 只收通用规则**：换一个页面、换一个组件、换一个功能名仍成立的口径与流程（命名、分层与复用、
   颜色与动效、加载态、构建与校验…）。一个文件只讲一个主题，新增文件必须同时加进 `AGENTS.md` 的索引表。
 - **只对某一处成立的规格 → 那一处的 `README.md`**，随代码一起改、一起删：单个组件 / hook、某个页面、
-  某个功能模块（程序坞 → `src/dock/README.md`，文件页 → `src/pages/Files/README.md`，
+  某个功能模块（置物架 → `src/shelf/README.md`，文件页 → `src/pages/Files/README.md`，
   技术笔记 → `src/tech/README.md`，英语 → `src/pages/EnglishReviewNotes/README.md`，
   公考 → `src/pages/GovJobNotes/README.md`）。
 - **跨好几个文件不等于通用**：一个功能哪怕前后端各摊几个文件，它仍然是「某一处」，规格留在那个功能的主

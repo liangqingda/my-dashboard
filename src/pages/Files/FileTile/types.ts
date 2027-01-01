@@ -49,12 +49,12 @@ export type FileTileProps = {
   onSetWallpaper?: () => void;
   /** 请求把这张图片设为网站背景（先弹二次确认）；只有图片条目会传 */
   onSetSiteBackground?: () => void;
-  /** 这条媒体的预览已经收在程序坞里：程序坞那颗按钮换成「从程序坞移除」 */
-  docked?: boolean;
-  /** 直接把这条媒体收进程序坞；`sourceEl` 是整张瓦片，用来做飞入动画 */
-  onMinimizeToDock?: (sourceEl: HTMLElement | null) => void;
-  /** 把这条媒体从程序坞移除；已在坞里时那颗按钮走这条 */
-  onRemoveFromDock?: () => void;
+  /** 这条媒体的预览已经收在置物架里：置物架那颗按钮换成「从置物架移除」 */
+  shelved?: boolean;
+  /** 直接把这条媒体收进置物架；`sourceEl` 是整张瓦片，用来做飞入动画 */
+  onMinimizeToShelf?: (sourceEl: HTMLElement | null) => void;
+  /** 把这条媒体从置物架移除；已在架里时那颗按钮走这条 */
+  onRemoveFromShelf?: () => void;
   /** hover 玻璃层透明度（0–100），页面设置里的滑块；缺省按 100 处理 */
   /** 缩略图请求档位（`@/utils/thumb-size` 的 `thumbSizeFor(tileWidth)`）：小瓦片不按 512 取图；缺省 512 */
   thumbSize?: number;

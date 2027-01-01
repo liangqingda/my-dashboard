@@ -70,7 +70,7 @@ export type FreeVideoProps = {
   onFrameReadyChange?: (ready: boolean) => void;
   /**
    * 播放态回报：`play` / `pause` 事件各回调一次（含切源、停泊暂停），只报「此刻在不在放」。
-   * 容器拿它区分方向键该归媒体还是归外壳（程序坞窗暂停时把 ← / → 让回切坞窗口）。
+   * 容器拿它区分方向键该归媒体还是归外壳（置物架窗暂停时把 ← / → 让回切架窗口）。
    */
   onPlayingChange?: (playing: boolean) => void;
   /**
@@ -129,7 +129,7 @@ export type FreeVideoProps = {
    * 第一次真要画面才放行——点画面、控制栏播放键在播放器里就地放行，
    * 截图 / 方向键 / 空格这类播放器收不到的入口由调用方翻 `loadRequest`。
    * 放行后元数据才到，所以时长、片源比例、续播点、编码不支持提示都随之推迟到那一刻。
-   * 要保住元素上的地址（程序坞保活实例）就别把 `loadRequest` 收回 `false`：收回来就摘 `src`，
+   * 要保住元素上的地址（置物架保活实例）就别把 `loadRequest` 收回 `false`：收回来就摘 `src`，
    * 已缓冲的一段也跟着没了。页面窗关掉即卸载，放行收回不影响下一次打开。默认 `false`。
    */
   lazyLoad?: boolean;

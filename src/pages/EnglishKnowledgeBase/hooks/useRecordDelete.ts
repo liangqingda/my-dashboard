@@ -1,13 +1,13 @@
 /**
- * 知识库记录的删除编排：页面详情与程序坞详情窗共用。
+ * 知识库记录的删除编排：页面详情与置物架详情窗共用。
  *
  * 删除只动记录仓库，同知识点的笔记文件保留；成功后按接口返回的提交结果给提示。
- * 关窗与列表摘除交给调用方，页面与坞窗各自接自己的数据源。
+ * 关窗与列表摘除交给调用方，页面与架窗各自接自己的数据源。
  */
 
 import { useCallback, useState } from 'react';
 
-import { useDockOptional } from '@/dock/hooks/useDock';
+import { useShelfOptional } from '@/shelf/hooks/useShelf';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 
@@ -17,7 +17,7 @@ import { describeDelete } from '../utils/records';
 
 /** 删除编排的入参 */
 type Params = {
-  /** 删除成功、提示之后通知：页面摘列表并关详情，坞窗关窗 */
+  /** 删除成功、提示之后通知：页面摘列表并关详情，架窗关窗 */
   onAfterDelete?: (id: string) => void;
   /** 删除成功后、提示之前通知：页面先摘列表，避免详情还指着已删记录 */
   onDeleted?: (id: string) => void;
@@ -31,8 +31,8 @@ type Params = {
 export const useRecordDelete = ({ onAfterDelete, onDeleted }: Params = {}) => {
   const [pendingDelete, setPendingDelete] = useState<RecordSummary | null>(null);
   const [deleting, setDeleting] = useState(false);
-  /** 程序坞里的这条记录随删除一起摘掉；页面与坞窗共用这一份编排 */
-  const dock = useDockOptional();
+  /** 置物架里的这条记录随删除一起摘掉；页面与架窗共用这一份编排 */
+  const shelf = useShelfOptional();
 
   /** 点删除图标：先记下目标，弹确认框，不直接删 */
   const requestDelete = useCallback((record: RecordSummary) => {
@@ -57,8 +57,8 @@ export const useRecordDelete = ({ onAfterDelete, onDeleted }: Params = {}) => {
       const { id } = pendingDelete;
       const { commit } = await deleteReviewRecord(id);
 
-      // 记录已经没了：坞里指向它的条目一起摘掉；展开的坞窗切到坞里下一项，页面窗自己收尾
-      dock?.removeDeletedContent({ kind: 'record', recordId: id });
+      // 记录已经没了：架里指向它的条目一起摘掉；展开的架窗切到架里下一项，页面窗自己收尾
+      shelf?.removeDeletedContent({ kind: 'record', recordId: id });
 
       onDeleted?.(id);
 

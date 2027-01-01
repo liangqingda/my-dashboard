@@ -9,10 +9,10 @@ import type { ReactNode } from 'react';
 export type GroupSectionItem<Key extends string> = {
   /** 段键：同一列表内唯一，收起集合按它记 */
   key: Key;
-  /** 段名：文字（文件夹 / 笔记 / 错题 …），或一段分段路径（程序坞页给，段可点跳转） */
+  /** 段名：文字（文件夹 / 笔记 / 错题 …），或一段分段路径（置物架页给，段可点跳转） */
   label: ReactNode;
   /**
-   * 段名里自带可点控件（程序坞页那条路径）：段头改成「左侧箭头 + 段名」，
+   * 段名里自带可点控件（置物架页那条路径）：段头改成「左侧箭头 + 段名」，
    * 折叠只由箭头承担，点击段名不折叠。
    */
   labelInteractive?: boolean;

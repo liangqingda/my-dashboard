@@ -16,7 +16,7 @@
   一次，于是被预览盖住。确认层自身没有浮层，高于 `300` 不会压住自己的东西；确实要另调时传 `zIndex`；
 - **底下那层自动让位**：确认层给外壳标了 `topLayer`，开着期间其它 `FreeModal` 的 Esc、空格、
   整套快捷键与焦点陷阱一起收掉——按一次 Esc 只关确认层，不会连底下那扇预览 / 详情一起关。
-  调用方不用再各传 `closeOnEscape={!confirming}` 这类口径（`dock.disabled` 这类业务判断仍在调用方）。
+  调用方不用再各传 `closeOnEscape={!confirming}` 这类口径（`shelf.disabled` 这类业务判断仍在调用方）。
 
 ## 它不管什么
 

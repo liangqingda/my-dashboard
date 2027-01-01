@@ -3,10 +3,10 @@
  */
 
 import {
-  DOCK_ARROW_GAP,
-  DOCK_ARROW_HEIGHT,
-  DOCK_BAR_TOP,
-} from '@/dock/constants';
+  SHELF_ARROW_GAP,
+  SHELF_ARROW_HEIGHT,
+  SHELF_BAR_TOP,
+} from '@/shelf/constants';
 
 /** 复制快捷键成功提示的固定 id：连按不叠一屏（失败那条与复制按钮共用同一个 id） */
 export const COPY_SUCCESS_NOTICE_ID = 'free-modal-copy-success';
@@ -21,7 +21,7 @@ export const HEADER_HIDE_DELAY = 1000;
  */
 export const HEADER_REVEAL_DURATION = 180;
 
-/** 打开：从打开点长大的时长（毫秒）；与程序坞窗口同一个节奏 */
+/** 打开：从打开点长大的时长（毫秒）；与置物架窗口同一个节奏 */
 export const MODAL_ENTER_DURATION = 380;
 
 /** 关闭：缩回打开点的时长（毫秒）；比展开快一档，收起不拖泥带水 */
@@ -36,7 +36,7 @@ export const MODAL_FADE_DURATION = 160;
  */
 export const MODAL_MIN_ORIGIN_SCALE = 0.06;
 
-/** 框体的 DOM 标记：开合动画按它找根节点，与程序坞的 `data-dock-surface` 分开 */
+/** 框体的 DOM 标记：开合动画按它找根节点，与置物架的 `data-shelf-surface` 分开 */
 export const MODAL_SURFACE_ATTRIBUTE = 'data-motion-surface';
 
 /** 框体选择器：Mantine 把内容框渲染成 `<section role="dialog">` */
@@ -48,22 +48,22 @@ export const MODAL_OVERLAY_SELECTOR = '[class*="mantine-Overlay-root"]';
 /**
  * 非全屏「铺满」档（默认）的贴边留白：上、左、右都是 0，框体直接顶到视口边。
  * 这一档不留边，所以不用给描边留位置；三条描边与四角圆角一起收掉，只留底边那条线。
- * 只在**坞条露着、且是从图标打开的坞窗**时成立：其余情况退回 `MODAL_FIXED_GAP` 那一档。
+ * 只在**架条露着、且是从图标打开的架窗**时成立：其余情况退回 `MODAL_FIXED_GAP` 那一档。
  */
 export const MODAL_FILL_EDGE_GAP = 0;
 
 /**
- * 非全屏「铺满」档的下沿留白：坞条顶边 + 箭尖到坞条的间距 + 箭头本身。
- * 从图标打开的坞窗共用这一个数——坞条露着时框体底边就浮在它上方一档，
+ * 非全屏「铺满」档的下沿留白：架条顶边 + 箭尖到架条的间距 + 箭头本身。
+ * 从图标打开的架窗共用这一个数——架条露着时框体底边就浮在它上方一档，
  * 那枚指着激活图标的箭头正好落在这一段里，不另算一套下沿。
  */
 export const MODAL_FILL_BOTTOM_GAP =
-  DOCK_BAR_TOP + DOCK_ARROW_GAP + DOCK_ARROW_HEIGHT;
+  SHELF_BAR_TOP + SHELF_ARROW_GAP + SHELF_ARROW_HEIGHT;
 
 /**
  * 「非铺满」档的四周留白：宽度走 `size`、高度随内容，框体居中后上下外边距一致。
  * 内容量确定、明显不多的窗（确认、短表单、快捷命令这类）用它；
- * 「铺满」档不成立时（页面里的弹窗、坞条收起时的坞窗）也落这一档：上下同一档留白、
+ * 「铺满」档不成立时（页面里的弹窗、架条收起时的架窗）也落这一档：上下同一档留白、
  * 宽度走 `size`、框体居中——就是统一之前的页面弹窗。
  */
 export const MODAL_FIXED_GAP = 80;

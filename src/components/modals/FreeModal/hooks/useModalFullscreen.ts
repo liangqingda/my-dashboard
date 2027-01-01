@@ -6,8 +6,8 @@
  * - 页面弹窗传 `defaultActive`（全站「打开即全屏」）：每打开一次按它定初始尺寸，
  *   手动切换只属于这一次；
  * - 不传 `defaultActive` 的弹窗（记录详情等）固定从普通尺寸开始，同样只属于这一次；
- * - **程序坞里的窗传 `session: true`**：改读这一扇窗的会话态（`windowFullscreen`），
- *   窗内翻到别的内容时由程序坞把会话带过去。
+ * - **置物架里的窗传 `session: true`**：改读这一扇窗的会话态（`windowFullscreen`），
+ *   窗内翻到别的内容时由置物架把会话带过去。
  *
  * 常驻挂载的弹窗（开着关着都在 DOM 里）必须传 `opened`：不然这一次切到的尺寸会留到下一次打开。
  * 不传按「一直开着」算，只在挂载时用一次初始值。
@@ -18,11 +18,11 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
-import { useDockOptional } from '@/dock/hooks/useDock';
+import { useShelfOptional } from '@/shelf/hooks/useShelf';
 
 type UseModalFullscreenOptions = {
   /**
-   * 这一层是不是程序坞窗口：为真时全屏改读 / 改程序坞这一扇窗的会话态
+   * 这一层是不是置物架窗口：为真时全屏改读 / 改置物架这一扇窗的会话态
    * （`windowFullscreen`），窗内换内容会跟着新内容一起铺满。
    */
   session?: boolean;
@@ -41,7 +41,7 @@ type UseModalFullscreenOptions = {
 /**
  * 管理弹窗的全屏开关。
  *
- * @param options `session: true` 用于坞窗；`defaultActive` 是每次打开时的初始全屏
+ * @param options `session: true` 用于架窗；`defaultActive` 是每次打开时的初始全屏
  * @returns `fullscreen` 当前是否全屏，`toggle` 切换
  */
 export const useModalFullscreen = (
@@ -55,8 +55,8 @@ export const useModalFullscreen = (
     options.session !== true && options.defaultActive === true,
   );
   const wasOpened = useRef(options.opened !== false);
-  const dock = useDockOptional();
-  const session = options.session === true ? dock : null;
+  const shelf = useShelfOptional();
+  const session = options.session === true ? shelf : null;
 
   /* 布局效果里重置：打开那一帧就按口径定好尺寸，不先画一次上次的尺寸再跳回来 */
   useLayoutEffect(() => {
@@ -70,7 +70,7 @@ export const useModalFullscreen = (
   }, [options.defaultActive, options.opened, options.session]);
 
   /*
-   * 坞窗的初始铺满由 Provider 按全站设置写进 `windowFullscreen`，这里只跟着会话走；
+   * 架窗的初始铺满由 Provider 按全站设置写进 `windowFullscreen`，这里只跟着会话走；
    * 没挂在 Provider 下（不该出现）时退回普通尺寸。
    */
   const fullscreen = session === null ? pageActive : session.windowFullscreen;

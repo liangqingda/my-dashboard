@@ -1,6 +1,6 @@
 /**
  * 图片预览 header 的主操作组：裁剪与裁剪设置；进入裁剪后只剩取消 / 保存。
- * 图片列表在固定操作组（与全屏 / 收坞同一组，见弹窗的 `headerFixedLeading`）。
+ * 图片列表在固定操作组（与全屏 / 收架同一组，见弹窗的 `headerFixedLeading`）。
  * 编辑 + 删除自成一组（`ImageEntryActions`）、背景两颗自成一组（`ImageBackgroundActions`），
  * 都由弹窗排在主组右边、组间画竖线——所以这里只管「看哪些图、裁这一张」。
  *
@@ -46,7 +46,7 @@ export type ImageHeaderActionsProps = {
   onPickCropDir?: () => Promise<string | null>;
   /** 保存裁剪（真正编码与写盘在弹窗） */
   onSaveCrop: () => void;
-  /** 弹层层级：程序坞窗口里抬到窗口之上 */
+  /** 弹层层级：置物架窗口里抬到窗口之上 */
   popoverZIndex?: number;
   /** 当前开着的 header 弹层（图片列表 / 裁剪设置），同一时刻只有一块 */
   panel: ImagePreviewPanel | null;

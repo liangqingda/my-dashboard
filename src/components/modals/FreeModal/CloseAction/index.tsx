@@ -10,7 +10,7 @@ type CloseActionProps = {
   label: string;
   onClick: () => void;
   tipDark?: boolean;
-  /** 覆盖默认的「（Esc）」提示：Esc 与这一下不同口径时（如坞窗会收回程序坞）传纯文案 */
+  /** 覆盖默认的「（Esc）」提示：Esc 与这一下不同口径时（如架窗会收回置物架）传纯文案 */
   tooltipLabel?: string;
 };
 

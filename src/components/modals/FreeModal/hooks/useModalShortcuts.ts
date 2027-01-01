@@ -5,21 +5,21 @@
  *   （`onRequestEscape`，如裁剪先退模式）改在这里执行、这一下不关窗。
  *   浏览器整屏里的 Esc 被浏览器吞掉、页面收不到 keydown，由 `useEscapeOnFullscreenExit`
  *   按 `fullscreenchange` 反推后走同一口径，不在这套监听里；
- * - **空格**：关窗；弹窗能收起到程序坞时改走 `onDismiss`（最小化，不关条目），
+ * - **空格**：关窗；弹窗能收起到置物架时改走 `onDismiss`（最小化，不关条目），
  *   给了 `onSpaceClose` 时改走它（与行尾 X 同一口径：关窗、条目留着），
  *   给了媒体能力时改为播放 / 暂停。并 `preventDefault` 掉浏览器
  *   「空格 = 点击当前焦点按钮」的默认行为——焦点常留在 header 图标上，不拦的话按空格会莫名
  *   翻到下一条 / 切了全屏；
  * - **`[` / `【`、`]` / `】` 上一篇 / 下一篇**（有 `nav`、没被禁用、且 `navKeys` 没关时）；
- *   给了 `bracketNav` 的窗（点图标打开的程序坞恢复窗）改走它：方括号与 `←` / `→` 同一条路
- *   切程序坞条目，不再翻窗内内容；
- * - **`←` / `→`**：给了 `onSeek` 时整组交给它快进 / 后退（压过翻篇与「切程序坞条目」，
- *   翻篇只剩方括号，切坞条目改走 `⌘←` / `⌘→`）；程序坞视频窗只在播放中或全屏时给，
- *   暂停时没给，落到下面那支用 `arrowNav` 切程序坞条目；普通弹窗默认同方括号翻篇；
+ *   给了 `bracketNav` 的窗（点图标打开的置物架恢复窗）改走它：方括号与 `←` / `→` 同一条路
+ *   切置物架条目，不再翻窗内内容；
+ * - **`←` / `→`**：给了 `onSeek` 时整组交给它快进 / 后退（压过翻篇与「切置物架条目」，
+ *   翻篇只剩方括号，切架条目改走 `⌘←` / `⌘→`）；置物架视频窗只在播放中或全屏时给，
+ *   暂停时没给，落到下面那支用 `arrowNav` 切置物架条目；普通弹窗默认同方括号翻篇；
  * - **`F` 全屏开关**（有全屏按钮时）；
  * - **`L` 开合内容列表**（调用方给了 `onToggleList` 时）：Markdown 文件列表 / 图片列表 / 视频选集
  *   都走这一个键，弹层与开合状态归调用方；
- * - **`M` 切程序坞**（能收坞的窗）：已收录 -> 从程序坞移除，未收录 -> 加入（按系统设置那一档），
+ * - **`M` 切置物架**（能收架的窗）：已收录 -> 从置物架移除，未收录 -> 加入（按系统设置那一档），
  *   与 header 那颗横线按钮同一动作；媒体窗（视频预览）也一样——静音只有播放器控制栏的音量按钮，
  *   外壳不占这个键。**`S` 显隐面板**（视频预览的目录列）、**`Enter` 截图**都是调用方给了动作才生效；
  * - **`C` 复制**（调用方给了复制文本时）：与 header 的复制按钮同一口径，写进剪贴板并给一条提示；
@@ -63,8 +63,8 @@ const ARROW_SEEK_DIRECTION: Record<string, FreeModalSeekDirection | undefined> =
 /** 复制键 */
 const COPY_KEY = 'c';
 
-/** 切程序坞键 */
-const DOCK_KEY = 'm';
+/** 切置物架键 */
+const SHELF_KEY = 'm';
 
 /** 内容列表键：三扇预览弹窗共用（Markdown 文件列表 / 图片列表 / 视频选集） */
 const LIST_KEY = 'l';
@@ -85,29 +85,29 @@ type ModalShortcutsOptions = {
   closeOnSpace: boolean;
   /** 关窗 */
   onClose: () => void;
-  /** 空格被「收起到程序坞」接管时走它；不传则仍然关窗 */
+  /** 空格被「收起到置物架」接管时走它；不传则仍然关窗 */
   onDismiss?: () => void;
   /**
-   * 空格触发「真关」（与行尾 X 同一口径，坞窗连条目一起移除）：给了它压过 `onDismiss`，
-   * 不再收回程序坞。
+   * 空格触发「真关」（与行尾 X 同一口径，架窗连条目一起移除）：给了它压过 `onDismiss`，
+   * 不再收回置物架。
    */
   onSpaceClose?: () => void;
   /** 翻页配置；不传表示这扇窗没有翻页 */
   nav?: FreeModalNav;
   /**
    * 方括号那套翻篇（`[` / `]`）走 `nav` 是否生效，默认生效。
-   * 程序坞恢复出来的窗口传 `false`：这类窗的「上一个 / 下一个」只指程序坞条目，
+   * 置物架恢复出来的窗口传 `false`：这类窗的「上一个 / 下一个」只指置物架条目，
    * 方括号改走 `bracketNav`（同一份步进）、方向键走 `arrowNav`，内容翻篇不再挂方括号。
    */
   navKeys?: boolean;
   /**
-   * 左右方向键的去向：程序坞恢复出来的窗口用它切程序坞条目；
-   * 给了 `onSeek` 时方向键归媒体（压过它），切坞条目改走 `⌘←` / `⌘→` 与方括号。
+   * 左右方向键的去向：置物架恢复出来的窗口用它切置物架条目；
+   * 给了 `onSeek` 时方向键归媒体（压过它），切架条目改走 `⌘←` / `⌘→` 与方括号。
    */
   arrowNav?: FreeModalNav;
   /**
-   * 方括号的去向：给了它，`[` / `]` 就按它走（程序坞窗口传与 `arrowNav` 同一份步进——
-   * 坞窗的「上一个 / 下一个」只有一种含义）。不传仍按 `nav` + `navKeys` 翻窗内内容。
+   * 方括号的去向：给了它，`[` / `]` 就按它走（置物架窗口传与 `arrowNav` 同一份步进——
+   * 架窗的「上一个 / 下一个」只有一种含义）。不传仍按 `nav` + `navKeys` 翻窗内内容。
    */
   bracketNav?: FreeModalNav;
   /** 切换全屏；不传表示没有全屏按钮 */
@@ -115,10 +115,10 @@ type ModalShortcutsOptions = {
   /** 切换播放 / 暂停；传了之后空格归媒体，不再关窗 */
   onTogglePlay?: () => void;
   /**
-   * `m` 切程序坞：已收录 -> 从程序坞移除，未收录 -> 加入（按系统设置那一档）。
+   * `m` 切置物架：已收录 -> 从置物架移除，未收录 -> 加入（按系统设置那一档）。
    * 音视频窗也吃这个键（静音只走播放器控制栏的音量按钮）；业务 `extraKeys` 里也写了 `m` 时更优先。
    */
-  onToggleDock?: () => void;
+  onToggleShelf?: () => void;
   /** 截当前画面（`Enter`，视频预览用来存帧）；不传则该键不动作 */
   onCapture?: () => void;
   /**
@@ -126,7 +126,7 @@ type ModalShortcutsOptions = {
    * 弹层与开合状态归业务，外壳只管键位；不传则该键不动作。
    */
   onToggleList?: () => void;
-  /** 方向键快进 / 后退：传了之后 ← / → 一律归它，翻篇与切坞条目都不再吃方向键 */
+  /** 方向键快进 / 后退：传了之后 ← / → 一律归它，翻篇与切架条目都不再吃方向键 */
   onSeek?: (direction: FreeModalSeekDirection) => void;
   /** 复制能力：要写进剪贴板的文本；不传表示没有复制按钮 */
   copy?: string;
@@ -163,7 +163,7 @@ export const useModalShortcuts = ({
   onSpaceClose,
   onToggleFullscreen,
   onCapture,
-  onToggleDock,
+  onToggleShelf,
   onToggleList,
   onTogglePlay,
 }: ModalShortcutsOptions): void => {
@@ -279,12 +279,12 @@ export const useModalShortcuts = ({
       }
 
       /*
-       * `m` 一键切程序坞：已收录摘图标、未收录加入。音视频窗同样吃这个键，
+       * `m` 一键切置物架：已收录摘图标、未收录加入。音视频窗同样吃这个键，
        * 业务 `extraKeys` 里也定义时更优先（见上面的分支顺序）。
        */
-      if (event.key.toLowerCase() === DOCK_KEY && onToggleDock) {
+      if (event.key.toLowerCase() === SHELF_KEY && onToggleShelf) {
         event.preventDefault();
-        onToggleDock();
+        onToggleShelf();
 
         return;
       }
@@ -298,7 +298,7 @@ export const useModalShortcuts = ({
 
       /*
        * 方向键交给了媒体（视频快进 / 后退）就压过一切：同一时刻只该有一位主人。
-       * 程序坞视频窗暂停时不给，让回下面那支切坞条目（`⌘←` / `⌘→` 任何时候都能切）。
+       * 置物架视频窗暂停时不给，让回下面那支切架条目（`⌘←` / `⌘→` 任何时候都能切）。
        */
       const seekDirection = onSeek ? ARROW_SEEK_DIRECTION[event.key] : undefined;
 
@@ -310,12 +310,12 @@ export const useModalShortcuts = ({
       }
 
       /*
-       * 程序坞窗口的「切上一条 / 下一条」：方向键与方括号走同一条路，只有一份实现。
-       * 给了去向就整组吃掉（只有一条坞条目时 `disabled`、无处可切也不落回内容翻篇）——
+       * 置物架窗口的「切上一条 / 下一条」：方向键与方括号走同一条路，只有一份实现。
+       * 给了去向就整组吃掉（只有一条架条目时 `disabled`、无处可切也不落回内容翻篇）——
        * 同一扇窗里「上一个 / 下一个」只能有一个含义。
-       * 返回 `false` 表示这一组键没有坞条目去向，交给下面的内容翻篇。
+       * 返回 `false` 表示这一组键没有架条目去向，交给下面的内容翻篇。
        */
-      const stepDock = (target: FreeModalNav | undefined, step: 'prev' | 'next') => {
+      const stepShelf = (target: FreeModalNav | undefined, step: 'prev' | 'next') => {
         if (target === undefined) {
           return false;
         }
@@ -330,17 +330,17 @@ export const useModalShortcuts = ({
         return true;
       };
 
-      /* 媒体没吃方向键时，← / → 切程序坞条目 */
+      /* 媒体没吃方向键时，← / → 切置物架条目 */
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        if (stepDock(arrowNav, event.key === 'ArrowLeft' ? 'prev' : 'next')) {
+        if (stepShelf(arrowNav, event.key === 'ArrowLeft' ? 'prev' : 'next')) {
           return;
         }
       }
 
-      /* 方括号与方向键同一条路；坞窗里由 `navKeys: false` 关掉内容翻篇，只剩这一个含义 */
+      /* 方括号与方向键同一条路；架窗里由 `navKeys: false` 关掉内容翻篇，只剩这一个含义 */
       if (PREVIOUS_KEYS.has(event.key) || NEXT_KEYS.has(event.key)) {
         if (
-          stepDock(
+          stepShelf(
             bracketNav,
             PREVIOUS_KEYS.has(event.key) ? 'prev' : 'next',
           )
@@ -397,7 +397,7 @@ export const useModalShortcuts = ({
     onRequestEscape,
     onSeek,
     onSpaceClose,
-    onToggleDock,
+    onToggleShelf,
     onToggleFullscreen,
     onToggleList,
     onTogglePlay,

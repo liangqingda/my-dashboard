@@ -19,7 +19,7 @@
  *  7.4 一次性提示只许走 @/utils/notify：别处直连 notifications.show 就绕开了「自动收起的点整条即关」
  *  7.5 组件目录只放 UI 件：Context / Provider 能力桥不进 components，归 src/<域>/context.ts + provider/
  *  7.6 换块方向只许有一份状态：声明 SlideDirection 的 useState 只许出现在 PreviewSwitch 的共享 hook 里
- *  7.7 分组段头只许走 GroupHeader：逐段铺行的文件必须从它取段头（坞里那几段例外，理由写在 docs/）
+ *  7.7 分组段头只许走 GroupHeader：逐段铺行的文件必须从它取段头（架里那几段例外，理由写在 docs/）
  *  7.8 文件夹浏览的网格只许有一套：文件夹图标（IconFolderFilled）只许出现在公共 CollectionGrid
  *     与文件页那几块带拖拽 / 多选的文件操作件里，页面别再手拼文件夹瓦片
  *  8. 入口文档 AGENTS.md 只放硬约束与索引：行数不超上限，docs/ 下的细则与索引一一对应，
@@ -534,7 +534,7 @@ function checkMarkdownRendererIsOnlyEntry() {
 
 /**
  * 组件目录只放 UI 件：Context / Provider 这类纯运行期能力桥不进 `src/components`。
- * 它们没有界面、不回答「长什么样」，落点与 `dock/context.ts`、`services/context.ts`、
+ * 它们没有界面、不回答「长什么样」，落点与 `shelf/context.ts`、`services/context.ts`、
  * `settings/context.ts` 同一形态——`src/<域>/context.ts` 放 Context，`src/<域>/provider/`
  * 放 Provider，hook 放 `src/<域>/hooks/`。混进组件目录后，分类判据（包哪个组件库根组件）
  * 套不上，只能凭「跟哪个弹窗挨着」就近塞，长期会漂。
@@ -555,7 +555,7 @@ function checkComponentRootIsUiOnly() {
 
       if (existsSync(path.join(componentDir, 'provider'))) {
         errors.push(
-          `[结构] ${rel}/provider 是运行期能力桥：Context / Provider 不进 components，落到 src/<域>/context.ts 与 src/<域>/provider/（参照 dock / services / settings）`,
+          `[结构] ${rel}/provider 是运行期能力桥：Context / Provider 不进 components，落到 src/<域>/context.ts 与 src/<域>/provider/（参照 shelf / services / settings）`,
         );
       }
 
@@ -681,13 +681,13 @@ function checkSingleLineEllipsis() {
  * 同一个「分组」在两处两个样子，用户一对比就是「用的不是一个组件吗」。
  *
  * 判定：凡是逐段铺行的文件（`group.rows.map(` / `group.entries.map(`）都必须从
- * GroupHeader 取段头并真的用上；例外只有坞里那几段（按类别排开、不画段头），登记在
+ * GroupHeader 取段头并真的用上；例外只有架里那几段（按类别排开、不画段头），登记在
  * `GROUP_SECTION_ALLOW_FILES`，理由同时写进 docs/ui-components.md。
  */
 const GROUP_SECTION_ALLOW_FILES = [
   {
-    file: 'dock/dock-bar/index.tsx',
-    reason: '坞里的分段不画段头：按类别排开、不可折叠',
+    file: 'shelf/shelf-bar/index.tsx',
+    reason: '架里的分段不画段头：按类别排开、不可折叠',
   },
 ];
 const GROUP_SECTION_RENDER_RE = /\bgroup\.(rows|entries)\.map\(/;

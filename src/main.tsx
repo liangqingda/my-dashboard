@@ -15,7 +15,7 @@ import { Notifications } from '@mantine/notifications';
 
 import App from '@/App';
 import AppErrorBoundary from '@/components/feedback/AppErrorBoundary';
-import { NOTIFICATION_Z_INDEX } from '@/dock/constants';
+import { NOTIFICATION_Z_INDEX } from '@/shelf/constants';
 import ServicesProvider from '@/services/provider';
 import { MEMORY_COLOR_SCHEME_MANAGER } from '@/settings/utils/color-scheme-manager';
 import { readStoredAppSettings } from '@/settings/utils/read-stored-settings';
@@ -25,7 +25,7 @@ import '@/styles/global.scss';
 
 const theme = createTheme({
   /*
-   * Tooltip 统一抬到 1200：程序坞恢复出来的窗口在 1000、程序坞条在 1010，
+   * Tooltip 统一抬到 1200：置物架恢复出来的窗口在 1000、置物架条在 1010，
    * 弹窗 header 上的图标 tip 默认 300 会被这两层盖住；tip 本身是浮层，压在最上面才可读。
    */
   components: {
@@ -150,7 +150,7 @@ const bootstrap = async (): Promise<void> => {
         {/* 全站日历统一口径：中文、周一为每周第一天 */}
         <DatesProvider settings={{ firstDayOfWeek: 1, locale: 'zh-cn' }}>
           {/* 层级压在全屏拖拽弹窗（700）、搬家全屏遮罩（645）与飞行块（720）之上，
-              也压过程序坞恢复窗口（1000）与程序坞条（1010）：程序坞窗口里截图的提示要看得见。
+              也压过置物架恢复窗口（1000）与置物架条（1010）：置物架窗口里截图的提示要看得见。
               右上角要躲开 44px 顶栏（否则压住顶栏右侧的设置按钮），下移量写在 global.scss 的
               `.app-notifications`，只对 top-right 生效 */}
           <Notifications

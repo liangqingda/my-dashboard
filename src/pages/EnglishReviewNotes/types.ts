@@ -325,7 +325,7 @@ export type NotesFilterCondition = {
 
 /**
  * 页面状态编排 hook 暴露的结果（见 `hooks/useNotesPageState.ts`）：
- * 取数、筛选、视图、排序、翻篇、预览最小化与程序坞联动都收在这里，
+ * 取数、筛选、视图、排序、翻篇、预览最小化与置物架联动都收在这里，
  * 页面组件只做数据拼装与排布。
  */
 export type UseNotesPageStateResult = {
@@ -385,22 +385,22 @@ export type UseNotesPageStateResult = {
   activeNote: UseActiveNoteResult;
   /** 正文双链点开的引用层栈：一层层叠在主预览之上，关栈顶回到上一层 */
   referenceStack: UseNoteReferenceStackResult<NoteSummary, NoteBody>;
-  /** 预览窗是否只是收进了程序坞：保留正文，恢复时同一套操作还能用 */
+  /** 预览窗是否只是收进了置物架：保留正文，恢复时同一套操作还能用 */
   previewMinimized: boolean;
-  /** 把预览窗收进程序坞（隐藏弹窗，不清正文） */
+  /** 把预览窗收进置物架（隐藏弹窗，不清正文） */
   minimizePreview: () => void;
-  /** 关闭预览并取消「收在程序坞」的隐藏态 */
+  /** 关闭预览并取消「收在置物架」的隐藏态 */
   closePreview: () => void;
-  /** 从列表 / 翻篇打开一篇：已在坞里先接回那一扇，不再开第二扇 */
+  /** 从列表 / 翻篇打开一篇：已在架里先接回那一扇，不再开第二扇 */
   openPreview: (name: string) => Promise<void>;
   /** 预览 header 文件列表点选另一篇：与列表点选走同一条路 */
   openFromDocuments: (name: string) => void;
   /** 在当前作用域里循环切上一篇 / 下一篇 */
   step: (delta: number) => void;
-  /** 当前在坞里的整篇笔记名集合（按笔记名认，同一篇的 id 有新旧两种拼法）：列表行据此换「加入 / 移除」去向 */
-  dockedNoteKeys: ReadonlySet<string>;
-  /** 列表行上的「加入 / 移出程序坞」；已在坞里就只摘条目 */
-  toggleNoteDock: (name: string, sourceEl: HTMLElement | null) => void;
+  /** 当前在架里的整篇笔记名集合（按笔记名认，同一篇的 id 有新旧两种拼法）：列表行据此换「加入 / 移除」去向 */
+  shelvedNoteKeys: ReadonlySet<string>;
+  /** 列表行上的「加入 / 移出置物架」；已在架里就只摘条目 */
+  toggleNoteShelf: (name: string, sourceEl: HTMLElement | null) => void;
   /** 预览正文筛选（范围 + 关键词），交给预览弹窗的筛选槽 */
   previewFilter: MarkdownPreviewFilter;
 };

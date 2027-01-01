@@ -10,15 +10,15 @@ import type { StoredCodec } from '@/utils/local-storage';
 
 import {
   DEFAULT_APP_SETTINGS,
-  DOCK_VIDEO_LIMIT_MAX,
-  DOCK_VIDEO_LIMIT_MIN,
+  SHELF_VIDEO_LIMIT_MAX,
+  SHELF_VIDEO_LIMIT_MIN,
   GLASS_STRENGTH_MAX,
   GLASS_STRENGTH_MIN,
 } from '../constants';
 import type {
   AppSettings,
   ColorSchemePreference,
-  DockStepScope,
+  ShelfStepScope,
   ResumeScope,
   SwitchMotionMode,
 } from '../types';
@@ -29,17 +29,17 @@ const readColorScheme = (value: unknown): ColorSchemePreference =>
     ? value
     : DEFAULT_APP_SETTINGS.colorScheme;
 
-/** 坞窗切换范围只有两档，脏值回落默认（整条程序坞，与加这项设置之前一致） */
-const readDockStepScope = (value: unknown): DockStepScope =>
-  value === 'group' ? 'group' : DEFAULT_APP_SETTINGS.dockStepScope;
+/** 架窗切换范围只有两档，脏值回落默认（整条置物架，与加这项设置之前一致） */
+const readShelfStepScope = (value: unknown): ShelfStepScope =>
+  value === 'group' ? 'group' : DEFAULT_APP_SETTINGS.shelfStepScope;
 
 /** 换块动效只有两档，脏值回落默认（滑动） */
 const readSwitchMotion = (value: unknown): SwitchMotionMode =>
   value === 'instant' ? 'instant' : DEFAULT_APP_SETTINGS.switchMotion;
 
-/** 续读 / 续播作用范围只有两档，脏值回落默认（只对程序坞生效） */
+/** 续读 / 续播作用范围只有两档，脏值回落默认（只对置物架生效） */
 const readResumeScope = (value: unknown): ResumeScope =>
-  value === 'all' ? 'all' : 'dock';
+  value === 'all' ? 'all' : 'shelf';
 
 /** 开关项：只有明确写了 `false` 才算关，缺失 / 脏值都按默认（开）处理 */
 const readFlag = (value: unknown, fallback: boolean): boolean =>
@@ -58,14 +58,14 @@ const readGlassStrength = (value: unknown): number =>
 const readWallpaper = (value: unknown): string | null =>
   typeof value === 'string' && value !== '' ? value : null;
 
-/** 程序坞视频上限：1–4 的整数，越界 / 小数 / 非数字回落默认（1） */
-const readDockVideoLimit = (value: unknown): number =>
+/** 置物架视频上限：1–4 的整数，越界 / 小数 / 非数字回落默认（1） */
+const readShelfVideoLimit = (value: unknown): number =>
   typeof value === 'number' &&
   Number.isInteger(value) &&
-  value >= DOCK_VIDEO_LIMIT_MIN &&
-  value <= DOCK_VIDEO_LIMIT_MAX
+  value >= SHELF_VIDEO_LIMIT_MIN &&
+  value <= SHELF_VIDEO_LIMIT_MAX
     ? value
-    : DEFAULT_APP_SETTINGS.dockVideoLimit;
+    : DEFAULT_APP_SETTINGS.shelfVideoLimit;
 
 /** `app:settings` 的编解码：JSON 进、逐字段校验后出整组设置 */
 export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
@@ -88,12 +88,12 @@ export const APP_SETTINGS_CODEC: StoredCodec<AppSettings> = {
 
     return {
       colorScheme: readColorScheme(parsed.colorScheme),
-      dockGroupAccordion: readFlag(
-        parsed.dockGroupAccordion,
-        DEFAULT_APP_SETTINGS.dockGroupAccordion,
+      shelfGroupAccordion: readFlag(
+        parsed.shelfGroupAccordion,
+        DEFAULT_APP_SETTINGS.shelfGroupAccordion,
       ),
-      dockStepScope: readDockStepScope(parsed.dockStepScope),
-      dockVideoLimit: readDockVideoLimit(parsed.dockVideoLimit),
+      shelfStepScope: readShelfStepScope(parsed.shelfStepScope),
+      shelfVideoLimit: readShelfVideoLimit(parsed.shelfVideoLimit),
       glassStrength: readGlassStrength(parsed.glassStrength),
       imageFullscreen: readFlag(
         parsed.imageFullscreen,

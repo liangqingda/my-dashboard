@@ -11,8 +11,8 @@ import type {
   ImageCropResult,
   ImagePreviewItem,
 } from '@/components/modals/ImagePreviewModal/types';
-import { useDock } from '@/dock/hooks/useDock';
-import { imageDockDraft } from '@/dock/utils/dock-content';
+import { useShelf } from '@/shelf/hooks/useShelf';
+import { imageShelfDraft } from '@/shelf/utils/shelf-content';
 import { imageContentUrl } from '@/utils/media-urls';
 
 import { FILES_STORAGE_SCOPE } from '../constants';
@@ -64,9 +64,9 @@ export const useImagePreview = (
   listing: DirListing | null,
   { onSaved }: UseImagePreviewOptions = {},
 ): UseImagePreviewResult => {
-  const dock = useDock();
+  const shelf = useShelf();
   const list = usePreviewList(listing, 'image');
-  /** 裁剪落盘与地址版本和坞窗共用同一份动作 */
+  /** 裁剪落盘与地址版本和架窗共用同一份动作 */
   const { cropImage: saveCrop, version } = useImageCropSave({ onSaved });
   /** 选另存目录：默认定位到当前目录；取消返回 null */
   const pickCropDir = useCallback(
@@ -87,19 +87,19 @@ export const useImagePreview = (
   );
 
   /**
-   * 打开某一张：坞里已经收着这一张时交给程序坞接回来，不重复开一扇。
+   * 打开某一张：架里已经收着这一张时交给置物架接回来，不重复开一扇。
    * 页面里这一扇本来就开着（在另一张上）时不算——换张归页面自己，否则两扇同屏。
    */
   const openImage = (file: FileEntry) => {
     if (list.activeId === null) {
-      const draft = imageDockDraft({
+      const draft = imageShelfDraft({
         activeId: file.path,
         items,
         storageScope: FILES_STORAGE_SCOPE,
         title: file.name,
       });
 
-      if (dock.openIfDocked(draft)) {
+      if (shelf.openIfShelved(draft)) {
         return;
       }
     }

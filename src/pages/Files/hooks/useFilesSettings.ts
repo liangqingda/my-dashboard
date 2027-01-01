@@ -3,9 +3,9 @@
  * 网格瓦片宽度、hover 玻璃层透明度。
  *
  * 视频 / 图片瓦片的封面档与播放器名不在这里：它们由 `@/hooks/useMediaCover` 读同一组键，
- * 程序坞页也读那一份——同一个设置在两页只能是同一种观感，映射与默认值归 `@/utils/media-cover`。
+ * 置物架页也读那一份——同一个设置在两页只能是同一种观感，映射与默认值归 `@/utils/media-cover`。
  *
- * 「截图后是否收进程序坞」不在本页：它属于视频预览弹窗自己的设置面板（`useVideoSettings`），
+ * 「截图后是否收进置物架」不在本页：它属于视频预览弹窗自己的设置面板（`useVideoSettings`），
  * 这里不另存一份、也不各自解释默认值。
  *
  * 后续再添设置项时按同样的形状加一对 codec + 键，不要在页面里各写一份存储逻辑。
@@ -104,7 +104,7 @@ export const useFilesSettings = (): UseFilesSettingsResult => {
     VIDEO_OPEN_MODE_STORAGE_KEY,
     VIDEO_OPEN_MODE_CODEC,
   );
-  /** 封面档与播放器名归共享那一份：程序坞页读同一组键，两页的观感才一致 */
+  /** 封面档与播放器名归共享那一份：置物架页读同一组键，两页的观感才一致 */
   const {
     imageThumbStyle,
     setImageThumbStyle,

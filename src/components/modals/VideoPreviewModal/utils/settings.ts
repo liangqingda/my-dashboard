@@ -10,7 +10,7 @@ import { scopedStorageKey } from '@/utils/page-storage';
 
 import { DEFAULT_ON_CODEC, SETTINGS_CAPABILITY } from '../constants';
 
-/** 设置改动的页内广播：同一份设置被页面窗与各坞窗各挂一份，靠它让其余实例重读 */
+/** 设置改动的页内广播：同一份设置被页面窗与各架窗各挂一份，靠它让其余实例重读 */
 export const SETTINGS_CHANGED_EVENT = 'video-preview-settings-changed';
 
 /** 页面标识 → 这一页视频预览设置的存储键（`<页面标识>:video-preview`） */
@@ -24,7 +24,7 @@ export const broadcastVideoSettingsChange = (storageKey: string): void => {
   );
 };
 
-/** 读一项「缺省即开」的开关字段（悬停帧预览 / 截图后显示 / 加入程序坞同一档） */
+/** 读一项「缺省即开」的开关字段（悬停帧预览 / 截图后显示 / 加入置物架同一档） */
 export const readDefaultOnField = (
   storageKey: string,
   field: string,

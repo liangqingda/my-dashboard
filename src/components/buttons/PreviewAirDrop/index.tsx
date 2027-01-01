@@ -12,7 +12,7 @@ import AirDropButton from '@/components/buttons/AirDropButton';
 import type { AirdropTarget } from '@/contracts/files';
 import { airdropDisplayName } from '@/utils/airdrop';
 
-/** 与外壳固定操作（全屏 / 收起到程序坞）那一档同尺寸 */
+/** 与外壳固定操作（全屏 / 收起到置物架）那一档同尺寸 */
 const HEADER_ICON_SIZE = 15;
 
 /** 预览 header 里那颗隔空投送的入参 */

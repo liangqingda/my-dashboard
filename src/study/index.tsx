@@ -10,7 +10,7 @@ import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTra
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import { groupUniverseOf } from '@/components/panels/CollectionGrid/utils/group-universe';
 import CollectionShell from '@/components/panels/CollectionShell';
-import { useNoteDock } from '@/dock/hooks/useNoteDock';
+import { useNoteShelf } from '@/shelf/hooks/useNoteShelf';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
 import { useGroupedPreference } from '@/hooks/useGroupedPreference';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
@@ -63,7 +63,7 @@ type StudyNotesProps = {
   children: (layout: Omit<MenuContentLayoutProps, 'title'>) => ReactNode;
 };
 
-/** 按目录浏览只读专题，列表与预览偏好、索引缓存和程序坞按来源隔离。 */
+/** 按目录浏览只读专题，列表与预览偏好、索引缓存和置物架按来源隔离。 */
 const StudyNotes = ({ scope, children }: StudyNotesProps) => {
   const { categories, orders, records, loading, error, refresh, reload } =
     useStudyNotes({ scope });
@@ -208,33 +208,33 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
     keyword.trim() !== '' ||
     isCheckSelectionNarrowed(allKeys, categoryKeys);
 
-  /** 列表 / 网格条目的程序坞能力：与预览窗 header 同一份判据（`useNoteDock`） */
-  const noteDock = useNoteDock(scope);
+  /** 列表 / 网格条目的置物架能力：与预览窗 header 同一份判据（`useNoteShelf`） */
+  const noteShelf = useNoteShelf(scope);
   /** 当前打开的那篇与打开动作：拆开取名，回调的依赖才是稳定引用（memo 表格不被击穿） */
   const { active: openedNote, open: openStudy } = activeNote;
 
   /** 条目里只有记录：整篇预览按标题收，正文按笔记路径恢复 */
-  const toggleRecordDock = useCallback(
+  const toggleRecordShelf = useCallback(
     (record: StudyRecord, sourceEl: HTMLElement | null) => {
-      noteDock.toggleNoteDock(
+      noteShelf.toggleNoteShelf(
         {
           relativePath: record.path,
           title: record.title,
-          /* 这一篇就在当前这一层：层级的键链顺手记进快照，程序坞页的段头才点得回这一层 */
+          /* 这一篇就在当前这一层：层级的键链顺手记进快照，置物架页的段头才点得回这一层 */
           trailKeys: gridTrail.actualKeys,
         },
         sourceEl,
       );
     },
-    [gridTrail.actualKeys, noteDock],
+    [gridTrail.actualKeys, noteShelf],
   );
 
-  /** 打开一篇：这一篇已经收在程序坞里时不开第二扇，由程序坞把那一扇接回来 */
+  /** 打开一篇：这一篇已经收在置物架里时不开第二扇，由置物架把那一扇接回来 */
   const openRecord = useCallback(
     (record: StudyRecord) => {
       if (
         openedNote === null &&
-        noteDock.openIfDocked({
+        noteShelf.openIfShelved({
           relativePath: record.path,
           title: record.title,
           trailKeys: gridTrail.actualKeys,
@@ -245,11 +245,11 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
 
       openStudy(record);
     },
-    [gridTrail.actualKeys, noteDock, openStudy, openedNote],
+    [gridTrail.actualKeys, noteShelf, openStudy, openedNote],
   );
 
   /**
-   * 网格里这一层的条目：名称 + 更新时间，悬停可复制这篇的相对路径、收进 / 移出程序坞
+   * 网格里这一层的条目：名称 + 更新时间，悬停可复制这篇的相对路径、收进 / 移出置物架
    * （`record.path` 包含仓库内的完整相对路径，与预览弹窗那颗复制同一个值）。
    * 分组展示时这一层的笔记同属「Markdown」一段：拆分母篇压「目录」徽标并排在这一段第一位。
    */
@@ -262,9 +262,9 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
           source: scope === 'english-grammar' ? 'english-grammar' : 'tech',
         },
         copy: { label: '复制相对路径', text: record.path },
-        dock: {
-          docked: noteDock.dockedNoteKeys.has(record.title),
-          onToggle: (sourceEl) => toggleRecordDock(record, sourceEl),
+        shelf: {
+          shelved: noteShelf.shelvedNoteKeys.has(record.title),
+          onToggle: (sourceEl) => toggleRecordShelf(record, sourceEl),
         },
         group: MARKDOWN_GROUP,
         key: record.path,
@@ -275,10 +275,10 @@ const StudyNotes = ({ scope, children }: StudyNotesProps) => {
         title: record.title,
         updatedMs: isoMs(record.updatedAt),
       })),
-    [levelRecords, noteDock.dockedNoteKeys, scope, toggleRecordDock],
+    [levelRecords, noteShelf.shelvedNoteKeys, scope, toggleRecordShelf],
   );
 
-  /** 网格里点开一篇：键 → 记录，再走与表格同一套打开逻辑（已在坞里就不开第二扇） */
+  /** 网格里点开一篇：键 → 记录，再走与表格同一套打开逻辑（已在架里就不开第二扇） */
   const openGridRecord = useCallback(
     (key: string) => {
       const record = levelRecords.find((item) => item.path === key);

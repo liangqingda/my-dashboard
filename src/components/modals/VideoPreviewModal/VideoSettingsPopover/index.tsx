@@ -3,12 +3,12 @@
  *
  * 设置项按主题分组（播放 / 截图 / 快捷键，每组一块浅底色），与文件页设置面板同一套分组外观。
  * 可改的是 ← / → 与空格键的去向、快进后退的步长、进度条悬停是否出帧预览与帧图大小、
- * 截图存到哪、截图后是否显示这一张、是否自动收进程序坞、进坞前毛玻璃卡片的初始大小；
+ * 截图存到哪、截图后是否显示这一张、是否自动收进置物架、进架前毛玻璃卡片的初始大小；
  * 其余键位固定，这里整份列出来当作速查表（空格一行随设置变、方向键一行随窗种类变），
  * 双列排、一屏看完。
  *
- * 程序坞恢复窗里「方向键」不在设置里出现：那扇窗的 ← / → 播放中或全屏时是快进 / 后退，
- * 暂停时切程序坞窗口（`[` / `]` 与 `⌘←` / `⌘→` 任何时候都能切）；键位速查照实列这几行。
+ * 置物架恢复窗里「方向键」不在设置里出现：那扇窗的 ← / → 播放中或全屏时是快进 / 后退，
+ * 暂停时切置物架窗口（`[` / `]` 与 `⌘←` / `⌘→` 任何时候都能切）；键位速查照实列这几行。
  *
  * 打开期间弹窗会把整组快捷键收掉（见弹窗的 `shortcutsEnabled`），
  * 免得在输入框 / 分段控件里调值时顺手翻篇或快进。
@@ -66,11 +66,11 @@ const ARROW_MODE_OPTIONS: { label: string; value: VideoArrowMode }[] = [
 /** 空格键去向的三档 */
 const SPACE_MODE_OPTIONS: { label: string; value: VideoSpaceMode }[] = [
   { label: '播放 / 暂停', value: 'play' },
-  { label: '收进程序坞', value: 'dock' },
+  { label: '收进置物架', value: 'shelf' },
   { label: '关闭弹窗', value: 'quit' },
 ];
 
-/** 进坞卡片初始大小的三档（占播放器内容区的比例） */
+/** 进架卡片初始大小的三档（占播放器内容区的比例） */
 const CAPTURE_CARD_SCALE_OPTIONS: { label: string; value: string }[] =
   CAPTURE_CARD_SCALES.map((scale) => ({
     label: `${scale}%`,
@@ -79,7 +79,7 @@ const CAPTURE_CARD_SCALE_OPTIONS: { label: string; value: string }[] =
 
 /** 快捷键速查里「空格」那一行的文案：与分段控件的标签同一套 */
 const SPACE_ACTION_LABEL: Record<VideoSpaceMode, string> = {
-  dock: '收进程序坞',
+  shelf: '收进置物架',
   play: '播放 / 暂停',
   quit: '关闭弹窗',
 };
@@ -92,14 +92,14 @@ const VideoSettingsPopover = ({
   captureCardScale,
   captureDir,
   capturePreview,
-  captureToDock,
-  dockWindow = false,
+  captureToShelf,
+  shelfWindow = false,
   hoverPreview,
   onArrowModeChange,
   onCaptureCardScaleChange,
   onCaptureDirChange,
   onCapturePreviewChange,
-  onCaptureToDockChange,
+  onCaptureToShelfChange,
   onChangeOpened,
   onHoverPreviewChange,
   onPickDir,
@@ -123,20 +123,20 @@ const VideoSettingsPopover = ({
   };
 
   /**
-   * 程序坞窗口的键位：`←` / `→` 只在播放中或全屏时快进 / 后退，暂停时切坞窗口
-   * （`⌘←` / `⌘→` 任何时候都能切），方括号不翻内容、与它们同一条路切坞窗口，
+   * 置物架窗口的键位：`←` / `→` 只在播放中或全屏时快进 / 后退，暂停时切架窗口
+   * （`⌘←` / `⌘→` 任何时候都能切），方括号不翻内容、与它们同一条路切架窗口，
    * 所以这里只列这一份。
    */
-  const dockRows: readonly ShortcutRow[] = [
+  const shelfRows: readonly ShortcutRow[] = [
     spaceRow,
     { action: '快进 / 后退（播放中 / 全屏）', keys: ['←', '→'] },
-    { action: '切换程序坞窗口（暂停时）', keys: ['←', '→'] },
-    { action: '切换程序坞窗口', keys: ['[', ']', '⌘←', '⌘→'] },
+    { action: '切换置物架窗口（暂停时）', keys: ['←', '→'] },
+    { action: '切换置物架窗口', keys: ['[', ']', '⌘←', '⌘→'] },
     { action: '开合选集列表', keys: ['L'] },
     { action: '截当前画面', keys: ['Enter'] },
     { action: '静音 / 取消静音', keys: ['M'] },
     { action: '全屏 / 退出全屏', keys: ['F'] },
-    { action: '退出全屏 / 收回程序坞', keys: ['Esc'] },
+    { action: '退出全屏 / 收回置物架', keys: ['Esc'] },
     { action: '删除当前视频', keys: ['Delete'] },
   ];
 
@@ -164,7 +164,7 @@ const VideoSettingsPopover = ({
     { action: '删除当前视频', keys: ['Delete'] },
   ];
 
-  const shortcutRows = dockWindow ? dockRows : pageRows;
+  const shortcutRows = shelfWindow ? shelfRows : pageRows;
 
   /** 步长输入：清空 / 非数字时保持原值，避免输入过程中被夹成下限 */
   const handleSeekStepChange = (value: number | string) => {
@@ -278,8 +278,8 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
-          {/* 程序坞窗口的 ← / → 按播放 / 全屏与否自动换去向，不提供去向选项；步长仍可调 */}
-          {dockWindow ? null : (
+          {/* 置物架窗口的 ← / → 按播放 / 全屏与否自动换去向，不提供去向选项；步长仍可调 */}
+          {shelfWindow ? null : (
             <FreePanelField compact label="方向键">
               <SegmentedControl
                 data={ARROW_MODE_OPTIONS}
@@ -332,7 +332,7 @@ const VideoSettingsPopover = ({
         </FreePanelGroup>
 
         <FreePanelGroup title="截图">
-          {/* 关掉后截图只写盘：不摆居中卡片、不飞进程序坞，只在通知里报一句存到哪 */}
+          {/* 关掉后截图只写盘：不摆居中卡片、不飞进置物架，只在通知里报一句存到哪 */}
           <FreePanelField compact label="显示截图">
             <Switch
               aria-label="截图后显示这一张"
@@ -344,18 +344,18 @@ const VideoSettingsPopover = ({
             />
           </FreePanelField>
 
-          <FreePanelField compact label="加入程序坞">
+          <FreePanelField compact label="加入置物架">
             <Switch
-              aria-label="截图后自动收进程序坞"
-              checked={captureToDock}
+              aria-label="截图后自动收进置物架"
+              checked={captureToShelf}
               onChange={(event) =>
-                onCaptureToDockChange(event.currentTarget.checked)
+                onCaptureToShelfChange(event.currentTarget.checked)
               }
               size="xs"
             />
           </FreePanelField>
 
-          <FreePanelField label="进坞大小">
+          <FreePanelField label="进架大小">
             <SegmentedControl
               data={CAPTURE_CARD_SCALE_OPTIONS}
               fullWidth

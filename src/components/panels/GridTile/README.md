@@ -15,7 +15,7 @@
   样式映射只在这里改一次。
 - **不碰业务**：不判断文件类型、不拼体积 / 时间、不决定能不能拖；`onOpen` 不给就是不可点的展示格。
 - **操作组不在这里排**：`actions` 是插槽，按钮组自己的定位归它自己（文件页 `EntryTileActions` 与
-  笔记网格的程序坞 + 复制都贴右上）；两边共用的底片与折行走公共 `TileActionBar`，不各抄一份；
+  笔记网格的置物架 + 复制都贴右上）；两边共用的底片与折行走公共 `TileActionBar`，不各抄一份；
   外壳只负责「hover / 键盘聚焦才显、不 hover 不吃指针」。图源上不再压任何角标，两个角都清空。
   聚焦那一档只认 `:focus-visible`（`.wrapper:has(:focus-visible)`），不认 `:focus-within`。
 - **玻璃层同理**：`overlay` 传 `TileVeil`，外壳只挂 hover 显隐。

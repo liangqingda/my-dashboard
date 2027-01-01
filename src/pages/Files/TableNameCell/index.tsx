@@ -116,7 +116,7 @@ const TableNameCell = ({
   /** 没有打开去处（压缩包、PDF 这类）：只展示文字，没有可点热区 */
   if (open === undefined) {
     return (
-      <div className={styles.nameCell} data-dock-source="true">
+      <div className={styles.nameCell} data-shelf-source="true">
         {content}
       </div>
     );
@@ -129,7 +129,7 @@ const TableNameCell = ({
       <UnstyledButton
         aria-label={`打开文件夹 ${row.folder.name}`}
         className={styles.nameButton}
-        data-dock-source="true"
+        data-shelf-source="true"
         disabled={opening}
         onClick={handleNameClick}
         type="button"
@@ -145,7 +145,7 @@ const TableNameCell = ({
       <UnstyledButton
         aria-label={`打开 ${row.app.name}`}
         className={styles.nameButton}
-        data-dock-source="true"
+        data-shelf-source="true"
         disabled={launchingApp === row.app.path}
         onClick={handleNameClick}
         type="button"
@@ -166,7 +166,7 @@ const TableNameCell = ({
       <UnstyledButton
         aria-label={`预览${FILE_CATEGORY_LABELS[category]} ${fileName}`}
         className={styles.nameButton}
-        data-dock-source="true"
+        data-shelf-source="true"
         onClick={handleNameClick}
         type="button"
       >
@@ -180,7 +180,7 @@ const TableNameCell = ({
       <UnstyledButton
         aria-label={`用 VSCode 打开 ${row.file.name}`}
         className={styles.nameButton}
-        data-dock-source="true"
+        data-shelf-source="true"
         onClick={handleNameClick}
         ref={nameRef}
         type="button"

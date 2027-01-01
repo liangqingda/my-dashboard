@@ -16,7 +16,7 @@ import { HoverCard, UnstyledButton } from '@mantine/core';
 import { IconHash } from '@tabler/icons-react';
 
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
-import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
+import { SHELF_POPOVER_Z_INDEX } from '@/shelf/constants';
 import { cx } from '@/utils/cx';
 
 import type { OutlineNavRailProps } from '../../types';
@@ -30,7 +30,7 @@ import styles from './index.scss';
 /**
  * 标题浮层：轨里只剩图标，浮层是唯一能读到「这一颗是哪一节」的地方。
  * 位置、宽度与主导航的分组浮层一致；层级抬到弹窗内就近弹层那一档——
- * 程序坞恢复出来的窗比普通弹窗高一层，门户里用默认档会被窗压住。
+ * 置物架恢复出来的窗比普通弹窗高一层，门户里用默认档会被窗压住。
  */
 const FLYOUT_PROPS = {
   closeDelay: 150,
@@ -40,7 +40,7 @@ const FLYOUT_PROPS = {
   width: RAIL_FLYOUT_WIDTH,
   withArrow: true,
   withinPortal: true,
-  zIndex: DOCK_POPOVER_Z_INDEX,
+  zIndex: SHELF_POPOVER_Z_INDEX,
 } as const;
 
 const OutlineNavRail = ({

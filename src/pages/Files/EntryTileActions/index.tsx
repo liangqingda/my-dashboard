@@ -2,13 +2,13 @@
  * 瓦片 / 表格行右上角的操作按钮组。
  *
  * **哪几颗按钮由 `entry` 派生，判定只在这里一份**：视图（网格瓦片、表格行）只提供回调，
- * 不再各自判「这是不是图片 / 视频 / 系统应用」。以前两套视图各写一遍，结果表格漏了程序坞、
+ * 不再各自判「这是不是图片 / 视频 / 系统应用」。以前两套视图各写一遍，结果表格漏了置物架、
  * 系统应用多了一颗卸载——同一件事写两遍就一定会漂。
  *
  * 规则：
  * - 文件夹：用 VSCode 打开 / 在访达中打开（视图给了回调才画）+ 重命名 + 删除，
  *   另有可选的「加入 / 移出待拖拽区」；
- * - 文件：重命名 + 删除；图片另有墙纸 / 网站背景；图片与视频另有程序坞（一颗，按条目状态换去向）；
+ * - 文件：重命名 + 删除；图片另有墙纸 / 网站背景；图片与视频另有置物架（一颗，按条目状态换去向）；
  *   每个文件都有一颗隔空投送（非 macOS / 纯静态托管由那颗按钮自己收掉，文件夹与应用没有——只投文件）；
  * - 应用：只有卸载；系统自带应用整组不画（别给一颗删不掉的卸载）。
  *
@@ -46,27 +46,27 @@ import styles from './index.scss';
 const ACTION_ICON_SIZE = 16;
 
 /**
- * 飞入程序坞的起点：网格里整张瓦片就是起点；表格里整行是 `<tr>`，拷成固定定位的浮块会散架，
- * 行内名称格带 `data-dock-source`，改从那一块起飞。
+ * 飞入置物架的起点：网格里整张瓦片就是起点；表格里整行是 `<tr>`，拷成固定定位的浮块会散架，
+ * 行内名称格带 `data-shelf-source`，改从那一块起飞。
  */
-const dockSourceOf = (el: HTMLElement): HTMLElement | null => {
+const shelfSourceOf = (el: HTMLElement): HTMLElement | null => {
   const entry = el.closest<HTMLElement>('[data-entry-path]');
 
-  return entry?.querySelector<HTMLElement>('[data-dock-source]') ?? entry;
+  return entry?.querySelector<HTMLElement>('[data-shelf-source]') ?? entry;
 };
 
 const EntryTileActions = memo(
   ({
     bare = false,
-    docked = false,
+    shelved = false,
     entry,
     externalApp,
     onEdit,
-    onMinimizeToDock,
+    onMinimizeToShelf,
     onOpenExternal,
     onOpenFolderInEditor,
     onOpenFolderInFinder,
-    onRemoveFromDock,
+    onRemoveFromShelf,
     onRequestDelete,
     onSetSiteBackground,
     onSetWallpaper,
@@ -99,16 +99,16 @@ const EntryTileActions = memo(
       return null;
     }
 
-    /** 程序坞那颗按钮只有一颗，按条目状态换去向；图片 / 视频才有 */
-    let dockAction: ReactNode = null;
+    /** 置物架那颗按钮只有一颗，按条目状态换去向；图片 / 视频才有 */
+    let shelfAction: ReactNode = null;
 
-    if (isMedia && docked && onRemoveFromDock) {
-      dockAction = (
+    if (isMedia && shelved && onRemoveFromShelf) {
+      shelfAction = (
         <FreeIconAction
-          label="从程序坞移除"
+          label="从置物架移除"
           onClick={(event) => {
             event.stopPropagation();
-            onRemoveFromDock();
+            onRemoveFromShelf();
           }}
           size="sm"
           tipDark={isOnMedia}
@@ -117,13 +117,13 @@ const EntryTileActions = memo(
           <IconWindowOff size={ACTION_ICON_SIZE} />
         </FreeIconAction>
       );
-    } else if (isMedia && onMinimizeToDock) {
-      dockAction = (
+    } else if (isMedia && onMinimizeToShelf) {
+      shelfAction = (
         <FreeIconAction
-          label="加入程序坞"
+          label="加入置物架"
           onClick={(event) => {
             event.stopPropagation();
-            onMinimizeToDock(dockSourceOf(event.currentTarget));
+            onMinimizeToShelf(shelfSourceOf(event.currentTarget));
           }}
           size="sm"
           tipDark={isOnMedia}
@@ -221,7 +221,7 @@ const EntryTileActions = memo(
         {editorAction}
         {finderAction}
         {externalAction}
-        {dockAction}
+        {shelfAction}
         {isImage && onSetWallpaper ? (
           <FreeIconAction
             label="设为桌面墙纸"

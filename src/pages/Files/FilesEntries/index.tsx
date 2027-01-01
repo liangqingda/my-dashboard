@@ -24,7 +24,7 @@ import styles from './index.scss';
 
 const FilesEntries = ({
   collapsedGroups,
-  dockedMediaPaths,
+  shelvedMediaPaths,
   dragPaths,
   dropBlockedPath,
   dropTarget,
@@ -46,7 +46,7 @@ const FilesEntries = ({
   onDropBlank,
   onDropFolder,
   onEditEntry,
-  onMinimizeFileToDock,
+  onMinimizeFileToShelf,
   onOpenApp,
   onOpenExternalVideo,
   onOpenFolder,
@@ -55,7 +55,7 @@ const FilesEntries = ({
   onOpenInFinder,
   onOpenMarkdown,
   onOpenVideo,
-  onRemoveFileFromDock,
+  onRemoveFileFromShelf,
   onRequestDeleteEntry,
   onRequestUninstallApp,
   onSelectRange,
@@ -139,7 +139,6 @@ const FilesEntries = ({
         >
           <DirectoryGrid
             collapsedGroups={collapsedGroups}
-            dockedMediaPaths={dockedMediaPaths}
             dragPaths={dragPaths}
             dropBlockedPath={dropBlockedPath}
             dropTarget={dropTarget}
@@ -159,7 +158,7 @@ const FilesEntries = ({
             onDragStartEntry={onDragStartEntry}
             onDropFolder={onDropFolder}
             onEditEntry={onEditEntry}
-            onMinimizeFileToDock={onMinimizeFileToDock}
+            onMinimizeFileToShelf={onMinimizeFileToShelf}
             onOpenApp={onOpenApp}
             onOpenExternalVideo={onOpenExternalVideo}
             onOpenFolder={onOpenFolder}
@@ -168,7 +167,7 @@ const FilesEntries = ({
             onOpenInFinder={onOpenInFinder}
             onOpenMarkdown={onOpenMarkdown}
             onOpenVideo={onOpenVideo}
-            onRemoveFileFromDock={onRemoveFileFromDock}
+            onRemoveFileFromShelf={onRemoveFileFromShelf}
             onRequestDeleteEntry={onRequestDeleteEntry}
             onRequestUninstallApp={onRequestUninstallApp}
             onSelectRange={onSelectRange}
@@ -180,6 +179,7 @@ const FilesEntries = ({
             pendingPaths={pendingPaths}
             rows={rows}
             selectOrder={selectOrder}
+            shelvedMediaPaths={shelvedMediaPaths}
             tileWidth={tileWidth}
             tipsOff={tipsOff}
             videoApp={videoApp}
@@ -189,7 +189,6 @@ const FilesEntries = ({
       ) : (
         <FilesTable
           collapsedGroups={collapsedGroups}
-          dockedMediaPaths={dockedMediaPaths}
           dragPaths={dragPaths}
           dropBlockedPath={dropBlockedPath}
           dropTarget={dropTarget}
@@ -206,7 +205,7 @@ const FilesEntries = ({
           onDragStartEntry={onDragStartEntry}
           onDropFolder={onDropFolder}
           onEditEntry={onEditEntry}
-          onMinimizeFileToDock={onMinimizeFileToDock}
+          onMinimizeFileToShelf={onMinimizeFileToShelf}
           onOpenApp={onOpenApp}
           onOpenExternalVideo={onOpenExternalVideo}
           onOpenFolder={onOpenFolder}
@@ -215,7 +214,7 @@ const FilesEntries = ({
           onOpenInFinder={onOpenInFinder}
           onOpenMarkdown={onOpenMarkdown}
           onOpenVideo={onOpenVideo}
-          onRemoveFileFromDock={onRemoveFileFromDock}
+          onRemoveFileFromShelf={onRemoveFileFromShelf}
           onRequestDeleteEntry={onRequestDeleteEntry}
           onRequestUninstallApp={onRequestUninstallApp}
           onSelectRange={onSelectRange}
@@ -227,6 +226,7 @@ const FilesEntries = ({
           pendingPaths={pendingPaths}
           rows={rows}
           selectOrder={selectOrder}
+          shelvedMediaPaths={shelvedMediaPaths}
           tipsOff={tipsOff}
           videoApp={videoApp}
         />

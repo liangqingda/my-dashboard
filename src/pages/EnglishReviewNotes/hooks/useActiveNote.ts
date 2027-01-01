@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 
-import { useDockOptional } from '@/dock/hooks/useDock';
+import { useShelfOptional } from '@/shelf/hooks/useShelf';
 import { getErrorMessage } from '@/utils/error';
 import { notify } from '@/utils/notify';
 
@@ -84,8 +84,8 @@ export const useActiveNote = ({
   const [mastering, setMastering] = useState(false);
   /** 打开请求的序号：连点两篇时只认最后一次 */
   const openSeq = useRef(0);
-  /** 程序坞里指向这篇笔记的条目随删除一起摘掉 */
-  const dock = useDockOptional();
+  /** 置物架里指向这篇笔记的条目随删除一起摘掉 */
+  const shelf = useShelfOptional();
 
   /** 取当前这一篇的最新正文；摘要一起回来的话顺手回灌列表 */
   const readActive = useCallback(
@@ -112,7 +112,7 @@ export const useActiveNote = ({
   const open = useCallback(
     async (name: string) => {
       /*
-       * 摘要只用来补标题与分类归属，没有它也能按名取正文：程序坞恢复窗一挂载就要开窗，
+       * 摘要只用来补标题与分类归属，没有它也能按名取正文：置物架恢复窗一挂载就要开窗，
        * 等摘要列表回来再取正文会多一个完整的往返（慢网络下就是「点了半天不出内容」）。
        * 正文响应自带摘要，回来再补上。
        */
@@ -124,7 +124,7 @@ export const useActiveNote = ({
 
       /*
        * 命中缓存：正文与摘要直接上屏、不铺骨架，这一篇就算打开完了，**不再补后台请求**——
-       * 反复打开、切页回来重开、从程序坞再开一扇都不重复读盘。
+       * 反复打开、切页回来重开、从置物架再开一扇都不重复读盘。
        * 想拿仓库里的最新改动，用弹窗 header 的刷新按钮（或缓存 10 分钟过期后自动重取）。
        */
       if (cached !== undefined) {
@@ -163,14 +163,14 @@ export const useActiveNote = ({
           setContent(body.content);
           setLoading(false);
 
-          /* 摘要没在列表里（程序坞直接按名恢复）时，正文响应里的这份就是唯一来源 */
+          /* 摘要没在列表里（置物架直接按名恢复）时，正文响应里的这份就是唯一来源 */
           if (body.summary) {
             setActive(body.summary);
           }
         });
 
         /*
-         * 列表里没有这一篇（程序坞按名恢复、快照名与列表短暂不同步）时这份摘要就是新的，
+         * 列表里没有这一篇（置物架按名恢复、快照名与列表短暂不同步）时这份摘要就是新的，
          * 一律回灌；列表里已有且一致就不必再让整份看板重算。
          */
         if (
@@ -261,11 +261,11 @@ export const useActiveNote = ({
       dropNoteCache(name);
 
       /*
-       * 笔记在程序坞里的条目一起摘掉：正文已经取不回来，图标留着只会点开一片占位。
-       * 只删记录时 md 还在，坞条目继续有效，不动。
+       * 笔记在置物架里的条目一起摘掉：正文已经取不回来，图标留着只会点开一片占位。
+       * 只删记录时 md 还在，架条目继续有效，不动。
        */
       if (deleted.noteDeleted) {
-        dock?.removeDeletedContent({ kind: 'note', noteTitle: name });
+        shelf?.removeDeletedContent({ kind: 'note', noteTitle: name });
       }
 
       close();
@@ -275,7 +275,7 @@ export const useActiveNote = ({
         onDeleted(name);
       }
     },
-    [active, close, dock, onDeleted],
+    [active, close, shelf, onDeleted],
   );
 
   /**
@@ -293,10 +293,10 @@ export const useActiveNote = ({
   const cancelMastery = useCallback(() => setMasterConfirming(false), []);
 
   /**
-   * 确认变更：插件把 md 在两个目录之间挪一次并自动提交，成功后关窗、摘掉坞条目并让列表重取。
+   * 确认变更：插件把 md 在两个目录之间挪一次并自动提交，成功后关窗、摘掉架条目并让列表重取。
    * 失败时提示并**留着确认层**——文件还在原处，用户可以重试或取消，不用再点一遍勾选框。
    *
-   * @returns 成功 true、失败 false；后备坞窗据此决定挪完是否跟着关窗。
+   * @returns 成功 true、失败 false；后备架窗据此决定挪完是否跟着关窗。
    */
   const confirmMastery = useCallback(async (): Promise<boolean> => {
     if (!active || mastering) {
@@ -312,9 +312,9 @@ export const useActiveNote = ({
     try {
       await setNoteMasteryWithNotice(name, next);
 
-      /* 旧路径的正文缓存与坞条目都指向挪走的文件：一起清掉，重新打开时按新路径各来一份 */
+      /* 旧路径的正文缓存与架条目都指向挪走的文件：一起清掉，重新打开时按新路径各来一份 */
       dropNoteCache(name);
-      dock?.removeDeletedContent({ kind: 'note', noteTitle: name });
+      shelf?.removeDeletedContent({ kind: 'note', noteTitle: name });
       close();
       onMastered();
 
@@ -330,7 +330,7 @@ export const useActiveNote = ({
     } finally {
       setMastering(false);
     }
-  }, [active, close, dock, mastering, onMastered]);
+  }, [active, close, shelf, mastering, onMastered]);
 
   return {
     active,

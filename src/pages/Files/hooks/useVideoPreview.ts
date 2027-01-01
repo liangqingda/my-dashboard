@@ -10,8 +10,8 @@ import type {
   VideoPreviewCaptureReceipt,
   VideoPreviewItem,
 } from '@/components/modals/VideoPreviewModal/types';
-import { useDock } from '@/dock/hooks/useDock';
-import { videoDockDraft } from '@/dock/utils/dock-content';
+import { useShelf } from '@/shelf/hooks/useShelf';
+import { videoShelfDraft } from '@/shelf/utils/shelf-content';
 import { fileThumbUrl, videoContentUrl } from '@/utils/media-urls';
 
 import { FILES_STORAGE_SCOPE } from '../constants';
@@ -66,7 +66,7 @@ export const useVideoPreview = (
   listing: DirListing | null,
   { videoApp, videoOpenMode }: UseVideoPreviewOptions,
 ): UseVideoPreviewResult => {
-  const dock = useDock();
+  const shelf = useShelf();
   const list = usePreviewList(listing, 'video');
   const { captureFrame, pickMediaDir } = useVideoCapture({
     defaultDir: listing?.path ?? null,
@@ -87,7 +87,7 @@ export const useVideoPreview = (
 
   /**
    * 点视频：按设置分流——外部模式直接把文件交给播放器，否则在弹窗里播放。
-   * 这条已经在程序坞里收着时不开第二扇：由程序坞把那一扇接回来（快照换成当前目录这一份）。
+   * 这条已经在置物架里收着时不开第二扇：由置物架把那一扇接回来（快照换成当前目录这一份）。
    */
   const openVideo = (file: FileEntry) => {
     if (videoOpenMode === 'external') {
@@ -96,9 +96,9 @@ export const useVideoPreview = (
       return;
     }
 
-    // 页面里这一扇本来就开着（在另一条上）：换条归页面自己，别扯出一扇坞窗同屏
+    // 页面里这一扇本来就开着（在另一条上）：换条归页面自己，别扯出一扇架窗同屏
     if (list.activeId === null) {
-      const draft = videoDockDraft({
+      const draft = videoShelfDraft({
         activeId: file.path,
         externalApp: videoApp,
         items,
@@ -106,7 +106,7 @@ export const useVideoPreview = (
         title: file.name,
       });
 
-      if (dock.openIfDocked(draft)) {
+      if (shelf.openIfShelved(draft)) {
         return;
       }
     }

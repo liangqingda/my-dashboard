@@ -1,0 +1,144 @@
+/**
+ * 置物架的常量：存储键、层级、固定尺寸与动画时长。
+ * 层级按「页面 < 弹窗 < 置物架窗口 < 架窗内二层弹窗 < 置物架 < 弹窗内就近弹层 < 通知 < 二次确认」排，
+ * 业务侧不再各自写全局 z-index。
+ */
+
+import {
+  IconFileText,
+  IconNotes,
+  IconPhoto,
+  IconTerminal2,
+  IconVideo,
+} from '@tabler/icons-react';
+
+import type { ShelfWindowKind } from './types';
+
+/** 收起窗口列表的存储键 */
+export const SHELF_ENTRIES_STORAGE_KEY = 'app:shelf';
+
+/** 置物架页的路由：这一页本身就在展示架里的条目，架条不再露出来 */
+export const SHELF_PAGE_PATH = '/shelf';
+
+/**
+ * 置物架项目的图标：按窗口种类固定，不随调用方变。
+ * 条目只存 `kind`，图标在渲染时查这张表，所以持久化里没有 React 节点。
+ */
+export const SHELF_KIND_ICON: Record<ShelfWindowKind, typeof IconFileText> = {
+  'markdown-preview': IconFileText,
+  'record-detail': IconNotes,
+  'image-preview': IconPhoto,
+  'video-preview': IconVideo,
+  'cli-commands': IconTerminal2,
+};
+
+/** 置物架条展开状态的存储键：刷新后按上次的展开 / 收起出现 */
+export const SHELF_OPEN_STORAGE_KEY = 'app:shelf-open';
+
+/** 置物架条自身的层级：必须压过所有弹窗遮罩，遮罩才盖不住它 */
+export const SHELF_Z_INDEX = 1010;
+
+/** 恢复出来的窗口的层级：压过页面与既有弹窗（含服务页全屏拖拽 700） */
+export const SHELF_WINDOW_Z_INDEX = 1000;
+
+/**
+ * 架窗里再开的二层弹窗（架窗内由引用层叠出的预览）：压过所属架窗（1000），
+ * 仍低于置物架条（1010）与窗内就近弹层（1020）；二层弹窗自己的 header 弹层走 1020。
+ */
+export const SHELF_NESTED_MODAL_Z_INDEX = 1001;
+
+/** 弹窗内就近弹层的层级：压过置物架窗口与置物架条，又不盖住 tooltip */
+export const SHELF_POPOVER_Z_INDEX = 1020;
+
+/**
+ * 全局通知的层级：必须压过置物架窗口（1000）、置物架条（1010）与窗内就近弹层（1020），
+ * 否则置物架窗口里的截图成功这类提示会被窗口盖住；二次确认（1040）仍要压过通知。
+ */
+export const NOTIFICATION_Z_INDEX = 1030;
+
+/** 飞入 / 飞出过程中那一层克隆的层级：比置物架还高，落点才看得见 */
+export const SHELF_FLY_Z_INDEX = 1150;
+
+/**
+ * 架条上最多露几颗图标：**不是**架的容量，条上只摆最近收进的那几条，其余整份留在置物架页。
+ *
+ * 整架不设上限（收多少条就有多少条，`/shelf` 全列），条上取后加入的这几颗，是为了架条不横向涨满屏。
+ * 所以这个数与「收不收得进来」无关：满了只影响**摆不摆得出来**，条目照旧落库、照旧能在置物架页找到。
+ */
+export const SHELF_BAR_VISIBLE_ENTRIES = 16;
+
+/** 图标边长（px）：固定不跟设置走 */
+export const SHELF_ITEM_SIZE = 36;
+
+/** 架条盒子的上下内边距（px）：与 `shelf-bar/index.scss` 同一个变量注入，量架条顶边时不用猜 */
+export const SHELF_BAR_PADDING_Y = 11;
+
+/** 指针悬停时的最大放大倍数：110% */
+export const SHELF_MAGNIFICATION = 1.1;
+
+/** 置物架与屏幕底边的间距 */
+export const SHELF_EDGE_GAP = 10;
+
+/** 架条盒高：图标 + 上下 padding + 上下各 1px 描边 */
+export const SHELF_BAR_HEIGHT = SHELF_ITEM_SIZE + SHELF_BAR_PADDING_Y * 2 + 2;
+
+/** 架条顶边距屏幕底的距离：弹窗的下沿与架窗箭头都按它让位 */
+export const SHELF_BAR_TOP = SHELF_EDGE_GAP + SHELF_BAR_HEIGHT;
+
+/** 架窗底下那枚指向图标的箭头：宽、高与箭尖到架条顶边的距离（px）——小小一枚就够指路 */
+export const SHELF_ARROW_WIDTH = 36;
+
+export const SHELF_ARROW_HEIGHT = 14;
+
+export const SHELF_ARROW_GAP = 6;
+
+/** 箭头横坐标离框体左右边角的最小距离：太靠边就只剩半截箭头，看不出尖在哪 */
+export const SHELF_ARROW_EDGE_INSET = 20;
+
+/** 收回到图标中心的时长（毫秒）：比展开快一档，收起不拖泥带水 */
+export const SHELF_SHRINK_DURATION = 220;
+
+/** 从置物架移除当前窗口走默认淡出：时长与 FreeModal 的一致 */
+export const SHELF_DISMISS_DURATION = 140;
+
+/** 换窗时新窗压住旧窗的那一条（像素）：比预览换块宽一档，压着推的关系才看得出 */
+export const SHELF_PUSH_PRESS = 96;
+
+/**
+ * 换窗时两块一起走的整段时长（毫秒）：按「这一趟最长的那个行程」定速，
+ * 新窗的滑入时长与旧窗的余程都由同一个速度推出来。
+ *
+ * 不能用「前段固定 + 余程固定」两截时长：两个框体宽度不同时，两截速度会一个
+ * 2 px/ms、一个 5 px/ms，旧窗在末段突然被甩出去。等宽时这么算出来仍是
+ * 364ms 落定 / 全程 520ms，与原来 360 + 160 的手感一致。
+ */
+export const SHELF_PUSH_DURATION = 520;
+
+/** 页面弹窗 / 瓦片收进置物架时，飞行克隆的时长（毫秒） */
+export const SHELF_FLY_DURATION = 520;
+
+/**
+ * 每类窗口在置物架里最多留几条：视频这类收进去一定会在停泊表里占一份保活，
+ * 所以它的图标格位与保活份数同取系统设置里的「视频缓存上限」（`shelfVideoLimit`）；
+ * 没登记的类别只受整架条数约束，而整架不设上限（`SHELF_BAR_VISIBLE_ENTRIES` 只管架条摆几颗）。
+ */
+const KIND_ENTRY_LIMITS: Partial<
+  Record<ShelfWindowKind, (videoLimit: number) => number>
+> = {
+  'video-preview': (videoLimit) => videoLimit,
+};
+
+/** 这一类窗口在置物架里的格位上限；`null` 表示只受整架条数约束 */
+export const shelfKindEntryLimit = (
+  kind: ShelfWindowKind,
+  videoLimit: number,
+): number | null => KIND_ENTRY_LIMITS[kind]?.(videoLimit) ?? null;
+
+/**
+ * 停泊的窗多久没再点开就释放实例（毫秒）：超过这条只留条目，再打开按快照重取。
+ *
+ * 留几份不写在这里：视频的图标格位与保活份数都取系统设置里的「置物架视频上限」
+ * （`shelfVideoLimit`，默认 1），架里有几个视频图标就保得住几个，不会出现
+ * 「图标在架里、实例早被挤掉」的冷图标。
+ */
+export const PARKED_WINDOW_TTL_MS = 10 * 60 * 1000;

@@ -23,7 +23,7 @@ export const TECH_SORT_DEFAULTS: Record<TechSortKey, SortDirection> = {
   updated: 'desc',
 };
 
-/** 跨目录共享正文预览、程序坞身份和索引缓存。列表偏好由各页分别保存。 */
+/** 跨目录共享正文预览、置物架身份和索引缓存。列表偏好由各页分别保存。 */
 export const NOTES_STORAGE_SCOPE = 'tech-notes';
 
 /**

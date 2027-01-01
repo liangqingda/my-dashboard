@@ -15,29 +15,29 @@ export type VideoSettingsPopoverProps = {
   arrowMode: VideoArrowMode;
   /** 截图目录；空串表示默认（桌面） */
   captureDir: string;
-  /** 截图后是否把这一张显示出来（默认开：居中卡片 + 飞进程序坞） */
+  /** 截图后是否把这一张显示出来（默认开：居中卡片 + 飞进置物架） */
   capturePreview: boolean;
-  /** 截图后是否把这一张收进程序坞（默认开） */
-  captureToDock: boolean;
-  /** 进坞前毛玻璃卡片占播放器内容区的比例档位 */
+  /** 截图后是否把这一张收进置物架（默认开） */
+  captureToShelf: boolean;
+  /** 进架前毛玻璃卡片占播放器内容区的比例档位 */
   captureCardScale: CaptureCardScale;
   /** 进度条悬停时是否出帧预览图（默认开） */
   hoverPreview: boolean;
   /**
-   * 这扇窗是程序坞恢复出来的：← / → 播放中或全屏时快进 / 后退、暂停时切坞窗口，
-   * 设置里不出现「方向键」这一项；键位速查里 `[` / `]` 与 `⌘←` / `⌘→` 同列切坞窗口
-   * （坞窗里方括号不翻篇）
+   * 这扇窗是置物架恢复出来的：← / → 播放中或全屏时快进 / 后退、暂停时切架窗口，
+   * 设置里不出现「方向键」这一项；键位速查里 `[` / `]` 与 `⌘←` / `⌘→` 同列切架窗口
+   * （架窗里方括号不翻篇）
    */
-  dockWindow?: boolean;
+  shelfWindow?: boolean;
   /** 改方向键去向 */
   onArrowModeChange: (mode: VideoArrowMode) => void;
   /** 改截图目录；空串表示恢复默认 */
   onCaptureDirChange: (dir: string) => void;
   /** 改「截图后显示这一张」 */
   onCapturePreviewChange: (enabled: boolean) => void;
-  /** 改「截图后加入程序坞」 */
-  onCaptureToDockChange: (enabled: boolean) => void;
-  /** 改进坞卡片初始大小档位 */
+  /** 改「截图后加入置物架」 */
+  onCaptureToShelfChange: (enabled: boolean) => void;
+  /** 改进架卡片初始大小档位 */
   onCaptureCardScaleChange: (scale: CaptureCardScale) => void;
   /** 改「进度条悬停出帧预览」 */
   onHoverPreviewChange: (enabled: boolean) => void;
@@ -61,6 +61,6 @@ export type VideoSettingsPopoverProps = {
   spaceMode: VideoSpaceMode;
   /** 按钮与省略 tip 固定深底浅字、不随主题反转 */
   tipDark?: boolean;
-  /** 弹层层级：放进程序坞窗口（z-index 1000）时由调用方抬到窗口之上 */
+  /** 弹层层级：放进置物架窗口（z-index 1000）时由调用方抬到窗口之上 */
   zIndex?: number;
 };

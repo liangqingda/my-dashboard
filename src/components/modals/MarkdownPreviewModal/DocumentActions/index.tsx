@@ -14,7 +14,7 @@ import CopyIconButton from '@/components/buttons/CopyIconButton';
 import FilterButton from '@/components/buttons/FilterButton';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import GroupDivider from '@/components/buttons/GroupDivider';
-import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
+import { SHELF_POPOVER_Z_INDEX } from '@/shelf/constants';
 
 import InteractionControl from '../InteractionControl';
 import ProseFontControl from '../ProseFontControl';
@@ -28,10 +28,10 @@ const ICON_SIZE = 15;
 const ICON_STROKE = 1.9;
 
 /**
- * 这排按钮都在预览弹窗的 header 里，就近弹层统一抬到 `DOCK_POPOVER_Z_INDEX`：
- * 程序坞恢复出来的窗口层次比普通弹窗高（1000），弹层走门户、默认那一档会被窗口压住。
+ * 这排按钮都在预览弹窗的 header 里，就近弹层统一抬到 `SHELF_POPOVER_Z_INDEX`：
+ * 置物架恢复出来的窗口层次比普通弹窗高（1000），弹层走门户、默认那一档会被窗口压住。
  */
-const POPOVER_Z_INDEX = DOCK_POPOVER_Z_INDEX;
+const POPOVER_Z_INDEX = SHELF_POPOVER_Z_INDEX;
 
 const DocumentActions = ({
   anchorBehavior,

@@ -13,13 +13,13 @@ export type GroupOpenDefault = 'all' | 'first';
 
 /**
  * 当下摊开到什么程度：全都摊开 / 只开了一部分 / 全都收着。
- * 标题栏那枚「全部展开」勾选项的选中 / 半选 / 未选三档就按它算（见 `pages/Dock`）。
+ * 标题栏那枚「全部展开」勾选项的选中 / 半选 / 未选三档就按它算（见 `pages/Shelf`）。
  */
 export type GroupOpenState = 'all' | 'none' | 'some';
 
 /**
  * 分组折叠的口径：默认是「全展开、各段独立」——不传就是原来那一份行为。
- * 组多、一屏放不下的页面（程序坞页）才改口径：只展开第一段，或打开一组时收起其它组。
+ * 组多、一屏放不下的页面（置物架页）才改口径：只展开第一段，或打开一组时收起其它组。
  */
 export type GroupCollapseOptions<Key extends string> = {
   /** 段键，按页面上的渲染顺序给：`defaultOpen: 'first'` 与「只留一组」都按这份顺序认 */

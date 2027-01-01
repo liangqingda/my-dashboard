@@ -114,7 +114,7 @@ export const useActiveNote = ({
   const [masterConfirming, setMasterConfirming] = useState(false);
   const [mastering, setMastering] = useState(false);
   const openSeq = useRef(0);
-  /** 一次性写操作的挂载守卫：归档请求回来时页面 / 坞窗可能已经卸载 */
+  /** 一次性写操作的挂载守卫：归档请求回来时页面 / 架窗可能已经卸载 */
   const mounted = useMounted();
 
   /** 按路径取当前这一篇的正文 */
@@ -217,7 +217,7 @@ export const useActiveNote = ({
     try {
       const result = await setTechNoteMastery(active.id, next);
 
-      // 已经卸载（切页 / 关坞窗）：写入已经发生，但不再往一个消失的界面里写状态
+      // 已经卸载（切页 / 关架窗）：写入已经发生，但不再往一个消失的界面里写状态
       if (!mounted.current) {
         return true;
       }

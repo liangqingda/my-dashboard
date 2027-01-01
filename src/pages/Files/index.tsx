@@ -36,13 +36,13 @@
 import { useMemo } from 'react';
 import { Stack } from '@mantine/core';
 
-import { useDock } from '@/dock/hooks/useDock';
+import { useShelf } from '@/shelf/hooks/useShelf';
 import {
-  imageDockDraft,
-  imageDockId,
-  videoDockDraft,
-  videoDockId,
-} from '@/dock/utils/dock-content';
+  imageShelfDraft,
+  imageShelfId,
+  videoShelfDraft,
+  videoShelfId,
+} from '@/shelf/utils/shelf-content';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { pickDirPath } from '@/utils/pick-dir';
 
@@ -55,7 +55,7 @@ import FilesLockGate from './FilesLockGate';
 import FilesOverlays from './FilesOverlays';
 import FilesStates from './FilesStates';
 import PendingTray from './PendingTray';
-import { collectDockedMediaPaths } from './utils/dock';
+import { collectShelvedMediaPaths } from './utils/shelf';
 import { describeSpaceStats } from './utils/space-stats';
 import { useFilesPageState } from './hooks/useFilesPageState';
 import type { FileEntry } from './types';
@@ -63,7 +63,7 @@ import type { FileEntry } from './types';
 import styles from './index.scss';
 
 const Files = () => {
-  const dock = useDock();
+  const shelf = useShelf();
   const state = useFilesPageState();
   const {
     appUninstall,
@@ -131,22 +131,22 @@ const Files = () => {
   } = state;
 
   /**
-   * 预览已经收在程序坞里的媒体路径：瓦片 hover 时那颗按钮据此换成「从程序坞移除」，
-   * 不再对着同一条重复「加入程序坞」。
+   * 预览已经收在置物架里的媒体路径：瓦片 hover 时那颗按钮据此换成「从置物架移除」，
+   * 不再对着同一条重复「加入置物架」。
    */
-  const dockedMediaPaths = useMemo(
-    () => collectDockedMediaPaths(dock.entries),
-    [dock.entries],
+  const shelvedMediaPaths = useMemo(
+    () => collectShelvedMediaPaths(shelf.entries),
+    [shelf.entries],
   );
 
   /**
-   * 瓦片上的「加入程序坞」：不打开预览，直接把当前目录的同类文件路径与这一条的快照
-   * 交给程序坞；恢复出来仍是完整预览，能继续翻篇（名称与地址由坞窗按路径重建）。
+   * 瓦片上的「加入置物架」：不打开预览，直接把当前目录的同类文件路径与这一条的快照
+   * 交给置物架；恢复出来仍是完整预览，能继续翻篇（名称与地址由架窗按路径重建）。
    */
-  const sendFileToDock = (file: FileEntry, sourceEl: HTMLElement | null) => {
+  const sendFileToShelf = (file: FileEntry, sourceEl: HTMLElement | null) => {
     if (file.category === 'image') {
-      dock.collect(
-        imageDockDraft({
+      shelf.collect(
+        imageShelfDraft({
           activeId: file.path,
           items: imagePreview.items,
           storageScope: FILES_STORAGE_SCOPE,
@@ -159,8 +159,8 @@ const Files = () => {
     }
 
     if (file.category === 'video') {
-      dock.collect(
-        videoDockDraft({
+      shelf.collect(
+        videoShelfDraft({
           activeId: file.path,
           items: videoPreview.items,
           storageScope: FILES_STORAGE_SCOPE,
@@ -172,18 +172,18 @@ const Files = () => {
   };
 
   /**
-   * 瓦片上的「从程序坞移除」：这条的预览已经在坞里，点它就是删掉对应条目；
+   * 瓦片上的「从置物架移除」：这条的预览已经在架里，点它就是删掉对应条目；
    * 条目 id 与加入时同一套拼法，不另写一份。
    */
-  const removeFileFromDock = (file: FileEntry) => {
+  const removeFileFromShelf = (file: FileEntry) => {
     if (file.category === 'image') {
-      dock.remove(imageDockId(FILES_STORAGE_SCOPE, file.path));
+      shelf.remove(imageShelfId(FILES_STORAGE_SCOPE, file.path));
 
       return;
     }
 
     if (file.category === 'video') {
-      dock.remove(videoDockId(FILES_STORAGE_SCOPE, file.path));
+      shelf.remove(videoShelfId(FILES_STORAGE_SCOPE, file.path));
     }
   };
 
@@ -296,7 +296,6 @@ const Files = () => {
         {listing !== null && !list.showSkeleton ? (
           <FilesEntries
             collapsedGroups={collapsedGroups}
-            dockedMediaPaths={dockedMediaPaths}
             dragPaths={drag.dragPaths}
             dropBlockedPath={drag.dropBlockedPath}
             dropTarget={drag.dropTarget}
@@ -319,7 +318,7 @@ const Files = () => {
             onDropBlank={drag.handleDropBlank}
             onDropFolder={drag.handleDropFolder}
             onEditEntry={entryActions.editEntry}
-            onMinimizeFileToDock={sendFileToDock}
+            onMinimizeFileToShelf={sendFileToShelf}
             onOpenApp={launchApp}
             onOpenExternalVideo={openVideoExternal}
             onOpenFolder={openFolder}
@@ -328,7 +327,7 @@ const Files = () => {
             onOpenInFinder={openInFinder}
             onOpenMarkdown={openMarkdown}
             onOpenVideo={openVideo}
-            onRemoveFileFromDock={removeFileFromDock}
+            onRemoveFileFromShelf={removeFileFromShelf}
             onRequestDeleteEntry={requestDelete}
             onRequestUninstallApp={appUninstall.requestUninstall}
             onSelectRange={pending.selectRange}
@@ -339,6 +338,7 @@ const Files = () => {
             pendingActive={pending.active}
             pendingPaths={pendingPaths}
             rows={list.rows}
+            shelvedMediaPaths={shelvedMediaPaths}
             tileWidth={settings.tileWidth}
             tipsOff={entryActions.dragMove.dragActive}
             videoApp={videoApp}

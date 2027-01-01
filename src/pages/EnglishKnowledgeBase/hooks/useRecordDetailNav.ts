@@ -1,14 +1,14 @@
 import { useCallback, useState } from 'react';
 
 import type { FreeModalNav } from '@/components/modals/FreeModal/types';
-import { useDock } from '@/dock/hooks/useDock';
-import { recordDockDraft } from '@/dock/utils/dock-content';
+import { useShelf } from '@/shelf/hooks/useShelf';
+import { recordShelfDraft } from '@/shelf/utils/shelf-content';
 
 import type { RecordSummary } from '../types';
 
 /** `/Review` 详情导航的入参：当前筛选结果 */
 type Params = {
-  /** 初始打开的记录 ID；程序坞从快照恢复时用，页面默认不传 */
+  /** 初始打开的记录 ID；置物架从快照恢复时用，页面默认不传 */
   initialId?: string | null;
   /** 当前筛选结果，顺序与列表一致 */
   records: RecordSummary[];
@@ -42,7 +42,7 @@ export const useRecordDetailNav = ({
   initialId = null,
   records,
 }: Params): Result => {
-  const dock = useDock();
+  const shelf = useShelf();
   const [activeId, setActiveId] = useState<string | null>(initialId);
 
   /** 打开第 N 条：越界的索引直接忽略 */
@@ -60,18 +60,18 @@ export const useRecordDetailNav = ({
   );
 
   /**
-   * 点整行 / 标题：这条记录已经收在程序坞里时不开第二扇，由程序坞把那一扇接回来。
+   * 点整行 / 标题：这条记录已经收在置物架里时不开第二扇，由置物架把那一扇接回来。
    * 页面里本来就开着详情（在另一条上）时不算——换条归 `openAt`，否则两扇同屏。
    */
   const openRecord = useCallback(
     (record: RecordSummary) => {
       if (activeId === null) {
-        const draft = recordDockDraft({
+        const draft = recordShelfDraft({
           recordId: record.id,
           title: record.title,
         });
 
-        if (dock.openIfDocked(draft)) {
+        if (shelf.openIfShelved(draft)) {
           return;
         }
       }
@@ -80,7 +80,7 @@ export const useRecordDetailNav = ({
 
       openAt(index < 0 ? 0 : index);
     },
-    [activeId, dock, openAt, records],
+    [activeId, shelf, openAt, records],
   );
 
   const closeDetail = useCallback(() => {

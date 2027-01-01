@@ -4,12 +4,12 @@ import { useLocation } from 'react-router';
 
 import AppErrorBoundary from '@/components/feedback/AppErrorBoundary';
 import PanelCollapseHandle from '@/components/panels/PanelCollapseHandle';
-import { useDock } from '@/dock/hooks/useDock';
+import { useShelf } from '@/shelf/hooks/useShelf';
 import Header from '@/layouts/Header';
 import Sidebar from '@/layouts/Sidebar';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
-import { DOCK_TOGGLE_KEY } from '@/utils/global-shortcuts';
+import { SHELF_TOGGLE_KEY } from '@/utils/global-shortcuts';
 import { isTypingTarget } from '@/utils/typing-target';
 import { fileThumbUrl } from '@/utils/media-urls';
 
@@ -27,14 +27,14 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
   const [opened, setOpened] = useState(false);
   /** 当前路由：内容区兜底页按它重挂，换页即清掉上一页的错误状态 */
   const { pathname } = useLocation();
-  const dock = useDock();
+  const shelf = useShelf();
   /** 网站背景：设了且当前是暗色，就把整站换成玻璃面（顶栏 / 侧栏 / 内容区从同一张图后面透出来） */
   const { settings } = useSettings();
   const { wallpaper } = settings;
   /** 亮色主题不铺背景：回主题默认底色，存的路径保留，切回暗色再生效 */
   const isDark = useComputedColorScheme('light') === 'dark';
   const wallpaperActive = wallpaper !== null && isDark;
-  const dockRef = useRef(dock);
+  const shelfRef = useRef(shelf);
   /** AppShell 根节点：侧栏宽度的两个 CSS 变量挂在它身上 */
   const shellRef = useRef<HTMLDivElement>(null);
   const { collapsed, isDesktop, toggle: toggleSidebar } =
@@ -44,15 +44,15 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
    */
   const flyout = collapsed && isDesktop;
 
-  // 键位在 window 上只挂一次，回调里读最新程序坞状态；渲染阶段不写 ref
+  // 键位在 window 上只挂一次，回调里读最新置物架状态；渲染阶段不写 ref
   useEffect(() => {
-    dockRef.current = dock;
-  }, [dock]);
+    shelfRef.current = shelf;
+  }, [shelf]);
 
   /*
-   * Esc 收起移动端侧栏；`J` 开合程序坞（弹窗开着、含全屏时也生效）；
-   * ⌘← / ⌘→ 按程序坞顺序切上一条 / 下一条
-   * （切程序坞的另一套键位在 `FreeModal`，单键 m 归外壳的弹窗快捷键）。
+   * Esc 收起移动端侧栏；`J` 开合置物架（弹窗开着、含全屏时也生效）；
+   * ⌘← / ⌘→ 按置物架顺序切上一条 / 下一条
+   * （切置物架的另一套键位在 `FreeModal`，单键 m 归外壳的弹窗快捷键）。
    */
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -62,17 +62,17 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
       }
 
       /*
-       * 单键开合程序坞：带修饰键不算，正在输入时字符归输入框，按住连发只当一次。
-       * 坞里一条都没有时 `toggleDockOpen` 返回 false，这一下放行。
+       * 单键开合置物架：带修饰键不算，正在输入时字符归输入框，按住连发只当一次。
+       * 架里一条都没有时 `toggleShelfOpen` 返回 false，这一下放行。
        */
       if (
         !event.metaKey &&
         !event.ctrlKey &&
         !event.altKey &&
         !event.repeat &&
-        event.key.toLowerCase() === DOCK_TOGGLE_KEY &&
+        event.key.toLowerCase() === SHELF_TOGGLE_KEY &&
         !isTypingTarget(event.target) &&
-        dockRef.current.toggleDockOpen()
+        shelfRef.current.toggleShelfOpen()
       ) {
         event.preventDefault();
         return;
@@ -86,7 +86,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
         (event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
         !isTypingTarget(event.target)
       ) {
-        if (dockRef.current.stepWindow(event.key === 'ArrowLeft' ? -1 : 1)) {
+        if (shelfRef.current.stepWindow(event.key === 'ArrowLeft' ? -1 : 1)) {
           event.preventDefault();
         }
       }
@@ -158,7 +158,7 @@ const BasicLayout = ({ children }: BasicLayoutProps) => {
       <AppShell.Main className={styles.main}>
         {/*
           页面内容根：右下角「回到顶部」只认这块里面的滚动（见 `@/hooks/usePageBackToTop`）。
-          弹窗、程序坞窗口都经 portal 挂在文档级，滚动它们不该把按钮叫出来。
+          弹窗、置物架窗口都经 portal 挂在文档级，滚动它们不该把按钮叫出来。
         */}
         <div className={styles.content} data-page-scroll-root="true">
           {/*

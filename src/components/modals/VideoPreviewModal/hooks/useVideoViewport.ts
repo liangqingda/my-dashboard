@@ -1,21 +1,21 @@
 /**
- * 视频预览的网页全屏与程序坞尺寸口径：
+ * 视频预览的网页全屏与置物架尺寸口径：
  * - 页面窗沿用设置里记住的网页全屏；
- * - 程序坞恢复窗固定普通尺寸，窗内可临时铺满，收起前复位；
+ * - 置物架恢复窗固定普通尺寸，窗内可临时铺满，收起前复位；
  * - 整屏（浏览器 Fullscreen API）与网页全屏互斥：点哪一颗就换到哪一档，不叠加。
- * 同时给出设置 / 选集弹层的 portal 层级（程序坞窗口 1000，弹层要压在它上面）。
+ * 同时给出设置 / 选集弹层的 portal 层级（置物架窗口 1000，弹层要压在它上面）。
  */
 
 import { useCallback, useState } from 'react';
 
-import { DOCK_POPOVER_Z_INDEX } from '@/dock/constants';
-import { useDockOptional } from '@/dock/hooks/useDock';
+import { SHELF_POPOVER_Z_INDEX } from '@/shelf/constants';
+import { useShelfOptional } from '@/shelf/hooks/useShelf';
 
 import type { VideoPreviewSettings } from './useVideoSettings';
 
 type UseVideoViewportOptions = {
-  /** 这一窗来自页面还是程序坞 */
-  dockOrigin: 'page' | 'dock';
+  /** 这一窗来自页面还是置物架 */
+  shelfOrigin: 'page' | 'shelf';
   /** 退出浏览器整屏 */
   exit: () => Promise<void>;
   /** 当前是否处于浏览器整屏 */
@@ -30,40 +30,40 @@ type UseVideoViewportOptions = {
 
 /** 返回网页全屏状态、两档切换动作、收起前动作与弹层层级 */
 export const useVideoViewport = ({
-  dockOrigin,
+  shelfOrigin,
   exit,
   fullscreen,
   settings,
   setViewportFullscreen,
   toggleFullscreen: toggleBrowserFullscreen,
 }: UseVideoViewportOptions) => {
-  const dockContext = useDockOptional();
-  const [dockViewportFullscreen, setDockViewportFullscreen] = useState(false);
+  const shelfContext = useShelfOptional();
+  const [shelfViewportFullscreen, setShelfViewportFullscreen] = useState(false);
   const viewportFullscreen =
-    dockOrigin === 'dock' ? dockViewportFullscreen : settings.viewportFullscreen;
+    shelfOrigin === 'shelf' ? shelfViewportFullscreen : settings.viewportFullscreen;
   /**
-   * 坞窗铺满会话已经从阅读类带过来、浏览器整屏还没落地：这一帧也按铺满排。
+   * 架窗铺满会话已经从阅读类带过来、浏览器整屏还没落地：这一帧也按铺满排。
    * 不带上就会出现「普通尺寸的视频窗闪一下再撑满」。
    */
   const pendingNativeFullscreen =
-    dockOrigin === 'dock' &&
-    dockContext?.windowFullscreen === true &&
+    shelfOrigin === 'shelf' &&
+    shelfContext?.windowFullscreen === true &&
     !fullscreen;
   const paintedFullscreen =
     fullscreen || viewportFullscreen || pendingNativeFullscreen;
 
-  /** 写这一窗的网页全屏：页面窗进设置（记住偏好），坞窗只存在这一扇窗的会话里 */
+  /** 写这一窗的网页全屏：页面窗进设置（记住偏好），架窗只存在这一扇窗的会话里 */
   const setViewport = useCallback(
     (active: boolean) => {
-      if (dockOrigin === 'dock') {
-        setDockViewportFullscreen(active);
+      if (shelfOrigin === 'shelf') {
+        setShelfViewportFullscreen(active);
 
         return;
       }
 
       setViewportFullscreen(active);
     },
-    [dockOrigin, setViewportFullscreen],
+    [shelfOrigin, setViewportFullscreen],
   );
 
   /**
@@ -91,7 +91,7 @@ export const useVideoViewport = ({
     toggleBrowserFullscreen();
   };
 
-  /** 收起前把浏览器整屏与网页全屏都退掉，程序坞窗口恢复出来必须是普通尺寸 */
+  /** 收起前把浏览器整屏与网页全屏都退掉，置物架窗口恢复出来必须是普通尺寸 */
   const beforeMinimize = async () => {
     if (fullscreen) {
       await exit();
@@ -102,8 +102,8 @@ export const useVideoViewport = ({
     }
   };
 
-  /** 就近弹层压过程序坞窗口 / 程序坞条，页面窗与程序坞窗共用一档 */
-  const popoverZIndex = DOCK_POPOVER_Z_INDEX;
+  /** 就近弹层压过置物架窗口 / 置物架条，页面窗与置物架窗共用一档 */
+  const popoverZIndex = SHELF_POPOVER_Z_INDEX;
 
   return {
     beforeMinimize,

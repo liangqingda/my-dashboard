@@ -6,7 +6,7 @@ import MarkdownPreviewModal, {
   createNoteLink,
 } from '@/components/modals/MarkdownPreviewModal';
 import type {
-  MarkdownPreviewDockReference,
+  MarkdownPreviewShelfReference,
   MarkdownPreviewDocuments,
   MarkdownPreviewFilter,
   MarkdownPreviewMastered,
@@ -55,9 +55,9 @@ type NotePreviewModalProps = {
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
   back?: FreeModalBack;
-  /** 引用层的去处：收在程序坞里时交坞窗自己画（见 `MarkdownPreviewDockReference`） */
-  reference?: MarkdownPreviewDockReference;
-  /** 这一篇所在的层级键链（不含根）：收进程序坞后，程序坞页的段头靠它直达那一层 */
+  /** 引用层的去处：收在置物架里时交架窗自己画（见 `MarkdownPreviewShelfReference`） */
+  reference?: MarkdownPreviewShelfReference;
+  /** 这一篇所在的层级键链（不含根）：收进置物架后，置物架页的段头靠它直达那一层 */
   trailKeys?: readonly string[];
 };
 
@@ -103,8 +103,8 @@ const NotePreviewModal = ({
    * 归档：勾选态来自这一篇的摘要（`mastered` 由读盘侧给出），只有正在挪时不可点——
    * 已归档再点一次就是取消归档，方向由 `hooks/useActiveNote.ts` 按现在的状态反过来。
    * 二次确认层画在预览弹窗自己身上，这里只把文案与动作交过去——同一份交互，
-   * 从程序坞窗口打开那一篇时也是这一套（走坞窗动作表透传）。
-   * 收进程序坞后本弹窗只是隐藏（`opened` 为假），确认层交给坞窗那边的同一份能力画，
+   * 从置物架窗口打开那一篇时也是这一套（走架窗动作表透传）。
+   * 收进置物架后本弹窗只是隐藏（`opened` 为假），确认层交给架窗那边的同一份能力画，
    * 否则两层确认窗会一起弹出来。
    */
   const mastered = useMemo<MarkdownPreviewMastered | undefined>(
@@ -171,7 +171,6 @@ const NotePreviewModal = ({
       Editor={standalone ? undefined : NoteEditor}
       airdrop={active ? { name: active.name, source: 'english-notes' } : undefined}
       back={back}
-      dockable={!standalone}
       documents={documents}
       filter={filter}
       loading={loading}
@@ -190,6 +189,7 @@ const NotePreviewModal = ({
       relativePath={active ? getNoteRelativePath(active.name) : undefined}
       remove={removeNote}
       sectionFocus={standalone ? undefined : NOTE_SECTION_FOCUS}
+      shelvable={!standalone}
       storageScope={NOTES_STORAGE_SCOPE}
       title={active?.name ?? ''}
       topLayer={standalone}

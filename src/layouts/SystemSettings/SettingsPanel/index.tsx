@@ -1,6 +1,6 @@
 /**
  * 系统设置面板：外观（配色、毛玻璃浓度与网站背景）、
- * 程序坞（切换动效、切换范围、分组展开与视频缓存上限）、弹窗（预览续读 / 续播）、
+ * 置物架（切换动效、切换范围、分组展开与视频缓存上限）、弹窗（预览续读 / 续播）、
  * 预览（Markdown / 图片 / 视频打开即全屏）、全站快捷键速查。
  *
  * 字段外观与分组走 `FreePanelGroup` / `FreePanelField`，这里只排字段与取值范围；
@@ -25,14 +25,14 @@ import FreePanelGroup from '@/components/panels/FreePanelGroup';
 import FreeShortcutList from '@/components/panels/FreeShortcutList';
 import FreeTruncatedText from '@/components/texts/FreeTruncatedText';
 import {
-  DOCK_VIDEO_LIMIT_MAX,
-  DOCK_VIDEO_LIMIT_MIN,
+  SHELF_VIDEO_LIMIT_MAX,
+  SHELF_VIDEO_LIMIT_MIN,
   GLASS_STRENGTH_MAX,
   GLASS_STRENGTH_MIN,
 } from '@/settings/constants';
 import type {
   ColorSchemePreference,
-  DockStepScope,
+  ShelfStepScope,
   ResumeScope,
   SwitchMotionMode,
 } from '@/settings/types';
@@ -42,8 +42,8 @@ import { baseNameOfPath } from '@/pages/Files/utils/files';
 
 import {
   COLOR_SCHEME_OPTIONS,
-  DOCK_GROUP_ACCORDION_OPTIONS,
-  DOCK_STEP_SCOPE_OPTIONS,
+  SHELF_GROUP_ACCORDION_OPTIONS,
+  SHELF_STEP_SCOPE_OPTIONS,
   GLASS_STRENGTH_STEP,
   PLAYBACK_RESUME_OPTIONS,
   READING_RESUME_OPTIONS,
@@ -77,9 +77,9 @@ const SettingsPanel = ({
     }
 
     onChange({
-      dockVideoLimit: Math.min(
-        DOCK_VIDEO_LIMIT_MAX,
-        Math.max(DOCK_VIDEO_LIMIT_MIN, Math.round(value)),
+      shelfVideoLimit: Math.min(
+        SHELF_VIDEO_LIMIT_MAX,
+        Math.max(SHELF_VIDEO_LIMIT_MIN, Math.round(value)),
       ),
     });
   };
@@ -153,7 +153,7 @@ const SettingsPanel = ({
        * 会被排进同一行，想固定两列就得自己圈一行（`styles.fieldPair`）。
        * 第一对是「怎么换」：动效与范围；第二对是「页面怎么摊开、留几份视频」。
        */}
-      <FreePanelGroup title="程序坞">
+      <FreePanelGroup title="置物架">
         <div className={styles.fieldPair}>
           <FreePanelField label="切换动效">
             <SegmentedControl
@@ -166,45 +166,45 @@ const SettingsPanel = ({
               value={settings.switchMotion}
             />
           </FreePanelField>
-          {/* 上一个 / 下一个切哪份格子：坞窗的箭头、方向键、方括号与 ⌘← / ⌘→ 全受这一项控制 */}
+          {/* 上一个 / 下一个切哪份格子：架窗的箭头、方向键、方括号与 ⌘← / ⌘→ 全受这一项控制 */}
           <FreePanelField label="切换范围">
             <SegmentedControl
-              data={DOCK_STEP_SCOPE_OPTIONS}
+              data={SHELF_STEP_SCOPE_OPTIONS}
               fullWidth
               onChange={(value) =>
-                onChange({ dockStepScope: value as DockStepScope })
+                onChange({ shelfStepScope: value as ShelfStepScope })
               }
               size="xs"
-              value={settings.dockStepScope}
+              value={settings.shelfStepScope}
             />
           </FreePanelField>
         </div>
         <div className={styles.fieldPair}>
-          {/* 程序坞页的分组交互：打开一组时是否收起其它组（那一页默认只展开第一组） */}
+          {/* 置物架页的分组交互：打开一组时是否收起其它组（那一页默认只展开第一组） */}
           <FreePanelField label="分组展开">
             <SegmentedControl
-              data={DOCK_GROUP_ACCORDION_OPTIONS}
+              data={SHELF_GROUP_ACCORDION_OPTIONS}
               fullWidth
               onChange={(value) =>
-                onChange({ dockGroupAccordion: value === 'on' })
+                onChange({ shelfGroupAccordion: value === 'on' })
               }
               size="xs"
-              value={settings.dockGroupAccordion ? 'on' : 'off'}
+              value={settings.shelfGroupAccordion ? 'on' : 'off'}
             />
           </FreePanelField>
-          {/* 选几个就留几个：坞里的视频图标格位与停泊保活份数是同一个数 */}
+          {/* 选几个就留几个：架里的视频图标格位与停泊保活份数是同一个数 */}
           <FreePanelField compact label="视频缓存上限">
             <NumberInput
               allowDecimal={false}
               allowNegative={false}
               clampBehavior="blur"
               classNames={{ input: styles.limitInput }}
-              max={DOCK_VIDEO_LIMIT_MAX}
-              min={DOCK_VIDEO_LIMIT_MIN}
+              max={SHELF_VIDEO_LIMIT_MAX}
+              min={SHELF_VIDEO_LIMIT_MIN}
               onChange={handleVideoLimitChange}
               size="xs"
               step={1}
-              value={settings.dockVideoLimit}
+              value={settings.shelfVideoLimit}
             />
           </FreePanelField>
         </div>

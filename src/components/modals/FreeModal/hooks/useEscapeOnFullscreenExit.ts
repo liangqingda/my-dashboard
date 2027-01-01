@@ -8,7 +8,7 @@
 import { useEffect, useRef } from 'react';
 
 type UseEscapeOnFullscreenExitOptions = {
-  /** 这一窗开着没有：关着的窗不响应（收坞保活的窗仍挂着一份计数） */
+  /** 这一窗开着没有：关着的窗不响应（收架保活的窗仍挂着一份计数） */
   opened: boolean;
   /** 整屏里用户自己退出的计数；没给就不接这件事（普通弹窗与阅读全屏） */
   tick: number | undefined;
@@ -17,7 +17,7 @@ type UseEscapeOnFullscreenExitOptions = {
   /** `closeOnEscape`：这一下该不该关窗 */
   closeOnEscape: boolean;
   onRequestEscape?: (() => void) | null;
-  /** 关窗（与 Esc 同一条：已收录收回程序坞、未收录真关） */
+  /** 关窗（与 Esc 同一条：已收录收回置物架、未收录真关） */
   close: () => void;
 };
 

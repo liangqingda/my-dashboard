@@ -36,14 +36,14 @@
 
 - **入参对象只有 `Options` 一种写法**：`Params`、`Args` 已在本仓清零，新增时不要再引入。
 - 自己的类型不写 `Type` / `Interface` 后缀，也不用 `Data` 兜底命名——说清是哪种东西
-  （`FileEntry`、`StoredRecord`、`DockActionText`）；第三方类型名不动。
+  （`FileEntry`、`StoredRecord`、`ShelfActionText`）；第三方类型名不动。
 
 ## 回调与处理函数
 
 | 位置 | 前缀 | 例 |
 | --- | --- | --- |
 | 传进来的回调（组件 props、hook 入参） | `on` | `onOpenInVSCode`、`onReady` |
-| 摊给组件的返回键（hook 返回一组 props 形状的键） | `on`，与目标 props 同名 | `useDockVideoActions` 返回 `onCapture` / `onOpenExternal` |
+| 摊给组件的返回键（hook 返回一组 props 形状的键） | `on`，与目标 props 同名 | `useShelfVideoActions` 返回 `onCapture` / `onOpenExternal` |
 | 本模块自己实现、自己绑的（含 `addEventListener` 的监听、返回给调用方去绑的事件处理） | `handle` | `handleKeyDown`、`handleBodyClick`、`handleTrayDrop` |
 | 出参里的命令式动作（不是「事件发生了」） | 动词 | `close`、`capture`、`setIndex`、`openFolder` |
 
@@ -100,6 +100,7 @@
 | 文件夹的路径字符串 | `dir` | `folderPath` 与 `dir` 两套混写 |
 | 列表里的一条 | `entry` | `item`（`item` 只给 Mantine 选项、预览列表这类通用数组元素） |
 | 文件 / 文件夹的路径参数 | `path`（与接口字段同名时参数写 `pathValue`） | 两种写法在同一文件里混用 |
+| 收起预览窗的那条停靠条 | `shelf`（置物架：`app:shelf`、`/shelf`、`ShelfProvider`） | `dock`（改名前的旧词）；它内部「可步进的条目格子」是另一个概念，用 `stepEntries` / `stepList` / `shelfStepEntries`，不叫 `shelf` |
 
 ## 落点
 

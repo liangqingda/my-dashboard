@@ -1,6 +1,6 @@
 /**
  * 快捷命令弹窗的正文：加载 / 离线 / 失败 / 空态与分组表格列表。
- * 页面弹窗与程序坞后备窗口共用这一份，状态由 `useCliCommands` 交上来。
+ * 页面弹窗与置物架后备窗口共用这一份，状态由 `useCliCommands` 交上来。
  */
 
 import ContentLoader from '@/components/feedback/ContentLoader';

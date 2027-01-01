@@ -9,7 +9,7 @@ import type { MouseEvent, ReactNode, Ref } from 'react';
  *
  * `soft` 比常规深一档（`--app-ink-soft`）：给全局顶栏这类「一直挂在界面上、又不与页面内容
  * 抢色」的控件位置用；页面标题栏、表格操作列仍走常规档。
- * `ok` 是「状态已成立」的标记绿（`--app-status-ok`）：已收录进程序坞这类「已经在里面」的按钮用。
+ * `ok` 是「状态已成立」的标记绿（`--app-status-ok`）：已收录进置物架这类「已经在里面」的按钮用。
  */
 export type FreeIconActionTone = 'normal' | 'accent' | 'danger' | 'ok' | 'soft';
 

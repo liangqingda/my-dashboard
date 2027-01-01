@@ -8,7 +8,7 @@ import { TRAIL_QUERY_PARAM } from '@/components/panels/CollectionGrid/constants'
 import { useTrailWithUrl } from '@/components/panels/CollectionGrid/hooks/useTrailUrl';
 import type { CollectionEntry } from '@/components/panels/CollectionGrid/types';
 import CollectionShell from '@/components/panels/CollectionShell';
-import { useNoteDock } from '@/dock/hooks/useNoteDock';
+import { useNoteShelf } from '@/shelf/hooks/useNoteShelf';
 import { useNotesViewMode } from '@/hooks/useNotesViewMode';
 import { useTableSort } from '@/hooks/useTableSort';
 import { useNoteReferenceStack } from '@/hooks/useNoteReferenceStack';
@@ -143,38 +143,38 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
       `> 读取失败：${getErrorMessage(error, '读取笔记正文失败')}`,
   });
 
-  /** 列表行的程序坞能力：与预览窗 header 同一份判据（`useNoteDock`） */
-  const noteDock = useNoteDock(NOTES_STORAGE_SCOPE);
+  /** 列表行的置物架能力：与预览窗 header 同一份判据（`useNoteShelf`） */
+  const noteShelf = useNoteShelf(NOTES_STORAGE_SCOPE);
   /** 列表加载态：数据还没到，先按首屏骨架对待，别铺空列表 */
   const listLoading = loading;
   /** 当前打开的那条与打开动作：拆开取名，回调的依赖才是稳定引用（memo 表格不被击穿） */
   const { active: openedRecord, open: openNote } = activeNote;
 
   /** 行里只有记录：整篇预览按标题收，正文按笔记路径恢复 */
-  const toggleRecordDock = useCallback(
+  const toggleRecordShelf = useCallback(
     (record: TechRecord, sourceEl: HTMLElement | null) => {
-      noteDock.toggleNoteDock(
+      noteShelf.toggleNoteShelf(
         {
           relativePath: record.note,
           title: record.title,
-          /* 这一条就在当前这一层：层级的键链顺手记进快照，程序坞页的段头才点得回这一层 */
+          /* 这一条就在当前这一层：层级的键链顺手记进快照，置物架页的段头才点得回这一层 */
           trailKeys: gridTrail.actualKeys,
         },
         sourceEl,
       );
     },
-    [gridTrail.actualKeys, noteDock],
+    [gridTrail.actualKeys, noteShelf],
   );
 
   /**
-   * 打开一条记录：这一篇已经收在程序坞里时不开第二扇，由程序坞把那一扇接回来
+   * 打开一条记录：这一篇已经收在置物架里时不开第二扇，由置物架把那一扇接回来
    * （页面弹窗本来就开着时仍归页面自己，翻篇不经过这里）。
    */
   const openRecord = useCallback(
     (record: TechRecord) => {
       if (
         openedRecord === null &&
-        noteDock.openIfDocked({
+        noteShelf.openIfShelved({
           relativePath: record.note,
           title: record.title,
           trailKeys: gridTrail.actualKeys,
@@ -185,7 +185,7 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
 
       openNote(record);
     },
-    [gridTrail.actualKeys, noteDock, openNote, openedRecord],
+    [gridTrail.actualKeys, noteShelf, openNote, openedRecord],
   );
 
   /** 列表滚动容器的视口：换筛选后把滚动位置拉回顶部 */
@@ -196,7 +196,7 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
 
   /**
    * 网格里这一层的条目：文件名 + 更新时间，已掌握的末行补一句状态，悬停可复制这篇的相对路径、
-   * 收进 / 移出程序坞——与表格行尾那两颗同一份口径（复制 `record.note`，收坞按标题认篇）。
+   * 收进 / 移出置物架——与表格行尾那两颗同一份口径（复制 `record.note`，收架按标题认篇）。
    * 归档只改记录标记，这类条目仍留在原分类文件夹里，不再单独切段。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
@@ -205,19 +205,19 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
         airdrop: { name: record.note, source: 'tech' },
         tag: record.mastered ? { label: '已掌握', color: 'teal' } : undefined,
         copy: { label: '复制相对路径', text: record.note },
-        dock: {
-          docked: noteDock.dockedNoteKeys.has(record.title),
-          onToggle: (sourceEl) => toggleRecordDock(record, sourceEl),
+        shelf: {
+          shelved: noteShelf.shelvedNoteKeys.has(record.title),
+          onToggle: (sourceEl) => toggleRecordShelf(record, sourceEl),
         },
         key: record.id,
         meta: updatedAtLabel(record.updatedAt) || undefined,
         title: record.title,
         updatedMs: isoMs(record.updatedAt),
       })),
-    [levelRecords, noteDock.dockedNoteKeys, toggleRecordDock],
+    [levelRecords, noteShelf.shelvedNoteKeys, toggleRecordShelf],
   );
 
-  /** 网格里点开一条：键 → 记录，再走与表格同一套打开逻辑（已在坞里就不开第二扇） */
+  /** 网格里点开一条：键 → 记录，再走与表格同一套打开逻辑（已在架里就不开第二扇） */
   const openGridRecord = useCallback(
     (key: string) => {
       const record = levelRecords.find((item) => item.id === key);
@@ -317,7 +317,6 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
                 <NotesTable
                   categoryLabels={categoryLabels}
                   countUnit={countUnit}
-                  dockedNoteKeys={noteDock.dockedNoteKeys}
                   emptyMessage={gridEmpty.message}
                   filtered={notesFilter.active}
                   folders={gridFolders}
@@ -326,8 +325,9 @@ const TechRecords = ({ directory, children }: TechRecordsProps) => {
                   onOpen={openRecord}
                   onOpenFolder={gridTrail.openFolder}
                   onSort={sortBy}
-                  onToggleDock={toggleRecordDock}
+                  onToggleShelf={toggleRecordShelf}
                   rows={levelRecords}
+                  shelvedNoteKeys={noteShelf.shelvedNoteKeys}
                   sort={sort}
                   viewportRef={viewportRef}
                 />

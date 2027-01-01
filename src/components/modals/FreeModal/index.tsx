@@ -6,20 +6,20 @@
 import { FocusTrap, Modal } from '@mantine/core';
 import { useCallback, useRef, useState } from 'react';
 
-import { DOCK_WINDOW_Z_INDEX } from '@/dock/constants';
-import { useDockWindowOpenedFrom } from '@/dock/dock-window/opened-from-context';
-import { useDockBarShown } from '@/dock/hooks/useDockBarShown';
+import { SHELF_WINDOW_Z_INDEX } from '@/shelf/constants';
+import { useShelfWindowOpenedFrom } from '@/shelf/shelf-window/opened-from-context';
+import { useShelfBarShown } from '@/shelf/hooks/useShelfBarShown';
 import { cx } from '@/utils/cx';
 
 import BackToTopAction from './BackToTopAction';
 import HeaderTitle from './HeaderTitle';
 import { useAutoHideHeader } from './hooks/useAutoHideHeader';
 import { useDeferredListToggle } from './hooks/useDeferredListToggle';
-import { useDockNav } from './hooks/useDockNav';
-import { useDockMinimize } from './hooks/useDockMinimize';
+import { useShelfNav } from './hooks/useShelfNav';
+import { useShelfMinimize } from './hooks/useShelfMinimize';
 import { useEscapeOnFullscreenExit } from './hooks/useEscapeOnFullscreenExit';
 import { useModalClosePlan } from './hooks/useModalClosePlan';
-import { useModalDockState } from './hooks/useModalDockState';
+import { useModalShelfState } from './hooks/useModalShelfState';
 import { useModalLayerGate } from './hooks/useModalLayerGate';
 import { useModalSurfaceMotion } from './hooks/useModalSurfaceMotion';
 import { useOverlayFocusGuard } from './hooks/useOverlayFocusGuard';
@@ -45,22 +45,23 @@ export const MODAL_HEADER_SELECTOR = `.${styles.header}`;
 export const MODAL_CONTENT_SELECTOR = `.${styles.content}`;
 
 /**
- * 这扇窗是不是「某颗图标的窗」：只有点图标打开（`origin: 'dock'` 且 `dock` 唤起）才算。
- * 页面里点开、由坞窗接管的窗虽然也是 `origin: 'dock'`，但它从页面唤起——上一个 / 下一个跟着
+ * 这扇窗是不是「某颗图标的窗」：只有点图标打开（`origin: 'shelf'` 且 `shelf` 唤起）才算。
+ * 页面里点开、由架窗接管的窗虽然也是 `origin: 'shelf'`，但它从页面唤起——上一个 / 下一个跟着
  * 内容这份列表、方括号照常，也不占任何图标的「挂着 / hover」位。视频预览要拿同一份判据决定
  * 方向键去向与提示，所以判据从外壳导出，两边不各写一份。
  */
-export const useDockWindowFromIcon = (
-  origin: 'page' | 'dock' | undefined,
+export const useShelfWindowFromIcon = (
+  origin: 'page' | 'shelf' | undefined,
 ): boolean => {
-  const openedFrom = useDockWindowOpenedFrom();
+  const openedFrom = useShelfWindowOpenedFrom();
 
-  return origin === 'dock' && openedFrom === 'dock';
+  return origin === 'shelf' && openedFrom === 'shelf';
 };
 
 /** 弹窗外壳：业务侧只管标题、右侧操作与正文，header 排布与固定按钮都在这里 */
 const FreeModal = ({
   back,
+  backToTop = true,
   beforeMinimize,
   bodyClassName,
   centered = true,
@@ -73,7 +74,7 @@ const FreeModal = ({
   contentClassName,
   contentStyle,
   copy,
-  dock,
+  shelf,
   extraKeys,
   frame = 'fill',
   fullscreen,
@@ -117,31 +118,31 @@ const FreeModal = ({
    */
   const onToggleFullscreen = fullscreen?.onToggle;
 
-  /** 收坞 / 移除 / 关闭三件事的入口：header 按钮、`M`、行尾 X 各取一份 */
+  /** 收架 / 移除 / 关闭三件事的入口：header 按钮、`M`、行尾 X 各取一份 */
   const {
     canMinimize,
     canRemove,
-    collect: collectToDock,
-    contentDocked,
-    minimize: minimizeToDock,
+    collect: collectToShelf,
+    contentShelved,
+    minimize: minimizeToShelf,
     refreshEntry,
-    remove: removeFromDock,
-  } = useDockMinimize({ beforeMinimize, dock, onClose, onMinimize, opened });
+    remove: removeFromShelf,
+  } = useShelfMinimize({ beforeMinimize, shelf, onClose, onMinimize, opened });
   /**
-   * 整屏 / 网页全屏都算展开：只用来告诉程序坞「这一扇正占着整屏」，
+   * 整屏 / 网页全屏都算展开：只用来告诉置物架「这一扇正占着整屏」，
    * 方向键不再因为全屏整组收掉——交给媒体的窗（视频）仍由 `useModalShortcuts` 先吃方向键。
    */
   const fullscreenActive = fullscreen?.reportActive ?? (fullscreen?.active === true);
   /**
-   * 这扇坞窗是被页面里点开接管的：窗内上一个 / 下一个跟着页面这份列表（与页面弹窗同口径），
-   * 方括号照常翻篇、header 报内容的计数；只有点图标打开的窗才按程序坞条目排，
+   * 这扇架窗是被页面里点开接管的：窗内上一个 / 下一个跟着页面这份列表（与页面弹窗同口径），
+   * 方括号照常翻篇、header 报内容的计数；只有点图标打开的窗才按置物架条目排，
    * 「挂着哪颗图标」那套（hover 态、空格装回）也只属于后者。
    */
-  const fromIcon = useDockWindowFromIcon(dock?.origin);
-  const { backgroundDockWindow, docked, offDock, restoreOwnerEntry } =
-    useModalDockState({
+  const fromIcon = useShelfWindowFromIcon(shelf?.origin);
+  const { backgroundShelfWindow, shelved, offShelf, restoreOwnerEntry } =
+    useModalShelfState({
       canRemove,
-      dock,
+      shelf,
       fromIcon,
       fullscreenActive,
       opened,
@@ -153,14 +154,14 @@ const FreeModal = ({
   const standDown = useModalLayerGate({ opened, topLayer });
 
   /**
-   * 非全屏框体的两种档位：`fill` 与 `fixed`。**铺满档只属于从程序坞图标打开的那一扇**，
-   * 且坞条正露着（展开且有条目）时铺满它上方那一整块；尺寸跟着坞条显隐当场变。
-   * 其余一律是统一之前那一档——页面里的弹窗（含被坞窗接管的那一扇）、坞条收起时的坞窗，
-   * 都是上下同一档留白、宽度走 `size`、框体居中，底部不为一条看不见的坞条空出位置。
-   * 铺满档的几何只在这里定一次，坞窗只额外多画一枚指向图标的箭头。
+   * 非全屏框体的两种档位：`fill` 与 `fixed`。**铺满档只属于从置物架图标打开的那一扇**，
+   * 且架条正露着（展开且有条目）时铺满它上方那一整块；尺寸跟着架条显隐当场变。
+   * 其余一律是统一之前那一档——页面里的弹窗（含被架窗接管的那一扇）、架条收起时的架窗，
+   * 都是上下同一档留白、宽度走 `size`、框体居中，底部不为一条看不见的架条空出位置。
+   * 铺满档的几何只在这里定一次，架窗只额外多画一枚指向图标的箭头。
    */
-  const dockBarShown = useDockBarShown();
-  const isFill = frame === 'fill' && fromIcon && dockBarShown;
+  const shelfBarShown = useShelfBarShown();
+  const isFill = frame === 'fill' && fromIcon && shelfBarShown;
   const gapTop = isFill ? MODAL_FILL_EDGE_GAP : MODAL_FIXED_GAP;
   const gapBottom = isFill ? MODAL_FILL_BOTTOM_GAP : MODAL_FIXED_GAP;
   /**
@@ -170,9 +171,9 @@ const FreeModal = ({
    */
   const fillWidth = `calc(100vw - ${MODAL_FILL_EDGE_GAP * 2}px)`;
   const modalSize = isFill ? fillWidth : size;
-  /** 从打开点长出来、关闭缩回同一个打开点（换过篇才按现在这一条那一格）；坞窗交 Provider，这里只管页面弹窗；全屏 / 引用层不做几何位移，只淡入淡出 */
+  /** 从打开点长出来、关闭缩回同一个打开点（换过篇才按现在这一条那一格）；架窗交 Provider，这里只管页面弹窗；全屏 / 引用层不做几何位移，只淡入淡出 */
   const { isClosing, requestClose, surfaceProps } = useModalSurfaceMotion({
-    dock,
+    shelf,
     fadeOnly,
     fullscreenActive: fullscreen?.active === true,
     onClose,
@@ -180,62 +181,62 @@ const FreeModal = ({
     surfaceId,
   });
 
-  /** 关闭编排：坞窗回图标，页面弹窗回打开点（坞里已有那条时只刷新条目不飞） */
+  /** 关闭编排：架窗回图标，页面弹窗回打开点（架里已有那条时只刷新条目不飞） */
   const closeAction = useModalClosePlan({
-    dock,
-    docked,
-    minimize: minimizeToDock,
+    shelf,
+    shelved,
+    minimize: minimizeToShelf,
     onMinimize,
     refreshEntry,
     requestClose,
   });
 
   /**
-   * 收坞按钮的口径：判据是**窗里正在显示的那一条在不在坞里**（`contentDocked`），
+   * 收架按钮的口径：判据是**窗里正在显示的那一条在不在架里**（`contentShelved`），
    * 与窗挂在哪颗图标上无关。
-   * - 已收录：接约定「从程序坞移除」——只摘这颗图标，窗留在原地继续用（单键 `M` 与它同档）；
-   * - 未收录：只把条目加进坞、窗留在原地继续用（不再有「加入并关闭」那一档：
+   * - 已收录：接约定「从置物架移除」——只摘这颗图标，窗留在原地继续用（单键 `M` 与它同档）；
+   * - 未收录：只把条目加进架、窗留在原地继续用（不再有「加入并关闭」那一档：
    *   想收起来点窗自己的关闭动作，那些动作本来就会把当前内容写回条目）。
    *
    * header 横线与单键 `m` 共用这一份判定。
    */
-  const handleDockAction = useCallback(() => {
-    if (contentDocked) {
-      removeFromDock();
+  const handleShelfAction = useCallback(() => {
+    if (contentShelved) {
+      removeFromShelf();
 
       return;
     }
 
-    collectToDock();
-  }, [collectToDock, contentDocked, removeFromDock]);
+    collectToShelf();
+  }, [collectToShelf, contentShelved, removeFromShelf]);
 
-  const dockShortcut =
-    canMinimize && dock?.disabled !== true ? handleDockAction : undefined;
+  const shelfShortcut =
+    canMinimize && shelf?.disabled !== true ? handleShelfAction : undefined;
 
   /*
-   * 空格在「窗内翻到程序坞外」（图标上是「恢复到它自己那条」的 hover 态）时改走装回：
+   * 空格在「窗内翻到置物架外」（图标上是「恢复到它自己那条」的 hover 态）时改走装回：
    * 与点那颗图标同口径，既不收起也不真关；自己带空格去向设置的窗（视频预览）不吃这一条
    */
   const spaceFallback =
-    offDock && restoreOwnerOnSpace ? restoreOwnerEntry : undefined;
-  const spaceDismiss = spaceFallback ?? (docked ? closeAction : undefined);
+    offShelf && restoreOwnerOnSpace ? restoreOwnerEntry : undefined;
+  const spaceDismiss = spaceFallback ?? (shelved ? closeAction : undefined);
   /** 空格 quit 与行尾 X 同一口径：都是关闭（已收录时条目留着，移除归横线按钮） */
   const spaceClose =
     spaceAction === 'close' ? spaceFallback ?? closeAction : undefined;
   /** 方向键交给媒体（视频播放中 / 全屏的快进后退）时，header 的翻页提示不能再挂 `← / →` */
   const arrowsOwnedByMedia = onSeek !== undefined;
-  const { arrowNav: dockArrowNav, headerNav } = useDockNav(
-    dock,
+  const { arrowNav: shelfArrowNav, headerNav } = useShelfNav(
+    shelf,
     nav,
     !arrowsOwnedByMedia,
     /*
-     * 引用层（带 `back`，坞窗里临时看另一篇）不报程序坞条目翻篇与计数：
-     * 它只是父窗上叠的临时一层，header 只留返回；切坞条目仍走图标与快捷键。
+     * 引用层（带 `back`，架窗里临时看另一篇）不报置物架条目翻篇与计数：
+     * 它只是父窗上叠的临时一层，header 只留返回；切架条目仍走图标与快捷键。
      */
     fromIcon && back === undefined,
   );
   const effectiveZIndex =
-    zIndex ?? (dock?.origin === 'dock' ? DOCK_WINDOW_Z_INDEX : undefined);
+    zIndex ?? (shelf?.origin === 'shelf' ? SHELF_WINDOW_Z_INDEX : undefined);
   const escapeOverridden = Boolean(onRequestEscape);
 
   /** 整屏里的 Esc 被浏览器吞掉：业务按 `fullscreenchange` 反推上来，仍按 Esc 同一口径收场 */
@@ -295,32 +296,32 @@ const FreeModal = ({
     closeOnSpace: closeOnSpace ?? closeOnEscape,
     copy: copy?.text,
     copyMessage: copy?.message,
-    disabled: shortcutsEnabled === false || backgroundDockWindow || standDown,
+    disabled: shortcutsEnabled === false || backgroundShelfWindow || standDown,
     enabled: opened,
     /*
-     * 全屏里方向键照旧切程序坞条目；交给媒体的窗（视频）由 `useModalShortcuts` 的
+     * 全屏里方向键照旧切置物架条目；交给媒体的窗（视频）由 `useModalShortcuts` 的
      * 快进 / 后退分支先吃，轮不到这里。页面里点开接管的窗仍然把方向键留给内容。
      */
-    arrowNav: fromIcon ? dockArrowNav : undefined,
-    /* 方括号与方向键同一条路：坞窗里只切程序坞条目，方向键被媒体占去时它仍能切 */
-    bracketNav: fromIcon ? dockArrowNav : undefined,
+    arrowNav: fromIcon ? shelfArrowNav : undefined,
+    /* 方括号与方向键同一条路：架窗里只切置物架条目，方向键被媒体占去时它仍能切 */
+    bracketNav: fromIcon ? shelfArrowNav : undefined,
     extraKeys,
     nav,
     /*
-     * 程序坞窗口的方括号不翻窗内内容（改挂上面的 `bracketNav` 切程序坞条目）：
+     * 置物架窗口的方括号不翻窗内内容（改挂上面的 `bracketNav` 切置物架条目）：
      * 同一扇窗里「上一个 / 下一个」只能有一个含义。
      * 例外是页面里点开接管的那一扇——它本来就从页面唤起，方括号照常翻页面这份内容。
      */
-    navKeys: dock?.origin !== 'dock' || !fromIcon,
+    navKeys: shelf?.origin !== 'shelf' || !fromIcon,
     onCapture,
     onClose: closeAction,
     onDismiss: spaceDismiss,
-    /* 空格选了「关闭弹窗」：与行尾 X 同一口径，不经过「收回程序坞」；翻到坞外时同样先装回 */
+    /* 空格选了「关闭弹窗」：与行尾 X 同一口径，不经过「收回置物架」；翻到架外时同样先装回 */
     onSpaceClose: spaceClose,
     onRequestDelete,
     onRequestEscape,
     onSeek,
-    onToggleDock: dockShortcut,
+    onToggleShelf: shelfShortcut,
     onToggleFullscreen,
     onToggleList: listToggle === undefined ? undefined : toggleList,
     onTogglePlay: media?.onTogglePlay,
@@ -335,7 +336,7 @@ const FreeModal = ({
     }
 
     // 已收录的窗：遮罩只负责「收起」（条目保留）；没收录的普通弹窗仍按 closeOnClickOutside 关闭
-    if (docked) {
+    if (shelved) {
       closeAction();
 
       return;
@@ -380,14 +381,14 @@ const FreeModal = ({
       closeOnEscape={closeOnEscape && !escapeOverridden && !standDown}
       {...surfaceProps}
       fullScreen={fullscreen?.active ?? false}
-      /* 收坞保活的窗：关掉时留在 DOM 里，收起期间键盘与焦点陷阱一并停用 */
+      /* 收架保活的窗：关掉时留在 DOM 里，收起期间键盘与焦点陷阱一并停用 */
       keepMounted={keepMounted}
       /*
        * 保活不用 `Activity` 那套（它会把子树里的 effect 一起停掉）：视频要留着「暂停」这条
        * effect 在收起那一刻跑，所以改成藏着不卸载——`<video>` 与它的 effect 都还在。
        */
       keepMountedMode="display-none"
-      /* Esc 与空格 / 遮罩同口径：已收录的窗收回程序坞、条目保留；X 才负责连条目一起删 */
+      /* Esc 与空格 / 遮罩同口径：已收录的窗收回置物架、条目保留；X 才负责连条目一起删 */
       onClose={closeAction}
       opened={opened}
       overlayProps={{
@@ -415,8 +416,7 @@ const FreeModal = ({
           canMinimize={canMinimize}
           closeButton={closeButton}
           closeLabel={closeLabel}
-          collected={contentDocked}
-          dockDisabled={dock?.disabled === true}
+          collected={contentShelved}
           fullscreen={fullscreen}
           headerActions={headerActions}
           headerFixedLeading={headerFixedLeading}
@@ -425,7 +425,8 @@ const FreeModal = ({
           headerTail={headerTail}
           nav={headerNav}
           onClose={closeAction}
-          onDockAction={handleDockAction}
+          onShelfAction={handleShelfAction}
+          shelfDisabled={shelf?.disabled === true}
           tipDark={tipDark}
           title={title}
         />
@@ -435,7 +436,7 @@ const FreeModal = ({
        * 关窗先播收缩、播完才真正 `onClose`。组件库自己再淡一次就会和几何动画叠在一起。
        */
       transitionProps={{ duration: 0, exitDuration: 0 }}
-      trapFocus={trapFocus && !backgroundDockWindow && !standDown}
+      trapFocus={trapFocus && !backgroundShelfWindow && !standDown}
       withCloseButton={false}
       zIndex={effectiveZIndex}
     >
@@ -448,7 +449,7 @@ const FreeModal = ({
       <FocusTrap.InitialFocus />
       {children}
       {/* 只在开着时挂：关掉即卸载，重开从「没滚过」重新算 */}
-      {opened ? <BackToTopAction rootRef={rootRef} /> : null}
+      {opened && backToTop ? <BackToTopAction rootRef={rootRef} /> : null}
     </Modal>
   );
 };

@@ -28,7 +28,7 @@ export type UseStudyNotesResult = {
 type UseStudyNotesOptions = {
   scope: StudyScope;
   /**
-   * 程序坞后备路径用：命中列表索引缓存就直接铺状态、不再请求。
+   * 置物架后备路径用：命中列表索引缓存就直接铺状态、不再请求。
    * 页面自己不传——进页面、刷新都直取最新，并把结果回写缓存。
    */
   preferCache?: boolean;
@@ -46,7 +46,7 @@ export const useStudyNotes = ({
   scope,
   preferCache = false,
 }: UseStudyNotesOptions): UseStudyNotesResult => {
-  /** 坞窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好 */
+  /** 架窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好 */
   const [cached] = useState(() =>
     preferCache ? readIndexCache<StudyIndex>(scope) : undefined,
   );
@@ -113,7 +113,7 @@ export const useStudyNotes = ({
   }, [reload]);
 
   useEffect(() => {
-    /** 坞窗命中缓存：状态已在首帧铺好，这里不再发请求 */
+    /** 架窗命中缓存：状态已在首帧铺好，这里不再发请求 */
     if (cached === undefined) {
       reload().catch(() => {
         // 首次读取失败同样由页面展示。

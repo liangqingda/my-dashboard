@@ -40,7 +40,7 @@ const EnglishReviewNotes = () => {
   const {
     activeNote,
     collapsedGroups,
-    dockedNoteKeys,
+    shelvedNoteKeys,
     error,
     grouped,
     gridTrail,
@@ -57,7 +57,7 @@ const EnglishReviewNotes = () => {
     sort,
     sortBy,
     toggleGroup,
-    toggleNoteDock,
+    toggleNoteShelf,
     viewMode,
     visibleColumns,
   } = state;
@@ -80,7 +80,7 @@ const EnglishReviewNotes = () => {
   /**
    * 网格里这一层的条目：文件名（去掉重复的分类前缀）+ 更新时间；
    * 不在「已归档」那一格时在末行补一句「已归档」——格名已经写着「已归档」的地方不再重复。
-   * 悬停可复制这篇的相对路径、收进 / 移出程序坞，与表格行尾、看板行尾那两颗同一份口径。
+   * 悬停可复制这篇的相对路径、收进 / 移出置物架，与表格行尾、看板行尾那两颗同一份口径。
    * 分组展示时按「Markdown / 已归档」切段，与「已归档」那一列同一套判据。
    */
   const gridEntries = useMemo<CollectionEntry[]>(
@@ -98,9 +98,9 @@ const EnglishReviewNotes = () => {
               : undefined,
           airdrop: { source: 'english-notes', name: note.name },
           copy: { label: '复制相对路径', text: getNoteRelativePath(note.name) },
-          dock: {
-            docked: dockedNoteKeys.has(note.name),
-            onToggle: (sourceEl) => toggleNoteDock(note.name, sourceEl),
+          shelf: {
+            shelved: shelvedNoteKeys.has(note.name),
+            onToggle: (sourceEl) => toggleNoteShelf(note.name, sourceEl),
           },
           key: note.name,
           meta: formatDateTime(note.updatedAt) || undefined,
@@ -108,7 +108,7 @@ const EnglishReviewNotes = () => {
           updatedMs: isoMs(note.updatedAt),
         };
       }),
-    [dockedNoteKeys, gridTrail.node, toggleNoteDock],
+    [shelvedNoteKeys, gridTrail.node, toggleNoteShelf],
   );
 
   /** 网格空态：筛过没有与这一层本来就没有，说法分开 */
@@ -188,12 +188,12 @@ const EnglishReviewNotes = () => {
           >
             <NotesBoard
               columns={visibleColumns}
-              dockedNoteKeys={dockedNoteKeys}
               error={error}
               filtered={notesFilter.active}
               loading={listLoading}
               onOpen={state.openPreview}
-              onToggleDock={toggleNoteDock}
+              onToggleShelf={toggleNoteShelf}
+              shelvedNoteKeys={shelvedNoteKeys}
             />
           </div>
         ) : null}
@@ -209,7 +209,6 @@ const EnglishReviewNotes = () => {
               <NotesTable
                 collapsedGroups={collapsedGroups}
                 countUnit="篇"
-                dockedNoteKeys={dockedNoteKeys}
                 filtered={notesFilter.active}
                 folders={gridTrail.node.folders}
                 groups={groups}
@@ -217,9 +216,10 @@ const EnglishReviewNotes = () => {
                 onOpen={state.openPreview}
                 onOpenFolder={gridTrail.openFolder}
                 onSort={sortBy}
-                onToggleDock={toggleNoteDock}
                 onToggleGroup={toggleGroup}
+                onToggleShelf={toggleNoteShelf}
                 rows={rows}
+                shelvedNoteKeys={shelvedNoteKeys}
                 sort={sort}
               />
             </CollectionShell>
@@ -276,8 +276,8 @@ const EnglishReviewNotes = () => {
             : undefined
         }
         /*
-         * 引用层的去处：收进程序坞后页面这扇只是隐藏，引用层若仍开在页面上，
-         * 会被铺满的坞窗整个盖住（点了双链看起来没反应）。所以把栈顶这一层交给坞窗渲染。
+         * 引用层的去处：收进置物架后页面这扇只是隐藏，引用层若仍开在页面上，
+         * 会被铺满的架窗整个盖住（点了双链看起来没反应）。所以把栈顶这一层交给架窗渲染。
          */
         reference={
           state.referenceStack.top === undefined
@@ -307,7 +307,7 @@ const EnglishReviewNotes = () => {
         remove={canEdit ? activeNote.remove : undefined}
       />
 
-      {/* 双链引用层栈：一层层叠在主预览之上；页面自己显示时画各层，收在坞里时由坞窗画栈顶那层（见上面的 reference） */}
+      {/* 双链引用层栈：一层层叠在主预览之上；页面自己显示时画各层，收在架里时由架窗画栈顶那层（见上面的 reference） */}
       {state.referenceStack.entries.map((entry) => (
         <NotePreviewModal
           active={entry.record}

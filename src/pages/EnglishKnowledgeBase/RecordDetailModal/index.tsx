@@ -5,10 +5,10 @@ import { IconTrash } from '@tabler/icons-react';
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeModal from '@/components/modals/FreeModal';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
-import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import type { FreeModalShelf } from '@/components/modals/FreeModal/types';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
-import { recordDockId } from '@/dock/utils/dock-content';
+import { recordShelfId } from '@/shelf/utils/shelf-content';
 
 import RecordDetailBody from '../RecordDetailBody';
 
@@ -28,8 +28,8 @@ const ICON_STROKE = 1.9;
  */
 const RecordDetailModal = ({
   confirming = false,
-  dockId,
-  dockOrigin = 'page',
+  shelfId,
+  shelfOrigin = 'page',
   nav,
   onClose,
   onRequestDelete,
@@ -38,12 +38,12 @@ const RecordDetailModal = ({
 }: RecordDetailModalProps) => {
   /**
    * 全屏不记：每次打开都从普通尺寸开始，换一条记录也不重置这一次的尺寸。
-   * 程序坞恢复窗的全屏改走这一扇窗的会话态，切到下一条记录也照样铺满。
+   * 置物架恢复窗的全屏改走这一扇窗的会话态，切到下一条记录也照样铺满。
    */
   const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen({
     defaultActive: false,
     opened: recordId !== null,
-    session: dockOrigin === 'dock',
+    session: shelfOrigin === 'shelf',
   });
   /** 换块滑动是否进行中：进行中先压住正文的取数转圈，滑完再放出来 */
   const [switching, setSwitching] = useState(false);
@@ -62,22 +62,22 @@ const RecordDetailModal = ({
         };
 
   /**
-   * 程序坞描述：只存 ID 与标题，正文由恢复窗口按 ID 自取（列表摘要里的标题够撑起 header）；
+   * 置物架描述：只存 ID 与标题，正文由恢复窗口按 ID 自取（列表摘要里的标题够撑起 header）；
    * 删除确认开着时不让收。
    *
    * `id` 按当前这条记录算（图标激活、X 口径、header 计数都跟它走），
-   * 程序坞窗口另外给 `surfaceId` 让开合动画认窗。
+   * 置物架窗口另外给 `surfaceId` 让开合动画认窗。
    */
-  const dock: FreeModalDock | undefined =
+  const shelf: FreeModalShelf | undefined =
     recordId === null
       ? undefined
       : {
           disabled: confirming,
-          id: recordDockId(recordId),
+          id: recordShelfId(recordId),
           kind: 'record-detail',
-          origin: dockOrigin,
+          origin: shelfOrigin,
           snapshot: { recordId, title: title ?? '记录详情' },
-          surfaceId: dockOrigin === 'dock' ? dockId : undefined,
+          surfaceId: shelfOrigin === 'shelf' ? shelfId : undefined,
           title: title ?? '记录详情',
         };
 
@@ -91,7 +91,6 @@ const RecordDetailModal = ({
           ? undefined
           : { message: '记录 ID 已复制', text: recordId }
       }
-      dock={dock}
       fullscreen={{
         active: fullscreen,
         onToggle: toggleFullscreen,
@@ -112,6 +111,7 @@ const RecordDetailModal = ({
       onClose={onClose}
       onRequestDelete={onRequestDelete ?? null}
       opened={recordId !== null}
+      shelf={shelf}
       title={title ?? '记录详情'}
     >
       {recordId === null ? null : (

@@ -134,7 +134,7 @@ export const readStoredString = (key: string): string | null => {
 
 /**
  * 写入原始字符串；写不进去（隐私模式 / 配额写满）时静默放弃，状态只在本轮有效。
- * 返回是否真的写进去了：默认偏好不需要这个结果，程序坞这类「写失败要告诉用户」的调用方用它区分。
+ * 返回是否真的写进去了：默认偏好不需要这个结果，置物架这类「写失败要告诉用户」的调用方用它区分。
  */
 export const writeStoredString = (key: string, value: string): boolean => {
   try {

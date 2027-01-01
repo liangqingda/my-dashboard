@@ -41,7 +41,7 @@ import styles from './index.scss';
 
 const DirectoryGrid = ({
   collapsedGroups,
-  dockedMediaPaths,
+  shelvedMediaPaths,
   dragPaths,
   dropBlockedPath,
   dropTarget,
@@ -60,7 +60,7 @@ const DirectoryGrid = ({
   onDropBlank,
   onDropFolder,
   onEditEntry,
-  onMinimizeFileToDock,
+  onMinimizeFileToShelf,
   onOpenApp,
   onOpenExternalVideo,
   onOpenFolder,
@@ -69,7 +69,7 @@ const DirectoryGrid = ({
   onOpenInFinder,
   onOpenMarkdown,
   onOpenVideo,
-  onRemoveFileFromDock,
+  onRemoveFileFromShelf,
   onRequestDeleteEntry,
   onRequestUninstallApp,
   onSelectRange,
@@ -185,7 +185,6 @@ const DirectoryGrid = ({
 
   const renderFileTile = (file: FileEntry) => (
     <FileTile
-      docked={dockedMediaPaths.has(file.path)}
       dragging={dragPaths.includes(file.path)}
       durationSeconds={durations.get(file.path) ?? null}
       file={file}
@@ -195,7 +194,7 @@ const DirectoryGrid = ({
       onDragEnd={onDragEnd}
       onDragStartEntry={() => onDragStartEntry(file)}
       onEdit={() => onEditEntry(file)}
-      onMinimizeToDock={(sourceEl) => onMinimizeFileToDock(file, sourceEl)}
+      onMinimizeToShelf={(sourceEl) => onMinimizeFileToShelf(file, sourceEl)}
       onOpen={filePreviewAction(file, {
           onOpenImage,
           onOpenMarkdown,
@@ -205,7 +204,7 @@ const DirectoryGrid = ({
       onOpenInEditor={
         file.editorOpenable ? () => onOpenInEditor(file) : undefined
       }
-      onRemoveFromDock={() => onRemoveFileFromDock(file)}
+      onRemoveFromShelf={() => onRemoveFileFromShelf(file)}
       onRequestDelete={() => onRequestDeleteEntry(file.path)}
       onSetSiteBackground={() => onSetSiteBackground(file)}
       onSetWallpaper={() => onSetWallpaper(file)}
@@ -213,6 +212,7 @@ const DirectoryGrid = ({
         onTogglePending(file, sourceEl?.getBoundingClientRect())
       }
       pending={pendingSet.has(file.path)}
+      shelved={shelvedMediaPaths.has(file.path)}
       thumbSize={thumbSize}
       tipOff={tipsOff}
       videoApp={videoApp}

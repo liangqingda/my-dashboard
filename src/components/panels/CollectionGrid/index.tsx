@@ -194,16 +194,16 @@ const CollectionGrid = ({
     <GridTile
       actions={
         entry.airdrop === undefined &&
-        entry.dock === undefined &&
+        entry.shelf === undefined &&
         entry.copy === undefined ? undefined : (
           <TileActionBar className={styles.entryAction}>
             <NoteRowActions
               airdrop={entry.airdrop}
               copyLabel={entry.copy?.label}
-              docked={entry.dock?.docked}
               iconSize={ACTION_ICON_SIZE}
-              onToggleDock={entry.dock?.onToggle}
+              onToggleShelf={entry.shelf?.onToggle}
               relativePath={entry.copy?.text}
+              shelved={entry.shelf?.shelved}
               tipDark
             />
           </TileActionBar>

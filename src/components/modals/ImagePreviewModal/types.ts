@@ -102,12 +102,12 @@ export type ImagePreviewModalProps = {
   switchTick: number;
   /**
    * 这一窗是谁：页面打开的（默认）收起时要关掉页面状态；
-   * 程序坞自己恢复出来的窗口传 `dock`，再收起只是回到图标。
+   * 置物架自己恢复出来的窗口传 `shelf`，再收起只是回到图标。
    */
-  dockOrigin?: 'page' | 'dock';
+  shelfOrigin?: 'page' | 'shelf';
   /**
-   * 程序坞窗口根节点 id：恢复窗传收坞条目 id，窗内翻篇不换根节点，
+   * 置物架窗口根节点 id：恢复窗传收架条目 id，窗内翻篇不换根节点，
    * 收起动画才能继续找得到框体（「是否已收录」另按当前这张图算）；页面弹窗不传。
    */
-  dockId?: string;
+  shelfId?: string;
 };

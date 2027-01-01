@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-import type { DockDescriptor } from '@/dock/types';
+import type { ShelfDescriptor } from '@/shelf/types';
 
-/** 程序坞描述：给了它，header 的关闭按钮左边才会出现「收起到程序坞」 */
-export type FreeModalDock = DockDescriptor;
+/** 置物架描述：给了它，header 的关闭按钮左边才会出现「收起到置物架」 */
+export type FreeModalShelf = ShelfDescriptor;
 
 /**
  * 列表快捷键（`L`）的契约：三扇预览弹窗的「这一窗有哪几条」（Markdown 文件列表 / 图片列表 /
@@ -66,7 +66,7 @@ export type FreeModalFullscreen = {
    */
   showToggle?: boolean;
   /**
-   * 上报给程序坞的全屏态，默认跟随 `active`。
+   * 上报给置物架的全屏态，默认跟随 `active`。
    * 业务自己实现铺满（如视频的网页全屏）但不想让外壳也切成 Mantine 全屏时，用它单独上报。
    */
   reportActive?: boolean;
@@ -122,7 +122,7 @@ export type FreeModalProps = {
   /** 是否打开 */
   opened: boolean;
   /**
-   * `opened` 为假时是否保留框体与内容（只在程序坞「收坞不卸载」里用）：
+   * `opened` 为假时是否保留框体与内容（只在置物架「收架不卸载」里用）：
    * 内容留在 DOM 里、组件库按隐藏处理，键盘与焦点陷阱随之停用；
    * 想让媒体接着上次的实例（不重新读盘）时才传，普通弹窗关掉就该卸载。
    */
@@ -145,7 +145,7 @@ export type FreeModalProps = {
    * 显隐由外壳跟指针接管：鼠标一动浮出、静止 1s 收起；`suspended` 暂停唤出。
    */
   headerOverlay?: FreeModalHeaderOverlay;
-  /** 媒体快捷键：传了 `media`，空格切播放 / 暂停而不是关窗；`m` 仍归程序坞，静音走播放器控制栏的音量按钮 */
+  /** 媒体快捷键：传了 `media`，空格切播放 / 暂停而不是关窗；`m` 仍归置物架，静音走播放器控制栏的音量按钮 */
   media?: FreeModalMedia;
   /** header 内所有 tip 固定深底浅字、不随主题反转：媒体预览压在画面上的提示用 */
   tipDark?: boolean;
@@ -178,12 +178,12 @@ export type FreeModalProps = {
   /** 第二组操作：与第一组之间画一条竖线（如编辑流程），`headerTail` 也归这一组 */
   headerSecondary?: ReactNode;
   /**
-   * 固定操作组的开头位：与收起到程序坞 / 隔空投送 / 全屏**同一组**，排在它们左边、组间竖线右边
+   * 固定操作组的开头位：与收起到置物架 / 隔空投送 / 全屏**同一组**，排在它们左边、组间竖线右边
    * （与相邻那颗之间不画竖线）。每扇预览都有的入口（如列表）传这里，别塞进 `headerActions`。
    */
   headerFixedLeading?: ReactNode;
   /**
-   * 固定操作组的中段位：与收起到程序坞 / 全屏**同一组**，排在收坞按钮右边、全屏左边
+   * 固定操作组的中段位：与收起到置物架 / 全屏**同一组**，排在收架按钮右边、全屏左边
    * （不再多画组间竖线）。要「贴着窗口形态那几颗」的动作传这里（如隔空投送），
    * 别塞进 `headerActions`——那一组在竖线左边，与固定操作分属两组。
    */
@@ -227,13 +227,13 @@ export type FreeModalProps = {
   /** 空格是否关闭，默认跟随 `closeOnEscape`（编辑态、上层浮层开着时一起收掉） */
   closeOnSpace?: boolean;
   /**
-   * 空格触发关闭时的口径：`dismiss`（默认）是「收回程序坞」——已收录的窗条目保留；
-   * `close` 与行尾 X 同一口径，真关（坞窗连条目一起移除）。只在 `closeOnSpace` 生效时有意义。
+   * 空格触发关闭时的口径：`dismiss`（默认）是「收回置物架」——已收录的窗条目保留；
+   * `close` 与行尾 X 同一口径，真关（架窗连条目一起移除）。只在 `closeOnSpace` 生效时有意义。
    */
   spaceAction?: 'dismiss' | 'close';
   /**
-   * 窗内翻到程序坞外时空格是否先装回这一窗自己的内容（默认 `true`，与点那颗 hover 态的图标同口径）。
-   * 自己带空格去向设置的窗（视频预览：播放 / 暂停、收进程序坞、关闭弹窗）传 `false`，
+   * 窗内翻到置物架外时空格是否先装回这一窗自己的内容（默认 `true`，与点那颗 hover 态的图标同口径）。
+   * 自己带空格去向设置的窗（视频预览：播放 / 暂停、收进置物架、关闭弹窗）传 `false`，
    * 空格始终按它的设置走，不因图标处于 hover 态改口径。
    */
   restoreOwnerOnSpace?: boolean;
@@ -246,25 +246,25 @@ export type FreeModalProps = {
    */
   topLayer?: boolean;
   /**
-   * 收起到程序坞：给了它，header 关闭按钮左边固定多一颗最小化按钮，
-   * 点它 / 按单键 `M` 切它的收录状态：已收录移除、未收录加入（条目与快照由调用方给，见 `@/dock/types`）。
+   * 收起到置物架：给了它，header 关闭按钮左边固定多一颗最小化按钮，
+   * 点它 / 按单键 `M` 切它的收录状态：已收录移除、未收录加入（条目与快照由调用方给，见 `@/shelf/types`）。
    * 编辑中、上层确认开着时用 `disabled` 保留按钮位置但不让收。
    */
-  dock?: FreeModalDock;
+  shelf?: FreeModalShelf;
   /**
-   * 程序坞动画找框体用的根节点 id：与 `dock` 分开给，正文还没加载、还不能收进程序坞时
-   * 也要让恢复动画量得到框体；传了 `dock` 时默认沿用 `dock.surfaceId ?? dock.id`。
+   * 置物架动画找框体用的根节点 id：与 `shelf` 分开给，正文还没加载、还不能收进置物架时
+   * 也要让恢复动画量得到框体；传了 `shelf` 时默认沿用 `shelf.surfaceId ?? shelf.id`。
    */
   surfaceId?: string;
   /** 是否把焦点锁在弹窗里，默认是 */
   trapFocus?: boolean;
   /**
-   * 收起到程序坞前先执行（如退出整屏 / 网页全屏）：它会等 Promise 完成再测窗口落点，
+   * 收起到置物架前先执行（如退出整屏 / 网页全屏）：它会等 Promise 完成再测窗口落点，
    * 避免按全屏时的几何位置做收起动画。
    */
   beforeMinimize?: () => Promise<void> | void;
   /**
-   * 页面弹窗收进程序坞时改走它：只把弹窗隐藏、保留页面正文与编辑能力；
+   * 页面弹窗收进置物架时改走它：只把弹窗隐藏、保留页面正文与编辑能力；
    * 不传则照旧走 `onClose`。
    */
   onMinimize?: () => void;
@@ -272,15 +272,20 @@ export type FreeModalProps = {
   centered?: boolean;
   /**
    * 非全屏框体的两种档位：
-   * - `fill`（默认）：内容会长到多大说不准的阅读 / 详情 / 媒体窗用这一档。**只有从程序坞图标
-   *   打开的那一扇、且坞条露着时**才铺满坞条上方那一整块（上沿与左右贴边、下沿让开坞条、
-   *   宽度铺到视口两侧、贴下沿摆），尺寸跟着坞条显隐当场变；页面里打开的、以及坞条收起时的
-   *   坞窗，都是居中旧档（上下同一档留白、宽度走 `size`、四边描边与圆角都在）；
+   * - `fill`（默认）：内容会长到多大说不准的阅读 / 详情 / 媒体窗用这一档。**只有从置物架图标
+   *   打开的那一扇、且架条露着时**才铺满架条上方那一整块（上沿与左右贴边、下沿让开架条、
+   *   宽度铺到视口两侧、贴下沿摆），尺寸跟着架条显隐当场变；页面里打开的、以及架条收起时的
+   *   架窗，都是居中旧档（上下同一档留白、宽度走 `size`、四边描边与圆角都在）；
    * - `fixed`：固定尺寸，宽度走 `size`、高度随内容（上限同为非全屏可用高度），框体居中。
    *   只给内容量确定、明显不多的窗（确认、短表单、快捷命令这类），不跟视口长。
    */
   frame?: 'fill' | 'fixed';
-  /** 宽度档位，默认 `min(1200px, 92vw)`；铺满坞条上方时不吃它，铺到视口两侧 */
+  /**
+   * 正文滚过一段后右下角那颗「回到顶部」要不要挂，默认挂。日志、说明这类不靠翻找内容的窗
+   * 传 `false`：那颗按钮会压在 footer 的按钮上，而这里本来也没什么要收回顶部。
+   */
+  backToTop?: boolean;
+  /** 宽度档位，默认 `min(1200px, 92vw)`；铺满架条上方时不吃它，铺到视口两侧 */
   size?: number | string;
   /** 关闭按钮的 aria-label，默认「关闭」 */
   closeLabel?: string;

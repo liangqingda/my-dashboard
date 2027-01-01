@@ -43,7 +43,7 @@ export type VideoDuration = number | null;
 export type VideoOpenMode = 'preview' | 'external';
 
 /*
- * 封面档的类型住在 `@/utils/media-cover`：文件页设置面板改它，程序坞页按同一份摆瓦片，
+ * 封面档的类型住在 `@/utils/media-cover`：文件页设置面板改它，置物架页按同一份摆瓦片，
  * 两页不能各有一份枚举。这里转出给本页各瓦片组件，页面内部仍从 `../types` 取。
  */
 export type { ImageThumbStyle, VideoThumbStyle } from '@/utils/media-cover';

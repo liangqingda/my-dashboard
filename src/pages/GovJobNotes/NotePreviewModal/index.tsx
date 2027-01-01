@@ -39,7 +39,7 @@ type NotePreviewModalProps = {
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
   back?: FreeModalBack;
-  /** 这一篇所在的层级键链（不含根）：收进程序坞后，程序坞页的段头靠它直达那一层 */
+  /** 这一篇所在的层级键链（不含根）：收进置物架后，置物架页的段头靠它直达那一层 */
   trailKeys?: readonly string[];
 };
 
@@ -99,7 +99,6 @@ const NotePreviewModal = ({
     <MarkdownPreviewModal
       airdrop={active ? { name: active.name, source: 'gov-job' } : undefined}
       back={back}
-      dockable={!standalone}
       documents={documents}
       filter={filter}
       loading={loading}
@@ -113,6 +112,7 @@ const NotePreviewModal = ({
       position={position}
       relativePath={active?.name}
       sectionFocus={standalone ? undefined : GOV_JOB_SECTION_FOCUS}
+      shelvable={!standalone}
       storageScope={NOTES_STORAGE_SCOPE}
       title={active?.title ?? ''}
       topLayer={standalone}

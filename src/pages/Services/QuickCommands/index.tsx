@@ -10,16 +10,16 @@ import { IconRefresh, IconTerminal2 } from '@tabler/icons-react';
 
 import FreeIconAction from '@/components/buttons/FreeIconAction';
 import FreeModal from '@/components/modals/FreeModal';
-import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import type { FreeModalShelf } from '@/components/modals/FreeModal/types';
 
 import CommandsBody from './CommandsBody';
 import { useCliCommands } from './hooks/useCliCommands';
 
 /** 这扇窗全站只有一份：稳定 id 固定，重复收起只替换同一条 */
-const DOCK_ID = 'cli-commands:global';
+const SHELF_ID = 'cli-commands:global';
 
-const QUICK_COMMANDS_DOCK: FreeModalDock = {
-  id: DOCK_ID,
+const QUICK_COMMANDS_SHELF: FreeModalShelf = {
+  id: SHELF_ID,
   kind: 'cli-commands',
   origin: 'page',
   snapshot: {},
@@ -41,7 +41,6 @@ const QuickCommands = () => {
       </FreeIconAction>
       <FreeModal
         closeLabel="关闭全局快捷命令"
-        dock={QUICK_COMMANDS_DOCK}
         frame="fixed"
         headerActions={
           <FreeIconAction
@@ -54,6 +53,7 @@ const QuickCommands = () => {
         }
         onClose={() => setOpened(false)}
         opened={opened}
+        shelf={QUICK_COMMANDS_SHELF}
         size="min(560px, 92vw)"
         title="全局快捷命令"
       >

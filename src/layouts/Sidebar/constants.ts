@@ -1,7 +1,7 @@
 /**
  * 侧栏菜单数据：分组、先后与图标只在这里写一份。
  *
- * 视图（`index.tsx`）只负责画；程序坞页要按条目来源路由反查「技术 > 笔记」这半截归属，
+ * 视图（`index.tsx`）只负责画；置物架页要按条目来源路由反查「技术 > 笔记」这半截归属，
  * 也读这里——两处各存一张表，改个名字或换个图标就会漂。
  * 顺序就是展示顺序；分组本身没有页面，`to` 指第一个子页。
  * 按路由查找与分组判断在 `utils.ts`。
@@ -97,5 +97,5 @@ export const NAV_ITEMS: NavItem[] = [
   },
   /* 工具入口固定到侧栏底部：本身是一个菜单页，照样留在这一份里参与页面校验 */
   { key: 'tools', label: '工具', to: '/tools', icon: IconTools, pinned: true },
-  { key: 'dock', label: '程序坞', to: '/dock', icon: IconApps, pinned: true },
+  { key: 'shelf', label: '置物架', to: '/shelf', icon: IconApps, pinned: true },
 ];

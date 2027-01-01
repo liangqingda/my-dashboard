@@ -14,8 +14,8 @@ import type {
 } from '@/components/modals/ImagePreviewModal/types';
 import MarkdownPreviewModal from '@/components/modals/MarkdownPreviewModal';
 import type { MarkdownPreviewDocuments } from '@/components/modals/MarkdownPreviewModal';
-import { useProvidePreviewDockActions } from '@/dock/preview-actions/hooks/useProvidePreviewDockActions';
-import type { PreviewDockActions } from '@/dock/preview-actions/types';
+import { useProvidePreviewShelfActions } from '@/shelf/preview-actions/hooks/useProvidePreviewShelfActions';
+import type { PreviewShelfActions } from '@/shelf/preview-actions/types';
 import VideoPreviewModal from '@/components/modals/VideoPreviewModal';
 import type {
   VideoPreviewCaptureReceipt,
@@ -109,7 +109,7 @@ const FilesPreviewLayers = ({
     scope: FILES_STORAGE_SCOPE,
   });
 
-  const actions = useMemo<PreviewDockActions>(
+  const actions = useMemo<PreviewShelfActions>(
     () => ({
       blocked,
       image: {
@@ -144,7 +144,7 @@ const FilesPreviewLayers = ({
     ],
   );
 
-  useProvidePreviewDockActions(actions);
+  useProvidePreviewShelfActions(actions);
 
   /**
    * Markdown 预览的文件列表：就是页面当前目录里的这些 .md，点一条切过去（与翻篇同一条路）。
@@ -208,7 +208,6 @@ const FilesPreviewLayers = ({
       airdrop={
         markdown.activeId === null ? undefined : { path: markdown.activeId }
       }
-      dockable={false}
       documents={markdownDocuments}
       filter={previewFilter}
       loading={markdown.loading}
@@ -219,6 +218,7 @@ const FilesPreviewLayers = ({
       onRefresh={markdown.refresh}
       opened={markdown.activeId !== null}
       position={markdown.position}
+      shelvable={false}
       storageScope={FILES_STORAGE_SCOPE}
       title={markdown.activeItem?.name ?? ''}
     />

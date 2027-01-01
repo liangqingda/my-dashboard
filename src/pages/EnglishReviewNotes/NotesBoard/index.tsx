@@ -22,9 +22,9 @@ const NotesBoard = memo(({
   loading,
   error,
   filtered,
-  dockedNoteKeys,
+  shelvedNoteKeys,
   onOpen,
-  onToggleDock,
+  onToggleShelf,
 }: NotesBoardProps) => {
   /** 板上真正展示的笔记数：0 才说明整目录为空 */
   const total = columns.reduce((sum, column) => sum + column.notes.length, 0);
@@ -92,11 +92,11 @@ const NotesBoard = memo(({
                 {column.notes.map((note) => (
                   <NoteItem
                     category={column.key}
-                    docked={dockedNoteKeys.has(note.name)}
                     key={note.name}
                     note={note}
                     onOpen={onOpen}
-                    onToggleDock={onToggleDock}
+                    onToggleShelf={onToggleShelf}
+                    shelved={shelvedNoteKeys.has(note.name)}
                   />
                 ))}
               </ul>

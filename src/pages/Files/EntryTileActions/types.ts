@@ -14,8 +14,8 @@ export type EntryTileKind = 'folder' | 'file' | 'app';
 export type EntryTileActionsProps = {
   /** 这一条的本体：按钮集合按它的类型 / 分类 / 是否系统应用派生 */
   entry: FolderEntry | FileEntry | AppEntry;
-  /** 这条媒体的预览已经在程序坞里：程序坞那颗按钮换成「从程序坞移除」 */
-  docked?: boolean;
+  /** 这条媒体的预览已经在置物架里：置物架那颗按钮换成「从置物架移除」 */
+  shelved?: boolean;
   /** 重命名本条（应用没有改名入口，传了也不会画） */
   onEdit?: () => void;
   /** 请求删除本条（先弹二次确认）；应用是「卸载」，系统自带应用整组不画 */
@@ -24,10 +24,10 @@ export type EntryTileActionsProps = {
   onSetWallpaper?: () => void;
   /** 请求把这张图片设为网站背景（先弹二次确认）；只有图片条目会画这颗 */
   onSetSiteBackground?: () => void;
-  /** 直接把这条媒体加入程序坞（只有图片 / 视频会画这颗）；`sourceEl` 是飞行起点 */
-  onMinimizeToDock?: (sourceEl: HTMLElement | null) => void;
-  /** 把这条媒体从程序坞移除（这条已在坞里时，那颗按钮换这个去向） */
-  onRemoveFromDock?: () => void;
+  /** 直接把这条媒体加入置物架（只有图片 / 视频会画这颗）；`sourceEl` 是飞行起点 */
+  onMinimizeToShelf?: (sourceEl: HTMLElement | null) => void;
+  /** 把这条媒体从置物架移除（这条已在架里时，那颗按钮换这个去向） */
+  onRemoveFromShelf?: () => void;
   /** 用 VSCode 打开这个文件夹（整层作为工作目录）；只有文件夹会画这颗 */
   onOpenFolderInEditor?: () => void;
   /** 在访达中打开这个文件夹；只有文件夹会画这颗 */

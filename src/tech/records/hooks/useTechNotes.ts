@@ -18,7 +18,7 @@ const EMPTY_GROUPS: TechNotesIndex['groups'] = [];
 /** 取数选项 */
 type UseTechNotesOptions = {
   /**
-   * 程序坞后备路径用：命中列表索引缓存就直接铺状态、不再请求。
+   * 置物架后备路径用：命中列表索引缓存就直接铺状态、不再请求。
    * 页面自己不传——进页面、刷新都直取最新，并把结果回写缓存。
    */
   preferCache?: boolean;
@@ -32,7 +32,7 @@ type UseTechNotesOptions = {
 export const useTechNotes = ({
   preferCache = false,
 }: UseTechNotesOptions = {}): UseTechNotesResult => {
-  /** 坞窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好（不在 effect 里 setState） */
+  /** 架窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好（不在 effect 里 setState） */
   const [cached] = useState(() =>
     preferCache ? readIndexCache<TechNotesIndex>(NOTES_STORAGE_SCOPE) : undefined,
   );
@@ -127,7 +127,7 @@ export const useTechNotes = ({
   }, [apply, fail]);
 
   useEffect(() => {
-    /* 坞窗命中索引缓存：这一份就够定位要恢复的那一篇，不再为开窗重扫一遍仓库 */
+    /* 架窗命中索引缓存：这一份就够定位要恢复的那一篇，不再为开窗重扫一遍仓库 */
     if (cached !== undefined) {
       return undefined;
     }

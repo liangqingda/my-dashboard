@@ -31,13 +31,13 @@ import styles from './index.scss';
  * 体积旁补一枚分类图标（与表格模式同一枚），缩略图不说明它是图片类型；
  * 封面按设置面板的「视频封面」「图片封面」走：视频可摆视频帧、所选播放器的图标，
  * 或视频种类图标；图片可摆缩略图或图片种类图标（摆种类图标时不请求缩略图）。
- * 档位怎么映射成图源、图源盒收成哪一档，是文件页与程序坞页共用的一份（`@/utils/media-cover`）。
+ * 档位怎么映射成图源、图源盒收成哪一档，是文件页与置物架页共用的一份（`@/utils/media-cover`）。
  * 只摆分类图标时图源位收成与图标等大的方盒（不占 16:10 画面高盒），省下的纵向空间让文件名多排行；
  * 体积这一行是「体积 →（视频有值时）一道竖线 + 时长 → iCloud 下载徽标 / 图片分类徽标」，
  * 时长由调用方整层问好再传 `durationSeconds`（瓦片自己不请求），`null` 时整段不画。
  * 「用外部播放器打开」那颗按钮归 `EntryTileActions`，不挂在体积旁。取不到图源回落分类图标。
  * hover 时右上角浮出重命名 / 删除按钮（图片另有一颗「设为桌面墙纸」，图片 / 视频另有
- * 「加入程序坞」，另有一颗「加入 / 移出待拖拽区」），同时盖一层暗色遮罩：缩略图与视频帧都偏亮，
+ * 「加入置物架」，另有一颗「加入 / 移出待拖拽区」），同时盖一层暗色遮罩：缩略图与视频帧都偏亮，
  * 不压一层按钮和文字都看不清。遮罩盖住图源、文字与按钮浮在它上面。
  * 视频 / 图片 / Markdown（调用方传了 `onOpen`）整块可点，交给对应的预览弹窗；
  * 文本类文件（传了 `onOpenInEditor`）整块可点，交给 VSCode，hover 时补一句「点击通过 VSCode 打开」；
@@ -50,7 +50,7 @@ import styles from './index.scss';
  */
 const FileTile = memo(
   ({
-    docked = false,
+    shelved = false,
     dragging = false,
     durationSeconds = null,
     file,
@@ -59,11 +59,11 @@ const FileTile = memo(
     onDragEnd,
     onDragStartEntry,
     onEdit,
-    onMinimizeToDock,
+    onMinimizeToShelf,
     onOpen,
     onOpenExternal,
     onOpenInEditor,
-    onRemoveFromDock,
+    onRemoveFromShelf,
     onRequestDelete,
     onSetSiteBackground,
     onSetWallpaper,
@@ -162,21 +162,21 @@ const FileTile = memo(
         <GridTile
           actions={
             <EntryTileActions
-              docked={docked}
               entry={file}
               externalApp={videoApp}
               onEdit={onEdit}
-              onMinimizeToDock={onMinimizeToDock}
+              onMinimizeToShelf={onMinimizeToShelf}
               onOpenExternal={
                 onOpenExternal ? () => onOpenExternal(file.path) : undefined
               }
-              onRemoveFromDock={onRemoveFromDock}
+              onRemoveFromShelf={onRemoveFromShelf}
               onRequestDelete={() => onRequestDelete?.()}
               onSetSiteBackground={onSetSiteBackground}
               onSetWallpaper={onSetWallpaper}
               onTogglePending={onTogglePending}
               onlyPending={hideActions}
               pending={pending}
+              shelved={shelved}
             />
           }
           ariaLabel={openAriaLabel}

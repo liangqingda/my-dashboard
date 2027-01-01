@@ -45,7 +45,7 @@
   网格 hover 组、表格操作列里都有，同属 `EntryTileActions`，按钮不往媒体旁边跑。
   打开时先把网格那张缩略图挂成 `<video poster>` 摆出来，首帧解出来之前不是黑底转圈。
 - 点 Markdown 打开内置 `MarkdownPreviewModal`：正文单篇读取（iCloud 占位先下回本地），翻篇基于当前目录的
-  Markdown 列表；这一扇不接程序坞（`dockable={false}`），只做阅读，不给编辑 / 删除入口。
+  Markdown 列表；这一扇不接置物架（`shelvable={false}`），只做阅读，不给编辑 / 删除入口。
   header 带筛选：只有关键词一档，条件按文件页记一份（`files:preview-keyword`），
   与列表自己的名称筛选互不相干。
 - 文本类文件（源码 / 配置 / 纯文本 / 日志等，列表摘要里的 `editorOpenable`）点一下交给 VSCode；
@@ -56,10 +56,10 @@
   走的是中间件同一条路径校验（文件夹必须是存在的绝对路径），结果各给一条提示。
 - 条目该有哪几颗动作按钮只由 `EntryTileActions` 按 `entry` 派生一份（网格瓦片与表格行都只是它，见该组件 `README.md`），
   两套视图只决定「入口形态」（hover 浮出 / 站常态可见）与「这一页做不做」（给不给回调），不再各自判分类。
-- 图片 / 视频的程序坞按钮两套视图都有（网格 hover 在瓦片上、表格站在操作列里），按条目状态换去向：
-  这条预览已在坞里就是「从程序坞移除」，点它直接删条目，不做回飞动画；未收录才是「加入程序坞」。
-  命中判断读 `dockedMediaPaths`，移除时按加入时用的同一套条目 id 找回那一条。
-  表格行整行是 `<tr>`，拷成飞入浮块会散架，起飞点取名称格的 `data-dock-source`。
+- 图片 / 视频的置物架按钮两套视图都有（网格 hover 在瓦片上、表格站在操作列里），按条目状态换去向：
+  这条预览已在架里就是「从置物架移除」，点它直接删条目，不做回飞动画；未收录才是「加入置物架」。
+  命中判断读 `shelvedMediaPaths`，移除时按加入时用的同一套条目 id 找回那一条。
+  表格行整行是 `<tr>`，拷成飞入浮块会散架，起飞点取名称格的 `data-shelf-source`。
 - 两扇媒体预览各有一颗「加入 / 移出待拖拽区」（图片在 header、视频在控制栏；两处都排在设置类按钮之前——图片在墙纸右边、视频在设置左边），
   看大图 / 看视频时不用回网格按修饰键点，也能把当前这条收进这一批、或再点一次撤出去。
   已在里面时亮成强调色。动的时候待拖拽区不浮出来（它比预览弹窗高一层，露出来会压住画面），
@@ -150,7 +150,7 @@
   不覆盖已有截图。
 - **预览默认全屏**：全站设置里的 Markdown / 图片 / 视频三项「打开即全屏」决定页面预览打开时是否直接铺满
   （图片、视频走 `useBrowserFullscreen` 的 `autoEnter`，Markdown 走 `useModalFullscreen` 的 `defaultActive`）；
-  程序坞恢复窗不跟（始终从普通尺寸出来）；浏览器拿不到用户手势时静默停在这个尺寸，`F` 仍可手动切换。
+  置物架恢复窗不跟（始终从普通尺寸出来）；浏览器拿不到用户手势时静默停在这个尺寸，`F` 仍可手动切换。
 - **图片预览**：`GET /api/files/image?path=` 整份返回图片字节（不做 Range），只认图片扩展名
   （分类表里 `image` 那一档，不收 `.svg`），`Cache-Control: no-store`、支持 `HEAD`；
   浏览器直接把它塞进 `<img src>`，前端通过 `ImagePreviewModal` 消费。
@@ -217,7 +217,7 @@
   `GET /api/files/markdown?path=` 单篇读回（只认绝对路径与 `.md` / `.markdown`；超过 8 MB 拒收并提示改用编辑器；
   iCloud 占位先 `brctl download` 再读）。翻篇基于当前目录的 Markdown 列表，刷新只重读这一篇。
   header 带筛选：只有关键词一档，条件记在 `files:preview-keyword`。
-  文件页这一扇不接程序坞（`dockable={false}`）：坞里的 Markdown 窗按快照的 `storageScope` 分派到英语 /
+  文件页这一扇不接置物架（`shelvable={false}`）：架里的 Markdown 窗按快照的 `storageScope` 分派到英语 /
   技术 / 学习 / 公考的正文适配器，文件页的磁盘路径没有对应适配器，收进去只会恢复不出来。
 - **VSCode 打开**：列表摘要里的 `editorOpenable` 由 `files-store.ts` 按扩展名白名单给出
   （源码 / 配置 / 纯文本 / 日志等；Markdown、PDF、Office、压缩包、媒体都不在表内）。这类文件点一下调
@@ -244,7 +244,7 @@
   `videoAppBundlePath` 映射成包路径，名字为空回落 IINA），默认档只摆视频分类图标、不请求缩略图；
   图片是 `image-thumb-style` 两档——缩略图走同一个缩略图接口，默认档只摆图片分类图标。
   这三档与播放器名虽然由这一页的设置面板改，键与「哪一档摆哪种图源、盒收成哪一档」归
-  `@/utils/media-cover`（读写走 `@/hooks/useMediaCover`）：程序坞页按同一份摆瓦片，
+  `@/utils/media-cover`（读写走 `@/hooks/useMediaCover`）：置物架页按同一份摆瓦片，
   那边没有自己的设置项，改了这边两页一起换。
   视频的「用外部播放器打开」不再挂在体积旁：它就是操作组里的 `VideoOpenButton`（图标取所选播放器，
   网格 hover / 表格操作列同一颗，取不到图标就不画），体积这一行只放体积与时长。

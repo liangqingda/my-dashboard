@@ -21,13 +21,13 @@ import { fetchGovJobNotes } from '../utils/notes-api';
 const EMPTY_ITEMS: GovJobItem[] = [];
 const EMPTY_CATEGORIES: GovJobCategory[] = [];
 
-/** 快照形状：页面与坞窗都读这一份 */
+/** 快照形状：页面与架窗都读这一份 */
 type GovJobSnapshot = Awaited<ReturnType<typeof fetchGovJobNotes>>;
 
 /** 取数选项 */
 type UseGovJobNotesOptions = {
   /**
-   * 程序坞后备路径用：命中列表索引缓存就直接铺状态、不再请求。
+   * 置物架后备路径用：命中列表索引缓存就直接铺状态、不再请求。
    * 页面自己不传——进页面、刷新都直取最新，并把结果回写缓存。
    */
   preferCache?: boolean;
@@ -36,7 +36,7 @@ type UseGovJobNotesOptions = {
 export const useGovJobNotes = ({
   preferCache = false,
 }: UseGovJobNotesOptions = {}): UseGovJobNotesResult => {
-  /** 坞窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好 */
+  /** 架窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好 */
   const [cached] = useState(() =>
     preferCache ? readIndexCache<GovJobSnapshot>(NOTES_STORAGE_SCOPE) : undefined,
   );
@@ -124,7 +124,7 @@ export const useGovJobNotes = ({
   }, [apply, fail]);
 
   useEffect(() => {
-    /** 坞窗命中缓存：状态已在首帧铺好，这里不再发请求。 */
+    /** 架窗命中缓存：状态已在首帧铺好，这里不再发请求。 */
     if (cached !== undefined) {
       return undefined;
     }

@@ -18,8 +18,8 @@ import type {
 
 /** 列表区入参：网格与表格共用同一套数据与事件 */
 export type FilesEntriesProps = {
-  /** 预览已经在程序坞里的媒体路径：网格瓦片据此换成「从程序坞移除」 */
-  dockedMediaPaths: ReadonlySet<string>;
+  /** 预览已经在置物架里的媒体路径：网格瓦片据此换成「从置物架移除」 */
+  shelvedMediaPaths: ReadonlySet<string>;
   /** 当前拖拽源条目路径；null 表示没在拖拽 */
   /** 正在被拖走的条目路径（直接拖模式下可能是一批） */
   dragPaths: string[];
@@ -113,10 +113,10 @@ export type FilesEntriesProps = {
   onSetWallpaper: (file: FileEntry) => void;
   /** 请求把某张图片设为网站背景（先弹二次确认；列表与表格共用同一颗按钮） */
   onSetSiteBackground: (file: FileEntry) => void;
-  /** 把某条媒体直接收进程序坞（网格瓦片 hover 时的按钮） */
-  onMinimizeFileToDock: (file: FileEntry, sourceEl: HTMLElement | null) => void;
-  /** 把某条媒体从程序坞移除（同一条已在坞里时，那颗按钮换这个去向） */
-  onRemoveFileFromDock: (file: FileEntry) => void;
+  /** 把某条媒体直接收进置物架（网格瓦片 hover 时的按钮） */
+  onMinimizeFileToShelf: (file: FileEntry, sourceEl: HTMLElement | null) => void;
+  /** 把某条媒体从置物架移除（同一条已在架里时，那颗按钮换这个去向） */
+  onRemoveFileFromShelf: (file: FileEntry) => void;
   /** 请求卸载某个应用 */
   onRequestUninstallApp: (app: AppEntry) => void;
 };

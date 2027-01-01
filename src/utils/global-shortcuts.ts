@@ -14,11 +14,11 @@ export type GlobalShortcut = {
   keys: readonly string[];
 };
 
-/** 程序坞开合的单键：大小写都认，不在输入框里生效 */
-export const DOCK_TOGGLE_KEY = 'j';
+/** 置物架开合的单键：大小写都认，不在输入框里生效 */
+export const SHELF_TOGGLE_KEY = 'j';
 
 /** 全站快捷键速查：顶栏设置面板按这一份列，顺序就是展示顺序 */
 export const GLOBAL_SHORTCUTS: readonly GlobalShortcut[] = [
-  { action: '展开 / 收起程序坞（全屏时也可用）', keys: ['J'] },
-  { action: '切换程序坞窗口', keys: ['⌘←', '⌘→'] },
+  { action: '展开 / 收起置物架（全屏时也可用）', keys: ['J'] },
+  { action: '切换置物架窗口', keys: ['⌘←', '⌘→'] },
 ];

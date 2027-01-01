@@ -13,7 +13,7 @@ import type {
 
 /** 控制栏右侧操作组入参 */
 export type VideoFooterActionsProps = {
-  /** 当前目录里的视频（选集列表，顺序即翻篇顺序）；坞恢复窗可能是坞条目格子 */
+  /** 当前目录里的视频（选集列表，顺序即翻篇顺序）；架恢复窗可能是架条目格子 */
   items: readonly PreviewItem[];
   /** 正在播放的条目 id */
   activeId: string;
@@ -23,13 +23,13 @@ export type VideoFooterActionsProps = {
   onSelect: (id: string) => void;
   /** 截图正在落盘：相机按钮转圈 */
   capturing: boolean;
-  /** 截当前一帧（与 `Enter` 同一口径）；不传则没有相机按钮（程序坞窗口里不能落盘） */
+  /** 截当前一帧（与 `Enter` 同一口径）；不传则没有相机按钮（置物架窗口里不能落盘） */
   onCapture?: () => void;
   /** 用外部播放器打开当前视频；不传则没有这颗按钮 */
   onOpenExternal?: () => void;
   /** 外部播放器名称（跟设置里选的应用走），只用于按钮提示 */
   externalApp?: string;
-  /** 弹层层级：程序坞窗口里把设置 / 选集弹层抬到窗口之上 */
+  /** 弹层层级：置物架窗口里把设置 / 选集弹层抬到窗口之上 */
   popoverZIndex?: number;
   /** 设置面板是否展开 */
   settingsOpen: boolean;
@@ -47,8 +47,8 @@ export type VideoFooterActionsProps = {
   settings: VideoPreviewSettings;
   /** 各字段的改法 */
   settingsSetters: VideoSettingsSetters;
-  /** 这扇窗是程序坞恢复出来的：设置里不出现方向键去向，速查里也不列 `[` / `]` */
-  dockWindow: boolean;
+  /** 这扇窗是置物架恢复出来的：设置里不出现方向键去向，速查里也不列 `[` / `]` */
+  shelfWindow: boolean;
   /** 调系统目录选择框选截图存放目录；返回 null 表示取消；不传则路径没有「选择目录」 */
   onPickDir?: () => Promise<string | null>;
   /** 本组按钮与弹层内所有 tip 固定深底浅字、不随主题反转 */

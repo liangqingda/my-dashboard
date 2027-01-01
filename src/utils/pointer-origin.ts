@@ -121,7 +121,7 @@ export const ensurePointerOrigin = (): void => {
 };
 
 /**
- * 读最近一次打开来源；过期的直接当作「没有来源」（程序坞恢复、代码里直接打开都属于这种）。
+ * 读最近一次打开来源；过期的直接当作「没有来源」（置物架恢复、代码里直接打开都属于这种）。
  * 只读不消费：同一 tick 里两扇窗同时打开时都能拿到同一点，不需要各自记一份。
  */
 export const readPointerOrigin = (): PointerOrigin | null => {

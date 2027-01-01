@@ -89,8 +89,8 @@ export type MarkdownPreviewModalProps = {
    */
   relativePath?: string;
   /**
-   * 这一篇所在的层级键链（不含根，与页面地址栏的 `?path=` 同一串）：只用来收进程序坞后
-   * 让程序坞页的段头能点进那一层，缺了就只是文件夹段不可点。
+   * 这一篇所在的层级键链（不含根，与页面地址栏的 `?path=` 同一串）：只用来收进置物架后
+   * 让置物架页的段头能点进那一层，缺了就只是文件夹段不可点。
    */
   trailKeys?: readonly string[];
   /**
@@ -101,8 +101,8 @@ export type MarkdownPreviewModalProps = {
   /** 关闭预览 */
   onClose: () => void;
   /**
-   * 收起到程序坞时改走它：调用方只把弹窗隐藏、保留正文状态；
-   * 不传则按旧口径走 `onClose`，程序坞窗口只用快照阅读。
+   * 收起到置物架时改走它：调用方只把弹窗隐藏、保留正文状态；
+   * 不传则按旧口径走 `onClose`，置物架窗口只用快照阅读。
    */
   onMinimize?: () => void;
   /**
@@ -112,12 +112,12 @@ export type MarkdownPreviewModalProps = {
    */
   storageScope: string;
   /**
-   * 是否允许收起到程序坞；默认 true（页面弹窗与程序坞恢复窗都走同一套）。
-   * 传 false 时主预览与子区域预览都不出「收起到程序坞」，供正文没有对应坞窗
+   * 是否允许收起到置物架；默认 true（页面弹窗与置物架恢复窗都走同一套）。
+   * 传 false 时主预览与子区域预览都不出「收起到置物架」，供正文没有对应架窗
    * 后备能力的调用方（如文件页的内置 Markdown 预览）使用——宁可没有这颗按钮，
    * 也不让收进去的窗口恢复成一扇读不到正文的空壳。阅读偏好仍按 `storageScope` 记。
    */
-  dockable?: boolean;
+  shelvable?: boolean;
   /** 上一篇；null 表示没有相邻文档 */
   onPrevious?: (() => void) | null;
   /** 下一篇；null 表示没有相邻文档 */
@@ -165,10 +165,10 @@ export type MarkdownPreviewModalProps = {
    */
   noteLink?: MarkdownPreviewNoteLink;
   /**
-   * 引用层交给程序坞窗口渲染：这扇页面弹窗收在坞里（页面自己不再渲染引用层）时，
-   * 点正文双链仍在坞窗上叠一层可返回的引用层；只由主层传，引用层不传。
+   * 引用层交给置物架窗口渲染：这扇页面弹窗收在架里（页面自己不再渲染引用层）时，
+   * 点正文双链仍在架窗上叠一层可返回的引用层；只由主层传，引用层不传。
    */
-  reference?: MarkdownPreviewDockReference;
+  reference?: MarkdownPreviewShelfReference;
   /**
    * header 最左的「返回上一层」：叠在另一扇预览弹窗之上的那一层（如正文双链点开的引用笔记）
    * 传，动作与行尾 X 同一口径——只收掉这一层，底下那一篇还留着。
@@ -180,18 +180,18 @@ export type MarkdownPreviewModalProps = {
    */
   topLayer?: boolean;
   /**
-   * 本窗的全局层级：默认走组件库的弹窗档。叠在程序坞窗口上、必须压过它时由调用方显式抬高
-   * （坞窗里画的引用层传 `DOCK_NESTED_MODAL_Z_INDEX`，与坞窗内二层弹窗同一档）。
+   * 本窗的全局层级：默认走组件库的弹窗档。叠在置物架窗口上、必须压过它时由调用方显式抬高
+   * （架窗里画的引用层传 `SHELF_NESTED_MODAL_Z_INDEX`，与架窗内二层弹窗同一档）。
    */
   zIndex?: number;
   /**
    * 这一窗是谁：页面打开的（默认）收起时要关掉页面状态；
-   * 程序坞自己恢复出来的窗口传 `dock`，再收起只是回到图标、不关掉条目。
+   * 置物架自己恢复出来的窗口传 `shelf`，再收起只是回到图标、不关掉条目。
    */
-  dockOrigin?: 'page' | 'dock';
-  /** 程序坞窗口根节点 id：恢复窗传收坞条目 id，窗内换篇不换根节点，收坞动画按它认框体 */
-  dockId?: string;
-  /** 正文就位上报：程序坞窗据此推迟开窗几何动画；页面弹窗不接，不传即可 */
+  shelfOrigin?: 'page' | 'shelf';
+  /** 置物架窗口根节点 id：恢复窗传收架条目 id，窗内换篇不换根节点，收架动画按它认框体 */
+  shelfId?: string;
+  /** 正文就位上报：置物架窗据此推迟开窗几何动画；页面弹窗不接，不传即可 */
 };
 
 /**
@@ -241,7 +241,7 @@ export type MarkdownPreviewRemoveChoice = {
  * 点一下只回一个 `onRequest`，确认层里的「确定」才回 `onConfirm`。
  *
  * 确认层画在弹窗自己身上（而不是调用方外层再挂一个），这样同一篇笔记从页面弹窗、
- * 从程序坞窗口打开都是同一份交互，不必各写一遍。
+ * 从置物架窗口打开都是同一份交互，不必各写一遍。
  */
 export type MarkdownPreviewMastered = {
   /** 是否已经归档：勾上就表示这一篇已经在归档里 */
@@ -293,14 +293,14 @@ export type MarkdownPreviewNoteLink = {
 };
 
 /**
- * 引用层交给程序坞窗口渲染的那一份（页面弹窗收在坞里时用）。
+ * 引用层交给置物架窗口渲染的那一份（页面弹窗收在架里时用）。
  *
  * 页面弹窗收起只是隐藏、状态留着（见 `onMinimize`）：这时点正文双链，引用层若仍由
- * 页面自己画，它会开在铺满的坞窗**后面**——用户看到的就是「点了没反应」。
- * 所以页面把这一层的内容与返回动作登记给坞窗，由坞窗叠在自己身上画；
+ * 页面自己画，它会开在铺满的架窗**后面**——用户看到的就是「点了没反应」。
+ * 所以页面把这一层的内容与返回动作登记给架窗，由架窗叠在自己身上画；
  * 页面那扇弹窗不再渲染同一层（同一时刻同一层只画一次）。
  */
-export type MarkdownPreviewDockReference = {
+export type MarkdownPreviewShelfReference = {
   /** 引用层的正文 */
   markdown: string | null;
   /** 正文是否还在取 */
@@ -504,7 +504,7 @@ export type MarkdownPreviewSectionFocus = {
 /**
  * 子区域预览的入口：同文档锚点指向的一节 / 折叠块里的正文。
  * 两种入口共用同一个组件，但各自记住自己的全屏、字号与目录收起；
- * 从程序坞恢复窗打开时全屏改走坞窗会话（不写存储），字号与目录收起照旧各记一套。
+ * 从置物架恢复窗打开时全屏改走架窗会话（不写存储），字号与目录收起照旧各记一套。
  */
 export type SectionPreviewVariant = 'anchor' | 'details';
 
@@ -566,8 +566,8 @@ export type PreviewWorkspaceProps = {
   /** 弹窗是否打开（没开就不跟踪滚动、也不复位） */
   opened: boolean;
   /**
-   * 这一篇的记忆键：正文阅读位置按它记，页面窗与程序坞恢复窗共用一份。
-   * 由弹窗给程序坞描述符的那条 id 派生；存在 localStorage（一天没更新即失效），不进程序坞快照。
+   * 这一篇的记忆键：正文阅读位置按它记，页面窗与置物架恢复窗共用一份。
+   * 由弹窗给置物架描述符的那条 id 派生；存在 localStorage（一天没更新即失效），不进置物架快照。
    */
   scrollMemoryKey: string;
   /** 这一篇的换块键：与 `scrollMemoryKey` 同源，换一篇时正文按滑动换过去 */
@@ -580,8 +580,8 @@ export type PreviewWorkspaceProps = {
   fullscreen: boolean;
   /** 这层预览的偏好命名空间：目录收起状态存在里面 */
   storageKey: string;
-  /** 这一窗是不是点程序坞图标打开的坞窗：续读作用范围限程序坞时，页面弹窗不读也不记阅读位置 */
-  dockWindow: boolean;
+  /** 这一窗是不是点置物架图标打开的架窗：续读作用范围限置物架时，页面弹窗不读也不记阅读位置 */
+  shelfWindow: boolean;
   /** 关键词匹配导航就绪后回传给弹窗层；卸载 / 无导航时回传 null */
   onHighlightNavigation?: (navigation: MarkdownFilterNavigation | null) => void;
   /** 正文字号的用户偏移（px） */
@@ -821,8 +821,8 @@ export type HeaderActionShortcutOptions = {
   onRefresh?: (() => void) | null;
 };
 
-/** 页面登记给程序坞窗口的一整套 Markdown 预览能力（快照只是兜底） */
-export type MarkdownDockActions = {
+/** 页面登记给置物架窗口的一整套 Markdown 预览能力（快照只是兜底） */
+export type MarkdownShelfActions = {
   /** 页面这一侧是否还挂载：为 false 时窗口改用自己读写的后备能力 */
   live?: boolean;
   /** 正文最新内容 */
@@ -848,17 +848,17 @@ export type MarkdownDockActions = {
   filter?: MarkdownPreviewFilter;
   /** 删除能力 */
   remove?: MarkdownPreviewRemove;
-  /** 归档能力：坞窗照页面那一份勾选态与确认层走，不自己另存 */
+  /** 归档能力：架窗照页面那一份勾选态与确认层走，不自己另存 */
   mastered?: MarkdownPreviewMastered;
   /** Markdown 文件列表（页面这几篇） */
   documents?: MarkdownPreviewDocuments;
   /** 正文双链内链：点 `[[id|原文]]` 打开指向的那篇笔记 */
   noteLink?: MarkdownPreviewNoteLink;
-  /** 引用层：页面收在坞里时点双链叠出来的那一层，由坞窗自己画 */
-  reference?: MarkdownPreviewDockReference;
+  /** 引用层：页面收在架里时点双链叠出来的那一层，由架窗自己画 */
+  reference?: MarkdownPreviewShelfReference;
   /** 页面偏好命名空间 */
   storageScope: string;
-  /** 隔空投送目标：坞窗照页面那一条投，恢复窗从快照里取 */
+  /** 隔空投送目标：架窗照页面那一条投，恢复窗从快照里取 */
   airdrop?: AirdropTarget;
   /** 标题 */
   title: string;

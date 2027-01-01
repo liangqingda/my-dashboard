@@ -30,10 +30,10 @@ export type NotesTableProps = {
   loading: boolean;
   /** 列表筛选是否生效：生效时空态说「没有符合条件的笔记」 */
   filtered?: boolean;
-  /** 整篇预览已经在程序坞里的笔记键（相对路径）：行尾那颗按钮据此换去向 */
-  dockedNoteKeys: ReadonlySet<string>;
+  /** 整篇预览已经在置物架里的笔记键（相对路径）：行尾那颗按钮据此换去向 */
+  shelvedNoteKeys: ReadonlySet<string>;
   /** 打开某一篇笔记的预览 */
   onOpen: (name: string) => Promise<void>;
-  /** 加入 / 移出程序坞 */
-  onToggleDock: (name: string, sourceEl: HTMLElement | null) => void;
+  /** 加入 / 移出置物架 */
+  onToggleShelf: (name: string, sourceEl: HTMLElement | null) => void;
 };

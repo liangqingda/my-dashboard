@@ -19,27 +19,27 @@
 | `loading` | `boolean`（可选） | 正文是否还在取。为 `true` 时在目录列 + 正文区之上盖一层加载遮罩、居中转圈，不渲染 Markdown，标题目录不可点，刷新与编辑入口一并收起（没有正文可编辑，也不该把空串写成一篇空文档）。打开 / 翻篇时由调用方传；**刷新不传**——刷新另盖一层整扇遮罩、正文不撤，见「刷新」 |
 | `position` | `{ index: number; total: number }`（可选） | 展示「第几 / 共几」。计数的条目范围必须与 `documents` 文件列表严格同一份（`documents.items` 与 `position.total` 同源、`index` 同序）；调用方不得让列表铺开全量、计数收窄到另一份集合 |
 | `relativePath` | `string`（可选） | 文档的相对路径（相对其记录仓库根目录）；提供后 header 出现复制图标按钮，不传则不显示。组件不拼路径，由调用方给 |
-| `trailKeys` | `string[]`（可选） | 这一篇所在的层级键链（不含根，与页面地址栏 `?path=` 同一串）：只进程序坞快照，供程序坞页段头直达那一层；不传就只是文件夹段不可点 |
-| `airdrop` | `AirdropTarget`（可选） | 这一篇对应的**本地文件**：`{ source, name }`（仓库键 + 相对路径，笔记页用）或 `{ path }`（绝对路径，文件页用，见 `src/contracts/files.ts`）；提供后 header 出现隔空投送按钮，不传则不显示。**非本地来源的预览（草稿、纯静态托管里的示例）不给这一项**，按钮就不会出现；「这台机器能不能投」由按钮自己判（macOS + 本机接口），组件不判。收坞时这一项随 `DockActions` 与快照走，见下面「隔空投送」 |
+| `trailKeys` | `string[]`（可选） | 这一篇所在的层级键链（不含根，与页面地址栏 `?path=` 同一串）：只进置物架快照，供置物架页段头直达那一层；不传就只是文件夹段不可点 |
+| `airdrop` | `AirdropTarget`（可选） | 这一篇对应的**本地文件**：`{ source, name }`（仓库键 + 相对路径，笔记页用）或 `{ path }`（绝对路径，文件页用，见 `src/contracts/files.ts`）；提供后 header 出现隔空投送按钮，不传则不显示。**非本地来源的预览（草稿、纯静态托管里的示例）不给这一项**，按钮就不会出现；「这台机器能不能投」由按钮自己判（macOS + 本机接口），组件不判。收架时这一项随 `ShelfActions` 与快照走，见下面「隔空投送」 |
 | `onClose` | `() => void` | 关闭 |
-| `onMinimize` | `() => void`（可选） | 页面弹窗「最小化到程序坞」时改走它（只隐藏弹窗、保留页面 active 状态）；不传则等同 `onClose` |
+| `onMinimize` | `() => void`（可选） | 页面弹窗「最小化到置物架」时改走它（只隐藏弹窗、保留页面 active 状态）；不传则等同 `onClose` |
 | `onPrevious` | `(() => void) \| null`（可选） | 上一篇；`null` 表示到头，按钮置灰 |
 | `onNext` | `(() => void) \| null`（可选） | 下一篇；`null` 表示到头，按钮置灰 |
 | `onRefresh` | `(() => Promise<void> \| void) \| null`（可选） | header 右侧操作组里的刷新按钮；调用方重取最新正文并回灌 `markdown`，返回 Promise 时按钮显示 loading，不传则不显示；编辑中不渲染（刷新会把草稿盖掉）。刷新期间组件给整扇弹窗盖一层遮罩（`RefreshMask`）、正文留在下面，调用方不要清空正文或置 `loading`，见「刷新」 |
 | `onSave` | `(markdown: string, original: string) => Promise<{ notice?: string }>`（可选） | original 固定为开始编辑时的原文，后台刷新不替换它。保存失败保留草稿，保存期间继续输入则以刚提交的正文为新基准。提供后才出现「编辑」；落盘由调用方实现，抛错则显示为保存失败，返回的 `notice` 追加在「已保存」提示后 |
 | `Editor` | `ComponentType<MarkdownEditorProps>`（可选） | 这一类文档的定制编辑器；不传则点「编辑」只给定制提示 |
 | `filter` | `MarkdownPreviewFilter`（可选） | 预览态的内容筛选槽：传了才出现 header 的筛选图标按钮与就近弹层；筛什么、怎么持久化由调用方给。编辑态与保存始终用未筛选的原文 |
-| `documents` | `MarkdownPreviewDocuments`（可选） | 当前篇所在分类 / 文件夹里的那几篇 Markdown：传了才出现**固定操作组**里的列表图标按钮（`headerFixedLeading`，与收坞 / 隔空投送 / 全屏同组、排在它们左边）与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现。**点图标从程序坞打开的窗**（非引用层）例外：目录下拉改列与 header 计数同一份坞条目格子（`useDockListDocuments`），点一条切到对应坞窗，不换内容篇；页面唤起接管的窗与引用层仍按这份 `documents` |
+| `documents` | `MarkdownPreviewDocuments`（可选） | 当前篇所在分类 / 文件夹里的那几篇 Markdown：传了才出现**固定操作组**里的列表图标按钮（`headerFixedLeading`，与收架 / 隔空投送 / 全屏同组、排在它们左边）与就近弹层，点一条就地换篇。列哪几篇、顺序与换篇动作都由调用方给（组件不扫盘）；`items` 为空时按钮不出现。**点图标从置物架打开的窗**（非引用层）例外：目录下拉改列与 header 计数同一份架条目格子（`useShelfListDocuments`），点一条切到对应架窗，不换内容篇；页面唤起接管的窗与引用层仍按这份 `documents` |
 | `noteLink` | `MarkdownPreviewNoteLink`（可选） | 正文双链 `[[id|原文]]` 的打开回调：点指向另一篇笔记的内链时把目标 id 交回调用方，由调用方在记录集里命中并打开；组件不认识笔记记录集，未命中由调用方降级。**候选要给全部笔记，不是筛选后的可见列表**：列表筛选只决定展示哪些行，指向被筛掉那一篇的双链照样要能打开，否则用户看到的就是「点了没反应」；命中这一步四个笔记页共用 `utils/note-link.ts` 的 `createNoteLink`（随组件入口导出）。不传则点了不动作——双链的 `note://` 不是可访问 URL，无论传没传都拦住默认导航，不会让浏览器按未知协议跳成空白页 |
 | `remove` | `{ description: string \| ((checkedKeys: readonly string[]) => string); choices?: readonly MarkdownPreviewRemoveChoice[]; confirm: (checkedKeys: readonly string[]) => Promise<void> }`（可选） | 提供后才出现 header 的删除图标按钮：点一下或按 `Delete` / `Backspace` 先弹二次确认（`DeleteConfirm`），确认后调用 `confirm`，参数是确认层说明块下方勾中的 key 数组（没传 `choices` 时为空数组）。删什么、删完怎么关弹窗与刷新列表都由调用方决定，组件只给「先问一遍」这一层与那组可选勾选项 |
-| `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header 文档段末尾的「归档」勾选框（`FreeChoice`，排在复制路径之后，与它同一组，不自带竖线）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和程序坞窗口里是同一份 |
+| `mastered` | `{ checked: boolean; disabled?: boolean; hint?: string; onRequest: () => void; confirming: boolean; mastering?: boolean; onCancel: () => void; onConfirm: () => void; dialog: { confirmLabel: string; description: string; title: string } }`（可选） | 提供后才出现 header 文档段末尾的「归档」勾选框（`FreeChoice`，排在复制路径之后，与它同一组，不自带竖线）：受控——点一下只调用 `onRequest`，组件不自己改勾选态，勾上与否完全看 `checked`。二次确认层也由本组件画（`ConfirmModal`，`opened` 跟 `confirming` 走），文案取 `dialog`，确认后调用 `onConfirm`——**组件不知道归档到哪**，只保证「点勾选框 → 先问 → 再动手」这一条链在页面弹窗和置物架窗口里是同一份 |
 | `sectionFocus` | `MarkdownPreviewSectionFocus`（可选） | 子区域预览 header 里的那个勾选框（如「只看错题」）：传了才出现，勾上后按 `apply` 裁这一段正文。`label` / `hint` / `apply` / `emptyHint` 由调用方给，`available(section)` 决定这一段出不出现——**组件不认识「错题」这类语义**；勾选态按入口记进这一层的偏好，只作用于「读」 |
 | `storageScope` | `string` | 这一页在 localStorage 里的页面标识（路由，如 `english-review-notes`，见 `@/utils/page-storage`）。字号 / 目录收起这些阅读偏好按 `<标识>:markdown-preview` 这类命名空间存：**同一个弹窗挂在不同页面时由页面传各自的标识**，组件不写死页面，否则两页会共用同一份偏好。全屏不在这里记，见下面的「全屏预览」 |
-| `dockable` | `boolean`（可选，默认 `true`） | 是否允许主预览收起到程序坞。传 `false` 时主预览不出收坞按钮、也不登记坞窗动作，阅读偏好仍按 `storageScope` 记。给正文没有对应坞窗后备能力的调用方用（如文件页的内置 Markdown 预览），避免收进去的窗恢复成读不到正文的空壳 |
+| `shelvable` | `boolean`（可选，默认 `true`） | 是否允许主预览收起到置物架。传 `false` 时主预览不出收架按钮、也不登记架窗动作，阅读偏好仍按 `storageScope` 记。给正文没有对应架窗后备能力的调用方用（如文件页的内置 Markdown 预览），避免收进去的窗恢复成读不到正文的空壳 |
 | `back` | `FreeModalBack`（可选） | header 最左的「返回上一层」：叠在另一扇预览弹窗之上的那一层（正文双链点开的引用笔记）传，动作与行尾 X 同一口径——只收掉这一层，底下那一篇还留着 |
 | `topLayer` | `boolean`（可选，默认 `false`） | 本窗叠在别的预览弹窗之上且永远在最上面：开着期间底下那扇的 Esc / 空格 / 快捷键与焦点陷阱自动让位（与二次确认层同一套判据），一次按键只关最上面那层。引用笔记叠层传 `true` |
-| `reference` | `MarkdownPreviewDockReference`（可选） | 这扇窗的引用层快照（正文 / 是否在取 / 标题 / 相对路径 / 返回 / 层内 `noteLink` / 刷新 / 阅读偏好 `storageScope` / 筛选槽）。**只给页面传给坞窗用**：登记到 `DockActions/Registry`，页面弹窗收进坞里后由坞窗照它叠出同一层引用；页面自己那扇直接画引用层，不传这一项 |
-| `zIndex` | `number`（可选） | 本窗的全局层级，默认走组件库弹窗档。叠在程序坞窗口上、必须压过它时由调用方显式抬高（坞窗里画的引用层传 `DOCK_NESTED_MODAL_Z_INDEX`，与坞窗内二层弹窗同一档） |
+| `reference` | `MarkdownPreviewShelfReference`（可选） | 这扇窗的引用层快照（正文 / 是否在取 / 标题 / 相对路径 / 返回 / 层内 `noteLink` / 刷新 / 阅读偏好 `storageScope` / 筛选槽）。**只给页面传给架窗用**：登记到 `ShelfActions/Registry`，页面弹窗收进架里后由架窗照它叠出同一层引用；页面自己那扇直接画引用层，不传这一项 |
+| `zIndex` | `number`（可选） | 本窗的全局层级，默认走组件库弹窗档。叠在置物架窗口上、必须压过它时由调用方显式抬高（架窗里画的引用层传 `SHELF_NESTED_MODAL_Z_INDEX`，与架窗内二层弹窗同一档） |
 
 ## 行为细节
 
@@ -337,8 +337,8 @@ header 阅读段里的「文档内交互方式」图标按钮（`InteractionCont
 - **嵌套浮层的边界**：子预览开着时主预览 `closeOnEscape={false}`、`trapFocus={false}`，
   让 Esc 与 Tab 先落在子预览上（子预览自己响应 Esc 关闭）；主预览的翻篇快捷键同时停用——
   那时的 `]` / → 归子预览用来切块，不该把底下那一篇偷偷换掉。页面弹窗两层都走默认 `zIndex`，
-  按挂载顺序叠放；子预览挂在坞窗子树内时，`SectionPreview` 经宿主上下文判断后抬到
-  `DOCK_NESTED_MODAL_Z_INDEX`（1001），它自己的字号弹层走 `DOCK_POPOVER_Z_INDEX`（1020），这一层不另写层级数字。
+  按挂载顺序叠放；子预览挂在架窗子树内时，`SectionPreview` 经宿主上下文判断后抬到
+  `SHELF_NESTED_MODAL_Z_INDEX`（1001），它自己的字号弹层走 `SHELF_POPOVER_Z_INDEX`（1020），这一层不另写层级数字。
 
 ### 导航
 
@@ -359,10 +359,10 @@ header 里、**标题左侧**的上一个 / 下一个图标按钮，配合快捷
 底色与描边都清掉，只留 `opacity: 0.4`）：这一排图标按钮平时是透明的，只有它突然多一块
 `--mantine-color-disabled` 的底色，看起来像「上一个被选中」。子区域预览的那两个切换按钮同一份口径。
 
-**两端不设墙**：翻篇范围是一份围着看的列表（技术笔记 / 英语笔记，页面弹窗与程序坞恢复窗同一份），
+**两端不设墙**：翻篇范围是一份围着看的列表（技术笔记 / 英语笔记，页面弹窗与置物架恢复窗同一份），
 最后一篇的下一个回到第一篇、第一篇的上一个跳到最后一篇；折回那一步仍按按下的方向播。
 落点统一走 `@/utils/step-item` 的 `stepItem`，调用方别在中途改传 `null`——只有没得可翻时
-（列表只有一条、还没取到）才传。程序坞条目那套 `←` / `→` 同一口径。
+（列表只有一条、还没取到）才传。置物架条目那套 `←` / `→` 同一口径。
 
 **按键只执行动作，不碰焦点**：键盘触发后若把焦点挪到对应按钮，按钮上会留一圈主色焦点环，
 看起来像「刚才点的是这个按钮」，还会改掉之后的 Tab 起点。视觉上的一致性交给「全站不画焦点环」：主题里
@@ -394,7 +394,7 @@ Markdown 文件列表、`[` `]` / ← → 翻篇、`c` 复制路径与 `Delete` 
 
 ### Markdown 文件列表
 
-**固定操作组的第一颗**图标（`IconFiles`，排在组间竖线右边、收坞之前——与收坞 / 隔空投送 / 全屏 / 关闭同一组；
+**固定操作组的第一颗**图标（`IconFiles`，排在组间竖线右边、收架之前——与收架 / 隔空投送 / 全屏 / 关闭同一组；
 编辑态收掉），由 `headerFixedLeading` 插槽交给外壳。
 **调用方传 `documents` 才出现**，`items` 为空时也不出现；引用层叠在主预览上、`documents` 为空，就没有这颗：
 
@@ -410,8 +410,8 @@ Markdown 文件列表、`[` `]` / ← → 翻篇、`c` 复制路径与 `Delete` 
 - 加载中照常可开：它不依赖正文，正文还在取时正好用来越过这一篇；
 - `L` 与那颗按钮同一动作（键位在 `FreeModal`，tooltip 末尾标 `（L）`）：已开列表就收起，
   开着别的弹层就切到列表；没有可列的文档时不挂这个键。加载中整组键位由外壳收掉，按钮仍可点；
-- 程序坞窗与页面同一套：页面把 `documents` 随其它能力一起登记给坞窗（`MarkdownDockActions.documents`），
-  页面不在时坞窗按摘要列表自己列一份（页面当时什么视图、怎么排的它不知道），按钮不会凭空消失。
+- 置物架窗与页面同一套：页面把 `documents` 随其它能力一起登记给架窗（`MarkdownShelfActions.documents`），
+  页面不在时架窗按摘要列表自己列一份（页面当时什么视图、怎么排的它不知道），按钮不会凭空消失。
 
 ### 复制相对路径
 
@@ -423,7 +423,7 @@ header 右侧的复制图标按钮（排在刷新之前、只在预览态出现�
 
 ### 隔空投送
 
-header 固定操作组末尾那颗（`headerFixedTail`：排在收坞按钮右边、关闭之前，与全屏 / 收坞同一组，
+header 固定操作组末尾那颗（`headerFixedTail`：排在收架按钮右边、关闭之前，与全屏 / 收架同一组，
 不占阅读操作那一簇；**调用方传 `airdrop` 才出现**）：
 
 - 点一下把**这一篇本地文件**递进系统 AirDrop 面板：网页侧没有唤起 AirDrop 的 API，真正干活的是
@@ -435,8 +435,8 @@ header 固定操作组末尾那颗（`headerFixedTail`：排在收坞按钮右�
 - 按钮本体是公共的 [`PreviewAirDrop`](../../buttons/PreviewAirDrop/README.md)（尺寸、
   「隔空投送 <文件名>」的标签都收在它那儿；颜色档跟随本窗的浅色默认档，不挂媒体浮层浅字），
   状态（发送中）、提示与错误文案归 [`AirDropButton`](../../buttons/AirDropButton/README.md)；
-- 收进程序坞后这颗按钮**跟着走**：页面这一份登记进 `DockActions`，恢复窗从快照的 `airdrop` 取
-  （见 [`src/dock/README.md`](../../../../src/dock/README.md)），否则同一篇笔记在页里能投、收坞后按钮消失。
+- 收进置物架后这颗按钮**跟着走**：页面这一份登记进 `ShelfActions`，恢复窗从快照的 `airdrop` 取
+  （见 [`src/shelf/README.md`](../../../../src/shelf/README.md)），否则同一篇笔记在页里能投、收架后按钮消失。
 
 ### 删除
 
@@ -509,9 +509,9 @@ tooltip），**调用方传 `mastered` 才出现**，编辑态与加载中随整
 - **点一下先问，确认层画在这里**：`confirming` / `mastering` / `onConfirm` / `onCancel` 由调用方给，
   弹窗自己渲染 `ConfirmModal`（标题与说明取 `mastered.dialog`）。真正的写入仍在调用方手里
   （英语挪文件、技术改记录标记）；
-  放进本组件是为了让同一篇笔记从页面弹窗、从程序坞窗口打开时是同一套交互，不必两边各挂一层确认窗；
-- **坞窗也走这份能力**：页面登记给程序坞的 `MarkdownDockActions.mastered` 就是这里的整个对象，
-  `dockOrigin="dock"` 的窗照原样透传，勾选框与确认层都在窗里工作。
+  放进本组件是为了让同一篇笔记从页面弹窗、从置物架窗口打开时是同一套交互，不必两边各挂一层确认窗；
+- **架窗也走这份能力**：页面登记给置物架的 `MarkdownShelfActions.mastered` 就是这里的整个对象，
+  `shelfOrigin="shelf"` 的窗照原样透传，勾选框与确认层都在窗里工作。
 
 ### 标题导航（左侧目录列）
 
@@ -604,7 +604,7 @@ tooltip），**调用方传 `mastered` 才出现**，编辑态与加载中随整
 
 header 右侧的图标按钮（排在刷新之后、编辑操作之前；编辑态不显示），点了把整个框体铺满视口
 （去外边距、描边与圆角），目录列跟着放宽，只放大可读高度。
-正文那一栏（1020px、居中）**不分模式**：`.prose` 自己就收好，程序坞窗、页面窗、全屏窗同一档，
+正文那一栏（1020px、居中）**不分模式**：`.prose` 自己就收好，置物架窗、页面窗、全屏窗同一档，
 窗宽出这一栏就左右让开；全屏只多放大 2px 字号。
 注意这条只属于**主预览**：子区域预览的全屏同样走外壳铺满档，正文放大口径与主预览一致；
 子区域预览没有对应的全站「打开即全屏」开关，固定从普通尺寸开始。
@@ -619,9 +619,9 @@ header 右侧的图标按钮（排在刷新之后、编辑操作之前；编辑�
   同一个键在两种状态下干不同的事，用户只会记住那一次「按了没关掉」）。要回常规大小只有一条路：
   再点一次这个图标。
 - **每次打开按全站设置 `markdownFullscreen` 决定是否铺满**（顶栏「设置 → 预览 → Markdown」）：
-  页面弹窗与程序坞恢复窗同一口径——打开时铺满就铺满、设置关着就从常规大小开始；在窗里手动点全屏只属于这一次，
+  页面弹窗与置物架恢复窗同一口径——打开时铺满就铺满、设置关着就从常规大小开始；在窗里手动点全屏只属于这一次，
   关掉重开回到设置口径，全屏不写 localStorage（见 `FreeModal` 的 `useModalFullscreen`）。
-  **程序坞恢复窗**：窗内换一篇内容时由程序坞把这一扇的铺满会话带过去，收起 / 关窗后重开回到设置口径。
+  **置物架恢复窗**：窗内换一篇内容时由置物架把这一扇的铺满会话带过去，收起 / 关窗后重开回到设置口径。
 - **编辑态不退出全屏**：进编辑（含草稿预览）只收掉切换入口（header 按钮与 `F` 键），框体仍是铺满的
   ——「怎么看」不随「是不是在编辑」变，编辑器也不会因为点了一下铅笔就缩回阅读窗大小。
   实现靠 `FreeModal` 的 `fullscreen.showToggle`（尺寸由 `active` 单独决定），不要把整个 `fullscreen` 传成空。
@@ -651,16 +651,16 @@ header 阅读段里的字号图标（排在交互之后、刷新之前；编辑�
 
 ### 阅读位置记忆（localStorage）
 
-关窗 / 收进程序坞 / 换页 / **刷新页面**后再打开**同一篇（或同一区块）**，正文回到上次读到的地方；
+关窗 / 收进置物架 / 换页 / **刷新页面**后再打开**同一篇（或同一区块）**，正文回到上次读到的地方；
 没记过才从顶部开始——与视频续播同一套口径。
 
-- 键是弹窗给程序坞描述符的那条 id（`markdown-preview:<页面标识>:<相对路径 | 标题>`），
-  所以页面弹窗与程序坞恢复窗共用同一份位置；换篇就是换一个键，各篇互不影响。
+- 键是弹窗给置物架描述符的那条 id（`markdown-preview:<页面标识>:<相对路径 | 标题>`），
+  所以页面弹窗与置物架恢复窗共用同一份位置；换篇就是换一个键，各篇互不影响。
 - 存在 localStorage 的 `app:markdown-scroll`（`utils/scroll-progress`，64 篇上限、一天过期；
-  过期与淘汰交给 `@/utils/stored-table`），**不进程序坞快照**——快照只描述开了哪些窗。
+  过期与淘汰交给 `@/utils/stored-table`），**不进置物架快照**——快照只描述开了哪些窗。
   一天没再更新过的那条，在下次读取时连数据一起删掉，不靠后台定时器。
 - 恢复在正文节点挂上后做一次（下一帧再补一次，等图片 / 字体把高度撑开），用户已经滚走就不抢回来；
-  **写存储只在离开时做一次**（关窗 / 收坞 / 换篇 / 换页）：滚动过程只留在内存里，不逐帧写 localStorage；
+  **写存储只在离开时做一次**（关窗 / 收架 / 换篇 / 换页）：滚动过程只留在内存里，不逐帧写 localStorage；
   **刷新 / 关标签页 / 切到后台**这几下不跑 React 的 effect 清理，另由 `pagehide` 与
   `visibilitychange`（hidden）在页面消失前补写一次，位置不会只因为刷新页面就丢；
   没滚过就不写，免得内容还没排完时被夹住的高度盖掉旧位置。编辑态与草稿预览看的是草稿，不把草稿的位置写进这一篇。
@@ -668,8 +668,8 @@ header 阅读段里的字号图标（排在交互之后、刷新之前；编辑�
 - **区块预览按「记忆域 + 区块 key」各记一套**（`sectionReadMemoryScope` 拼出
   `<页面标识>:<笔记名>`，再拼 `variant` 与区块 key）：同一篇的不同区块互不串，
   换块也落到那一块自己的位置；规则与整篇相同。
-- 是否还原 / 落盘由全站设置的「续读」与作用范围（`resumeScope`）共同决定：限程序坞时，
-  页面弹窗每次从顶部开始，也不把读到的位置写进记忆；程序坞恢复窗照常接上次读到的位置。
+- 是否还原 / 落盘由全站设置的「续读」与作用范围（`resumeScope`）共同决定：限置物架时，
+  页面弹窗每次从顶部开始，也不把读到的位置写进记忆；置物架恢复窗照常接上次读到的位置。
 
 ### header 与保存状态
 
@@ -687,12 +687,12 @@ header 阅读段里的字号图标（排在交互之后、刷新之前；编辑�
   两段之间由 `DocumentActions` 自己画一条竖线；**编辑流程**在 `headerSecondary`、**删除**排在第二组末尾的
   `headerTail`（删除挨着编辑，与阅读段之间由外壳画一条竖线）；
   **外壳固定操作**（Markdown 文件列表在 `headerFixedLeading`，隔空投送在 `headerFixedTail`，全屏、
-  收录由 `FreeModal` 自己给——`fullscreen` 插槽与 `dock` 描述符）——列表这颗三类预览都归这一组，
+  收录由 `FreeModal` 自己给——`fullscreen` 插槽与 `shelf` 描述符）——列表这颗三类预览都归这一组，
   所以「换哪一篇 / 哪一张」的入口位置在 Markdown 与图片预览里一致；
 - **编辑态与草稿预览只保留编辑流程这一组**（退出、预览、保存），文档段与阅读段整组不渲染——新增这类按钮
   放进 `DocumentActions`（`headerActions` 插槽）即可，`documentActionsVisible` 只在弹窗里判一次；
-- **就近弹层统一抬到 `DOCK_POPOVER_Z_INDEX`（1020）**：这组按钮的弹层都走门户，程序坞恢复窗比普通弹窗
-  高一档（1000），默认那一档会被窗口压住；1020 也压过程序坞条（1010），又不盖住通知与 tooltip；
+- **就近弹层统一抬到 `SHELF_POPOVER_Z_INDEX`（1020）**：这组按钮的弹层都走门户，置物架恢复窗比普通弹窗
+  高一档（1000），默认那一档会被窗口压住；1020 也压过置物架条（1010），又不盖住通知与 tooltip；
 - 竖分割线由 `FreeModal` 统一给（12px 短线、半透明、与按钮同轴居中，规格见 `FreeModal/README.md`）：
   一条分「阅读段 / 编辑与删除这一组」，一条分「页面操作组 / 外壳固定操作（全屏、收录）」，
   一条画在**关闭按钮 X 之前**（操作区与关闭的分界），「给关闭按钮让出的间距」跟着最后一条一起出现；
@@ -750,54 +750,54 @@ disabled 时会落到第一个图标按钮上，把复制按钮那类 focus 型 
 | header 弹层开着 | 只收弹层，弹窗留着（两层浮层不该被一下全关掉，`closeOnEscape` 由 `panel` 把关） |
 | 删除确认层开着 | 只收确认层，弹窗留着（`closeOnEscape` 由 `remove` 的 `confirming` 把关；删除中 Esc 不动作） |
 | 子区域预览开着（锚点区块 / 折叠块任一层） | 只关那一层，主弹窗留着（`closeOnEscape` 由 `interactions.subPreviewOpen` 把关） |
-| 引用层（传了 `back`，正文双链点开的另一篇） | 只收这一层、回到下面那篇（描述符带 `reference`，不参与收录，也不会把被引用那篇收进程序坞） |
+| 引用层（传了 `back`，正文双链点开的另一篇） | 只收这一层、回到下面那篇（描述符带 `reference`，不参与收录，也不会把被引用那篇收进置物架） |
 | 编辑态 / 草稿预览 | 不关，只弹「编辑中不能关闭预览」的提示（`useCloseRequest`） |
 
 **空格与 Esc 同一口径**（同样封装在 `FreeModal` 里）：非编辑态按空格即关窗，并挡掉浏览器
 「空格 = 点击当前焦点按钮」的默认行为——否则焦点留在 header 图标上时按空格会莫名翻篇 / 切全屏。
 
-### 收起到程序坞
+### 收起到置物架
 
-默认（`dockable` 不为 `false`）时 header 固定出现收坞按钮：
-已收录时是横线「最小化到程序坞」，未收录时是窗口最小化图标「收起到程序坞」；编辑中、删除确认开着、
-正文未加载时按钮置灰或不画。程序坞恢复出来的窗口带 `dockOrigin="dock"`、`dockId={entry.id}`
-（稳定条目 id，窗内换篇不换根节点，收坞动画也按它找图标），再收起只回坞、不关页面状态。
-`dockId` 同时作为 `surfaceId` 单独交给外壳：正文还在加载、`dock` 描述符暂时给不出时，
-恢复的开合动画照样量得到窗自身的根节点。`dockable={false}` 时整条链都不挂：
-`FreeModal` 没有 dock 描述符、`useDockPreviewActions` 拿到的 id 是 `undefined`，
-按下 `M` 不会收进程序坞。
+默认（`shelvable` 不为 `false`）时 header 固定出现收架按钮：
+已收录时是横线「最小化到置物架」，未收录时是窗口最小化图标「收起到置物架」；编辑中、删除确认开着、
+正文未加载时按钮置灰或不画。置物架恢复出来的窗口带 `shelfOrigin="shelf"`、`shelfId={entry.id}`
+（稳定条目 id，窗内换篇不换根节点，收架动画也按它找图标），再收起只回架、不关页面状态。
+`shelfId` 同时作为 `surfaceId` 单独交给外壳：正文还在加载、`shelf` 描述符暂时给不出时，
+恢复的开合动画照样量得到窗自身的根节点。`shelvable={false}` 时整条链都不挂：
+`FreeModal` 没有 shelf 描述符、`useShelfPreviewActions` 拿到的 id 是 `undefined`，
+按下 `M` 不会收进置物架。
 
-**程序坞内外同一套 header 操作**：页面侧通过 `useDockPreviewActions` 把 Markdown 文件列表 / 复制路径 / 筛选 / 文档内交互 / 字号 /
-刷新 / 编辑 / 删除 / 全屏 / 隔空投送等能力按 dock id 登记到 `DockActions/Registry`（模块级 store，用
+**置物架内外同一套 header 操作**：页面侧通过 `useShelfPreviewActions` 把 Markdown 文件列表 / 复制路径 / 筛选 / 文档内交互 / 字号 /
+刷新 / 编辑 / 删除 / 全屏 / 隔空投送等能力按 shelf id 登记到 `ShelfActions/Registry`（模块级 store，用
 `useSyncExternalStore` 订阅）；`MarkdownWindow` 按同一个 id 取回整套 props，所以两边的按钮顺序、
-可用态与动作一致，唯一差异是页面弹窗可能走 `onMinimize`、坞窗只回坞。
+可用态与动作一致，唯一差异是页面弹窗可能走 `onMinimize`、架窗只回架。
 
 页面卸载时登记**不删除**，只标成 `live: false` 并保留最后一次正文；`MarkdownWindow` 发现页面不在后，
-按快照 `storageScope` 分派后备 adapter：英语侧 `useDockEnglishMarkdownNote` 内部就是页面同一个
+按快照 `storageScope` 分派后备 adapter：英语侧 `useShelfEnglishMarkdownNote` 内部就是页面同一个
 `useActiveNote` + `useEnglishNotes`，按笔记名恢复正文并完成翻篇 / 保存 / 刷新 / 删除，动作与提示和页面
-同一份；技术侧 `useDockTechMarkdownNote` 用技术 `useActiveNote` + `useTechNotes` 按笔记路径恢复正文、
+同一份；技术侧 `useShelfTechMarkdownNote` 用技术 `useActiveNote` + `useTechNotes` 按笔记路径恢复正文、
 翻篇、刷新正文与归档（技术侧唯一的写动作，改记录标记、不挪文件），其余仍只读；公考侧
-`useDockGovJobMarkdownNote` 用公考 `useActiveNote` + `useGovJobNotes` 按条目路径恢复正文、翻篇与刷新正文，
+`useShelfGovJobMarkdownNote` 用公考 `useActiveNote` + `useGovJobNotes` 按条目路径恢复正文、翻篇与刷新正文，
 整扇只读（正文与复习排期由数据仓库自己的脚本写），双链同样压栈开引用层。
 英语筛选改用窗口自己的本地筛选状态，编辑沿用同一套 `Editor`，删除仍由窗口内的
-确认层完成。换页、刷新后打开坞窗，header 与翻篇都不会退回只读或指向已卸载页面的旧闭包。
-`M` 与层级见 `src/dock/README.md`。
+确认层完成。换页、刷新后打开架窗，header 与翻篇都不会退回只读或指向已卸载页面的旧闭包。
+`M` 与层级见 `src/shelf/README.md`。
 
-**收进坞里后引用层归坞窗画**：页面弹窗只是隐藏（英语侧 `onMinimize`），页面容器这一层不再可见。
-若引用层仍由页面渲染，它会开在铺满的坞窗**后面**——用户点了双链，引用笔记其实已经打开，
+**收进架里后引用层归架窗画**：页面弹窗只是隐藏（英语侧 `onMinimize`），页面容器这一层不再可见。
+若引用层仍由页面渲染，它会开在铺满的架窗**后面**——用户点了双链，引用笔记其实已经打开，
 但完全看不见，表现就是「点了没反应」。所以页面把引用层快照塞进登记的 `reference`，
-`MarkdownWindow`（`MarkdownLiveBody`）照它在坞窗之上叠一扇带 `back` / `topLayer` 的
-`MarkdownPreviewModal`，`zIndex` 取 `DOCK_NESTED_MODAL_Z_INDEX`（1001，压过坞窗的 1000）。
+`MarkdownWindow`（`MarkdownLiveBody`）照它在架窗之上叠一扇带 `back` / `topLayer` 的
+`MarkdownPreviewModal`，`zIndex` 取 `SHELF_NESTED_MODAL_Z_INDEX`（1001，压过架窗的 1000）。
 层内再点双链仍替换这一层（`reference.noteLink` 指向页面的引用层 `open`），
-返回 / `Esc` 只收这一层。页面没在坞里时（弹窗直接开在页面上），引用层由页面自己画，
-不走 `reference`——同一条口径两份渲染，`reference` 只是「把页面那层搬进坞」的桥。
+返回 / `Esc` 只收这一层。页面没在架里时（弹窗直接开在页面上），引用层由页面自己画，
+不走 `reference`——同一条口径两份渲染，`reference` 只是「把页面那层搬进架」的桥。
 
 ## 换篇动效
 
 正文块（`PreviewWorkspace` 的阅读 / 编辑区、`SectionPreview` 的区块正文）都套 `PreviewSwitch`：
 换一篇 / 换一个区块时上一块按 `@/utils/motion-slide` 的左右滑动离场（静态快照 + 滚动位置回填）、
 新一块从另一侧进来；目录列、计数浮标与加载遮罩不跟着滑。
-系统设置「切换动效」选「直接切换」或要求减少动效时原地换正文。换篇键用 `dockIdentity`，
+系统设置「切换动效」选「直接切换」或要求减少动效时原地换正文。换篇键用 `shelfIdentity`，
 区块用区块序号。
 新正文还没到时不立刻出 loading：`PreviewSwitch` 回传「正在滑」期间把转圈压住，
 滑动末段（收场前约 120ms）就放出来，换篇既不会先闪一下，也不会滑完空一拍才转圈。

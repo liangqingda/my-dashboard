@@ -5,7 +5,7 @@
  * 位置要跨收起、跨页面、跨关窗重开、刷新页面记住，所以键由调用方给「哪一篇 / 哪一块」，
  * 存在 localStorage（一天没更新即失效，见 `utils/scroll-progress`）。
  *
- * **写入只在离开时发生一次**：滚动过程只把位置留在内存里，关窗 / 收坞 / 换篇 / 换页时才落盘，
+ * **写入只在离开时发生一次**：滚动过程只把位置留在内存里，关窗 / 收架 / 换篇 / 换页时才落盘，
  * 不跟着滚动事件逐帧写 localStorage。
  *
  * 整页卸载（刷新 / 关标签页 / 切到后台被回收）不跑 React 的 effect 清理，所以另挂
@@ -30,28 +30,28 @@ type UseDocumentScrollMemoryOptions = {
    * 由正文工作区按「是否处于编辑态」给。
    */
   enabled: boolean;
-  /** 这一窗是不是点程序坞图标打开的坞窗：作用范围限程序坞时，页面弹窗不读也不记 */
-  dockWindow: boolean;
+  /** 这一窗是不是点置物架图标打开的架窗：作用范围限置物架时，页面弹窗不读也不记 */
+  shelfWindow: boolean;
 };
 
 /**
  * 正文挂载 / 换篇 / 重开时跳到这一篇上次的位置；离开时把位置写回 localStorage 一次。
  *
- * @param params 容器、内容身份、弹窗开合、是否启用与是否程序坞窗（见类型注释）
+ * @param params 容器、内容身份、弹窗开合、是否启用与是否置物架窗（见类型注释）
  */
 export const useDocumentScrollMemory = ({
   container,
-  dockWindow,
+  shelfWindow,
   enabled,
   memoryKey,
   opened,
 }: UseDocumentScrollMemoryOptions): void => {
   /**
    * 全站设置里的「续读」与作用范围：关掉只影响还原，位置照常记着（下次开回续读仍接得上）；
-   * 作用范围限程序坞时，只有程序坞恢复窗按设置还原 / 落盘，页面弹窗每次从头、也不记位置。
+   * 作用范围限置物架时，只有置物架恢复窗按设置还原 / 落盘，页面弹窗每次从头、也不记位置。
    */
   const { resumeReading, resumeScope } = useSettings().settings;
-  const resumeEnabled = resumeReading && (resumeScope === 'all' || dockWindow);
+  const resumeEnabled = resumeReading && (resumeScope === 'all' || shelfWindow);
 
   /**
    * 最近一次由这里写下的位置：它自己触发的 `scroll` 不能算「用户读到的位置」——
@@ -143,7 +143,7 @@ export const useDocumentScrollMemory = ({
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
 
-      // 关窗 / 收坞 / 换篇 / 换页：到这里才写一次存储
+      // 关窗 / 收架 / 换篇 / 换页：到这里才写一次存储
       flush();
     };
   }, [container, enabled, memoryKey, opened, resumeEnabled]);

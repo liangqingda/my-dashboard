@@ -14,13 +14,13 @@ import { fetchEnglishNotes } from '../utils/notes-api';
 const EMPTY_NOTES: NoteSummary[] = [];
 const EMPTY_CATEGORIES: NoteCategory[] = [];
 
-/** 列表快照：页面与坞窗都读这一份形状 */
+/** 列表快照：页面与架窗都读这一份形状 */
 type EnglishNotesSnapshot = Awaited<ReturnType<typeof fetchEnglishNotes>>;
 
 /** 取数选项 */
 type UseEnglishNotesOptions = {
   /**
-   * 程序坞后备路径用：命中列表索引缓存就直接铺状态、不再请求。
+   * 置物架后备路径用：命中列表索引缓存就直接铺状态、不再请求。
    * 页面自己不传——进页面、刷新都直取最新，并把结果回写缓存。
    */
   preferCache?: boolean;
@@ -34,7 +34,7 @@ type UseEnglishNotesOptions = {
 export const useEnglishNotes = ({
   preferCache = false,
 }: UseEnglishNotesOptions = {}): UseEnglishNotesResult => {
-  /** 坞窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好 */
+  /** 架窗恢复前先看缓存：一次渲染只读一次，命中就把下面的初始状态直接铺好 */
   const [cached] = useState(() =>
     preferCache
       ? readIndexCache<EnglishNotesSnapshot>(NOTES_STORAGE_SCOPE)
@@ -147,7 +147,7 @@ export const useEnglishNotes = ({
   }, []);
 
   useEffect(() => {
-    /* 坞窗命中索引缓存：这一份就够定位要恢复的那一篇，不再为开窗重扫一遍仓库 */
+    /* 架窗命中索引缓存：这一份就够定位要恢复的那一篇，不再为开窗重扫一遍仓库 */
     if (cached !== undefined) {
       return undefined;
     }

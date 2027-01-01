@@ -117,7 +117,7 @@ export const animateEnter = (
   }
 
   /*
-   * 先擦掉上一趟收窗留下的痕迹（收坞不卸载的窗会带着 `fill: both` 的动画与内联值再来一遍）：
+   * 先擦掉上一趟收窗留下的痕迹（收架不卸载的窗会带着 `fill: both` 的动画与内联值再来一遍）：
    * 取消动画后还它原样，`prefersReducedMotion` 直接放行时也不会停在半透明的收窗终态上。
    */
   content.getAnimations().forEach((animation) => animation.cancel());
@@ -128,7 +128,7 @@ export const animateEnter = (
 
   /*
    * 遮罩同理：上一趟收窗的淡出动画（`fill: both` 停在 0）还压着它，
-   * 不取消的话窗重新展开时背景不会回来——收坞不卸载的窗会复用同一个遮罩元素。
+   * 不取消的话窗重新展开时背景不会回来——收架不卸载的窗会复用同一个遮罩元素。
    */
   const overlay =
     findRoot(surfaceId)?.querySelector<HTMLElement>(MODAL_OVERLAY_SELECTOR) ??
@@ -174,7 +174,7 @@ const fadeOut = (content: HTMLElement): Animation => {
 };
 
 /**
- * 缩回落点：曲线是公共那份（`@/utils/motion-shrink`，与程序坞窗口收起 / 回列表同一段动效），
+ * 缩回落点：曲线是公共那份（`@/utils/motion-shrink`，与置物架窗口收起 / 回列表同一段动效），
  * 这里只补弹窗自己的时长与最小缩放。
  */
 const shrinkToOrigin = (content: HTMLElement, origin: MotionRect): Animation =>

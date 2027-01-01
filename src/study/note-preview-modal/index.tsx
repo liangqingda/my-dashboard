@@ -38,7 +38,7 @@ type NotePreviewModalProps = {
   standalone?: boolean;
   /** header 最左的返回上一层动作：只有叠在主预览之上的引用层传 */
   back?: FreeModalBack;
-  /** 这一篇所在的层级键链（不含根）：收进程序坞后，程序坞页的段头靠它直达那一层 */
+  /** 这一篇所在的层级键链（不含根）：收进置物架后，置物架页的段头靠它直达那一层 */
   trailKeys?: readonly string[];
 };
 
@@ -95,7 +95,7 @@ const NotePreviewModal = ({
 
   /**
    * 预览态正文的筛选：只按关键词，条件按来源（技术笔记 / 英语语法）各记一套，
-   * 与页面弹窗、程序坞后备窗共用同一份词。
+   * 与页面弹窗、置物架后备窗共用同一份词。
    */
   const filter = usePreviewKeywordFilter({
     placeholder: PREVIEW_FILTER_PLACEHOLDER,
@@ -115,10 +115,9 @@ const NotePreviewModal = ({
 
       back={back}
 
-      /* 收坞由页面弹窗自己收（与另外三个笔记页同一档）；叠在主预览上的引用层再收一层没有意义 */
-      dockable={!standalone}
-
+      /* 收架由页面弹窗自己收（与另外三个笔记页同一档）；叠在主预览上的引用层再收一层没有意义 */
       documents={documents}
+
       filter={filter}
       loading={loading}
       markdown={body ?? ''}
@@ -130,6 +129,7 @@ const NotePreviewModal = ({
       opened={opened}
       position={position}
       relativePath={active?.path}
+      shelvable={!standalone}
       storageScope={scope}
       title={active?.title ?? ''}
       topLayer={standalone}

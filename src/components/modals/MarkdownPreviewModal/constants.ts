@@ -157,7 +157,7 @@ export const SECTION_FOCUS_FIELD = 'sectionFocus';
 
 /**
  * 阅读位置记忆的容量：最多同时记这么多篇（存在 localStorage，超了丢最久没更新的那篇）。
- * 一篇只占一个数字，容量按「正常打开过的篇数」给，不跟程序坞条目上限绑在一起。
+ * 一篇只占一个数字，容量按「正常打开过的篇数」给，不跟置物架条目上限绑在一起。
  */
 export const SCROLL_MEMORY_MAX_ENTRIES = 64;
 

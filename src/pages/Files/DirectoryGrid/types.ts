@@ -25,8 +25,8 @@ export type DirectoryGridProps = {
   rows: FilesRow[];
   /** 直属文件：只用于取视频时长，顺序以 `rows` 为准 */
   files: FileEntry[];
-  /** 预览已经在程序坞里的媒体路径：瓦片据此换成「从程序坞移除」 */
-  dockedMediaPaths: ReadonlySet<string>;
+  /** 预览已经在置物架里的媒体路径：瓦片据此换成「从置物架移除」 */
+  shelvedMediaPaths: ReadonlySet<string>;
   /** 列表是否按类型分组成段展示 */
   grouped: boolean;
   /** 已收起的分组键集合；空集表示全部展开 */
@@ -128,8 +128,8 @@ export type DirectoryGridProps = {
   onSetWallpaper: (file: FileEntry) => void;
   /** 请求把某张图片设为网站背景（先弹二次确认；只有图片瓦片有这颗按钮） */
   onSetSiteBackground: (file: FileEntry) => void;
-  /** 把某条媒体直接收进程序坞（图片 / 视频瓦片 hover 时多一颗按钮） */
-  onMinimizeFileToDock: (file: FileEntry, sourceEl: HTMLElement | null) => void;
-  /** 把某条媒体从程序坞移除（同一条已在坞里时，那颗按钮换这个去向） */
-  onRemoveFileFromDock: (file: FileEntry) => void;
+  /** 把某条媒体直接收进置物架（图片 / 视频瓦片 hover 时多一颗按钮） */
+  onMinimizeFileToShelf: (file: FileEntry, sourceEl: HTMLElement | null) => void;
+  /** 把某条媒体从置物架移除（同一条已在架里时，那颗按钮换这个去向） */
+  onRemoveFileFromShelf: (file: FileEntry) => void;
 };

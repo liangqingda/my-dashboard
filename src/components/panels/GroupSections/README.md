@@ -14,7 +14,7 @@
 - **收起动画**在 `useGroupBodyAnimation`（实测高度 → `max-height` 过渡，结束再交还自然高度）；
   没有高度可动的视图（表格收起即卸载行）不接本组件，自己在段头上接 `GroupHeader`。
 - **段间距（12px）与段头段体间距（10px）都落成段头的内边距**，段容器不留 gap：
-  段头整行（含程序坞页那条能点的路径）因此长高，点击热区跟着大一圈；实现见 `index.scss` 的
+  段头整行（含置物架页那条能点的路径）因此长高，点击热区跟着大一圈；实现见 `index.scss` 的
   `.group > :first-child` 与 `.group + .group > :first-child`，两处几何与旧口径逐像素一致。
 - 服务页的列表分段（卡片内、贴合卡片内边距、段间只留一条线）仍由 `ServicesManager` 自己排：
   分隔与内边距跟卡片一致，不属于网格段这一套。
@@ -23,7 +23,7 @@
 
 | prop | 作用 |
 | --- | --- |
-| `groups` | 要铺的段：`{ key, label, labelInteractive?, count?, content }`，顺序即渲染顺序；空段调用方先剔掉。`label` 收文字或节点（节点用于路径这类段名，如程序坞页）；段名自带可点控件时给 `labelInteractive: true`，折叠只留左侧箭头（见 `GroupHeader`） |
+| `groups` | 要铺的段：`{ key, label, labelInteractive?, count?, content }`，顺序即渲染顺序；空段调用方先剔掉。`label` 收文字或节点（节点用于路径这类段名，如置物架页）；段名自带可点控件时给 `labelInteractive: true`，折叠只留左侧箭头（见 `GroupHeader`） |
 | `collapsedGroups` | 已收起的段键集合 |
 | `onToggleGroup` | 切换某一段的展开 / 收起 |
 

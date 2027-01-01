@@ -32,7 +32,7 @@ export const SETTINGS_FIELD = {
   captureCardScale: 'captureCardScale',
   captureDir: 'captureDir',
   capturePreview: 'capturePreview',
-  captureToDock: 'captureToDock',
+  captureToShelf: 'captureToShelf',
   hoverPreview: 'hoverPreview',
   previewScale: 'previewScale',
   seekStep: 'seekStep',
@@ -77,11 +77,11 @@ export const MIN_SEEK_STEP = 1;
 export const MAX_SEEK_STEP = 600;
 
 /**
- * 空格键的三种去向：播放 / 暂停（默认）、收进程序坞、关闭弹窗。
- * 旧存值 `close`（原来指「收进程序坞」）不在名单里，按不认识回落默认——语义已改，
+ * 空格键的三种去向：播放 / 暂停（默认）、收进置物架、关闭弹窗。
+ * 旧存值 `close`（原来指「收进置物架」）不在名单里，按不认识回落默认——语义已改，
  * 不做迁移（旧存值若沿用会静默变成「关闭弹窗」）。
  */
-export const SPACE_MODES = ['play', 'dock', 'quit'] as const;
+export const SPACE_MODES = ['play', 'shelf', 'quit'] as const;
 
 /** 空格键去向 */
 export type VideoSpaceMode = (typeof SPACE_MODES)[number];
@@ -119,7 +119,7 @@ export const EXPORT_DIR_CODEC: StoredFieldCodec<string> = {
 /**
  * 「缺省即开」开关的编解码：**缺省即开**——没改过设置的人第一次用就该看到效果，
  * 只有用户显式关过才为 false（`FLAG_FIELD_CODEC` 的缺省是关，不适用于这几项）。
- * 悬停帧预览、截图后显示这一张、截图后加入程序坞三项共用。
+ * 悬停帧预览、截图后显示这一张、截图后加入置物架三项共用。
  */
 export const DEFAULT_ON_CODEC: StoredFieldCodec<boolean> = {
   decode: (value) => value !== false,
@@ -127,15 +127,15 @@ export const DEFAULT_ON_CODEC: StoredFieldCodec<boolean> = {
 };
 
 /**
- * 截图进坞卡片初始占「播放器内容区」的三档比例（%）：
+ * 截图进架卡片初始占「播放器内容区」的三档比例（%）：
  * 30%（只作落点提示）、50%（默认，盖住画面一半）、70%（几乎铺满内容区）。
  */
 export const CAPTURE_CARD_SCALES = [30, 50, 70] as const;
 
-/** 截图进坞卡片的初始大小档位 */
+/** 截图进架卡片的初始大小档位 */
 export type CaptureCardScale = (typeof CAPTURE_CARD_SCALES)[number];
 
-/** 截图进坞卡片默认档位：内容区的 50% */
+/** 截图进架卡片默认档位：内容区的 50% */
 export const DEFAULT_CAPTURE_CARD_SCALE: CaptureCardScale = 50;
 
 /** 卡片档位的编解码：不认识的存值回落默认，脏值不会把卡片摆出画面 */

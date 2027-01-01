@@ -6,7 +6,7 @@
 
 - 数据、开关与回调都来自页面的预览 hook（`useVideoPreview` / `useImagePreview` / `useMarkdownPreview`）；
   这里只负责「什么状态下挂哪一扇、怎么把删除请求转给确认层」，免得页面正文被几段几乎同形的弹窗 JSX 撑大。
-- Markdown 这一扇传 `dockable={false}`：它只读文件页当前目录的单篇正文，程序坞里的 Markdown 窗
+- Markdown 这一扇传 `shelvable={false}`：它只读文件页当前目录的单篇正文，置物架里的 Markdown 窗
   按英语笔记仓库取数，收进去恢复不出来；阅读偏好仍按 `FILES_STORAGE_SCOPE` 记一套。
 - 图片 header 的墙纸 / 网站背景、两扇预览的编辑（重命名）与删除都在这里转给页面：
   弹窗只报「要当前这一条」，路径 / 名称从各自的 `activeItem` 取，重命名弹窗与确认层、列表刷新都归页面。

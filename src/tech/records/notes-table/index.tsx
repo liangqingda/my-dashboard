@@ -22,7 +22,7 @@ import styles from './index.scss';
  * 单行尾部省略；表格外观（边框、表头吸顶、行 hover）由 `FreeTable` 统一给，
  * 这里只管列宽与内容。「学习顺序」与「更新时间」两列标题可点击切换排序
  * （默认学习顺序升序，切换规则见 `useTableSort`）。
- * 操作列与英语笔记表格同一份（`NoteRowActions`）：程序坞那颗按这一篇在不在坞里换去向，
+ * 操作列与英语笔记表格同一份（`NoteRowActions`）：置物架那颗按这一篇在不在架里换去向，
  * 复制那颗给相对路径；列宽按两颗 sm 按钮预留。
  *
  * 表格与网格看同一层：当前文件夹里的分类组 / 分类排成文件夹行（公共 `CollectionFolderRow`），
@@ -34,7 +34,7 @@ const NotesTable = memo(
   ({
     categoryLabels,
     countUnit,
-    dockedNoteKeys,
+    shelvedNoteKeys,
     emptyMessage,
     filtered,
     folders,
@@ -43,7 +43,7 @@ const NotesTable = memo(
     onOpen,
     onOpenFolder,
     onSort,
-    onToggleDock,
+    onToggleShelf,
     rows,
     sort,
     viewportRef,
@@ -128,9 +128,9 @@ const NotesTable = memo(
             <NoteRowActions
               airdrop={{ name: record.note, source: 'tech' }}
               bare
-              docked={dockedNoteKeys.has(record.title)}
-              onToggleDock={(sourceEl) => onToggleDock(record, sourceEl)}
+              onToggleShelf={(sourceEl) => onToggleShelf(record, sourceEl)}
               relativePath={record.note}
+              shelved={shelvedNoteKeys.has(record.title)}
             />
           </FreeTable.ActionGroup>
         </FreeTable.ActionTd>

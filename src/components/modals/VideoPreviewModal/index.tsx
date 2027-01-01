@@ -2,14 +2,14 @@
  * 视频预览弹窗：`FreeModal` + `FreeVideo` 的 B 站式布局，播放操作收进底部控制栏，
  * 业务操作分两处：编辑（重命名）与删除在 header（同一组，排在整屏全屏左边），
  * 选集 / 截图 / 外部打开 / 设置 / 网页全屏在控制栏右侧。
- * 键盘：空格按设置（播放 / 暂停、收进程序坞、关闭弹窗），`Enter` 截图，`m` 静音，
+ * 键盘：空格按设置（播放 / 暂停、收进置物架、关闭弹窗），`Enter` 截图，`m` 静音，
  * `[` `]` 翻篇（仅页面窗），`←` `→` 快进 / 后退（页面窗可按设置改为翻篇，
- * 程序坞窗只在播放中或全屏时快进、暂停时切坞窗口），
+ * 置物架窗只在播放中或全屏时快进、暂停时切架窗口），
  * `F` 整屏全屏，`Delete` 删除，`L` 开合选集；双击画面切整屏，单击播放 / 暂停要等一个双击窗口。
  * header 与控制栏默认藏着，指针活动才浮出；设置面板含步长、空格去向、悬停帧预览开关与大小、
- * 截图目录与「截图后显示 / 进坞」（方向键去向只在页面窗出现，程序坞窗按播放 / 全屏与否自动换去向）。
- * 打开不读盘（页面窗与程序坞恢复窗同一口径）：只摆封面，播放 / 截图 / 方向键那一下才挂地址；
- * 坞窗的保活实例已经读过的不受影响（地址挂上就不再摘，见 `FreeVideo` 与 `hooks/useMediaGate`）。
+ * 截图目录与「截图后显示 / 进架」（方向键去向只在页面窗出现，置物架窗按播放 / 全屏与否自动换去向）。
+ * 打开不读盘（页面窗与置物架恢复窗同一口径）：只摆封面，播放 / 截图 / 方向键那一下才挂地址；
+ * 架窗的保活实例已经读过的不受影响（地址挂上就不再摘，见 `FreeVideo` 与 `hooks/useMediaGate`）。
  */
 
 import { useRef, useState } from 'react';
@@ -19,15 +19,15 @@ import FreeVideo from '@/components/file-preview/FreeVideo';
 import { VIDEO_CONTROLS_SELECTOR } from '@/components/file-preview/FreeVideo/constants';
 import PreviewAirDrop from '@/components/buttons/PreviewAirDrop';
 import { useBrowserFullscreen } from '@/hooks/useBrowserFullscreen';
-import FreeModal, { MODAL_HEADER_SELECTOR, useDockWindowFromIcon } from '@/components/modals/FreeModal';
-import { useDockShelfItems } from '@/components/modals/FreeModal/hooks/useDockShelfItems';
+import FreeModal, { MODAL_HEADER_SELECTOR, useShelfWindowFromIcon } from '@/components/modals/FreeModal';
+import { useShelfStepList } from '@/components/modals/FreeModal/hooks/useShelfStepList';
 import PreviewSwitch from '@/components/panels/PreviewSwitch';
 import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useSettings } from '@/settings/hooks/useSettings';
 import { cx } from '@/utils/cx';
 
 import { useAnchorPlayer } from './hooks/useAnchorPlayer';
-import { useCaptureDock } from './hooks/useCaptureDock';
+import { useCaptureShelf } from './hooks/useCaptureShelf';
 import { useDeletePause } from './hooks/useDeletePause';
 import { useParkedMediaLoad } from './hooks/useParkedMediaLoad';
 import { usePlaybackControls } from './hooks/usePlaybackControls';
@@ -42,7 +42,7 @@ import { useVideoSettings } from './hooks/useVideoSettings';
 import { useVideoStepNav } from './hooks/useVideoStepNav';
 import { useVideoViewport } from './hooks/useVideoViewport';
 import type { VideoPreviewModalProps } from './types';
-import { createVideoDock } from './utils/dock';
+import { createVideoShelf } from './utils/shelf';
 import VideoFooterActions from './VideoFooterActions';
 import VideoHeaderActions from './VideoHeaderActions';
 
@@ -52,8 +52,8 @@ const VideoPreviewModal = ({
   activeId,
   airdrop = false,
   blocked = false,
-  dockId,
-  dockOrigin = 'page',
+  shelfId,
+  shelfOrigin = 'page',
   externalApp,
   items,
   keepMounted = false,
@@ -86,24 +86,24 @@ const VideoPreviewModal = ({
   /** 当前可见那一支的元素：可见的那支才挂上来，键盘、截图、静音、停泊暂停都读它 */
   const videoRef = useRef<HTMLVideoElement | null>(null);
   /**
-   * 打开不读盘：只摆封面，第一次真要画面（播放 / 截图 / 方向键）才挂地址——坞窗与页面窗同一口径。
-   * 收坞保活的那一扇（`keepMounted`）由闸门留着放行（`persist`），接回来仍带着缓冲。
+   * 打开不读盘：只摆封面，第一次真要画面（播放 / 截图 / 方向键）才挂地址——架窗与页面窗同一口径。
+   * 收架保活的那一扇（`keepMounted`）由闸门留着放行（`persist`），接回来仍带着缓冲。
    */
   const mediaGate = useMediaGate({ lazy: true, opened, onReady: onMediaReady, persist: keepMounted, videoRef });
 
-  /** 全站设置里的「续播」与作用范围：关掉时程序坞窗接回来也要回片头（见 `useRestartOnOpen`） */
+  /** 全站设置里的「续播」与作用范围：关掉时置物架窗接回来也要回片头（见 `useRestartOnOpen`） */
   const { resumePlayback, resumeScope, videoFullscreen } = useSettings().settings;
-  /** 只有点图标打开的才是坞窗口径；页面点开接管的按页面窗算（翻篇切页面列表、方括号照常） */
-  const dockWindow = useDockWindowFromIcon(dockOrigin);
-  /** 点图标恢复的坞窗：目录下拉与计数同一份坞格子；页面唤起回退媒体批次 */
-  const shelfList = useDockShelfItems({ origin: dockOrigin, id: dockId, surfaceId: dockId }, dockWindow);
-  /** 当前这一窗是否被续播设置覆盖：限程序坞时只有坞窗接得上旧进度 */
-  const resumeInScope = resumeScope === 'all' || dockWindow;
+  /** 只有点图标打开的才是架窗口径；页面点开接管的按页面窗算（翻篇切页面列表、方括号照常） */
+  const shelfWindow = useShelfWindowFromIcon(shelfOrigin);
+  /** 点图标恢复的架窗：目录下拉与计数同一份架格子；页面唤起回退媒体批次 */
+  const stepList = useShelfStepList({ origin: shelfOrigin, id: shelfId, surfaceId: shelfId }, shelfWindow);
+  /** 当前这一窗是否被续播设置覆盖：限置物架时只有架窗接得上旧进度 */
+  const resumeInScope = resumeScope === 'all' || shelfWindow;
   /** 整屏全屏：走浏览器 Fullscreen API，占整块屏幕；停泊（框体藏着）时不认领会话 */
   const {
     active: fullscreen, exit, toggle: toggleBrowserFullscreen, userExitTick,
   } = useBrowserFullscreen({
-    /* 全站「打开即全屏」对页面预览与程序坞恢复窗同一口径：打开即尝试进整屏，浏览器不给手势就静默放弃 */
+    /* 全站「打开即全屏」对页面预览与置物架恢复窗同一口径：打开即尝试进整屏，浏览器不给手势就静默放弃 */
     autoEnter: opened && videoFullscreen,
     claim: opened,
   });
@@ -116,7 +116,7 @@ const VideoPreviewModal = ({
   const activeItemId = activeItem === null ? null : activeItem.id;
   /**
    * 自己那条（锚点）：翻走只把它的解码器藏起来，切回来直接接着看。
-   * 打开那一刻正在播的那条就是锚点——文件页是刚点开的那条，程序坞窗是从停泊接回的自己那条。
+   * 打开那一刻正在播的那条就是锚点——文件页是刚点开的那条，置物架窗是从停泊接回的自己那条。
    */
   const anchor = useAnchorPlayer({ activeItemId, items, opened });
   const anchorItem =
@@ -126,11 +126,11 @@ const VideoPreviewModal = ({
   /** 锚点那支自己的续播点与进度：翻到别处时它也不把进度记到别人名下 */
   const anchorResume = useVideoResume(
     anchorItem === null ? null : anchorItem.id,
-    { dockWindow },
+    { shelfWindow },
   );
 
   /**
-   * 此刻在不在播：程序坞窗的方向键只在「播放中或全屏」时归媒体，暂停时让回切坞窗口。
+   * 此刻在不在播：置物架窗的方向键只在「播放中或全屏」时归媒体，暂停时让回切架窗口。
    * 播放态连同「哪一条 / 哪一支」的钥匙一起存——换条、换支自然失效，不必在 effect 里复位。
    */
   const [playingReport, setPlayingReport] = useState<null | {
@@ -152,20 +152,20 @@ const VideoPreviewModal = ({
   useParkedMediaLoad({ opened, videoRef });
   useRestartOnOpen({ opened, resumeInScope, resumePlayback, videoRef });
   /**
-   * 续播点存在 localStorage 里：同一条关窗 / 收进程序坞 / 刷新页面后再打开，从上次离开的位置继续；
-   * 不进程序坞快照，一天没更新即失效，换过同名文件或落在片头片尾时播放器会放弃。
+   * 续播点存在 localStorage 里：同一条关窗 / 收进置物架 / 刷新页面后再打开，从上次离开的位置继续；
+   * 不进置物架快照，一天没更新即失效，换过同名文件或落在片头片尾时播放器会放弃。
    */
   const { reportProgress, resume, saveProgress } = useVideoResume(activeItemId, {
-    dockWindow,
+    shelfWindow,
   });
   /** 锚点那支的落盘：与可见那支同一时刻各存一条 */
   const saveAnchorProgress = anchorResume.saveProgress;
 
-  /** 关窗 / 收进程序坞 / 坞里删窗时各落盘一次（播放期间只在内存里更新） */
+  /** 关窗 / 收进置物架 / 架里删窗时各落盘一次（播放期间只在内存里更新） */
   useSaveProgressOnClose(opened, saveProgress, saveAnchorProgress);
 
   /**
-   * 网页全屏：页面窗沿用设置里记住的偏好；程序坞窗固定普通尺寸，
+   * 网页全屏：页面窗沿用设置里记住的偏好；置物架窗固定普通尺寸，
    * 窗内可临时铺满，收起前复位（见 `useVideoViewport`）。
    * 它给出的整屏切换先退网页全屏：两档互斥，点哪一颗就换到哪一档。
    */
@@ -173,7 +173,7 @@ const VideoPreviewModal = ({
     beforeMinimize, paintedFullscreen, popoverZIndex, toggleFullscreen, toggleViewportFullscreen,
     viewportFullscreen,
   } = useVideoViewport({
-    dockOrigin,
+    shelfOrigin,
     exit,
     fullscreen,
     settings,
@@ -189,13 +189,13 @@ const VideoPreviewModal = ({
   });
 
   /**
-   * 截图后是否显示这一张：设置里可以关掉，默认显示；关掉时只把条目收进程序坞（若「加入程序坞」开着），
+   * 截图后是否显示这一张：设置里可以关掉，默认显示；关掉时只把条目收进置物架（若「加入置物架」开着），
    * 不摆居中卡片、不飞入，也就不会在画面上弹一下。
-   * 卡片大小按当前播放器内容区的档位算；程序坞拒收（已满）时只给提示、不影响这张图已经写到磁盘。
+   * 卡片大小按当前播放器内容区的档位算；置物架拒收（已满）时只给提示、不影响这张图已经写到磁盘。
    */
-  const captureDock = useCaptureDock({
+  const captureShelf = useCaptureShelf({
     cardScale: settings.captureCardScale,
-    enabled: settings.captureToDock,
+    enabled: settings.captureToShelf,
     preview: settings.capturePreview,
     stageRef: videoRef,
     storageScope,
@@ -203,7 +203,7 @@ const VideoPreviewModal = ({
   const { capture, capturing, handleHoverFrameGrabberReady } = useFrameCapture(
     videoRef,
     onCapture,
-    captureDock,
+    captureShelf,
     mediaGate.waitReady,
   );
 
@@ -217,11 +217,11 @@ const VideoPreviewModal = ({
 
   /**
    * 控制栏那两颗箭头与方括号的去向：页面窗与实体方向键同一套口径；
-   * 程序坞窗的实体方向键按播放 / 全屏与否切换，这两颗箭头仍按 `arrowMode`。
+   * 置物架窗的实体方向键按播放 / 全屏与否切换，这两颗箭头仍按 `arrowMode`。
    */
   const { jumpToItem, navShortcutHint, playerNav } = useVideoStepNav({
     arrowMode: settings.arrowMode,
-    dockWindow,
+    shelfWindow,
     index,
     items,
     onSelect,
@@ -260,7 +260,7 @@ const VideoPreviewModal = ({
 
   /**
    * header 的业务操作：编辑（重命名）与删除交给 `VideoHeaderActions` 排成一组，
-   * 外壳再把这组排在全屏 / 收坞 / X 之前，于是它自然落在「整屏全屏」左边。
+   * 外壳再把这组排在全屏 / 收架 / X 之前，于是它自然落在「整屏全屏」左边。
    */
   const headerActions = (
     <VideoHeaderActions
@@ -274,50 +274,50 @@ const VideoPreviewModal = ({
   );
   const hasHeaderActions = Boolean(onRequestEdit || onRequestDelete);
 
-  /* 隔空投送与全屏 / 收坞同一组（贴着收坞右边）；这支片就是文件本身，id 即绝对路径 */
+  /* 隔空投送与全屏 / 收架同一组（贴着收架右边）；这支片就是文件本身，id 即绝对路径 */
   const airdropAction = airdrop ? <PreviewAirDrop target={{ path: activeItem.id }} tipDark /> : null;
 
   const previousItem = index > 0 ? items[index - 1] : null;
   const nextItem = index < items.length - 1 ? items[index + 1] : null;
   /**
-   * `←` / `→` 归谁：程序坞窗只在播放中或全屏时归媒体，暂停且非全屏时让回切坞窗口；
+   * `←` / `→` 归谁：置物架窗只在播放中或全屏时归媒体，暂停且非全屏时让回切架窗口；
    * 页面窗仍按设置。
    */
-  const seekEnabled = dockWindow
+  const seekEnabled = shelfWindow
     ? playing || paintedFullscreen
     : settings.arrowMode === 'seek';
 
   /*
-   * 程序坞描述：整个目录与当前段都进快照，换页 / 刷新后仍能重开；
+   * 置物架描述：整个目录与当前段都进快照，换页 / 刷新后仍能重开；
    * 业务弹层与删除确认开着时不让收；全屏时允许收，收起前由 `beforeMinimize` 先退全屏。
    */
-  const dock = createVideoDock({
+  const shelf = createVideoShelf({
     activeId: activeItem.id, disabled: blocked || settingsOpen || episodeOpen,
-    externalApp, items, origin: dockOrigin, storageScope, surfaceId: dockId,
+    externalApp, items, origin: shelfOrigin, storageScope, surfaceId: shelfId,
     title: activeItem.name,
   });
 
   /** 控制栏右侧那组业务按钮：两支播放器共用同一份，只有可见的那支真的挂出来 */
   const footerActions = (
     <VideoFooterActions
-      activeId={shelfList?.activeId ?? activeItem.id}
+      activeId={stepList?.activeId ?? activeItem.id}
       captureDisabled={!captureReady}
       capturing={capturing}
-      dockWindow={dockWindow}
       episodeOpen={episodeOpen}
       externalApp={externalApp}
-      items={shelfList?.items ?? items}
+      items={stepList?.items ?? items}
       onCapture={onCapture ? () => void capture(settings.captureDir) : undefined}
       onEpisodeChangeOpened={setEpisodeOpen}
       onOpenExternal={onOpenExternal ? () => onOpenExternal(activeItem.id) : undefined}
       onPickDir={onPickDir}
-      onSelect={shelfList ? shelfList.onSelect : jumpToItem}
+      onSelect={stepList ? stepList.onSelect : jumpToItem}
       onSettingsChangeOpened={setSettingsOpen}
       onToggleViewportFullscreen={toggleViewportFullscreen}
       popoverZIndex={popoverZIndex}
       settings={settings}
       settingsOpen={settingsOpen}
       settingsSetters={settingsSetters}
+      shelfWindow={shelfWindow}
       tipDark
       viewportFullscreen={viewportFullscreen}
     />
@@ -342,9 +342,8 @@ const VideoPreviewModal = ({
         paintedFullscreen && styles.viewportFullscreen,
         styles.contentStage,
       )}
-      dock={dock}
       /*
-       * 整屏全屏与其它弹窗同一套位置：外壳 header 那颗图标按钮（`FreeModal` 画，与收坞按钮同一组），
+       * 整屏全屏与其它弹窗同一套位置：外壳 header 那颗图标按钮（`FreeModal` 画，与收架按钮同一组），
        * 控制栏不再另画一颗——两处各画一颗时图标与落点都不一致。`F` 与双击画面仍走这一份状态；
        * 网页全屏是「框体铺满视口」，留在控制栏；两档互斥，进整屏那一趟先退网页全屏（见 `useVideoViewport`）。
        */
@@ -376,20 +375,21 @@ const VideoPreviewModal = ({
         onPrevious: previousItem
           ? () => stepWithDirection('prev', () => onSelect(previousItem.id))
           : null,
-        shortcutHint: dockWindow ? '' : navShortcutHint,
+        shortcutHint: shelfWindow ? '' : navShortcutHint,
         total: items.length,
       }}
       onCapture={onCapture ? () => void capture(settings.captureDir) : undefined}
       onClose={requestClose}
       onRequestDelete={onRequestDelete ? requestDelete : null}
-      /* 程序坞窗在播放中 / 全屏时由媒体吃方向键，暂停时让回切坞窗口；页面窗按设置 */
+      /* 置物架窗在播放中 / 全屏时由媒体吃方向键，暂停时让回切架窗口；页面窗按设置 */
       onSeek={seekEnabled ? seekBy : undefined}
       opened={opened}
       overlayTone="dark"
-      /* 空格去向由本窗设置决定：翻到坞外也不改口径，不因图标 hover 态切去装回 */
+      /* 空格去向由本窗设置决定：翻到架外也不改口径，不因图标 hover 态切去装回 */
       restoreOwnerOnSpace={false}
+      shelf={shelf}
       shortcutsEnabled={!interactionBlocked && !settingsOpen}
-      /* 「关闭弹窗」与行尾 X 同一口径：已收录的窗连坞里那条一起移除，不是收回 */
+      /* 「关闭弹窗」与行尾 X 同一口径：已收录的窗连架里那条一起移除，不是收回 */
       spaceAction={settings.spaceMode === 'quit' ? 'close' : 'dismiss'}
       tipDark
       title={activeItem.name}

@@ -34,7 +34,7 @@ import { useKeywordHighlight } from '../hooks/useKeywordHighlight';
 import styles from '../index.scss';
 
 const PreviewWorkspace = ({
-  dockWindow,
+  shelfWindow,
   editing,
   Editor,
   filter,
@@ -105,13 +105,13 @@ const PreviewWorkspace = ({
   });
 
   /**
-   * 阅读位置记忆：这一篇读到哪儿记在 localStorage 里（键是弹窗给程序坞的那条 id，
+   * 阅读位置记忆：这一篇读到哪儿记在 localStorage 里（键是弹窗给置物架的那条 id，
    * 页面窗与恢复窗共用；一天没更新即失效）。换篇落到那一篇自己的位置，没记过才回顶部；
    * 编辑态（含草稿预览）看的是草稿，不读也不写这一篇的位置。
    */
   useDocumentScrollMemory({
     container: bodyElement,
-    dockWindow,
+    shelfWindow,
     enabled: !editing.editing,
     memoryKey: scrollMemoryKey,
     opened,

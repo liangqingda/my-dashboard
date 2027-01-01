@@ -68,7 +68,7 @@ const FilesTable = memo(
     dragPaths,
     dropBlockedPath,
     dropTarget,
-    dockedMediaPaths,
+    shelvedMediaPaths,
     emptyFiltered = false,
     emptyText,
     folderProgress,
@@ -83,7 +83,7 @@ const FilesTable = memo(
     onDropBlank,
     onDropFolder,
     onEditEntry,
-    onMinimizeFileToDock,
+    onMinimizeFileToShelf,
     onOpenApp,
     onOpenExternalVideo,
     onOpenFolder,
@@ -92,7 +92,7 @@ const FilesTable = memo(
     onOpenInFinder,
     onOpenMarkdown,
     onOpenVideo,
-    onRemoveFileFromDock,
+    onRemoveFileFromShelf,
     onRequestDeleteEntry,
     onRequestUninstallApp,
     onSelectRange,
@@ -337,22 +337,21 @@ const FilesTable = memo(
             <FreeTable.ActionGroup>
               <EntryTileActions
                 bare
-                docked={file !== null && dockedMediaPaths.has(file.path)}
                 entry={entry}
                 externalApp={videoApp}
                 onEdit={onEdit}
-                onMinimizeToDock={
+                onMinimizeToShelf={
                   file === null
                     ? undefined
-                    : (sourceEl) => onMinimizeFileToDock(file, sourceEl)
+                    : (sourceEl) => onMinimizeFileToShelf(file, sourceEl)
                 }
                 onOpenExternal={
                   file === null ? undefined : () => onOpenExternalVideo(file.path)
                 }
                 onOpenFolderInEditor={onOpenFolderInEditor}
                 onOpenFolderInFinder={onOpenFolderInFinder}
-                onRemoveFromDock={
-                  file === null ? undefined : () => onRemoveFileFromDock(file)
+                onRemoveFromShelf={
+                  file === null ? undefined : () => onRemoveFileFromShelf(file)
                 }
                 onRequestDelete={onRequestDelete}
                 onSetSiteBackground={
@@ -377,6 +376,7 @@ const FilesTable = memo(
                 }
                 onlyPending={pendingActive}
                 pending={pendingSet.has(entry.path)}
+                shelved={file !== null && shelvedMediaPaths.has(file.path)}
               />
             </FreeTable.ActionGroup>
           </FreeTable.ActionTd>

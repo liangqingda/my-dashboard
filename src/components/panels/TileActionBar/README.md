@@ -3,7 +3,7 @@
 （公共组件：瓦片 hover 浮出的那组图标按钮压的底片，全站唯一一份配方）
 
 文件页的文件夹 / 文件 / 应用三种瓦片（`pages/Files/EntryTileActions`）与笔记网格的条目
-（`components/panels/CollectionGrid` 里的程序坞 + 复制，走 `NoteRowActions`）共用它。
+（`components/panels/CollectionGrid` 里的置物架 + 复制，走 `NoteRowActions`）共用它。
 **底片外观、内缩、折行与裸排只在这里定义**，页面不许再抄一份 `--app-glass-chip-media` 的配方。
 
 ## 锁了什么
@@ -14,7 +14,7 @@
 | 排布 | `gap: 2px`、`padding: 2px`、圆角 8px、最多占瓦片宽度减 8px，放不下按 `flex-wrap` 折行；靠右下对齐 |
 | 层级 | `position: absolute` + `z-index: 2`：浮在瓦片内容上，不吃瓦片本体的点击 |
 | 显隐 | 不自己设 `opacity`：归瓦片外壳 `GridTile` 的操作层统一管 |
-| 属性 | 带 `data-tile-actions="true"`：文件页「点瓦片不打开」的判定、飞入程序坞 / 待拖拽区时裁掉操作条都认它 |
+| 属性 | 带 `data-tile-actions="true"`：文件页「点瓦片不打开」的判定、飞入置物架 / 待拖拽区时裁掉操作条都认它 |
 
 ## 不锁什么
 

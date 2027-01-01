@@ -20,7 +20,7 @@
 
 | prop | 作用 |
 | --- | --- |
-| `trail` | 从根到当前的段序（`CollectionTrailItem`）：末段（当前文件夹）不传 `onClick`，只展示。不传或给空数组就整条不画（程序坞页没有层级可退，正文直接是瓦片） |
+| `trail` | 从根到当前的段序（`CollectionTrailItem`）：末段（当前文件夹）不传 `onClick`，只展示。不传或给空数组就整条不画（置物架页没有层级可退，正文直接是瓦片） |
 | `children` | 浏览区：`CollectionGrid` 或业务表格 |
 
 ## 坑

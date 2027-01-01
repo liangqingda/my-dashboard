@@ -19,20 +19,20 @@ import styles from './index.scss';
 /**
  * 列表里的一行：只露文件名（去掉重复的分类前缀），点击打开预览。
  * 放不下时 `FreeTruncatedText` 收成省略号，悬停 / 聚焦时在行上方弹完整文件名。
- * 行右侧是程序坞与复制两颗图标（与表格形式同一份操作组）：复制的是同一条相对路径；
- * 程序坞那颗按这一篇在不在坞里换去向，加入后不必打开预览就能从程序坞恢复。只在悬停 / 聚焦这一行时浮现。
+ * 行右侧是置物架与复制两颗图标（与表格形式同一份操作组）：复制的是同一条相对路径；
+ * 置物架那颗按这一篇在不在架里换去向，加入后不必打开预览就能从置物架恢复。只在悬停 / 聚焦这一行时浮现。
  *
  * 用 memo 兜住：一列可能有 200+ 行，打开弹窗只是 `active` 变了，
  * 列表数据没变就不该让这一列每行都重跑一次 render（那是点开变卡的主因）。
  */
 const NoteItem = memo(
-  ({ note, category, docked, onOpen, onToggleDock }: NoteItemProps) => {
+  ({ note, category, shelved, onOpen, onToggleShelf }: NoteItemProps) => {
     const { base, extension } = splitNoteName(note.name);
     /* 去掉文件名里的分类前缀：分类由这一列（或这一篇自己的分类）说明，文件名只留知识点部分 */
     const display = stripCategoryPrefix(base, note.categoryKey);
     /** 列表里露出的完整文件名（不含列标题已经写明的分类前缀） */
     const label = `${display}${extension}`;
-    /** 这一篇在仓库里的相对路径：行锚点、复制与程序坞条目都用它 */
+    /** 这一篇在仓库里的相对路径：行锚点、复制与置物架条目都用它 */
     const relativePath = getNoteRelativePath(note.name);
     /**
      * 归档标记：只在平列里补一个「已归档」徽标——分组显示时它就在「已归档」那一列，
@@ -74,10 +74,10 @@ const NoteItem = memo(
         <NoteRowActions
           airdrop={{ name: note.name, source: 'english-notes' }}
           className={styles.rowActions}
-          docked={docked}
           iconSize={14}
-          onToggleDock={(sourceEl) => onToggleDock(note.name, sourceEl)}
+          onToggleShelf={(sourceEl) => onToggleShelf(note.name, sourceEl)}
           relativePath={relativePath}
+          shelved={shelved}
         />
       </li>
     );

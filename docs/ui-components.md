@@ -17,7 +17,7 @@
 | 纯图标按钮 | `FreeIconAction`（尺寸档 / 语气 / tooltip 都在它里面，别直连 `ActionIcon` + `Tooltip`，也别用 `UnstyledButton` 当图标位） |
 | 操作组间竖线 | `GroupDivider`（标题栏 / 弹窗 header 一排图标里分两组的短线，几何与颜色全站一份；压在媒体画面上传 `isOnMedia`） |
 | 把本地文件递进系统隔空投送 | `AirDropButton`（自己判「出不出这颗」：宿主带本机接口且 `platform === 'darwin'` 才渲染，非 macOS 整颗不画；别在页面里各写一份系统判断，也别自己拼 `NSSharingService` 之外的替代路径——浏览器没有这个 API） |
-| 预览弹窗 header 里投当前这一条 | `PreviewAirDrop`（`AirDropButton` 的预览档：15px、`tipDark`、标签写「隔空投送 <文件名>」，落位交 `headerFixedTail` 与全屏 / 收坞同一组；图片 / 视频 / Markdown 三扇共用，弹窗只判「这一条有没有本地文件」） |
+| 预览弹窗 header 里投当前这一条 | `PreviewAirDrop`（`AirDropButton` 的预览档：15px、`tipDark`、标签写「隔空投送 <文件名>」，落位交 `headerFixedTail` 与全屏 / 收架同一组；图片 / 视频 / Markdown 三扇共用，弹窗只判「这一条有没有本地文件」） |
 | 图标按钮 + 就近弹层 | `IconPopoverButton`（按钮本体是 `FreeIconAction`，别自己拼 `Popover` + `ActionIcon`；弹层开着时触发点保持悬停外观、箭头指向触发点，长面板的滚动在内层，别把 `overflow` 挂到弹层根节点上把箭头裁掉） |
 | 页面列表筛选入口（状态 / 分类 / 关键词收进筛选图标弹层） | `FilterButton`（`IconPopoverButton` 套筛选图标；弹层内容由页面给，归属与面板骨架见 `docs/pages.md` 的筛选入口条目） |
 | 长得像文字、或整行 / 整块可点的入口 | `UnstyledButton` |
@@ -46,8 +46,8 @@
 | 笔记页的视图形态设置（网格 / 表格分段，可带一组「分组展示」开关） | `ViewModeFields`（技术笔记、英语笔记、知识库、公考共用；技术方案 / 面试题 / 前沿动态三页不分段、只有形态一行；分组对表格与网格都生效，两类段的先后由页面定（笔记页笔记段在前、文件页文件夹段在前），见其 README） |
 | 网格 / 列表的分组段外壳（段头 + 可折叠段体 + 分割线 + 高度过渡） | `GroupSections`（文件页目录网格与笔记页 `CollectionGrid` 共用；段序归调用方，段体排布与收起集合也归调用方，服务页卡片内那几段不用它，见其 README） |
 | 分组段体里的瓦片网格限行（固定 4 行 + 渐隐 + 展开条） | `GroupTiles`（文件页目录网格与笔记页 `CollectionGrid` 的段体共用；裁切点取第 4 行底边，按实测行高归并，网格排布仍由调用方的类名给，见其 README） |
-| 文件夹 + 条目 + 顶部路径条的网格浏览（像访达一样逐层点进去） | `CollectionGrid`（学习笔记 / 英语笔记 / 知识库 / 公考 / 技术三页的网格形态共用，程序坞页没有文件夹层、只借它铺条目瓦片，与文件页网格同一档观感；树由页面自己拼，下钻状态走其 `hooks/useCollectionTrail`；列宽基准由 `tileWidth` 给，条目图源盒由 `entries[].mediaBox` 给，见其 README） |
-| 路径条 + 浏览区的外壳（网格凹槽或表格都塞进来） | `CollectionShell`（五张集合页的网格与表格共用这一份，程序坞页的网格也套它，路径条固定在上、根配「家」图标，下面那块撑满剩余高度，见其 README） |
+| 文件夹 + 条目 + 顶部路径条的网格浏览（像访达一样逐层点进去） | `CollectionGrid`（学习笔记 / 英语笔记 / 知识库 / 公考 / 技术三页的网格形态共用，置物架页没有文件夹层、只借它铺条目瓦片，与文件页网格同一档观感；树由页面自己拼，下钻状态走其 `hooks/useCollectionTrail`；列宽基准由 `tileWidth` 给，条目图源盒由 `entries[].mediaBox` 给，见其 README） |
+| 路径条 + 浏览区的外壳（网格凹槽或表格都塞进来） | `CollectionShell`（五张集合页的网格与表格共用这一份，置物架页的网格也套它，路径条固定在上、根配「家」图标，下面那块撑满剩余高度，见其 README） |
 | 表格里的「文件夹」一行（图标 + 名称 + N 篇，点开进下一层） | `CollectionFolderRow`（方案 / 学习笔记 / 英语笔记 / 知识库 / 公考的表格形态共用，观感与文件页表格里那几行文件夹同一档，见其 README） |
 | 网格里的一格（文件夹 / 文件 / 应用 / 笔记条目） | `GridTile`（16:10 / 方盒 / 随图标 / 不套盒四档图源，名称两行、末行补充信息 + 状态徽标、hover 操作组、拖拽与落点态；文件页三种瓦片与 `CollectionGrid` 共用这一份，见其 README） |
 | 瓦片 hover 浮出的那组图标按钮压的底片 | `TileActionBar`（半透明深底 + 描边 + 软影、折行、裸排三档；贴哪一角归调用方，文件页与笔记网格的复制都贴右上，见其 README） |
@@ -57,7 +57,7 @@
 | 弹层面板底部（重置行） | `FreePanelFooter`；上边框常态分隔，内容区可滚动时传 `scrolling` 换成软影，判定走 `useScrollEdge`（见「滚动边界」一节） |
 | 日期选择 | `@mantine/dates` 的 `DatePicker`（内联日历）/ `DatePickerInput`（带弹层的日期输入）；全站日历口径（中文、周一为第一天）由 `src/main.tsx` 的 `DatesProvider` 统一给，不要自己拼日历或改用原生 `type="date"` |
 | 分段切换（视图模式、日志类别） | `SegmentedControl` |
-| 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）；**盒子必须保持 `overflow: visible`**——箭头是半个露在盒子外的绝对定位元素，盒子一换成 `auto` 连箭头一起裁掉（`IconPopoverButton` 的长面板同理，滚动落在内层）。所以高度上限（`--app-tip-max-height`，`min(280px, 42vh)`）与纵向滚动收在内容体 `.app-tip-body` 上：内容会撑出屏幕的 tip（单元格原文、数据库报错）把 label 包一层带上这个类，同时给 `Tooltip` 传 `interactive`、`useHoverIntent` 传 `{ closeDelay: HOVER_LAYER_GRACE_MS }` 并把第三个返回值 `tipHandlers` 铺在内容体上——浮层 `opened` 由我们控制，指针从节点跨到浮层要经过那十几像素空隙，没有宽限就永远指不进去、也就滚不到。内容体还会按 `--app-tip-padding-x` 抹掉盒子的左右内边距再补回来，滚动条因此贴住 tip 右缘，不卡在正文与边缘之间那圈留白里挤字；滚动条本身是 4px 细轨，但必须把该元素的标准属性退回 `scrollbar-width/color: auto` 再写 `::-webkit-scrollbar`——全站的 `thin` 一在线，Chrome 就忽略伪元素那几条，宽度只认 `thin` 而且是不让位的覆盖条（会压在字上）。长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色。tip 文案要分「动作前缀 + 名字」两截（坞条条目 tip、程序坞分组路径的「前往：段名」）就用全局 `.app-tip-action`（前缀压一档）/ `.app-tip-name`（名字满色加半档字重），别在各自模块样式里另抄一份 |
+| 悬停 / 聚焦提示 | `Tooltip`（截断后的完整内容走 `FreeTruncatedText`）；**列表里成百上千个条目不要给每条常驻一个 `Tooltip`**，用 `@/hooks/useHoverIntent` 在被指到时才挂一个（`target` 指向被指的节点，不替换它），`FreeTruncatedText`、`FreeIconAction` 与 `CopyIconButton` 已内置这套做法。全站 `Tooltip` 默认多行、最大宽 `360px`（随视口收窄）；**盒子必须保持 `overflow: visible`**——箭头是半个露在盒子外的绝对定位元素，盒子一换成 `auto` 连箭头一起裁掉（`IconPopoverButton` 的长面板同理，滚动落在内层）。所以高度上限（`--app-tip-max-height`，`min(280px, 42vh)`）与纵向滚动收在内容体 `.app-tip-body` 上：内容会撑出屏幕的 tip（单元格原文、数据库报错）把 label 包一层带上这个类，同时给 `Tooltip` 传 `interactive`、`useHoverIntent` 传 `{ closeDelay: HOVER_LAYER_GRACE_MS }` 并把第三个返回值 `tipHandlers` 铺在内容体上——浮层 `opened` 由我们控制，指针从节点跨到浮层要经过那十几像素空隙，没有宽限就永远指不进去、也就滚不到。内容体还会按 `--app-tip-padding-x` 抹掉盒子的左右内边距再补回来，滚动条因此贴住 tip 右缘，不卡在正文与边缘之间那圈留白里挤字；滚动条本身是 4px 细轨，但必须把该元素的标准属性退回 `scrollbar-width/color: auto` 再写 `::-webkit-scrollbar`——全站的 `thin` 一在线，Chrome 就忽略伪元素那几条，宽度只认 `thin` 而且是不让位的覆盖条（会压在字上）。长文案不要自己再撑宽。外观是**一份玻璃配方**：`.app-tip`（`src/styles/global.scss`）给 68% 墨色底 + 24px 虚化与饱和，色调由 `--tooltip-bg` / `--tooltip-color` 决定，压在媒体画面上的固定深色只换这两个变量（`tipDark`），不要各自再写一套底色。tip 文案要分「动作前缀 + 名字」两截（架条条目 tip、置物架分组路径的「前往：段名」）就用全局 `.app-tip-action`（前缀压一档）/ `.app-tip-name`（名字满色加半档字重），别在各自模块样式里另抄一份 |
 | 加载中 | 判据见 [数据加载态](loading-states.md)：表格首屏 `FreeTable.SkeletonRows`、已有内容再取数 `LoadingMask`（表格传 `FreeTable loading`）、整块单实体 `ContentLoader`、条目级就地 `Loader` |
 | 「没有数据」空态 | `FreeEmpty`（图标档位 + 主文案 + 可选补充 / 就近操作；表格空行、列表空列、网格空目录共用一套；加载中 / 读取失败不走它） |
 | 一次性提示 | `@/utils/notify` 的 `notify`（不直连 `notifications.show`、不自己造 toast）。会自动收起的提示与 red 终态错误点整条即关，hover 给 pointer 与浅底；其余 `autoClose: false` 的常驻提示（等待态 / 带动作按钮）不接这一手，只走关闭按钮 |
@@ -77,9 +77,9 @@
 
 - 页面只给数据：`folders`（键 / 名称 / 子树计数）与 `entries`（键 / 名称 / 单行补充文案 / 状态徽标 `{ label, color }` /
   悬停操作）；树怎么拼、分类怎么排归页面自己的 `utils/grid.ts`，下钻状态用同目录的 `useCollectionTrail`。
-- 条目悬停只有两颗（同一份 `NoteRowActions`，与表格行、看板行同一档）：程序坞（`entries[].dock` 的
-  `{ docked, onToggle }`）与复制（`entries[].copy` 的 `{ label, text }`）。两者都按页面「给不给」出现，
-  复制的值与收坞的身份都由页面给：笔记页抄相对路径、按标题认篇，英语知识库抄记录 ID、按记录 ID 认条。
+- 条目悬停只有两颗（同一份 `NoteRowActions`，与表格行、看板行同一档）：置物架（`entries[].shelf` 的
+  `{ shelved, onToggle }`）与复制（`entries[].copy` 的 `{ label, text }`）。两者都按页面「给不给」出现，
+  复制的值与收架的身份都由页面给：笔记页抄相对路径、按标题认篇，英语知识库抄记录 ID、按记录 ID 认条。
   文件夹不给。这一组贴图源右上角，与文件页瓦片同一个角。
 - 状态徽标（`entries[].tag`）排在末行 `meta` 之后、中间隔一条短竖线（`TileMetaDivider`，
   与文件页「体积 ｜ 时长」同一根）；外壳统一渲染成 `xs` light `Badge`，页面只给文案与语义色，不在页面里自己拼胶囊。
@@ -109,13 +109,13 @@
 localStorage、刷新后保持，再传 `universeKeys` 段键全集则组从页面没了就把它的状态清掉，
 不传只在会话内记着；
 要「进页面只展开第一段」或「打开一组收起其它组」，把按渲染顺序排好的段键与
-`defaultOpen` / `accordion` 传给它，程序坞页就是这一档），
+`defaultOpen` / `accordion` 传给它，置物架页就是这一档），
 有段体的视图（网格、列表面板）再加 `useGroupBodyAnimation` 做高度过渡——表格按组拆
 `FreeTable.GroupBody`（一段一个 `tbody`），段内悬浮时段头跟着变主色，但折叠不硬做动画，
 整段不渲染。分组模式下被段头说清楚的列（类别 / 分类）整列收起，
 不再逐行重复一遍。**分组表格的段头默认吸顶**：业务按「分组是否为真」传 `FreeTable` 的
 `stickyGroups`，不必再等用户设置——段头滚到表头下沿就停住，直到下一段接替。`scripts/check-structure.mjs` 扫「逐段铺行却不用 `GroupHeader`」，命中即失败；
-例外只有程序坞按类别排开的那几段（不画段头、不可折叠），登记在脚本的
+例外只有置物架按类别排开的那几段（不画段头、不可折叠），登记在脚本的
 `GROUP_SECTION_ALLOW_FILES` 里，理由同上必须是「本来就不是这一类」。
 
 **分组段体固定最多 4 行**：网格类段体（文件页目录网格、笔记页集合网格）一律套 `GroupTiles`——
@@ -129,9 +129,9 @@ localStorage、刷新后保持，再传 `universeKeys` 段键全集则组从页�
 也不 import `Modal.Root` 自己拼 header。`scripts/check-structure.mjs` 会扫这一条，命中即 lint 失败。
 
 **弹窗非全屏只有两档尺寸**：默认 `frame="fill"`——页面里打开的弹窗一律是统一之前那套居中几何
-（上下各 80px、宽度走 `size`（默认 `min(1200px, 92vw)`）、四边描边与圆角都在）；**只有从程序坞
-图标打开的那一扇**在坞条露着时铺满程序坞条上方那一整块（上沿与左右贴边、下沿让开坞条、无描边
-圆角），坞条收起 / 空着时它退回居中几何，尺寸跟着坞条显隐当场变。内容量确定、明显不多的窗
+（上下各 80px、宽度走 `size`（默认 `min(1200px, 92vw)`）、四边描边与圆角都在）；**只有从置物架
+图标打开的那一扇**在架条露着时铺满置物架条上方那一整块（上沿与左右贴边、下沿让开架条、无描边
+圆角），架条收起 / 空着时它退回居中几何，尺寸跟着架条显隐当场变。内容量确定、明显不多的窗
 （确认、短表单、快捷命令清单这类）传 `frame="fixed"`（固定宽度、高度随内容、居中）。
 业务弹窗不按页面另调留白与宽度档；缺档位先给外壳加，不在业务里抄一份框体。
 
@@ -173,7 +173,7 @@ localStorage、刷新后保持，再传 `universeKeys` 段键全集则组从页�
   在令牌里加一档，不在页面 / 业务组件里另起一套配方。
 - 系统设置里的毛玻璃浓度（`--app-glass-strength`）乘在所有**半透明底色**上：三档遮罩、浮层、
   网站背景的画布雾面与顶栏着色都跟着变（0 即完全透明）；blur 半径、饱和、媒体画面上的深色
-  渐变与字色固定，不跟浓度走。程序坞自带一套玻璃，不在这套配方里。
+  渐变与字色固定，不跟浓度走。置物架自带一套玻璃，不在这套配方里。
 - 叠层遮罩（二次确认压在预览上）两层材料会自然叠加、更浓更糊；业务侧不要再手动补一层虚化或加深底色。
 
 ### 浮层阴影档位
@@ -199,12 +199,12 @@ localStorage、刷新后保持，再传 `universeKeys` 段键全集则组从页�
   [数据加载态](loading-states.md) 那一问：有旧内容就压遮罩，别把旧内容先抽走。
 - **加载态从打开那一刻亮，压到正文到位为止**：正文没到之前遮罩一直盖着，不给空窗；也不压
   一段「太快就不亮」的延迟——空一屏再填正文，读起来就是「点了没反应、然后突然蹦出来」。
-  页面弹窗与程序坞窗同一口径：两边的开窗动画本来就是同一趟，遮罩都在这一趟里撑住框体。
+  页面弹窗与置物架窗同一口径：两边的开窗动画本来就是同一趟，遮罩都在这一趟里撑住框体。
 - **遮罩材料走玻璃软底（`--app-glass-overlay-soft` + `--app-glass-blur-soft`）**：半透明压一层，
   底下空结构隐约可见而不抢注意力；不另起一套底色或投影，与全站浮层玻璃同一配方。
 - **加载态从打开第一帧就挂上遮罩，不另造开窗时序**：遮罩→正文是整块摘除，对齐只能降低落差；
   靠「等正文就位再起动画」换来的只是两趟身份切换，观感更差。遮罩与正文都在同一趟开窗动画内完成，
-  开窗动画本身归 `FreeModal`（见 `src/dock/README.md` 的「第一次打开」）。
+  开窗动画本身归 `FreeModal`（见 `src/shelf/README.md` 的「第一次打开」）。
 - 纯等待指示（转圈、进度环）用于「内容形态还没就位」的等待；弹窗正文这类等待用遮罩 + 转圈，
   不再铺与正文同构的骨架条。
 
@@ -266,7 +266,7 @@ localStorage、刷新后保持，再传 `universeKeys` 段键全集则组从页�
 - **一个组件只进一个分类**：先看它包的是哪个组件库根组件（`Modal` → `modals`、`Button` / `ActionIcon`
   → `buttons`、`Table` → `tables`），再看它回答的是哪类能力（文本截断 → `texts`，加载态 → `feedback`）。
 - **组件目录只放 UI 件**：Context / Provider 这类纯运行期能力桥没有界面，不进 `src/components`，
-  落点与 `dock` / `services` / `settings` 同一形态——`src/<域>/context.ts` 放 Context，
+  落点与 `shelf` / `services` / `settings` 同一形态——`src/<域>/context.ts` 放 Context，
   `src/<域>/provider/` 放 Provider，hook 放 `src/<域>/hooks/`；`check-structure.mjs` 拦
   组件目录里的 `createContext` 与 `provider/` 目录。
 - **不新建「杂项」目录**：放不进上表的先回到三层判据——说不清它锁什么，就别提公共，直接用组件库。

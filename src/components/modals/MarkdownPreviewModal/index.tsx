@@ -21,10 +21,10 @@ import FreeIconAction from '@/components/buttons/FreeIconAction';
 import PreviewAirDrop from '@/components/buttons/PreviewAirDrop';
 import FreeChoice from '@/components/fields/FreeChoice';
 import ConfirmModal from '@/components/modals/ConfirmModal';
-import FreeModal, { useDockWindowFromIcon } from '@/components/modals/FreeModal';
-import type { FreeModalDock } from '@/components/modals/FreeModal/types';
+import FreeModal, { useShelfWindowFromIcon } from '@/components/modals/FreeModal';
+import type { FreeModalShelf } from '@/components/modals/FreeModal/types';
 import { useModalFullscreen } from '@/components/modals/FreeModal/hooks/useModalFullscreen';
-import { markdownDockDraft, markdownDockId } from '@/dock/utils/dock-content';
+import { markdownShelfDraft, markdownShelfId } from '@/shelf/utils/shelf-content';
 import { useSlideDirection } from '@/components/panels/PreviewSwitch/hooks/useSlideDirection';
 import { useSettings } from '@/settings/hooks/useSettings';
 
@@ -38,8 +38,8 @@ import RefreshMask from './RefreshMask';
 import { mainPreviewStorageKey } from './constants';
 import { useCloseRequest } from './hooks/useCloseRequest';
 import { useDocumentInteractions } from './hooks/useDocumentInteractions';
-import { useDockPreviewActions } from './hooks/useDockPreviewActions';
-import { useDockListDocuments } from './hooks/useDockListDocuments';
+import { useShelfPreviewActions } from './hooks/useShelfPreviewActions';
+import { useShelfListDocuments } from './hooks/useShelfListDocuments';
 import { useNoteEditing } from './hooks/useNoteEditing';
 import { usePreviewHeaderActions } from './hooks/usePreviewHeaderActions';
 import { useProseFontScale } from './hooks/useProseFontScale';
@@ -80,9 +80,9 @@ const MarkdownPreviewModal = ({
   noteLink,
   reference,
   storageScope,
-  dockable = true,
-  dockOrigin = 'page',
-  dockId,
+  shelvable = true,
+  shelfOrigin = 'page',
+  shelfId,
   back,
   topLayer = false,
   zIndex,
@@ -93,19 +93,19 @@ const MarkdownPreviewModal = ({
 
   /** 这一页的偏好命名空间：同一个弹窗挂在不同页面时各记各的（页面标识由调用方给） */
   const storageKey = mainPreviewStorageKey(storageScope);
-  /** 点图标打开的坞窗口径：与视频预览同一份判据，页面点开接管的窗不算坞窗 */
-  const dockWindow = useDockWindowFromIcon(dockOrigin);
+  /** 点图标打开的架窗口径：与视频预览同一份判据，页面点开接管的窗不算架窗 */
+  const shelfWindow = useShelfWindowFromIcon(shelfOrigin);
 
-  /** 全站设置里的「Markdown 打开即全屏」：页面弹窗与程序坞恢复窗都按它决定初始铺满 */
+  /** 全站设置里的「Markdown 打开即全屏」：页面弹窗与置物架恢复窗都按它决定初始铺满 */
   const { markdownFullscreen } = useSettings().settings;
   /**
-   * 全屏开关：页面弹窗与程序坞恢复窗都按全站设置决定每次打开是否铺满（手动改只属于这一次，
-   * 不进存储）；程序坞窗改走这一扇窗的会话态，窗内换一篇也照样铺满。
+   * 全屏开关：页面弹窗与置物架恢复窗都按全站设置决定每次打开是否铺满（手动改只属于这一次，
+   * 不进存储）；置物架窗改走这一扇窗的会话态，窗内换一篇也照样铺满。
    */
   const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen({
     defaultActive: markdownFullscreen,
     opened,
-    session: dockOrigin === 'dock',
+    session: shelfOrigin === 'shelf',
   });
   /** 正文字号的用户偏移：跨篇、跨会话记住，叠在常规 / 全屏各自的默认字号上 */
   const proseFont = useProseFontScale(storageKey);
@@ -124,8 +124,8 @@ const MarkdownPreviewModal = ({
 
   /**
    * 关闭请求：编辑态（含草稿预览）不关，只提示先退出编辑，其余照常关。
-   * 引用层（header 带返回、坞窗里临时看另一篇）的「关闭」是回到上一层：
-   * 它不参与收录，走坞窗那一支会把被引用那篇收成新条目（见 `src/dock/README.md`）。
+   * 引用层（header 带返回、架窗里临时看另一篇）的「关闭」是回到上一层：
+   * 它不参与收录，走架窗那一支会把被引用那篇收成新条目（见 `src/shelf/README.md`）。
    * 编辑态的拦截照样在这一层，先退出编辑再返回。
    */
   const requestClose = useCloseRequest({
@@ -201,37 +201,37 @@ const MarkdownPreviewModal = ({
   const editActionsVisible = editing.editing || canEdit;
 
   /**
-   * 程序坞描述：只收定位信息（标题 / 相对路径 / 页面标识），正文不进快照——
+   * 置物架描述：只收定位信息（标题 / 相对路径 / 页面标识），正文不进快照——
    * 恢复窗按笔记名从仓库重读，取不到时给一句「笔记已不在仓库里」；编辑 / 删除确认 / 未加载时不让收。
-   * 程序坞描述从挂载起就是同一个身份，不跟 loading 走：它一变，框体的坞窗标记与开合动画
+   * 置物架描述从挂载起就是同一个身份，不跟 loading 走：它一变，框体的架窗标记与开合动画
    * 的归属就跟着翻一次，同一扇窗会被当成两扇、动画重播一遍（冷唤起那一下的闪）。
    * 加载中只是不许收起（恢复窗会重新取一次正文，此刻收起没有意义）。
    */
-  const dockIdentity = markdownDockId(storageScope, relativePath ?? title);
-  const dockDraft = dockable
-    ? markdownDockDraft({ airdrop, relativePath, storageScope, title, trailKeys })
+  const shelfIdentity = markdownShelfId(storageScope, relativePath ?? title);
+  const shelfDraft = shelvable
+    ? markdownShelfDraft({ airdrop, relativePath, storageScope, title, trailKeys })
     : null;
-  const dock: FreeModalDock | undefined =
-    dockDraft === null
+  const shelf: FreeModalShelf | undefined =
+    shelfDraft === null
       ? undefined
       : {
           disabled: loading || editing.editing || removal.confirming,
-          id: dockDraft.id,
+          id: shelfDraft.id,
           kind: 'markdown-preview',
-          origin: dockOrigin,
-          /* 引用层只是临时看另一篇：这一层不收坞，关闭即回到下面那篇 */
+          origin: shelfOrigin,
+          /* 引用层只是临时看另一篇：这一层不收架，关闭即回到下面那篇 */
           ...(back === undefined ? {} : { reference: true }),
-          /* 快照只在这里拼一次（`markdownDockDraft`）：列表行收坞与弹窗收坞是同一份 */
-          snapshot: dockDraft.snapshot,
-          surfaceId: dockOrigin === 'dock' ? dockId : undefined,
+          /* 快照只在这里拼一次（`markdownShelfDraft`）：列表行收架与弹窗收架是同一份 */
+          snapshot: shelfDraft.snapshot,
+          surfaceId: shelfOrigin === 'shelf' ? shelfId : undefined,
           title,
         };
 
-  /** 点图标打开的坞窗：目录与计数读同一份坞条目；引用层 / 页面唤起回退内容列表。 */
-  const { listDocuments, toggleListShortcut } = useDockListDocuments({ dock, documents, dockWindow, hasBack: back !== undefined, visible: documentActionsVisible, onToggleList: () => setPanel(panel === 'list' ? null : 'list') });
+  /** 点图标打开的架窗：目录与计数读同一份架条目；引用层 / 页面唤起回退内容列表。 */
+  const { listDocuments, toggleListShortcut } = useShelfListDocuments({ shelf, documents, shelfWindow, hasBack: back !== undefined, visible: documentActionsVisible, onToggleList: () => setPanel(panel === 'list' ? null : 'list') });
 
-  useDockPreviewActions({
-    Editor, airdrop, documents, filter, id: dockOrigin === 'page' && dockable ? dockIdentity : undefined,
+  useShelfPreviewActions({
+    Editor, airdrop, documents, filter, id: shelfOrigin === 'page' && shelvable ? shelfIdentity : undefined,
     loading, markdown, mastered, noteLink, reference, onClose: handleClose,
     onNext, onPrevious, onRefresh, onSave, position, relativePath, remove, storageScope, title,
   });
@@ -251,7 +251,6 @@ const MarkdownPreviewModal = ({
             ? { message: '相对路径已复制', text: relativePath }
             : undefined
         }
-        dock={dock}
         fadeOnly={back !== undefined}
         fullscreen={{
           active: fullscreen,
@@ -298,13 +297,13 @@ const MarkdownPreviewModal = ({
             </>
           ) : undefined
         }
-        /* 文件列表归固定组（与全屏 / 收坞同组、排在它们左边）：图片预览的列表也在这里，三类预览入口一致 */
+        /* 文件列表归固定组（与全屏 / 收架同组、排在它们左边）：图片预览的列表也在这里，三类预览入口一致 */
         headerFixedLeading={
           documentActionsVisible ? (
             <DocumentListEntry documents={listDocuments} onPanelChange={setPanel} panel={panel} />
           ) : undefined
         }
-        /* 隔空投送归固定操作那一组（贴着收坞右边）：三颗都是「这扇窗往外走」，不占阅读操作那组 */
+        /* 隔空投送归固定操作那一组（贴着收架右边）：三颗都是「这扇窗往外走」，不占阅读操作那组 */
         headerFixedTail={
           documentActionsVisible && !loading && airdrop ? (
             <PreviewAirDrop target={airdrop} />
@@ -347,10 +346,6 @@ const MarkdownPreviewModal = ({
             ? undefined
             : { onToggle: toggleListShortcut }
         }
-        /*
-         * 引用层（传了 `back`）只收返回按钮：翻篇箭头与计数属于底层列表，
-         * 叠在父弹窗之上的这一层不跟内容列表走，这里再兜一道，调用方漏传也不会冒出切换组。
-         */
         nav={
           back === undefined && position
             ? {
@@ -366,6 +361,10 @@ const MarkdownPreviewModal = ({
             : undefined
         }
         onClose={handleClose}
+        /*
+         * 引用层（传了 `back`）只收返回按钮：翻篇箭头与计数属于底层列表，
+         * 叠在父弹窗之上的这一层不跟内容列表走，这里再兜一道，调用方漏传也不会冒出切换组。
+         */
         onMinimize={onMinimize}
         onRequestDelete={
           documentActionsVisible &&
@@ -376,8 +375,9 @@ const MarkdownPreviewModal = ({
             : null
         }
         opened={opened}
+        shelf={shelf}
         shortcutsEnabled={!loading && !interactions.subPreviewOpen}
-        surfaceId={dockOrigin === 'dock' ? dockId : undefined}
+        surfaceId={shelfOrigin === 'shelf' ? shelfId : undefined}
         title={title}
         /*
          * 引用层（传了 `back`）叠在父弹窗之上：登记为最上层，父层的 Esc / 空格 / 快捷键与焦点陷阱让位，
@@ -392,9 +392,8 @@ const MarkdownPreviewModal = ({
         {/* 正文工作区：左侧目录 + 右侧阅读 / 编辑区；筛选 / 渲染 / 目录定位都归它 */}
         <PreviewWorkspace
           Editor={Editor}
-          dockWindow={dockWindow}
           editing={editing}
-          fade={back !== undefined || dockOrigin === 'dock'}
+          fade={back !== undefined || shelfOrigin === 'shelf'}
           filter={filter}
           fontOffset={proseFont.offset}
           fullscreen={fullscreen}
@@ -404,10 +403,11 @@ const MarkdownPreviewModal = ({
           onBodyElementChange={setBodyElement}
           onHighlightNavigation={header.setHighlightNavigation}
           opened={opened}
-          scrollMemoryKey={dockIdentity}
+          scrollMemoryKey={shelfIdentity}
+          shelfWindow={shelfWindow}
           storageKey={storageKey}
           switchDirection={slideDirection}
-          switchKey={dockIdentity}
+          switchKey={shelfIdentity}
         />
       </FreeModal>
 

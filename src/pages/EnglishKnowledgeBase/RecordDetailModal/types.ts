@@ -19,10 +19,10 @@ export type RecordDetailModalProps = {
   confirming?: boolean;
   /**
    * 这一窗是谁：页面打开的（默认）收起时要关掉页面状态；
-   * 程序坞自己恢复出来的窗口传 `dock`，再收起只是回到图标。
+   * 置物架自己恢复出来的窗口传 `shelf`，再收起只是回到图标。
    */
-  dockOrigin?: 'page' | 'dock';
-  /** 程序坞窗口根节点 id：恢复窗传收坞条目 id，窗内换记录不换根节点，收坞动画按它认框体 */
-  dockId?: string;
-  /** 正文就位上报：程序坞窗据此推迟开窗几何动画；页面弹窗不传 */
+  shelfOrigin?: 'page' | 'shelf';
+  /** 置物架窗口根节点 id：恢复窗传收架条目 id，窗内换记录不换根节点，收架动画按它认框体 */
+  shelfId?: string;
+  /** 正文就位上报：置物架窗据此推迟开窗几何动画；页面弹窗不传 */
 };
