@@ -16,10 +16,10 @@ import { useState } from 'react';
 import type { CSSProperties, PointerEvent } from 'react';
 import { Tooltip, UnstyledButton } from '@mantine/core';
 import {
-  IconApps,
   IconArrowUp,
   IconCheck,
   IconChevronDown,
+  IconInbox,
   IconPencil,
   IconTrash,
 } from '@tabler/icons-react';
@@ -113,7 +113,7 @@ const ShelfControls = ({
     toggleTip = `收起置物架（${toggleKeyTip}）`;
   }
 
-  const ToggleIcon = open ? IconChevronDown : IconApps;
+  const ToggleIcon = open ? IconChevronDown : IconInbox;
 
   return (
     <div

@@ -8,12 +8,12 @@
  */
 
 import {
-  IconApps,
   IconBook,
   IconBulb,
   IconDatabase,
   IconDatabaseCog,
   IconFolder,
+  IconInbox,
   IconLanguage,
   IconMessages,
   IconNotes,
@@ -97,5 +97,5 @@ export const NAV_ITEMS: NavItem[] = [
   },
   /* 工具入口固定到侧栏底部：本身是一个菜单页，照样留在这一份里参与页面校验 */
   { key: 'tools', label: '工具', to: '/tools', icon: IconTools, pinned: true },
-  { key: 'shelf', label: '置物架', to: '/shelf', icon: IconApps, pinned: true },
+  { key: 'shelf', label: '置物架', to: '/shelf', icon: IconInbox, pinned: true },
 ];
