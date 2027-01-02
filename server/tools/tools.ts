@@ -3,7 +3,7 @@
  *
  * 与构建端点同口径：只校验同源，不走 agent 令牌；同一时刻只跑一条命令——
  * 真机安装共用 Xcode 构建产物，两条并发会互相覆盖。命令与路径来自注册表，
- * 请求体只带一样东西：签名类命令的登录钥匙串密码（其余命令不吃请求体）。
+ * 请求体只带两样可选的东西：签名类命令的登录钥匙串密码、带段的命令要装到哪一段。
  *
  * 触发只负责起进程并回 202：装真机要跑几分钟，页面关掉弹窗后还得继续跑，
  * 进度走 `GET /api/tools/runs/:runId` 轮询，不把这个请求挂到进程结束。
@@ -16,7 +16,7 @@ import { isObject } from '../shared/is-object.ts';
 import { isSameOrigin } from '../shared/middleware-host.ts';
 import { readJsonBody } from '../shared/read-json-body.ts';
 import { readToolIcon, sendToolIcon } from './icon.ts';
-import { findToolCommand, listToolEntries } from './registry.ts';
+import { findToolCommand, listToolEntries, resolveToolArgs } from './registry.ts';
 import { findLastRun, findToolRun, hasRunningTool, startToolRun } from './runs.ts';
 import { authorizeSigning } from './signing.ts';
 
@@ -35,27 +35,37 @@ const sendJson = (res: ServerResponse, status: number, body: unknown): void => {
 };
 
 /**
- * 读触发请求里的钥匙串密码：只有签名类命令会带。
+ * 触发请求里可选的那两样：签名类命令的登录密码、带段的命令要装到哪一段。
  *
- * 没有请求体、不是合法 JSON、字段不是字符串，都按「没给密码」处理——
- * 由路由层回 400 讲清要什么，而不是把解析错误当成密码错报出去。
+ * 没有请求体、不是合法 JSON、字段不是字符串，都按「没给」处理——
+ * 由路由层按各自的口径回 400 讲清要什么，而不是把解析错误当成密码错报出去。
  */
-const readKeychainPassword = async (req: IncomingMessage): Promise<string> => {
+type RunRequestBody = {
+  /** 登录钥匙串密码；空串表示没给 */
+  keychainPassword: string;
+  /** 装到哪一段（`targets` 里的 id）；`undefined` 表示按注册表第一段跑 */
+  target: string | undefined;
+};
+
+const readRunRequest = async (req: IncomingMessage): Promise<RunRequestBody> => {
   let payload: unknown;
 
   try {
     payload = await readJsonBody(req);
   } catch {
-    return '';
+    return { keychainPassword: '', target: undefined };
   }
 
   if (!isObject(payload)) {
-    return '';
+    return { keychainPassword: '', target: undefined };
   }
 
-  const { keychainPassword } = payload;
+  const { keychainPassword, target } = payload;
 
-  return typeof keychainPassword === 'string' ? keychainPassword : '';
+  return {
+    keychainPassword: typeof keychainPassword === 'string' ? keychainPassword : '',
+    target: typeof target === 'string' ? target : undefined,
+  };
 };
 
 /**
@@ -146,10 +156,19 @@ export const tools = (_root: string): Router => {
       return;
     }
 
+    const { keychainPassword, target } = await readRunRequest(req);
+
+    /* 段只能从注册表这几档里点一个：认不出就是页面与后端对不上，别拿默认那份糊过去 */
+    const args = resolveToolArgs(tool, target);
+
+    if (args === null) {
+      sendJson(res, 400, { message: '没有这一种安装段，刷新页面再试' });
+
+      return;
+    }
+
     /* 签名类命令先拿密码把授权办好再起进程：不先办好，codesign 会停下来弹 macOS 系统窗等人 */
     if (tool.needsKeychain) {
-      const keychainPassword = await readKeychainPassword(req);
-
       if (keychainPassword === '') {
         sendJson(res, 400, {
           code: KEYCHAIN_PASSWORD_CODE,
@@ -175,7 +194,7 @@ export const tools = (_root: string): Router => {
       }
     }
 
-    sendJson(res, 202, startToolRun(tool));
+    sendJson(res, 202, startToolRun(tool, args));
   });
 
   return router;

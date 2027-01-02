@@ -9,6 +9,17 @@
 export type ToolGroupKey = 'install';
 
 /**
+ * 一条命令能装到哪一段（iPhone 的 iOS、iPad 的 iPadOS、本机的 macOS 这类目标）。
+ * 档位由注册表给，页面只照它画分段控件、触发时回传 `id`，不拼注册表以外的值。
+ */
+export type ToolTarget = {
+  /** 段标识：请求体带的就是它，注册表按它挑那一份参数 */
+  id: string;
+  /** 分段控件上的文案（如「iPadOS」） */
+  label: string;
+};
+
+/**
  * 一条工具命令的登记项（后端 `server/tools/registry.ts` 与前端展示共用同一份形状）。
  * 后端配置自己持有可执行文件与路径，这里只描述页面要展示的字段。
  */
@@ -34,6 +45,11 @@ export type ToolEntry = {
    */
   sizeBytes: number | null;
   /**
+   * 可选的安装段：空数组表示这条命令没有别的目标，点安装照注册表默认参数跑；
+   * 有值时点安装先让人选一段（第一段是默认）。
+   */
+  targets: readonly ToolTarget[];
+  /**
    * 执行前要先拿到登录钥匙串密码：带签名的那类命令要读登录钥匙串里的开发者私钥，
    * 密码框改成在站点里收（而不是 macOS 的系统弹窗），页面据此决定点安装时先开授权窗。
    */
@@ -41,12 +57,14 @@ export type ToolEntry = {
 };
 
 /**
- * 触发一条命令时带的请求体：只有 `needsKeychain` 的命令会带密码。
+ * 触发一条命令时带的请求体：`needsKeychain` 的命令带密码，有段的命令带选中的那一段。
  * 密码只用于解锁钥匙串并给 codesign 授权，后端不落盘、不进运行日志。
  */
 export type ToolRunRequest = {
   /** 登录钥匙串密码；`undefined` 表示这次没给 */
   keychainPassword?: string;
+  /** 装到哪一段：取 `targets` 里的 id；`undefined` 表示按注册表第一段跑 */
+  target?: string;
 };
 
 /** 一次运行的阶段：还在跑 / 成功退出 / 失败退出 */

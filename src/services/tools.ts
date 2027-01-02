@@ -5,7 +5,13 @@
  * 只要求同源。命令与路径来自后端注册表，这里不传参数。
  */
 
-import type { ToolEntry, ToolRun, ToolRunRequest, ToolRunStatus } from '@/contracts/tools';
+import type {
+  ToolEntry,
+  ToolRun,
+  ToolRunRequest,
+  ToolRunStatus,
+  ToolTarget,
+} from '@/contracts/tools';
 import { isObject } from '@/utils/is-object';
 import { isLocalCapable } from '@/utils/app-mode';
 import {
@@ -54,6 +60,21 @@ const parseToolRun = (payload: unknown): ToolRun | null => {
   return { durationMs, endedAt, exitCode, id, message, output, startedAt, status, toolId };
 };
 
+/** 解析可选的安装段：缺字段、字段不对的条目直接丢掉，页面照空数组处理（不给选段） */
+const parseTargets = (payload: unknown): ToolTarget[] => {
+  if (!Array.isArray(payload)) {
+    return [];
+  }
+
+  return payload.flatMap((item): ToolTarget[] => {
+    if (!isObject(item) || typeof item.id !== 'string' || typeof item.label !== 'string') {
+      return [];
+    }
+
+    return [{ id: item.id, label: item.label }];
+  });
+};
+
 /** 解析清单回包：认 `{ tools: [...] }`，条目字段齐全才收下 */
 const parseToolEntries = (payload: unknown): ToolEntry[] => {
   if (!isObject(payload) || !Array.isArray(payload.tools)) {
@@ -65,7 +86,7 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
       return [];
     }
 
-    const { id, group, title, description, iconUrl, needsKeychain, platform, sizeBytes } =
+    const { id, group, title, description, iconUrl, needsKeychain, platform, sizeBytes, targets } =
       item;
 
     if (
@@ -91,6 +112,8 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
         needsKeychain: needsKeychain === true,
         /* 老后端或包还没构建过时给 null，页面隐藏体积段 */
         sizeBytes: typeof sizeBytes === 'number' && Number.isFinite(sizeBytes) ? sizeBytes : null,
+        /* 老后端不认这个字段时按「没有可选段」处理，点安装照注册表默认参数跑 */
+        targets: parseTargets(targets),
       },
     ];
   });
@@ -128,22 +151,26 @@ export const fetchTools = async (): Promise<ToolEntry[]> => {
  * 后端的授权在起进程之前完成，所以密码不对时这里会抛 401，命令一步都没跑。
  *
  * @param id 命令 id（注册表里的那条）
- * @param keychainPassword 登录钥匙串密码；不给就不带请求体（不需要签名的命令）
- * @throws HTTP 401（密码不对）、409（另一条命令在跑）、网络失败与后端报错，文案可直接给用户看
+ * @param keychainPassword 登录钥匙串密码；不给就不带这个字段（不需要签名的命令）
+ * @param target 装到哪一段（`entry.targets` 里的 id）；不给就按后端第一段跑
+ * @throws HTTP 401（密码不对）、400（段不认识）、409（另一条命令在跑）、网络失败与后端报错，文案可直接给用户看
  */
 export const startToolRun = async (
   id: string,
   keychainPassword?: string,
+  target?: string,
 ): Promise<ToolRun> => {
   assertLocalCapable('当前宿主没有本机接口，无法执行命令');
 
+  /* 没给的一律不带这个字段：不需要签名的命令不必带空串、没选段的命令不必带空值 */
+  const payload: ToolRunRequest = {
+    ...(keychainPassword === undefined ? {} : { keychainPassword }),
+    ...(target === undefined ? {} : { target }),
+  };
+
   return fetchJson(`/api/tools/${encodeURIComponent(id)}/run`, {
     ...runRequestOptions('触发命令失败'),
-    /* 没给密码就不发请求体：不需要签名的命令不必带一个空对象 */
-    body:
-      keychainPassword === undefined
-        ? undefined
-        : ({ keychainPassword } satisfies ToolRunRequest),
+    body: Object.keys(payload).length === 0 ? undefined : payload,
     headers: WRITE_HEADERS,
     method: 'POST',
     parse: parseToolRun,

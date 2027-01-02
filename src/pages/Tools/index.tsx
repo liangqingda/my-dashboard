@@ -99,12 +99,21 @@ const Tools = () => {
       }
     };
 
-  /** 触发安装：回包时运行记录已经在手，进度弹窗直接开在这次上 */
+  /**
+   * 触发安装：回包时运行记录已经在手，进度弹窗直接开在这次上。
+   *
+   * @param keychainPassword 签名类命令的登录钥匙串密码（授权窗里收的那一个）
+   * @param target 装到哪一段；没给就用注册表第一段（没有段的命令不带这个字段）
+   */
   const startInstall = async (
     entry: ToolEntry,
     keychainPassword?: string,
+    target?: string,
   ): Promise<void> => {
-    await start(entry.id, keychainPassword);
+    const picked =
+      entry.targets.length === 0 ? undefined : (target ?? entry.targets[0]?.id);
+
+    await start(entry.id, keychainPassword, picked);
 
     setLogView({ mode: 'live', toolId: entry.id });
     setLogOpened(true);
@@ -136,7 +145,7 @@ const Tools = () => {
   };
 
   /** 授权窗点「授权并安装」：后端拿密码先解锁钥匙串并给 codesign 授权，成了才起进程 */
-  const handleSigningConfirm = (password: string) => {
+  const handleSigningConfirm = (password: string, target: string) => {
     if (signingView === null || !signingView.opened) {
       return;
     }
@@ -146,7 +155,7 @@ const Tools = () => {
     setSigningLoading(true);
     setSigningError(null);
 
-    void startInstall(entry, password)
+    void startInstall(entry, password, target)
       .then(() => {
         closeSigning();
       })
@@ -267,6 +276,7 @@ const Tools = () => {
           onCancel={closeSigning}
           onConfirm={handleSigningConfirm}
           opened={signingView.opened}
+          targets={signingView.entry.targets}
           title={`${signingView.entry.title} · 授权签名`}
         />
       )}

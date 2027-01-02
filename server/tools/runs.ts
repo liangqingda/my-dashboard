@@ -113,8 +113,9 @@ export const hasRunningTool = (): boolean => running !== null;
  * 起一条命令并登记运行记录：立即返回这条记录，进程收场时把结果补进去。
  *
  * @param tool 注册表里的那条命令（可执行文件与工作目录来自它）
+ * @param args 这次要跑的参数：有段的命令由注册表按选中的那段翻出来，没段就是注册表那份
  */
-export const startToolRun = (tool: ToolCommand): ToolRun => {
+export const startToolRun = (tool: ToolCommand, args: readonly string[]): ToolRun => {
   const startedAt = Date.now();
   const run: ToolRun = {
     id: `${tool.id}-${startedAt.toString(36)}`,
@@ -132,7 +133,7 @@ export const startToolRun = (tool: ToolCommand): ToolRun => {
   lastRuns.set(tool.id, run);
   remember(run);
 
-  spawnTool(tool.command, tool.args, tool.cwd, {
+  spawnTool(tool.command, args, tool.cwd, {
     onOutput: (chunk) => {
       run.output = `${run.output}${chunk}`.slice(-OUTPUT_MAX_CHARS);
     },

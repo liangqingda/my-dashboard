@@ -40,6 +40,11 @@ const ToolCard = ({
   const GroupIcon = GROUP_ICONS[entry.group];
   /** 成品图标地址；`null` 就退回分组图标 */
   const { iconUrl, sizeBytes } = entry;
+  /** 安装按钮的 tip：有段的命令把几段都点出来，免得只有一个笼统的「安装」 */
+  const installLabel =
+    entry.targets.length === 0
+      ? '安装'
+      : `安装到 ${entry.targets.map(({ label }) => label).join(' / ')}`;
 
   return (
     <div className={styles.card}>
@@ -91,7 +96,7 @@ const ToolCard = ({
         <FreeIconAction
           ariaBusy={running}
           disabled={installDisabled}
-          label={running ? '正在安装' : '安装到真机'}
+          label={running ? '正在安装' : installLabel}
           loading={running}
           onClick={onInstall}
           tone="accent"

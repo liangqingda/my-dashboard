@@ -97,10 +97,11 @@ export const useToolRuns = (entries: readonly ToolEntry[]) => {
    *
    * @param toolId 命令 id
    * @param keychainPassword 签名类命令的登录钥匙串密码；后端拿它先完成授权再起进程
+   * @param target 装到哪一段；不给就让后端按第一段跑
    */
   const start = useCallback(
-    async (toolId: string, keychainPassword?: string): Promise<void> => {
-      const run = await startToolRun(toolId, keychainPassword);
+    async (toolId: string, keychainPassword?: string, target?: string): Promise<void> => {
+      const run = await startToolRun(toolId, keychainPassword, target);
 
       mergeRun(run);
       setActiveRunId(run.status === 'running' ? run.id : null);
