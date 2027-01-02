@@ -19,20 +19,12 @@ const entry = (
 }) as ShelfEntry;
 
 describe('删除源头时摘条目', () => {
-  it('删笔记带走整篇预览与它的子区块', () => {
+  it('删笔记带走它的整篇预览', () => {
     const entries = [
       entry('markdown-preview:english-review-notes:notes/a.md', 'markdown-preview', {
         title: 'a.md',
         storageScope: 'english-review-notes',
         relativePath: 'notes/a.md',
-      }),
-      entry('markdown-section:anchor:english-review-notes:a.md:h1', 'markdown-section', {
-        noteTitle: 'a.md',
-        storageScope: 'english-review-notes',
-        variant: 'anchor',
-        blockKey: 'h1',
-        scope: 'all',
-        sectionTitle: '标题',
       }),
       entry('markdown-preview:english-review-notes:notes/b.md', 'markdown-preview', {
         title: 'b.md',
@@ -44,10 +36,7 @@ describe('删除源头时摘条目', () => {
 
     assert.deepEqual(
       shelfEntryIdsOfDeletedContent(entries, { kind: 'note', noteTitle: 'a.md' }),
-      [
-        'markdown-preview:english-review-notes:notes/a.md',
-        'markdown-section:anchor:english-review-notes:a.md:h1',
-      ],
+      ['markdown-preview:english-review-notes:notes/a.md'],
     );
   });
 

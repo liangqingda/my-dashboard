@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  shelfStepEntries,
+  shelfStepRange,
   shelfStepTarget,
 } from '../../src/shelf/utils/shelf-window-target.ts';
 
@@ -58,25 +58,25 @@ describe('架窗「上一个 / 下一个」的切换范围', () => {
   });
 });
 
-describe('架窗 header 计数读的那份格子', () => {
+describe('架窗 header 计数读的那份范围', () => {
   it('全部：数整条置物架，位置就是它在架里的第几格', () => {
-    const shelf = shelfStepEntries(entries, 'c', 'c', 'all');
+    const range = shelfStepRange(entries, 'c', 'c', 'all');
 
-    assert.equal(shelf.entries.length, 4);
-    assert.equal(shelf.index, 2);
+    assert.equal(range.entries.length, 4);
+    assert.equal(range.index, 2);
   });
 
   it('组内：只数同一段来源那几条，位置换成组内第几格', () => {
-    const shelf = shelfStepEntries(entries, 'b', 'b', 'group');
+    const range = shelfStepRange(entries, 'b', 'b', 'group');
 
-    assert.equal(shelf.entries.length, 2);
-    assert.equal(shelf.index, 1);
+    assert.equal(range.entries.length, 2);
+    assert.equal(range.index, 1);
   });
 
   it('认不出格位时给空份、-1：调用方据此退回内容自己的翻篇', () => {
-    const shelf = shelfStepEntries(entries, 'gone', null, 'group');
+    const range = shelfStepRange(entries, 'gone', null, 'group');
 
-    assert.deepEqual(shelf.entries, []);
-    assert.equal(shelf.index, -1);
+    assert.deepEqual(range.entries, []);
+    assert.equal(range.index, -1);
   });
 });
