@@ -69,8 +69,7 @@ const TOOL_REGISTRY: readonly ToolCommand[] = [
     id: 'documents-install',
     group: 'install',
     title: 'Documents App',
-    description:
-      '签名构建 documents-app 后装到 iPhone、iPad，或换掉本机的 /Applications/Documents.app（装完不自动启动）',
+    description: '签名构建 documents-app 后装到 iPhone、iPad 或本机',
     platform: 'darwin',
     iconPath: '/Users/lqd/projects/documents-app/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png',
     cwd: '/Users/lqd/projects/documents-app',
