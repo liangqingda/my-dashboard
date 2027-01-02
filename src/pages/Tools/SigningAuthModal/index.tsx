@@ -28,8 +28,9 @@ const SigningAuthModal = ({
   title,
 }: SigningAuthModalProps) => {
   /**
-   * 已打的密码带上「属于哪一次打开」：`opened` 一翻旧值自然作废，
-   * 不用在 effect 里清（清也清不掉关闭时那一次渲染）。选中的段与密码同一口径。
+   * 已打的密码带上「属于哪一次打开」：关窗那一刻 `opened` 一翻旧值当场作废，不用等 effect。
+   * 关掉再打开时 `opened` 又是 `true`，光靠这一条会把旧值认成同一次——那次由外面换 `key`
+   * 整扇窗重挂一遍解决（见 `pages/Tools` 的 `session`）。选中的段与密码同一口径。
    */
   const [typedState, setTypedState] = useState({ opened: false, value: '' });
   const typed = typedState.opened === opened ? typedState.value : '';

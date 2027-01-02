@@ -52,6 +52,11 @@ type SigningView = {
   entry: ToolEntry;
   /** 是否开着 */
   opened: boolean;
+  /**
+   * 第几次打开：每次点安装换一个数，当这扇窗的 `key` 用——
+   * 重挂一遍，窗里暂存的密码与选中的段才不会带到下一次。
+   */
+  session: number;
 };
 
 const Tools = () => {
@@ -129,7 +134,8 @@ const Tools = () => {
   const handleInstall = (entry: ToolEntry) => {
     if (entry.needsKeychain) {
       setSigningError(null);
-      setSigningView({ entry, opened: true });
+      /* 换一个 `session`＝这扇窗重挂一遍：上次输的密码与选的段都不带过来 */
+      setSigningView((prev) => ({ entry, opened: true, session: (prev?.session ?? 0) + 1 }));
 
       return;
     }
@@ -272,6 +278,8 @@ const Tools = () => {
       {signingView === null ? null : (
         <SigningAuthModal
           error={signingError}
+          /* 每点一次换一个 key：重挂一遍，窗里那个密码与选段都不留到下一次 */
+          key={signingView.session}
           loading={signingLoading}
           onCancel={closeSigning}
           onConfirm={handleSigningConfirm}
