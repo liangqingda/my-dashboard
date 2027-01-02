@@ -54,10 +54,17 @@ export type ToolEntry = {
    * 密码框改成在站点里收（而不是 macOS 的系统弹窗），页面据此决定点安装时先开授权窗。
    */
   needsKeychain: boolean;
+  /**
+   * 这台机器上的签名授权是不是已经办好：`false` 表示还差一次密码（钥匙串锁着、
+   * 或还没为当前开发者证书办过授权）。只有 `needsKeychain` 的命令才可能为 `false`；
+   * 比较老的清单没有这个字段时按 `true` 之外的「没办好」验，见 `services/tools.ts`。
+   */
+  keychainReady: boolean;
 };
 
 /**
- * 触发一条命令时带的请求体：`needsKeychain` 的命令带密码，有段的命令带选中的那一段。
+ * 触发一条命令时带的请求体：有段的命令带选中的那一段；签名类命令只在这台机器还没授权时
+ * 才带密码（授权办过之后不带，后端直接起进程）。
  * 密码只用于解锁钥匙串并给 codesign 授权，后端不落盘、不进运行日志。
  */
 export type ToolRunRequest = {

@@ -4,6 +4,7 @@
  * 与构建端点同口径：只校验同源，不走 agent 令牌；同一时刻只跑一条命令——
  * 真机安装共用 Xcode 构建产物，两条并发会互相覆盖。命令与路径来自注册表，
  * 请求体只带两样可选的东西：签名类命令的登录钥匙串密码、带段的命令要装到哪一段。
+ * 密码只在签名授权还没办好时才会带：办过一次就长期有效，清单里 `keychainReady` 就是这个状态。
  *
  * 触发只负责起进程并回 202：装真机要跑几分钟，页面关掉弹窗后还得继续跑，
  * 进度走 `GET /api/tools/runs/:runId` 轮询，不把这个请求挂到进程结束。
@@ -18,13 +19,22 @@ import { readJsonBody } from '../shared/read-json-body.ts';
 import { readToolIcon, sendToolIcon } from './icon.ts';
 import { findToolCommand, listToolEntries, resolveToolArgs } from './registry.ts';
 import { findLastRun, findToolRun, hasRunningTool, startToolRun } from './runs.ts';
-import { authorizeSigning } from './signing.ts';
+import { authorizeSigning, inspectSigning } from './signing.ts';
 
 /**
  * 钥匙串密码不对 / 没给时的业务码：页面据此把原因留在授权窗里就地重输，
  * 而不是当成「安装没触发」弹走。与前端 `pages/Tools/constants.ts` 的同名常量是一对，改一边要一起改。
  */
 const KEYCHAIN_PASSWORD_CODE = 'KEYCHAIN_PASSWORD';
+
+/**
+ * 「这次还要收一次密码」的两句话：钥匙串锁着、或这台机器还没为当前证书办过授权。
+ * 授权办过一次就长期有效，所以这两条正常情况下只在第一次、换证书之后、或睡醒重锁时出现。
+ */
+const NEEDS_SIGNING_MESSAGES: Record<'locked' | 'unauthorized', string> = {
+  locked: '登录钥匙串锁着，输一次登录密码就能接着装',
+  unauthorized: '这台机器还没给签名授权，输一次登录密码就办好，之后不用再输',
+};
 
 /** 统一的 JSON 回包：与其它中间件一样只回 `{ message }` 形状的错误 */
 const sendJson = (res: ServerResponse, status: number, body: unknown): void => {
@@ -76,8 +86,11 @@ const readRunRequest = async (req: IncomingMessage): Promise<RunRequestBody> => 
 export const tools = (_root: string): Router => {
   const router = Router();
 
+  /* 清单里带一句「签名授权在不在」：页面靠它决定点安装是直接装还是先开授权窗 */
   router.get('/api/tools', async (_req, res) => {
-    sendJson(res, 200, { tools: await listToolEntries() });
+    const signing = await inspectSigning();
+
+    sendJson(res, 200, { tools: await listToolEntries(signing.ready) });
   });
 
   /* 按运行 id 查进度：弹窗里按固定间隔轮询的就是它，跑完那一刻也仍能查到 */
@@ -167,30 +180,37 @@ export const tools = (_root: string): Router => {
       return;
     }
 
-    /* 签名类命令先拿密码把授权办好再起进程：不先办好，codesign 会停下来弹 macOS 系统窗等人 */
+    /*
+     * 签名类命令：授权办过就直接起进程；没办过（或钥匙串锁着）才要密码。
+     * 不先办好，codesign 会停下来弹 macOS 系统窗等人，安装就卡在那儿了。
+     */
     if (tool.needsKeychain) {
       if (keychainPassword === '') {
-        sendJson(res, 400, {
-          code: KEYCHAIN_PASSWORD_CODE,
-          message: '签名安装要先给登录钥匙串密码',
-        });
+        const signing = await inspectSigning();
 
-        return;
-      }
+        if (!signing.ready) {
+          sendJson(res, 400, {
+            code: KEYCHAIN_PASSWORD_CODE,
+            message: NEEDS_SIGNING_MESSAGES[signing.reason],
+          });
 
-      const auth = await authorizeSigning(keychainPassword);
+          return;
+        }
+      } else {
+        const auth = await authorizeSigning(keychainPassword);
 
-      if (!auth.ok) {
-        sendJson(res, 401, { code: KEYCHAIN_PASSWORD_CODE, message: auth.message });
+        if (!auth.ok) {
+          sendJson(res, 401, { code: KEYCHAIN_PASSWORD_CODE, message: auth.message });
 
-        return;
-      }
+          return;
+        }
 
-      /* 授权这一两秒里可能有人又点了一次：起进程前再确认一次单飞 */
-      if (hasRunningTool()) {
-        sendJson(res, 409, { message: '正在执行工具命令，请稍候' });
+        /* 授权这一两秒里可能有人又点了一次：起进程前再确认一次单飞 */
+        if (hasRunningTool()) {
+          sendJson(res, 409, { message: '正在执行工具命令，请稍候' });
 
-        return;
+          return;
+        }
       }
     }
 

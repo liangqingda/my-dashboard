@@ -115,8 +115,11 @@ export const resolveToolArgs = (
  * 注册表对外的展示清单：去掉可执行文件与工作目录，只留页面要展示的字段。
  * 图标给同源的取图地址（而非本机路径），页面直接拿去当 `img` 的 `src`；
  * 产物包体积在这一层顺手读出来，读不到给 `null`，页面隐藏体积段。
+ *
+ * @param keychainReady 这台机器上的签名授权是不是已经办好（路由层查一次传进来）：
+ *   不需要签名的命令恒为「办好了」，页面据此决定点安装时要不要先收密码
  */
-export const listToolEntries = async (): Promise<ToolEntry[]> =>
+export const listToolEntries = async (keychainReady: boolean): Promise<ToolEntry[]> =>
   Promise.all(
     TOOL_REGISTRY.map(
       async ({
@@ -138,6 +141,8 @@ export const listToolEntries = async (): Promise<ToolEntry[]> =>
         platform,
         iconUrl: iconPath === undefined ? null : `/api/tools/${encodeURIComponent(id)}/icon`,
         needsKeychain,
+        /* 不签名的命令没有这一步，恒为「已办好」；签名的照路由层查到的状态给 */
+        keychainReady: needsKeychain ? keychainReady : true,
         /* 段只把 id 与文案给页面：参数留在注册表 */
         targets: (targets ?? []).map(({ id: targetId, label }) => ({ id: targetId, label })),
         sizeBytes:

@@ -1,5 +1,6 @@
 /**
- * 签名授权窗：签名要读登录钥匙串里的开发者私钥，密码改在这里收，不再落到 macOS 系统弹窗上。
+ * 签名授权窗：这台机器还没给签名私钥办过钥匙串授权时，密码在这里收一次，
+ * 之后 codesign 不再问人，也不落回 macOS 系统弹窗。
  * 命令有可选段（iOS / iPadOS / macOS）时，「装到哪一段」也在这扇窗里定：先选目标、再输密码。
  *
  * 密码与段都只在这一扇窗里活着：关掉、重新打开都从空 / 第一段开始，确认那一刻交给后端一次性用完。
@@ -21,6 +22,7 @@ import styles from './index.scss';
 const SigningAuthModal = ({
   error,
   loading,
+  notice,
   onCancel,
   onConfirm,
   opened,
@@ -80,7 +82,7 @@ const SigningAuthModal = ({
     <ConfirmModal
       confirmDisabled={typed === ''}
       confirmLabel="授权并安装"
-      description="签名要用登录钥匙串里的私钥。输一次登录密码就交给后端授权，系统不再弹窗。"
+      description="这台机器还没给签名私钥办过钥匙串授权。输一次登录密码就交给后端办好，之后不用再输，系统也不再弹窗。"
       loading={loading}
       onCancel={onCancel}
       onConfirm={() => onConfirm(typed, picked)}
@@ -88,6 +90,14 @@ const SigningAuthModal = ({
       title={title}
       trapFocus={false}
     >
+      {notice === null ? null : (
+        /* 这次为什么要密码：点下去被后端拒回来时带的那句话（钥匙串锁了、授权失效） */
+        <Box mt="sm">
+          <Text c="dimmed" size="sm">
+            {notice}
+          </Text>
+        </Box>
+      )}
       {targets.length === 0 ? null : (
         /* 与设置面板里的字段同一档形态（小标题在上、分段控件在下），不另造一种标签样式 */
         <Box mt="sm">

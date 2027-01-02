@@ -86,8 +86,18 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
       return [];
     }
 
-    const { id, group, title, description, iconUrl, needsKeychain, platform, sizeBytes, targets } =
-      item;
+    const {
+      id,
+      group,
+      title,
+      description,
+      iconUrl,
+      keychainReady,
+      needsKeychain,
+      platform,
+      sizeBytes,
+      targets,
+    } = item;
 
     if (
       typeof id !== 'string' ||
@@ -99,6 +109,8 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
       return [];
     }
 
+    const signed = needsKeychain === true;
+
     return [
       {
         id,
@@ -109,7 +121,12 @@ const parseToolEntries = (payload: unknown): ToolEntry[] => {
         /* 老后端不认这个字段时给 null，页面按「没有自己的图标」用分组图标兜底 */
         iconUrl: typeof iconUrl === 'string' ? iconUrl : null,
         /* 老后端不认这个字段时按「不需要密码」处理，点安装照常直达 */
-        needsKeychain: needsKeychain === true,
+        needsKeychain: signed,
+        /*
+         * 签名授权状态：老后端不认这个字段时按「还没办好」处理，点安装先开授权窗——
+         * 多问一次密码不会出错，反过来（当成已办好）会让 codesign 停下来弹系统窗。
+         */
+        keychainReady: signed ? keychainReady === true : true,
         /* 老后端或包还没构建过时给 null，页面隐藏体积段 */
         sizeBytes: typeof sizeBytes === 'number' && Number.isFinite(sizeBytes) ? sizeBytes : null,
         /* 老后端不认这个字段时按「没有可选段」处理，点安装照注册表默认参数跑 */

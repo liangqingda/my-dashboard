@@ -8,8 +8,9 @@
  * 触发是「起进程 + 回一条运行记录」，进度靠轮询：弹窗只是这份日志的一扇窗，
  * 关掉它命令照跑、卡片上的安装按钮继续转圈（运行状态由 `useToolRuns` 在页面这一层持有）。
  *
- * 签名类命令（`needsKeychain`）点安装时先开一窗收登录钥匙串密码：密码在站内给，
- * 后端拿它先解锁钥匙串并给 codesign 补上授权，起进程后才不会停下来弹 macOS 系统窗。
+ * 签名类命令（`needsKeychain`）的登录钥匙串授权只收一次：清单里的 `keychainReady` 说已经办好了，
+ * 点安装就直接起进程；还差一次（第一次、换了证书、钥匙串锁着）才开授权窗收密码，
+ * 后端拿它解锁钥匙串并给 codesign 补上授权——办过之后 codesign 不再停下来弹 macOS 系统窗。
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -21,6 +22,7 @@ import GroupHeader from '@/components/panels/GroupHeader';
 import type { ToolEntry, ToolGroupKey } from '@/contracts/tools';
 import { useGroupBodyAnimation } from '@/hooks/useGroupBodyAnimation';
 import { useGroupCollapse } from '@/hooks/useGroupCollapse';
+import { useMounted } from '@/hooks/useMounted';
 import MenuContentLayout from '@/layouts/MenuContentLayout';
 import { isLocalCapable } from '@/utils/app-mode';
 import { cx } from '@/utils/cx';
@@ -53,6 +55,11 @@ type SigningView = {
   /** 是否开着 */
   opened: boolean;
   /**
+   * 为什么这次还要密码：清单里就说没办好时为空（默认说明够用），
+   * 点下去被后端拒回来时带后端那句话（钥匙串锁了、授权失效）。
+   */
+  notice: string | null;
+  /**
    * 第几次打开：每次点安装换一个数，当这扇窗的 `key` 用——
    * 重挂一遍，窗里暂存的密码与选中的段才不会带到下一次。
    */
@@ -62,6 +69,8 @@ type SigningView = {
 const Tools = () => {
   const { tools, loading, error, refresh } = useTools();
   const { loadingLastId, runs, start, loadLast } = useToolRuns(tools);
+  /** 挂载标记：触发是异步一次性动作，卸挂之后回来的回包只该丢掉，不再写状态 */
+  const mounted = useMounted();
 
   /** 弹窗看的是哪条命令哪一档；关窗只翻 `opened`，留下它给退场动画继续用 */
   const [logView, setLogView] = useState<LogView | null>(null);
@@ -120,6 +129,11 @@ const Tools = () => {
 
     await start(entry.id, keychainPassword, picked);
 
+    /* 触发是一次性动作、没有下一次请求顶替它：离开页面后回来的回包不该再开窗 */
+    if (!mounted.current) {
+      return;
+    }
+
     setLogView({ mode: 'live', toolId: entry.id });
     setLogOpened(true);
   };
@@ -130,23 +144,49 @@ const Tools = () => {
     setSigningError(null);
   };
 
-  /** 点卡片或右上角安装按钮：签名类先收密码，其余直接起进程 */
+  /**
+   * 开授权窗收一次密码：清单里就知道没办好时直接开，点下去被后端拒回来时带着原因开。
+   *
+   * @param entry 等着授权的命令
+   * @param notice 这次为什么要密码（后端那句话）；`null` 表示按窗里的默认说明
+   */
+  const openSigning = (entry: ToolEntry, notice: string | null = null) => {
+    setSigningError(null);
+    /* 换一个 `session`＝这扇窗重挂一遍：上次输的密码与选的段都不带过来 */
+    setSigningView((prev) => ({
+      entry,
+      notice,
+      opened: true,
+      session: (prev?.session ?? 0) + 1,
+    }));
+  };
+
+  /**
+   * 点卡片或右上角安装按钮：授权办过的（以及不签名的）直接起进程，
+   * 只有还差一次密码才先开授权窗。
+   */
   const handleInstall = (entry: ToolEntry) => {
-    if (entry.needsKeychain) {
-      setSigningError(null);
-      /* 换一个 `session`＝这扇窗重挂一遍：上次输的密码与选的段都不带过来 */
-      setSigningView((prev) => ({ entry, opened: true, session: (prev?.session ?? 0) + 1 }));
+    if (entry.needsKeychain && !entry.keychainReady) {
+      openSigning(entry);
 
       return;
     }
 
     void startInstall(entry).catch((err: unknown) => {
-      notify({
-        autoClose: false,
-        color: 'red',
-        message: getErrorMessage(err, '触发安装失败'),
-        title: '安装未触发',
-      });
+      if (!mounted.current) {
+        return;
+      }
+
+      const message = getErrorMessage(err, '触发安装失败');
+
+      /* 清单读完之后钥匙串锁上了、或授权失效了：后端拒了这一步，就地开窗收一次密码 */
+      if (err instanceof HttpError && err.code === KEYCHAIN_PASSWORD_CODE) {
+        openSigning(entry, message);
+
+        return;
+      }
+
+      notify({ autoClose: false, color: 'red', message, title: '安装未触发' });
     });
   };
 
@@ -163,9 +203,19 @@ const Tools = () => {
 
     void startInstall(entry, password, target)
       .then(() => {
+        if (!mounted.current) {
+          return;
+        }
+
         closeSigning();
+        /* 授权刚办好：重读一次清单，把 `keychainReady` 换成「已办好」，下次点安装不再收密码 */
+        void refresh();
       })
       .catch((err: unknown) => {
+        if (!mounted.current) {
+          return;
+        }
+
         const message = getErrorMessage(err, '触发安装失败');
 
         /* 密码不对就留在窗里重输；其它原因（另一条在跑、网络不通）收回窗子弹提示 */
@@ -179,6 +229,10 @@ const Tools = () => {
         notify({ autoClose: false, color: 'red', message, title: '安装未触发' });
       })
       .finally(() => {
+        if (!mounted.current) {
+          return;
+        }
+
         setSigningLoading(false);
       });
   };
@@ -281,6 +335,7 @@ const Tools = () => {
           /* 每点一次换一个 key：重挂一遍，窗里那个密码与选段都不留到下一次 */
           key={signingView.session}
           loading={signingLoading}
+          notice={signingView.notice}
           onCancel={closeSigning}
           onConfirm={handleSigningConfirm}
           opened={signingView.opened}
