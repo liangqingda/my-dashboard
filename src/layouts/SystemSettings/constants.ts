@@ -49,7 +49,7 @@ export const PLAYBACK_RESUME_OPTIONS = [
   { label: '从头播', value: 'off' },
 ];
 
-/** 续读 / 续播作用范围的两档文案：只对置物架恢复窗生效，还是所有弹窗都生效 */
+/** 续读 / 续播作用范围的两档文案：只对架窗生效，还是所有弹窗都生效 */
 export const RESUME_SCOPE_OPTIONS = [
   { label: '仅置物架', value: 'shelf' },
   { label: '所有弹窗', value: 'all' },

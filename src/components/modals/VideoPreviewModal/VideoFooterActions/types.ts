@@ -13,7 +13,7 @@ import type {
 
 /** 控制栏右侧操作组入参 */
 export type VideoFooterActionsProps = {
-  /** 当前目录里的视频（选集列表，顺序即翻篇顺序）；架恢复窗可能是架条目格子 */
+  /** 当前目录里的视频（选集列表，顺序即翻篇顺序）；架恢复窗可能是架条目范围 */
   items: readonly PreviewItem[];
   /** 正在播放的条目 id */
   activeId: string;

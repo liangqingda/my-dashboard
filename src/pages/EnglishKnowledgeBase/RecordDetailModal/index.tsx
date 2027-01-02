@@ -38,7 +38,7 @@ const RecordDetailModal = ({
 }: RecordDetailModalProps) => {
   /**
    * 全屏不记：每次打开都从普通尺寸开始，换一条记录也不重置这一次的尺寸。
-   * 置物架恢复窗的全屏改走这一扇窗的会话态，切到下一条记录也照样铺满。
+   * 架窗的全屏改走这一扇窗的会话态，切到下一条记录也照样铺满。
    */
   const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen({
     defaultActive: false,

@@ -19,23 +19,23 @@
 | --- | --- | --- |
 | `colorScheme` | `light` | 全站配色：`auto` 跟随系统深浅（切换系统外观当场生效）、`light` / `dark` 固定一套 |
 | `glassStrength` | `100` | 全局毛玻璃浓度（0–100），100 是配方原样 |
-| `shelfStepScope` | `all` | 架窗「上一个 / 下一个」切哪份格子：`all` 跨组按整条置物架，`group` 只在置物架页上它所在的那一组（同页面、同文件夹链）里绕（header 箭头、`←` / `→`、`[` / `]`、`⌘←` / `⌘→` 同受控；**移除一条之后窗落到哪也读它**）；入口是顶栏系统设置的「置物架」组，页面上不另放开关 |
+| `shelfStepScope` | `all` | 架窗「上一个 / 下一个」切哪份范围：`all` 跨组按整条置物架，`group` 只在置物架页上它所在的那一组（同页面、同文件夹链）里绕（header 箭头、`←` / `→`、`[` / `]`、`⌘←` / `⌘→` 同受控；**移除一条之后窗落到哪也读它**）；入口是顶栏系统设置的「置物架」组，页面上不另放开关 |
 | `shelfGroupAccordion` | `true` | 置物架页的分组交互：`true` 打开某一组时收起其它展开的组（同一时刻只留一组），`false` 各段各管各的。那一页默认只展开第一组，两项口径配套；入口是顶栏系统设置的「置物架」组 |
 | `shelfVideoLimit` | `1` | 置物架里最多留几个视频（1–4）：视频图标的格位与停泊保活的份数是同一个数，选几个就留几个缓存 |
 | `switchMotion` | `slide` | 预览换内容（上一条 / 下一条）的动效：`slide` 左右滑动 / `instant` 直接换；置物架换窗不跟它走 |
 | `resumeReading` | `true` | 重开 Markdown 预览回到上次读到的位置 |
 | `resumePlayback` | `true` | 重开视频预览从上次的播放位置继续 |
-| `resumeScope` | `shelf` | 续读 / 续播的作用范围：`shelf` 只对置物架恢复窗生效，页面弹窗每次从头；`all` 对页面弹窗与架窗都生效 |
-| `markdownFullscreen` | `false` | Markdown 预览每次打开是否直接铺满；页面弹窗与置物架恢复窗同一口径 |
-| `imageFullscreen` | `false` | 图片预览每次打开是否直接整屏；页面弹窗与置物架恢复窗同一口径 |
-| `videoFullscreen` | `false` | 视频预览每次打开是否直接整屏；页面弹窗与置物架恢复窗同一口径 |
+| `resumeScope` | `shelf` | 续读 / 续播的作用范围：`shelf` 只对架窗生效，页面弹窗每次从头；`all` 对页面弹窗与架窗都生效 |
+| `markdownFullscreen` | `false` | Markdown 预览每次打开是否直接铺满；页面弹窗与架窗同一口径 |
+| `imageFullscreen` | `false` | 图片预览每次打开是否直接整屏；页面弹窗与架窗同一口径 |
+| `videoFullscreen` | `false` | 视频预览每次打开是否直接整屏；页面弹窗与架窗同一口径 |
 | `wallpaper` | `null` | 全站背景图绝对路径；`null` 跟主题底色 |
 
 默认值除 `switchMotion` 外刻意与「加设置之前的行为」对齐（续读 / 续播默认开），
 用户不动设置就不会觉得哪儿变了；换内容的滑动是后加的统一口径，按用户要求直接作为默认。
 `colorScheme` 同理默认固定浅色：跟随系统要自己选，第一次打开不会因为系统是深色就换掉整站外观。
 **例外是 `shelfVideoLimit`**：以前固定保活 2 个视频，按用户要求把默认收成 1，上限改由设置决定。
-**`resumeScope` 例外**：续读 / 续播开关默认开，但作用范围默认只覆盖置物架恢复窗——页面弹窗每次从头，
+**`resumeScope` 例外**：续读 / 续播开关默认开，但作用范围默认只覆盖架窗——页面弹窗每次从头，
 改到「所有弹窗」才对页面预览也接上次的位置 / 进度。
 **`shelfGroupAccordion` 例外**：这是置物架页后加的分组交互，默认开——那一页一开始就只展开第一组
 （页面上钉死 `groupDefaultOpen="first"`，不进设置），同一时刻只留一组摊开才与它配套；
@@ -52,8 +52,8 @@
 | `shelf/provider/hooks/useShelfWindowController` | `shelfVideoLimit` | 视频条目的格位（`upsertShelfEntry` 的第三个参数）与停泊表保活份数（`parkedLimit`）同取这一项；上限调小时停泊表当场释放多出来的实例，架里已有的视频图标不被删（只拦新收的） |
 | `pages/Shelf`（经 `CollectionGrid` 的 `groupAccordion`） | `shelfGroupAccordion` | 打开一组时是否收起其它组；同一页还固定传 `groupDefaultOpen="first"`，进页面只展开第一组 |
 | `shelf/provider/hooks/useShelfWindowRestore` | `shelfStepScope` | 换窗步进按它选范围（`shelf-window-target` 的 `shelfStepTarget`）；`group` 时组里只剩这一条就没有可切的，`⌘←` / `⌘→` 放行、窗原地不动 |
-| `shelf/provider/hooks/useShelfWindowDisposal` | `shelfStepScope` | 移除一条之后窗切到哪一格读同一份判据（`shelfNeighborId` 走 `shelfStepEntries` + `stepItem`）：`group` 时组内没有可切的就关窗，不从别的组顶一条上来 |
-| `FreeModal/hooks/useShelfNav` | `shelfStepScope` | header 计数与箭头读同一份范围（`shelfStepEntries`）：`group` 时报的是组内第几格 / 共几格，tip 写「上一个 / 下一个同组窗口」 |
+| `shelf/provider/hooks/useShelfWindowDisposal` | `shelfStepScope` | 移除一条之后窗切到哪一格读同一份判据（`shelfNeighborId` 走 `shelfStepRange` + `stepItem`）：`group` 时组内没有可切的就关窗，不从别的组顶一条上来 |
+| `FreeModal/hooks/useShelfNav` | `shelfStepScope` | header 计数与箭头读同一份范围（`shelfStepRange`）：`group` 时报的是组内第几格 / 共几格，tip 写「上一个 / 下一个同组窗口」 |
 | `PreviewSwitch`（图片 / 视频 / Markdown / 区块 / 记录详情都是它） | `switchMotion` | `slide` 时换块走左右滑动（`@/utils/motion-slide`），`instant` 或系统要求减少动效时内容原地换掉。置物架换窗不读这项，始终滑 |
 | `MarkdownPreviewModal/useDocumentScrollMemory` | `resumeReading` / `resumeScope` | 作用范围覆盖当前窗时才还原阅读位置；不覆盖的页面弹窗也不落盘位置 |
 | `MarkdownPreviewModal` | `markdownFullscreen` | 每次打开按它决定是否铺满（手动切换只属于这一次）；页面弹窗与 `shelfOrigin="shelf"` 的恢复窗同一口径 |

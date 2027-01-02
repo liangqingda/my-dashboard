@@ -96,10 +96,10 @@ const MarkdownPreviewModal = ({
   /** 点图标打开的架窗口径：与视频预览同一份判据，页面点开接管的窗不算架窗 */
   const shelfWindow = useShelfWindowFromIcon(shelfOrigin);
 
-  /** 全站设置里的「Markdown 打开即全屏」：页面弹窗与置物架恢复窗都按它决定初始铺满 */
+  /** 全站设置里的「Markdown 打开即全屏」：页面弹窗与架窗都按它决定初始铺满 */
   const { markdownFullscreen } = useSettings().settings;
   /**
-   * 全屏开关：页面弹窗与置物架恢复窗都按全站设置决定每次打开是否铺满（手动改只属于这一次，
+   * 全屏开关：页面弹窗与架窗都按全站设置决定每次打开是否铺满（手动改只属于这一次，
    * 不进存储）；置物架窗改走这一扇窗的会话态，窗内换一篇也照样铺满。
    */
   const { fullscreen, toggle: toggleFullscreen } = useModalFullscreen({

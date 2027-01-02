@@ -41,7 +41,7 @@ const ShelfProvider = ({ children }: { children: ReactNode }) => {
     SHELF_ENTRIES_STORAGE_KEY,
     SHELF_ENTRIES_CODEC,
   );
-  /** 置物架条展开态：架条只按它渲染，快捷键 / 收进新窗口改这一份并落存储；进全屏的临时收起 / 恢复走 setShelfOpenLocal，不落存储 */
+  /** 架条展开态：架条只按它渲染，快捷键 / 收进新窗口改这一份并落存储；进全屏的临时收起 / 恢复走 setShelfOpenLocal，不落存储 */
   const [shelfOpen, setShelfOpen, setShelfOpenLocal] = useStoredState(
     SHELF_OPEN_STORAGE_KEY,
     FLAG_CODEC,
@@ -261,7 +261,7 @@ const ShelfProvider = ({ children }: { children: ReactNode }) => {
   }, [shelfOpen, fullscreenCount, nativeFullscreen, setShelfOpenLocal, windowFullscreen]);
 
   /**
-   * 开合置物架条：右下角开关与全站快捷键 `J` 共用。
+   * 开合架条：右下角开关与全站快捷键 `J` 共用。
    * 架里一条都没有时没有可展开的条目，置物架页整条不画，两种情况都返回 `false`
    * 让快捷键放行、不写存储。
    */

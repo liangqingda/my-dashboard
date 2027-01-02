@@ -10,9 +10,9 @@
  *
  * 位置取值优先「窗里正在显示的那一条」，它没收录时退回「这扇窗挂着的图标」——
  * 窗内翻篇是这扇窗临时换了内容，计数仍要报它挂在哪颗图标上。
- * **计数与「上一个 / 下一个」同读一份格子**（`shelfStepEntries`，经 `useShelfStepEntries`）：
+ * **计数与「上一个 / 下一个」同读一份范围**（`shelfStepRange`，经 `useShelfStepRange`）：
  * 系统设置把切换范围选成「组内」时，计数也只数它那一组，按箭头走的就是这几格，
- * 不会「报整架第 3 条、按下去却掉到另一组」。文件目录列表也读这同一份格子。
+ * 不会「报整架第 3 条、按下去却掉到另一组」。文件目录列表也读这同一份范围。
  */
 
 import { useShelfOptional } from '@/shelf/hooks/useShelf';
@@ -20,7 +20,7 @@ import { useSettings } from '@/settings/hooks/useSettings';
 
 import type { FreeModalShelf, FreeModalNav } from '../types';
 
-import { useShelfStepEntries } from './useShelfStepEntries';
+import { useShelfStepRange } from './useShelfStepRange';
 
 type ShelfNav = {
   /** `←` / `→` 的去向：置物架窗口切置物架条目（方向键被媒体占去的窗不生效） */
@@ -39,7 +39,7 @@ export const useShelfNav = (
 ): ShelfNav => {
   const context = useShelfOptional();
   const { settings } = useSettings();
-  const { entries: stepEntries, index } = useShelfStepEntries(shelf);
+  const { entries: stepEntries, index } = useShelfStepRange(shelf);
 
   if (shelf?.origin !== 'shelf' || context === null || context.entries.length === 0) {
     return { arrowNav: undefined, headerNav: nav };
@@ -70,7 +70,7 @@ export const useShelfNav = (
 
   return {
     arrowNav: stepNav,
-    /* 两条都不在置物架里（正在关窗）：没有可靠的格子可报，退回内容自己的翻篇 */
+    /* 两条都不在置物架里（正在关窗）：没有可靠的范围可报，退回内容自己的翻篇 */
     headerNav: index === -1 ? nav : stepNav,
   };
 };

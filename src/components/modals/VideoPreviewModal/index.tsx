@@ -8,7 +8,7 @@
  * `F` 整屏全屏，`Delete` 删除，`L` 开合选集；双击画面切整屏，单击播放 / 暂停要等一个双击窗口。
  * header 与控制栏默认藏着，指针活动才浮出；设置面板含步长、空格去向、悬停帧预览开关与大小、
  * 截图目录与「截图后显示 / 进架」（方向键去向只在页面窗出现，置物架窗按播放 / 全屏与否自动换去向）。
- * 打开不读盘（页面窗与置物架恢复窗同一口径）：只摆封面，播放 / 截图 / 方向键那一下才挂地址；
+ * 打开不读盘（页面窗与架窗同一口径）：只摆封面，播放 / 截图 / 方向键那一下才挂地址；
  * 架窗的保活实例已经读过的不受影响（地址挂上就不再摘，见 `FreeVideo` 与 `hooks/useMediaGate`）。
  */
 
@@ -95,7 +95,7 @@ const VideoPreviewModal = ({
   const { resumePlayback, resumeScope, videoFullscreen } = useSettings().settings;
   /** 只有点图标打开的才是架窗口径；页面点开接管的按页面窗算（翻篇切页面列表、方括号照常） */
   const shelfWindow = useShelfWindowFromIcon(shelfOrigin);
-  /** 点图标恢复的架窗：目录下拉与计数同一份架格子；页面唤起回退媒体批次 */
+  /** 点图标恢复的架窗：目录下拉与计数同一份架范围；页面唤起回退媒体批次 */
   const stepList = useShelfStepList({ origin: shelfOrigin, id: shelfId, surfaceId: shelfId }, shelfWindow);
   /** 当前这一窗是否被续播设置覆盖：限置物架时只有架窗接得上旧进度 */
   const resumeInScope = resumeScope === 'all' || shelfWindow;
@@ -103,7 +103,7 @@ const VideoPreviewModal = ({
   const {
     active: fullscreen, exit, toggle: toggleBrowserFullscreen, userExitTick,
   } = useBrowserFullscreen({
-    /* 全站「打开即全屏」对页面预览与置物架恢复窗同一口径：打开即尝试进整屏，浏览器不给手势就静默放弃 */
+    /* 全站「打开即全屏」对页面预览与架窗同一口径：打开即尝试进整屏，浏览器不给手势就静默放弃 */
     autoEnter: opened && videoFullscreen,
     claim: opened,
   });

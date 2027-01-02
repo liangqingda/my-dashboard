@@ -48,7 +48,7 @@ export const useDocumentScrollMemory = ({
 }: UseDocumentScrollMemoryOptions): void => {
   /**
    * 全站设置里的「续读」与作用范围：关掉只影响还原，位置照常记着（下次开回续读仍接得上）；
-   * 作用范围限置物架时，只有置物架恢复窗按设置还原 / 落盘，页面弹窗每次从头、也不记位置。
+   * 作用范围限置物架时，只有架窗按设置还原 / 落盘，页面弹窗每次从头、也不记位置。
    */
   const { resumeReading, resumeScope } = useSettings().settings;
   const resumeEnabled = resumeReading && (resumeScope === 'all' || shelfWindow);

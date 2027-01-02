@@ -132,7 +132,7 @@
     当前焦点按钮」——焦点常留在 header 图标上，不拦的话按空格会莫名翻到下一条 / 切了全屏；
     `closeOnSpace` 默认跟随 `closeOnEscape`；
   - **`[` / `【` 上一个；`]` / `】` 下一个**：有 `nav`、未禁用、且 `navKeys` 没关时。
-    **点图标打开的置物架恢复窗传 `navKeys: false` + `bracketNav`**：方括号不翻内容，改走
+    **点图标打开的架窗传 `navKeys: false` + `bracketNav`**：方括号不翻内容，改走
     `bracketNav` 与 `←` / `→` 同一条路切置物架条目（那类窗的内容翻篇只剩选集，视频在
     `arrowMode: nav` 时还有控制栏箭头）；方向键被媒体占去时方括号照样切。
     页面里点开、由架窗接管的窗不算架窗口径（`openedFrom: 'page'`），方括号照常翻
@@ -248,7 +248,7 @@
 | --- | --- |
 | `opened` / `onClose` | 开合。已收录（页面弹窗按当前内容的条目、架窗按它挂着的图标）的弹窗 **Esc / 遮罩 / 行尾 X 先关闭这一窗**（条目保留、快照刷新；架窗缩回窗里正显示的那颗图标，页面弹窗按 `onMinimize` 口径收场，没给就 `onClose`）；空格另按 `closeOnSpace` / `spaceAction`（`dismiss` 收起、`close` 与 X 同口径），**内容翻到置物架外时先装回自己那条**（不收架、不真关）。移除归 header 横线：已收录时它写「从置物架移除」，只摘图标、窗不关。未收录的弹窗 X / Esc / 遮罩走 `onClose`。两条关闭动画都缩回打开点（换过篇按现在这一条那一格；页面没标 / 滚出视口仍退回打开点），只有 header 的「收起到置物架」那一档飞向图标 |
 | `keepMounted` | 关掉时把内容留在 DOM、不卸载（只给置物架「收架不卸载」的窗用，见 `src/shelf/README.md`）。隐藏走 `display-none` 那一档而不是 React `Activity`：`Activity` 会停掉子树 effect，「收起时暂停视频」这条就跑了；键盘、焦点、锁滚动仍按 `opened` 停用 |
-| `beforeMinimize` | 收起前先做的动作（可异步）：全屏 / 网页全屏先退出，完成后再量落点；置物架恢复窗因此总能回到普通尺寸 |
+| `beforeMinimize` | 收起前先做的动作（可异步）：全屏 / 网页全屏先退出，完成后再量落点；架窗因此总能回到普通尺寸 |
 | `title` | header 标题（`ReactNode`），通常是文件名 / 条目名 |
 | `nav` | `FreeModalNav`：`index`（从 1 起）、`total`、`onPrevious` / `onNext`（到头传 `null` 置灰）、`previousLabel` / `nextLabel`、`shortcutHint`（只进 tooltip）、`disabled`（整组禁用，如编辑中） |
 | `back` | `FreeModalBack`：`{ label, hint, onClick }`；`label` 进 `aria-label`、`hint` 进 tooltip（动作有额外后果时写它，别另弹通知）；给了就在 header 最左（翻页之前、一条竖线隔开）画「返回上一层」。`onClick` 不给时与行尾 X 同一口径——收掉这一层、底下那层还留着；返回的是另一扇窗时由调用方给动作。显示与否由调用方定：没有上一级时就落到「与 X 同效」那一档 |
@@ -308,7 +308,7 @@ const { fullscreen, toggle } = useModalFullscreen({ session: true, opened });
   没有对应开关的（记录详情）固定 `false`；不给 `defaultActive` 等同于 `false`；
 - **常驻挂载的弹窗必须传 `opened`**：关了再开按初始口径重来，这一次切到的尺寸不会留到下一次；
   不传按「一直开着」算，只在挂载时取一次初始值；
-- **置物架恢复窗传 `session: true`**：全屏改读这一扇窗的会话态 `windowFullscreen`（初始值由置物架
+- **架窗传 `session: true`**：全屏改读这一扇窗的会话态 `windowFullscreen`（初始值由置物架
   按全站设置定好），窗内换一条内容时由置物架把会话带过去；收起 / 关窗后重开按置物架口径重新来；
 - 状态由调用方持有，用来参与正文排版；`Esc` 永远关弹窗（连带退出全屏），不是切全屏。
   浏览器整屏（`useBrowserFullscreen`）里这一下 Esc 被浏览器自己拿去退整屏、页面收不到 keydown，

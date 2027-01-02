@@ -112,7 +112,7 @@ export type MarkdownPreviewModalProps = {
    */
   storageScope: string;
   /**
-   * 是否允许收起到置物架；默认 true（页面弹窗与置物架恢复窗都走同一套）。
+   * 是否允许收起到置物架；默认 true（页面弹窗与架窗都走同一套）。
    * 传 false 时主预览与子区域预览都不出「收起到置物架」，供正文没有对应架窗
    * 后备能力的调用方（如文件页的内置 Markdown 预览）使用——宁可没有这颗按钮，
    * 也不让收进去的窗口恢复成一扇读不到正文的空壳。阅读偏好仍按 `storageScope` 记。
@@ -504,7 +504,7 @@ export type MarkdownPreviewSectionFocus = {
 /**
  * 子区域预览的入口：同文档锚点指向的一节 / 折叠块里的正文。
  * 两种入口共用同一个组件，但各自记住自己的全屏、字号与目录收起；
- * 从置物架恢复窗打开时全屏改走架窗会话（不写存储），字号与目录收起照旧各记一套。
+ * 从架窗打开时全屏改走架窗会话（不写存储），字号与目录收起照旧各记一套。
  */
 export type SectionPreviewVariant = 'anchor' | 'details';
 
@@ -566,7 +566,7 @@ export type PreviewWorkspaceProps = {
   /** 弹窗是否打开（没开就不跟踪滚动、也不复位） */
   opened: boolean;
   /**
-   * 这一篇的记忆键：正文阅读位置按它记，页面窗与置物架恢复窗共用一份。
+   * 这一篇的记忆键：正文阅读位置按它记，页面窗与架窗共用一份。
    * 由弹窗给置物架描述符的那条 id 派生；存在 localStorage（一天没更新即失效），不进置物架快照。
    */
   scrollMemoryKey: string;

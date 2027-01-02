@@ -8,7 +8,7 @@ import type { PreviewItem } from '@/components/panels/PreviewItemList/types';
 
 /** 选集弹层入参 */
 export type VideoEpisodeMenuProps = {
-  /** 当前目录里的视频（顺序即翻篇顺序）；架恢复窗可能是架条目格子 */
+  /** 当前目录里的视频（顺序即翻篇顺序）；架恢复窗可能是架条目范围 */
   items: readonly PreviewItem[];
   /** 正在播放的条目 id */
   activeId: string;

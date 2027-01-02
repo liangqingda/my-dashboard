@@ -100,7 +100,7 @@
 | 文件夹的路径字符串 | `dir` | `folderPath` 与 `dir` 两套混写 |
 | 列表里的一条 | `entry` | `item`（`item` 只给 Mantine 选项、预览列表这类通用数组元素） |
 | 文件 / 文件夹的路径参数 | `path`（与接口字段同名时参数写 `pathValue`） | 两种写法在同一文件里混用 |
-| 收起预览窗的那条停靠条 | `shelf`（置物架：`app:shelf`、`/shelf`、`ShelfProvider`） | `dock`（改名前的旧词）；它内部「可步进的条目格子」是另一个概念，用 `stepEntries` / `stepList` / `shelfStepEntries`，不叫 `shelf` |
+| 收起预览窗的那条停靠条 | `shelf`（置物架：`app:shelf`、`/shelf`、`ShelfProvider`） | `dock`（改名前的旧词）；架内部的「切换范围 / 条目列表」是另一层，用 `shelfStepRange` / `useShelfStepRange` / `useShelfStepList`，不叫 `shelf` |
 
 ## 落点
 

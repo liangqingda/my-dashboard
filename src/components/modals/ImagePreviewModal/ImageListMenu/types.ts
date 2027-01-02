@@ -6,7 +6,7 @@ import type { PreviewItem } from '@/components/panels/PreviewItemList/types';
 
 /** 图片列表弹层的入参 */
 export type ImageListMenuProps = {
-  /** 当前目录里的图片（顺序即翻篇顺序）；架恢复窗可能是架条目格子 */
+  /** 当前目录里的图片（顺序即翻篇顺序）；架恢复窗可能是架条目范围 */
   items: readonly PreviewItem[];
   /** 正在预览的条目 id */
   activeId: string;

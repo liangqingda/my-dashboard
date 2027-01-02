@@ -39,7 +39,7 @@ export const shelfStepIndex = (
 /**
  * 这一扇窗的「切换范围」：设置选 `all` 是整条置物架，选 `group` 则是**置物架页上它所在的那一组**
  * ——同一页面、同一文件夹链里的条目（页面上画成一段、段头是一条能点进去的路径）。
- * 返回这一份格子与当前落在第几格。
+ * 返回这一份范围与当前落在第几格。
  *
  * 判据只用 `shelfSourceKey`：页面的分组、按箭头走的一组必须是同一份，否则就会出现
  * 「页面上一组一组分着显示，按下一个却跳进了另一组」。窗口种类不参与——同一组里可以同时有
@@ -47,7 +47,7 @@ export const shelfStepIndex = (
  *
  * header 计数与「上一个 / 下一个」都读它，所以计数报的是按下箭头真会走的那份。
  */
-export const shelfStepEntries = (
+export const shelfStepRange = (
   entries: readonly ShelfEntry[],
   shownId: string | null,
   ownerId: string | null,
@@ -55,7 +55,7 @@ export const shelfStepEntries = (
 ): { entries: readonly ShelfEntry[]; index: number } => {
   const index = shelfStepIndex(entries, shownId, ownerId);
 
-  /* 当前格位认不出来（窗正在关 / 架里已没有它的格子）：没有范围可言 */
+  /* 当前格位认不出来（窗正在关 / 架里已没有它）：没有范围可言 */
   if (index < 0) {
     return { entries: [], index: -1 };
   }
@@ -84,9 +84,9 @@ export const shelfStepTarget = (
   delta: -1 | 1,
   scope: ShelfStepScope,
 ): ShelfEntry | undefined => {
-  const stepEntries = shelfStepEntries(entries, shownId, ownerId, scope);
+  const range = shelfStepRange(entries, shownId, ownerId, scope);
 
-  return stepItem(stepEntries.entries, stepEntries.index, delta);
+  return stepItem(range.entries, range.index, delta);
 };
 
 /**
@@ -99,8 +99,8 @@ export const shelfNeighborId = (
   id: string,
   scope: ShelfStepScope,
 ): string | null => {
-  const stepEntries = shelfStepEntries(entries, id, id, scope);
-  const next = stepItem(stepEntries.entries, stepEntries.index, 1);
+  const range = shelfStepRange(entries, id, id, scope);
+  const next = stepItem(range.entries, range.index, 1);
 
   return next === undefined ? null : next.id;
 };

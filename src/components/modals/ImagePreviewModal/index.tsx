@@ -85,10 +85,10 @@ const ImagePreviewModal = ({
   const { settings } = useSettings();
   /** 只有点图标打开的才是架窗口径：页面点开接管的按页面窗算 */
   const shelfWindow = useShelfWindowFromIcon(shelfOrigin);
-  /** 点图标恢复的架窗：目录下拉与计数同一份架格子；页面唤起回退媒体批次 */
+  /** 点图标恢复的架窗：目录下拉与计数同一份架范围；页面唤起回退媒体批次 */
   const stepList = useShelfStepList({ origin: shelfOrigin, id: shelfId, surfaceId: shelfId }, shelfWindow);
   const { active: fullscreen, exit, toggle, userExitTick } = useBrowserFullscreen({
-    /* 全站「打开即全屏」对页面预览与置物架恢复窗同一口径：打开即尝试进整屏，浏览器不给手势就静默放弃 */
+    /* 全站「打开即全屏」对页面预览与架窗同一口径：打开即尝试进整屏，浏览器不给手势就静默放弃 */
     autoEnter: opened && settings.imageFullscreen,
   });
 
@@ -293,6 +293,10 @@ const ImagePreviewModal = ({
           {backgroundActions}
         </>
       }
+      /*
+       * 图片列表归固定操作组（与全屏 / 收架同一组，排在它们左边）：Markdown 预览的文件列表也在这里，
+       * 三类预览的列表入口位置一致；裁剪态没有列表，与固定组一起收掉
+       */
       headerFixedLeading={
         cropping ? undefined : (
           <ImageListMenu
@@ -306,10 +310,7 @@ const ImagePreviewModal = ({
           />
         )
       }
-      /*
-       * 图片列表归固定操作组（与全屏 / 收架同一组，排在它们左边）：Markdown 预览的文件列表也在这里，
-       * 三类预览的列表入口位置一致；裁剪态没有列表，与固定组一起收掉
-       */
+      /* 隔空投送归固定操作那一组（贴着收架右边）：三颗都是「这扇窗往外走」，不占阅读操作那组 */
       headerFixedTail={airdropAction}
       /*
        * header 是浮层：鼠标一动浮出、静止 1s 收起，与视频预览同一套节奏；

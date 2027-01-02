@@ -1,12 +1,12 @@
 /**
- * 点图标打开的架窗：文件目录与 header 计数读**同一份**架条目格子（`useShelfStepEntries`）——
+ * 点图标打开的架窗：文件目录与 header 计数读**同一份**架条目范围（`useShelfStepRange`）——
  * 计数数几条，目录就列几条；点一条切到对应架窗。不满足条件（页面唤起的窗、引用层、认不出格位）
  * 时回退到调用方给的内容列表。
  *
  * 顺带给出列表快捷键（`L`）的开合动作：有可列文档才挂这个键，与目录按钮同一口径。
  */
 
-import { useShelfStepEntries } from '@/components/modals/FreeModal/hooks/useShelfStepEntries';
+import { useShelfStepRange } from '@/components/modals/FreeModal/hooks/useShelfStepRange';
 import type { FreeModalShelf } from '@/components/modals/FreeModal/types';
 
 import type { MarkdownPreviewDocuments } from '../types';
@@ -37,14 +37,14 @@ export const useShelfListDocuments = ({
   listDocuments: MarkdownPreviewDocuments | undefined;
   toggleListShortcut: (() => void) | undefined;
 } => {
-  const stepEntries = useShelfStepEntries(shelf);
+  const stepRange = useShelfStepRange(shelf);
 
   const stepDocuments: MarkdownPreviewDocuments | undefined =
-    shelfWindow && !hasBack && stepEntries.entries.length > 0
+    shelfWindow && !hasBack && stepRange.entries.length > 0
       ? {
-          activeId: stepEntries.activeId ?? stepEntries.entries[0].id,
-          items: stepEntries.entries.map((entry) => ({ id: entry.id, name: entry.title })),
-          onSelect: stepEntries.onSelect,
+          activeId: stepRange.activeId ?? stepRange.entries[0].id,
+          items: stepRange.entries.map((entry) => ({ id: entry.id, name: entry.title })),
+          onSelect: stepRange.onSelect,
         }
       : undefined;
 

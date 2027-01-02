@@ -1,26 +1,26 @@
 /**
- * 当前这扇架窗的「切换范围」格子：与 header 计数、← / → 步进、文件列表读**同一份**
- * `shelfStepEntries`——计数数哪几条，目录就列哪几条，不会出现「计数 2、下拉 6」。
+ * 当前这扇架窗的「切换范围」：与 header 计数、← / → 步进、文件列表读**同一份**
+ * `shelfStepRange`——计数数哪几条，目录就列哪几条，不会出现「计数 2、下拉 6」。
  *
  * 判据与 `useShelfNav` 一致：只认点图标打开（`origin: 'shelf'`）的窗；页面里点开接管的窗
  * 不按架条目排，这里同样返回空范围。位置取值优先窗里正在显示的那一条，没收录时退回挂着的图标。
  */
 
 import { useShelfOptional } from '@/shelf/hooks/useShelf';
-import { shelfStepEntries } from '@/shelf/utils/shelf-window-target';
+import { shelfStepRange } from '@/shelf/utils/shelf-window-target';
 import type { ShelfEntry } from '@/shelf/types';
 import { useSettings } from '@/settings/hooks/useSettings';
 
 import type { FreeModalShelf } from '../types';
 
-/** 解析格子只需要的身份字段：origin / 图标 id / 归属窗 id */
+/** 解析范围只需要的身份字段：origin / 图标 id / 归属窗 id */
 type ShelfIdentity = {
   origin?: FreeModalShelf['origin'];
   id?: string;
   surfaceId?: string;
 };
 
-export type ShelfStepEntries = {
+export type ShelfStepRange = {
   /** 计数与目录同读的这一组架条目；不可用时为空数组 */
   entries: readonly ShelfEntry[];
   /** 当前落在第几条（认不出格位为 -1） */
@@ -31,7 +31,7 @@ export type ShelfStepEntries = {
   onSelect: (id: string) => void;
 };
 
-export const useShelfStepEntries = (shelf: ShelfIdentity | undefined): ShelfStepEntries => {
+export const useShelfStepRange = (shelf: ShelfIdentity | undefined): ShelfStepRange => {
   const context = useShelfOptional();
   const { settings } = useSettings();
 
@@ -44,7 +44,7 @@ export const useShelfStepEntries = (shelf: ShelfIdentity | undefined): ShelfStep
   }
 
   const ownerId = context.windowOwnerId ?? shelf.surfaceId ?? shelf.id;
-  const { entries: stepEntries, index } = shelfStepEntries(
+  const { entries: rangeEntries, index } = shelfStepRange(
     context.entries,
     shelf.id ?? null,
     ownerId ?? null,
@@ -56,9 +56,9 @@ export const useShelfStepEntries = (shelf: ShelfIdentity | undefined): ShelfStep
   }
 
   const activeId =
-    context.activeEntryId !== null && stepEntries.some((entry) => entry.id === context.activeEntryId)
+    context.activeEntryId !== null && rangeEntries.some((entry) => entry.id === context.activeEntryId)
       ? context.activeEntryId
-      : stepEntries[index].id;
+      : rangeEntries[index].id;
 
-  return { entries: stepEntries, index, activeId, onSelect };
+  return { entries: rangeEntries, index, activeId, onSelect };
 };

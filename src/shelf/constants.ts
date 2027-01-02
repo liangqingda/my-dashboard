@@ -32,10 +32,10 @@ export const SHELF_KIND_ICON: Record<ShelfWindowKind, typeof IconFileText> = {
   'cli-commands': IconTerminal2,
 };
 
-/** 置物架条展开状态的存储键：刷新后按上次的展开 / 收起出现 */
+/** 架条展开状态的存储键：刷新后按上次的展开 / 收起出现 */
 export const SHELF_OPEN_STORAGE_KEY = 'app:shelf-open';
 
-/** 置物架条自身的层级：必须压过所有弹窗遮罩，遮罩才盖不住它 */
+/** 架条自身的层级：必须压过所有弹窗遮罩，遮罩才盖不住它 */
 export const SHELF_Z_INDEX = 1010;
 
 /** 恢复出来的窗口的层级：压过页面与既有弹窗（含服务页全屏拖拽 700） */
@@ -43,15 +43,15 @@ export const SHELF_WINDOW_Z_INDEX = 1000;
 
 /**
  * 架窗里再开的二层弹窗（架窗内由引用层叠出的预览）：压过所属架窗（1000），
- * 仍低于置物架条（1010）与窗内就近弹层（1020）；二层弹窗自己的 header 弹层走 1020。
+ * 仍低于架条（1010）与窗内就近弹层（1020）；二层弹窗自己的 header 弹层走 1020。
  */
 export const SHELF_NESTED_MODAL_Z_INDEX = 1001;
 
-/** 弹窗内就近弹层的层级：压过置物架窗口与置物架条，又不盖住 tooltip */
+/** 弹窗内就近弹层的层级：压过置物架窗口与架条，又不盖住 tooltip */
 export const SHELF_POPOVER_Z_INDEX = 1020;
 
 /**
- * 全局通知的层级：必须压过置物架窗口（1000）、置物架条（1010）与窗内就近弹层（1020），
+ * 全局通知的层级：必须压过置物架窗口（1000）、架条（1010）与窗内就近弹层（1020），
  * 否则置物架窗口里的截图成功这类提示会被窗口盖住；二次确认（1040）仍要压过通知。
  */
 export const NOTIFICATION_Z_INDEX = 1030;

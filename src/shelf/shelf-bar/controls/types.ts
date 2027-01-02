@@ -12,7 +12,7 @@ export type ShelfControlsProps = {
   empty: boolean;
   /** 全屏 / 有全屏弹窗：整组让开 */
   hidden: boolean;
-  /** 置物架条当前展开 */
+  /** 架条当前展开 */
   open: boolean;
   /** 点清空按钮：先弹二次确认，确认后才把条目全部移除 */
   onClear: () => void;

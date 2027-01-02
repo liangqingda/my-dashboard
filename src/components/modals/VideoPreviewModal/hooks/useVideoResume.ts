@@ -25,7 +25,7 @@ type LatestProgress = {
 };
 
 type UseVideoResumeOptions = {
-  /** 当前弹窗是不是置物架恢复窗：作用范围限置物架时，页面弹窗不续播也不落盘 */
+  /** 当前弹窗是不是架窗：作用范围限置物架时，页面弹窗不续播也不落盘 */
   shelfWindow: boolean;
 };
 

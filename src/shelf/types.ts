@@ -181,7 +181,7 @@ export type ShelfContextValue = {
   windowOwnerId: string | null;
   /** 当前打开的全屏弹窗数量：CSS 全屏与浏览器全屏都算 */
   fullscreenCount: number;
-  /** 浏览器是否处于原生全屏：右下角控件整个让开（置物架条按需露出时减淡） */
+  /** 浏览器是否处于原生全屏：右下角控件整个让开（架条按需露出时减淡） */
   nativeFullscreen: boolean;
   /**
    * 当前这扇架窗是不是铺满着（CSS 铺满与浏览器整屏都算）：
@@ -191,12 +191,12 @@ export type ShelfContextValue = {
   /** 改当前架窗的铺满态（架窗里的全屏开关与整屏同步都落这一份） */
   setWindowFullscreen: (active: boolean) => void;
   /**
-   * 置物架条当前是否展开（与 `app:shelf-open` 同步）：收进新窗口与快捷键改这一份并落存储；
+   * 架条当前是否展开（与 `app:shelf-open` 同步）：收进新窗口与快捷键改这一份并落存储；
    * 进入全屏的临时收起 / 恢复只改本轮界面、不落存储。架条只按它渲染。
    */
   shelfOpen: boolean;
   /**
-   * 开合置物架条，供右下角开关与全站快捷键 `J` 共用。
+   * 开合架条，供右下角开关与全站快捷键 `J` 共用。
    * 返回是否真的动作了：架里一条都没有时返回 `false`（没有可展开的条目，不写状态）。
    */
   toggleShelfOpen: () => boolean;

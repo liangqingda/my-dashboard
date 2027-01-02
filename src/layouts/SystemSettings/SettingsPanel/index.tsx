@@ -166,7 +166,7 @@ const SettingsPanel = ({
               value={settings.switchMotion}
             />
           </FreePanelField>
-          {/* 上一个 / 下一个切哪份格子：架窗的箭头、方向键、方括号与 ⌘← / ⌘→ 全受这一项控制 */}
+          {/* 上一个 / 下一个切哪份范围：架窗的箭头、方向键、方括号与 ⌘← / ⌘→ 全受这一项控制 */}
           <FreePanelField label="切换范围">
             <SegmentedControl
               data={SHELF_STEP_SCOPE_OPTIONS}

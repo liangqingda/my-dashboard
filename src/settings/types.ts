@@ -9,13 +9,13 @@
 export type SwitchMotionMode = 'slide' | 'instant';
 
 /**
- * 置物架窗口「上一个 / 下一个」切哪一份格子：`all` 按整条置物架的先后走，
+ * 置物架窗口「上一个 / 下一个」切哪一份范围：`all` 按整条置物架的先后走，
  * `group` 只在**置物架页上它所在的那一组**里走（同一页面、同一文件夹链，
  * 页面上画成一段、段头是一条能点进去的路径）。
  */
 export type ShelfStepScope = 'group' | 'all';
 
-/** 续读 / 续播设置的作用范围：只对置物架恢复窗生效，还是对所有弹窗（页面窗与架窗）生效 */
+/** 续读 / 续播设置的作用范围：只对架窗生效，还是对所有弹窗（页面窗与架窗）生效 */
 export type ResumeScope = 'shelf' | 'all';
 
 /** 全站配色：`auto` 跟随系统深浅，`light` / `dark` 固定一套 */
@@ -34,7 +34,7 @@ export type AppSettings = {
    */
   shelfGroupAccordion: boolean;
   /**
-   * 架窗「上一个 / 下一个」（header 箭头、`←` / `→`、`[` / `]`、`⌘←` / `⌘→`）切哪份格子：
+   * 架窗「上一个 / 下一个」（header 箭头、`←` / `→`、`[` / `]`、`⌘←` / `⌘→`）切哪份范围：
    * `all` 跨组切整条置物架，`group` 只在置物架页上它所在的那一组里绕
    */
   shelfStepScope: ShelfStepScope;
@@ -50,15 +50,15 @@ export type AppSettings = {
   /** 重新打开视频预览时从上次的播放位置继续 */
   resumePlayback: boolean;
   /**
-   * 续读 / 续播的作用范围：`shelf` 只对置物架恢复窗生效，页面弹窗每次从头；
-   * `all` 对页面弹窗与置物架恢复窗都生效
+   * 续读 / 续播的作用范围：`shelf` 只对架窗生效，页面弹窗每次从头；
+   * `all` 对页面弹窗与架窗都生效
    */
   resumeScope: ResumeScope;
-  /** 打开 Markdown 预览时默认全屏（页面弹窗与置物架恢复窗同一口径） */
+  /** 打开 Markdown 预览时默认全屏（页面弹窗与架窗同一口径） */
   markdownFullscreen: boolean;
-  /** 打开图片预览时默认全屏（页面弹窗与置物架恢复窗同一口径） */
+  /** 打开图片预览时默认全屏（页面弹窗与架窗同一口径） */
   imageFullscreen: boolean;
-  /** 打开视频预览时默认全屏（页面弹窗与置物架恢复窗同一口径） */
+  /** 打开视频预览时默认全屏（页面弹窗与架窗同一口径） */
   videoFullscreen: boolean;
   /** 全站背景图的绝对路径；`null` 表示不设，跟主题底色。仅在暗色主题下铺，亮色回默认底色 */
   wallpaper: string | null;
